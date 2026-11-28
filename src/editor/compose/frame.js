@@ -174,6 +174,8 @@ export function toPages(spec, layers) {
     color: p.color !== undefined ? p.color : FRAME_DEFAULTS.infiniteFill,
     /* the color style the page follows (W7) */
     ...(typeof p.style === 'string' ? { style: p.style } : {}),
+    /* its paint over the colour (plan 60 W1.2) */
+    ...(p.paint && typeof p.paint === 'object' ? { paint: p.paint } : {}),
     layers: list.filter((l) => pageOf(l) === p.id),
   }))
 }
@@ -181,7 +183,7 @@ export function toPages(spec, layers) {
 /* the engine's pages (the open one's layers live) → the file's `pages` and its one `layers` list, each stamped */
 export function pagesSpec(pages, openId, liveLayers) {
   return {
-    pages: pages.map(({ id, name, color, style }) => ({ id, name, color, ...(style ? { style } : {}) })),
+    pages: pages.map(({ id, name, color, style, paint }) => ({ id, name, color, ...(style ? { style } : {}), ...(paint ? { paint } : {}) })),
     layers: pages.flatMap((p) => (p.id === openId ? liveLayers : p.layers).map((l) => (l.pageId === p.id ? l : { ...l, pageId: p.id }))),
   }
 }
@@ -199,13 +201,15 @@ export function everyFrameOf(pages, openId, liveLayers, pageId = null) {
 }
 
 /* THE CLIPBOARD'S PLACING (C4.4): copied layers (already re-id'd, a frame before its members) onto a page's `layers`.
-   `at` (a page point) moves the set so its top left lands there; without it they keep their place. A frame in the set
+   `at` (a page point) moves the set so its centre lands there (Figma's Paste here, plan 59 4.2); without it they keep their place. A frame in the set
    keeps its members; any other layer lands in the frame under its centre on that page, or on the page. */
 export function placePaste(items, layers, at = null) {
   const placed = items.filter((l) => typeof l.x === 'number')
   const x0 = placed.length ? Math.min(...placed.map((l) => l.x)) : 0
   const y0 = placed.length ? Math.min(...placed.map((l) => l.y)) : 0
-  const dx = at ? at.x - x0 : 0, dy = at ? at.y - y0 : 0
+  const x1 = placed.length ? Math.max(...placed.map((l) => l.x + (l.w ?? 0))) : 0
+  const y1 = placed.length ? Math.max(...placed.map((l) => l.y + (l.h ?? 0))) : 0
+  const dx = at ? at.x - (x0 + x1) / 2 : 0, dy = at ? at.y - (y0 + y1) / 2 : 0
   const moved = items.map((l) => (typeof l.x === 'number' && (dx || dy) ? { ...l, x: l.x + dx, y: l.y + dy } : l))
   const ownFrames = new Set(moved.filter((l) => l.type === 'frame').map((l) => l.id))
   return moved.map((l) => {

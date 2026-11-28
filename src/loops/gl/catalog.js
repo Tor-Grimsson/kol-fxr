@@ -86,7 +86,7 @@ const driftCommon = (family) => [
 ]
 const DRIFT_FAMILY_EXTRAS = {
   air: [
-    range('wind', 'Gust', 0, 1.5, 0.02, 0.11, ANIM), /* half speed, plan 49 7.1 */
+    range('wind', 'Gust', 0, 1.5, 0.01, 0.11, ANIM), /* half speed, plan 49 7.1 */
     range('coverage', 'Coverage', 0, 1, 0.01, 0.6, { section: 'Sky' }),
     range('soft', 'Softness', 0, 1, 0.01, 0.6, { section: 'Sky' }),
   ],
@@ -99,7 +99,7 @@ const DRIFT_FAMILY_EXTRAS = {
   cloth: [
     range('fold', 'Fold', 0, 2, 0.02, 0.7, { section: 'Cloth' }),
     range('drape', 'Drape', 0, 1.5, 0.02, 0.5, { section: 'Cloth' }),
-    range('sway', 'Sway', 0, 1.5, 0.02, 0.25, ANIM), /* half speed, plan 49 7.1 */
+    range('sway', 'Sway', 0, 1.5, 0.01, 0.25, ANIM), /* half speed, plan 49 7.1 */
     range('light', 'Light', 0, 360, 1, 50, { section: 'Cloth' }),
   ],
 }

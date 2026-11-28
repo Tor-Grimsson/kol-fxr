@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { mergeRemote } from './mergeRemote'
 import { UnauthorizedError, useLibrarySession, signOutLibrary } from './libraryApi'
+import { deleteVersions } from '../files/versions.js'
 
 /**
  * Generator library — shared multi-asset store across the editor's modes.
@@ -126,6 +127,10 @@ function validatePreset(spec) {
     ...(typeof spec.canvasW === 'number' && typeof spec.canvasH === 'number' ? { canvasW: spec.canvasW, canvasH: spec.canvasH } : {}),
     ...(typeof spec.mode === 'string' ? { mode: spec.mode } : {}),
     ...(spec.morph && typeof spec.morph === 'object' ? { morph: spec.morph } : {}),
+    /* a Monitor patch (plan 57 W2.1, mode 'monitor'): the rack's own data, kept whole */
+    ...(spec.patch && typeof spec.patch === 'object' ? { patch: spec.patch } : {}),
+    /* a document (plan 61 1.2, mode 'write'): the writer's body, `{ ext, source, title }`, kept whole */
+    ...(spec.write && typeof spec.write === 'object' ? { write: spec.write } : {}),
     /* the frame's place, fill, opacity and page color (plan-2026-11-18-kolbox-system 11.3, compose/frame.js) */
     ...(typeof spec.canvasX === 'number' && typeof spec.canvasY === 'number' ? { canvasX: spec.canvasX, canvasY: spec.canvasY } : {}),
     ...(spec.canvas && typeof spec.canvas === 'object' ? { canvas: spec.canvas } : {}),
@@ -315,7 +320,11 @@ const LibraryContext = createContext(null)
  * indistinguishable from "called Untitled". */
 export function applyRename(arr, id, name) {
   return arr.map((it) => (
-    it.id === id ? { ...it, name: String(name ?? '').trim() || null, updatedAt: Date.now() } : it
+    it.id === id ? {
+      ...it, name: String(name ?? '').trim() || null, updatedAt: Date.now(),
+      /* a document's title is the writer's name for it (plan 61 2.1): a rename is its title too */
+      ...(it.write ? { write: { ...it.write, title: String(name ?? '').trim() || 'Untitled' } } : {}),
+    } : it
   ))
 }
 
@@ -329,6 +338,8 @@ export function applyDuplicate(arr, id, newId) {
   if (at === -1) return arr
   const src = arr[at]
   const copy = { ...src, id: newId, name: `${src.name || 'Untitled'} copy`, savedAt: Date.now() }
+  /* a document's title follows its name, as on a rename (plan 61 2.1) */
+  if (src.write) copy.write = { ...src.write, title: copy.name }
   delete copy.updatedAt
   /* a copy of a shipped file is the user's — it syncs and lists on Home */
   delete copy.shipped
@@ -395,7 +406,7 @@ export function GeneratorLibraryProvider({ children }) {
       id,
       savedAt: Date.now(),
       ...(typeof spec.name === 'string' ? { name: spec.name } : {}),
-      /* Home's example files (kolbox/home/samples.js) carry `sample` so they never leave this browser (plan 56 2.1) */
+      /* Home's example files (home/samples.js) carry `sample` so they never leave this browser (plan 56 2.1) */
       ...(spec.sample === true ? { sample: true } : {}),
       ...validated,
     }
@@ -410,6 +421,8 @@ export function GeneratorLibraryProvider({ children }) {
       [slot]: (prev[slot] ?? []).filter((it) => it.id !== id),
     }))
     push({ op: 'remove', kind: slot, id })
+    /* plan 61 4.2: a deleted file's versions go with it (the account's go with the Worker's DELETE) */
+    deleteVersions(id).catch(() => {})
   }, [push])
 
   /* Replace an existing item's fields by id. Preserves the original `id`

@@ -56,7 +56,7 @@ A `photo` layer's pixels come from a `src` URL (plus `srcType`). Uploads enter a
 
 ### Fit
 
-`fit` (schema default `cover`) governs how the source fills the layer box. On the plain path it is the CSS `object-fit`; on the filtered paths it is baked by `drawFitted` — `contain` scales by `min(w/sw, h/sh)`, `cover` by `max(…)`, `fill` stretches to the box. (`src/editor/params/schemas/photo.js`, `LayerRenderer.drawFitted`.)
+`fit` (schema default `cover`) governs how the source fills the layer box. Where a clip's frame lies is computed in one place, `mediaBox` (`build.js`): the crop window when there is one, else `contain` scales by `min(w/sw, h/sh)`, `cover` by `max(…)`, both centred, `fill` stretches to the box. The stage's `VideoPhotoLayer`, the filtered paths' `drawFitted` and the export all place the frame by it. A plain picture still uses the CSS `object-fit`. (`src/editor/params/schemas/photo.js`, `build.js mediaBox`.)
 
 ### Crop
 
@@ -70,7 +70,7 @@ Every source is dispatched through one of three paths, chosen by whether the lay
 
 | Path | Component | How the source is drawn |
 |---|---|---|
-| **Plain** | `PhotoLayer` → `<img>` / `VideoPhotoLayer` / `WebcamPhotoLayer` | A direct DOM element. No canvas cost. `object-fit` handles fit. |
+| **Plain** | `PhotoLayer` → `<img>` / `VideoPhotoLayer` / `WebcamPhotoLayer` | A direct DOM element. No canvas cost. `object-fit` handles fit, but a placed clip sits at its `mediaBox` rect inside the layer's box. |
 | **Canvas-filtered** | `FilteredPhotoLayer` | Source drawn into a fitted source canvas (`fitSource`), run through the 2D filter chain (`runChain`) onto a positioned `<canvas>`. |
 | **GL-filtered** | `EngineFilterLayer` | Canvas stages → Pixi batch → a terminal three.js engine (the chain's GL stage is always terminal). |
 
@@ -100,7 +100,7 @@ Video-only schema knobs (`section: 'Video'`, `when: isVideo`): `playbackRate` (S
 
 ### Video crop
 
-A video crops exactly like a photo — `enterCrop`'s video branch reads intrinsic size off a detached `<video>`; `CropOverlay`'s ghost uses a muted `<video>`; `VideoPhotoLayer`'s cropped branch draws the `<video>` at its frame-local rect (the inner `<video>` carries `data-layer-id` so the export query finds it); `build.js` snapshots the live frame to a temp canvas and emits a cropped `<image>` clip.
+A video crops exactly like a photo — `enterCrop`'s video branch reads intrinsic size off a detached `<video>`; `CropOverlay`'s ghost uses a muted `<video>`; `VideoPhotoLayer` draws every placed clip, cropped or fitted, as the `<video>` at its `mediaBox` rect inside the layer's box (the inner `<video>` carries `data-layer-id` so the export query finds it); `build.js` draws the live frame at the same `mediaBox` rect into a canvas the size of the layer's box and emits it as one `<image>`. The crop's scroll zoom writes the crop window where it lives (on a photo, or in an image or video fill).
 
 ### IndexedDB clip persistence
 

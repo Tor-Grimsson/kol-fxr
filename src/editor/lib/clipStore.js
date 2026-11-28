@@ -1,3 +1,4 @@
+import { paintAt, paintPatch } from '../compose/paintSlot.js'
 /**
  * clipStore — reload-survival for uploaded video clips.
  *
@@ -106,10 +107,15 @@ export async function gcClips(layers) {
  * user hit. Same guard, same key: a blob: src on a photo layer, video or image. */
 /* a layer's image fill holds what its photo layer held (layer model 2, compose/layerModel.js) */
 const holder = (l) => (l?.fill && typeof l.fill === 'object' && l.fill.src !== undefined ? l.fill : l)
-const storable = (l) => { const h = holder(l); return (h?.srcType === 'video' || h?.srcType === 'image') && typeof h?.src === 'string' && h.src.startsWith('blob:') }
+const blobSrc = (h) => (h?.srcType === 'video' || h?.srcType === 'image') && typeof h?.src === 'string' && h.src.startsWith('blob:')
+const storable = (l) => blobSrc(holder(l))
+/* plan 60 W1: a clip on the stroke or on a fill or stroke row is kept under `<id>:<slot>` (compose/paintSlot.js) */
+const otherSlots = (l) => ['stroke', ...(Array.isArray(l?.fills) ? l.fills.map((_, i) => `fills:${i}`) : []), ...(Array.isArray(l?.strokes) ? l.strokes.map((_, i) => `strokes:${i}`) : [])]
+export const clipKey = (id, slot = 'fill') => (slot === 'fill' ? id : `${id}:${slot}`)
 function deadClipIds(layers, out = []) {
   for (const l of layers) {
     if (storable(l) && l?.id) out.push(l.id)
+    if (l?.id) for (const slot of otherSlots(l)) if (blobSrc(paintAt(l, slot))) out.push(clipKey(l.id, slot))
     if (Array.isArray(l?.children)) deadClipIds(l.children, out)
   }
   return out
@@ -124,6 +130,10 @@ function swapClipSrc(layers, urls) {
     if (storable(l) && urls[l.id]) {
       nl = holder(l) === l ? { ...l, src: urls[l.id] } : { ...l, fill: { ...l.fill, src: urls[l.id] } }
       changed = true
+    }
+    for (const slot of otherSlots(l)) {
+      const u = urls[clipKey(l.id, slot)]
+      if (u && blobSrc(paintAt(nl, slot))) { nl = { ...nl, ...paintPatch(nl, slot, { ...paintAt(nl, slot), src: u }) }; changed = true }
     }
     if (Array.isArray(l?.children)) {
       const kids = swapClipSrc(l.children, urls)

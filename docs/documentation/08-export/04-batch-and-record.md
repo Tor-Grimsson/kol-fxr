@@ -18,7 +18,7 @@ covers:
 sources:
   - src/editor/compose/useComposeFile.js
   - src/editor/lib/zipStore.js
-  - src/editor/shell/panels/BatchExportModal.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/panels/BatchExportModal.jsx
 related:
   - "[[INDEX|export]]"
   - "[[03-formats|formats]]"
@@ -31,7 +31,7 @@ Two modes beyond the single-output formats: **batch** emits many stills at once,
 
 ## Batch multi-size export
 
-The **Batch export** button opens `src/editor/shell/panels/BatchExportModal.jsx` — tick a set of aspect presets × a set of `@Nx` scales; "Export all" renders the full **preset × scale matrix** and bundles every PNG into ONE `.zip`.
+The **Batch export** button opens `_tmp/2026-11-28-old-chrome/src/editor/shell/panels/BatchExportModal.jsx` — tick a set of aspect presets × a set of `@Nx` scales; "Export all" renders the full **preset × scale matrix** and bundles every PNG into ONE `.zip`.
 
 - **Job matrix** — the modal builds `{ aspectId, scale }` jobs from the two checkbox sets and shows an `N/M` progress counter; the export loop lives in the hook, the modal is pure UI. `custom` is excluded (no fixed dims).
 - **`renderComposePngBlob(aspectId, scale)`** (`useComposeFile.js`) — renders the current frame at an *arbitrary* preset + scale to a PNG **Blob** (no download). The aspect only reframes the 1080-virtual viewBox (layers keep their coords); dims come from `PRESET_SIZES`.

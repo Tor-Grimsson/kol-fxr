@@ -14,6 +14,8 @@
  * but more vertical space below.
  */
 
+import { DEFAULT_SHAPE_ID } from '../modes/pattern/shapes'
+
 const baseLayer = (rest) => ({ visible: true, opacity: 1, blend: 'normal', ...rest })
 
 /* Social square — bg + centered logomark + bottom headline. */
@@ -85,7 +87,7 @@ const compositorBase = {
     baseLayer({ type: 'background', color: 'palette:primary' }),
     baseLayer({
       type: 'pattern',
-      shapeId: 'circle', customSvg: '',
+      shapeId: DEFAULT_SHAPE_ID, customSvg: '',
       cols: 6, rows: 6, gap: 0, padding: 0,
       stretch: false, overflow: false,
       bgOn: false, bg: null,

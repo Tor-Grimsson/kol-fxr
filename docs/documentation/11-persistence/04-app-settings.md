@@ -18,7 +18,7 @@ covers:
 sources:
   - src/editor/lib/appSettings.js
   - src/editor/theme.js
-  - src/editor/shell/MenuTop.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/MenuTop.jsx
   - index.html
 related:
   - "[[INDEX|persistence]]"

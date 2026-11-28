@@ -8,7 +8,7 @@ import { Home, Library, Media } from './kolbox-pages.js'
    (`index.jsx` and below), under its kolbox style. The pre-kolbox editor waits in `_tmp/2026-11-27-local-editor/` (plan 56
    W3). kolbox draws its own frame and its own routes on the hash (#/home, #/library, #/editor, #/labs, #/morph,
    #/randomiser, #/settings); this router only splits it from the output window. Signing in is kolbox's window
-   (editor/kolbox/app/WindowSignIn.jsx), not a page. */
+   (editor/app/WindowSignIn.jsx), not a page. */
 
 /* THE LIBRARY SYNC TARGET (plan 07) — the D1 Worker in `api/`; unset, the library stays in this browser */
 setLibraryApi(import.meta.env.VITE_FXR_API)
@@ -19,7 +19,7 @@ const mediaClient = createMediaClient({ buckets: true, proxyPath: '/media/' })
 
 /* the old chrome paths land on kolbox's hash address (/labs → /#/labs), so bookmarks keep their screen; the old account
    pages (/signin, /join?invite=…, /account) land on Home with `?signin`, which opens the sign-in window (SettingsHost) */
-const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media']
+const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor']
 const ACCOUNT_PATHS = ['/signin', '/join', '/account']
 if (OLD_PATHS.includes(location.pathname) && !location.hash) history.replaceState(null, '', `/${location.search}#${location.pathname}`)
 if (ACCOUNT_PATHS.includes(location.pathname)) {
@@ -32,7 +32,11 @@ if (ACCOUNT_PATHS.includes(location.pathname)) {
 /* the host's pages, drawn in kolbox's frame on their hash: Home and Library (kolbox-pages), and the Dev page, the user's,
    dev server only (it was the Hub's `dev` tabs) */
 const DevPage = lazy(() => import('./pages/DevPage.jsx'))
-const PAGES = { '/home': Home, '/library': Library, '/media': Media, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
+/* Monitor (plan 57): kol-monitor's rack, lazy so it is not in the first load */
+const Monitor = lazy(() => import('./editor/pages/Monitor.jsx'))
+/* the writer (plan 61): Folio's, lazy so its CodeMirror and Markdown are not in the first load */
+const Write = lazy(() => import('./editor/pages/Write.jsx'))
+const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
 
 /* the account, as kolbox reads it: the session and Sign out (Sign in is kolbox's own window) */
 function Editor() {

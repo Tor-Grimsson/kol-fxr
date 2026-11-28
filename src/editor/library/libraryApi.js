@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react'
 import { loadLibrary, saveLibrary } from './LibraryProvider'
 import { mergeRemote } from './mergeRemote'
+import { uploadPendingVersions } from '../files/versions.js'
 
 let apiBase = null
 export function setLibraryApi(base) {
@@ -42,6 +43,13 @@ export function createD1Backend(base, token) {
         body: JSON.stringify({ kind: op.kind, name: it.name ?? null, spec: it, updatedAt: it.updatedAt ?? it.savedAt ?? Date.now() }),
       })
     },
+    /* plan 61 4.2: a file's versions on the account (files/versions.js) */
+    async listVersions(fileId) {
+      return (await call(`/api/versions?file=${encodeURIComponent(fileId)}`)).versions
+    },
+    async putVersion({ id, fileId, at, recordedAt, item }) {
+      return call(`/api/versions/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ fileId, at, recordedAt, item }) })
+    },
   }
 }
 
@@ -74,6 +82,8 @@ function mergeInto(backend, rows) {
   const { next, pushes } = mergeRemote(loadLibrary(), rows)
   saveLibrary({ ...loadLibrary(), ...next })
   for (const op of pushes) backend.push(op).catch(() => {})
+  /* versions made signed out or offline go up now (plan 61 4.2); the session is set by then (open and restore) */
+  queueMicrotask(() => uploadPendingVersions().catch((e) => console.warn('version sync: upload failed —', e?.message || e)))
 }
 
 async function call(path, init = {}, token) {

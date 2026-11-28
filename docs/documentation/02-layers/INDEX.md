@@ -24,7 +24,7 @@ covers:
 sources:
   - src/editor/compose/state.jsx
   - src/editor/compose/LayerRenderer.jsx
-  - src/editor/compose/LayerStack.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/compose/LayerStack.jsx
   - src/editor/compose/build.js
   - src/generate/index.js
   - src/editor/generate/GenerateLayer.jsx
@@ -116,7 +116,7 @@ Positioning is uniform: positioned layers set `left/top/width/height` from `laye
 
 ## The layers panel
 
-`LayerStack` (`src/editor/compose/LayerStack.jsx`) is the left rail, over the list in `LayerStackView.jsx` — kol-component's `LayerStack`, taken into this repo 2026-10-22 (plan 37 § 8.6; the editor's organisms are edited here, plan 06). The canvas, viewport, rulers and guides came in the same way (`src/editor/shell/CanvasView.jsx`, § 8.10 — the ruler corner carries no unit). It follows the **Figma container model**:
+`LayerStack` (`_tmp/2026-11-28-old-chrome/src/editor/compose/LayerStack.jsx`) is the left rail, over the list in `LayerStackView.jsx` — kol-component's `LayerStack`, taken into this repo 2026-10-22 (plan 37 § 8.6; the editor's organisms are edited here, plan 06). The canvas, viewport, rulers and guides came in the same way (`src/editor/shell/CanvasView.jsx`, § 8.10 — the ruler corner carries no unit). It follows the **Figma container model**:
 
 - **Canvas is the root container.** `CanvasRow` sits at the top, always present, can't be deleted. Every top-level layer nests one 16px step inside it; group/bool children nest one step further. Selecting Canvas selects every top-level layer (it's the parent of all).
 - **The stack renders reversed** (`[...layers].reverse()`) so the top of the panel is the top of the z-stack.

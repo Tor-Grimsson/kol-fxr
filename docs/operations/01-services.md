@@ -41,9 +41,12 @@ Everything is held by **Thordur** on the Kolkrabbi Cloudflare account (`thordur.
     region       WEUR (primary location, fixed at creation)
     created      2026-09-04
     tables       documents (since 2026-10-08 — `api/schema.sql`)
+                 versions (plan 61 4.2, 2026-11-28: `api/migrations/0002-versions.sql`, live once that file is applied remotely)
     replication  disabled
 
 **Wired since 2026-10-08** through the Worker **`kol-fxr-api`** at `https://fxr-api.kolkrabbi.io` — `api/` in this repo (`wrangler.toml` · `schema.sql` · `src/index.js`), the only D1 binding this app has. The app itself stays on Vercel and calls it. Three routes over one table: `GET /api/documents`, `PUT /api/documents/:id` (upsert, newest `updated_at` wins), `DELETE /api/documents/:id` (a tombstone, never a removed row). Basic auth with the admin password on every route; CORS for `https://fxr.kolkrabbi.io` and localhost. Scripts: `pnpm api:dev` (local SQLite on 8787) · `pnpm api:schema` · `pnpm api:deploy`. The app reaches it only when `VITE_FXR_API` names it and the user signs in from the Files dialog — otherwise the library is localStorage, as before. Plan: `.kol/llm-plan/07-d1-saves-through-a-worker.md`.
+
+**Versions on the account (plan 61 4.2, 2026-11-28).** A file's version history (`src/editor/files/versions.js`) also goes up when signed in, one row per version in `versions`: `GET /api/versions?file=:id` lists the signed-in account's, newest first; `PUT /api/versions/:id` adds one (the same id twice changes nothing; the newest 30 a file are kept; one is refused within 5 minutes of another of the same file, or on a deleted or someone else's file). `DELETE /api/documents/:id` takes the file's versions with it. The draft autosave never reaches the Worker.
 
 ### The naming law
 

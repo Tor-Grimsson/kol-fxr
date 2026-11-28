@@ -17,7 +17,8 @@ const check = (owner, p) => {
   if (!p.label || p.unlabeled) bad.push(`${owner}.${p.key}: no label (renders its key)`)
   const steps = (p.default - p.min) / (p.step || 1)
   if (p.default < p.min || p.default > p.max) bad.push(`${owner}.${p.key}: default ${p.default} outside ${p.min}..${p.max}`)
-  else if (Math.abs(steps - Math.round(steps)) > 1e-6) bad.push(`${owner}.${p.key}: default ${p.default} off the ${p.step} grid from ${p.min}`)
+  /* `exact`: a default that is a computed constant (cube-lattice's 1200 / 17 s loop, its 2 / sqrt 3 cube) sits on no grid */
+  else if (!p.exact && Math.abs(steps - Math.round(steps)) > 1e-6) bad.push(`${owner}.${p.key}: default ${p.default} off the ${p.step} grid from ${p.min}`)
 }
 for (const l of LOOPS) for (const p of [...(l.params || []), ...(l.camera || [])]) check(l.id, p)
 for (const f of FILTERS) for (const p of f.params || []) check(f.id, p)

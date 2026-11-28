@@ -3,7 +3,9 @@
    `.kol-layer-stack-*` chrome still comes from kol-theme. */
 import { useRef, useState } from 'react'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import { Button, Input, MenuDropdownItem, MenuDropdownNest, usePopover, PopoverPanel, Tooltip, rowLabelForLayer, findLayerDeep } from '@kolkrabbi/kol-component'
+import { Button, Input, MenuDropdownItem, MenuDropdownNest, usePopover, PopoverPanel, Tooltip } from '@kolkrabbi/kol-component'
+import { rowLabelForLayer } from './labels'
+import { findLayerDeep } from './helpers'
 
 /* DS icon names for the engine's types — every one a shipped v1 glyph. A
  * consumer's own map goes in through `iconFor`. */

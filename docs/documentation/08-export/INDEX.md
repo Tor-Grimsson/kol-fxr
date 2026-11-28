@@ -42,6 +42,6 @@ The offline path is deterministic: it *seeks* the transport clock frame by frame
 
 ## Where it surfaces
 
-The rail footer's **Output** tab (`src/editor/shell/panels/EditorFooter.jsx`): Aspect dropdown, `@Nx` scale dropdown, then Export PNG / Export loop (webm) / Record / Batch export. The document `.json` save/open lives in the File menu — its format is documented under [[../11-persistence/INDEX|persistence]], not here (it emits the frame *spec*, not pixels).
+The rail footer's **Output** tab (`_tmp/2026-11-28-old-chrome/src/editor/shell/panels/EditorFooter.jsx`): Aspect dropdown, `@Nx` scale dropdown, then Export PNG / Export loop (webm) / Record / Batch export. The document `.json` save/open lives in the File menu — its format is documented under [[../11-persistence/INDEX|persistence]], not here (it emits the frame *spec*, not pixels).
 </content>
 </invoke>

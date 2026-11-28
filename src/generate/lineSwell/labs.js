@@ -23,7 +23,26 @@ const rowOf = (c, section) => ({
   ...(c.options && c.editor === 'enum' ? { options: c.options.map((o) => ({ value: o, label: o })) } : {}),
   ...(c.unit ? { format: (v) => `${v}${c.unit === '°' ? '°' : ` ${c.unit}`}` } : {}),
 })
-const paramsOf = (spec) => spec.sections.flatMap((s) => s.controls.map((c) => rowOf(c, s.title)))
+/* THE 12-ROW AND 10-ROLL RULE (plan 42) where these rows meet the tab rail (the Randomiser): his Tweaks panel reads the
+   spec, not these rows, so neither flag changes it. Sections open in his order while the rows fit 12 (a closed one is one
+   row). Randomize all is his board's own roll where it has one: `random` (his Random set) picks and mixes his rolls, the
+   rest holds. A board without one rolls its first 10 values outside Time and Color. A section named for a source
+   ("Shape source", "Wave source: oscillator A") is drawn while that source is picked, as his engine reads it. */
+const ROLL_CAP = 10, ROW_CAP = 12
+const paramsOf = (spec) => {
+  const src = spec.sections.flatMap((s) => s.controls).find((c) => c.name === 'source')
+  const sourceOf = (s) => { const x = s.title.match(/^(\w+) source/)?.[1].toLowerCase(); return src?.options?.includes(x) ? x : null }
+  const shown = Math.max(...(src?.options ?? [null]).map((o) => spec.sections.filter((s) => !sourceOf(s) || sourceOf(s) === o).length))
+  let room = ROW_CAP - shown
+  const open = new Set(spec.sections.filter((s) => s.controls.length - 1 <= room && ((room -= s.controls.length - 1), true)).map((s) => s.title))
+  const own = spec.sections.some((s) => s.controls.some((c) => c.name === 'random'))
+  let rolls = 0
+  return spec.sections.flatMap((s) => s.controls.map((c) => {
+    const row = rowOf(c, s.title), x = sourceOf(s)
+    const rolled = own ? c.name === 'random' : row.type === 'color' || s.title === 'Color' || (s.title !== 'Time' && rolls++ < ROLL_CAP)
+    return { ...row, ...(open.has(s.title) ? {} : { collapsed: true }), ...(rolled ? {} : { noRandom: true }), ...(x ? { when: (l) => (l.source ?? src.default) === x } : {}) }
+  }))
+}
 /* the layer's values under his names, for the engine and the panel */
 export const boardValues = (spec, p) => Object.fromEntries(spec.sections.flatMap((s) => s.controls.map((c) => [c.name, p[keyOf(c.name)]])))
 const firstWords = (t) => t.split(/[,:]/)[0]

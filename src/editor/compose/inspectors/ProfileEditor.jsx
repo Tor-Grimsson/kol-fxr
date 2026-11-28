@@ -1,4 +1,5 @@
-import { BezierPathEditor, LabeledControl } from '@kolkrabbi/kol-component'
+import { LabeledControl } from '@kolkrabbi/kol-component'
+import BezierPathEditor from './BezierPathEditor'
 import { useControlSize } from '../../params/controlSize'
 import { DEFAULT_CURVE } from '../../../loops/pattern/fields/organicField.js'
 

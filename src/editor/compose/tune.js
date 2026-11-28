@@ -27,7 +27,7 @@ export const tunable = (l) => !!l && ((l.type === 'shape' && !!shapeToPathNodes(
 /* the layer's own outline, layer-local: its rings */
 export function outlineRings(l) {
   if (l?.type === 'path') return l.closed ? [l.nodes ?? [], ...(l.holes ?? [])] : null
-  if (l?.type === 'shape') { const g = shapeToPathNodes(l); return g?.closed ? [g.nodes] : null }
+  if (l?.type === 'shape') { const g = shapeToPathNodes(l); return g?.closed ? [g.nodes, ...(g.holes ?? [])] : null }
   return null
 }
 

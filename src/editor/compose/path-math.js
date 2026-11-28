@@ -1,8 +1,7 @@
-/* path-math — RE-EXPORTED from @kolkrabbi/kol-component since 2026-09-03
- * (editor-panels-the-held-specs B2). The geometry moved to the DS with
- * `PathNodeOverlay` so the overlay and this engine share one implementation;
- * nothing here computes anything. Peer floor: kol-component >= 0.197.0. */
+/* path-math — fxr's own since plan 58 W1.1 (2026-11-28): the geometry and `PathNodeOverlay` came back from
+ * @kolkrabbi/kol-component into `compose/vector/`, where the editor's vector tools grow. This file stays the one door
+ * the rest of the editor imports the path functions through. */
 export {
   pathD, pathBounds, shiftNode, normalizePath, scalePathNodes, normalizePathRings,
   rotatePathNodes, dist, nearestSegmentT, splitSegment, smoothNode,
-} from '@kolkrabbi/kol-component'
+} from './vector/pathMath.js'

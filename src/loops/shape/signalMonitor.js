@@ -14,12 +14,12 @@ const BOARD = [
 const WAVE_ROWS = BOARD.flatMap((b, n) => {
   const i = n + 1, s = `Wave ${i}`
   return [
-    { key: `amp${i}`, label: 'Height', type: 'range', min: 0, max: 0.5, step: 0.005, default: b.amp, section: s },
+    { key: `amp${i}`, collapsed: true, label: 'Height', type: 'range', min: 0, max: 0.5, step: 0.001, default: b.amp, section: s },
     { key: `cycles${i}`, label: 'Waves across', type: 'range', min: 0, max: 12, step: 0.01, default: b.cycles, section: s },
     { key: `phase${i}`, label: 'Phase', type: 'range', min: -3.14, max: 3.14, step: 0.01, default: b.phase, section: s },
-    { key: `speed${i}`, label: 'Drift', type: 'range', min: -2, max: 2, step: 0.01, default: b.speed, section: s },
-    { key: `dots${i}`, label: 'Dots', type: 'range', min: 0, max: 300, step: 1, default: b.dots, section: s },
-    { key: `dot${i}`, label: 'Dot size', type: 'range', min: 0, max: 0.03, step: 0.0005, default: b.dot, section: s },
+    { key: `speed${i}`, noRandom: true, label: 'Drift', type: 'range', min: -2, max: 2, step: 0.01, default: b.speed, section: s },
+    { key: `dots${i}`, noRandom: true, label: 'Dots', type: 'range', min: 0, max: 300, step: 1, default: b.dots, section: s },
+    { key: `dot${i}`, noRandom: true, label: 'Dot size', type: 'range', min: 0, max: 0.03, step: 0.00005, default: b.dot, section: s },
   ]
 })
 
@@ -35,13 +35,13 @@ export default {
     { key: 'c1', label: 'Wave 1', type: 'color', role: 'accent', default: '#f6c453', section: 'Color' },
     { key: 'c2', label: 'Wave 2', type: 'color', role: 'fg', default: '#ffffff', section: 'Color' },
     { key: 'c3', label: 'Wave 3', type: 'color', role: 'warm', default: '#999999', section: 'Color' },
-    { key: 'frame', label: 'Frame', type: 'range', min: 0.2, max: 1, step: 0.01, default: 0.9, section: 'Grid' },
-    { key: 'cols', label: 'Columns', type: 'range', min: 0, max: 240, step: 1, default: 118, section: 'Grid' },
-    { key: 'rows', label: 'Rows', type: 'range', min: 0, max: 120, step: 1, default: 47, section: 'Grid' },
-    { key: 'gridLine', label: 'Grid line', type: 'range', min: 0, max: 4, step: 0.05, default: 0.75, section: 'Grid' },
+    { key: 'frame', noRandom: true, label: 'Frame', type: 'range', min: 0.2, max: 1, step: 0.01, default: 0.9, section: 'Grid' },
+    { key: 'cols', noRandom: true, label: 'Columns', type: 'range', min: 0, max: 240, step: 1, default: 118, section: 'Grid' },
+    { key: 'rows', noRandom: true, label: 'Rows', type: 'range', min: 0, max: 120, step: 1, default: 47, section: 'Grid' },
+    { key: 'gridLine', noRandom: true, label: 'Grid line', type: 'range', min: 0, max: 4, step: 0.05, default: 0.75, section: 'Grid' },
     { key: 'waves', label: 'Waves', type: 'range', min: 1, max: 3, step: 1, default: 3, section: 'Waves' },
-    { key: 'line', label: 'Wave line', type: 'range', min: 0, max: 6, step: 0.25, default: 1, section: 'Waves' },
-    { key: 'centre', label: 'Centre', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, section: 'Waves' },
+    { key: 'line', noRandom: true, label: 'Wave line', type: 'range', min: 0, max: 6, step: 0.25, default: 1, section: 'Waves' },
+    { key: 'centre', noRandom: true, label: 'Centre', type: 'range', min: 0, max: 1, step: 0.01, default: 0.5, section: 'Waves' },
     ...WAVE_ROWS,
     { key: 'loopLength', label: 'Loop length', type: 'range', min: 2, max: 120, step: 0.5, default: 36, format: (v) => `${v} s`, noRandom: true, section: 'Motion' },
   ],

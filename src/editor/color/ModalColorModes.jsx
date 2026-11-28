@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { CloseButton, FullscreenOverlay, ModalShell } from '@kolkrabbi/kol-component'
+import { CloseButton, ModalShell } from '@kolkrabbi/kol-component'
+import { FullscreenOverlay } from '@kolkrabbi/kol-component'
 import { PaletteBody } from './PaletteBody'
 
 /**

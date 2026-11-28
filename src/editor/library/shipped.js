@@ -60,7 +60,8 @@ const LABS_PICKS = [
   ['Effects', 'Pattern', 'optic', (ps) => ps.find((p) => p.sub === 'Mesh Gradient')],
   ['Generative', 'Scanline', 'scanline'],
   ['Generative', 'Loops', 'shape'],
-  ['Generative', 'Math', 'math'],
+  /* the first picture, not the Oscilloscope: a tool's trace is empty at the cover's first frame */
+  ['Generative', 'Math', 'math', (ps) => ps.find((p) => !isToolPreset(p))],
   ['Generative', 'Penrose', 'penrose'],
   ['Generative', 'Flow', 'flow'],
   ['Generative', 'Gradients', 'gradients'],

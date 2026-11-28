@@ -17,6 +17,7 @@ import { resolveCssVar } from '../color/cssVar'
 import { frameSpec, FRAME_MODEL, membersOf } from './frame'
 import { hasStyles } from './styles'
 import { expandLayersDeep, LAYER_MODEL } from './layerModel'
+import { findLayerDeep } from './helpers'
 
 /**
  * useComposeFile — the compose frame's save / save-as / export actions,
@@ -72,6 +73,16 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
  * (`warmImageSrcs`, async), then swap every photo's src for its data URL on the sync build.
  * Video stays out: build.js draws the live <video> frame itself. */
 const srcData = new Map()   /* src → data URL; ponytail: unbounded, one entry per distinct photo in a session */
+/* the bake's videos (plan 59 W3.2: a video fill draws as a video layer, LayerRenderer VideoPhotoLayer): each paused
+   <video> set to the frame's time in the loop, through the layer's trim window and rate, wrapped in it, so the webm
+   carries the clip moving; build.js draws the element's current frame. `byId` finds the layer (a fill's is its shape) */
+const seekVideos = (sec, byId) => Promise.all([...document.querySelectorAll('video[data-layer-id]')].map((v) => {
+  const l = byId(v.dataset.layerId), d = v.duration
+  if (!l || !(d > 0) || !Number.isFinite(d)) return null
+  const a = Math.min(1, Math.max(0, l.trimIn ?? 0)) * d, b = Math.max(a + 0.05, Math.min(1, Math.max(0, l.trimOut ?? 1)) * d)
+  v.pause()
+  return new Promise((done) => { v.addEventListener('seeked', done, { once: true }); setTimeout(done, 500); v.currentTime = a + ((sec * (l.playbackRate ?? 1)) % (b - a)) })
+}))
 const isStillPhoto = (l) => l.type === 'photo' && l.srcType !== 'video' && l.srcType !== 'webcam' && typeof l.src === 'string' && !l.src.startsWith('data:')
 const toDataUrl = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob) })
 async function warmImageSrcs(layers) {
@@ -357,6 +368,7 @@ export function useComposeFile() {
     try {
       for (let i = 0; i < N; i++) {
         transport.seek(i / N)
+        await seekVideos((i / N) * transport.getLoopSeconds(), (id) => findLayerDeep(layers, id))
         /* Double rAF — the first fires around React's seek re-render commit,
          * the second after the passive effects that repaint kinetic/filter
          * layer canvases have flushed; a single rAF can snapshot the

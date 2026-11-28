@@ -156,6 +156,61 @@ export function booleanCombine(layers, op) {
   }
 }
 
+/* ── SHAPE BUILDER (plan 58 W5.2, 2026-11-28; Figma's More › Shape builder) ───────────────────────────────── */
+
+/* a paper item → our `{ nodes, holes }` (the largest ring is the outer one), or null when it is empty */
+function itemToGeo(item) {
+  const paths = (item.className === 'CompoundPath' ? item.children : [item]).filter((p) => p.segments && p.segments.length >= 2)
+  if (!paths.length) return null
+  const rings = paths.map(pathToRing)
+  rings.sort((a, b) => ringArea(b) - ringArea(a))
+  return { nodes: rings[0], holes: rings.length > 1 ? rings.slice(1) : null }
+}
+const geoToItem = (g) => { const it = paper.PathItem.create([g.nodes, ...(g.holes ?? [])].map((r) => pathD(r, true)).join(' ')); it.fillRule = 'evenodd'; return it }
+const geoD = (g) => [g.nodes, ...(g.holes ?? [])].map((r) => pathD(r, true)).join(' ')
+
+/* THE REGIONS overlapping layers cut each other into (layers in z-order, bottom first): every area that is inside a
+ * different set of the shapes is its own region. Two overlapping circles give three: each one's own part and the
+ * lens. Returns [{ nodes, holes, d, src }] in CANVAS coords; `src` is the index of the topmost layer covering the
+ * region (its paint is the region's). */
+export function partitionLayers(layers) {
+  ensurePaper()
+  const items = layers.map(layerToPaperItem)
+  let regions = [] /* { item, src } */
+  try {
+    if (items.some((i) => !i)) return []
+    items.forEach((shape, si) => {
+      const next = []
+      let rest = shape.clone({ insert: false })
+      for (const r of regions) {
+        const both = r.item.intersect(shape, { insert: false })
+        const only = r.item.subtract(shape, { insert: false })
+        if (Math.abs(both.area) > 0.5) next.push({ item: both, src: si }); else both.remove()
+        if (Math.abs(only.area) > 0.5) next.push({ item: only, src: r.src }); else only.remove()
+        const less = rest.subtract(r.item, { insert: false }); rest.remove(); rest = less
+        r.item.remove()
+      }
+      if (Math.abs(rest.area) > 0.5) next.push({ item: rest, src: si }); else rest.remove()
+      regions = next
+    })
+    return regions.map((r) => { const g = itemToGeo(r.item); return g ? { ...g, d: geoD(g), src: r.src } : null }).filter(Boolean)
+  } finally {
+    items.forEach((i) => i?.remove())
+    regions.forEach((r) => r.item.remove())
+  }
+}
+
+/* several regions made one (Shape builder's drag): `{ nodes, holes }`, or null */
+export function uniteGeos(geos) {
+  ensurePaper()
+  if (!geos.length) return null
+  let acc = geoToItem(geos[0])
+  for (let i = 1; i < geos.length; i++) { const it = geoToItem(geos[i]); const next = acc.unite(it, { insert: false }); acc.remove(); it.remove(); acc = next }
+  const g = itemToGeo(acc)
+  acc.remove()
+  return g
+}
+
 /* Anchor bbox across all rings — {x, y, w, h} in the rings' own coord space. */
 function ringsBounds(rings) {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity

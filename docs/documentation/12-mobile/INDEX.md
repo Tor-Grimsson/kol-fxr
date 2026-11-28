@@ -21,9 +21,9 @@ covers:
   - why the session is ephemeral (persistDraft)
 sources:
   - src/App.jsx
-  - src/editor/mobile/device.js
-  - src/editor/mobile/MobileView.jsx
-  - src/editor/mobile/MobileOverlay.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/mobile/device.js
+  - _tmp/2026-11-28-old-chrome/src/editor/mobile/MobileView.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/mobile/MobileOverlay.jsx
   - src/editor/shell/Canvas.jsx
   - src/editor/params/TransportBar.jsx
 related:
@@ -43,7 +43,7 @@ editor untouched. The fork is a hard branch at the entry, not responsive CSS.
 
 ## The gate — capability, not width
 
-`src/editor/mobile/device.js` decides; `src/App.jsx` routes.
+`_tmp/2026-11-28-old-chrome/src/editor/mobile/device.js` decides; `src/App.jsx` routes.
 
 - **`isMobileDevice()`** — `matchMedia('(pointer: coarse)')` **and** `navigator.maxTouchPoints > 0`. A tablet with a keyboard/trackpad reports a *fine* primary pointer and gets the desktop editor natively. There are **no `@media (max-width)` breakpoints** — the decision is input capability.
 - **`isTabletSized()`** — `min(screen.width, screen.height) >= 600`. Only gates whether the desktop opt-in is offered (phones don't get it).
@@ -63,7 +63,7 @@ choice across plain (no-param) reloads: `goDesktop` sets it, `goMobile` /
 
 ## The three screens
 
-`src/editor/mobile/MobileView.jsx`.
+`_tmp/2026-11-28-old-chrome/src/editor/mobile/MobileView.jsx`.
 
 1. **Entry** — *Insert image/video* · *Generate* (· *Use desktop editor*, tablet-sized only).
 2. **Category** — the `GENERATIVE_TREE` types as buttons, then **Generate** (plan 54): the dice picks a style and a preset and rolls it (`randomGenerate`); live, its Generate tab reads Preset · Style · Randomize all · Reset, the style's `hold` keys never rolled and a roll that draws nothing re-rolled from its seed (`editor/generate/labsGenerate.js`).
@@ -77,7 +77,7 @@ removes each layer individually (freeing any video clip) and returns to entry.
 
 ## The overlay
 
-`src/editor/mobile/MobileOverlay.jsx` — one see-through, **borderless** modal
+`_tmp/2026-11-28-old-chrome/src/editor/mobile/MobileOverlay.jsx` — one see-through, **borderless** modal
 (`color-mix(var(--kol-surface-primary) 35%, transparent)` + blur); content
 split into `SegmentedToggle` tabs so only one concern shows at once.
 

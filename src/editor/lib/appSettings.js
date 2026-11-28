@@ -43,6 +43,9 @@ const DEFAULTS = {
   /* THE EDITOR'S STYLE (plan-2026-11-19-kolbox-whats-left C3): 'default' | 'kolbox', the Style row in Settings. A host
      reads it to mount `<DesignEditor variant>`; a `variant` prop the host passes wins. Never the theme. */
   style: 'default',
+  /* WRITE'S DEFAULTS (plan 66 7.2): what a new document's page starts with, { paper, ink, margins: { l, r, t, b } };
+     unset, the app's own */
+  writePage: null,
 }
 
 function load() {

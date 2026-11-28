@@ -64,6 +64,13 @@ export default defineConfig({
     include: [
       '@kolkrabbi/kol-component > react-syntax-highlighter',
       '@kolkrabbi/kol-component > embla-carousel-react',
+      /* the writer's (plan 61): found only when its lazy chunk loads, they made the dev server re-optimize and reload
+         the page on the first visit to #/write */
+      '@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-css', '@codemirror/lang-javascript',
+      '@codemirror/lang-json', '@codemirror/lang-python', '@codemirror/lang-yaml', '@codemirror/language',
+      '@codemirror/legacy-modes/mode/shell', '@codemirror/lint', '@codemirror/state', '@codemirror/theme-one-dark',
+      '@codemirror/view', '@replit/codemirror-minimap', 'react-markdown', 'remark-gfm',
+      'react-syntax-highlighter', 'react-syntax-highlighter/dist/esm/styles/prism',
     ],
   },
   // /media → the kol-media CDN, same-origin so photo filters can getImageData

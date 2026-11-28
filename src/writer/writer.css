@@ -1,0 +1,55 @@
+/* WRITE'S SHEET (plan 65 1.1): only what a document's own content needs. Write's frame is fxr's parts on kolbox's
+   tokens (utilities); the old app's colour map and its imported type classes are gone (the file as it was is in
+   _tmp/2026-11-28-plan65/retired/writer.before-two.css.txt). */
+
+/* Tailwind never scans node_modules: the KOL parts Write draws that fxr's sheet does not already source */
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/CodeBlock.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Figure.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/CommandOverlay.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/QuantityInput.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MediaPlayer.jsx";
+
+/* THE MARKDOWN PREVIEW'S CODE AND FIGURES: a fenced block and an image are the DS's CodeBlock and Figure in their
+   document look, which read their inks from these names. Inside Write's content (`.write-type`) they read the page's
+   own: its ground, ink, the muted ink, the one edge and the accent. Set on the content only, never on the frame. */
+.write-type {
+  --kol-folio-paper: var(--kol-surface-primary);
+  --kol-folio-surface: var(--kol-kolbox-field);
+  --kol-folio-ink: var(--kol-surface-on-primary);
+  --kol-folio-muted: var(--kol-oq-64);
+  --kol-folio-rule: var(--kol-kolbox-line);
+  --kol-folio-green: var(--kol-accent-primary);
+  --kol-folio-mint: var(--kol-accent-tint);
+}
+
+/* THE STYLESET (plan 65 W7): Body and Heading 1 to 4, one set for Text's page (`.rich-page`) and Markdown's preview, so a
+   level reads the same in both. A style is the block's tag. Each level one step in size, weight and the room above it;
+   Body the smallest. Colour is the ground's ink (inherited). A size set on a block in Text (its inline style) still wins. */
+.write-type { font-size: 16px; line-height: 1.5; }
+.write-type p { margin: 0 0 8px; font-size: 16px; font-weight: 400; line-height: 1.5; }
+/* a list item is Body (plan 66 14.1): without it an item took the page's own weight, 500 */
+.write-type li { font-size: 16px; font-weight: 400; line-height: 1.5; }
+.write-type h4 { margin: 16px 0 6px; font-size: 18px; font-weight: 500; line-height: 1.4; }
+.write-type h3 { margin: 24px 0 8px; font-size: 21px; font-weight: 600; line-height: 1.35; }
+.write-type h2 { margin: 32px 0 10px; font-size: 26px; font-weight: 700; line-height: 1.3; }
+.write-type h1 { margin: 40px 0 12px; font-size: 34px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+.write-type > :first-child { margin-top: 0; }
+
+/* THE TEXT COLOUR BUTTON (plan 66 11.1): kol-icons' `text-color` glyph, its bar (the last line it draws) in the picked
+   colour, as the letter's bar was. An SVG's own path cannot take a utility, so this one rule */
+[data-write-ink] svg path:last-child { stroke: var(--write-ink); }
+
+/* A LIST'S MARKS BY LEVEL (plan 66 10.1): three deep and then round again, bullets a disc, a ring, a square, numbers
+   1., a., i.; a level is any list inside a list, in Text's page and Markdown's preview */
+.write-type ul { list-style-type: disc; }
+.write-type ol { list-style-type: decimal; }
+.write-type :is(ul, ol) ul { list-style-type: circle; }
+.write-type :is(ul, ol) ol { list-style-type: lower-alpha; }
+.write-type :is(ul, ol) :is(ul, ol) ul { list-style-type: square; }
+.write-type :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) ul { list-style-type: disc; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: decimal; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul { list-style-type: circle; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-alpha; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ul { list-style-type: square; }
+.write-type :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }

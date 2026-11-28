@@ -2,4 +2,8 @@
    same two lines apps/editor/src/kolbox.css carries; built by vite.kolbox.config.js after the library build. A host loads
    it only under the kolbox style, beside dist/design-editor.css. */
 @import "tailwindcss";
-@import "./editor/kolbox/kolbox.css";
+@import "./editor/kolbox.css";
+/* Monitor's class packs (plan 57): see the file */
+@import "./monitor/monitor.css";
+/* the writer's (plan 61): see the file */
+@import "./writer/writer.css";

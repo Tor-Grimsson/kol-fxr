@@ -1,0 +1,44 @@
+import { IconLoader } from '@kolkrabbi/kol-icons'
+import Icon from './Icon.jsx'
+
+/* NavRow: fxr's own navigation row (the user, 2026-11-28: "WHY wouldnt we OWN OUR OWN NAVIGATION"). Home's rail drew
+   KOL's TreeRow, a tree's row, whose selected look is the same field fill as its hover, so the place on screen read as a
+   hover that was stuck. His ruling (2026-11-28, "remove the fucking STATE on RECENTS"): the row has ONE state, the
+   hover's light fill (fg-04). The place on screen carries no fill, no accent, no bar and no other mark: at rest it reads
+   as every other row (`selected` only sets aria-current). `lit`: files are being dragged over it (the field fill).
+   Every list you go somewhere from draws it (plan 64 1.1); the trees draw TreeRow (ui/TreeRow.jsx).
+   size: the box of the TreeRow size the list drew (kolbox's ListRow): xs 24 (the 16 glyph 8 in, 8 to the label; the
+   selected label in the heading weight), sm 28 (the 18 glyph 6 in, 10 to the label, muted at rest; Home's rail), md 30
+   (16, 6 in, 8), lg 40 (20, 12 in, 12; 16 / 22 in the muted ink). Type 11 / 16 (text-row), radius 4. Hover fills when
+   enabled (md, lg and links always).
+   `count`: the meta role at the right; `trailing`: nodes after it. `href`: the row is a link through `linkComponent` (a
+   router's Link, given `to`; else an anchor). Other props land on the row (data-*, onDoubleClick, onContextMenu, title). */
+const SIZE = {
+  xs: { row: 'h-6 gap-2 pl-2', icon: 16 },
+  /* Home's rail, on Figma's own file-browser row (read in Chrome's dev tools, 2026-11-28): a 28 pill in a 32 pitch, the
+     glyph's 24 box 12 in from the rail and the label 8 after it (44), the glyph in the full ink, 11 / 16 at 450,
+     antialiased. Our 18 glyph sits centred where that 24 box is: 7 in from the pill, 11 to the label. */
+  sm: { row: 'h-7 gap-[11px] pl-[7px] antialiased', icon: 18 },
+  md: { row: 'h-7.5 gap-2 pl-[6px]', icon: 16 },
+  lg: { row: 'h-10 gap-3 pl-3', icon: 20 },
+}
+const FOCUS = 'outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent'
+
+export default function NavRow({ size = 'sm', icon, label, selected = false, lit = false, disabled = false, onClick, count, trailing, href, linkComponent: Link = 'a', expanded, onToggle, className = '', ...rest }) {
+  const Tag = href != null ? Link : 'button'
+  const own = href != null ? (Link === 'a' ? { href } : { to: href }) : { type: 'button', disabled }
+  const v = SIZE[size] ?? SIZE.sm
+  const lg = size === 'lg'
+  const type = lg ? 'text-[16px] leading-[22px] [font-weight:var(--kol-kolbox-label-weight,500)]' : 'text-row'
+  const ink = lg ? 'text-muted hover:text-text' : 'text-text'
+  const hover = lg || size === 'md' || href != null ? 'hover:bg-hover' : 'enabled:hover:bg-hover'
+  return (
+    <Tag {...own} aria-current={selected || undefined} onClick={onClick} data-nav-row
+      className={`relative flex w-full min-h-(--kol-kolbox-ctl) min-w-0 shrink-0 items-center rounded-control pr-2 text-left ${v.row} ${type} ${ink} ${hover} ${FOCUS} disabled:opacity-40 ${lit ? 'bg-field' : ''} ${className}`.trim()} {...rest}>
+      {icon && <Icon name={icon} size={v.icon} />}
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {count != null && <span className="shrink-0 font-mono text-meta text-muted tabular-nums">{count}</span>}
+      {trailing}
+    </Tag>
+  )
+}

@@ -157,6 +157,9 @@ const LOOP_BOARDS = [
 ]
 const canvas = JSON.parse(fs.readFileSync(path.join(dir, 'canvas.json'), 'utf8'))
 const pageName = (board) => canvas.pages.find((p) => p.id === canvas.boards[`${board}.dc.html`].page).name
+/* his Ribbon board steps Wavelength by 0.05 from 0.1 and defaults it to 0.78, which that grid cannot reach: its step is
+   0.01 here so the slider holds the default (params/schemas.check.mjs) */
+const STEP = { 'ribbon.wavelength': 0.01 }
 const loops = {}
 for (const [id, board, clock] of LOOP_BOARDS) {
   const { props, title, call, rot } = readBoard(board)
@@ -166,7 +169,7 @@ for (const [id, board, clock] of LOOP_BOARDS) {
     let s = sections.find((x) => x.title === c.section)
     if (!s) sections.push(s = { title: c.section, controls: [] })
     const { section: _s, ...rest } = c
-    s.controls.push({ name, ...rest })
+    s.controls.push({ name, ...rest, ...(STEP[`${id}.${name}`] ? { step: STEP[`${id}.${name}`] } : {}) })
   }
   loops[id] = { board, title, page: pageName(board), call, clock, frame: { w: props.$preview.width, h: props.$preview.height, ...(rot ? { rot } : {}) }, sections }
 }

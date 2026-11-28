@@ -22,7 +22,7 @@ sources:
   - src/loops/gl/phase.js
   - src/loops/gl/catalog.js
   - src/loops/field/camera.js
-  - src/editor/compose/inspectors/ParametersPanel.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/compose/inspectors/ParametersPanel.jsx
 related:
   - "[[INDEX|generative]]"
   - "[[01-loop-layer|the loop layer]]"

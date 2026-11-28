@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useZoom } from '../shell/zoomStore'
-import { SelectionOverlay } from '@kolkrabbi/kol-component'
+import SelectionOverlay from './SelectionOverlay.jsx'
 import { useVariant as useChrome } from '../variant.js'
 
 /* THE FRAME'S CHROME (plan-2026-11-18-kolbox-system 28.1, 28.2; his design 149:26890, SelectionBox 28:9356): the

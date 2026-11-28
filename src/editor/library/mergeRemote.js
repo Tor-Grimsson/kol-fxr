@@ -49,3 +49,13 @@ export function mergeRemote(local, rows) {
   }
   return { next, pushes }
 }
+
+/* plan 61 4.2: a file's versions, this browser's (`local`, each with its IndexedDB `key`) and the account's (`remote`),
+ * one per id, newest first, at most `max`. An account-only row's `key` is its id. A local row from before 4.2 has no id
+ * and is always kept. */
+export function mergeVersions(local, remote, max = 30) {
+  const ids = new Set((local || []).map((r) => r.id).filter(Boolean))
+  const at = (r) => r.recordedAt ?? r.at
+  return [...(local || []), ...(remote || []).filter((r) => !ids.has(r.id)).map((r) => ({ ...r, key: r.id }))]
+    .sort((a, b) => at(b) - at(a)).slice(0, max)
+}

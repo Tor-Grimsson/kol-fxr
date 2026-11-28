@@ -48,3 +48,19 @@ assert.deepEqual(walk.pushes.filter((p) => p.op === 'remove').map((p) => p.id).s
 // empty both ways
 assert.deepEqual(mergeRemote({ preset: [] }, []), { next: { preset: [] }, pushes: [] })
 console.log('mergeRemote: all checks pass')
+
+// plan 61 4.2 — versions: one per id, newest first, 30 at most, a pre-4.2 local row (no id) kept
+{
+  const { mergeVersions } = await import('./mergeRemote.js')
+  const local = [{ key: 1, id: 'v1', recordedAt: 100, item: { n: 'local' } }, { key: 2, recordedAt: 50, item: {} }]
+  const remote = [{ id: 'v1', recordedAt: 100, item: { n: 'remote' } }, { id: 'v2', recordedAt: 200, item: {} }]
+  const m = mergeVersions(local, remote)
+  assert.deepEqual(m.map((r) => r.key), ['v2', 1, 2])
+  assert.equal(m[1].item.n, 'local')
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: `r${i}`, recordedAt: i }))
+  const t = mergeVersions([], many)
+  assert.equal(t.length, 30)
+  assert.equal(t[0].id, 'r39'); assert.equal(t[29].id, 'r10')
+  assert.deepEqual(mergeVersions([], undefined), [])
+}
+console.log('mergeVersions ok')

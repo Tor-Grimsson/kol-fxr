@@ -17,7 +17,7 @@ covers:
   - the SettingsFileTab input + naming caveat
 sources:
   - src/editor/compose/useComposeFile.js
-  - src/editor/shell/panels/EditorFooter.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/panels/EditorFooter.jsx
   - src/editor/lib/download.js
 related:
   - "[[INDEX|persistence]]"

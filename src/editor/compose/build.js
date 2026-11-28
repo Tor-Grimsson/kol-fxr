@@ -21,13 +21,15 @@ import { ASPECTS }    from '../shell/aspects'
 import { resolveColor, CANVAS_W } from './state'
 import { copyMatrices } from '../../generate/repeat.js'
 import { expandLayer, hasVehicles, paintStack } from './layerModel'
-import { strokeOutset, strokeRing, strokeRingSvg } from './stroke'
+import { pathStrokeSvg, strokeOutset, strokeRing, strokeRingSvg } from './stroke'
 
 /* the document's layers for this build — a repeat layer exports its SOURCE's copies, so it needs the rest */
 let buildLayers = []
 const findDeep = (ls, id) => { for (const l of ls) { if (l.id === id) return l; const c = l.children && findDeep(l.children, id); if (c) return c } return null }
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
-import { hasPaintFill, patternSvg } from './paintFill'
+import { hasPaintFill, paintBackground, patternSvg, resolvedGradient } from './paintFill'
+import { gradientSvg } from './gradient'
+import { paintDraws } from './paintSlot'
 import { applyCase } from '../modes/type/cuts'
 import { familyCssFor } from '../modes/type/families'
 import { paintAlphaExport } from './paint'
@@ -46,6 +48,7 @@ import { transport } from '../params/transport'
 import { pack } from '../packs'
 import { downloadBlob } from '../lib/download'
 import { shapeMorphDef } from '../morph/shape'
+import { regionShapes } from './vector/regions.js'
 
 /* The seam (editor/packs.js) — loop and kinetic layers export through their packs; without the
  * pack a loop layer exports nothing (loopById → null) and a kinetic one exports without fonts. */
@@ -89,6 +92,12 @@ function aspectToWH(aspect, customRatio) {
 
 function wrap(layer, body, defs, docW = CANVAS_W, docH = CANVAS_W) {
   if (!body) return ''
+  /* plan 60 W1.1: a painted stroke's paint, masked by the stroke (layerModel strokeCarrier), inside the layer's turn */
+  if (layer._strokeMask && defs) {
+    const id = `kol-smask-${++paintSeq}`
+    defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="${layer.x ?? 0}" y="${layer.y ?? 0}" width="${layer.w ?? 0}" height="${layer.h ?? 0}"><g transform="translate(${layer.x ?? 0} ${layer.y ?? 0})">${strokeMaskSvg(layer._strokeMask)}</g></mask>`)
+    body = `<g mask="url(#${id})">${body}</g>`
+  }
   /* LAYER EFFECTS (plan 32 § 2) — the renderer's own filter, in document space (the layer's box at x,y) */
   let fxAttr = ''
   if (defs && hasLayerEffects(layer)) {
@@ -119,26 +128,29 @@ function wrap(layer, body, defs, docW = CANVAS_W, docH = CANVAS_W) {
   return `<g${opAttr}${styleAttr}${xformAttr}${fxAttr}>${body}</g>`
 }
 
-/* PAINT FILLS (plan 34 § 2) — the gradient / pattern / image / video paint as an SVG fill on the shape's
- * outline, drawn under the layer (whose own fill is cleared, so its stroke sits on top). The video
- * exports its current frame. ponytail: text keeps its solid colour in export. */
+/* plan 60 W1.1: a painted stroke's mask, the stroke alone in white as the solid one exports, in its carrier's px (the
+   layer's box grown by `pad` on every side) */
+export function strokeMaskSvg({ layer: l, pad }) {
+  const body = l.type === 'path' ? pathLayerSvg(l, null)
+    : l.type === 'bool' ? boolLayerSvg(l, null)
+      : l.type === 'frame' ? frameBoxSvg(l, null, null, 1, 0, 0, l.w ?? 0, l.h ?? 0)
+        : shapeLayerSvg(l, null)
+  return `<g transform="translate(${pad} ${pad})">${body}</g>`
+}
+
+/* PAINT FILLS (plan 34 § 2) — the gradient / pattern / image paint as an SVG fill on the shape's
+ * outline, drawn under the layer (whose own fill is cleared, so its stroke sits on top). A picture that fills and a
+ * clip export as the photo layer they draw as (layerModel.js). Text wears the same paint through its glyphs (plan 60
+ * W1.4, textLayerSvg). */
 const paintless = (layer) => (hasPaintFill(layer) ? { ...layer, color: null } : layer)
 let paintSeq = 0
-function paintFillSvg(layer, palette, defs) {
-  if (!hasPaintFill(layer)) return ''
-  const d = canvasOutline(layer)
-  if (!d) return ''
+/* the paint over the layer's box, unclipped: gradient.js's markup (the stage's own, paintFill paintBackground) or a
+   picture's pattern on the box */
+function paintBoxSvg(layer, palette, defs) {
   const f = layer.fill
   const id = `pf-${++paintSeq}`
   const x = layer.x ?? 0, y = layer.y ?? 0, w = layer.w ?? 0, h = layer.h ?? 0
-  if (f.type === 'gradient' && f.kind !== 'conical') {
-    const a = resolveColor(f.from, palette) ?? '#000000', b = resolveColor(f.to, palette) ?? '#FFFFFF'
-    const stops = `<stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/>`
-    defs.push(f.kind === 'linear' || !f.kind
-      ? `<linearGradient id="${id}" gradientTransform="rotate(${Number(f.angle) || 0} 0.5 0.5)">${stops}</linearGradient>`
-      : `<radialGradient id="${id}"${f.kind === 'radial' ? ` gradientUnits="userSpaceOnUse" cx="${x + w / 2}" cy="${y + h / 2}" r="${Math.min(w, h) / 2}"` : ''}>${stops}</radialGradient>`)
-    return `<path d="${d}" fill="url(#${id})"/>`
-  }
+  if (f.type === 'gradient') return `<g transform="translate(${x} ${y})">${gradientSvg(resolvedGradient(f, palette), w, h, id)}</g>`
   let href = null, pw = w, ph = h, par = 'xMidYMid slice'
   if (f.type === 'pattern') {
     const svg = patternSvg(f, palette)
@@ -149,26 +161,31 @@ function paintFillSvg(layer, palette, defs) {
     href = f.src
     if (f.mode === 'fit') par = 'xMidYMid meet'
     if (f.mode === 'tile') { pw = w * (f.tile ?? 25) / 100; ph = pw; par = 'xMidYMid slice' }
-  } else if (f.type === 'video' || f.kind === 'conical') {
-    /* a frame of the live element: the video, or a conical gradient drawn by canvas */
-    if (typeof document === 'undefined') return ''
-    const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w)); c.height = Math.max(2, Math.round(h))
-    const g = c.getContext('2d')
-    if (f.type === 'video') {
-      const v = document.querySelector(`video[data-fill-video="${layer.id}"]`)
-      if (!v || !v.videoWidth) return ''
-      const k = (f.mode === 'fit' ? Math.min : Math.max)(c.width / v.videoWidth, c.height / v.videoHeight)
-      g.drawImage(v, (c.width - v.videoWidth * k) / 2, (c.height - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k)
-    } else {
-      const grad = g.createConicGradient(((Number(f.angle) || 0) - 90) * Math.PI / 180, c.width / 2, c.height / 2)
-      grad.addColorStop(0, resolveColor(f.from, palette) ?? '#000000'); grad.addColorStop(1, resolveColor(f.to, palette) ?? '#FFFFFF')
-      g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height)
-    }
-    href = c.toDataURL('image/png'); par = 'none'
   }
+  /* a clip exports where it draws, as the photo layer it is (plan 60 1.3, layerModel.js vehiclePaint) */
   if (!href) return ''
   defs.push(`<pattern id="${id}" patternUnits="userSpaceOnUse" x="${x}" y="${y}" width="${pw}" height="${ph}"><image href="${escapeXml(href)}" width="${pw}" height="${ph}" preserveAspectRatio="${par}"/></pattern>`)
-  return `<path d="${d}" fill="url(#${id})"/>`
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id})"/>`
+}
+function paintFillSvg(layer, palette, defs) {
+  if (!hasPaintFill(layer)) return ''
+  const d = canvasOutline(layer)
+  if (!d) return ''
+  const body = paintBoxSvg(layer, palette, defs)
+  if (!body) return ''
+  const id = `pf-${++paintSeq}`
+  defs.push(`<clipPath id="${id}-c"><path d="${d}"/></clipPath>`)
+  return `<g clip-path="url(#${id}-c)">${body}</g>`
+}
+/* text wearing its paint (plan 60 W1.4, the stage's background-clip: text): the paint over the box, masked by the
+   glyphs in white (`glyphs`, markup in the layer's place) */
+function paintTextSvg(layer, palette, defs, glyphs) {
+  if (!defs || !hasPaintFill(layer)) return ''
+  const body = paintBoxSvg(layer, palette, defs)
+  if (!body) return ''
+  const id = `pt-${++paintSeq}`, m = 1e5
+  defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="${-m}" y="${-m}" width="${2 * m}" height="${2 * m}">${glyphs}</mask>`)
+  return `<g mask="url(#${id})">${body}</g>`
 }
 
 function backgroundLayerSvg(layer, palette, w, h) {
@@ -215,6 +232,17 @@ function patternLayerSvg(layer, palette, w, h, idx) {
   return { def, body: fill }
 }
 
+/* WHERE A PICTURE OR A CLIP'S FRAME LIES IN ITS LAYER'S BOX (layer px), from its source size: the crop window when there is
+   one, else the fit (cover fills the box and is centred, contain fits and is centred, fill stretches). The stage
+   (LayerRenderer's clip and the filter chain's fitted source) and the export both place the frame by it. */
+export function mediaBox(layer, sw, sh) {
+  const w = layer.w ?? 0, h = layer.h ?? 0
+  if (layer.imgW != null) return { x: layer.imgX ?? 0, y: layer.imgY ?? 0, w: layer.imgW, h: layer.imgH ?? h }
+  if (layer.fit === 'fill' || !sw || !sh) return { x: 0, y: 0, w, h }
+  const k = (layer.fit === 'contain' ? Math.min : Math.max)(w / sw, h / sh)
+  return { x: (w - sw * k) / 2, y: (h - sh * k) / 2, w: sw * k, h: sh * k }
+}
+
 function photoLayerSvg(layer, w, h, idx, defs, snapScale) {
   if (!layer.src) return ''
   const lx = layer.x ?? 0
@@ -242,32 +270,14 @@ function photoLayerSvg(layer, w, h, idx, defs, snapScale) {
   if (layer.srcType === 'video' && typeof document !== 'undefined') {
     const live = document.querySelector(`video[data-layer-id="${layer.id}"]`)
     if (!live || !live.videoWidth) return ''
-    /* Cropped video — snapshot the frame at its intrinsic size, then emit
-     * a cropped <image> clipped to the frame (mirrors the cropped-photo
-     * branch below, but with a canvas snapshot instead of layer.src). */
-    if (layer.imgW != null && layer.w != null) {
-      const cc = document.createElement('canvas')
-      cc.width = Math.max(1, Math.round(layer.imgW * snapScale))
-      cc.height = Math.max(1, Math.round(layer.imgH * snapScale))
-      cc.getContext('2d').drawImage(live, 0, 0, cc.width, cc.height)
-      const clipId = `kol-crop-${idx}`
-      defs.push(`<clipPath id="${clipId}"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}"/></clipPath>`)
-      return `<g clip-path="url(#${clipId})"><image href="${escapeXml(cc.toDataURL('image/png'))}" x="${(lx + layer.imgX).toFixed(2)}" y="${(ly + layer.imgY).toFixed(2)}" width="${layer.imgW.toFixed(2)}" height="${layer.imgH.toFixed(2)}" preserveAspectRatio="none"/></g>`
-    }
+    /* the frame drawn where the stage draws it (mediaBox, the one place both read), cut to the layer's box */
     const c = document.createElement('canvas')
     c.width = Math.max(1, Math.round(lw * snapScale))
     c.height = Math.max(1, Math.round(lh * snapScale))
-    const g = c.getContext('2d')
-    const sw = live.videoWidth
-    const sh = live.videoHeight
-    const fit = layer.fit ?? 'cover'
-    if (fit === 'fill') {
-      g.drawImage(live, 0, 0, c.width, c.height)
-    } else {
-      const k = fit === 'contain' ? Math.min(c.width / sw, c.height / sh) : Math.max(c.width / sw, c.height / sh)
-      g.drawImage(live, (c.width - sw * k) / 2, (c.height - sh * k) / 2, sw * k, sh * k)
-    }
-    return `<image href="${escapeXml(c.toDataURL('image/png'))}" x="${lx}" y="${ly}" width="${lw}" height="${lh}"/>`
+    const r = mediaBox({ ...layer, w: lw, h: lh }, live.videoWidth, live.videoHeight)
+    const kx = c.width / lw, ky = c.height / lh
+    c.getContext('2d').drawImage(live, r.x * kx, r.y * ky, r.w * kx, r.h * ky)
+    return `<image href="${escapeXml(c.toDataURL('image/png'))}" x="${lx}" y="${ly}" width="${lw}" height="${lh}" preserveAspectRatio="none"/>`
   }
   /* Cropped photo — explicit crop window (imgX/Y/W/H frame-local): image
    * at its own rect, clipped to the frame. Mirrors PhotoLayer's cropped
@@ -316,7 +326,8 @@ function shapeLayerSvg(layer, palette) {
       ? ` stroke="${stroke}" stroke-width="${sw}"` +
         (layer.strokeDasharray ? ` stroke-dasharray="${layer.strokeDasharray}"` : '') +
         (layer.strokeLinecap   ? ` stroke-linecap="${layer.strokeLinecap}"`     : '') +
-        (layer.strokeLinejoin  ? ` stroke-linejoin="${layer.strokeLinejoin}"`   : '')
+        (layer.strokeLinejoin  ? ` stroke-linejoin="${layer.strokeLinejoin}"`   : '') +
+        (layer.strokeMiterlimit != null ? ` stroke-miterlimit="${layer.strokeMiterlimit}"` : '')
       : ''
     /* a vector effect (or an ellipse arc) draws the shared outline */
     if (drawsAsOutline(layer)) {
@@ -325,7 +336,7 @@ function shapeLayerSvg(layer, palette) {
     /* W6.1: a stroke centred, outside or per side: the fill at the box, then the stroke's own shape */
     const ring = (kind === 'rect' || kind === 'ellipse') && stroke ? strokeRing(layer, lw, lh) : null
     if (ring) {
-      const rest = (layer.strokeDasharray ? ` stroke-dasharray="${layer.strokeDasharray}"` : '') + (layer.strokeLinecap ? ` stroke-linecap="${layer.strokeLinecap}"` : '') + (layer.strokeLinejoin ? ` stroke-linejoin="${layer.strokeLinejoin}"` : '')
+      const rest = (layer.strokeDasharray ? ` stroke-dasharray="${layer.strokeDasharray}"` : '') + (layer.strokeLinecap ? ` stroke-linecap="${layer.strokeLinecap}"` : '') + (layer.strokeLinejoin ? ` stroke-linejoin="${layer.strokeLinejoin}"` : '') + (layer.strokeMiterlimit != null ? ` stroke-miterlimit="${layer.strokeMiterlimit}"` : '')
       const body = kind === 'rect'
         ? `<rect width="${lw.toFixed(2)}" height="${lh.toFixed(2)}"${layer.radius > 0 ? ` rx="${Number(layer.radius).toFixed(2)}"` : ''} fill="${fill}"/>`
         : `<ellipse cx="${(lw / 2).toFixed(2)}" cy="${(lh / 2).toFixed(2)}" rx="${(lw / 2).toFixed(2)}" ry="${(lh / 2).toFixed(2)}" fill="${fill}"/>`
@@ -409,7 +420,12 @@ function pathLayerSvg(layer, palette) {
       (layer.strokeDasharray ? ` stroke-dasharray="${layer.strokeDasharray}"` : '')
     : ''
   const fillRuleAttr = hasHoles ? ' fill-rule="evenodd"' : ''
-  return `<path transform="translate(${(layer.x ?? 0).toFixed(2)} ${(layer.y ?? 0).toFixed(2)})" d="${d}" fill="${fill}"${fillRuleAttr}${strokeAttrs}/>`
+  const at = `transform="translate(${(layer.x ?? 0).toFixed(2)} ${(layer.y ?? 0).toFixed(2)})"`
+  /* plan 58: the painted regions under the path, as on screen */
+  const regions = regionShapes(layer).map((r) => `<path ${at} d="${r.d}" fill="${resolveColor(r.color, palette) ?? r.color}"/>`).join('')
+  /* plan 59 W2: the stroke as the canvas draws it, a variable width's outline included (./stroke.js pathStrokeSvg) */
+  const strokeSvg = strokeAttrs ? pathStrokeSvg(layer, d, strokeColor ?? (hasFill ? fill : 'none'), layer.id, { holes: hasHoles }) : ''
+  return `${regions}<path ${at} d="${d}" fill="${fill}"${fillRuleAttr}/>${strokeSvg ? `<g ${at}>${strokeSvg}</g>` : ''}`
 }
 
 /* Bool layer — the live boolean result over `children`, exported as the
@@ -431,7 +447,7 @@ function boolLayerSvg(layer, palette) {
  * the `mono` cut (JetBrains Mono ships woff2-only — opentype.js can't
  * parse it) or a cold cache (sync callers like the eyedropper that never
  * awaited warmTextFonts). foreignObject only renders in browser consumers. */
-function textLayerSvg(layer, palette) {
+function textLayerSvg(layer, palette, defs) {
   const color       = paintAlphaExport(resolveColor(layer.color, palette) ?? '#FFFFFF', layer.fillOpacity, layer.fillHidden)
   const strokeColor = paintAlphaExport(resolveColor(layer.stroke, palette), layer.strokeOpacity, layer.strokeHidden)
   const sw          = layer.strokeWidth ?? 0
@@ -447,7 +463,11 @@ function textLayerSvg(layer, palette) {
       const paths = glyphs.filter((g) => g.d)
         .map((g) => `<path d="${g.d}" transform="translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})"/>`)
         .join('')
-      return `<g transform="translate(${layer.x.toFixed(2)} ${layer.y.toFixed(2)})" fill="${color}" fill-rule="evenodd"${strokeAttrs}>${paths}</g>`
+      const at = `transform="translate(${layer.x.toFixed(2)} ${layer.y.toFixed(2)})"`
+      /* plan 60 W1.4: a paint (a gradient, a picture) through the glyphs, the stroke over it */
+      const painted = paintTextSvg(layer, palette, defs, `<g ${at} fill="#fff" fill-rule="evenodd">${paths}</g>`)
+      if (painted) return `${painted}${strokeAttrs ? `<g ${at} fill="none" fill-rule="evenodd"${strokeAttrs}>${paths}</g>` : ''}`
+      return `<g ${at} fill="${color}" fill-rule="evenodd"${strokeAttrs}>${paths}</g>`
     }
   }
   const font = textLayerFont(layer)
@@ -459,15 +479,21 @@ function textLayerSvg(layer, palette) {
       : ''
     /* an underline's own color fills its lines (textOutline marks them `decoration`) */
     const decoFill = layer.decoration === 'underline' && layer.underlineColor ? ` fill="${resolveColor(layer.underlineColor, palette) ?? layer.underlineColor}"` : ''
-    return `<g transform="translate(${layer.x.toFixed(2)} ${layer.y.toFixed(2)})" fill="${color}"${strokeAttrs}>${paths.map((p) => (typeof p === 'string' ? `<path d="${p}"/>` : `<path d="${p.d}"${decoFill}/>`)).join('')}</g>`
+    const at = `transform="translate(${layer.x.toFixed(2)} ${layer.y.toFixed(2)})"`
+    const marks = paths.map((p) => (typeof p === 'string' ? `<path d="${p}"/>` : `<path d="${p.d}"${decoFill}/>`)).join('')
+    /* plan 60 W1.4: a paint (a gradient, a picture) through the glyphs, an underline in its own colour and the stroke over it */
+    const painted = paintTextSvg(layer, palette, defs, `<g ${at} fill="#fff">${paths.map((p) => (typeof p === 'string' ? `<path d="${p}"/>` : decoFill ? '' : `<path d="${p.d}"/>`)).join('')}</g>`)
+    if (painted) return `${painted}<g ${at} fill="none"${strokeAttrs}>${marks}</g>`
+    return `<g ${at} fill="${color}"${strokeAttrs}>${marks}</g>`
   }
-  return textLayerForeignObject(layer, color, strokeColor, sw)
+  return textLayerForeignObject(layer, color, strokeColor, sw, hasPaintFill(layer) ? paintBackground(layer.fill, palette, layer) : null)
 }
 
 /* Legacy foreignObject writer — styled HTML div + live CSS font. Kept
  * STRICTLY as the fallback (mono cut / un-warmed font cache): it only
  * renders in browser SVG consumers and never in Illustrator/Inkscape/etc. */
-function textLayerForeignObject(layer, color, strokeColor, sw) {
+/* `paint` (plan 60 W1.4): the paint as CSS (paintFill paintBackground), worn through the glyphs as on the stage */
+function textLayerForeignObject(layer, color, strokeColor, sw, paint = null) {
   const family = familyCssFor(layer)   /* family model: RG cut / JetBrains / Google */
   const weight = layer.weight ?? 600
   const italic = layer.italic ? 'italic' : 'normal'
@@ -483,7 +509,7 @@ function textLayerForeignObject(layer, color, strokeColor, sw) {
     ? `-webkit-text-stroke:${sw}px ${strokeColor};paint-order:stroke fill;`
     : ''
   return `<foreignObject x="${layer.x.toFixed(2)}" y="${layer.y.toFixed(2)}" width="${layer.w.toFixed(2)}" height="${layer.h.toFixed(2)}">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;display:flex;align-items:${vAlign};font-family:${family};font-weight:${weight};font-style:${italic};font-size:${size}px;letter-spacing:${track}em;line-height:${lh};text-transform:${tcase};text-align:${align};color:${color};${strokeCss}white-space:pre-wrap;word-wrap:break-word;">${text}</div>
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;display:flex;align-items:${vAlign};font-family:${family};font-weight:${weight};font-style:${italic};font-size:${size}px;letter-spacing:${track}em;line-height:${lh};text-transform:${tcase};text-align:${align};color:${paint ? 'transparent' : color};${paint ? `${Object.entries(paint).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${escapeXml(v)}`).join(';')};-webkit-background-clip:text;background-clip:text;` : ''}${strokeCss}white-space:pre-wrap;word-wrap:break-word;">${text}</div>
 </foreignObject>`
 }
 
@@ -595,8 +621,11 @@ function layerToSvgBody(layer, palette, w, h, idx, defs, snapScale) {
     case 'background': body = backgroundLayerSvg(layer, palette, w, h); break
     /* a frame (frames as objects, C1) where it is drawn as a layer: its fill as a box */
     case 'frame': {
-      const fill = layer.color == null ? null : paintAlphaExport(resolveColor(layer.color, palette), layer.fillOpacity, layer.fillHidden)
-      body = frameBoxSvg(layer, palette, fill, 1, layer.x ?? 0, layer.y ?? 0, layer.w ?? 0, layer.h ?? 0)
+      /* plan 60 W1.2: a frame's paint in place of its colour, under its stroke */
+      const painted = paintDraws(layer.fill)
+      const fill = layer.color == null || painted ? null : paintAlphaExport(resolveColor(layer.color, palette), layer.fillOpacity, layer.fillHidden)
+      body = (painted ? paintFillSvg({ type: 'shape', kind: 'rect', id: layer.id, x: layer.x ?? 0, y: layer.y ?? 0, w: layer.w ?? 0, h: layer.h ?? 0, radius: layer.radius, radii: layer.radii, fill: layer.fill }, palette, defs) : '')
+        + frameBoxSvg(layer, palette, fill, 1, layer.x ?? 0, layer.y ?? 0, layer.w ?? 0, layer.h ?? 0)
       break
     }
     case 'pattern': {
@@ -608,7 +637,7 @@ function layerToSvgBody(layer, palette, w, h, idx, defs, snapScale) {
     case 'shape':      body = paintFillSvg(layer, palette, defs) + shapeLayerSvg(paintless(layer), palette); break
     case 'path':       body = paintFillSvg(layer, palette, defs) + pathLayerSvg(paintless(layer), palette); break
     case 'bool':       body = boolLayerSvg(layer, palette); break
-    case 'text':       body = textLayerSvg(layer, palette); break
+    case 'text':       body = textLayerSvg(layer, palette, defs); break
     case 'group':      body = groupLayerSvg(layer, palette, w, h, idx, defs, snapScale); break
     case 'loop':
     case 'misc':       body = loopLayerSvg(layer, snapScale); break
@@ -664,7 +693,8 @@ function frameBoxSvg(frame, palette, fill, fillOpacity, x, y, w, h) {
  * wherever the frame sits. */
 /* `viewW` (frames as objects, C1): the exported frame's width in page units, its layers given frame-relative; the
  * height follows canvasW by canvasH. Unset, the 1080-wide stage as always. */
-export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = null, canvasW = null, canvasH = null, rasterScale = 1, fill = null, fillOpacity = 1, viewW = null, edge = null }) {
+/* `fillPaint` (plan 60 W1.2): the page's or the frame's paint (a gradient, a picture) over its colour */
+export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = null, canvasW = null, canvasH = null, rasterScale = 1, fill = null, fillOpacity = 1, viewW = null, edge = null, fillPaint = null }) {
   buildLayers = layers
   /* Virtual coordinate space (what layers are positioned in) stays at the
    * 1080-wide baseline; the SVG's width/height carry the real output pixels.
@@ -697,8 +727,10 @@ export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = 
     vb = [(vw - bw) / 2, (vh - bh) / 2, bw, bh]
   } else if (!edge && viewW > 0) {
     let [x0, y0, x1, y1] = [0, 0, vw, vh]
-    for (const l of layers) {
-      if (typeof l.x !== 'number' || l.w == null || l.rotation) continue
+    for (const c of layers) {
+      /* a painted stroke's carrier reaches as far as its stroke, not its grown box (plan 60 W1.1) */
+      const l = c._strokeMask ? { ...c._strokeMask.layer, x: c.x + c._strokeMask.pad, y: c.y + c._strokeMask.pad } : c
+      if (typeof l.x !== 'number' || l.w == null || c.rotation) continue
       const [t, r, b, lf] = strokeOutset(l)
       x0 = Math.min(x0, l.x - lf); y0 = Math.min(y0, l.y - t); x1 = Math.max(x1, l.x + l.w + r); y1 = Math.max(y1, l.y + l.h + b)
     }
@@ -706,18 +738,35 @@ export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = 
   }
   const turn = rot ? ` transform="rotate(${rot.toFixed(2)} ${(vw / 2).toFixed(2)} ${(vh / 2).toFixed(2)})"` : ''
   /* `edge`: the exported frame itself, for its corners and stroke, and each of its fills and strokes (W6.2) */
+  const boxPaint = () => {
+    if (!paintDraws(fillPaint)) return ''
+    const out = paintFillSvg({ type: 'shape', kind: 'rect', id: 'kol-box-paint', x: 0, y: 0, w: vw, h: vh, radius: edge?.radius, radii: edge?.radii, fill: fillPaint }, palette, defs)
+    return out && turn ? `<g${turn}>${out}</g>` : out
+  }
   if (edge) {
     paintStack(edge).forEach((p, i) => {
-      const own = i === 0 ? fill : p.color == null ? null : (() => {
+      /* plan 60 W1.1: a painted stroke draws as its carrier (layerModel strokeCarrier), at the frame's origin, turned with it */
+      if (p._strokeMask) {
+        const c = layerToSvg({ ...p, x: p.x - (edge.x ?? 0), y: p.y - (edge.y ?? 0), rotation: 0 }, palette, vw, vh, `edge${i}`, defs, snapScale)
+        if (c) bodies.push(turn ? `<g${turn}>${c}</g>` : c)
+        return
+      }
+      const own = i === 0 ? (paintDraws(fillPaint) ? null : fill) : p.color == null ? null : (() => {
         const ref = resolveColor(p.color, palette)
         const token = typeof ref === 'string' && ref.match(/^var\((--[^),\s]+)/)
         return paintAlphaExport(token ? (resolveCssVar(token[1]) || null) : ref, p.fillOpacity, p.fillHidden)
       })()
+      /* the paint under the frame's own stroke */
+      if (i === 0) { const bp = boxPaint(); if (bp) bodies.push(bp) }
       const box = frameBoxSvg(p, palette, own, i === 0 ? fillOpacity : 1, 0, 0, vw, vh)
       if (box) bodies.push(turn ? `<g${turn}>${box}</g>` : box)
     })
   }
-  else if (fill) bodies.push(`<rect width="${vw}" height="${vh}" fill="${fill}"${fillOpacity < 1 ? ` fill-opacity="${fillOpacity}"` : ''}/>`)
+  else {
+    if (fill) bodies.push(`<rect width="${vw}" height="${vh}" fill="${fill}"${fillOpacity < 1 ? ` fill-opacity="${fillOpacity}"` : ''}/>`)
+    const bp = boxPaint()
+    if (bp) bodies.push(bp)
+  }
   /* a frame that clips (W5) cuts its layers to its outline; its own stroke is not cut */
   const frameClip = edge && edge.clip !== false
   const at = bodies.length

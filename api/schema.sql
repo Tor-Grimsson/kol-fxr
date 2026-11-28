@@ -48,3 +48,15 @@ CREATE TABLE IF NOT EXISTS invite_requests (
   created_at INTEGER NOT NULL,
   handled_at INTEGER
 );
+
+-- VERSIONS (plan 61 4.2, 2026-11-28): a file's history on the account, one row per version, the newest 30 a file. A database
+-- made before it also needs `api/migrations/0002-versions.sql` once (the same statements).
+CREATE TABLE IF NOT EXISTS versions (
+  id          TEXT PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  file_id     TEXT NOT NULL,
+  at          INTEGER NOT NULL,
+  recorded_at INTEGER NOT NULL,
+  item        TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS versions_user_file ON versions (user_id, file_id, recorded_at);

@@ -18,7 +18,7 @@ covers:
   - the export-specs convention
 sources:
   - src/editor/shell/aspects.js
-  - src/editor/shell/panels/EditorFooter.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/panels/EditorFooter.jsx
 related:
   - "[[INDEX|export]]"
   - "[[01-pipeline|pipeline]]"

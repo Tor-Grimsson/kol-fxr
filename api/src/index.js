@@ -11,7 +11,10 @@
  *   POST   /api/invite-requests/:id/invite  mint a link for that request and close it (signed in)
  *   GET    /api/documents       the user's rows, tombstones included (the client merges, newest wins)
  *   PUT    /api/documents/:id   { kind, name, spec, updatedAt } — upsert; an OLDER put is a no-op
- *   DELETE /api/documents/:id   tombstone: deleted = 1, updated_at = now
+ *   DELETE /api/documents/:id   tombstone: deleted = 1, updated_at = now; the file's versions go with it
+ *   GET    /api/versions?file=:id  that file's versions, newest first (plan 61 4.2)
+ *   PUT    /api/versions/:id    { fileId, at, recordedAt, item } — one row; the same id twice is a no-op, the newest 30 a
+ *                               file are kept, and none within VERSION_GAP of another, nor on a deleted or someone else's file
  *
  * Auth: `Authorization: Bearer <token>` from signin / signup. The token is 32 random bytes; the sessions table keeps
  * only its SHA-256. The shared ADMIN_PASSWORD gate of plan 07 is gone (the old Worker: `_tmp/2026-10-28-accounts/`).
@@ -43,6 +46,8 @@ const SESSION_MS = 90 * 24 * 60 * 60 * 1000
 const INVITE_MS = 7 * 24 * 60 * 60 * 1000
 const PBKDF2_ITERATIONS = 100000 // workerd's ceiling
 const REQUESTS_MAX = 200 // open requests held at once; past it a new one is refused, so the public route cannot fill the table
+const VERSIONS_MAX = 30 // a file's versions kept on the account, as in the browser (src/editor/files/versions.js)
+const VERSION_GAP = 5 * 60 * 1000 // one version per file every 5 minutes at most: the guard on the daily row-write cap
 const AVATAR_MAX = 200000 // a 256px webp data URL is ~20 KB; this only stops a full photo landing in a row
 
 const enc = new TextEncoder()
@@ -131,6 +136,35 @@ async function auth(request, env, cors, action) {
   return json({ ...(await startSession(env, id)), user: publicUser(u) }, 200, cors)
 }
 
+/* VERSIONS (plan 61 4.2): a version is never edited, so it needs no tombstone; it leaves only by the 30 trim or with its
+ * file, whose tombstone is what refuses a stale client's upload afterwards. */
+async function versions(request, env, cors, user, id, url) {
+  if (request.method === 'GET' && !id) {
+    const file = url.searchParams.get('file') || ''
+    const { results } = await env.DB.prepare('SELECT * FROM versions WHERE user_id = ?1 AND file_id = ?2 ORDER BY recorded_at DESC LIMIT ?3')
+      .bind(user.id, file, VERSIONS_MAX).all()
+    return json({ versions: results.map((r) => ({ id: r.id, fileId: r.file_id, at: r.at, recordedAt: r.recorded_at, item: JSON.parse(r.item) })) }, 200, cors)
+  }
+  if (request.method !== 'PUT' || !id) return json({ error: 'method not allowed' }, 405, cors)
+  const b = await body(request)
+  if (!b) return json({ error: 'bad json' }, 400, cors)
+  const { fileId, at, recordedAt, item } = b
+  if (typeof fileId !== 'string' || !/^[A-Za-z0-9_-]+$/.test(fileId) || !Number.isFinite(at) || !Number.isFinite(recordedAt) || !item || typeof item !== 'object')
+    return json({ error: 'fileId, at, recordedAt, item required' }, 400, cors)
+  const [res] = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT OR IGNORE INTO versions (id, user_id, file_id, at, recorded_at, item) SELECT ?1, ?2, ?3, ?4, ?5, ?6
+       WHERE NOT EXISTS (SELECT 1 FROM documents WHERE id = ?3 AND (deleted = 1 OR user_id IS NOT ?2))
+         AND NOT EXISTS (SELECT 1 FROM versions WHERE user_id = ?2 AND file_id = ?3 AND id != ?1 AND abs(recorded_at - ?5) < ?7)`,
+    ).bind(id, user.id, fileId, Math.round(at), Math.round(recordedAt), JSON.stringify(item), VERSION_GAP),
+    env.DB.prepare(
+      `DELETE FROM versions WHERE user_id = ?1 AND file_id = ?2 AND id NOT IN
+         (SELECT id FROM versions WHERE user_id = ?1 AND file_id = ?2 ORDER BY recorded_at DESC LIMIT ?3)`,
+    ).bind(user.id, fileId, VERSIONS_MAX),
+  ])
+  return json({ ok: true, applied: (res.meta?.changes ?? 0) > 0 }, 200, cors)
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env)
@@ -160,7 +194,8 @@ export default {
     const isInvites = /^\/api\/invites\/?$/.test(url.pathname)
     const req = url.pathname.match(/^\/api\/invite-requests(?:\/([A-Za-z0-9_-]+)\/invite)?\/?$/)
     const m = url.pathname.match(/^\/api\/documents(?:\/([A-Za-z0-9_-]+))?\/?$/)
-    if (!isMe && !isInvites && !req && !m) return json({ error: 'not found' }, 404, cors)
+    const ver = url.pathname.match(/^\/api\/versions(?:\/([A-Za-z0-9_-]+))?\/?$/)
+    if (!isMe && !isInvites && !req && !m && !ver) return json({ error: 'not found' }, 404, cors)
 
     const user = await userOf(request, env)
     if (!user) return json({ error: 'unauthorized' }, 401, cors)
@@ -197,6 +232,8 @@ export default {
       return json({ error: 'method not allowed' }, 405, cors)
     }
 
+    if (ver) return versions(request, env, cors, user, ver[1], url)
+
     const id = m[1]
 
     if (request.method === 'GET' && !id) {
@@ -222,7 +259,10 @@ export default {
 
     if (request.method === 'DELETE' && id) {
       const now = Date.now()
-      const res = await env.DB.prepare('UPDATE documents SET deleted = 1, updated_at = ?2 WHERE id = ?1 AND updated_at <= ?2 AND user_id = ?3').bind(id, now, user.id).run()
+      const [res] = await env.DB.batch([
+        env.DB.prepare('UPDATE documents SET deleted = 1, updated_at = ?2 WHERE id = ?1 AND updated_at <= ?2 AND user_id = ?3').bind(id, now, user.id),
+        env.DB.prepare('DELETE FROM versions WHERE user_id = ?1 AND file_id = ?2').bind(user.id, id),
+      ])
       return json({ ok: true, applied: (res.meta?.changes ?? 0) > 0 }, 200, cors)
     }
 

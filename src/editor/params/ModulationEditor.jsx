@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Button, FunctionPlot, Input, MenuDropdownItem, Slider, LabeledControl } from '@kolkrabbi/kol-component'
+import { Button, Input, MenuDropdownItem, Slider, LabeledControl } from '@kolkrabbi/kol-component'
+import FunctionPlot from './FunctionPlot'
 import { getSource } from './sources'
 import { learnCC } from './midi'
 import { learnGamepad, isGamepadSource } from './gamepad'

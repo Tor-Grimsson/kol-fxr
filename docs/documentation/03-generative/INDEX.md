@@ -60,7 +60,7 @@ The load-bearing idea: **a preset's params are spread FLAT onto the layer** (`pr
 | GL catalog + engine host | `src/loops/gl/catalog.js` · `src/loops/gl/host.js` · `src/loops/gl/phase.js` |
 | Randomize | `src/editor/lib/rng.js` · `src/editor/params/rolls.jsx` |
 | Presets (motion / look) | `src/editor/params/motionPresets.js` · `src/editor/params/lookPresets.js` |
-| Panel + picker | `src/editor/compose/inspectors/ParametersPanel.jsx` · `src/editor/compose/inspectors/LoopPicker.jsx` |
+| Panel + picker | `_tmp/2026-11-28-old-chrome/src/editor/compose/inspectors/ParametersPanel.jsx` · `src/editor/compose/inspectors/LoopPicker.jsx` |
 | Schema grammar | `src/editor/params/schema.js` |
 </content>
 </invoke>

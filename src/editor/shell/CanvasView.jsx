@@ -1,8 +1,9 @@
 /* THE EDITOR'S OWN (plan 37 § 8.10, 2026-10-22): kol-component 0.287.0's `organisms/Canvas.jsx`, taken
    in — the canvas, viewport, rulers and guides are the editor's, edited here, no DS round trip (plan 06). */
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-/* the zoom context stays the PACKAGE's — the DS's SelectionOverlay and friends read the same one */
-import { CanvasZoomContext, Tooltip } from '@kolkrabbi/kol-component'
+import { Tooltip } from '@kolkrabbi/kol-component'
+/* the zoom context is fxr's (plan 64 3.1), the one copy every reader on the canvas imports */
+import { CanvasZoomContext } from './frame/CanvasZoomContext.js'
 
 /**
  * Canvas — the editor's aspect-ratio stage.
@@ -36,11 +37,9 @@ import { CanvasZoomContext, Tooltip } from '@kolkrabbi/kol-component'
  */
 
 /* The viewport's live zoom factor — editing chrome divides its virtual-px
- * dimensions by it to stay screen-constant. Defined in `hooks/canvasZoom.js`
- * because the atoms consume it and an atom may not import an organism (the
- * taxonomy gate, correctly); re-exported here under the name it has always
- * had, so `import { CanvasZoomContext } from '@kolkrabbi/kol-component'` and
- * every existing deep import keep working. */
+ * dimensions by it to stay screen-constant. Defined in `./frame/CanvasZoomContext.js`
+ * (fxr's one copy, plan 64 3.1); re-exported here (and from `./Canvas.jsx`)
+ * under the name it has always had. */
 export { CanvasZoomContext }
 
 /* Fixed virtual canvas width — children render in this pixel space and the
@@ -65,7 +64,12 @@ export const CANVAS_DEFAULTS = {
 function resolveAspect(aspect, customRatio, aspects) {
   const table = aspects?.length ? aspects : DEFAULT_ASPECTS
   const found = table.find((x) => x.id === aspect) ?? table[0]
-  const ratio = aspect === 'custom' && customRatio ? customRatio : found.ratio
+  /* THE CANVAS'S REAL RATIO WINS (2026-11-28, the pen drawing ~100px under the pointer): `customRatio` is canvasW by
+     canvasH, which every overlay's viewBox, the pointer maths and the export already use. The named aspect was used here
+     for the stage's box unless it was 'custom', so a document whose two disagreed (his stored draft: aspect 4:5 with a
+     321 by 237 canvas) drew its overlays stretched over a box of another shape. One ratio for the box and what is drawn
+     on it; the named aspect is the fallback for a caller that passes no size. */
+  const ratio = customRatio || found.ratio
   const label = aspect === 'custom' && customRatio
     ? `Custom · ${Number(customRatio).toFixed(2)}`
     : found.label
@@ -1006,7 +1010,8 @@ export function useFrameGeom(containerRef, virtualWidth = CANVAS_VIRTUAL_W, view
  * @param {number} [virtualWidth=CANVAS_VIRTUAL_W] - The frame's virtual width, forwarded to `useFrameGeom`
  * @param {boolean} [disabled=false] - Let a pointerdown bubble instead of starting a guide (a pan gesture is holding the surface)
  */
-export function CanvasRuler({ containerRef, virtualWidth = CANVAS_VIRTUAL_W, disabled = false, view }) {
+/* `axes` 'h' draws the top ruler alone, no left bar and no corner (Write's page, plan 65 W5); the default draws both */
+export function CanvasRuler({ containerRef, virtualWidth = CANVAS_VIRTUAL_W, disabled = false, view, axes = 'both' }) {
   const geom = useFrameGeom(containerRef, virtualWidth, view)
   const hPointer = useRef(null)
   const vPointer = useRef(null)
@@ -1080,7 +1085,7 @@ export function CanvasRuler({ containerRef, virtualWidth = CANVAS_VIRTUAL_W, dis
         <line x1={0} y1={RULER - 0.5} x2="100%" y2={RULER - 0.5} stroke={borderColor} strokeWidth={1} />
         <line ref={hPointer} x1={0.5} y1={0} x2={0.5} y2={RULER} stroke={textColor} strokeWidth={1} visibility="hidden" />
       </svg>
-      <svg width={RULER} height="100%"
+      {axes !== 'h' && <><svg width={RULER} height="100%"
         onPointerDown={startGuideDrag('v')}
         style={{ position: 'absolute', top: 0, left: 0, zIndex: 4, cursor: 'col-resize' }}>
         {vTicks.map(({ k, s, rank }) => (
@@ -1094,7 +1099,7 @@ export function CanvasRuler({ containerRef, virtualWidth = CANVAS_VIRTUAL_W, dis
         <line ref={vPointer} x1={0} y1={0.5} x2={RULER} y2={0.5} stroke={textColor} strokeWidth={1} visibility="hidden" />
       </svg>
       {/* the corner square, empty — no unit label (plan 37 § 8.10, the user: "this doesnt need to say px? just remove it") */}
-      <div style={{ position: 'absolute', top: 0, left: 0, width: RULER, height: RULER, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, zIndex: 4, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: textColor, ...labelStyle }} />
+      <div style={{ position: 'absolute', top: 0, left: 0, width: RULER, height: RULER, borderRight: `1px solid ${borderColor}`, borderBottom: `1px solid ${borderColor}`, zIndex: 4, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', color: textColor, ...labelStyle }} /></>}
     </>
   )
 }

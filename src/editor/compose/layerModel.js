@@ -1,15 +1,21 @@
 import { canvasOutline } from './masks'
+import { strokeReach } from './stroke'
 import { TUNE, tuneBody } from './tune'
 import { vehicleOf as lineSwellVehicle } from '../../generate/lineSwell/row.js'
+import { gradientOf } from './gradient'
+import { paintAt, paintDraws, paintPatch } from './paintSlot'
+import { DEFAULT_SHAPE_ID, SHAPE_OPTIONS } from '../modes/pattern/shapes'
 
 /**
  * THE LAYER MODEL (plan-2026-11-18-kolbox-system W22, his words: "layers are shapes, text and frames; the rest is a
- * fill or an effect"). Layer model 2:
+ * fill or an effect"). Layer model 3 (plan 60 1.3, FILL_TYPES below):
  *
- *   photo                          → a rectangle whose `fill` is an image paint: { type: 'image', src, srcType, fit,
- *                                    imgX, imgY, imgW, imgH … } (everything the photo layer held)
- *   pattern · kinetic · generate   → an effect on a layer: a row in `layer.content`
- *   loop                           → a layer with motion: a `loop` row in `layer.content`
+ *   photo                          → a rectangle whose `fill` is an image or video paint: { type: 'image' | 'video',
+ *                                    src, srcType, mode, fit, imgX, imgY, imgW, imgH … } (everything the photo held)
+ *   pattern, loop                  → a rectangle whose `fill` is that pattern or generator: { type: 'pattern',
+ *                                    source: 'pattern' | 'loop', params } (model 2 made them rows; a model-2 file's
+ *                                    row that was the old layer becomes the fill on load)
+ *   kinetic, generate              → an effect on a layer: a row in `layer.content`
  *
  *   content: [{ key, type, enabled, params }]   — each row draws in the layer's box, clipped to its outline, above
  *                                                 the layer's own fill; `params` is what the old layer of that type
@@ -24,13 +30,23 @@ import { vehicleOf as lineSwellVehicle } from '../../generate/lineSwell/row.js'
  *
  * Conversion happens in one place, `toModelDeep`, on the load seam (state.jsx reidLayers, the draft restore) and in
  * addLayer, only where the chrome turns the model on (ComposeStateProvider `layerModel`). A saved file carries
- * `layerModel: 2` and is never converted twice. The converted layer keeps every old field inside its fill or its
+ * `layerModel: 3` and is never converted twice. The converted layer keeps every old field inside its fill or its
  * row, so nothing is lost before the file is saved again.
  */
-export const LAYER_MODEL = 2
+export const LAYER_MODEL = 3
 
 /* the old types that convert, and what each becomes */
 export const CONTENT_TYPES = ['pattern', 'kinetic', 'generate', 'loop']
+/* LAYER MODEL 3 (plan 60 1.3, his "why dont we just use video instead of a specific video layer like we did? and
+ * pattern?"): a picture, a clip, a pattern and a generator are a FILL, not a layer and not an effect row. Every door that
+ * made one of those layers (Insert, the menu, a dropped or pasted file, the Media picker, a file or draft from before)
+ * makes the object the Rectangle tool and the Fill picker make: the drawn rectangle (`DRAWN_RECT`) with the paint the
+ * picker writes (`fillOf`), `{ type: 'image' | 'video', srcType, src, mode, fit … }` or
+ * `{ type: 'pattern', source: 'pattern' | 'loop', params }`. Kinetic type and Generate stay rows (no Fill kind draws them). */
+export const FILL_TYPES = ['photo', 'pattern', 'loop']
+/* the rectangle the Rectangle tool draws in this chrome (CanvasArea SHAPE_DRAW with its fill) */
+export const DRAWN_FILL = { color: '#d9d9d9', fillOpacity: 0.2 }
+const DRAWN_RECT = { kind: 'rect', ...DRAWN_FILL }
 export const CONTENT_LABELS = { pattern: 'Pattern', kinetic: 'Kinetic type', generate: 'Generate', loop: 'Motion', repeat: 'Repeat', tune: 'Tune', morph: 'Morph', lineSwell: 'Line Swell' }
 /* Morph is a row too (plan-2026-11-19-kolbox-whats-left R4.2, his "isnt this an FX"): a text layer's weight axis
    morph. Like Tune it draws nothing of its own: the row is the effect's place, eye and minus; its settings stay the text
@@ -62,16 +78,97 @@ export const makeContent = (type, params = {}) => ({ key: newKey(), type, enable
 const hostFrom = (l) => ({ ...pick(l, HOST_KEYS), type: 'shape', kind: 'rect', fit: 'fill', color: null, stroke: null, strokeWidth: 0 })
 const paramsOf = (l) => omit(l, [...HOST_KEYS, 'type'])
 
-/* one old layer → the model; anything already in the model (or not converted) returns the SAME object */
-export function toModel(l) {
+/* the paint an old layer type is, from its own fields: a picture or a clip as the Fill picker's Image and Video write
+   them (`mode` the picker's name for `fit`), a pattern or a generator as its Pattern (plan 59 W3.2) */
+const mediaPaint = (p) => {
+  const video = p.type === 'video' || p.srcType === 'video'
+  return { ...p, type: video ? 'video' : 'image', srcType: p.srcType ?? (video ? 'video' : 'image'), mode: p.mode ?? (p.fit === 'contain' ? 'fit' : p.imgW != null ? 'crop' : 'fill') }
+}
+export const fillOf = (type, params) => (type === 'photo' ? mediaPaint(params) : { type: 'pattern', source: type, params })
+
+/* Insert (state.jsx addLayer): what a door asks for as `type` with `extras` → the drawn rectangle's extras with the fill */
+export function filledRect(type, defaults, extras) {
+  const all = { ...defaults, ...extras }
+  return { ...pick(all, HOST_KEYS.filter((k) => k !== 'id')), ...DRAWN_RECT, fill: fillOf(type, paramsOf(all)) }
+}
+
+/* A PAINT FROM BEFORE MODEL 3, on a shape or a path: an image fill holding a clip is the Video paint; the tiled-shape
+   pattern paint (paintFill.js, no `source`) is the pattern layer's own paint, its tile the layer's `scale` (the same
+   engine and tile, buildPatternSvg) */
+function paintFrom(p) {
+  if (!p || typeof p !== 'object') return p
+  if (p.type === 'image' && p.srcType === 'video') return mediaPaint({ ...p, type: 'video' })
+  if (p.type === 'pattern' && !p.source) {
+    const { type: _t, shapeId, cols, rows, gap, color, bg, tile, hidden } = p
+    return { type: 'pattern', source: 'pattern', ...(hidden ? { hidden } : {}), params: {
+      shapeId: shapeId ?? DEFAULT_SHAPE_ID, customSvg: '', cols: cols ?? 4, rows: rows ?? 4, gap: gap ?? 0, padding: 0, stretch: false, overflow: false,
+      bgOn: bg != null, bg: bg ?? 'palette:light', rules: [], scale: tile ?? 64, color: color ?? '#FFFFFF' } }
+  }
+  return p
+}
+function paintsFrom(l) {
+  if (l.type !== 'shape' && l.type !== 'path') return l
+  const next = { ...l }
+  let changed = false
+  const set = (k, v) => { if (v !== next[k]) { next[k] = v; changed = true } }
+  set('fill', paintFrom(l.fill))
+  set('strokePaint', paintFrom(l.strokePaint))
+  for (const k of ['fills', 'strokes']) {
+    if (!Array.isArray(l[k])) continue
+    const rows = l[k].map((r) => { const p = paintFrom(r?.paint); return p === r?.paint ? r : { ...r, paint: p } })
+    if (rows.some((r, i) => r !== l[k][i])) set(k, rows)
+  }
+  return changed ? next : l
+}
+/* a model-2 layer whose pattern or generator ROW was an old layer (the host converted it: nothing of its own drawn under
+   the row) → that row as its fill, drawn by the same layer in the same place */
+function rowAsFill(l) {
+  if ((l.type !== 'shape' && l.type !== 'path') || l.fill || l.color != null || (l.stroke && (l.strokeWidth ?? 0) > 0) || fillRows(l).length || strokeRows(l).length) return l
+  const rows = contentOf(l)
+  const i = rows.findIndex((c) => c.type !== TUNE && c.type !== MORPH)
+  const r = rows[i]
+  if (!r || !FILL_SOURCES.includes(r.type)) return l
+  return { ...l, fill: { type: 'pattern', source: r.type, params: r.params ?? {}, ...(r.enabled === false ? { hidden: true } : {}) }, content: rows.filter((_, j) => j !== i) }
+}
+
+/* A PATTERN SHAPE ID THE CATALOG NO LONGER HOLDS (the starters' `circle`, from before the abstract set) → the catalog's
+   first shape, the one a new pattern gets; a known id, `custom` or no id is left as it is. Every pattern a layer holds:
+   a pattern paint (fill, stroke, fill and stroke rows), a pattern row, its children. toModel runs it last; a model-3 file, which toModel never sees again, gets it on the same load seam (healShapesDeep). */
+const SHAPE_IDS = new Set(SHAPE_OPTIONS.map((o) => o.value))
+const shapeHealed = (params) => (typeof params?.shapeId === 'string' && !SHAPE_IDS.has(params.shapeId) ? { ...params, shapeId: DEFAULT_SHAPE_ID } : params)
+const paintHealed = (p) => { if (p?.type !== 'pattern' || p.source !== 'pattern') return p; const params = shapeHealed(p.params); return params === p.params ? p : { ...p, params } }
+const listHealed = (list, one) => { if (!Array.isArray(list)) return list; const next = list.map(one); return next.some((x, i) => x !== list[i]) ? next : list }
+const rowPaintHealed = (r) => { const p = paintHealed(r?.paint); return p === r?.paint ? r : { ...r, paint: p } }
+const HEAL = {
+  fill: paintHealed, strokePaint: paintHealed,
+  fills: (v) => listHealed(v, rowPaintHealed), strokes: (v) => listHealed(v, rowPaintHealed),
+  content: (v) => listHealed(v, (r) => { if (r?.type !== 'pattern') return r; const p = shapeHealed(r.params); return p === r.params ? r : { ...r, params: p } }),
+  children: (v) => healShapesDeep(v),
+}
+function healShapes(l) {
   if (!l || typeof l !== 'object') return l
-  if (l.type === 'photo') return { ...hostFrom(l), fill: { ...paramsOf(l), type: 'image' } }
+  let next = l
+  for (const [k, heal] of Object.entries(HEAL)) {
+    if (next[k] === undefined) continue
+    const v = heal(next[k])
+    if (v !== next[k]) next = { ...next, [k]: v }
+  }
+  return next
+}
+export const healShapesDeep = (list) => listHealed(list, healShapes)
+
+/* one old layer → the model; anything already in the model (or not converted) returns the SAME object */
+export const toModel = (l) => healShapes(converted(l))
+function converted(l) {
+  if (!l || typeof l !== 'object') return l
+  if (FILL_TYPES.includes(l.type)) return { ...hostFrom(l), fill: fillOf(l.type, paramsOf(l)) }
   if (CONTENT_TYPES.includes(l.type)) return { ...hostFrom(l), content: [makeContent(l.type, paramsOf(l))] }
   if (Array.isArray(l.children)) {
     const kids = toModelDeep(l.children)
-    return kids === l.children ? l : { ...l, children: kids }
+    const own = kids === l.children ? l : { ...l, children: kids }
+    return paintsFrom(rowAsFill(own))
   }
-  return l
+  return paintsFrom(rowAsFill(l))
 }
 export function toModelDeep(list) {
   if (!Array.isArray(list)) return list
@@ -82,11 +179,32 @@ export function toModelDeep(list) {
 
 /* an image fill the photo vehicle draws, on a shape or a path (its Tile mode, and text wearing an image through its
    glyphs, stay the CSS paint, paintFill.js) */
-export const hasImageFill = (l) => {
-  const f = l?.fill
-  return (l.type === 'shape' || l.type === 'path') && (f?.type === 'image' || f?.type === 'video') && f.mode !== 'tile' && !f.hidden && (!!f.src || f.srcType === 'webcam')
+/* a picture or a clip the photo layer draws (one renderer for both, wherever the paint sits: the fill, a fill row, the
+   stroke); its Tile mode and text wearing it stay the CSS paint */
+const isMediaPaint = (f) => (f?.type === 'image' || f?.type === 'video') && f.mode !== 'tile' && !f.hidden && (!!f.src || f.srcType === 'webcam')
+export const hasImageFill = (l) => (l?.type === 'shape' || l?.type === 'path') && isMediaPaint(l.fill)
+/* the photo layer a picture or clip paint draws as */
+const photoView = (p) => {
+  const { type: _t, mode, ...f } = p
+  return { ...f, fit: f.fit ?? (mode === 'fit' ? 'contain' : 'cover'), srcType: f.srcType ?? (p.type === 'video' ? 'video' : 'image'), type: 'photo' }
 }
 export const contentOf = (l) => (Array.isArray(l?.content) ? l.content : [])
+
+/* A PATTERN OR GENERATOR FILL (plan 59 W3.2): `fill: { type: 'pattern', source: 'pattern' | 'loop', params }`, the
+   pattern or generator layer's own params, drawn by that layer as the fill vehicle (the photo's place), clipped to the
+   outline, live. A pattern fill without `source` is the older tiled-shape paint (paintFill.js). */
+export const FILL_SOURCES = ['pattern', 'loop']
+export const hasSourceFill = (l) => (l?.type === 'shape' || l?.type === 'path') && l.fill?.type === 'pattern' && FILL_SOURCES.includes(l.fill.source) && !l.fill.hidden
+/* `slot` (plan 60 W1, ./paintSlot.js): the fill's, the stroke's or a row's */
+export const sourceFillView = (l, slot = 'fill') => { const p = paintAt(l, slot); return { ...p.params, type: p.source, ...pick(l, BOX_KEYS), visible: true } }
+export const hasSourcePaint = (l, slot = 'fill') => (slot === 'fill' ? hasSourceFill(l) : isSourcePaint(paintAt(l, slot)))
+/* a write to the fill's view: the box and the whole-layer systems are the layer's own, the rest lands in the params */
+export function patchSourceFill(host, patch, slot = 'fill') {
+  const boxPatch = pick(patch, [...BOX_KEYS.filter((k) => k !== 'id'), ...CHAIN_KEYS])
+  const rest = omit(patch, [...BOX_KEYS, ...CHAIN_KEYS, 'type'])
+  const p = paintAt(host, slot)
+  return { ...boxPatch, ...paintPatch(host, slot, { ...p, params: { ...p.params, ...rest } }) }
+}
 
 /* SEVERAL FILLS AND STROKES (plan-2026-11-20-kolbox-everything-left W6.2, Figma's Fill and Stroke lists). A layer's own
  * fill (`color`, `fillOpacity`, `fillHidden`, or its paint `fill`) and stroke (`stroke`, `strokeOpacity`,
@@ -99,23 +217,61 @@ export const contentOf = (l) => (Array.isArray(l?.content) ? l.content : [])
 export const fillRows = (l) => (Array.isArray(l?.fills) ? l.fills : [])
 export const strokeRows = (l) => (Array.isArray(l?.strokes) ? l.strokes : [])
 const STACK_TYPES = ['shape', 'path', 'frame']
-const stacked = (l) => STACK_TYPES.includes(l?.type) && (fillRows(l).length > 0 || strokeRows(l).length > 0)
+const stacked = (l) => STACK_TYPES.includes(l?.type) && (fillRows(l).length > 0 || strokeRows(l).length > 0 || paintDraws(l.strokePaint))
+const isSourcePaint = (p) => p?.type === 'pattern' && FILL_SOURCES.includes(p.source)
+/* a paint that draws as a layer of its own (pattern, generator, picture, clip): that layer */
+const vehiclePaint = (p) => isSourcePaint(p) || isMediaPaint(p)
+const paintView = (p) => (isSourcePaint(p) ? { ...p.params, type: p.source } : photoView(p))
 export function paintStack(body) {
   if (!stacked(body)) return [body]
-  const own = omit(body, ['fills', 'strokes'])
+  const own = omit(body, ['fills', 'strokes', 'strokePaint'])
   const bare = omit(own, [...CHAIN_KEYS, 'content'])
   const stroked = !!own.stroke && ((own.strokeWidth ?? 0) > 0 || Array.isArray(own.strokeSides))
   const noStroke = { stroke: null, strokeWidth: 0 }
   const noFill = { color: null, fill: null }
+  const clip = outlines(bare)
+  /* plan 60 W1.2: a fill row takes any paint, drawn as the own fill draws it (a pattern or generator as its layer, clipped) */
+  const fillRow = (f) => {
+    const solid = { ...bare, ...noStroke, fill: null, color: f.color ?? null, fillOpacity: f.opacity ?? 1, fillHidden: !!f.hidden, _v: 'paint' }
+    if (f.hidden || !paintDraws(f.paint)) return solid
+    const seen = { opacity: (bare.opacity ?? 1) * (f.opacity ?? 1) }
+    if (vehiclePaint(f.paint)) return { ...paintView(f.paint), ...pick(bare, BOX_KEYS), ...seen, ...(clip ? { _clipD: bare._clipD ?? clip.local, _clipOutline: clip.canvas } : {}), visible: bare.visible !== false, _v: 'paint' }
+    return { ...solid, ...seen, color: null, fill: f.paint }
+  }
+  /* plan 60 W1.1: a stroke takes any paint: the paint drawn over the stroke's reach, masked by the stroke itself */
+  const strokeRow = (r) => {
+    const solid = { ...bare, ...noFill, stroke: r.color ?? null, strokeOpacity: r.opacity ?? 1, strokeHidden: !!r.hidden, _v: 'paint' }
+    return r.hidden || !paintDraws(r.paint) ? solid : strokeCarrier(solid, r.paint)
+  }
   return [
     { ...own, ...noStroke },
-    ...fillRows(body).map((f) => ({ ...bare, ...noStroke, fill: null, color: f.color ?? null, fillOpacity: f.opacity ?? 1, fillHidden: !!f.hidden, _v: 'paint' })),
-    ...(stroked ? [{ ...bare, ...noFill, _v: 'paint' }] : []),
-    ...(stroked ? strokeRows(body).map((r) => ({ ...bare, ...noFill, stroke: r.color ?? null, strokeOpacity: r.opacity ?? 1, strokeHidden: !!r.hidden, _v: 'paint' })) : []),
+    ...fillRows(body).map(fillRow),
+    ...(stroked ? [strokeRow({ color: own.stroke, opacity: own.strokeOpacity, hidden: own.strokeHidden, paint: body.strokePaint })] : []),
+    ...(stroked ? strokeRows(body).map(strokeRow) : []),
   ]
 }
 
-export const hasVehicles = (l) => !!l && !l._v && (hasImageFill(l) || contentOf(l).some((c) => c.enabled !== false) || stacked(l))
+/* A PAINTED STROKE (plan 60 W1.1): the paint fills the layer's box grown by the stroke's reach, and the stroke itself,
+   drawn in white exactly as the solid one is (build.js strokeMaskSvg, every position, end point and width outline),
+   is its mask. A gradient's handles are moved into the grown box so it lies where it lay on the layer.
+   ponytail: one reach for every stroke (twice the drawn width, three widths more at an open end), a picture on a stroke
+   spans that grown box; a masked layer's clip does not reach its painted stroke. */
+function strokeCarrier(s, paint) {
+  const k = s.type === 'path' && s.closed && (s.strokeAlign === 'inside' || s.strokeAlign === 'outside') ? 2 : 1
+  const sw = Math.max(s.strokeWidth ?? 0, ...(Array.isArray(s.strokeSides) ? s.strokeSides : []), ...(Array.isArray(s.widths) ? s.widths.map((x) => x.w ?? 0) : []))
+  /* plan 61 W5: a dynamic or brush stroke reaches further (stroke.js strokeReach) */
+  const pad = Math.ceil(sw * k * 2 + (s.type === 'path' && !s.closed ? 3 * sw : 0) + 2 + strokeReach(s))
+  const W = (s.w ?? 0) + 2 * pad, H = (s.h ?? 0) + 2 * pad
+  const { _clipD: _c, ...box } = { ...pick(s, BOX_KEYS), x: (s.x ?? 0) - pad, y: (s.y ?? 0) - pad, w: W, h: H, opacity: (s.opacity ?? 1) * (s.strokeOpacity ?? 1) }
+  const mask = { ...omit(s, ['_v', 'regions', 'strokeStyle', 'blend']), x: 0, y: 0, rotation: 0, flipX: false, flipY: false, skewX: 0, skewY: 0, opacity: 1, color: null, fill: null, stroke: '#ffffff', strokeOpacity: 1, strokeHidden: false }
+  const at = { _strokeMask: { layer: mask, pad }, visible: s.visible !== false, _v: 'paint' }
+  if (vehiclePaint(paint)) return { ...paintView(paint), ...box, ...at }
+  const g = paint.type === 'gradient' ? gradientOf(paint) : null
+  const p = g ? { ...paint, ...g, handles: g.handles.map(([u, v]) => [(u * (s.w ?? 0) + pad) / W, (v * (s.h ?? 0) + pad) / H]) } : paint
+  return { ...box, ...at, type: 'shape', kind: 'rect', color: null, stroke: null, strokeWidth: 0, fill: p }
+}
+
+export const hasVehicles = (l) => !!l && !l._v && (hasImageFill(l) || hasSourceFill(l) || contentOf(l).some((c) => c.enabled !== false) || stacked(l))
 
 /* The photo a layer shows: a photo layer, or a layer's image fill as the photo it draws (the generator's image
    source reads it, useGenerateImage); null for anything else. */
@@ -125,8 +281,7 @@ export function photoOf(l) {
   if (l.type === 'photo') return l
   if (!hasImageFill(l)) return null
   if (photoCache.has(l)) return photoCache.get(l)
-  const { type: _t, mode, ...f } = l.fill
-  const out = { ...f, fit: f.fit ?? (mode === 'fit' ? 'contain' : 'cover'), srcType: f.srcType ?? (l.fill.type === 'video' ? 'video' : 'image'), type: 'photo', ...pick(l, BOX_KEYS), visible: true }
+  const out = { ...photoView(l.fill), ...pick(l, BOX_KEYS), visible: true }
   photoCache.set(l, out)
   return out
 }
@@ -157,7 +312,7 @@ export function expandLayer(l) {
   const clip = outlines(l)
   const clipOf = clip ? { ...(box._clipD ? {} : { _clipD: clip.local }), _clipOutline: clip.canvas } : {}
   const vehicles = []
-  const photo = photoOf(l)
+  const photo = photoOf(l) ?? (hasSourceFill(l) ? sourceFillView(l) : null)
   if (photo) vehicles.push({ ...photo, ...clipOf, _v: 'fill' })
   for (const row of contentOf(l)) {
     if (row.enabled === false || row.type === TUNE || row.type === MORPH) continue

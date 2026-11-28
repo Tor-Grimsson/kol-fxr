@@ -23,7 +23,8 @@ import { REPEAT_DEFAULTS, copyMatrices, decompose, apply as applyMatrix } from '
 import { FRAME_DEFAULTS, FRAME_MODEL, frameSpec, frameFromSpec, toFramesDoc, activeFrameOf, membersOf, frameAt, PAGE_NAME, toPages, pagesSpec, everyFrameOf, placePaste, placeInList, turnMembers } from './frame'
 import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorOf, stylesFrom } from './styles'
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
-import { LAYER_MODEL, toModel, toModelDeep, makeContent, patchContent, contentOf, contentView } from './layerModel'
+import { LAYER_MODEL, FILL_TYPES, filledRect, toModel, toModelDeep, healShapesDeep, makeContent, patchContent, contentOf, contentView } from './layerModel'
+import { inferStack, reflowAutoLayout } from './autoLayout'
 
 /* The seam (editor/packs.js): the loop, kinetic and filter catalogs are reached through their
  * packs. `loop`/`misc` and `kinetic` are only offered when their pack is registered, so the
@@ -275,6 +276,7 @@ function composeContainerTransform(container, child) {
       const norm = normalizePathRings(
         scalePathNodes(child.nodes, sx, sy),
         child.holes?.map((r) => scalePathNodes(r, sx, sy)),
+        !!child.closed,
       )
       restored.nodes = norm.nodes
       restored.holes = norm.holes
@@ -441,7 +443,7 @@ const ALL_LAYER_TYPES = [
 const PACK_OF_TYPE = { loop: 'generators', misc: 'generators', generate: 'generators', kinetic: 'motion' }
 export const layerTypes = () => ALL_LAYER_TYPES.filter((t) => !PACK_OF_TYPE[t.id] || pack(PACK_OF_TYPE[t.id]))
 
-const layerDefaults = (type, vh = CANVAS_H) => {
+export const layerDefaults = (type, vh = CANVAS_H) => {
   const cover = (extra) => ({ ...extra })
   const placed = (w, h, extra) => ({ ...boxFromAnchor('C', w, h, vh), w, h, ...extra })
   /* New pattern + photo layers default to full-canvas bounds — same visual
@@ -621,6 +623,14 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     pagesRef.current = next
     setPagesState(next)
   }, [])
+  /* plan 60 W1.2: the page's paint, a gradient or a picture over its colour (null: the colour alone), a setting as the
+     colour is */
+  const pagePaint = (pages.find((p) => p.id === pageId) ?? pages[0]).paint ?? null
+  const setPagePaint = useCallback((paint) => {
+    const next = pagesRef.current.map((p) => (p.id === pageIdRef.current ? { ...p, paint } : p))
+    pagesRef.current = next
+    setPagesState(next)
+  }, [])
   /* the open page takes a color style and follows it (W7) */
   const setPageStyle = useCallback((style) => {
     const next = pagesRef.current.map((p) => (p.id === pageIdRef.current ? { ...p, color: pageColorOf(style), style: style.id } : p))
@@ -781,7 +791,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   const bornRef = useRef(null)
   const setLayersTracked = useCallback((updater) => {
     const prev = layersRef.current
-    const next = typeof updater === 'function' ? updater(prev) : updater
+    /* auto layout (plan 59 4.3): every write reflows the stacks it touches, here, so no caller lays out on its own */
+    const next = reflowAutoLayout(prev, typeof updater === 'function' ? updater(prev) : updater, { live: txRef.current !== null })
     if (next === prev) return
     const born = txRef.current === null ? bornRef.current : null
     if (born) {
@@ -845,7 +856,12 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (txRef.current === null) return
     const snapshot = txRef.current
     txRef.current = null
-    if (snapshot.layers !== layersRef.current || snapshot.styles !== stylesRef.current || snapshot.selectedIds !== selectedIdsRef.current || snapshot.frame !== canvasPosRef.current || snapshot.pageId !== pageIdRef.current || snapshot.pages.length !== pagesRef.current.length) {
+    /* auto layout: a member the gesture carried (live, in setLayersTracked) settles into its place, in the same step */
+    const settled = reflowAutoLayout(layersRef.current, layersRef.current)
+    if (settled !== layersRef.current) { layersRef.current = settled; setLayers(settled) }
+    /* the selection alone is not a step (plan 59: a plain click on a layer, a press that selects and never moves, added
+       one each time); the snapshot still carries it, so undoing a real step restores what was selected */
+    if (snapshot.layers !== layersRef.current || snapshot.styles !== stylesRef.current || snapshot.frame !== canvasPosRef.current || snapshot.pageId !== pageIdRef.current || snapshot.pages.length !== pagesRef.current.length) {
       const nextPast = [...pastRef.current, snapshot].slice(-100)
       pastRef.current   = nextPast
       futureRef.current = []
@@ -1128,7 +1144,12 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   paintFillRef.current   = paintFill
   paintStrokeRef.current = paintStroke
 
-  const addLayer = useCallback((type, extras = {}) => {
+  const addLayer = useCallback((typeIn, extrasIn = {}) => {
+    /* model 3 (plan 60 1.3, ./layerModel.js): a picture, a clip, a pattern or a generator asked for by any door is the
+       drawn rectangle with that fill, the object the Rectangle tool and the Fill picker make */
+    const [type, extras] = modelRef.current && FILL_TYPES.includes(typeIn)
+      ? ['shape', filledRect(typeIn, layerDefaults(typeIn, virtualHRef.current), extrasIn)]
+      : [typeIn, extrasIn]
     const id = newId(type)
     const paintExtras = COLOR_LAYER_TYPES.has(type)
       ? (type === 'background'
@@ -1429,8 +1450,10 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       if (l.type === 'path' && Array.isArray(l.nodes)) {
         const sx = axis === 'h' ? -1 : 1
         const sy = axis === 'v' ? -1 : 1
-        const norm = normalizePathRings(scalePathNodes(l.nodes, sx, sy), l.holes?.map((r) => scalePathNodes(r, sx, sy)))
-        return patchLayerDeep(prev, id, { nodes: norm.nodes, holes: norm.holes })
+        const norm = normalizePathRings(scalePathNodes(l.nodes, sx, sy), l.holes?.map((r) => scalePathNodes(r, sx, sy)), !!l.closed)
+        /* a flip mirrors the painted regions' seeds with the nodes, then the same re-origin (plan 58 W5.1) */
+        const regions = l.regions?.length ? l.regions.map((r) => ({ ...r, x: r.x * sx - norm.dx, y: r.y * sy - norm.dy })) : undefined
+        return patchLayerDeep(prev, id, { nodes: norm.nodes, holes: norm.holes, ...(regions ? { regions } : {}) })
       }
       if (l.x == null || l.w == null) return prev
       return patchLayerDeep(prev, id, axis === 'h' ? { flipX: !l.flipX } : { flipY: !l.flipY })
@@ -1504,7 +1527,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (targets.length === 1 && targets[0].type !== 'bool') return
     const result = booleanCombine(targets, 'unite')
     if (!result || (result.nodes?.length ?? 0) < 2) return
-    const norm = normalizePathRings(result.nodes, result.holes)
+    const norm = normalizePathRings(result.nodes, result.holes, true)
     const base = targets[0]
     const id = newId('path')
     let didCreate = false
@@ -1543,22 +1566,24 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       if (l.id !== layerId || l.type !== 'shape') return l
       const geo = shapeToPathNodes(l)
       if (!geo) return l
-      let nodes = geo.nodes
       const cx = (l.w ?? 0) / 2
       const cy = (l.h ?? 0) / 2
-      if (l.flipX || l.flipY) {
-        /* mirror about the box center: scale about origin + shift back. */
-        nodes = scalePathNodes(nodes, l.flipX ? -1 : 1, l.flipY ? -1 : 1)
-          .map((n) => shiftNode(n, l.flipX ? cx * 2 : 0, l.flipY ? cy * 2 : 0))
-      }
       const rot = typeof l.rotation === 'number' ? l.rotation : 0
-      if (rot) nodes = rotatePathNodes(nodes, rot, cx, cy)
-      const norm = normalizePath(nodes)
+      /* every ring the same way: the outline and a ring's hole (plan 59, the hole used to drop) */
+      const bake = (ring) => {
+        let r = ring
+        /* mirror about the box center: scale about origin + shift back. */
+        if (l.flipX || l.flipY) r = scalePathNodes(r, l.flipX ? -1 : 1, l.flipY ? -1 : 1).map((n) => shiftNode(n, l.flipX ? cx * 2 : 0, l.flipY ? cy * 2 : 0))
+        return rot ? rotatePathNodes(r, rot, cx, cy) : r
+      }
+      const norm = normalizePathRings(bake(geo.nodes), geo.holes?.map(bake), geo.closed ?? true)
       return {
         id: l.id, type: 'path', visible: l.visible ?? true,
         opacity: l.opacity ?? 1, blend: l.blend ?? 'normal',
         ...(l.locked ? { locked: true } : {}),
-        nodes: norm.nodes, closed: geo.closed,
+        /* the frame it sits in stays its frame (C1): a converted layer left its frame for the page */
+        ...(l.frameId ? { frameId: l.frameId } : {}),
+        nodes: norm.nodes, closed: geo.closed, ...(norm.holes ? { holes: norm.holes } : {}),
         x: (l.x ?? 0) + norm.dx, y: (l.y ?? 0) + norm.dy,
         w: norm.w, h: norm.h,
         /* line paints stroke-only (falling back to fill color, like its
@@ -1572,6 +1597,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         ...(l.strokeDasharray ? { strokeDasharray: l.strokeDasharray } : {}),
         ...(l.strokeLinecap   ? { strokeLinecap:   l.strokeLinecap }   : {}),
         ...(l.strokeLinejoin  ? { strokeLinejoin:  l.strokeLinejoin }  : {}),
+        /* a paint fill (gradient, pattern or generator, image, video) stays the fill (plan 59 W3.2) */
+        ...(geo.closed && l.fill ? { fill: l.fill } : {}),
       }
     }))
   }, [setLayersTracked])
@@ -1686,6 +1713,50 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       return [...remaining, group]
     })
     if (didCreate) setSelectedIds([groupId])
+  }, [setLayersTracked])
+
+  /* ADD AUTO LAYOUT (plan 59 4.3, Figma's Shift+A). A frame alone: it turns auto layout on, its padding read off where
+   * its layers sit. Layers: they are wrapped in a new frame (white, as every new frame, his 2026-11-19 ruling) that
+   * hugs them, the stack read off how they lie (autoLayout.js inferStack); a group among several is wrapped as one
+   * layer, a group alone takes auto layout itself (below). Frames do
+   * not nest, so a frame in a several-layer selection is left out. One write, one undo step; the frame is selected. */
+  const addAutoLayout = useCallback((ids) => {
+    if (!framesRef.current || !Array.isArray(ids) || !ids.length) return
+    const all = layersRef.current
+    const one = ids.length === 1 ? all.find((l) => l.id === ids[0]) : null
+    if (one?.type === 'frame') {
+      if (one.autoLayout) return
+      const kids = all.filter((l) => l.frameId === one.id && l.visible !== false && typeof l.x === 'number')
+      const { autoLayout } = kids.length ? inferStack(kids) : inferStack([{ x: 0, y: 0, w: 0, h: 0 }])
+      const left = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.x)) - one.x)) : 0
+      const top = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.y)) - one.y)) : 0
+      setLayersTracked((prev) => prev.map((l) => (l.id === one.id ? { ...l, autoLayout: { ...autoLayout, padding: { top, right: left, bottom: top, left } } } : l)))
+      return
+    }
+    /* a group alone (plan 60 4.1): it stays a group and takes auto layout itself, its children in the order they lie */
+    if (one?.type === 'group') {
+      if (one.autoLayout) return
+      const kids = (one.children ?? []).filter((l) => l.visible !== false && typeof l.x === 'number')
+      const { order, autoLayout } = kids.length ? inferStack(kids) : inferStack([{ x: 0, y: 0, w: 0, h: 0 }])
+      const left = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.x)))) : 0
+      const top = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.y)))) : 0
+      const rest = (one.children ?? []).filter((l) => !kids.includes(l))
+      setLayersTracked((prev) => prev.map((l) => (l.id === one.id ? { ...l, children: kids.length ? [...order, ...rest] : l.children, autoLayout: { ...autoLayout, padding: { top, right: left, bottom: top, left } } } : l)))
+      return
+    }
+    const picked = all.filter((l) => ids.includes(l.id) && l.type !== 'frame' && typeof l.x === 'number' && typeof l.w === 'number')
+    if (!picked.length) return
+    const { order, autoLayout } = inferStack(picked)
+    const x = Math.min(...picked.map((l) => l.x)), y = Math.min(...picked.map((l) => l.y))
+    const id = newId('frame')
+    const frame = {
+      id, type: 'frame', visible: true, opacity: 1, blend: 'normal', name: null,
+      x, y, w: Math.max(...picked.map((l) => l.x + l.w)) - x, h: Math.max(...picked.map((l) => l.y + l.h)) - y,
+      color: '#ffffff', fillOpacity: 1, stroke: null, density: 1, autoLayout,
+    }
+    const gone = new Set(picked.map((l) => l.id))
+    setLayersTracked((prev) => [...prev.filter((l) => !gone.has(l.id)), frame, ...order.map((l) => ({ ...l, frameId: id }))])
+    setSelectedIds([id])
   }, [setLayersTracked])
 
   /* Ungroup — replace a group layer with its children, restoring their
@@ -1929,7 +2000,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
           /* a WHOLE-PIXEL origin: a positioned box snaps to the pixel grid, so a fractional x / y would
              shift each mark up to a pixel off the live render — the fraction rides in the nodes instead.
              A glyph's counters ride along as the path's `holes` (even-odd, like a boolean result). */
-          const norm = normalizePathRings(sh.nodes, sh.holes)
+          const norm = normalizePathRings(sh.nodes, sh.holes, sh.closed ?? true)
           const ox = Math.floor(lx + norm.dx), oy = Math.floor(ly + norm.dy)
           const fx = lx + norm.dx - ox, fy = ly + norm.dy - oy
           const shift = (ring) => ring.map((n) => shiftNode(n, fx, fy))
@@ -2118,7 +2189,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   /* the layer model's conversion rides the same seam (W22): one place, skipped for a file that carries its mark */
   const reidLayers = (arr, { convert = true } = {}) => {
     const norm = normalizeLayersDeep(Array.isArray(arr) ? arr : [])
-    return reidOnly(modelRef.current && convert ? toModelDeep(norm) : norm)
+    return reidOnly(modelRef.current && convert ? toModelDeep(norm) : healShapesDeep(norm))
   }
   const reidOnly = (arr) => {
     /* a layer's frameId follows its frame's new id (C1) */
@@ -2235,6 +2306,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       return
     }
     if (slot === 'pattern') {
+      /* model 3 (plan 60 1.3): the saved pattern is a fill, through the door every pattern takes */
+      if (modelRef.current) { addLayer('pattern', { x: 0, y: 0, w: CANVAS_W, h: virtualHRef.current, ...patternFromSpec(item) }); return }
       const layer = {
         id: newId('pattern'),
         type: 'pattern',
@@ -2274,7 +2347,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       setLayersTracked((prev) => [...prev, layer])
       setSelectedIds([layer.id])
     }
-  }, [setLayersTracked])
+  }, [setLayersTracked, addLayer])
 
   /* ─── Autosave (phase 8) ───
    * Debounced write of the live canvas to localStorage so a refresh /
@@ -2361,7 +2434,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
          * non-video layers pass through untouched. Awaited so there's no
          * dead-blob flash. */
         const hydrated = await hydrateVideoClips(normalizeLayersDeep(draft.layers))   /* legacy filterId drafts → chain */
-        const modelled = modelRef.current && !(draft.layerModel >= LAYER_MODEL) ? toModelDeep(hydrated) : hydrated
+        const modelled = modelRef.current && !(draft.layerModel >= LAYER_MODEL) ? toModelDeep(hydrated) : healShapesDeep(hydrated)
         /* a draft from before frames were objects opens as its one frame (C1) */
         const restoredLayers = framesRef.current ? toFramesDoc(draft, modelled, stageOf(draft)) : modelled
         /* the draft's styles (W7) */
@@ -2539,7 +2612,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     /* frames as objects: the stage is the page and has no fill */
     canvasFill: frameMode ? null : canvasFill, setCanvasFill,
     canvasFillOpacity, setCanvasFillOpacity,
-    infiniteFill, setInfiniteFill, setPageStyle,
+    infiniteFill, setInfiniteFill, setPageStyle, pagePaint, setPagePaint,
     pageStyle: (pages.find((p) => p.id === pageId) ?? pages[0]).style ?? null,
     canvasName, setCanvasName,
     /* frames as objects (C1, ./frame.js) */
@@ -2572,7 +2645,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     /* booleanSelected kept as an alias — existing call sites now wrap
      * non-destructively; switch them to booleanGroup at leisure. */
     flipLayer, flipSelected, booleanGroup, booleanSelected: booleanGroup, flattenSelected, convertShapeToPath,
-    groupLayers, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
+    groupLayers, addAutoLayout, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
 
     /* history */
     canUndo,
@@ -2599,7 +2672,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     layerModel, addContent, updateContent,
     addFilter, removeFilter, toggleFilter, moveFilter, patchFilter, replaceFilter,
     flipLayer, flipSelected, booleanGroup, flattenSelected, convertShapeToPath,
-    groupLayers, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
+    groupLayers, addAutoLayout, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
     canUndo, canRedo, undo, redo, clearHistory, beginTransaction, commitTransaction, past, future,
   ])
 

@@ -20,7 +20,7 @@ const emit = () => listeners.forEach((l) => l())
 
 /* THE KOLBOX DOORS (plan 56 2.3, 2026-11-27): fxr runs the kolbox screens only, and the old Files window is retired
  * there. Browsing (Files…, ⌘O, a toast's "Show in Files") opens Home, the file browser; Save as (`focusName`) opens
- * kolbox's own Save as window (kolbox/editor/windows/WindowSaveAs.jsx, mounted on every kolbox screen). The store keeps
+ * kolbox's own Save as window (shell/windows/WindowSaveAs.jsx, mounted on every kolbox screen). The store keeps
  * its shape so the old chrome's FilesDialogHost still compiles; it never opens under kolbox. */
 export function openFiles({ focusName = false } = {}) {
   if (typeof window === 'undefined') return

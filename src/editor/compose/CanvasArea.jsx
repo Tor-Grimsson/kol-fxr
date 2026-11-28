@@ -1,10 +1,21 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { editLayer, editContent } from '../generate/store'
-import { contentOf, hasImageFill, photoOf } from './layerModel'
+import { contentOf, DRAWN_FILL, hasImageFill, photoOf } from './layerModel'
 import Canvas, { CANVAS_VIRTUAL_W } from '../shell/Canvas'
 import { useComposeState, resolveColor, COVER_TYPES, CANVAS_W } from './state'
 import LayerRenderer from './LayerRenderer'
-import { SelectionOverlay, PathNodeOverlay, CropOverlay, MenuDropdownItem, MenuDropdownDivider, ContextMenu, useContextMenu, useModal } from '@kolkrabbi/kol-component'
+import PathNodeOverlay from './vector/PathNodeOverlay.jsx'
+import { scaleRegions } from './vector/regions.js'
+import ShapeBuilder from './vector/ShapeBuilder.jsx'
+import ShapeHandles from './ShapeHandles.jsx'
+import GradientHandles from './GradientHandles.jsx'
+import { paintBackground } from './paintFill'
+import { paintDraws } from './paintSlot'
+import { isBooleanable } from './boolean-ops.js'
+import { toast } from '@kolkrabbi/kol-component'
+import { MenuDropdownItem, MenuDropdownDivider, ContextMenu, useContextMenu, useModal } from '@kolkrabbi/kol-component'
+import SelectionOverlay from './SelectionOverlay.jsx'
+import CropOverlay from './CropOverlay.jsx'
 import { pathD, normalizePath, normalizePathRings, rotatePathNodes, scalePathNodes, dist, nearestSegmentT, splitSegment } from './path-math'
 import { scaleBoolChildren } from './boolean-ops'
 import { findLayerDeep } from './helpers'
@@ -138,11 +149,26 @@ function segmentHit(layer, vx, vy, tol) {
 
 const CONVERTIBLE_KINDS = new Set(['rect', 'ellipse', 'triangle', 'polygon', 'star', 'line'])
 
+/* the shape tools and the layer each draws (plan 59 W1.1: the drag draws this layer itself, live) */
+const SHAPE_DRAW = {
+  rect:     { kind: 'rect' },
+  ellipse:  { kind: 'ellipse' },
+  triangle: { kind: 'triangle' },
+  polygon:  { kind: 'polygon', sides: 5 },
+  star:     { kind: 'star', points: 5, innerRatio: 0.5 },
+}
+/* the dragged box from the start point to the pointer; Shift squares it on the larger side, the start corner held */
+function dragBox(sx, sy, vx, vy, square) {
+  let w = Math.abs(vx - sx), h = Math.abs(vy - sy)
+  if (square) w = h = Math.max(w, h)
+  return { x: vx < sx ? sx - w : sx, y: vy < sy ? sy - h : sy, w, h }
+}
+
 /* A FRAME CLIPS ITS LAYERS (W5): a frame that clips draws its layers right after itself, inside one box at the page's
    origin cut to the frame's outline (its corners and its turn), so what lies outside it is neither drawn nor pressed.
    Its own fill and stroke stay outside the cut, as Figma draws a frame's stroke. `loose`: the layers being dragged,
    drawn whole while they move, so one dragged out of its frame is seen before it is let go. */
-function layerStack(list, palette, loose = null) {
+export function layerStack(list, palette, loose = null) {
   const clippers = new Map(list.filter(clipsContent).map((f) => [f.id, f]))
   const cut = (m) => m.frameId && clippers.has(m.frameId) && !loose?.has(m.id)
   const out = []
@@ -153,7 +179,8 @@ function layerStack(list, palette, loose = null) {
     const members = f ? list.filter((m) => m.frameId === f.id && cut(m)) : []
     if (members.length) {
       out.push(
-        <div key={`clip-${f.id}`} data-frame-clip={f.id} style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'visible', clipPath: `path('${frameOutline(f)}')` }}>
+        /* the box is the page's (a Background member fills it, cut to the frame); the box itself takes no press, its layers do */
+        <div key={`clip-${f.id}`} data-frame-clip={f.id} className="[&>*]:pointer-events-auto" style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', clipPath: `path('${frameOutline(f)}')` }}>
           {members.map((m) => <LayerRenderer key={m.id} layer={m} palette={palette} />)}
         </div>,
       )
@@ -167,13 +194,13 @@ export default function CanvasArea() {
   const {
     aspect, view, layers, palette,
     canvasRatio, showGrid,
-    canvasFill, canvasFillOpacity, infiniteFill,
+    canvasFill, canvasFillOpacity, infiniteFill, pagePaint,
     canvasX, canvasY, setCanvasPos, canvasName, setCanvasName,
     selectedId, selectedIds, select, selectCanvas, toggleSelection, selectMany,
     addLayer,
     updateLayer, removeLayer, deleteSelected, duplicateLayer, toggleLayer, toggleLayerLock,
     flipSelected, flattenSelected, releaseBoolean, flattenText, convertShapeToPath,
-    groupLayers, ungroupLayer,
+    groupLayers, ungroupLayer, addAutoLayout,
     insertFromLibrary,
     activePaint, setActivePaint,
     snapEnabled,
@@ -226,6 +253,8 @@ export default function CanvasArea() {
    * paints it directly. Rendered on the outer wrapper below so it fills the
    * whole stage behind the grid + frame. */
   const infiniteColor = infiniteFill == null ? 'transparent' : (resolveColor(infiniteFill, palette) ?? 'transparent')
+  /* plan 60 W1.2: the page's paint (a gradient, a picture) over its colour, across the stage */
+  const pagePaintStyle = useMemo(() => (paintDraws(pagePaint) ? paintBackground(pagePaint, palette, { w: 1000, h: 1000 }) : null), [pagePaint, palette])
 
   /* masks resolved for drawing (G8): a mask layer hides, its target carries the clip */
   /* frames (C1): a hidden frame hides its layers */
@@ -401,7 +430,7 @@ export default function CanvasArea() {
     setPen(null)
     penDrag.current = null
     if (!nodes || nodes.length < 2) { setTool('select'); return }
-    const norm = normalizePath(nodes)
+    const norm = normalizePath(nodes, closed)
     addLayer('path', {
       nodes: norm.nodes, closed,
       x: norm.dx, y: norm.dy, w: norm.w, h: norm.h,
@@ -561,7 +590,9 @@ export default function CanvasArea() {
     if (tool !== 'select') {
       e.preventDefault()
       const { vx, vy } = clientToVirtual(e.clientX, e.clientY)
-      setDrag({ mode: 'create', tool, startVX: vx, startVY: vy, vx, vy, vw: 0, vh: 0 })
+      /* a shape tool draws its layer from the press on (Figma's): the shape, its selection and size, one undo entry */
+      const liveId = SHAPE_DRAW[tool] ? (beginTransaction(), addLayer('shape', { x: vx, y: vy, w: 1, h: 1, ...SHAPE_DRAW[tool], ...(kolboxSel ? DRAWN_FILL : { color: 'palette:dark' }) })) : null
+      setDrag({ mode: 'create', tool, liveId, startVX: vx, startVY: vy, vx, vy, vw: 0, vh: 0 })
       return
     }
 
@@ -583,7 +614,7 @@ export default function CanvasArea() {
         mode: 'group-resize', dir: handleEl.getAttribute('data-handle'), startX: e.clientX, startY: e.clientY, box: groupBox,
         items: selectedPositionedLayers.filter((l) => !l.locked).map((l) => ({
           id: l.id, x: l.x, y: l.y, w: l.w, h: l.h,
-          nodes: l.type === 'path' ? l.nodes : undefined, holes: l.type === 'path' ? l.holes : undefined,
+          nodes: l.type === 'path' ? l.nodes : undefined, holes: l.type === 'path' ? l.holes : undefined, regions: l.type === 'path' ? l.regions : undefined,
           children: l.type === 'bool' ? l.children : undefined,
         })),
       })
@@ -630,6 +661,7 @@ export default function CanvasArea() {
            * plain ratio-scaling keeps them in sync. */
           nodes: selectedLayer.type === 'path' ? selectedLayer.nodes : undefined,
           holes: selectedLayer.type === 'path' ? selectedLayer.holes : undefined,
+          regions: selectedLayer.type === 'path' ? selectedLayer.regions : undefined,
           /* Children snapshot (bool layers) — resize scales the operands so
            * the computed result tracks the box, path-node style. */
           children: selectedLayer.type === 'bool' ? selectedLayer.children : undefined,
@@ -749,11 +781,10 @@ export default function CanvasArea() {
 
       if (drag.mode === 'create' || drag.mode === 'marquee') {
         const { vx, vy } = clientToVirtual(e.clientX, e.clientY)
-        const x = Math.min(drag.startVX, vx)
-        const y = Math.min(drag.startVY, vy)
-        const w = Math.abs(vx - drag.startVX)
-        const h = Math.abs(vy - drag.startVY)
-        setDrag((d) => d && (d.mode === 'create' || d.mode === 'marquee') ? { ...d, vx: x, vy: y, vw: w, vh: h } : d)
+        const square = !!drag.liveId && e.shiftKey
+        const { x, y, w, h } = dragBox(drag.startVX, drag.startVY, vx, vy, square)
+        if (drag.liveId) updateLayer(drag.liveId, { x, y, w: Math.max(1, w), h: Math.max(1, h) })
+        setDrag((d) => d && (d.mode === 'create' || d.mode === 'marquee') ? { ...d, vx: x, vy: y, vw: w, vh: h, square } : d)
         return
       }
 
@@ -786,7 +817,7 @@ export default function CanvasArea() {
         const kx = nw / b.w, ky = nh / b.h
         for (const it of drag.items) {
           const patch = { x: nx + (it.x - b.x) * kx, y: ny + (it.y - b.y) * ky, w: it.w * kx, h: it.h * ky }
-          if (it.nodes) { patch.nodes = scalePathNodes(it.nodes, kx, ky); if (it.holes) patch.holes = it.holes.map((r) => scalePathNodes(r, kx, ky)) }
+          if (it.nodes) { patch.nodes = scalePathNodes(it.nodes, kx, ky); if (it.holes) patch.holes = it.holes.map((r) => scalePathNodes(r, kx, ky)); if (it.regions?.length) patch.regions = scaleRegions(it.regions, kx, ky) }
           if (it.children) patch.children = scaleBoolChildren(it.children, kx, ky)
           updateLayer(it.id, patch)
         }
@@ -920,6 +951,8 @@ export default function CanvasArea() {
         const ky = h / startBox.h
         patch.nodes = scalePathNodes(startBox.nodes, kx, ky)
         if (startBox.holes) patch.holes = startBox.holes.map((r) => scalePathNodes(r, kx, ky))
+        /* the painted regions' seeds scale with the nodes (plan 58 W5.1) */
+        if (startBox.regions?.length) patch.regions = scaleRegions(startBox.regions, kx, ky)
       }
       /* Bool: scale the children (boxes + path geometry) with the box so
        * the recomputed result tracks the resize. */
@@ -929,6 +962,14 @@ export default function CanvasArea() {
       updateLayer(layerId, patch)
     }
     const onUp = () => {
+      if (drag.mode === 'create' && drag.liveId) {
+        /* a click (a drag under 8) leaves the tool's default size, centred on the press */
+        if (drag.vw < 8 || drag.vh < 8) updateLayer(drag.liveId, { x: drag.startVX - 120, y: drag.startVY - 120, w: 240, h: 240 })
+        commitTransaction()
+        setTool('select')
+        setDrag(null)
+        return
+      }
       if (drag.mode === 'create') {
         commitCreateDrag(drag)
         setDrag(null)
@@ -1227,7 +1268,8 @@ export default function CanvasArea() {
     const el = stageRef.current
     if (!el) return undefined
     const wheel = (e) => {
-      const layer = layers.find((l) => l.id === cropId)
+      /* the crop window of a photo or of an image or video fill (writeCrop puts it where it lives) */
+      const layer = cropView(layers.find((l) => l.id === cropId))
       if (!layer || layer.imgW == null) return
       e.preventDefault(); e.stopPropagation()
       const k = Math.exp(-e.deltaY * 0.002)
@@ -1238,11 +1280,11 @@ export default function CanvasArea() {
       const imgW = layer.imgW * kk, imgH = layer.imgH * kk
       let imgX = layer.imgX - px * (kk - 1), imgY = layer.imgY - py * (kk - 1)
       imgX = Math.min(0, Math.max(layer.w - imgW, imgX)); imgY = Math.min(0, Math.max(layer.h - imgH, imgY))
-      updateLayer(cropId, { imgW, imgH, imgX, imgY })
+      writeCrop(cropId, { imgW, imgH, imgX, imgY })
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
-  }, [cropId, layers, clientToVirtual, updateLayer])
+  }, [cropId, layers, clientToVirtual, writeCrop])
 
   /* Enter node-edit on a path. Live `rotation` is BAKED into the node
    * geometry first (rotate about the box center, renormalize, zero the
@@ -1256,6 +1298,7 @@ export default function CanvasArea() {
       const norm = normalizePathRings(
         rotatePathNodes(layer.nodes, rot, cx, cy),
         layer.holes?.map((r) => rotatePathNodes(r, rot, cx, cy)),
+        !!layer.closed,
       )
       updateLayer(layer.id, {
         nodes: norm.nodes, holes: norm.holes,
@@ -1360,6 +1403,66 @@ export default function CanvasArea() {
       setPendingNodeEdit(layer.id)
     }
   }, [setTool, convertShapeToPath, enterNodeEdit])
+  /* SHAPE BUILDER (plan 58 W5.2): M, or the vector strip's More › Shape builder, with two or more overlapping shapes
+     or paths selected. Its gestures rewrite those layers as plain paths, one per area kept, as ONE undo entry. */
+  const [shapeBuild, setShapeBuild] = useState(false)
+  const buildTargets = useMemo(() => (shapeBuild ? layers.filter((l) => selectedIds.includes(l.id) && isBooleanable(l)) : []), [shapeBuild, layers, selectedIds])
+  useEffect(() => { if (shapeBuild && buildTargets.length < 2) setShapeBuild(false) }, [shapeBuild, buildTargets.length])
+  const openShapeBuilder = useCallback(() => {
+    const n = layers.filter((l) => selectedIds.includes(l.id) && isBooleanable(l)).length
+    if (n < 2) { toast({ message: 'Shape builder needs two or more shapes selected' }); return }
+    setNodeEditId(null); setTool('select'); setShapeBuild(true)
+  }, [layers, selectedIds, setTool])
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key.toLowerCase() !== 'm' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || shapeBuild || nodeEditId || penActive) return
+      if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"]')) return
+      if (layers.filter((l) => selectedIds.includes(l.id) && isBooleanable(l)).length < 2) return
+      /* capture phase, and the key is the builder's alone: M is also Show / hide modulation dots, whose handler ran first
+         and re-rendered the editor mid-event, so this listener was swapped out before the key reached it */
+      e.preventDefault(); e.stopPropagation(); openShapeBuilder()
+    }
+    const onEvent = () => openShapeBuilder()
+    window.addEventListener('keydown', onKey, true)
+    window.addEventListener('kol:shape-builder', onEvent)
+    return () => { window.removeEventListener('keydown', onKey, true); window.removeEventListener('kol:shape-builder', onEvent) }
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  const applyShapeBuild = useCallback((geos) => {
+    const targets = buildTargets
+    if (!targets.length) return
+    beginTransaction()
+    targets.forEach((l) => removeLayer(l.id))
+    const ids = geos.map((g) => {
+      const base = targets[g.src] ?? targets[0]
+      const norm = normalizePathRings(g.nodes, g.holes, true)
+      return addLayer('path', {
+        nodes: norm.nodes, holes: norm.holes, closed: true, x: norm.dx, y: norm.dy, w: norm.w, h: norm.h,
+        opacity: base.opacity ?? 1, blend: base.blend ?? 'normal',
+        color: base.color ?? null, fillOpacity: base.fillOpacity, stroke: base.stroke ?? null, strokeWidth: base.strokeWidth ?? 0, strokeOpacity: base.strokeOpacity,
+      })
+    })
+    selectMany(ids)
+    commitTransaction()
+  }, [buildTargets, beginTransaction, commitTransaction, removeLayer, addLayer, selectMany])
+
+  /* ENTER SHOWS THE NODES (plan 58 W2.1, the user: "enter should expose nodes"): with one path (or a shape that can
+     become one) selected under the Select tool, Enter opens node editing, as a double click does. Not while typing,
+     not while the pen is drawing (its Enter ends the path) and not while a window or menu has the key. */
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
+      /* the pen stays the tool after it ends a path: Enter then opens that path too (the pen has no draft by now) */
+      if ((tool !== 'select' && tool !== 'pen') || nodeEditId || penActive || !selectedLayer || selectedIds.length !== 1) return
+      /* a toolbar button keeps the focus after it is pressed (the canvas takes no focus), so a focused button does
+         not stop the key; a field, a window or a menu does */
+      if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"]')) return
+      if (selectedLayer.type !== 'path' && !(selectedLayer.type === 'shape' && CONVERTIBLE_KINDS.has(selectedLayer.kind))) return
+      e.preventDefault()
+      directSelect(selectedLayer)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const on = () => directSelect(selectedLayer)
     window.addEventListener('kol:node-edit', on)
@@ -1478,20 +1581,13 @@ export default function CanvasArea() {
     }
 
     const extras = { x, y, w, h }
-    const fill = kolboxSel ? { color: '#d9d9d9', fillOpacity: 0.2 } : { color: 'palette:dark' }
     switch (d.tool) {
       /* opens editing with the caret in it (audit B3): a click at the pointer, the box hugging what is typed; a drag, the
          dragged box */
       case 'text':     addLayer('text', tooSmall
         ? { x: d.startVX, y: d.startVY - 6, w: 8, h: 12, resizing: 'auto-w', editOnMount: true }
         : { ...extras, resizing: 'fixed', editOnMount: true }); break
-      case 'rect':     addLayer('shape',   { ...extras, kind: 'rect',     ...fill }); break
-      case 'ellipse':  addLayer('shape',   { ...extras, kind: 'ellipse',  ...fill }); break
-      case 'triangle': addLayer('shape',   { ...extras, kind: 'triangle', ...fill }); break
-      /* line is pen-tool only — never reaches commitCreateDrag (the
-       * tool === 'line' branch in onStageMouseDown short-circuits). */
-      case 'polygon':  addLayer('shape',   { ...extras, kind: 'polygon',  sides: 5, ...fill }); break
-      case 'star':     addLayer('shape',   { ...extras, kind: 'star',     points: 5, innerRatio: 0.5, ...fill }); break
+      /* the shape tools draw live (onStageMouseDown, SHAPE_DRAW) and never reach here; line is pen-tool only */
       case 'pattern':  addLayer('pattern', extras); break
       case 'kinetic':  addLayer('kinetic', extras); break
       /* the frame tool (C1): the dragged size, white, no stroke (his ruling 2026-11-19: "default background of a frame
@@ -1621,6 +1717,12 @@ export default function CanvasArea() {
           if (layer && layer.type === 'group') { e.preventDefault(); ungroupLayer(layer.id) }
           return
         }
+        /* plan 59 4.3: Figma's Shift+A, the selection wrapped in an auto layout frame (a frame or a group alone turns it on, plan 60 4.1) */
+        case 'auto-layout': {
+          const ids = layerOnlyIds()
+          if (ids.length) { e.preventDefault(); addAutoLayout(ids) }
+          return
+        }
 
         case 'toggle-rulers':     e.preventDefault(); toggleRulers(); return
         /* VIEW › ZOOM (plan 33) — in / out / fit also run from the menu; their keys are the DS's */
@@ -1682,6 +1784,11 @@ export default function CanvasArea() {
                      : shortcut.id.includes('up') ? [0, -1]
                      : [0, 1]
           nudgeEdit.patch({ x: layer.x + axis[0] * step, y: layer.y + axis[1] * step })
+          /* every other selected layer moves in the same run (plan 59 4.1: only the first one did) */
+          selectedIds.forEach((id) => {
+            const l = id !== layer.id && layers.find((m) => m.id === id)
+            if (l && typeof l.x === 'number' && !COVER_TYPES.includes(l.type) && !l.locked) updateLayer(id, { x: l.x + axis[0] * step, y: l.y + axis[1] * step })
+          })
           return
         }
 
@@ -1764,7 +1871,7 @@ export default function CanvasArea() {
     selectedLayer, selectedIds, isPositionedSel, layers,
     select, removeLayer, deleteSelected, updateLayer, nudgeEdit, duplicateLayer, toggleLayer, toggleLayerLock,
     flipSelected, enterNodeEdit, directSelect, flattenSelected, convertShapeToPath, selectMany,
-    groupLayers, ungroupLayer,
+    groupLayers, ungroupLayer, addAutoLayout,
     colorTarget, beginTransaction, commitTransaction,
     undo, redo, canUndo, canRedo, setTool,
   ])
@@ -1812,7 +1919,7 @@ export default function CanvasArea() {
     <div
       className="relative w-full h-full"
       data-view-mode={preview ? 'preview' : undefined}
-      style={{ cursor: wrapperCursor, background: infiniteColor, '--kol-cursor-rotate': CURSORS.rotate }}
+      style={{ cursor: wrapperCursor, backgroundColor: infiniteColor, ...pagePaintStyle, '--kol-cursor-rotate': CURSORS.rotate }}
       /* Zoom tool — click zooms in at the pointer, Alt+click zooms out.
        * Lives on the wrapper so the dark backdrop zooms too; the viewport
        * (PanZoomViewport) applies it via the kol:zoom-at event. */
@@ -1926,6 +2033,15 @@ export default function CanvasArea() {
               />
             )
           ))}
+          {/* a selected star, polygon or ellipse carries its dots (plan 59 W1.2, W1.3) */}
+          {kolboxSel && !drag && selectedLayer && !isMultiSel && selectedLayer.type === 'shape' && ['star', 'polygon', 'ellipse'].includes(selectedLayer.kind)
+            && !selectedLayer.locked && nodeEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (
+            <ShapeHandles layer={selectedLayer} scale={screenScale} toVirtual={clientToVirtual} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} />
+          )}
+          {/* a gradient's direction while its picker is open (plan 59 W3.1; plan 60 W1: the stroke's and a row's too, GradientHandles picks the open one) */}
+          {kolboxSel && selectedLayer && !isMultiSel && !selectedLayer.locked && typeof selectedLayer.x === 'number' && (
+            <GradientHandles layer={selectedLayer} scale={screenScale} toVirtual={clientToVirtual} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} />
+          )}
           {cropLayer && (
             <>
               <CropOverlay
@@ -1963,6 +2079,9 @@ export default function CanvasArea() {
               onExit={() => setSoftformsEdit(null)}
             />
           )}
+          {shapeBuild && buildTargets.length >= 2 && (
+            <ShapeBuilder layers={buildTargets} viewW={CANVAS_VIRTUAL_W} viewH={viewH} onApply={applyShapeBuild} onExit={() => setShapeBuild(false)} />
+          )}
           {nodeEditLayer && (
             <PathNodeOverlay
               layer={nodeEditLayer}
@@ -1972,6 +2091,8 @@ export default function CanvasArea() {
               updateLayer={updateLayer}
               beginTransaction={beginTransaction}
               commitTransaction={commitTransaction}
+              addLayer={addLayer}
+              select={select}
               onExit={() => setNodeEditId(null)}
             />
           )}
@@ -2029,7 +2150,17 @@ export default function CanvasArea() {
               ))}
             </svg>
           )}
-          {drag?.mode === 'create' && drag.vw > 0 && drag.vh > 0 && (
+          {/* Shift on a shape draw: the dashed diagonal from the start corner to the opposite one (his shots 43, 45) */}
+          {drag?.mode === 'create' && drag.liveId && drag.square && drag.vw > 0 && (() => {
+            const x1 = drag.startVX, y1 = drag.startVY
+            const x2 = x1 === drag.vx ? drag.vx + drag.vw : drag.vx, y2 = y1 === drag.vy ? drag.vy + drag.vh : drag.vy
+            return (
+              <svg width="100%" height="100%" viewBox={`0 0 ${CANVAS_VIRTUAL_W} ${viewH}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible', zIndex: 101 }}>
+                <line data-draw-diagonal x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--kol-accent-primary)" strokeWidth={1} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
+              </svg>
+            )
+          })()}
+          {drag?.mode === 'create' && !drag.liveId && drag.vw > 0 && drag.vh > 0 && (
             <div
               style={{
                 position: 'absolute',

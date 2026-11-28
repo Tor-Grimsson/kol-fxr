@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Input, SectionText } from '@kolkrabbi/kol-component'
+import { Input } from '@kolkrabbi/kol-component'
+import SectionText from '../editor/layout/SectionText.jsx'
 import { FX_CHANGELOG } from './fxChangelogRows.js'
 
 /**

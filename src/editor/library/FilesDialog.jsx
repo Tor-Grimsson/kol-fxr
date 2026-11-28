@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
-import { Button, FullscreenOverlay, Input, ModalShell, Tooltip, useModal } from '@kolkrabbi/kol-component'
-import MediaLibrary from '@kolkrabbi/kol-component/organisms/MediaLibrary'
-import { SETTINGS_BASE } from '@kolkrabbi/kol-component/organisms/MediaLibraryPages'
+/* the files window's body is KOL's own browse page: a standard part, taken as it ships (his ruling on the search
+   window, 2026-11-28, applied here; fxr's half-moved copy is in _tmp/2026-11-28-plan64/retired/library/) */
+import { Button, FullscreenOverlay, Input, MediaLibrary, ModalShell, Tooltip, useModal } from '@kolkrabbi/kol-component'
+import { SETTINGS_BASE } from '../generate/settingsParts.jsx'
 import { useGeneratorLibrary } from './LibraryProvider'
 import { getLibraryApi } from './libraryApi'
 

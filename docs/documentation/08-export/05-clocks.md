@@ -3,7 +3,7 @@ title: The three clocks — what animates vs. what freezes
 type: reference
 status: active
 updated: 2026-07-08
-description: Why the offline bake reproduces only motion that is a pure function of transport t, why free-running sims and video freeze, the transport-t-vs-epoch model, and the Export-loop-vs-Record decision rule.
+description: Why the offline bake reproduces only motion that is a pure function of transport t, why free-running sims freeze (and how video is seeked), the transport-t-vs-epoch model, and the Export-loop-vs-Record decision rule.
 tags:
   - project/kol-fxr
   - domain/export
@@ -38,7 +38,7 @@ The two webm modes exist because the editor has **three independent clocks**, an
 | **Keyframes / bound props** (the timeline edits) | pure function of transport `t` | ✅ deterministic — re-resolved exactly at each seeked `t` | ✅ live |
 | **`u`-derived loops** (phase-based generators) | pure function of `t` (`u = t`) | ✅ deterministic — one seamless `u: 0→1` loop | ✅ live |
 | **Free-running loops / sims** (GL engines, reaction-diffusion, penrose — integrate `dt`) | own state, reset only by `epoch` | ⚠️ **frozen** — the bake pauses the transport, so `dt=0`, each holds one frame and is snapshotted `N` times | ✅ captured actually running |
-| **Video** (`srcType:'video'`) | `currentTime` — play/pause + `epoch`→`trimIn` + trim window | ⚠️ **frozen** — video is not `t`-scrubbed; a paused transport holds it on one frame | ✅ plays for real |
+| **Video** (`srcType:'video'`) | `currentTime` — play/pause + `epoch`→`trimIn` + trim window | ✅ seeked per frame to `t × loopSeconds`, through its trim window and rate (since 2026-11-28) | ✅ plays for real |
 
 ## The master clock and the reset epoch
 
@@ -48,10 +48,10 @@ A monotonic **`epoch`** counter — bumped only by stop/rewind, never by pause (
 
 ## Video edits are structural, not timeline motion
 
-`trimIn` / `trimOut`, `playbackRate`, `videoLoop`, `videoMuted` are `animatable:false` — they shape the clip's *own* playback window and never join the transport-`t` seek (binding them would re-seek the element every tick). So editing a video's trim changes what Record captures, but an offline loop bake freezes the video regardless. The video source itself is [[../09-media/INDEX|media]].
+`trimIn` / `trimOut`, `playbackRate`, `videoLoop`, `videoMuted` are `animatable:false` — they shape the clip's *own* playback window and never join the transport-`t` seek (binding them would re-seek the element every tick). So editing a video's trim changes what Record captures, and the offline loop bake seeks the clip through that same window, frame by frame. The video source itself is [[../09-media/INDEX|media]].
 
 ## The practical rule
 
 - **Timeline edits + generative loops → Export loop** — deterministic, seamless, `t`-driven.
-- **Video, or any free-running sim → Record** — the only mode that captures a clock other than `t` actually running.
+- **Any free-running sim → Record** — the only mode that captures a clock other than `t` actually running.
 </content>

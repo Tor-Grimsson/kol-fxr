@@ -40,6 +40,7 @@ export const SHORTCUTS = [
   { id: 'deselect',    combo: 'Escape',      label: 'Deselect',                 section: 'Selection', views: ['editor'] },
   { id: 'group',       combo: 'Mod+G',       label: 'Group selection',          section: 'Selection', views: ['editor'] },
   { id: 'ungroup',     combo: 'Mod+Shift+G', label: 'Ungroup',                  section: 'Selection', views: ['editor'] },
+  { id: 'auto-layout', combo: 'Shift+A',     label: 'Add auto layout',          section: 'Selection', views: ['editor'] },
 
   /* Layer */
   { id: 'toggle-lock',       combo: 'Mod+Shift+L',        label: 'Toggle lock',          section: 'Layer', views: ['editor'] },
@@ -56,13 +57,13 @@ export const SHORTCUTS = [
   { id: 'nudge-right-10',    combo: 'Shift+ArrowRight',   label: 'Nudge → 10px',         section: 'Layer', hidden: true, views: ['editor'] },
   { id: 'nudge-up-10',       combo: 'Shift+ArrowUp',      label: 'Nudge ↑ 10px',         section: 'Layer', hidden: true, views: ['editor'] },
   { id: 'nudge-down-10',     combo: 'Shift+ArrowDown',    label: 'Nudge ↓ 10px',         section: 'Layer', hidden: true, views: ['editor'] },
-  /* Figma's arrange keys (plan-2026-11-20 W10), the selected layer's row in Layers; bound in kolbox/ui/listMoves.js,
+  /* Figma's arrange keys (plan-2026-11-20 W10), the selected layer's row in Layers; bound in ui/listMoves.js,
      which also takes the Swedish-Finnish Ä and Ö Figma lists for them */
   { id: 'bring-forward',     combo: 'Mod+]',              label: 'Bring forward',        section: 'Layer', passive: true, views: ['editor'] },
   { id: 'send-backward',     combo: 'Mod+[',              label: 'Send backward',        section: 'Layer', passive: true, views: ['editor'] },
   { id: 'bring-to-front',    combo: ']',                  label: 'Bring to front',       section: 'Layer', passive: true, views: ['editor'] },
   { id: 'send-to-back',      combo: '[',                  label: 'Send to back',         section: 'Layer', passive: true, views: ['editor'] },
-  /* find and replace in the left rail (W12), bound in kolbox/ui/Find.jsx */
+  /* find and replace in the left rail (W12), bound in ui/Find.jsx */
   { id: 'find',              combo: 'Mod+F',              label: 'Find and replace',     section: 'Edit', passive: true, views: ['editor'] },
 
   /* Tools — the compositor's, so EDITOR ONLY. Labs has no canvas tools, and
@@ -83,12 +84,12 @@ export const SHORTCUTS = [
   /* View */
   { id: 'toggle-grid',  combo: 'G', label: 'Show/hide grid',    section: 'View' },
   { id: 'toggle-rail',  combo: '\\', label: 'Show / hide rail',  section: 'View' },
-  /* the kolbox shell's states (plan-2026-11-20 W2.1), Figma's keys on his keyboard; bound in kolbox/app/chrome.js on the
+  /* the kolbox shell's states (plan-2026-11-20 W2.1), Figma's keys on his keyboard; bound in app/chrome.js on the
      § key's place, which Shift rewrites, so passive here */
   { id: 'minimize-ui',  combo: 'Mod+Shift+§', label: 'Minimize UI',  section: 'View', passive: true, hidden: true, views: ['editor'] },
   { id: 'show-hide-ui', combo: '§',           label: 'Show/Hide UI', section: 'View', passive: true, hidden: true, views: ['editor'] },
   /* the kolbox style's `\` (plan-2026-11-20 W1.3, his key): RailSwitcher on every screen (kolbox/KolboxView.jsx); the left
-     rail's toggle moves to ⇧\ there (kolbox/pages/Editor.jsx). The default and float styles keep `toggle-rail` on `\`.
+     rail's toggle moves to ⇧\ there (pages/Editor.jsx). The default and float styles keep `toggle-rail` on `\`.
      Hidden from the shared cheat sheet, which the default style also reads */
   { id: 'kolbox-switcher',    combo: '\\',       label: 'Minimize left navigation bar', section: 'View', passive: true, hidden: true },
   { id: 'kolbox-toggle-rail', combo: 'Shift+\\', label: 'Show / hide rail',             section: 'View', passive: true, hidden: true },

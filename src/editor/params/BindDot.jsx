@@ -1,4 +1,4 @@
-import { ParamBindDot } from '@kolkrabbi/kol-component'
+import ParamBindDot from './ParamBindDot'
 import { useControlSize } from './controlSize'
 import { getSources, getSource } from './sources'
 import { isGamepadSource } from './gamepad'

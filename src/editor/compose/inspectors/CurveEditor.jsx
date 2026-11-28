@@ -1,9 +1,9 @@
-import { CurveEditor as DsCurveEditor } from '@kolkrabbi/kol-component'
+import CurveEditorPart from './CurveEditorPart'
 import { CLIPS, CURVE_KINDS, defaultCustomFor, forkClipDef } from '../../../loops/math/curves'
 import { isValidVars } from '../../../loops/math/mathfn'
 
 /**
- * CurveEditor — the math-curves loop's curve on kol-component's `CurveEditor` (lifted from this
+ * CurveEditor — the math-curves loop's curve on fxr's `CurveEditorPart` (from kol-component's `CurveEditor`, plan 64 4.2) (lifted from this
  * file 2026-09-03; editor DS sync phase 3b, 2026-09-27 — this file was a second copy).
  *
  * What is the editor's: the engine's kinds, defaults, stock clips and expression compiler, and the
@@ -22,7 +22,7 @@ export default function CurveEditor({ layer, patch }) {
     layerSpiral: layer.spiral,
   }
   return (
-    <DsCurveEditor
+    <CurveEditorPart
       value={isCustom ? (layer.custom ?? defaultCustomFor('polar')) : fork.def}
       stock={stock}
       onChange={(next, { extras }) => patch({ clip: 'custom', ...extras, custom: next })}

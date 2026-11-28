@@ -85,17 +85,16 @@ export function roundCorners(nodes, r) {
 }
 
 /* An ellipse ARC as a closed pie (centre + arc), `start`/`end` in degrees clockwise from 3 o'clock
- * (Figma's arc). Cubic segments of ≤ 90°. */
-function arcNodes(cx, cy, rx, ry, start, end) {
-  let sweep = ((end - start) % 360 + 360) % 360
-  if (sweep === 0) sweep = 360
+ * (Figma's arc). Cubic segments of ≤ 90°. `ratio` (0–1, Figma's ratio) cuts a hole of that share of the radius: the
+ * outer arc, then the inner one back. A whole sweep with a hole is the ring: the outer ellipse, its hole in `holes`. */
+function arcPoints(cx, cy, rx, ry, start, sweep) {
   const a0 = (start * Math.PI) / 180
-  const segs = Math.max(1, Math.ceil(sweep / 90))
+  const segs = Math.max(1, Math.ceil(Math.abs(sweep) / 90))
   const step = ((sweep / segs) * Math.PI) / 180
   const k = (4 / 3) * Math.tan(step / 4)
   const pt = (a) => ({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) })
   const tan = (a) => ({ x: -rx * Math.sin(a), y: ry * Math.cos(a) })
-  const nodes = [{ x: cx, y: cy, in: null, out: null }]
+  const nodes = []
   for (let i = 0; i <= segs; i++) {
     const a = a0 + i * step
     const p = pt(a), d = tan(a)
@@ -107,12 +106,26 @@ function arcNodes(cx, cy, rx, ry, start, end) {
   }
   return nodes
 }
-
-/* is this ellipse a partial arc (a pie) rather than the whole ring? */
-export const isArc = (layer) => {
-  const s = layer.arcStart ?? 0, e = layer.arcEnd ?? 360
-  return (((e - s) % 360) + 360) % 360 !== 0
+function arcNodes(cx, cy, rx, ry, start, end, ratio = 0) {
+  const sweep = arcSweep({ arcStart: start, arcEnd: end })
+  const r = Math.max(0, Math.min(0.99, ratio))
+  if (sweep === 360) {
+    /* the whole ring: the outer ellipse closed on itself (its last node joins the first), the hole drawn back */
+    const outer = arcPoints(cx, cy, rx, ry, start, 360)
+    const inner = arcPoints(cx, cy, rx * r, ry * r, start + 360, -360)
+    const join = (ns) => { const last = ns.pop(); ns[0] = { ...ns[0], in: last.in }; return ns }
+    return { nodes: join(outer), holes: [join(inner)] }
+  }
+  const outer = arcPoints(cx, cy, rx, ry, start, sweep)
+  if (!(r > 0)) return { nodes: [{ x: cx, y: cy, in: null, out: null }, ...outer] }
+  return { nodes: [...outer, ...arcPoints(cx, cy, rx * r, ry * r, start + sweep, -sweep)] }
 }
+
+/* the arc's sweep in degrees, 0 read as the whole 360 (the start and end at one angle) */
+export const arcSweep = (layer) => ((((layer.arcEnd ?? 360) - (layer.arcStart ?? 0)) % 360) + 360) % 360 || 360
+
+/* is this ellipse a partial arc (a pie) or a ring, rather than the whole ellipse? */
+export const isArc = (layer) => arcSweep(layer) !== 360 || (layer.arcRatio ?? 0) > 0
 
 /* Convert a primitive shape layer's geometry to bezier path nodes
  * (layer-local coords, path-math node format). Reproduces the painted
@@ -140,7 +153,7 @@ export function shapeToPathNodes(layer) {
       const cx = w / 2, cy = h / 2
       const rx = Math.max(0, w / 2 - half)
       const ry = Math.max(0, h / 2 - half)
-      if (isArc(layer)) return { closed: true, nodes: arcNodes(cx, cy, rx, ry, layer.arcStart ?? 0, layer.arcEnd ?? 360) }
+      if (isArc(layer)) return { closed: true, ...arcNodes(cx, cy, rx, ry, layer.arcStart ?? 0, layer.arcEnd ?? 360, layer.arcRatio ?? 0) }
       const kx = rx * KAPPA, ky = ry * KAPPA
       return { closed: true, nodes: [
         { x: cx,      y: cy - ry, in: { x: cx - kx, y: cy - ry }, out: { x: cx + kx, y: cy - ry } },
@@ -169,7 +182,8 @@ export function shapeToPathNodes(layer) {
  * apex or an arc reads the same in all three. */
 export function shapeOutlineD(layer) {
   const geo = shapeToPathNodes(layer)
-  return geo ? pathD(applyVectorFx(layer, geo.nodes, geo.closed), geo.closed) : ''
+  /* a ring's hole is a second subpath, drawn the other way round so it stays open under the nonzero fill */
+  return geo ? pathD(applyVectorFx(layer, geo.nodes, geo.closed), geo.closed) + (geo.holes ?? []).map((h) => ' ' + pathD(h, true)).join('') : ''
 }
 
 /* A rect's corners: [TL, TR, BR, BL] when unlinked (`radii`), else the one `radius`. */

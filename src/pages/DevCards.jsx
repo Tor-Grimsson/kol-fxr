@@ -1,4 +1,5 @@
-import { ContentCard, ContentRow, SectionText } from '@kolkrabbi/kol-component'
+import { ContentCard, ContentRow } from '@kolkrabbi/kol-component'
+import SectionText from '../editor/layout/SectionText.jsx'
 import { loopDefaults } from '../loops/contract.js'
 import obstacleFlow from '../loops/flow/obstacleFlow.js'
 import voronoiPulse from '../loops/flow/voronoiPulse.js'

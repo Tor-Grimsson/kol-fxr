@@ -19,7 +19,7 @@ covers:
 sources:
   - src/editor/params/motionPresets.js
   - src/editor/params/lookPresets.js
-  - src/editor/compose/inspectors/ParametersPanel.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/compose/inspectors/ParametersPanel.jsx
 related:
   - "[[INDEX|generative]]"
   - "[[01-loop-layer|the loop layer]]"

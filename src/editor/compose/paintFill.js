@@ -1,6 +1,7 @@
 import { resolveColor } from './state'
 import { getShapeSvg, SHAPE_OPTIONS, DEFAULT_SHAPE_ID } from '../modes/pattern/shapes'
 import { buildPatternSvg } from '../modes/pattern/render'
+import { gradientOf, gradientSvg } from './gradient'
 
 /**
  * PAINT FILLS (plan 34 § 2; Figma's paint picker, the user's selection 2026-10-13: Solid · Gradient ·
@@ -64,7 +65,9 @@ export const hasPaintFill = (layer) => {
   /* a fill row's eye (W22): a hidden paint draws nothing */
   if (layer?.fill?.hidden) return false
   const t = layer?.fill?.type
-  if (t === 'gradient' || t === 'pattern') return true
+  /* a pattern fill with a `source` (plan 59 W3.2) is drawn by its pattern or generator layer (layerModel), not here */
+  if (t === 'pattern') return !layer.fill.source
+  if (t === 'gradient') return true
   return (t === 'image' || t === 'video') && !!layer.fill.src
 }
 
@@ -83,17 +86,20 @@ export function patternSvg(fill, palette) {
   })
 }
 
-/* a CSS background for gradient / pattern / image — the video draws as its own element */
-export function paintBackground(fill, palette) {
+/* the gradient's resolved stops, as gradient.js wants them (hex) */
+export const resolvedGradient = (fill, palette) => {
+  const g = gradientOf(fill)
+  return { ...g, stops: g.stops.map((s) => ({ ...s, color: resolveColor(s.color, palette) ?? '#000000' })) }
+}
+
+/* a CSS background for gradient / pattern / image — the video draws as its own element. A gradient is gradient.js's
+   SVG for the `box` (the layer's w and h; plan 59 W3.1), stretched over the element, the same markup the export writes */
+export function paintBackground(fill, palette, box) {
   const f = withDefaults(fill)
   if (f.type === 'gradient') {
-    const a = resolveColor(f.from, palette) ?? '#000000', b = resolveColor(f.to, palette) ?? '#FFFFFF'
-    const angle = Number(f.angle) || 0
-    const image = f.kind === 'radial' ? `radial-gradient(circle, ${a}, ${b})`
-      : f.kind === 'elliptical' ? `radial-gradient(ellipse, ${a}, ${b})`
-      : f.kind === 'conical' ? `conic-gradient(from ${angle}deg, ${a}, ${b})`
-      : `linear-gradient(${angle + 90}deg, ${a}, ${b})`
-    return { backgroundImage: image }
+    const w = Math.max(1, box?.w ?? 100), h = Math.max(1, box?.h ?? 100)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${gradientSvg(resolvedGradient(f, palette), w, h)}</svg>`
+    return { backgroundImage: `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }
   }
   if (f.type === 'pattern') {
     const svg = patternSvg(f, palette)

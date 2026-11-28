@@ -17,12 +17,15 @@ export function canvasOutline(layer) {
   /* a frame masks with its box (W5: Figma's frame menu has Use as mask) */
   if (layer.type === 'frame' && layer.w > 0 && layer.h > 0) return frameOutline(layer)
   if (layer.type === 'path' && Array.isArray(layer.nodes)) {
-    return pathD(applyVectorFx(layer, layer.nodes, !!layer.closed).map((n) => shiftNode(n, layer.x ?? 0, layer.y ?? 0)), !!layer.closed)
+    const at = (ring) => ring.map((n) => shiftNode(n, layer.x ?? 0, layer.y ?? 0))
+    return [pathD(at(applyVectorFx(layer, layer.nodes, !!layer.closed)), !!layer.closed), ...(layer.closed ? layer.holes ?? [] : []).map((h) => pathD(at(h), true))].join(' ')
   }
   if (layer.type === 'shape') {
     const geo = shapeToPathNodes(layer)
     if (!geo || !geo.closed) return null
-    return pathD(applyVectorFx(layer, geo.nodes, true).map((n) => shiftNode(n, layer.x ?? 0, layer.y ?? 0)), true)
+    const at = (ring) => ring.map((n) => shiftNode(n, layer.x ?? 0, layer.y ?? 0))
+    /* a ring's hole clips too */
+    return [pathD(at(applyVectorFx(layer, geo.nodes, true)), true), ...(geo.holes ?? []).map((h) => pathD(at(h), true))].join(' ')
   }
   return null
 }
@@ -41,10 +44,10 @@ export function resolveMasks(layers) {
       return d ? { ...l, _clipD: d } : l
     }
     const geo = mask.type === 'path'
-      ? { nodes: applyVectorFx(mask, mask.nodes, !!mask.closed), closed: !!mask.closed }
-      : (() => { const g = shapeToPathNodes(mask); return g && { nodes: applyVectorFx(mask, g.nodes, true), closed: true } })()
+      ? { nodes: applyVectorFx(mask, mask.nodes, !!mask.closed), closed: !!mask.closed, holes: mask.closed ? mask.holes : null }
+      : (() => { const g = shapeToPathNodes(mask); return g && { nodes: applyVectorFx(mask, g.nodes, true), closed: true, holes: g.holes } })()
     if (!geo) return l
-    const local = geo.nodes.map((n) => shiftNode(n, (mask.x ?? 0) - (l.x ?? 0), (mask.y ?? 0) - (l.y ?? 0)))
-    return { ...l, _clipD: pathD(local, true) }
+    const local = (ring) => ring.map((n) => shiftNode(n, (mask.x ?? 0) - (l.x ?? 0), (mask.y ?? 0) - (l.y ?? 0)))
+    return { ...l, _clipD: [geo.nodes, ...(geo.holes ?? [])].map((r) => pathD(local(r), true)).join(' ') }
   })
 }

@@ -21,7 +21,7 @@ sources:
   - src/editor/compose/inspectors/effectCategories.js
   - src/editor/compose/inspectors/LoopPicker.jsx
   - src/editor/compose/inspectors/EffectsPanel.jsx
-  - src/editor/shell/MenuTop.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/MenuTop.jsx
 related:
 ---
 

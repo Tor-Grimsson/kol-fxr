@@ -16,7 +16,7 @@ covers:
   - the three clear paths
 sources:
   - src/editor/compose/state.jsx
-  - src/editor/shell/MenuTop.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/shell/MenuTop.jsx
   - src/editor/EditorErrorBoundary.jsx
   - src/editor/lib/clipStore.js
 related:

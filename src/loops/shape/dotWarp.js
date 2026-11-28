@@ -24,7 +24,7 @@ export default {
     { key: 'dotMin', label: 'Smallest dot', type: 'range', min: 0, max: 1, step: 0.01, default: 0.08, section: 'Lattice' },
     { key: 'dotMax', label: 'Largest dot', type: 'range', min: 0, max: 1.5, step: 0.01, default: 0.58, section: 'Lattice' },
     { key: 'shift', label: 'Warp', type: 'range', min: 0, max: 3, step: 0.05, default: 0.6, section: 'Lattice' },
-    { key: 'loopLength', label: 'Loop length', type: 'range', min: 2, max: 120, step: 0.5, default: 26, format: (v) => `${v} s`, noRandom: true, section: 'Motion' },
+    { key: 'loopLength', collapsed: true, label: 'Loop length', type: 'range', min: 2, max: 120, step: 0.5, default: 26, format: (v) => `${v} s`, noRandom: true, section: 'Motion' },
     { key: 'breath', label: 'Breath', type: 'range', min: 0, max: 1, step: 0.01, default: 0.16, section: 'Motion' },
     { key: 'breathSpeed', label: 'Breath speed', type: 'range', min: 0, max: 3, step: 0.05, default: 0.7, section: 'Motion' },
     { key: 'breathX', label: 'Breath across', type: 'range', min: -1, max: 1, step: 0.01, default: 0.11, section: 'Motion' },

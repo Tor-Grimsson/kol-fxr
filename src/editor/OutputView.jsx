@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { EditorProviders } from './Editor'
+import { EditorProviders } from './EditorProviders'
 import Canvas, { CANVAS_VIRTUAL_W } from './shell/Canvas'
 import LayerRenderer from './compose/LayerRenderer'
 import { resolveColor, useComposeState } from './compose/state'

@@ -1,6 +1,6 @@
 /* node src/generate/lineSwell.motion.check.mjs [folder] — Line Swell's motion in Labs (R8.4). Every Motion and Wave shapes
  * board, with play on at its defaults, draws what HIS live engine draws for the same t (line-swell.js and wave-organism.js
- * from the canvas's `project/` folder, default `_tmp/2026-11-19-line-swell/live-motion/project`), moves, and closes (u 1 is
+ * from the canvas's `project/` folder, default `lineSwell.motion.fixture/` beside this check, copied from kol-ds-ui `_tmp/2026-11-19-line-swell/live-motion/project`), moves, and closes (u 1 is
  * u 0); with play off it draws its frame whatever u is. Every line effect, with its Motion on, moves and closes. */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -11,7 +11,7 @@ import { SPEC, drawForm } from './lineSwell/index.js'
 import { boardAt, boardT, spanOf } from './lineSwell/labs.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const dir = path.resolve(process.argv[2] ?? path.join(here, '../../../../_tmp/2026-11-19-line-swell/live-motion/project'))
+const dir = path.resolve(process.argv[2] ?? path.join(here, 'lineSwell.motion.fixture'))
 const win = {}
 vm.runInNewContext(fs.readFileSync(path.join(dir, 'line-swell.js'), 'utf8') + ';' + fs.readFileSync(path.join(dir, 'wave-organism.js'), 'utf8'), { window: win, Math, isFinite, console })
 

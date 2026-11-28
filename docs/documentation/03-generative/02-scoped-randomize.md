@@ -19,7 +19,7 @@ covers:
 sources:
   - src/editor/lib/rng.js
   - src/editor/params/rolls.jsx
-  - src/editor/compose/inspectors/ParametersPanel.jsx
+  - _tmp/2026-11-28-old-chrome/src/editor/compose/inspectors/ParametersPanel.jsx
   - src/editor/params/schema.js
 related:
   - "[[INDEX|generative]]"

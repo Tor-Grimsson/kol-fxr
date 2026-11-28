@@ -26,10 +26,26 @@ import { paintAlpha } from './paint'
 import { usePreviewDpr } from '../lib/previewScale'
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground } from './paintFill'
+import { paintDraws } from './paintSlot'
 import { canvasOutline } from './masks'
 import RepeatLayer from '../generate/RepeatLayer'
 import { expandLayer, hasVehicles } from './layerModel'
-import { strokeRing } from './stroke'
+import { pathStrokeSvg, strokeRing } from './stroke'
+import { mediaBox, strokeMaskSvg } from './build'
+
+/* the CSS mask of a painted stroke, kept per carrier (layerModel memoises the carriers on the layer) */
+const maskCache = new WeakMap()
+function strokeMaskStyle(l) {
+  const hit = maskCache.get(l._strokeMask)
+  if (hit) return hit
+  const w = Math.max(1, l.w ?? 1), h = Math.max(1, l.h ?? 1)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${strokeMaskSvg(l._strokeMask)}</svg>`
+  const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
+  const out = { maskImage: url, WebkitMaskImage: url, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' }
+  maskCache.set(l._strokeMask, out)
+  return out
+}
+import { regionShapes } from './vector/regions.js'
 
 /* The seam (editor/packs.js) — loop/misc layers render through the generators pack, kinetic
  * through motion, filter chains through effects. A layer whose pack is absent renders nothing;
@@ -111,6 +127,8 @@ function LayerBody({ layer: rawLayer, palette }) {
       : undefined,
     /* a mask's outline, resolved into this layer's own px by compose/masks.js (G8) */
     clipPath: layer._clipD ? `path('${layer._clipD}')` : undefined,
+    /* plan 60 W1.1: a painted stroke's paint wears the stroke as its mask, the export's own markup (build.js) */
+    ...(layer._strokeMask ? strokeMaskStyle(layer) : null),
   }
 
   /* LAYER EFFECTS (plan 32 § 2) — one SVG filter beside the layer, worn through CSS `filter`; the
@@ -135,7 +153,8 @@ function LayerBody({ layer: rawLayer, palette }) {
 
 /* PAINT FILLS (plan 34 § 2; Figma's paint picker). The wrapper takes the layer's box and its style
  * (transform, opacity, blend, effects filter, mask clip); inside it the paint draws first — a CSS
- * background or a <video> — clipped to the shape's outline, then the layer itself at 0,0 with no fill,
+ * background (a picture or clip that fills draws as the photo layer instead, plan 60 1.3, layerModel.js
+ * vehiclePaint) — clipped to the shape's outline, then the layer itself at 0,0 with no fill,
  * so its stroke sits on top. Text wears the paint through `background-clip: text`, its own ink clear.
  * ponytail: shapes, paths and text only — a bool's outline is computed elsewhere; video on text later. */
 const PAINT_FILL_TYPES = new Set(['shape', 'path', 'text'])
@@ -144,16 +163,13 @@ function PaintFillWrap({ layer, palette, layerStyle }) {
   const local = { ...layer, x: 0, y: 0 }
   const isText = layer.type === 'text'
   const d = isText ? null : canvasOutline(local)
-  const bg = paintBackground(fill, palette)
+  const bg = paintBackground(fill, palette, layer)
   const box = { position: 'absolute', inset: 0, clipPath: d ? `path('${d}')` : undefined }
   const inner = isText ? { ...local, color: 'transparent' } : { ...local, color: null }
   return (
     <div style={{ position: 'absolute', left: layer.x, top: layer.y, width: layer.w, height: layer.h, ...layerStyle,
       ...(isText ? { ...bg, WebkitBackgroundClip: 'text', backgroundClip: 'text' } : null) }}>
-      {!isText && (fill.type === 'video'
-        ? <video data-fill-video={layer.id} src={fill.src} autoPlay loop muted playsInline crossOrigin="anonymous"
-            style={{ ...box, width: '100%', height: '100%', objectFit: fill.mode === 'fit' ? 'contain' : 'cover' }} />
-        : <div style={{ ...box, ...bg }} />)}
+      {!isText && <div style={{ ...box, ...bg }} />}
       {renderLayerBody(inner, palette, {})}
     </div>
   )
@@ -711,7 +727,8 @@ function FrameLayer({ layer, palette, layerStyle }) {
         left: layer.x ?? 0, top: layer.y ?? 0, width: layer.w ?? 0, height: layer.h ?? 0,
         borderRadius: Array.isArray(layer.radii) ? layer.radii.map((r) => `${r ?? 0}px`).join(' ') : layer.radius > 0 ? layer.radius : undefined,
         boxShadow: ink && !ring ? `inset 0 0 0 ${layer.strokeWidth}px ${ink}` : undefined,
-        background: hex ? paintAlpha(hex, layer.fillOpacity, layer.fillHidden) : 'transparent',
+        /* plan 60 W1.2: a frame's paint (a gradient, a picture) in place of its colour, under its corners */
+        ...(paintDraws(layer.fill) ? paintBackground(layer.fill, palette, layer) : { background: hex ? paintAlpha(hex, layer.fillOpacity, layer.fillHidden) : 'transparent' }),
         ...layerStyle,
       }}
     >
@@ -867,6 +884,8 @@ function PhotoLayer({ layer, layerStyle }) {
       style={{
         position: 'absolute',
         ...positionStyle,
+        /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
+        maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
         cursor: 'move',
         ...layerStyle,
@@ -886,9 +905,8 @@ function PhotoLayer({ layer, layerStyle }) {
  * re-asserts `muted` — React drops the attribute and Chrome refuses
  * programmatic play without it.
  *
- * Cropped video (imgW set — a crop rect from CropOverlay, same as photos) draws
- * the <video> at its frame-local rect inside an overflow-hidden frame; the
- * transport wiring is identical. */
+ * Every placed clip (cropped or fitted) draws the <video> at its frame-local
+ * rect (mediaBox) inside an overflow-hidden frame. */
 function VideoPhotoLayer({ layer, layerStyle }) {
   const ref = useRef(null)
   const playing = useTransportPlaying()
@@ -935,13 +953,16 @@ function VideoPhotoLayer({ layer, layerStyle }) {
 
   const hasBounds = layer.w != null && layer.h != null
   const nativeLoop = layer.videoLoop !== false && !trimmed
+  /* the clip's own size, once its metadata is in (the fit needs it), for the clip it was read from */
+  const [meta, setMeta] = useState(null)
+  const size = meta?.src === layer.src ? meta.size : null
   const refCb = (el) => { ref.current = el; if (el) el.muted = muted }
 
-  /* Cropped video — explicit crop window {imgX,imgY,imgW,imgH} (frame-local
-   * px), clipped to the {w,h} frame. Mirrors PhotoLayer's cropped branch. The
-   * inner <video> also carries data-layer-id so build.js's video-export query
-   * (`video[data-layer-id=…]`) finds the live element to snapshot its frame. */
-  if (hasBounds && layer.imgW != null) {
+  /* The frame where the export draws it: the <video> at mediaBox (the crop window, or the fit from the clip's own size,
+   * build.js, the one place both read) inside the layer's box, which cuts it. The inner <video> also carries
+   * data-layer-id so build.js's video-export query (`video[data-layer-id=…]`) finds the live element to snapshot. */
+  if (hasBounds) {
+    const r = mediaBox(layer, size?.[0], size?.[1])
     return (
       <div
         data-layer-id={layer.id}
@@ -961,20 +982,21 @@ function VideoPhotoLayer({ layer, layerStyle }) {
           muted={muted}
           playsInline
           ref={refCb}
+          onLoadedMetadata={(e) => setMeta({ src: layer.src, size: [e.currentTarget.videoWidth, e.currentTarget.videoHeight] })}
           style={{
             position: 'absolute',
-            left: layer.imgX, top: layer.imgY,
-            width: layer.imgW, height: layer.imgH,
+            left: r.x, top: r.y,
+            width: r.w, height: r.h,
             maxWidth: 'none',
+            objectFit: 'fill',
           }}
         />
       </div>
     )
   }
 
-  const positionStyle = hasBounds
-    ? { left: layer.x, top: layer.y, width: layer.w, height: layer.h }
-    : { inset: 0, width: '100%', height: '100%' }
+  /* a clip without a box (a file from before boxes): the whole page */
+  const positionStyle = { inset: 0, width: '100%', height: '100%' }
   return (
     <video
       src={layer.src}
@@ -986,6 +1008,8 @@ function VideoPhotoLayer({ layer, layerStyle }) {
       style={{
         position: 'absolute',
         ...positionStyle,
+        /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
+        maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
         cursor: 'move',
         ...layerStyle,
@@ -1035,6 +1059,8 @@ function WebcamPhotoLayer({ layer, layerStyle }) {
       style={{
         position: 'absolute',
         ...positionStyle,
+        /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
+        maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
         cursor: 'move',
         ...layerStyle,
@@ -1057,15 +1083,8 @@ function drawFitted(media, c, fit, mirror = false) {
   g.clearRect(0, 0, c.width, c.height)
   g.save()
   if (mirror) { g.translate(c.width, 0); g.scale(-1, 1) }
-  if (fit === 'fill' || !sw || !sh) {
-    g.drawImage(media, 0, 0, c.width, c.height)
-    g.restore()
-    return
-  }
-  const k = fit === 'contain' ? Math.min(c.width / sw, c.height / sh) : Math.max(c.width / sw, c.height / sh)
-  const dw = sw * k
-  const dh = sh * k
-  g.drawImage(media, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh)
+  const r = mediaBox({ w: c.width, h: c.height, fit }, sw, sh)
+  g.drawImage(media, r.x, r.y, r.w, r.h)
   g.restore()
 }
 
@@ -1817,6 +1836,8 @@ function ShapeLayer({ layer, palette, layerStyle }) {
         /* a line's box can be ~0px tall; it lets its hit band (below) out — and a vector effect
            (offset, zigzag, distress) grows the outline past the box, so it draws out too */
         overflow: kind === 'line' || drawsAsOutline(layer) || ring ? 'visible' : 'hidden',
+        /* plan 59 W2.2: the miter angle, inherited by the shape's stroke */
+        strokeMiterlimit: layer.strokeMiterlimit ?? undefined,
         ...layerStyle,
       }}
     >
@@ -2037,17 +2058,19 @@ function PathLayer({ layer, palette, layerStyle }) {
         strokeLinejoin="round"
         pointerEvents="stroke"
       />
+      {/* PAINTED REGIONS (plan 58 W5.1): the areas Paint filled, under the path's own fill and stroke */}
+      {regionShapes(layer).map((r, i) => (
+        <path key={`r${i}`} d={r.d} fill={resolveColor(r.color, palette) ?? r.color} stroke="none" pointerEvents="visiblePainted" data-path-region />
+      ))}
       <path
         d={d}
         pointerEvents="visiblePainted"
         fillRule={hasHoles ? 'evenodd' : undefined}
         fill={hasFill ? 'currentColor' : 'none'}
-        stroke={sw > 0 ? (strokeColor ?? 'currentColor') : 'none'}
-        strokeWidth={sw}
-        strokeDasharray={layer.strokeDasharray ?? undefined}
-        strokeLinecap={layer.strokeLinecap ?? 'round'}
-        strokeLinejoin={layer.strokeLinejoin ?? 'round'}
+        stroke="none"
       />
+      {/* plan 59 W2: the stroke (position, end points, join, and a variable width's outline) as the export draws it (./stroke.js pathStrokeSvg) */}
+      {sw > 0 && <g pointerEvents="visiblePainted" data-path-stroke dangerouslySetInnerHTML={{ __html: pathStrokeSvg(layer, d, strokeColor ?? 'currentColor', layer.id, { holes: hasHoles }) }} />}
     </svg>
   )
 }

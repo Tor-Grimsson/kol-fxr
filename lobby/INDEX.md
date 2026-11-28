@@ -31,12 +31,12 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 2 entries
+## Queue — 1 entries
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🟢 | [WriterFormatIcons](done/WriterFormatIcons.md) | **kol-ds-ui** — the Writer's format row (`src/writer/Rich.jsx` 409 to 417) types B I U S A as letters; use `bold`, `italic`, `underline`, `strikethrough`, `text-color` from kol-icons ≥0.74.0 | 2026-11-28 | 🟢 `closed` 2026-11-28 — kol-icons 0.74.0, the five buttons draw the icons, 0 typed letters (plan 66 11.1) |
 | 🔵 | [AtlasCubePatternGenerator](inbox/AtlasCubePatternGenerator.md) | **kol-atlas** — build a seamless cube-pattern generator from the Atlas Pattern 06 engine: `_assets/AtlasCubePatternGenerator/cube-pattern.js` (PARAMS · createState · step · draw), 13 controls, three-clock time model | 2026-11-08 | `filed` — from a kol-atlas session |
-| 🔵 | [GeneratorWindowsFromDS](inbox/GeneratorWindowsFromDS.md) | **kol-ds-ui** — bump kol-component 0.343.0; build plan 53's Generate · Repeat · Type on `Dialog variant="settings"` + the `Settings*` controls; the listed engine params are yours | 2026-11-05 | `filed` — from a kol-ds-ui session |
 | 🟢 | [mesh-default-moved-to-kol-3d](done/mesh-default-moved-to-kol-3d.md) | **kol-website** — R2 `meshes/` is now `kol-3d/`; `MESH_DEFAULT` (`src/loops/gl/catalog.js:26`) 404s until repointed | 2026-10-30 | 🟢 `closed` 2026-10-30 — `MESH_DEFAULT` on `kol-3d/` (network 200), no `meshes/` left in `src/` or `docs/` |
 | 🟢 | [TransportFromHardware](done/TransportFromHardware.md) | bump kol-hardware 0.8.0; the editor's clock on `createTransport()` (phase · epoch · setLoopSeconds kept), the timeline's ruler and head from `TimeStrip`, your keyframe lanes as its children | 2026-10-28 | 🟢 `closed` 2026-10-29 — the clock on `createTransport()`, the dock's strip from `TimeStrip` (kol-hardware 0.9.1) |
 | 🟢 | [IdentitySetFromPackage](done/IdentitySetFromPackage.md) | **kol-ds-ui** — take the home-screen icons, favicon and OG from kol-icons `identity/fxr/`: bump, `pnpm icons` copies, generator + sharp retire | 2026-10-28 | 🟢 `closed` 2026-10-28 — five packages pinned, `pnpm icons` copies `identity/fxr/` (plus the tile SVG the manifest links), generator + sharp to `_tmp/2026-10-28-icons-from-package/`; PNGs pixel-identical, walked `vite preview` 0 console messages |
@@ -58,6 +58,7 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| ⚫ | [GeneratorWindowsFromDS](archive/GeneratorWindowsFromDS.md) | **kol-ds-ui** — build plan 53's Generate, Repeat and Type windows on `Dialog variant="settings"` and the `Settings*` controls; not taken on the user's ruling: fxr owns its generator windows (plan 64, 5.2) | 2026-11-05 | ⚫ `retired` 2026-11-28 — user ruling, nothing owed here |
 | ⚫ | [TimelineRailFromDS](archive/TimelineRailFromDS.md) | **kol-ds-ui** — take `TimelineRail` and `timelineView` into fxr's source; withdrawn the same day on the user's ruling: fxr owns its editor, the DS copy is its own and no longer refreshed from fxr | 2026-11-04 | ⚫ `retired` 2026-11-04 — withdrawn by the filer, nothing owed here |
 | ⚫ | [FloatTimeline](archive/FloatTimeline.md) | **kol-ds-ui** — the float timeline panel; filed here as the editor's, withdrawn the same day on the user's ruling: the DS builds it in `packages/design-editor` after refreshing the mirror from fxr | 2026-11-04 | ⚫ `retired` 2026-11-04 — withdrawn by the filer, nothing owed here |
 
@@ -70,6 +71,12 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🔵 | [KolboxDropdownOpensUnder](outbox/KolboxDropdownOpensUnder.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump; Write's pickers go back to the plain Dropdown and `DropdownUnder` (`src/writer/parts.jsx`) retires to `_tmp/` |
+| 🔵 | [PromptEnterReopensItsOpener](outbox/PromptEnterReopensItsOpener.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump; drop Write's work-round on Folder › New folder… |
+| 🔵 | [KolboxCaretOnePxLine](outbox/KolboxCaretOnePxLine.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump kol-component and kol-theme; read the four chevrons' line again (plan 66 13.1) |
+| 🔵 | [KolboxInputPlainTextField](outbox/KolboxInputPlainTextField.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump; the writer's file name and Filter fields and Home's search drop their workarounds (the glyphs if he wants them gone, `pl-2! gap-2.5!`) |
+| 🔵 | [KolboxTooltipDelayAndSize](outbox/KolboxTooltipDelayAndSize.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump, swap `src/editor/ui/Tip.jsx` for the DS's Tooltip in TileButton, SplitButton and RailSwitcher, retire `Tip.jsx` to `_tmp/` |
+| 🔵 | [KolboxAccentBlueAndSecondary](outbox/KolboxAccentBlueAndSecondary.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump, take the "FXR'S TWO ACCENTS" block out of `src/editor/kolbox.css`, pass `accent="secondary"` where a part should be yellow |
 | 🟢 | [FloatFoldBothSidesGrey](outbox/FloatFoldBothSidesGrey.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-03 — kol-component 0.333.0 · kol-shell 0.100.0 | none — adopted, both floats fold either way on the grey tab |
 | ⚫ | [FloatsRailOverlaysShadow](outbox/FloatsRailOverlaysShadow.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | ⚫ `withdrawn` 2026-11-03 — done in fxr | none |
 | 🟢 | [FloatsOverlayNoBands](outbox/FloatsOverlayNoBands.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-03 — kol-shell 0.99.3 | none — bumped; Labs at 390: stage top 0, floats over it. Phone check is the user's |
@@ -186,6 +193,14 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | Date | Event |
 |---|---|
+| 2026-11-28 | **`KolboxDropdownOpensUnder` and `PromptEnterReopensItsOpener` filed to kol-ds-ui** — plan 66 12.1 and 6.2 |
+| 2026-11-28 | 🟢 **`WriterFormatIcons` closed** — kol-icons 0.74.0; Write's five format buttons draw `bold`, `italic`, `underline`, `strikethrough`, `text-color` |
+| 2026-11-28 | **`KolboxCaretOnePxLine` filed to kol-ds-ui** — the kolbox Dropdown's and ButtonSplit's chevron at 1.25 px against fxr's and Figma's 1 px (plan 66 13.1) |
+| 2026-11-28 | **`WriterFormatIcons` filed from kol-ds-ui** — the Writer's format buttons as the text-format icons of kol-icons 0.74.0 instead of typed letters |
+| 2026-11-28 | **`KolboxInputPlainTextField` filed to kol-ds-ui** — the kolbox Input has no plain text field (`sm` mono, `md` 4 of padding) |
+| 2026-11-28 | **`KolboxTooltipDelayAndSize` filed to kol-ds-ui** — the kolbox Tooltip's 1 s delay and Figma's measured box; fxr's own `Tip.jsx` meanwhile |
+| 2026-11-28 | **`KolboxAccentBlueAndSecondary` filed to kol-ds-ui** — kolbox's primary accent to Figma's blue, the yellow a second accent, an `accent` prop on the base parts; set in fxr's own sheet meanwhile |
+| 2026-11-28 | **`GeneratorWindowsFromDS` retired ⚫ (user ruling)** — "generator also will be here": fxr owns its generator windows and their controls (plan 64, 5.2); entry to `archive/` |
 | 2026-11-08 | **`AtlasCubePatternGenerator` filed from kol-atlas** — the Pattern 06 cube engine (math, 13 controls, time model) for a seamless pattern generator in fxr |
 | 2026-11-05 | **`GeneratorWindowsFromDS` filed from kol-ds-ui** — the generator settings window and its controls are published (kol-component 0.343.0); plan 53's engine params the window shows disabled are listed |
 | 2026-11-04 | **`TimelineRailFromDS` withdrawn by kol-ds-ui** the same day — the user: *"fxr owns its version and DS has a copy to make the float version"*; the DS copy is no longer refreshed from fxr; the entry is in `archive/`, nothing owed here |
