@@ -34,6 +34,11 @@ const shipped = mergeRemote({ preset: [{ id: 'ship:labs:x', shipped: true, saved
 assert.deepEqual(shipped.next.preset.map((it) => it.id), ['ship:labs:x'])
 assert.deepEqual(shipped.pushes, [])
 
+// a Home example (plan 56 2.1) stays local and never goes up, beside a user file that does
+const sample = mergeRemote({ preset: [{ id: 'ex1', sample: true, savedAt: 5 }, { id: 'mine', savedAt: 6 }] }, [])
+assert.deepEqual(sample.next.preset.map((it) => it.id), ['ex1', 'mine'])
+assert.deepEqual(sample.pushes.map((p) => p.item.id), ['mine'])
+
 // walk saves never merge in, and the cloud copy is removed once — local or remote-only
 const walk = mergeRemote({ preset: [{ id: 'w1', name: 'Plan08 Editor', savedAt: 5 }, { id: 'keep', name: 'Morph W', savedAt: 5 }] },
   [row('w1', 'preset', 5), { ...row('w2', 'preset', 5), spec: { id: 'w2', name: 'Sync A 1791426181721', updatedAt: 5 } }])

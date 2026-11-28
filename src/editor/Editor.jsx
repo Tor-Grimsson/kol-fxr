@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button, ModalProvider } from '@kolkrabbi/kol-component'
 import { useBelow, EDITOR_BELOW } from './mobile/device'
-import { SPREAD } from './mobile/CategoryScreen'
-import { MODE_ICONS } from './labs/catalog'
-import { goLabs, goRandomiser, modeById } from './mode'
+import { SPREAD } from './mobile/device'
+import { goLabs, goRandomiser, modeById, MODE_ICONS } from './mode'
 import EditorErrorBoundary from './EditorErrorBoundary'
 import { ToolProvider }       from './state/tools'
 import { GeneratorLibraryProvider } from './library/LibraryProvider'
@@ -16,7 +15,7 @@ import { getAppSettings } from './lib/appSettings'
 import { PaletteStateProvider } from './modes/palette/state'
 import { PatternStateProvider } from './modes/pattern/state'
 import { TypeStateProvider }    from './modes/type/state'
-import ColorModesWindow from './color/ColorModesWindow'
+import ModalColorModes from './color/ModalColorModes'
 import FilesDialogHost from './library/FilesDialogHost'
 import Compose from './Compose'
 
@@ -27,7 +26,7 @@ import Compose from './Compose'
  * providers stay mounted (nesting order preserved from the old registry:
  * ToolProvider > Compose > Palette > Pattern > Type) — the color modal and
  * library flows read palette state, and pattern / type state can still back
- * library items. ColorModesWindow (the one palette generator, plan 39 § 4.1)
+ * library items. ModalColorModes (the one palette generator, plan 39 § 4.1)
  * mounts in EditorProviders so every chrome (editor, Labs) has it; opens on
  * `kol:open-color-modes`.
  */
@@ -38,7 +37,7 @@ function MediaPickSink() {
   return null
 }
 
-function EditorBody() {
+function EditorBody({ children }) {
   /* Global shortcuts (undo / redo / deselect) — mounted here so keyboard
    * works everywhere, not just inside CanvasArea. */
   useGlobalShortcuts()
@@ -58,7 +57,7 @@ function EditorBody() {
 
   return (
     <>
-      <Compose />
+      {children ?? <Compose />}
       <MediaPickSink />
       {/* mounted once, inside the providers — the two File surfaces open it
           through a store rather than owning it (FilesDialog, kol-fxr) */}
@@ -79,13 +78,13 @@ function EditorBody() {
  * ephemeral chromes, or pointed at a separate slot so a second persisting
  * chrome (labs) can autosave without touching the editor's composition.
  */
-export function EditorProviders({ children, persistDraft = true, draftKey }) {
+export function EditorProviders({ children, persistDraft = true, draftKey, modalVariant }) {
   return (
     <EditorErrorBoundary>
       {/* ModalProvider outermost of the state stack — WITHOUT it every
         * useModal() (draft restore, discard confirms, save prompts) silently
         * falls back to the NATIVE browser dialog. */}
-      <ModalProvider>
+      <ModalProvider variant={modalVariant}>
         <GeneratorLibraryProvider>
           <ToolProvider>
             <ComposeStateProvider persistDraft={persistDraft} draftKey={draftKey}>
@@ -95,7 +94,7 @@ export function EditorProviders({ children, persistDraft = true, draftKey }) {
                     <UrlIntents />
                     {children}
                     {/* in the shared stack, not EditorBody, so Labs' Color row opens it too (plan 41 § 6.1) */}
-                    <ColorModesWindow />
+                    <ModalColorModes />
                   </TypeStateProvider>
                 </PatternStateProvider>
               </PaletteStateProvider>

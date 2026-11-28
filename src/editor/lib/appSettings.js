@@ -22,7 +22,7 @@ const VERSION = 1
 const DEFAULTS = {
   version: VERSION,
   defaultAspect: '4:5',   // shell/aspects id — seeds the canvas frame at boot
-  defaultTheme: 'kol',    // loops/lib/themes id — seeds new loop layers' themeId
+  defaultTheme: 'kol',    // editor/lib/themes id — seeds new loop layers' themeId
   autoplay: false,        // transport starts playing on load
   clipToFrame: true,      // new layers/exports crop to the aspect frame
   labsModDots: false,     // labs rail shows bind dots (M / Settings toggle)
@@ -40,6 +40,9 @@ const DEFAULTS = {
   grab: false,
   interactions: true,
   zoomLock: false,
+  /* THE EDITOR'S STYLE (plan-2026-11-19-kolbox-whats-left C3): 'default' | 'kolbox', the Style row in Settings. A host
+     reads it to mount `<DesignEditor variant>`; a `variant` prop the host passes wins. Never the theme. */
+  style: 'default',
 }
 
 function load() {

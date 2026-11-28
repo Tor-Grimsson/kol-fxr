@@ -2,7 +2,7 @@
 title: Mobile & Tablet
 type: reference
 status: active
-updated: 2026-07-09
+updated: 2026-11-27
 description: The touch-device generative chrome — the capability gate that routes phones/tablets to a randomize-only playground instead of the desktop editor, its three screens and one tabbed modal, the touch-size control system, the aspect/Fill display control, and the tablet + desktop escape hatches into and out of it.
 aliases:
   - mobile
@@ -31,6 +31,8 @@ related:
   - "[[../08-export/INDEX|export]]"
   - "[[../11-persistence/01-draft-autosave|draft autosave]]"
 ---
+
+> [!warning] Since 2026-11-27 (plan 55) the editor runs from the published `@kolkrabbi/design-editor` (kolbox style); the `src/` paths here describe the local tree retired to `_tmp/2026-11-27-local-editor/` until plan 55 W5.
 
 # Mobile & Tablet
 
@@ -64,7 +66,7 @@ choice across plain (no-param) reloads: `goDesktop` sets it, `goMobile` /
 `src/editor/mobile/MobileView.jsx`.
 
 1. **Entry** — *Insert image/video* · *Generate* (· *Use desktop editor*, tablet-sized only).
-2. **Category** — the `GENERATIVE_TREE` types as buttons.
+2. **Category** — the `GENERATIVE_TREE` types as buttons, then **Generate** (plan 54): the dice picks a style and a preset and rolls it (`randomGenerate`); live, its Generate tab reads Preset · Style · Randomize all · Reset, the style's `hold` keys never rolled and a roll that draws nothing re-rolled from its seed (`editor/generate/labsGenerate.js`).
 3. **Live** — the composition full-frame under the `MobileOverlay`.
 
 **Insert path** — a hidden `<input accept="image/*,video/*">` → a full-bleed

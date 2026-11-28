@@ -31,10 +31,12 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 0 entries
+## Queue — 2 entries
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🔵 | [AtlasCubePatternGenerator](inbox/AtlasCubePatternGenerator.md) | **kol-atlas** — build a seamless cube-pattern generator from the Atlas Pattern 06 engine: `_assets/AtlasCubePatternGenerator/cube-pattern.js` (PARAMS · createState · step · draw), 13 controls, three-clock time model | 2026-11-08 | `filed` — from a kol-atlas session |
+| 🔵 | [GeneratorWindowsFromDS](inbox/GeneratorWindowsFromDS.md) | **kol-ds-ui** — bump kol-component 0.343.0; build plan 53's Generate · Repeat · Type on `Dialog variant="settings"` + the `Settings*` controls; the listed engine params are yours | 2026-11-05 | `filed` — from a kol-ds-ui session |
 | 🟢 | [mesh-default-moved-to-kol-3d](done/mesh-default-moved-to-kol-3d.md) | **kol-website** — R2 `meshes/` is now `kol-3d/`; `MESH_DEFAULT` (`src/loops/gl/catalog.js:26`) 404s until repointed | 2026-10-30 | 🟢 `closed` 2026-10-30 — `MESH_DEFAULT` on `kol-3d/` (network 200), no `meshes/` left in `src/` or `docs/` |
 | 🟢 | [TransportFromHardware](done/TransportFromHardware.md) | bump kol-hardware 0.8.0; the editor's clock on `createTransport()` (phase · epoch · setLoopSeconds kept), the timeline's ruler and head from `TimeStrip`, your keyframe lanes as its children | 2026-10-28 | 🟢 `closed` 2026-10-29 — the clock on `createTransport()`, the dock's strip from `TimeStrip` (kol-hardware 0.9.1) |
 | 🟢 | [IdentitySetFromPackage](done/IdentitySetFromPackage.md) | **kol-ds-ui** — take the home-screen icons, favicon and OG from kol-icons `identity/fxr/`: bump, `pnpm icons` copies, generator + sharp retire | 2026-10-28 | 🟢 `closed` 2026-10-28 — five packages pinned, `pnpm icons` copies `identity/fxr/` (plus the tile SVG the manifest links), generator + sharp to `_tmp/2026-10-28-icons-from-package/`; PNGs pixel-identical, walked `vite preview` 0 console messages |
@@ -56,6 +58,7 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| ⚫ | [TimelineRailFromDS](archive/TimelineRailFromDS.md) | **kol-ds-ui** — take `TimelineRail` and `timelineView` into fxr's source; withdrawn the same day on the user's ruling: fxr owns its editor, the DS copy is its own and no longer refreshed from fxr | 2026-11-04 | ⚫ `retired` 2026-11-04 — withdrawn by the filer, nothing owed here |
 | ⚫ | [FloatTimeline](archive/FloatTimeline.md) | **kol-ds-ui** — the float timeline panel; filed here as the editor's, withdrawn the same day on the user's ruling: the DS builds it in `packages/design-editor` after refreshing the mirror from fxr | 2026-11-04 | ⚫ `retired` 2026-11-04 — withdrawn by the filer, nothing owed here |
 
 ## Filed elsewhere
@@ -183,6 +186,10 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | Date | Event |
 |---|---|
+| 2026-11-08 | **`AtlasCubePatternGenerator` filed from kol-atlas** — the Pattern 06 cube engine (math, 13 controls, time model) for a seamless pattern generator in fxr |
+| 2026-11-05 | **`GeneratorWindowsFromDS` filed from kol-ds-ui** — the generator settings window and its controls are published (kol-component 0.343.0); plan 53's engine params the window shows disabled are listed |
+| 2026-11-04 | **`TimelineRailFromDS` withdrawn by kol-ds-ui** the same day — the user: *"fxr owns its version and DS has a copy to make the float version"*; the DS copy is no longer refreshed from fxr; the entry is in `archive/`, nothing owed here |
+| 2026-11-04 | **`TimelineRailFromDS` filed from kol-ds-ui** — `TimelineRail`, `timelineView` and the float `Timeline.jsx` live only in the design-editor mirror; carry them into the source |
 | 2026-11-04 | **`FloatTimeline` withdrawn by kol-ds-ui** the same day — the user: the DS builds every float element itself, the timeline included; the entry is in `archive/`, nothing owed here |
 | 2026-11-04 | **`FloatTimeline` filed from kol-ds-ui** — the float timeline panel is the editor's; the DS ships the tokens, fxr the panel |
 | 2026-11-03 | **`FloatFoldBothSidesGrey` adopted** — kol-shell 0.100.0 · kol-component 0.333.0, `floats.fold` passed |

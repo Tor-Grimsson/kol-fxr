@@ -2,7 +2,7 @@
 title: The Layer Model
 type: reference
 status: active
-updated: 2026-10-22
+updated: 2026-11-27
 description: The layer types, the full-frame-vs-placed creation rule, the DOM compositor, the Figma layers panel, non-destructive booleans/groups, and the layer state store with undo + draft persistence.
 aliases:
   - layers
@@ -15,7 +15,7 @@ tags:
   - editor/persistence
   - domain/rendering
 covers:
-  - the 11 layer types and what each is
+  - the 13 layer types and what each is
   - the full-frame vs placed creation-defaults rule (and why)
   - the DOM compositor and its per-type render vehicles
   - the Figma container model in the layers panel
@@ -26,10 +26,16 @@ sources:
   - src/editor/compose/LayerRenderer.jsx
   - src/editor/compose/LayerStack.jsx
   - src/editor/compose/build.js
+  - src/generate/index.js
+  - src/editor/generate/GenerateLayer.jsx
+  - src/editor/generate/RepeatLayer.jsx
+  - src/generate/repeat.js
 related:
   - "[[01-hierarchy/INDEX|the app hierarchy]]"
   - "[[../11-persistence/INDEX|persistence]]"
 ---
+
+> [!warning] Since 2026-11-27 (plan 55) the editor runs from the published `@kolkrabbi/design-editor` (kolbox style); the `src/` paths here describe the local tree retired to `_tmp/2026-11-27-local-editor/` until plan 55 W5.
 
 # The Layer Model
 
@@ -54,8 +60,10 @@ Every layer is exactly one `type`. The switch in `LayerRenderer` (runtime DOM) a
 | **loop** | An imported generative loop (`src/loops`). Preset params spread FLAT onto the layer so the binding/timeline machinery treats them like any prop. Rides the loop render vehicle. | Generative menu |
 | **kinetic** | A labs TYPE composition on the `KineticType` engine (`src/kinetic`). The composition rides **opaquely** on `layer.comp` — no flat param spread. | Generative menu |
 | **misc** | **Para Type** — a generative composition. The placeholder home for rule-driven generators that are neither Generative types nor Effects. Rides the loop render vehicle (`loopGroup: 'paratype'`). | Generative menu |
+| **generate** | **A styleset form as live vector** (plans 52–53) — line screen, dot screen, ASCII, stripe array, radial array, symbol grid, tiling, stipple, mosaic. The field can be a photo layer's brightness (`fKind: 'image'`, `fImgLayer`), and the marks can repeat inside the layer (`repOn`). Params ride flat (`genStyle`, `genPreset`, the style's knobs, the shared field · mask · warp). One pure renderer (`src/generate`) feeds the canvas, the export (a real `<path>`, never a snapshot) and **Expand** (→ a group of editable `path` layers, or one flatten shape past 2,000 marks). A mask can borrow another layer's outline live (`mKind: 'layer'`, `mLayer`) or a letter (`mKind: 'letter'`). | Tools › Generate (applied to a selected shape / path / Paratype letter, it masks by it; applied to a photo, the photo is the field) |
+| **repeat** | **Live linked copies of a source layer** (plan 53 W3) — Radial · Grid · Mirror (`repMode`, `sourceId`, the `rep*` knobs). The source stays as copy 0 and every copy follows it in the same commit; a copy carries the repeat's id, so clicking one selects the repeat. Export writes each copy as the source's own SVG in a `<g transform="matrix(…)">`; **Expand** bakes each copy into a clone. | Tools › Repeat (on a selected layer) |
 
-`LAYER_TYPES` (the `+` add menu) lists only the freshly-creatable types: pattern · photo · shape · text · loop · kinetic · misc. `background`, `group`, `bool`, and `path` are produced by other paths (legacy data, group/boolean actions, the pen tool). `COLOR_LAYER_TYPES` — the set that owns a `color`/`stroke` — is `background · pattern · shape · text · path · bool`.
+`LAYER_TYPES` (the `+` add menu) lists only the freshly-creatable types: pattern · photo · shape · text · loop · kinetic · misc · group · generate (repeat is born from a selection, Tools › Repeat). `background`, `bool`, and `path` are produced by other paths (legacy data, boolean actions, the pen tool). `COLOR_LAYER_TYPES` — the set that owns a `color`/`stroke` — is `background · pattern · shape · text · path · bool`.
 
 ## Creation defaults — full-frame vs placed
 
@@ -100,6 +108,8 @@ Positioning is uniform: positioned layers set `left/top/width/height` from `laye
 | `BoolLayer` | bool | `computeBooleanCached(layer)` → renders the result **as** a `PathLayer` |
 | `TextLayer` | text | flex-centered `<div>` wrapping `<TypeBlock>` (contentEditable, commits via `updateLayer`) |
 | `GroupLayer` | group | positioned `<div>` translating to `x/y`, recursively rendering `children` at their group-relative coords |
+| `RepeatLayer` | repeat | a zero-size wrapper; one div per copy carrying the copy's matrix, the source rendered inside with the repeat's id |
+| `GenerateLayer` | generate | `<svg>`: a ground `<rect>` and ONE `<path>` (nonzero, so merged dots stay merged), memoized on the params that draw — moving the layer reuses the marks |
 | `LoopLayer` / `EngineLoopLayer` / `KineticLayer` | loop, misc, kinetic | `<canvas>` (2d loop via `drawLoopFrame`, or lazy-imported GL engine) / kinetic engine host div rendering live SVG `<text>`, all transport-driven |
 
 **The filter tier.** Any positioned layer carrying an effect chain (`layer.filters[]`) routes through `EffectedLayer` / `FilteredPhotoLayer` / `EngineFilterLayer` instead of its plain vehicle. The layer's own render is the chain source (SVG types rasterized via `rasterizeLayer`; loops/video drawn per frame). Chain tier order is **canvas stages → pixi GPU batch → terminal GL engine**.

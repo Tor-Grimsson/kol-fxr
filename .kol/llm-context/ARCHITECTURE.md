@@ -29,6 +29,8 @@ The DOM/SVG compositor — canvas + frames, layers, generators, effects, the thr
 
 **Do not revisit** unless the editor is moved out again by ruling.
 
+**Suspended and restored 2026-11-27 (plans 55 and 56).** For a few hours the editor ran from the published `@kolkrabbi/design-editor` under its kolbox style; plan 56 copied that source (0.49.1) back into `src/` and dropped the package, so §2 holds again. The pre-kolbox editor waits in `_tmp/2026-11-27-local-editor/` for plan 56 W3.
+
 ---
 
 ## §3 — General editor core + brand as a layer; the brand color layer stays

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import Pane from '../../components/Pane'
-import { Button, Dropdown, LabeledControl, SettingsRow, MenuDropdownItem, PopoverPanel, SegmentedToggle, Slider, usePopover, glyphSize, Tooltip } from '@kolkrabbi/kol-component'
-import { Icon } from '@kolkrabbi/kol-icons'
+import { Button, Dropdown, LabeledControl, SettingsRow, MenuDropdownItem, PopoverPanel, ButtonGroup, Slider, usePopover, glyphSize, Tooltip } from '@kolkrabbi/kol-component'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 
 import BindDot from '../../params/BindDot'
 import { isBinding } from '../../params/resolve'
 import { TEXT_SCHEMA } from '../../params/schemas/text'
-import { WIDTHS, WEIGHTS, CASES } from '../../modes/type/cuts'
+import { CASES } from '../../modes/type/cuts'
 import { CURVE_OPTIONS } from '../../modes/type/curveMath'
 import {
-  FAMILY_OPTIONS, layerFamily, stylesFor, styleValueFor,
-  isOutlineFamily, ensureFamilyLoaded, FAMILY_RG, FAMILY_JB,
+  FAMILY_OPTIONS, layerFamily, layerWeight, weightRange, clampWeight, stylesFor, styleValueFor,
+  isOutlineFamily, ensureFamilyLoaded, FAMILY_JB,
 } from '../../modes/type/families'
 import { useComposeState, resolveColor } from '../state'
 import { useLayerEdit } from '../useLayerEdit'
@@ -24,8 +24,9 @@ import { useControlSize, RAIL_LABEL_W } from '../../params/controlSize'
  * selected object's major interaction), rebuilt on the Figma typography
  * model (2026-08-12 typography pass):
  *
- *   Content · FAMILY (families.js — RG / JetBrains / Google) · STYLE (the
- *   family's own variants) · Font readout · Alignment (H + V icon rows +
+ *   Content · FAMILY (families.js — Inter, Malromur / JetBrains / Google) ·
+ *   WEIGHT (a slider over an outline family's axis; the style list for the
+ *   others) · Alignment (H + V icon rows +
  *   the type-settings ⚙ popover holding Case/Italic) · Metrics (bindable).
  *
  * One home per control: these fields are filtered OUT of the Parameters
@@ -51,26 +52,23 @@ export const TEXT_TAB_KEYS = new Set([
 const AXIS_CURVE_OPTIONS = CURVE_OPTIONS.map((o) =>
   o.value === 'custom' ? { ...o, label: 'Custom' } : o)
 
-const weightLabel = (w) => WEIGHTS.find((x) => x.id === w)?.label ?? String(w)
-
-const WIDTH_OPTIONS  = WIDTHS.map((w) => ({ value: w.id, label: w.label }))
-const WEIGHT_OPTIONS = WEIGHTS.map((w) => ({ value: w.id, label: w.label }))
 const CASE_OPTIONS   = CASES.map((c) => ({ value: c.id, label: c.label }))
 
 /* Metric inputs reuse the schema param defs (ranges + binding identity)
  * under the mode-verbatim labels and value formatting. */
 const metric = (key, label, format) => ({ ...TEXT_SCHEMA.find((p) => p.key === key), label, format })
 
-/* Family switch — one patch that keeps the (width, weight) storage legal in
- * the target family: RG restores a real cut, JetBrains claims the 'mono'
- * width and its static weights, Google keeps width inert and snaps weight
- * to the family's nearest available stop. */
-function familyPatch(layer, familyId) {
+/* Family switch — one patch that keeps the weight legal in the target family:
+ * an outline family clamps it into its axis, JetBrains claims the 'mono'
+ * width and its static weights, Google snaps weight to the family's nearest
+ * available stop. */
+export function familyPatch(layer, familyId) {
   const patch = { family: familyId }
   const styles = stylesFor(familyId)
-  if (familyId === FAMILY_RG) {
-    if (!layer.width || layer.width === 'mono') patch.width = 'Tight'
-    if (!WEIGHTS.some((w) => w.id === layer.weight)) patch.weight = 600
+  if (isOutlineFamily(familyId)) {
+    if (layer.width === 'mono') patch.width = undefined
+    patch.weight = clampWeight(familyId, layer.weight ?? 600)
+    patch.weight2 = clampWeight(familyId, layer.weight2 ?? 900)
   } else if (familyId === FAMILY_JB) {
     patch.width = 'mono'
     if (![400, 500, 600].includes(layer.weight)) patch.weight = 400
@@ -84,7 +82,8 @@ function familyPatch(layer, familyId) {
   return patch
 }
 
-export function TextSurface({ layer }) {
+/* `bare` drops the pane's title (the float Typography card already names it) and keeps its ⚙ */
+export function TextSurface({ layer, bare = false }) {
   const cs = useControlSize()
   const { palette } = useComposeState()
   const { saveType } = useGeneratorLibrary()
@@ -145,7 +144,7 @@ export function TextSurface({ layer }) {
     </Tooltip>
   )
   return (
-    <Pane label="Typography" actions={settingsTrigger}>
+    <Pane label={bare ? undefined : 'Typography'} actions={settingsTrigger}>
       {/* NO Content textarea and NO Family/Style/Size labels — Figma has
         * neither (user ruling 2026-08-12). Text edits happen on canvas
         * (double-click) or via the header's Edit object. */}
@@ -156,15 +155,30 @@ export function TextSurface({ layer }) {
         onChange={onFamily}
       />
 
-      {/* Style + Size row (Figma's "Narrow … | 12 ⌄"): size = ONE field, its preset chevron inside
-        * (the inspector rebuild — it was an input and a detached trigger). The bind dot rides gated. */}
+      {/* Weight + Size row (Figma's "Narrow … | 12 ⌄"): size = ONE field, its preset chevron inside
+        * (the inspector rebuild — it was an input and a detached trigger). The bind dot rides gated.
+        * An outline family's weight is a slider over its axis; the others keep their style list. */}
       <div className="grid grid-cols-[1fr_96px] gap-2">
-        <Dropdown
-          variant="subtle" size={cs} className="w-full"
-          options={styles.map(({ value, label }) => ({ value, label }))}
-          value={styleValueFor(layer)}
-          onChange={onStyle}
-        />
+        {isOutlineFamily(family)
+          ? (
+            <Tooltip label="Weight" triggerClassName="flex min-w-0">
+              <div className="flex flex-1 items-center min-w-0">
+                <Slider
+                  aria-label="Weight" min={weightRange(family).min} max={weightRange(family).max} step={1}
+                  value={layerWeight(layer)}
+                  onChange={(v) => setProp('weight', Math.round(v))}
+                />
+              </div>
+            </Tooltip>
+          )
+          : (
+            <Dropdown
+              variant="subtle" size={cs} className="w-full"
+              options={styles.map(({ value, label }) => ({ value, label }))}
+              value={styleValueFor(layer)}
+              onChange={onStyle}
+            />
+          )}
         <SizeCombo layer={layer} setProp={setProp} />
       </div>
 
@@ -191,25 +205,25 @@ export function TextSurface({ layer }) {
         * alignment row above uses the align-object glyphs, and two rows both called "Alignment" with
         * the same icons read as one control twice. Affinity's paragraph row. */}
       <div className="flex items-center gap-2">
-        <SegmentedToggle
+        <ButtonGroup layout="joined"
           size={cs}
           ariaLabel="Text alignment"
           value={layer.textAlign ?? 'center'}
           options={[
-            { value: 'left',   ariaLabel: 'Align text left',   label: <Icon name="text-align-left" size={glyphSize(cs, true)} /> },
-            { value: 'center', ariaLabel: 'Center text',       label: <Icon name="text-align-center" size={glyphSize(cs, true)} /> },
-            { value: 'right',  ariaLabel: 'Align text right',  label: <Icon name="text-align-right" size={glyphSize(cs, true)} /> },
+            { value: 'left',   ariaLabel: 'Align text left',   label: <IconLoader name="text-align-left" size={glyphSize(cs, true)} /> },
+            { value: 'center', ariaLabel: 'Center text',       label: <IconLoader name="text-align-center" size={glyphSize(cs, true)} /> },
+            { value: 'right',  ariaLabel: 'Align text right',  label: <IconLoader name="text-align-right" size={glyphSize(cs, true)} /> },
           ]}
           onChange={(v) => setProp('textAlign', v)}
         />
-        <SegmentedToggle
+        <ButtonGroup layout="joined"
           size={cs}
           ariaLabel="Vertical alignment"
           value={layer.verticalAlign ?? 'middle'}
           options={[
-            { value: 'top',    ariaLabel: 'Align top',    label: <Icon name="text-valign-top" size={glyphSize(cs, true)} /> },
-            { value: 'middle', ariaLabel: 'Align middle', label: <Icon name="text-valign-middle" size={glyphSize(cs, true)} /> },
-            { value: 'bottom', ariaLabel: 'Align bottom', label: <Icon name="text-valign-bottom" size={glyphSize(cs, true)} /> },
+            { value: 'top',    ariaLabel: 'Align top',    label: <IconLoader name="text-valign-top" size={glyphSize(cs, true)} /> },
+            { value: 'middle', ariaLabel: 'Align middle', label: <IconLoader name="text-valign-middle" size={glyphSize(cs, true)} /> },
+            { value: 'bottom', ariaLabel: 'Align bottom', label: <IconLoader name="text-valign-bottom" size={glyphSize(cs, true)} /> },
           ]}
           onChange={(v) => setProp('verticalAlign', v)}
         />
@@ -217,14 +231,14 @@ export function TextSurface({ layer }) {
 
       <PopoverPanel popover={settings} panel={false} focus={false} className="z-50 bg-surface-secondary border border-oq-08 rounded shadow-lg p-3 flex flex-col gap-3" style={{ minWidth: 240 }}>
         <LabeledControl label="Case">
-          <SegmentedToggle size={cs} className="w-full"
+          <ButtonGroup layout="joined" size={cs} className="w-full"
             options={CASE_OPTIONS}
             value={layer.case ?? 'original'}
             onChange={(v) => setProp('case', v)}
           />
         </LabeledControl>
         <LabeledControl label="Italic">
-          <SegmentedToggle size={cs} className="w-full"
+          <ButtonGroup layout="joined" size={cs} className="w-full"
             variant="single"
             options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]}
             value={layer.italic ? 'on' : 'off'}
@@ -254,7 +268,7 @@ function MetricInput({ param: p, layer, setProp, suffix, step, round = false, ic
       className="w-full min-w-0"
       /* the glyph stands alone in the field's affordance slot — the SOLO rung for sm (16), off the
        * ladder (editor review #9: at a hand-picked 14 the line-height / tracking art read ~12) */
-      affordance={icon ? <Icon name={icon} size={glyphSize(cs, true)} className="text-oq-64" /> : undefined}
+      affordance={icon ? <IconLoader name={icon} size={glyphSize(cs, true)} className="text-oq-64" /> : undefined}
       slotRight={slotRight}
       value={display}
       onCommit={(v) => {
@@ -269,7 +283,7 @@ function MetricInput({ param: p, layer, setProp, suffix, step, round = false, ic
 
 /* SizeCombo — Figma's size control: hugging input + chevron opening a
  * preset ladder. The bind dot rides beside (gated globally). */
-const SIZE_PRESETS = [12, 16, 24, 32, 48, 64, 96, 128, 160, 192, 256, 320]
+export const SIZE_PRESETS = [12, 16, 24, 32, 48, 64, 96, 128, 160, 192, 256, 320]
 
 function SizeCombo({ layer, setProp }) {
   const [open, setOpen] = useState(false)
@@ -302,8 +316,8 @@ function SizeCombo({ layer, setProp }) {
 
 /* VariableBlock — the brand editor's Variable axis block (TypeControls,
  * ported): morph as a BASIC text setting. On/Off, then Mode (morph = glyph
- * outline interpolation Cut A→Cut B · fade = cross-fade · random = per-char
- * cut scatter), Cut B, Curve (+ custom control points via rail sliders —
+ * outline interpolation weight → weight B on the one variable file · fade =
+ * cross-fade · random = per-char weight scatter), Weight B, Curve (+ custom control points via rail sliders —
  * no canvas overlay in compose), and the Blend/Seed row with a bind dot so
  * the morph animates like any bound param.
  *
@@ -327,25 +341,26 @@ export function VariableBlock({ layer, setProp }) {
       </div>
     </div>
   )
-  /* Morph needs parseable outlines — only Right Grotesk ships TTFs. Other
-   * families render fine but can't feed the glyph engine; say so instead
-   * of showing dead controls. */
-  if (!isOutlineFamily(layerFamily(layer))) {
+  /* Morph needs parseable outlines — only the variable families ship TTFs.
+   * Other families render fine but can't feed the glyph engine; say so
+   * instead of showing dead controls. */
+  const family = layerFamily(layer)
+  if (!isOutlineFamily(family)) {
     return (
       <div className="flex flex-col gap-2">
         <span className="kol-eyebrow text-meta">Morph</span>
         <p className="kol-mono-12 text-meta">
-          Morph needs an outline font — switch the Family to Right Grotesk.
+          Morph needs an outline font — switch the Family to Inter or Malromur.
         </p>
       </div>
     )
   }
-  const rgStyles = stylesFor(FAMILY_RG)
+  const range = weightRange(family)
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="kol-eyebrow text-meta">Morph</span>
-        <SegmentedToggle size={cs}
+        <ButtonGroup layout="joined" size={cs}
           options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]}
           value={on ? 'on' : 'off'}
           onChange={(v) => setProp('axisOn', v === 'on')}
@@ -354,7 +369,7 @@ export function VariableBlock({ layer, setProp }) {
       {on && (
         <>
           <SettingsRow label="Mode" align="fill" labelWidth={RAIL_LABEL_W}>
-            <SegmentedToggle size={cs} className="w-full"
+            <ButtonGroup layout="joined" size={cs} className="w-full"
               options={[
                 { value: 'morph',  label: 'Morph' },
                 { value: 'fade',   label: 'Fade' },
@@ -366,17 +381,12 @@ export function VariableBlock({ layer, setProp }) {
           </SettingsRow>
 
           {(mode === 'morph' || mode === 'fade') && (
-            <SettingsRow label="Style B" align="fill" labelWidth={RAIL_LABEL_W}>
-              {/* One Style picker (family model) — writes the width2/weight2
-                * pair the engine morphs toward. */}
-              <Dropdown
-                variant="subtle" size={cs} className="w-full"
-                options={rgStyles.map(({ value, label }) => ({ value, label }))}
-                value={`${layer.width2 ?? 'Spatial'}/${layer.weight2 ?? 900}`}
-                onChange={(v) => {
-                  const s = rgStyles.find((x) => x.value === v)
-                  if (s) { setProp('width2', s.patch.width); setProp('weight2', s.patch.weight) }
-                }}
+            <SettingsRow label="Weight B" align="fill" labelWidth={RAIL_LABEL_W}>
+              {/* The weight the engine morphs toward, on the same axis. */}
+              <Slider
+                min={range.min} max={range.max} step={1}
+                value={layerWeight(layer, 'weight2')}
+                onChange={(v) => setProp('weight2', Math.round(v))}
               />
             </SettingsRow>
           )}
@@ -403,26 +413,6 @@ export function VariableBlock({ layer, setProp }) {
 
           <MetricRow param={blendParam} layer={layer} setProp={setProp} />
 
-          {mode === 'random' && (
-            <div className="flex flex-col gap-2">
-              <SettingsRow label="Lock width" align="fill" labelWidth={RAIL_LABEL_W}>
-                <Dropdown
-                  variant="subtle" size={cs} className="w-full"
-                  options={[{ value: '', label: 'Any' }, ...WIDTH_OPTIONS]}
-                  value={layer.randomWidthLock ?? ''}
-                  onChange={(v) => setProp('randomWidthLock', v)}
-                />
-              </SettingsRow>
-              <SettingsRow label="Lock weight" align="fill" labelWidth={RAIL_LABEL_W}>
-                <Dropdown
-                  variant="subtle" size={cs} className="w-full"
-                  options={[{ value: '', label: 'Any' }, ...WEIGHT_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))]}
-                  value={layer.randomWeightLock ?? ''}
-                  onChange={(v) => setProp('randomWeightLock', v)}
-                />
-              </SettingsRow>
-            </div>
-          )}
         </>
       )}
     </div>

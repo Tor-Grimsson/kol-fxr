@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Input, Slider, Dropdown, ViewToggle, ToggleSwitch, SegmentedToggle, LabeledControl, SettingsRow, LabeledControlSection, Textarea, AccordionPanel } from '@kolkrabbi/kol-component'
+import { AccordionPanel, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSection, SettingsRow, Slider, Textarea, ToggleSwitch, ViewToggle } from '../controls'
 import Hint from '../components/Hint'
 import { visibleParams, isAnimatable, paramTab, paramSection } from './schema'
 import { isBinding, resolveValue } from './resolve'
@@ -280,7 +280,7 @@ function ParamControl({ param: p, layer, setProp, palette, bound, animate, inlin
      * bare tiles beside it were two answers to one question. The editor
      * keeps ViewToggle with the rest of its inspector. */
     control = inline ? (
-      <SegmentedToggle tone="sunken"
+      <ButtonGroup layout="joined" tone="sunken"
         size={cs} className={`w-full ${stripClamp(cs) ?? ''}`}
         options={p.options ?? []}
         value={value}
@@ -309,7 +309,7 @@ function ParamControl({ param: p, layer, setProp, palette, bound, animate, inlin
       /* labelled pair in the labs skin: the same SegmentedToggle as
        * `segmented`, spanning the control column like a dropdown */
       control = (
-        <SegmentedToggle tone="sunken"
+        <ButtonGroup layout="joined" tone="sunken"
           size={cs} className={`w-full ${stripClamp(cs) ?? ''}`}
           options={[{ value: 'off', label: offLabel }, { value: 'on', label: onLabel }]}
           value={value ? 'on' : 'off'}
@@ -355,14 +355,15 @@ function ParamControl({ param: p, layer, setProp, palette, bound, animate, inlin
    * uppercases too, instead of reading as the odd sentence-case line out. */
   /* a plain bool in the editor skin: label left, switch right, the row's own sentence-case voice */
   const plainBool = p.type === 'toggle' && !p.labels && !inline
+  const caps = (l) => String(l).toUpperCase()
   /* …and the row stands as tall as a dropdown's (the user: "same height as dropdown row items") */
   /* a bare switch: SettingsRow wraps it in an inline-flex span that sits on the text baseline, so the
      12px switch rode 6px below the label's middle (the user, 2026-10-09: "align this properly — middle").
      Same LabeledControl the row draws, with a block flex that centres. */
   if (rowInline && align === 'end' && !hint) {
-    return <LabeledControl inline label={String(p.label).toUpperCase()} labelWidth={INLINE_LABEL_W}><div className={`flex w-full items-center justify-end ${ROW_H[cs] ?? ''}`}>{body}</div></LabeledControl>
+    return <LabeledControl horizontal label={caps(p.label)} labelWidth={INLINE_LABEL_W}><div className={`flex w-full items-center justify-end ${ROW_H[cs] ?? ''}`}>{body}</div></LabeledControl>
   }
   return rowInline
     ? <SettingsRow label={p.label} hint={hint} align={align} labelWidth={INLINE_LABEL_W}>{body}</SettingsRow>
-    : <LabeledControl inline={plainBool} label={inline ? String(p.label).toUpperCase() : p.label} hint={hint} labelWidth={plainBool ? 'auto' : INLINE_LABEL_W}>{body}</LabeledControl>
+    : <LabeledControl horizontal={plainBool} label={inline ? caps(p.label) : p.label} hint={hint} labelWidth={plainBool ? 'auto' : INLINE_LABEL_W}>{body}</LabeledControl>
 }

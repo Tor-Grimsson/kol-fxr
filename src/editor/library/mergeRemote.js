@@ -31,8 +31,8 @@ export function mergeRemote(local, rows) {
     const walked = new Set()
     for (const it of local?.[kind] ?? []) {
       const r = remote.get(it.id)
-      /* a shipped file is local only (shipped.js) — kept, never sent up */
-      if (it?.shipped) { out.push(it); continue }
+      /* a shipped file is local only (shipped.js), and so is a Home example (plan 56 2.1) — kept, never sent up */
+      if (it?.shipped || it?.sample) { out.push(it); continue }
       if (isWalkSave(it)) { walked.add(it.id); if (r && !r.deleted) pushes.push({ op: 'remove', kind, id: it.id }); continue }
       if (!r) { out.push(it); pushes.push({ op: 'put', kind, item: it }); continue }
       if (r.deleted) { if (r.updatedAt > stamp(it)) continue; out.push(it); pushes.push({ op: 'put', kind, item: it }); continue }

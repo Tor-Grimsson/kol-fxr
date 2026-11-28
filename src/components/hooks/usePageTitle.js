@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BRAND } from '@kolkrabbi/design-editor'
+import { BRAND } from '../../index.jsx'
 
 export default function usePageTitle(title) {
   useEffect(() => {

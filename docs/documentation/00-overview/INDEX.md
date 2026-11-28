@@ -2,7 +2,7 @@
 title: kol-fxr — Overview
 type: index
 status: active
-updated: 2026-10-08
+updated: 2026-11-27
 description: The front door to the kol-fxr vault — what the app is, the stack it runs on, how it ships, its mental model, and a map to every section.
 tags:
   - project/kol-fxr
@@ -53,6 +53,8 @@ This vault (`docs/documentation/`) is the human-readable documentation. Agent st
 | **Notable deps** | `paper` (vector geometry), `opentype.js` (glyph outlines), `three` + `pixi.js`/`pixi-filters` (GL/GPU effects), `d3-delaunay`/`d3-force`, `simplex-noise`, `colord`. |
 
 ## How it ships
+
+> [!warning] Since 2026-11-27 (plan 55) the editor is the published `@kolkrabbi/design-editor` 0.48.0 under its kolbox style, mounted by `src/App.jsx`; the local source below sits in `_tmp/2026-11-27-local-editor/` until plan 55 W5 takes it back. Paths in this doc under `src/editor/`, `src/loops/` and the rest describe that retired tree.
 
 The editor is this repo's own source (`src/index.jsx` and below). From 2026-09-03 to 2026-10-08 it lived in kol-ds-ui as `@kolkrabbi/design-editor` and came back here as a dependency; on 2026-10-08 the source returned (plan 06) and nothing is published from either side for this app.
 

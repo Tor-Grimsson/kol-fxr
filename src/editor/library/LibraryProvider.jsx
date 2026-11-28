@@ -126,8 +126,18 @@ function validatePreset(spec) {
     ...(typeof spec.canvasW === 'number' && typeof spec.canvasH === 'number' ? { canvasW: spec.canvasW, canvasH: spec.canvasH } : {}),
     ...(typeof spec.mode === 'string' ? { mode: spec.mode } : {}),
     ...(spec.morph && typeof spec.morph === 'object' ? { morph: spec.morph } : {}),
+    /* the frame's place, fill, opacity and page color (plan-2026-11-18-kolbox-system 11.3, compose/frame.js) */
+    ...(typeof spec.canvasX === 'number' && typeof spec.canvasY === 'number' ? { canvasX: spec.canvasX, canvasY: spec.canvasY } : {}),
+    ...(spec.canvas && typeof spec.canvas === 'object' ? { canvas: spec.canvas } : {}),
+    /* the model marks and the pages (C1, W22, C4.4: compose/frame.js, layerModel.js); dropped here, a file with pages
+       reopened as one page and a marked file was converted again */
+    ...(Array.isArray(spec.pages) ? { pages: spec.pages } : {}),
+    ...(typeof spec.frameModel === 'number' ? { frameModel: spec.frameModel } : {}),
+    ...(typeof spec.layerModel === 'number' ? { layerModel: spec.layerModel } : {}),
     /* the frame at save time, a small webp data URL (useComposeFile `captureThumb`) */
     ...(typeof spec.thumb === 'string' ? { thumb: spec.thumb } : {}),
+    /* the cover as vectors (plan 56, 2026-11-27): Home's cards draw this sharp at any size; `thumb` stays the raster */
+    ...(typeof spec.coverSvg === 'string' ? { coverSvg: spec.coverSvg } : {}),
     /* a SHIPPED file (shipped.js) — local only, listed by the Library under its group and category */
     ...(spec.shipped === true ? { shipped: true } : {}),
     ...(typeof spec.group === 'string' ? { group: spec.group } : {}),
@@ -265,7 +275,8 @@ function loadFromStorage() {
 export { loadFromStorage as loadLibrary, saveToStorage as saveLibrary }
 
 /* a shipped file never syncs (shipped.js) — its ops stay on this device; ids are `ship:…` */
-export const isShippedOp = (op) => op?.item?.shipped === true || String(op?.id ?? op?.item?.id ?? '').startsWith('ship:')
+/* local-only files: the shipped ones and Home's examples (plan 56 2.1) never go up to the account */
+export const isShippedOp = (op) => op?.item?.shipped === true || op?.item?.sample === true || String(op?.id ?? op?.item?.id ?? '').startsWith('ship:')
 
 function saveToStorage(state) {
   if (typeof window === 'undefined') return
@@ -384,6 +395,8 @@ export function GeneratorLibraryProvider({ children }) {
       id,
       savedAt: Date.now(),
       ...(typeof spec.name === 'string' ? { name: spec.name } : {}),
+      /* Home's example files (kolbox/home/samples.js) carry `sample` so they never leave this browser (plan 56 2.1) */
+      ...(spec.sample === true ? { sample: true } : {}),
       ...validated,
     }
     setLibrary((prev) => ({ ...prev, [slot]: [...(prev[slot] ?? []), item] }))
@@ -448,7 +461,8 @@ export function GeneratorLibraryProvider({ children }) {
     if (!SLOT_KEYS.includes(slot) || !id || typeof thumb !== 'string') return
     /* never a data URL for a shipped file — its cover is drawn on demand (FileCover) */
     if ((libRef.current[slot] ?? []).find((x) => x.id === id)?.shipped) return
-    const put = (arr) => arr.map((it) => (it.id === id ? { ...it, thumb } : it))
+    /* a picked cover replaces the drawn one, so the vector copy goes with it */
+    const put = (arr) => arr.map((it) => (it.id === id ? { ...it, thumb, coverSvg: undefined } : it))
     setLibrary((prev) => ({ ...prev, [slot]: put(prev[slot] ?? []) }))
     const it = put(libRef.current[slot] ?? []).find((x) => x.id === id)
     if (it) push({ op: 'put', kind: slot, item: it })

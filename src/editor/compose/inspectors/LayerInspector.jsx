@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import Pane from '../../components/Pane'
 import { proxied, isVideoType } from '../../library/mediaLibrary'
-import { Button, Dropdown, MenuDropdownItem, Tooltip, glyphSize } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdownItem, Tooltip, glyphSize } from '@kolkrabbi/kol-component'
 import { LabeledControl, SettingsRow } from '@kolkrabbi/kol-component'
 import { useControlSize, RAIL_LABEL_W } from '../../params/controlSize'
 import { PopoverPanel, usePopover } from '@kolkrabbi/kol-component'
 import AlignmentPanel from '../AlignmentPanel'
-import { SegmentedToggle, OriginPicker } from '@kolkrabbi/kol-component'
+import { ButtonGroup, OriginPicker } from '@kolkrabbi/kol-component'
+import { ButtonGroup as OnOffGroup } from '../../controls'
 import StrokePanel from '../../color/StrokePanel'
-import { Icon } from '@kolkrabbi/kol-icons'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 import { useComposeState, COVER_TYPES, resolveColor } from '../state'
 import { scalePathNodes } from '../path-math'
 import { useLayerEdit } from '../useLayerEdit'
@@ -79,13 +80,9 @@ export default function LayerInspector({ layer }) {
             <span />
             <div className="flex items-center gap-1 min-w-0">
               <AxisField
-                label={<Icon name="angle" size={glyphSize(cs)} />} suffix="°" tooltip="Rotation"
+                label={<IconLoader name="angle" size={glyphSize(cs)} />} suffix="°" tooltip="Rotation"
                 value={typeof layer.rotation === 'number' ? Math.round(layer.rotation) : 0}
-                onCommit={(raw) => {
-                  const n = Number(raw)
-                  const next = Number.isFinite(n) ? ((Math.round(n) % 360) + 360) % 360 : 0
-                  edit.patch({ rotation: next, ...rotateAboutAnchor(layer, next, anchor) })
-                }}
+                onCommit={commitRotation(layer, edit, anchor)}
               />
               <BindDot
                 layer={layer}
@@ -98,14 +95,14 @@ export default function LayerInspector({ layer }) {
             {/* the cells SHARE the half-rail: a photo layer adds Crop, and four `sm` cells at their own
               * padding are 163px in a 140px track — Crop sat half outside the rail (found in
               * apps/panels, 2026-10-03). Three cells already filled the track, so they do not move. */}
-            <SegmentedToggle
+            <ButtonGroup layout="joined"
               size={cs} value={null}
               ariaLabel="Transform"
               className="[&_.kol-seg-cell]:min-w-0 [&_.kol-seg-cell]:px-1"
               options={[
-                { value: 'rot', ariaLabel: 'Rotate 90° left', label: <Icon name="rotate-left" size={glyphSize(cs, true)} /> },
-                { value: 'fh', ariaLabel: 'Flip horizontal', label: <span style={{ color: layer.flipX ? 'var(--kol-accent-primary)' : undefined, display: 'inline-flex' }}><Icon name="flip-horizontal" size={glyphSize(cs, true)} /></span> },
-                { value: 'fv', ariaLabel: 'Flip vertical', label: <span style={{ color: layer.flipY ? 'var(--kol-accent-primary)' : undefined, display: 'inline-flex' }}><Icon name="flip-vertical" size={glyphSize(cs, true)} /></span> },
+                { value: 'rot', ariaLabel: 'Rotate 90° left', label: <IconLoader name="rotate-left" size={glyphSize(cs, true)} /> },
+                { value: 'fh', ariaLabel: 'Flip horizontal', label: <span style={{ color: layer.flipX ? 'var(--kol-accent-primary)' : undefined, display: 'inline-flex' }}><IconLoader name="flip-horizontal" size={glyphSize(cs, true)} /></span> },
+                { value: 'fv', ariaLabel: 'Flip vertical', label: <span style={{ color: layer.flipY ? 'var(--kol-accent-primary)' : undefined, display: 'inline-flex' }}><IconLoader name="flip-vertical" size={glyphSize(cs, true)} /></span> },
               ]}
               onChange={(op) => {
                 if (op === 'rot') setProp('rotation', (((Math.round(layer.rotation ?? 0) - 90) % 360) + 360) % 360)
@@ -118,15 +115,15 @@ export default function LayerInspector({ layer }) {
           {layer.type === 'text' && (
             /* Real behavior, not chrome: fixed keeps the box; auto modes measure the rendered text
              * (TextLayer effect) and write it. Selected = the dark tile. */
-            <SegmentedToggle
+            <ButtonGroup layout="joined"
               size={cs}
               ariaLabel="Resizing"
               value={layer.resizing ?? 'fixed'}
               onChange={(v) => setProp('resizing', v)}
               options={[
-                { value: 'fixed',  ariaLabel: 'Fixed size',  label: <Icon name="resize-fixed" size={glyphSize(cs, true)} /> },
-                { value: 'auto-w', ariaLabel: 'Auto width',  label: <Icon name="resize-auto-w" size={glyphSize(cs, true)} /> },
-                { value: 'auto-h', ariaLabel: 'Auto height', label: <Icon name="resize-auto-h" size={glyphSize(cs, true)} /> },
+                { value: 'fixed',  ariaLabel: 'Fixed size',  label: <IconLoader name="resize-fixed" size={glyphSize(cs, true)} /> },
+                { value: 'auto-w', ariaLabel: 'Auto width',  label: <IconLoader name="resize-auto-w" size={glyphSize(cs, true)} /> },
+                { value: 'auto-h', ariaLabel: 'Auto height', label: <IconLoader name="resize-auto-h" size={glyphSize(cs, true)} /> },
               ]}
             />
           )}
@@ -142,7 +139,7 @@ export default function LayerInspector({ layer }) {
           <gen.LoopPicker layer={layer} tree={layer.type === 'misc' ? gen.MISC_TREE : undefined} />
           {gen.loopBgToggleable(gen.loopById(layer.loopId)) && (
             <SettingsRow label="Background" align="fill" labelWidth={RAIL_LABEL_W}>
-              <SegmentedToggle
+              <OnOffGroup layout="joined"
                 size={cs} className="w-full"
                 options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]}
                 value={layer.bgOn === false ? 'off' : 'on'}
@@ -174,7 +171,7 @@ export default function LayerInspector({ layer }) {
         <Pane label="Path">
           {/* Open ↔ closed — renderer + export honor `closed` via pathD;
             * in node-edit, clicking the first anchor also closes. */}
-          <SegmentedToggle
+          <ButtonGroup layout="joined"
             size={cs} className="w-full"
             options={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]}
             value={layer.closed ? 'closed' : 'open'}
@@ -236,7 +233,7 @@ function AppearanceSection({ layer, setProp, edit, first }) {
           />
           <PopoverPanel popover={blendPop} panel={false} focus={false} className="z-50 bg-surface-secondary border border-oq-08 rounded shadow-lg py-1" style={{ width: 160 }}>
             {BLEND_MODES.map((b) => (
-              <MenuDropdownItem key={b.value} onClick={() => { setProp('blend', b.value); setBlendOpen(false) }} shortcut={blend === b.value ? <Icon name="check" size={11} /> : undefined}>
+              <MenuDropdownItem key={b.value} onClick={() => { setProp('blend', b.value); setBlendOpen(false) }} shortcut={blend === b.value ? <IconLoader name="check" size={11} /> : undefined}>
                 {b.label}
               </MenuDropdownItem>
             ))}
@@ -250,7 +247,7 @@ function AppearanceSection({ layer, setProp, edit, first }) {
         <Tooltip label="Opacity" triggerClassName="flex min-w-0">
           <NumberField
             variant="property" size={cs} unit="%" className="w-full min-w-0"
-            affordance={<Icon name="opacity" size={glyphSize(cs)} />}
+            affordance={<IconLoader name="opacity" size={glyphSize(cs)} />}
             value={Math.round((layer.opacity ?? 1) * 100)}
             onCommit={(raw) => setProp('opacity', clamp01(raw, layer.opacity ?? 1))}
           />
@@ -261,7 +258,7 @@ function AppearanceSection({ layer, setProp, edit, first }) {
               <Tooltip label="Corner radius" triggerClassName="flex flex-1 min-w-0">
                 <NumberField
                   variant="property" size={cs} className="w-full min-w-0"
-                  affordance={<Icon name="corner-radius" size={glyphSize(cs)} />}
+                  affordance={<IconLoader name="corner-radius" size={glyphSize(cs)} />}
                   value={Math.round(layer.radius ?? 0)}
                   onCommit={(raw) => {
                     const n = Number(raw)
@@ -466,9 +463,9 @@ function AxisField({ label, value, onCommit, suffix, tooltip }) {
   return (
     <Tooltip label={tooltip} triggerClassName="flex flex-1 min-w-0">
     <NumberField
-      variant="property" size={cs}
+      variant="property" size={cs} aria-label={tooltip}
       affordance={typeof label === 'string' ? <span className="pr-1">{label}</span> : label} unit={suffix}
-      className="w-full min-w-0"
+      className='w-full min-w-0'
       value={value}
       onCommit={onCommit}
     />
@@ -496,6 +493,25 @@ function PositionFields({ layer, setProp }) {
 /* Layout section — W/H + the aspect lock. */
 function LayoutFields({ layer, setProp, patch, anchor = [0, 0] }) {
   const cs = useControlSize()
+  const { onChangeW, onChangeH, aspectLocked, toggleLock } = useBoxSize(layer, setProp, patch, anchor)
+  /* three cells of the Transform grid (plan 34 § 3): W · H · the lock in the trailing column */
+  return (
+    <>
+      <AxisField label="W" tooltip="Width" value={Math.round(layer.w)} onCommit={onChangeW} />
+      <AxisField label="H" tooltip="Height" value={Math.round(layer.h)} onCommit={onChangeH} />
+      {/* Constrain proportions (editor review #6, 2026-09-27 — user: "just use a lock or something
+        * more common"): a KOL Button on the inputs' rung, a lock that closes when constrained. It was
+        * a raw <button> inking a corner glyph `fg` from its wrapper. */}
+      <Tooltip label={aspectLocked ? 'Unconstrain proportions' : 'Constrain proportions'}>
+        <Button tone="ghost" size={cs} iconOnly={aspectLocked ? 'lock' : 'unlock'} pressed={aspectLocked}
+          aria-label={aspectLocked ? 'Unconstrain proportions' : 'Constrain proportions'} onClick={toggleLock} />
+      </Tooltip>
+    </>
+  )
+}
+
+/* the box's size writes — W, H and Scale — with the aspect lock, the path's nodes and the anchor */
+function useBoxSize(layer, setProp, patch, anchor = [0, 0]) {
   /* Lock state lives on the layer (not local) so canvas drag handlers can
    * read it too. Encoded as a single number-or-null: a finite number is
    * the locked aspect ratio; null/undefined means unlocked. */
@@ -538,20 +554,13 @@ function LayoutFields({ layer, setProp, patch, anchor = [0, 0] }) {
     const h = Math.max(8, numOr0(raw))
     patch(anchored(withPathScale(aspectLocked ? { w: Math.max(8, Math.round(h * aspect)), h } : { h })))
   }
-  /* three cells of the Transform grid (plan 34 § 3): W · H · the lock in the trailing column */
-  return (
-    <>
-      <AxisField label="W" tooltip="Width" value={Math.round(layer.w)} onCommit={onChangeW} />
-      <AxisField label="H" tooltip="Height" value={Math.round(layer.h)} onCommit={onChangeH} />
-      {/* Constrain proportions (editor review #6, 2026-09-27 — user: "just use a lock or something
-        * more common"): a KOL Button on the inputs' rung, a lock that closes when constrained. It was
-        * a raw <button> inking a corner glyph `fg` from its wrapper. */}
-      <Tooltip label={aspectLocked ? 'Unconstrain proportions' : 'Constrain proportions'}>
-        <Button tone="ghost" size={cs} iconOnly={aspectLocked ? 'lock' : 'unlock'} pressed={aspectLocked}
-          aria-label={aspectLocked ? 'Unconstrain proportions' : 'Constrain proportions'} onClick={toggleLock} />
-      </Tooltip>
-    </>
-  )
+  /* Scale (his Transform card): a one-shot factor — 150 grows the box by half about the anchor, the field reads 100 again */
+  const onScale = (raw) => {
+    const k = Number(raw) / 100
+    if (!Number.isFinite(k) || k <= 0 || k === 1) return
+    patch(anchored(withPathScale({ w: Math.max(8, Math.round(layer.w * k)), h: Math.max(8, Math.round(layer.h * k)) })))
+  }
+  return { onChangeW, onChangeH, onScale, aspectLocked, toggleLock }
 }
 
 const clampSkew = (raw) => {
@@ -581,6 +590,12 @@ function rotateAboutAnchor(layer, next, [ax, ay]) {
 
 /* The 9-point transform origin (G4 — Affinity's anchor selector): the pressed dot is the point
  * the typed W / H / rotation hold still. */
+
+const commitRotation = (layer, edit, anchor) => (raw) => {
+  const n = Number(raw)
+  const next = Number.isFinite(n) ? ((Math.round(n) % 360) + 360) % 360 : 0
+  edit.patch({ rotation: next, ...rotateAboutAnchor(layer, next, anchor) })
+}
 
 /* ColorField extracted to ./ColorField; re-exported (imported at top) so
  * existing importers (CanvasInspector, TypeControls, pattern/ColorPicker)

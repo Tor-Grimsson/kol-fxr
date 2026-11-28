@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pattern 06</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2034px; background: #ffffff; position: relative; overflow: hidden">
+<canvas ref="{{setCanvas}}" width="1440" height="2034" role="img" aria-label="Scrolling cube grid with growing-cube waves and pulsing circles with dots at every intersection" style="display: block; width: 1440px; height: 2034px"></canvas>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"speed":{"editor":"range","min":0,"max":2,"step":0.05,"default":0.85,"section":"Motion"},"direction":{"editor":"enum","options":["down","up"],"default":"down","section":"Motion"},"scroll":{"editor":"range","min":-1.5,"max":1.5,"step":0.05,"default":-0.3,"section":"Motion"},"cubes":{"editor":"range","min":3,"max":24,"step":0.5,"default":4.5,"section":"Shape"},"margin":{"editor":"range","min":0,"max":400,"step":4,"default":148,"unit":"px","section":"Shape"},"spin":{"editor":"range","min":0,"max":360,"step":15,"default":0,"unit":"°","section":"Shape"},"breath":{"editor":"range","min":0,"max":0.1,"step":0.005,"default":0.035,"section":"Shape"},"sweep":{"editor":"range","min":0,"max":4,"step":0.1,"default":3.5,"section":"Wave"},"spacing":{"editor":"range","min":0,"max":8,"step":0.25,"default":0,"section":"Wave"},"nodes":{"editor":"boolean","default":true,"section":"Nodes"},"nodeSize":{"editor":"range","min":4,"max":40,"step":1,"default":14,"unit":"px","section":"Nodes"},"pulse":{"editor":"range","min":0,"max":1,"step":0.05,"default":0.35,"section":"Nodes"},"playing":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2034}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.t = 0; this.front = 0; this.shift = 0; this.last = performance.now();
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+      const playing = (this.props.playing ?? true) && !reduce;
+      if (playing) {
+        const sp = this.props.speed ?? 1;
+        const dir = (this.props.direction ?? 'down') === 'up' ? -1 : 1;
+        this.t += dt * sp;
+        this.front += dt * sp * 1.6 * dir;                  // wave travel, grid rows
+        this.shift += dt * sp * (this.props.scroll ?? 0.6); // grid scroll, rows (+ down, - up)
+      }
+      this.draw();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  draw() {
+    const cv = this.canvas; if (!cv) return;
+    const M = this.props.margin ?? 144, BAND = 1440 - 2 * M;
+    const N = this.props.cubes ?? 9.5;
+    const W = BAND / (2 * N), A = 2 * W / Math.sqrt(3);
+    const ctx = cv.getContext('2d'), ROW = 1.5 * A, H = 2034;
+    const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+    const easeOut = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+    const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    const up = (this.props.direction ?? 'down') === 'up';
+    const SPIN = (this.props.spin ?? 0) * Math.PI / 180;
+    const BREATH = this.props.breath ?? 0;
+    const LAG = this.props.sweep ?? 1.6;
+    const GROW = 6, PERIOD = GROW + (this.props.spacing ?? 0);
+    const NODES = this.props.nodes ?? true, NODE = this.props.nodeSize ?? 14, PULSE = this.props.pulse ?? 0.35;
+    const verts = (w, a) => [[0, -a], [w, -a / 2], [w, a / 2], [0, a], [-w, a / 2], [-w, -a / 2]];
+    const cube = (cx, cy, w, a, rot) => {
+      const v = verts(w, a), c = Math.cos(rot), s = Math.sin(rot);
+      const P = (q) => [cx + q[0] * c - q[1] * s, cy + q[0] * s + q[1] * c];
+      const p = v.map(P);
+      ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < 6; i++) ctx.lineTo(p[i][0], p[i][1]);
+      ctx.closePath();
+      ctx.moveTo(cx, cy); ctx.lineTo(p[1][0], p[1][1]);
+      ctx.moveTo(cx, cy); ctx.lineTo(p[5][0], p[5][1]);
+      ctx.moveTo(cx, cy); ctx.lineTo(p[3][0], p[3][1]);
+      ctx.stroke();
+    };
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1440, H);
+    const k = 1 + BREATH * (0.5 - 0.5 * Math.cos(this.t * Math.PI * 2 / 6));
+    ctx.translate(720, H / 2); ctx.scale(k, k); ctx.translate(-720, -H / 2);
+    ctx.strokeStyle = '#000000'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const shiftPx = this.shift * ROW;
+    const shift = ((shiftPx % (2 * ROW)) + 2 * ROW) % (2 * ROW);
+    const rMin = Math.floor((-A * 2 - shift - H * BREATH) / ROW) - 1;
+    const rMax = Math.ceil((H + A * 2 - shift + H * BREATH) / ROW) + 1;
+    const rowBase = Math.round((shiftPx - shift) / ROW);
+    const nodes = new Map();
+    for (let r = rMin; r <= rMax; r++) {
+      const R = r - rowBase;
+      const y = r * ROW + shift;
+      const off = (((r % 2) + 2) % 2) ? W : 0;
+      for (let c = -1; c <= N + 1; c++) {
+        const x = M + W + c * 2 * W + off;
+        if (x - W < M - 0.5 || x + W > 1440 - M + 0.5) continue;
+        ctx.lineWidth = 4;
+        cube(x, y, W, A, 0);
+        if (NODES) for (const v of verts(W, A).concat([[0, 0]])) {
+          const nx = x + v[0], ny = y + v[1];
+          nodes.set(Math.round(nx) + ',' + Math.round(ny), [nx, ny]);
+        }
+        const lag = LAG * ease(clamp((x - M) / BAND, 0, 1));
+        const pos = up ? -R : R;
+        const u = (((this.front - pos - lag) % PERIOD) + PERIOD) % PERIOD;
+        if (u <= 0 || u >= GROW) continue;
+        const grow = easeOut(clamp(u / GROW, 0, 1));
+        const dot = 1 - ease(clamp(grow / 0.15, 0, 1));
+        if (dot > 0) {
+          ctx.globalAlpha = dot;
+          ctx.beginPath(); ctx.arc(x, y, 6 * dot, 0, Math.PI * 2); ctx.fillStyle = '#000000'; ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        ctx.lineWidth = 2 + 2 * grow;
+        cube(x, y, W * grow, A * grow, SPIN * (1 - grow));
+      }
+    }
+    // Nodes, as on Geo / BW 4 inverted for the white board: a circle on every intersection, white fill over the
+    // lines, black ring. A diagonal wave swells them; at its peak a dot shows in the middle.
+    if (NODES) {
+      ctx.lineWidth = 2;
+      for (const n of nodes.values()) {
+        const wave = Math.max(0, Math.sin(this.t * 1.6 - (n[0] + n[1]) / 140));
+        const rad = NODE * (1 + PULSE * wave * wave);
+        ctx.beginPath(); ctx.arc(n[0], n[1], rad, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#000000'; ctx.stroke();
+        if (wave > 0.6) {
+          ctx.globalAlpha = (wave - 0.6) / 0.4;
+          ctx.beginPath(); ctx.arc(n[0], n[1], NODE * 0.25, 0, Math.PI * 2); ctx.fillStyle = '#000000'; ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+  }
+  renderVals() {
+    return { setCanvas: (el) => { this.canvas = el; } };
+  }
+}
+</script>
+</body>
+</html>

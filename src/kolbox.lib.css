@@ -1,0 +1,5 @@
+/* dist/kolbox.css — the kolbox style's sheet, compiled for hosts outside this repo (2026-11-27, kol-fxr's switch). The
+   same two lines apps/editor/src/kolbox.css carries; built by vite.kolbox.config.js after the library build. A host loads
+   it only under the kolbox style, beside dist/design-editor.css. */
+@import "tailwindcss";
+@import "./editor/kolbox/kolbox.css";

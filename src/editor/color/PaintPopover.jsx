@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Button, ColorSwatch, PopoverPanel, Tooltip, usePopover } from '@kolkrabbi/kol-component'
-import { Icon } from '@kolkrabbi/kol-icons'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 import { useComposeState } from '../compose/state'
 import { useLayerEdit } from '../compose/useLayerEdit'
 import AutoControls from '../params/AutoControls'
@@ -18,7 +18,9 @@ import { PAINT_TYPES, PAINT_DEFAULTS, PAINT_SCHEMAS, paintBackground } from '../
  * Image · Video. Solid is the Color pane's own body (`ColourBody` — square · hue · view · opacity ·
  * pipette) on the active paint; the others edit `layer.fill` through their schema rows. Stroke is Solid.
  */
-export default function PaintPopover({ layer, paint, label, hex, none, palette }) {
+/* `bare` (the float Appearance, 19:10192): the swatch alone, no label; the stroke swatch is drawn hollow — its paint the
+ * 2px ring, fg-64 when it has none — so fill and stroke read apart without words */
+export default function PaintPopover({ layer, paint, label, hex, none, palette, bare = false }) {
   const { setActivePaint } = useComposeState()
   const edit = useLayerEdit(layer.locked ? null : layer.id, { history: 'coalesce' })
   const [open, setOpen] = useState(false)
@@ -50,11 +52,13 @@ export default function PaintPopover({ layer, paint, label, hex, none, palette }
     <span className="inline-flex items-center gap-2">
       <button type="button" ref={popover.refs.setReference} {...popover.getReferenceProps()} aria-label={`${label} paint`} title={label}
         className="inline-flex shrink-0 rounded-[3px] overflow-hidden">
-        {swatchStyle
+        {bare && !isFill
+          ? <span className="block size-6 rounded-sm border-2 bg-surface-primary" style={{ borderColor: none ? 'var(--kol-fg-64)' : hex }} />
+          : swatchStyle
           ? <span className="block size-6 border border-oq-08 rounded-[3px] bg-center bg-cover" style={swatchStyle} />
           : <ColorSwatch hex={none ? undefined : (hex ?? '#FFFFFF')} size={24} showTransparent={none} hoverable={false} />}
       </button>
-      <span className="kol-helper-10 tracking-widest text-meta">{label.toUpperCase()}</span>
+      {!bare && <span className="kol-helper-10 tracking-widest text-meta">{label.toUpperCase()}</span>}
 
       <PopoverPanel popover={popover} panel={false} focus={false}
         className="kol-popover w-[288px] flex flex-col" data-editor-keep-selection>
@@ -82,7 +86,7 @@ export default function PaintPopover({ layer, paint, label, hex, none, palette }
                     style={type === 'image' && params.src ? { backgroundImage: `url("${params.src}")` } : undefined}>
                     {type === 'video' && params.src
                       ? <video src={params.src} muted autoPlay loop playsInline className="max-h-full max-w-full" />
-                      : !params.src && <Icon name={type === 'video' ? 'video' : 'image'} size={20} className="text-meta" />}
+                      : !params.src && <IconLoader name={type === 'video' ? 'video' : 'image'} size={20} className="text-meta" />}
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" className="flex-1" onClick={() => fileRef.current?.click()}>Choose {type}…</Button>

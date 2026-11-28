@@ -2,7 +2,7 @@
 title: The App Hierarchy
 type: reference
 status: active
-updated: 2026-10-22
+updated: 2026-11-27
 description: The four-level content hierarchy — METHOD > TYPE > CATEGORY > PRESET — that organises every generative family, effect, and modulation source in the editor, plus where the data lives and how each level renders.
 aliases:
   - hierarchy
@@ -24,6 +24,8 @@ sources:
   - src/editor/shell/MenuTop.jsx
 related:
 ---
+
+> [!warning] Since 2026-11-27 (plan 55) the editor runs from the published `@kolkrabbi/design-editor` (kolbox style); the `src/` paths here describe the local tree retired to `_tmp/2026-11-27-local-editor/` until plan 55 W5.
 
 # The App Hierarchy
 
@@ -52,7 +54,7 @@ METHOD is never a picker — it's implied by what you're doing.
 
 The children of a method (labs called these pages; the level is named **Type**).
 
-**Generative types (11, labs sidebar order):** Scanline · Pattern · Loops · Math · Penrose · Flow · Letter Gap · Drift · Gradients · Soft Forms · 3D Scene (Soft Forms 3D is 3D Scene's "Soft forms" since 2026-10-27)
+**Generative types (11, labs sidebar order):** Scanline · Pattern · Loops · Math · Penrose · Flow · Letter Gap · Drift · Gradients · Soft Forms · 3D Scene (Soft Forms 3D is 3D Scene's "Soft forms" since 2026-10-27) · **Generate** (plan 54 — the styleset forms as one `generate` layer, not in `GENERATIVE_TREE`: a catalog row in `editor/labs/catalog.js` whose leaves are the 9 styles; the Labs rail reads Style → Preset as dropdowns, then the style's rows without Warp · Randomness · Repeat · Frame — `editor/generate/labsGenerate.js`)
 
 **Flow** (2026-10-22, plan 37 W6) — the field-core loops: Streamlines (Obstacle flow · Charge lines) · Glyphs (Glyph vortex) · Cells (Voronoi pulse), on `src/loops/flow/fieldCore.js`. **Letter Gap** — a word list whose letter gaps breathe, decorated rule · box · tick · dot.
 Data: `GENERATIVE_TREE` in `src/loops/taxonomy.js`. Two types span several flat registry groups and get a second dropdown: **Pattern** → Rules / Pattern Loops / Field (`pattern` / `patternloop` / `field`, `pattern` relabelled to "Rules"; Field and Pattern Loops moved here from Loops on 2026-10-27); **3D Scene** → Primitive / Ribbon / Forms / Environment / Abstract / Soft forms (`scene` / `ribbon` / `forms` / `environment` / `abstract` / `softforms3d`, `scene` relabelled to "Primitive"). **Loops** is Simple (`shape`) alone.

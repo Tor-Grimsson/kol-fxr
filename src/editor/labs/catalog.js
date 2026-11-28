@@ -3,9 +3,11 @@ import { groupById, presetsInGroup, presetsInSub, presetLayerPatch } from '../..
 import { KINETIC_TREE, KINETIC_PRESETS, presetComp } from '../../kinetic/presets'
 import { FILTERS } from '../../filters'
 import { effectCategories, FX_RACK_GROUPS } from '../compose/inspectors/effectCategories'
-import { openColorModes } from '../color/ColorModesWindow'
+import { openColorModes } from '../color/ModalColorModes'
 import { MORPH_TYPES, morphPresets, firstMorphPreset, loadMorphPreset } from '../morph/presets'
 import { getMorph } from '../morph/morphStore'
+import { STYLES, presetsOf } from '../../generate/index.js'
+import { generatePatch } from '../generate/labsGenerate'
 
 /**
  * The labs CATALOG — the section/group/category tree and its pick semantics,
@@ -40,6 +42,7 @@ export const GROUP_ICONS = {
   'gen:Loops': 'refresh',
   'gen:Math': 'sum',
   'gen:Penrose': 'a-framed',
+  'gen:Generate': 'gen-wave',
   'gen:Flow': 'wave',                /* plan 37's intake had none — fell back to a square (plan 41 § 7.1) */
   'gen:Letter Gap': 'letter-spacing',
   'gen:Drift': 'dith-flow',
@@ -65,10 +68,6 @@ export const SECTION_ICONS = {
   morph: 'swap',
   mode: 'mode-toggle-01',
 }
-
-/* Mode-door rows (mode.js MODES) — shipped drawings only: desktop is the
- * compositor chrome, globe the labs output, refresh the randomiser. */
-export const MODE_ICONS = { editor: 'desktop', labs: 'globe', randomiser: 'refresh' }
 
 /* Labs' EFFECTS > Pattern — the four GENERATOR pages (the 'optic' group:
  * Moiré · Mesh Gradient · Reaction · Halftone, labs' sidebar order). Leaves
@@ -137,6 +136,13 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
     window.dispatchEvent(new CustomEvent('kol:open-effects'))
   }
 
+  /* GENERATE (plan 54 § 1.1, brought back in plan 56 W3): a style lands on its first preset as the one generate layer;
+     the rail's chips walk the rest */
+  const pickGenerate = (styleId) => {
+    setOnly('generate', generatePatch(layer, styleId, presetsOf(styleId)[0]?.id))
+    window.dispatchEvent(new CustomEvent('kol:open-params'))
+  }
+
   const pickGenerative = (preset, groupId) => {
     setOnly('loop', presetLayerPatch(preset, groupId))
     window.dispatchEvent(new CustomEvent('kol:open-params'))
@@ -194,7 +200,7 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
 
   return [
     /* COLOR (plan 41 § 6.1) — Color Modes' home in Labs: a row at the section level that opens the
-       one palette window (`color/ColorModesWindow`), not a section. First in the stream because the
+       one palette window (`color/ModalColorModes`), not a section. First in the stream because the
        rail folds a row after a section marker into that section. */
     { id: 'color', label: 'Color', icon: 'clr-tri', onSelect: openColorModes, pages: [] },
 
@@ -238,6 +244,12 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
       icon: GROUP_ICONS[`gen:${entry.label}`] ?? 'square',
       pages: generativeRows(entry),
     })),
+    {
+      id: 'gen:Generate',
+      label: 'Generate',
+      icon: GROUP_ICONS['gen:Generate'],
+      pages: STYLES.map((st) => ({ label: st.label, onSelect: () => pickGenerate(st.id), active: layer?.type === 'generate' && layer.genStyle === st.id })),
+    },
 
     /* MORPH (plan 47 W2) — a METHOD with the full ladder: its TYPES are the modes, a type's CATEGORIES the generators
        its runs start from; a category row lands on its first run, the Preset dropdown (Morph's header) walks the rest */
