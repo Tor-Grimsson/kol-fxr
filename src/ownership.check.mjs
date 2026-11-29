@@ -18,12 +18,11 @@ const BASE = [
   'ColorInputRow', 'SwatchGrid', 'HueStrip', 'SBSquare', 'AlphaStrip', 'WheelTriangle', 'ColorSwatch', 'ColorPickerPopover', 'HARMONIES',
   'CodeBlock', 'Figure', 'MediaPlayer',
   'Kbd', 'SearchInput', 'DEFAULT_KINDS', /* a key cap, a field, a helper */
-  'LogoSystem', 'LogoTuner', /* the brand's logo and its tuner */
   /* the search window and the full-screen shell are standard, so the DS's (his, 2026-11-28: "this is pretty standard.
      we shouldnt have to have the window even"); fxr's copies of 5.1 are retired */
   'CommandOverlay', 'ShellSearchOverlay', 'FullscreenOverlay', 'MediaLibrary',
 ]
-const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-tuner', 'kol-search']
+const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search']
 /* the Dev tab's Cards page exists to show the DS's cards, so those two names are allowed under src/pages/ only */
 const PAGES_ONLY = ['ContentCard', 'ContentRow']
 

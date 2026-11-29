@@ -1,16 +1,16 @@
 import { useState } from 'react'
-import { ColorInputRow, Dropdown, Input, LabeledControl, Slider, SwatchGrid, TabsRow, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, Dropdown, Input, LabeledControl, Slider, SwatchGrid, TabsRow, ToggleSwitch } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import { PopoverSolid } from './PopoverPaint.jsx'
 
 /* A board's Tweaks panel drawn in kolbox's kit (plan-2026-11-19-kolbox-whats-left R9, R8.2): the one spec-drawing panel
  * (the Tune panels, apps/tuner, and Line Swell through lineSwell/LineSwellSettings.jsx). `spec` is either a board's
- * `data-props` (kol-tuner's specs.js: { key: { section, editor, ... } }) or a sections list (Line Swell's spec.json:
+ * `data-props` (src/tune/engine/specs.js: { key: { section, editor, ... } }) or a sections list (Line Swell's spec.json:
  * { sections: [{ title, controls: [{ name, editor, ... }] }] }). One section per section title, one row per control,
  * the control's own name as its label, in the inspector's 76 label column (see `labelWidth`):
  *   range: the number box and the slider; int and text: a field; boolean: the switch at the row's end;
  *   enum: a two-way toggle for two options, a dropdown for more; color: the color row, with its swatches when the spec
- *   lists them, else the picker.
+ *   lists them, else the picker; button: a button with the spec's `text`, at the row's end.
  * `values[key]` is shown, else the spec's default; `onChange(key, value)` writes. `help[key]` is a line under the row.
  * `labelWidth` widens the label column for a spec whose names pass 76 (Line Swell's waveHarmonic is 84 at the row's 12
  * px): the controls then start 12 right of the grid's second column, the price of not cutting his names.
@@ -75,6 +75,8 @@ function Control({ name, s, value, onChange, describedBy }) {
   if (s.editor === 'enum' && s.options?.length === 2) return <TabsRow variant="kolbox" className="w-full" tabs={two(s.options)} value={String(value)} onChange={(v) => onChange(v)} />
   if (s.editor === 'enum') return <Dropdown variant="kolbox" ariaLabel={name} className="min-w-0 flex-1" value={String(value)} options={two(s.options ?? [])} onChange={(v) => onChange(v)} />
   if (s.editor === 'color') return <ColorRow name={name} s={s} value={value} onChange={onChange} />
+  /* button: an action, not a value (the Tuner's Reset, plan 73 4.1); `text` its word, `onChange(true)` when pressed */
+  if (s.editor === 'button') return <span className="flex flex-1 justify-end"><Button variant="kolbox" onClick={() => onChange(true)}>{s.text ?? name}</Button></span>
   return null
 }
 

@@ -11,7 +11,7 @@ import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
 import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
 import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, removeFolder, renameFolder, restoreFile, starredIds, toggleStar, trashedAt, trashFile, usePlaces } from '../files/places.js'
-import { pickPortable, portableFile, readPortable } from '../files/portable.js'
+import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { Button, ButtonGroup, Dropdown, Menu, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
@@ -61,17 +61,18 @@ const BY = {
   name: (a, b) => a.name.localeCompare(b.name),
 }
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
-const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write' }
+const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner' }
 /* the chrome's mark on the cover, the real hub's glyphs (editor-hub AppLayout CHROMES) */
-const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen' }
+const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
 const MOTION = new Set(['labs', 'morph', 'randomiser'])
-/* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1) */
-const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write' }
+/* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1), a type project the type lab's (plan 68 3.1),
+   a tuned form the Tuner's (plan 72 2.2) */
+const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', tuner: (f) => f.type === 'tune' }
 /* places that are views over the files, not folders a file lives in */
-const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'folders', 'trash']
+const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'tuner', 'folders', 'trash']
 
 /* the session's tags and notes, by file id, and the session's sign-in: module state, so they outlive a trip to the
    editor and back as the real AppLayout's state does, and go with a reload as the real ones do */
@@ -96,6 +97,10 @@ const open = (id, mode, hash) => {
   if (mode === 'monitor') url.hash = `#/monitor/${encodeURIComponent(id)}`
   /* a document opens in the writer (plan 61) */
   else if (mode === 'write') url.hash = `#/write/${encodeURIComponent(id)}`
+  /* a type project opens in the type lab (plan 68 3.1) */
+  else if (mode === 'type') url.hash = `#/type/${encodeURIComponent(id)}`
+  /* a tuned form opens in the Tuner (plan 72 2.2) */
+  else if (mode === 'tune') url.hash = `#/tune/${encodeURIComponent(id)}`
   else { url.searchParams.set('open', id); url.hash = hash ?? (mode === 'morph' ? '#/morph' : '#/editor') }
   /* a new entry carrying the intent, so Home's own entry stays clean for back (App routes on hashchange) */
   window.history.pushState(null, '', url.pathname + url.search + url.hash)
@@ -208,6 +213,16 @@ function Screen() {
   }
   /* a document: an empty Markdown file in the writer (its Format menu changes it) */
   const createDocument = () => make({ mode: 'write', intent: 'whole', aspect: '1:1', palette: null, layers: [], write: { ext: 'md', source: '', title: 'Untitled' } })
+  /* a type project: the lab's new project, its cover drawn with its own letters (typelab/typeFiles.js, loaded here) */
+  const createType = async () => {
+    const [{ newProject }, { fileSpec }] = await Promise.all([import('../../typelab/project.js'), import('../../typelab/typeFiles.js')])
+    make(fileSpec(newProject(`Untitled ${stored.filter((p) => p.mode === 'type').length + 1}`)))
+  }
+  /* a tuned form: Generate on the board's starts, its cover the mark itself (tune/tunerFiles.js, loaded here) */
+  const createTune = async () => {
+    const { fileSpec, newForm } = await import('../../tune/tunerFiles.js')
+    make(fileSpec(newForm(`Untitled ${stored.filter((p) => p.mode === 'tune').length + 1}`)))
+  }
   /* the folder a new file lands in: the one on screen, Drafts from Recents */
   const here = place === 'recents' || KIND[place] ? DRAFTS.id : place
   /* Open file…: a portable file from disk, a new file in the folder on screen, then opened */
@@ -216,6 +231,16 @@ function Screen() {
     if (!file) return
     try {
       const spec = await readPortable(file)
+      const id = addItem('preset', spec)
+      if (id) { moveFile(id, here); await whenStored(id); open(id, spec.mode) }
+    } catch (e) { askConfirm({ title: e.message, action: 'OK', cancel: null }) }
+  }
+  /* a Glyphs package folder (plan 68 3.2), the lab's own row: a type project, as Open file makes one of a .glyphs file */
+  const openPackage = async () => {
+    const files = await pickFolder()
+    if (!files) return
+    try {
+      const spec = await readGlyphsPackageFiles(files)
       const id = addItem('preset', spec)
       if (id) { moveFile(id, here); await whenStored(id); open(id, spec.mode) }
     } catch (e) { askConfirm({ title: e.message, action: 'OK', cancel: null }) }
@@ -369,6 +394,8 @@ function Screen() {
     { id: 'motion', icon: MARK_ICON.labs, label: 'Motion' },
     { id: 'patches', icon: MARK_ICON.monitor, label: 'Patches' },
     { id: 'documents', icon: MARK_ICON.write, label: 'Documents' },
+    { id: 'type', icon: MARK_ICON.type, label: 'Type' },
+    { id: 'tuner', icon: MARK_ICON.tune, label: 'Tuner' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
@@ -452,6 +479,8 @@ function Screen() {
           { label: 'New motion', icon: MARK_ICON.labs, run: createMotion },
           { label: 'New patch', icon: MARK_ICON.monitor, run: createPatch },
           { label: 'New document', icon: MARK_ICON.write, run: createDocument },
+          { label: 'New type project', icon: MARK_ICON.type, run: createType },
+          { label: 'New tuned form', icon: MARK_ICON.tune, run: createTune },
         ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
       />
     )
@@ -484,9 +513,11 @@ function Screen() {
                 { label: 'New motion', icon: MARK_ICON.labs, run: createMotion },
                 { label: 'New patch', icon: MARK_ICON.monitor, run: createPatch },
                 { label: 'New document', icon: MARK_ICON.write, run: createDocument },
+                { label: 'New type project', icon: MARK_ICON.type, run: createType },
+                { label: 'New tuned form', icon: MARK_ICON.tune, run: createTune },
               ],
                 /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
-                [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]} />
+                [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
             <Button variant="kolbox" tone="outline" className="h-8!" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>
             <span ref={adjustRef} className="flex">
               <Tooltip variant="kolbox" label="View options"><Button variant="kolbox" tone="outline" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)} className="size-8! px-0!"><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>

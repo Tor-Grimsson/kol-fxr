@@ -30,7 +30,7 @@ import { RightRailTop, RAIL_ZOOM } from '../editor/ui/RightRail.jsx'
 import MenuFile from '../editor/ui/MenuFile.jsx'
 import { appRows } from '../editor/ui/MenuMain.jsx'
 import { useMainMenu } from '../editor/app/chrome.js'
-import { FindBar, StatusBar, LibraryTree, CommandPalette, menuItems, mainMenus } from './EditorChrome'
+import { FindBar, StatusBar, LibraryTree, CommandPalette, ToolRow, menuItems, mainMenus } from './EditorChrome'
 import CodeEditor, { formatDocument } from './CodeEditor'
 import { undo as cmUndo, redo as cmRedo, toggleComment, selectAll as cmSelectAll } from '@codemirror/commands'
 import { foldAll, unfoldAll } from '@codemirror/language'
@@ -128,36 +128,7 @@ const Tool = ({ icon, children, ...rest }) => (
   <Button variant="kolbox" tone="ghost" iconLeft={icon} pressed={rest['aria-pressed']} {...rest} className="shrink-0 whitespace-nowrap">{children}</Button>
 )
 
-/* the toolbar's tools on one line. A tool that does not fit wraps under the row, out of sight (a zero-wide strut makes
-   the first line the row's full 48, so the second starts below it), and a More button then opens the same commands as a
-   menu: nothing is cut in half and nothing is lost when a rail is dragged wide */
-function ToolRow({ children, more = [], end }) {
-  const line = useRef(null), at = useRef(null)
-  const [over, setOver] = useState(false), [open, setOpen] = useState(false)
-  useLayoutEffect(() => {
-    const el = line.current
-    /* 48: the row's height, where the wrapped line starts. A wrapped tool is also taken out of the Tab order */
-    const read = () => setOver([...el.children].map((c) => (c.inert = c.offsetTop >= 48)).some(Boolean))
-    read()
-    const ro = new ResizeObserver(read); ro.observe(el)
-    return () => ro.disconnect()
-  })
-  return (
-    <div className="flex h-12 shrink-0 items-center gap-2 bg-panel px-6" role="toolbar" aria-label="Toolbar">
-      <div ref={line} className="relative flex h-12 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 gap-y-12 overflow-hidden">
-        <span className="-mr-2 h-12 w-0" />
-        {children}
-      </div>
-      {over && more.length > 0 && <>
-        <span ref={at} className="flex shrink-0">
-          <Tooltip variant="kolbox" asChild label="More tools"><Button variant="kolbox" iconOnly="more" aria-label="More tools" pressed={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)} /></Tooltip>
-        </span>
-        {open && <Menu variant="kolbox" open anchor={at} aria-label="More tools" items={menuItems(more)} onClose={() => setOpen(false)} />}
-      </>}
-      {end}
-    </div>
-  )
-}
+/* the tool row (ToolRow) moved to EditorChrome.jsx (plan 68 2.1), so the type lab's screen draws the same one */
 
 /* the shortcut reference the rail lists */
 const KEYS = [

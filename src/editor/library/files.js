@@ -26,8 +26,10 @@ export const CHROMES = {
   randomiser: { icon: 'refresh', label: 'Randomiser' },
   morph: { icon: 'swap', label: 'Morph' },
   monitor: { icon: 'rack-h', label: 'Monitor' },
+  type: { icon: 'type', label: 'Type' },
+  tune: { icon: 'bezier', label: 'Tuner' },
 }
-export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }]
+export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'TUNER' }]
 const ASPECTS = ['1:1', '4:5', '16:9']
 
 const groupLabel = (p) => { const gid = groupOfPreset(p.id); return GROUPS.find((g) => g.id === gid)?.label ?? gid ?? GROUPS[0].label }
@@ -106,10 +108,41 @@ const monitorList = () => Object.entries(monitorPatches ?? {}).filter(([name]) =
   })
 })
 
+/* THE TYPE LAB'S SAMPLES (plan 68 3.1): the lab's five projects, one file each, never in the library (so never synced).
+ * Like Monitor's patches they load with the first look at the Library (typelab/typeFiles.js, with the engine that
+ * draws each cover in its own letters). A sample opens in the lab (#/type/<id>); its first change, or Duplicate, makes
+ * it the user's file. */
+let typeSamples = null
+export const loadTypeSamples = () => import('../../typelab/typeFiles.js').then((m) => {
+  typeSamples = m.SAMPLE_PROJECTS.map((p) => ({ p, coverSvg: m.coverOf(p), spec: () => m.fileSpec(structuredClone(p)) }))
+  built = null
+})
+const typeList = () => (typeSamples ?? []).map(({ p, coverSvg, spec }, i) => item('type', i + 9, {
+  id: p.id, slug: p.id.replace('ship:type:', ''), name: p.name, group: 'Example', sub: null, coverSvg,
+  details: [{ label: 'Text', value: p.text }],
+  open: () => openAt({}, `#/type/${encodeURIComponent(p.id)}`),
+  spec,
+}))
+
+/* THE TUNER'S EXAMPLES (plan 72 3.1): the 24 rolls the tuner's engine rolls, one form each, never in the library (so never
+ * synced); loaded with the first look at the Library, as Type's samples (tune/tunerFiles.js SEEDS, each cover the roll's
+ * mark on its board). A seed opens in the Tuner (#/tune/<id>); its first change, or Duplicate, makes it the user's file. */
+let tunerSeeds = null
+export const loadTunerSeeds = () => import('../../tune/tunerFiles.js').then((m) => {
+  tunerSeeds = m.SEEDS.map((f) => { const spec = m.fileSpec(f); return { f, coverSvg: spec.coverSvg, spec: () => structuredClone(spec) } })
+  built = null
+})
+const tunerList = () => (tunerSeeds ?? []).map(({ f, coverSvg, spec }, i) => item('tune', i + 13, {
+  id: f.id, slug: f.id.replace('ship:tune:', ''), name: f.name, group: 'Example', sub: null, coverSvg,
+  details: [{ label: 'Mode', value: 'Generate' }],
+  open: () => openAt({}, `#/tune/${encodeURIComponent(f.id)}`),
+  spec,
+}))
+
 /* the hub's place offsets per chrome: labs i, randomiser i + 7, morph i + 3, editor i + 11 */
 let built = null
 const shippedLists = () => (built ??= {
-  labs: pool('labs', 0), randomiser: pool('randomiser', 7), editor: shipped('editor', 11), morph: shipped('morph', 3), monitor: monitorList(),
+  labs: pool('labs', 0), randomiser: pool('randomiser', 7), editor: shipped('editor', 11), morph: shipped('morph', 3), monitor: monitorList(), type: typeList(), tune: tunerList(),
 })
 
 const overrides = () => { try { return JSON.parse(readShippedRaw() || '{}') } catch { return {} } }

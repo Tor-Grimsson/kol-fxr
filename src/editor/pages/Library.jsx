@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { downloadBlob, formatSize, pickImage } from '../home/engine.js'
 import { GeneratorLibraryProvider, removeShipped, renameShipped, subscribeShipped, useGeneratorLibrary } from '../library/engine.js'
-import { CHROMES, VIEWS, libraryList, loadMonitorPatches } from '../library/files.js'
+import { CHROMES, VIEWS, libraryList, loadMonitorPatches, loadTunerSeeds, loadTypeSamples } from '../library/files.js'
 import LibraryFile from '../library/LibraryFile.jsx'
 import { askPrompt } from '../ui/ask.js'
 import { askConfirm } from '../ui/ask.js'
@@ -110,6 +110,10 @@ function Screen() {
   useEffect(() => subscribeShipped(bump), [])
   /* Monitor's patches load with the Library, then the Monitor tab fills */
   useEffect(() => { loadMonitorPatches().then(bump) }, [])
+  /* and the type lab's samples (plan 68 3.1), the Type tab */
+  useEffect(() => { loadTypeSamples().then(bump) }, [])
+  /* and the tuner's 24 rolls (plan 72 3.1), the Tuner tab */
+  useEffect(() => { loadTunerSeeds().then(bump) }, [])
 
   /* the address */
   const [, , seg, raw] = window.location.hash.replace(/^#/, '').split('/')

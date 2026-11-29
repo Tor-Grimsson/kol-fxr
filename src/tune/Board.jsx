@@ -1,0 +1,202 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide, UnitBlock } from '../construction/index.jsx'
+import { grid, keylines, systemDrag } from './engine/index.js'
+import { boardView, isSentence } from './tune.js'
+
+/* THE TUNER'S BOARD, DRAWN BY FXR (plan 73 3.1, 2026-11-29), in place of kol-component's LogoSystem and LogoTuner. One
+   board for both: System in Generate, the Tuner in Modify, from fxr's engine (./engine/, its lines handed by kind in
+   `marks`) with the six marks of the construction style (src/construction/, the Atlas sheet's) and nothing else:
+     Form       the form (as a line at Show's "outline only")
+     FrameLine  the form's box, its edges run to the board's edges; the grid and the comb when they are switched on
+     Guide      the construction circles, arcs and arms, the keylines, the traced original
+     Anchor     the joints (the Tuner) and the box's corners, centres and the angle's point (System)
+     Dimension  the measures: System's brackets and angle, the Tuner's unit and its numbers (corner angles, rungs)
+     UnitBlock  System's steps and the keylines' clear space
+   The handles to drag are controls, filled in the app's accent. Every element carries `data-mark`. A label that is a
+   sentence is never drawn: it is the Readout's (./TuneMode.jsx, plan 73 3.2). The board is a light sheet on the stage,
+   the style's Light roles, as it always was.
+   `s` the visit (./tune.js): Show's step and the Construction opacity are its settings' (`constructionAmount`,
+   `constructionOpacity`, 3.3 and 3.4), `peek` (H) the form alone; `solid` (Space held) the form alone, filled. */
+
+const W = 1200, H = 800
+const on = (v, d) => (v === undefined || v === null || v === '' ? d : !(v === false || v === 'false'))
+const ALL = ['frame', 'guide', 'anchor', 'dimension', 'unit']
+/* Show's five steps (the canvas's constructionAmount): the marks each keeps besides the form */
+export const SHOW_MARKS = { 1: ALL, 0.75: ['frame', 'guide', 'anchor'], 0.5: ['frame', 'anchor'], 0.25: [], 0: [] }
+export const showStep = (a) => { const n = a === undefined || a === null || a === '' || isNaN(+a) ? 1 : +a; return [1, 0.75, 0.5, 0.25, 0].reduce((b, x) => (Math.abs(x - n) < Math.abs(b - n) ? x : b), 1) }
+
+/* the 24-unit keylines on a box `B` around (ox, oy): the three keyline boxes, the centre circle and the diagonals as
+   guides, the clear space in each corner (2 of the 24) as unit blocks */
+function keylineMarks(B, ox, oy) {
+  const K = keylines(B, '#eeede8', ox, oy), u = B / 24, c = 2 * u
+  return {
+    guides: [K.key, K.diag],
+    units: [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => ({ x: ox + (sx < 0 ? -B / 2 : B / 2 - c), y: oy + (sy < 0 ? -B / 2 : B / 2 - c), w: c, h: c, n: '2' })),
+  }
+}
+/* a box's four edges, each run to the board's visible edge, its line falling inside the box */
+const boxEdges = (x0, y0, x1, y1) => [{ y: y0 }, { y: y1 }, { x: x0 }, { x: x1 }]
+const near = (a, b) => Math.abs(a - b) < 0.01
+/* the form as a line (Show's "outline only"): its edge 1 px outside it. Stroked 2 and filled with the ground over the
+   stroke, so only the outer half shows and the seams of a form drawn in slices (System's) stay hidden */
+/* NUMBERS NEVER SIT ON THE FORM (the Atlas sheet's rule: every number is outside the form). A number placed by the
+   engine at a point (a corner's angle, a rung, "0.50y", "y") whose box lands on the form's fill or on a handle is
+   moved to the nearest clear place around where the engine set it, outward ring by ring; a run of unit blocks whose
+   centred number a handle covers sets its numbers beside the run, on the side away from the form. Boxes are the
+   number's at fxr's mono 14 (advance 0.6 em, box 18 high), in screen pixels over `k` */
+const ADV = 8.4, ASC = 13.5, DESC = 4.5, PAD = 2
+let probe = null
+function placeNumbers(dims, units, formD, fillRule, handles, k, hw, hh) {
+  probe ??= document.createElement('canvas').getContext('2d')
+  let path = null
+  try { path = formD ? new Path2D(formD) : null } catch { path = null }
+  const rule = fillRule === 'evenodd' ? 'evenodd' : 'nonzero'
+  const taken = [...handles]
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
+  const onForm = (b) => {
+    if (!path) return false
+    for (let i = 0; i <= 10; i++) for (let j = 0; j <= 5; j++) if (probe.isPointInPath(path, b[0] + (b[2] - b[0]) * i / 10, b[1] + (b[3] - b[1]) * j / 5, rule)) return true
+    return false
+  }
+  const clear = (b) => !onForm(b) && !taken.some((h) => hit(b, h)) && b[0] > -hw && b[2] < hw && b[1] > -hh && b[3] < hh
+  const p = PAD / k
+  /* the box of a text set at x (its anchor) on baseline y */
+  const boxOf = (n, x, y, anchor) => {
+    const w = String(n).length * ADV / k, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
+    return [x0 - p, y - ASC / k - p, x0 + w + p, y + DESC / k + p]
+  }
+  const out = dims.map((d) => {
+    if (d.n == null || !d.at || d.x1 != null) return d
+    const [x, y] = d.at, b0 = boxOf(d.n, x, y, d.anchor)
+    if (clear(b0)) { taken.push(b0); return d }
+    for (let r = 4; r <= 160; r += 4) {
+      for (let a = 0; a < 16; a++) {
+        const dx = Math.cos(a * Math.PI / 8) * r / k, dy = Math.sin(a * Math.PI / 8) * r / k
+        const b = [b0[0] + dx, b0[1] + dy, b0[2] + dx, b0[3] + dy]
+        if (clear(b)) { taken.push(b); return { ...d, at: [x + dx, y + dy] } }
+      }
+    }
+    taken.push(b0)
+    return d
+  })
+  /* unit blocks: a run (one column) whose centred numbers are covered moves its numbers beside it, away from the form */
+  const cols = new Map()
+  for (const u of units) if (u.n != null && !u.gap) { const key = `${u.x}:${u.w}`; cols.set(key, [...(cols.get(key) ?? []), u]) }
+  const moved = new Set()
+  for (const run of cols.values()) {
+    const covered = run.some((u) => { const cx = u.x + u.w / 2, cy = u.y + u.h / 2; return !clear(boxOf(u.n, cx, cy + (ASC - DESC) / 2 / k, 'middle')) })
+    if (covered) run.forEach((u) => moved.add(u))
+  }
+  const unitsOut = units.map((u) => {
+    if (!moved.has(u)) return u
+    const left = u.x + u.w / 2 < 0
+    return { ...u, nAt: left ? [u.x - 6 / k, u.y + u.h / 2] : [u.x + u.w + 6 / k, u.y + u.h / 2], nAnchor: left ? 'end' : 'start' }
+  })
+  return [out, unitsOut]
+}
+
+const OUTLINE = { fill: 'var(--color-construction-ground)', stroke: 'var(--color-construction-form)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke', paintOrder: 'stroke' }
+
+export default function Board({ s, solid = false, onDrag, onDragReset, onFile }) {
+  const svg = useRef(null), dragging = useRef(null)
+  const modify = s.tab === 'modify', p = modify ? s.mod : s.gen, peek = !!s.peek
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = svg.current
+    if (!el) return undefined
+    const read = () => { const r = el.getBoundingClientRect(); setBox({ w: r.width, h: r.height }) }
+    read()
+    const o = new ResizeObserver(read)
+    o.observe(el)
+    return () => o.disconnect()
+  }, [modify]) /* Generate and Modify mount the svg in different roots */
+  const v = boardView(s, peek && modify)
+  const k = box.w && box.h ? Math.min(box.w / W, box.h / H) : 1, hw = (box.w || W) / 2 / k, hh = (box.h || H) / 2 / k
+  const step = showStep(p.constructionAmount), formOnly = peek || solid
+  const opacity = Math.max(0, Math.min(100, +(p.constructionOpacity ?? 100))) / 100
+  const construction = on(p.construction, true), math = on(p.math, true)
+  const kinds = new Set(formOnly ? [] : SHOW_MARKS[step])
+  const show = (kind, sw = true) => kinds.has(kind) && sw
+  const mark = { opacity, pointerEvents: 'none' }
+
+  /* every mark by kind, from the engine's view */
+  const frames = [], frameDs = [], guides = [], anchors = [], dims = [], units = []
+  let formBox
+  if (modify) {
+    const m = v.marks ?? {}, B = v.box || 480
+    formBox = [v.boxX - B / 2, v.boxY - B / 2, v.boxX + B / 2, v.boxY + B / 2]
+    if (v.gridD) frameDs.push(v.gridD)
+    for (const d of [v.comb0, v.comb1, v.comb2]) if (d) frameDs.push(d)
+    if (construction && m.guides) guides.push(m.guides)
+    if (construction) anchors.push(...(m.anchors ?? []))
+    if (on(p.outline, false) && p.view !== 'original' && m.original) guides.push(m.original)
+    if (math) {
+      const labels = (v.labels ?? []).filter((l) => !isSentence(l.t)), unit = labels.find((l) => /^x = /.test(l.t))
+      if (m.span) dims.push({ ...m.span, n: unit?.t, side: -1 })
+      for (const l of labels) if (l !== unit) dims.push({ at: [l.x, l.y - 1], n: l.t })
+    }
+    if (on(p.keylines, false)) { const K = keylineMarks(B * 1.2, v.boxX, v.boxY); guides.push(...K.guides); units.push(...K.units) }
+  } else {
+    const m = v.marks ?? {}, B = v.box || 480
+    formBox = [-B / 2, -B / 2, B / 2, B / 2]
+    if (p.grid && p.grid !== 'off' && v.measures) frameDs.push(grid(p.grid, (+p.gridStep || 1) * v.measures.x * B, +p.gridTurn || 0))
+    if (construction) { guides.push(...(m.guides ?? []).filter(Boolean)); anchors.push(...(m.anchors ?? [])) }
+    if (math) {
+      for (const d of m.dims ?? []) {
+        if (!isSentence(d.n)) dims.push(d)
+        else if (d.x1 != null || d.d) dims.push({ ...d, n: undefined }) /* a harmony's name is a sentence: the Readout's */
+      }
+      units.push(...(m.units ?? []))
+    }
+    if (on(p.keylines, false)) { const K = keylineMarks(B * 1.2, 0, 0); guides.push(...K.guides); units.push(...K.units) }
+  }
+  frames.push(...boxEdges(...formBox))
+  /* anchors once each, on the board */
+  const seen = []
+  const handleOn = !modify && !formOnly && on(p.handles, true)
+  const [dimsAt, unitsAt] = placeNumbers(dims, units, v.d, v.fillRule || (modify ? 'evenodd' : 'nonzero'),
+    handleOn ? v.handlePts.map((h) => [h.p[0] - 9, h.p[1] - 9, h.p[0] + 9, h.p[1] + 9]) : [], k, hw, hh)
+  for (const a of anchors) if (Math.abs(a[0]) <= hw && Math.abs(a[1]) <= hh && !seen.some((b) => near(a[0], b[0]) && near(a[1], b[1]))) seen.push(a)
+
+  const at = (e) => { const pt = svg.current.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.current.getScreenCTM().inverse()); return [q.x - W / 2, q.y - H / 2] }
+  const move = (e) => { const key = dragging.current; if (!key) return; const q = at(e); onDrag?.(key, systemDrag(p, key, q[0], q[1])) }
+  const ref = !modify && !formOnly && s.reference && (() => { const B = v.box || 480, f = Math.min(B / s.reference.w, B / s.reference.h), w = s.reference.w * f, h = s.reference.h * f; return { x: -w / 2, y: -h / 2, w, h } })()
+  const outline = !formOnly && step === 0.25
+
+  const board = (
+    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" data-theme="light" data-theme-variant="kolbox" data-board
+      aria-label={modify ? 'A form rebuilt from circles and lines' : 'Mark built from a few measures'}
+      className="block h-full w-full touch-none select-none" style={{ backgroundColor: 'var(--color-construction-ground)' }}>
+      <ConstructionScale value={k}>
+        <g transform={`translate(${W / 2} ${H / 2})`}>
+          {ref && <image data-mark="reference" href={s.reference.src} x={ref.x} y={ref.y} width={ref.w} height={ref.h} opacity={0.28} />}
+          {show('frame') && frameDs.map((d, i) => <FrameLine key={`g${i}`} d={d} style={mark} />)}
+          {show('frame') && frames.map((f, i) => (f.y != null
+            ? <FrameLine key={`f${i}`} x1={f.y < 0 ? hw : -hw} y1={f.y} x2={f.y < 0 ? -hw : hw} y2={f.y} style={mark} />
+            : <FrameLine key={`f${i}`} x1={f.x} y1={f.x < 0 ? -hh : hh} x2={f.x} y2={f.x < 0 ? hh : -hh} style={mark} />))}
+          {show('unit') && unitsAt.map((u, i) => <UnitBlock key={`u${i}`} {...u} style={mark} />)}
+          <Form d={v.d || ''} fillRule={v.fillRule || (modify ? 'evenodd' : 'nonzero')}
+            {...(outline ? OUTLINE : {})} />
+          {show('guide') && guides.map((d, i) => <Guide key={`c${i}`} d={d} style={mark} />)}
+          {show('anchor') && seen.map(([x, y], i) => <Anchor key={`a${i}`} x={x} y={y} style={mark} />)}
+          {show('dimension') && dimsAt.map((d, i) => <Dimension key={`d${i}`} {...d} style={mark} />)}
+          {handleOn && v.handlePts.map((h) => (
+            <circle key={h.k} data-mark="handle" data-handle={h.k} cx={h.p[0]} cy={h.p[1]} r="9"
+              className="cursor-grab fill-accent stroke-on-accent"
+              onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); dragging.current = h.k; e.currentTarget.setPointerCapture(e.pointerId) }}
+              onPointerMove={move} onPointerUp={() => { dragging.current = null }} onDoubleClick={(e) => { e.preventDefault(); dragging.current = null; onDragReset?.(h.k) }} />
+          ))}
+        </g>
+      </ConstructionScale>
+    </svg>
+  )
+  const drop = { onDragOver: (e) => e.preventDefault(), onDrop: (e) => { e.preventDefault(); onFile?.(e.dataTransfer.files[0]) } }
+  if (!modify) return <div className="h-full w-full" {...drop}>{board}</div>
+  /* Modify: the board is the place to drop or pick the form's file */
+  return (
+    <label className="block h-full w-full cursor-pointer" title="Choose a logo: an SVG or a black and white image" {...drop}>
+      {board}
+      <input type="file" accept="image/*,.svg" aria-label="Choose a logo: an SVG or a black and white image" className="sr-only" onChange={(e) => { onFile?.(e.target.files[0]); e.target.value = '' }} />
+    </label>
+  )
+}

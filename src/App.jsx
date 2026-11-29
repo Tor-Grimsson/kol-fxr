@@ -36,7 +36,11 @@ const DevPage = lazy(() => import('./pages/DevPage.jsx'))
 const Monitor = lazy(() => import('./editor/pages/Monitor.jsx'))
 /* the writer (plan 61): Folio's, lazy so its CodeMirror and Markdown are not in the first load */
 const Write = lazy(() => import('./editor/pages/Write.jsx'))
-const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
+/* the type lab (plan 68 2.1): lazy, so its engine is not in the first load */
+const Type = lazy(() => import('./editor/pages/Type.jsx'))
+/* the Tuner (plan 72 2.1): lazy, so the tuner is not in the first load */
+const Tuner = lazy(() => import('./editor/pages/Tuner.jsx'))
+const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, '/type': Type, '/tune': Tuner, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
 
 /* the account, as kolbox reads it: the session and Sign out (Sign in is kolbox's own window) */
 function Editor() {

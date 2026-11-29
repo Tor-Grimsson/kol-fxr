@@ -32,6 +32,10 @@ export async function readPortable(file) {
   /* A DOCUMENT (plan 61 2.1): a `.md`, `.txt` or `.html` file is a writer file, its text kept as it is (a Markdown
      frontmatter block too); an `.html` page keeps what is in its <body>, the fragment the writer's Rich text edits and
      its export wraps */
+  /* A GLYPHS FILE (plan 68 3.2): a type project, read by the type lab (loaded here) */
+  if (/\.glyphs$/i.test(file.name)) return (await import('../../typelab/typeFiles.js')).specFromGlyphs(await file.text())
+  /* AN SVG OR AN IMAGE (plan 72 2.2): a tuned form in Modify, read from that file (the Tuner, loaded here) */
+  if (/^image\//.test(file.type) || /\.svg$/i.test(file.name)) return (await import('../../tune/tunerFiles.js')).specFromFile(file)
   const ext = /\.(md|txt|html)$/i.exec(file.name)?.[1]?.toLowerCase()
   if (ext) {
     const text = await file.text()
@@ -58,8 +62,20 @@ export async function readPortable(file) {
 export const pickPortable = (documents = false) => new Promise((resolve) => {
   const input = document.createElement('input')
   input.type = 'file'
-  input.accept = `${EXT},.json,application/json${documents ? ',.md,.txt,.html,text/markdown,text/plain,text/html' : ''}`
+  input.accept = `${EXT},.json,application/json${documents ? ',.md,.txt,.html,text/markdown,text/plain,text/html,.glyphs,.svg,image/*' : ''}`
   input.onchange = () => resolve(input.files?.[0] ?? null)
   input.addEventListener('cancel', () => resolve(null))
   input.click()
 })
+
+/* A GLYPHS PACKAGE (plan 68 3.2): a `.glyphspackage` is a folder, which the file picker cannot take: the folder picker,
+   resolving its files (or null), then read as a type project */
+export const pickFolder = () => new Promise((resolve) => {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.webkitdirectory = true
+  input.onchange = () => resolve(input.files?.length ? [...input.files] : null)
+  input.addEventListener('cancel', () => resolve(null))
+  input.click()
+})
+export const readGlyphsPackageFiles = async (files) => (await import('../../typelab/typeFiles.js')).specFromGlyphsPackage(files)

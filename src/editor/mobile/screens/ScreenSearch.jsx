@@ -24,7 +24,7 @@ export default function ScreenSearch({ files, folders, starredIds, onOpen, start
   const card = (x, sub) => <MobileFileCard key={x.id} folder={x.folder} src={x.cover} glyph={x.mark?.icon} name={x.name} sub={sub && !x.folder ? x.folderName : undefined} onClick={() => (x.folder ? setPlace({ id: x.id, name: x.name }) : onOpen(x))} />
 
   if (place) {
-    const list = place.id === 'designs' ? files.filter((f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write').sort((a, b) => b.modified - a.modified) : place.id === 'drafts' ? drafts : place.id === 'starred' ? starred : place.id === 'folders' ? folders : files.filter((f) => f.place === place.id)
+    const list = place.id === 'designs' ? files.filter((f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type').sort((a, b) => b.modified - a.modified) : place.id === 'drafts' ? drafts : place.id === 'starred' ? starred : place.id === 'folders' ? folders : files.filter((f) => f.place === place.id)
     return (
       <MobileScreen data-screen="search">
         <div className="absolute inset-0 overflow-y-auto pt-[58px] pb-[104px]">

@@ -25,3 +25,12 @@
 - The two columns are built the same: head over rows, the rows' words under the head's first letter, each column's rows ending the same distance from its own right edge; the divider between them stands in the middle of the gap.
 - The category beside a family name takes the window's own type, in the muted ink.
 - **Acceptance:** read in the browser with the window open: the left edge of the title, the search field's box, the Family head, a Family row's text, the sample line and its caption: 1 x for all 6 (4 different today); the Style head's left edge equals a Style row's text's (4 apart today); the right edge of the field's box, of a Style row's box and of Done: 1 x for all 3; the text typed in the search field starts at least 8 inside the field's box (0 today); the category's font family equals the family name's (mono today); 0 console errors; picking a family and a style and pressing Done still sets them on the selection.
+
+### 2.2 — The New folder prompt — PARKED: for the big audit of Write's windows and alignment (his, 2026-11-28, with a shot)
+- His shot: `_screenshots/85-write-new-folder-prompt.png`, the prompt from the Folder picker's New folder… (`askPrompt` in `src/writer/Writer.jsx`).
+- What it shows: the field's placeholder "Folder name" is in mono while the title and the buttons are not, as the Fonts window's category is (2.1). The rest is read in the audit, measured, against the Editor's own prompt.
+
+### 2.3 — The folder header's icon — PARKED: for the big audit (his, 2026-11-28, with a shot)
+- His shot: `_screenshots/86-home-folder-header-icon.png`, Home with a folder open ("bingo").
+- His words: *"folder icon [next to bingo] should take color and change folder icon"*; *"also why is it so opacity low, much more then sidebar? ink-roles?"*; *"also do we have a solid version?"*
+- For the audit: the icon beside the folder's name takes the folder's colour and changes it (a picker from the icon); its ink is read against the sidebar's icons and the ink roles; whether the icon set has a solid folder.

@@ -26,6 +26,10 @@ const APPS = [
   { label: 'Randomiser', icon: 'refresh', still: '/previews/apps/randomiser.png', to: '#/randomiser' },
   { label: 'Monitor', icon: 'rack-h', still: '/previews/apps/monitor.png', to: '#/monitor' },
   { label: 'Write', icon: 'file-pen', still: '/previews/apps/write.png', to: '#/write' },
+  /* the type lab (plan 68 2.1) */
+  { label: 'Type', icon: 'type', still: '/previews/apps/type.png', to: '#/type' },
+  /* the Tuner (plan 72 2.1) */
+  { label: 'Tuner', icon: 'bezier', still: '/previews/apps/tuner.png', to: '#/tune' },
 ]
 /* the card's width by where it is drawn: the phone's row 200, the phone's landing 344, the desk's landing as big as the
    window's height lets it be (his, 2026-11-28: "give me bigger cards"), 62% of it and never over 640. The card is its

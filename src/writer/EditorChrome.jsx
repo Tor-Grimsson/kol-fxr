@@ -2,9 +2,9 @@
    the command list, and the menus as the main menu takes them. New's format window is retired (plan 65 1.2), the menu
    bar too (plan 65 2.2: the menus are the wave mark's). Every format (Markdown, Text, Code) renders these same parts;
    only the writing surface and its toolbar change. */
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { navigate } from './route'
-import { Button, ButtonGroup, Input } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Input, Menu, Tooltip } from '@kolkrabbi/kol-component'
 import { CommandOverlay } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import NavRow from '../editor/ui/NavRow.jsx'
@@ -29,6 +29,37 @@ export const mainMenus = (menus) => menus.map(([label, items]) => ({
     return gs
   }, [{ rows: [] }]).filter((g) => g.rows.length),
 }))
+
+/* the toolbar's tools on one line. A tool that does not fit wraps under the row, out of sight (a zero-wide strut makes
+   the first line the row's full 48, so the second starts below it), and a More button then opens the same commands as a
+   menu: nothing is cut in half and nothing is lost when a rail is dragged wide */
+export function ToolRow({ children, more = [], end }) {
+  const line = useRef(null), at = useRef(null)
+  const [over, setOver] = useState(false), [open, setOpen] = useState(false)
+  useLayoutEffect(() => {
+    const el = line.current
+    /* 48: the row's height, where the wrapped line starts. A wrapped tool is also taken out of the Tab order */
+    const read = () => setOver([...el.children].map((c) => (c.inert = c.offsetTop >= 48)).some(Boolean))
+    read()
+    const ro = new ResizeObserver(read); ro.observe(el)
+    return () => ro.disconnect()
+  })
+  return (
+    <div className="flex h-12 shrink-0 items-center gap-2 bg-panel px-6" role="toolbar" aria-label="Toolbar">
+      <div ref={line} className="relative flex h-12 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 gap-y-12 overflow-hidden">
+        <span className="-mr-2 h-12 w-0" />
+        {children}
+      </div>
+      {over && more.length > 0 && <>
+        <span ref={at} className="flex shrink-0">
+          <Tooltip variant="kolbox" asChild label="More tools"><Button variant="kolbox" iconOnly="more" aria-label="More tools" pressed={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen((o) => !o)} /></Tooltip>
+        </span>
+        {open && <Menu variant="kolbox" open anchor={at} aria-label="More tools" items={menuItems(more)} onClose={() => setOpen(false)} />}
+      </>}
+      {end}
+    </div>
+  )
+}
 
 /* ── find & replace: the same bar in every format, on the panel, 24 in at each side as the page is ── */
 export function FindBar({ find, setFind, repl, setRepl, count, onPrev, onNext, onReplace, onReplaceAll, matchCase, setMatchCase, onClose }) {

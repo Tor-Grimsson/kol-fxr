@@ -131,6 +131,10 @@ function validatePreset(spec) {
     ...(spec.patch && typeof spec.patch === 'object' ? { patch: spec.patch } : {}),
     /* a document (plan 61 1.2, mode 'write'): the writer's body, `{ ext, source, title }`, kept whole */
     ...(spec.write && typeof spec.write === 'object' ? { write: spec.write } : {}),
+    /* a type project (plan 68 3.1, mode 'type'): the lab's project JSON, kept whole (typelab/typeFiles.js) */
+    ...(spec.typelab && typeof spec.typelab === 'object' ? { typelab: spec.typelab } : {}),
+    /* a tuned form (plan 72 2.2, mode 'tune'): its mode, settings, amount and Modify's source, kept whole (tune/tunerFiles.js) */
+    ...(spec.tune && typeof spec.tune === 'object' ? { tune: spec.tune } : {}),
     /* the frame's place, fill, opacity and page color (plan-2026-11-18-kolbox-system 11.3, compose/frame.js) */
     ...(typeof spec.canvasX === 'number' && typeof spec.canvasY === 'number' ? { canvasX: spec.canvasX, canvasY: spec.canvasY } : {}),
     ...(spec.canvas && typeof spec.canvas === 'object' ? { canvas: spec.canvas } : {}),

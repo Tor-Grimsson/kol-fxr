@@ -461,7 +461,8 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
     return () => document.removeEventListener('selectionchange', read)
   }, [])
 
-  const changed = () => onInput(page.current.innerHTML)
+  /* the page's blur also fires while it unmounts (another screen taking the focus): nothing to read then */
+  const changed = () => { if (page.current) onInput(page.current.innerHTML) }
   /* every command acts on the page's selection — put it back first when a dialog or a field had the focus */
   const act = (fn) => () => {
     const away = document.activeElement !== page.current

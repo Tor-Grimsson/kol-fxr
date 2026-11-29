@@ -8,8 +8,9 @@ import { ToolRail, ToolRailSlot } from '../shell/frame/ToolRail.jsx'
    On ToolRail's shell (fxr's, the frame's): Play and Pause each a slot with the current state lit, Rewind, Stop and the
    time (mono 12 / 16 in the ink); after a rule, Loop and its length ("Loop / 4 s", the length's words as the field's
    prefix, on one line, the value hugging its text), the Timeline slot (`onTimeline`, lit while `timeline` is up) and
-   `more` (further slots). The length commits on Enter or blur; a unit is part of the value. */
-export default function AppFloatNav({ playing = false, time = 0, loop = false, loopLength = 4, timeline = false, onPlay, onRewind, onStop, onLoop, onLoopLength, onTimeline, more, className = '' }) {
+   `more` (further slots). The length commits on Enter or blur; a unit is part of the value.
+   `rewindLabel`: the Rewind slot's name (the type lab's "To the start", plan 68 2.3); unset, Rewind as before. */
+export default function AppFloatNav({ playing = false, time = 0, loop = false, loopLength = 4, timeline = false, onPlay, onRewind, onStop, onLoop, onLoopLength, onTimeline, more, rewindLabel = 'Rewind', className = '' }) {
   const length = `${loopLength} s`
   const commit = (e) => {
     const n = parseFloat(e.target.value)
@@ -40,7 +41,7 @@ export default function AppFloatNav({ playing = false, time = 0, loop = false, l
     >
       <ToolRailSlot icon="play" label="Play" lit={playing} onClick={() => onPlay?.(true)} />
       <ToolRailSlot icon="pause" label="Pause" lit={!playing} onClick={() => onPlay?.(false)} />
-      <ToolRailSlot icon="rewind" label="Rewind" onClick={onRewind} />
+      <ToolRailSlot icon="rewind" label={rewindLabel} onClick={onRewind} />
       <ToolRailSlot icon="stop" label="Stop" onClick={onStop} />
       <span className="w-16 px-2 font-mono text-value text-text tabular-nums">{time.toFixed(2)} s</span>
     </ToolRail>

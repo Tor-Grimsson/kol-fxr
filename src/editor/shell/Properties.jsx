@@ -6,7 +6,8 @@ import {
   VECTOR_FX_SCHEMA, visibleParams, FAMILIES,
   CONTENT_LABELS, contentOf, ContentScope, editContent, familyOf, makeContent, morphRowOf, paramsForFamily, tunable, tuneRowOf,
 } from './engine.js'
-import { openTune } from './tune/TuneMode.jsx'
+import { openInTuner, openTune } from './tune/TuneMode.jsx'
+import { pointAnchor } from './layers/LayerMenu.jsx'
 import { editContentAll } from './generate/GeneratorWindow.jsx'
 import ContentScopeAll from './generate/ContentScopeAll.jsx'
 import { pickMedia } from './windows/WindowMediaPicker.jsx'
@@ -89,10 +90,12 @@ const VFX_PARAMS = Object.fromEntries(VECTOR_EFFECTS.map((e) => {
 /* an effect row: FillRow's look (W11.4) with the effect's glyph and name in place of the swatch and hex, then eye and
    minus; the accent line while its settings are open. A vector effect has no glyph: its place is kept. On the rail's
    grid (FieldPair kolbox, R3.1): the row over both field columns, eye and minus on the icon columns. */
-function EffectRow({ rowRef, icon, label, note, on, lit, onOpen, onEye, onRemove }) {
+/* exported for Type's letter section (plan 72 3.2): its Tune row is this row with no eye or minus (trailing only when given) */
+export function EffectRow({ rowRef, icon, label, note, on, lit, onOpen, onEye, onRemove, onMenu }) {
   return (
-    <div ref={rowRef} data-effect-row={label}>
-      <FieldPair variant="kolbox" span trailing={(
+    /* `onMenu`: the row's own menu on a right click (a Tune row's Open in Tuner, plan 72 3.1) */
+    <div ref={rowRef} data-effect-row={label} onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e) } : undefined}>
+      <FieldPair variant="kolbox" span trailing={(onEye || onRemove) && (
         <>
           <Act icon={on ? 'eye-on' : 'eye-off'} label={on ? 'Hide effect' : 'Show effect'} onClick={onEye} />
           <Act icon="minus" label="Remove effect" onClick={onRemove} />
@@ -789,6 +792,8 @@ function LayerProperties({ layer }) {
   const fxEye = (r) => (r.legacy ? edit.patch({ axisOn: false, content: [...content, { ...makeContent('morph'), enabled: false }] }) : r.kind === 'content' ? writeContent(content.map((c) => (c.key === r.key ? { ...c, enabled: c.enabled === false } : c))) : r.kind === 'vector' ? set(r.toggle, !layer[r.toggle]) : r.kind === 'stage' ? toggleFilter(layer.id, r.index) : writeFx(effects.map((e) => (e.key === r.key ? { ...e, enabled: e.enabled === false } : e))))
   const fxRemove = (r) => (r.legacy ? set('axisOn', false) : r.kind === 'content' ? writeContent(content.filter((c) => c.key !== r.key)) : r.kind === 'vector' ? set(r.toggle, undefined) : r.kind === 'stage' ? removeFilter(layer.id, r.index) : writeFx(effects.filter((e) => e.key !== r.key)))
   const openFx = fxRows.find((r) => open === `fx:${r.key}`)
+  /* the Tune row's menu: where it was opened and on which row */
+  const tuneMenuAt = useRef(null), tuneMenuRow = useRef(null)
 
   /* a Generate row's settings are its family's window (23.0), on the row; the other rows open their card */
   const openRow = (r) => {
@@ -1145,6 +1150,7 @@ function LayerProperties({ layer }) {
                   onOpen={() => openRow(r)}
                   onEye={() => fxEye(r)}
                   onRemove={() => { if (open === `fx:${r.key}`) close(); fxRemove(r) }}
+                  onMenu={r.kind === 'content' && r.type === 'tune' ? (e) => { tuneMenuAt.current = pointAnchor(e.clientX, e.clientY); tuneMenuRow.current = r.key; setOpen('tune-row') } : undefined}
                 />
               </div>
             ))}
@@ -1160,6 +1166,10 @@ function LayerProperties({ layer }) {
         groups={[[{ label: 'Solid', value: 'solid', icon: 'paint-solid' }, { label: 'Image', value: 'image', icon: 'image' }]]}
         onSelect={(row) => { close(); if (row.value === 'image') pickImage(); else if (paintFill || layer.color == null) edit.patch({ fill: null, ...(layer.color == null ? { color: 'palette:primary' } : {}) }); else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL]) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={layer.blend ?? 'normal'} onChange={(v) => set('blend', v)} />
+      {/* a Tune row's menu (plan 72 3.1): its settings open as a form in the Tuner, the layer as it is */}
+      <Menu variant="kolbox" aria-label="Tune" anchor={tuneMenuAt.current} open={open === 'tune-row'} onClose={closeIf('tune-row')}
+        groups={[[{ label: 'Open in Tuner', value: 'tuner', icon: 'bezier' }]]}
+        onSelect={() => { close(); openInTuner(layer, content.find((c) => c.key === tuneMenuRow.current)) }} />
       <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={menuGroups} onSelect={(row) => {
         if (row.value === 'stages') return setOpen('effects-picker')
         if (row.value === 'tune') { close(); return openTune(layer, tuneRowOf(layer)) }

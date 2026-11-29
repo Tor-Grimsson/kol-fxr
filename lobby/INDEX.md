@@ -31,10 +31,12 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 1 entries
+## Queue — 3 entries
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🔵 | [LogoShapes](inbox/LogoShapes.md) | **kol-branding** — logo shape generators as a KOL package: one engine, System (a mark from measures) and Tuner (a form rebuilt from circles and lines on a harmony ladder) first, line effects second; spec is `kol-branding/docs/documentation/05-logo-shapes/`, source in its `_files/` | 2026-11-18 | `filed` — from kol-branding, forwarded by kol-ds-ui 2026-11-28 |
+| 🔵 | [LogoShapesReorganized](inbox/LogoShapesReorganized.md) | **kol-branding** — the same logo shape generators, reorganized and audited, filed beside [LogoShapes](inbox/LogoShapes.md) so the two can be diffed: one master and one sheet per effect, a `variant` number that loads a sheet tile, controls measured and cut (the five 61-control masters now 38 and 32), plus a gradient master, an SVG library, saved slots and an export frame; spec is `kol-branding/docs/documentation/05-logo-shapes/07-controls-audit.md`, source in `_files/canvas-organized/` | 2026-11-21 | `filed` — from kol-branding, forwarded by kol-ds-ui 2026-11-28 |
 | 🟢 | [WriterFormatIcons](done/WriterFormatIcons.md) | **kol-ds-ui** — the Writer's format row (`src/writer/Rich.jsx` 409 to 417) types B I U S A as letters; use `bold`, `italic`, `underline`, `strikethrough`, `text-color` from kol-icons ≥0.74.0 | 2026-11-28 | 🟢 `closed` 2026-11-28 — kol-icons 0.74.0, the five buttons draw the icons, 0 typed letters (plan 66 11.1) |
 | 🔵 | [AtlasCubePatternGenerator](inbox/AtlasCubePatternGenerator.md) | **kol-atlas** — build a seamless cube-pattern generator from the Atlas Pattern 06 engine: `_assets/AtlasCubePatternGenerator/cube-pattern.js` (PARAMS · createState · step · draw), 13 controls, three-clock time model | 2026-11-08 | `filed` — from a kol-atlas session |
 | 🟢 | [mesh-default-moved-to-kol-3d](done/mesh-default-moved-to-kol-3d.md) | **kol-website** — R2 `meshes/` is now `kol-3d/`; `MESH_DEFAULT` (`src/loops/gl/catalog.js:26`) 404s until repointed | 2026-10-30 | 🟢 `closed` 2026-10-30 — `MESH_DEFAULT` on `kol-3d/` (network 200), no `meshes/` left in `src/` or `docs/` |
@@ -193,6 +195,8 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | Date | Event |
 |---|---|
+| 2026-11-29 | 🔵 **`LogoShapes` and `LogoShapesReorganized`: the tuner half built here** (plan 73) — the engine ported into `src/tune/engine/` from the reorganized canvas, fxr's own board, one settings list equal to the audit's, Reset, drags written back, the 151-mark library, the export frame; **both stay open**: the line effects' half waits for a plan of its own |
+| 2026-11-28 | 🔵 **`LogoShapes` and `LogoShapesReorganized` forwarded from kol-ds-ui** — filed by kol-branding, sent on here on the user's word |
 | 2026-11-28 | **`KolboxDropdownOpensUnder` and `PromptEnterReopensItsOpener` filed to kol-ds-ui** — plan 66 12.1 and 6.2 |
 | 2026-11-28 | 🟢 **`WriterFormatIcons` closed** — kol-icons 0.74.0; Write's five format buttons draw `bold`, `italic`, `underline`, `strikethrough`, `text-color` |
 | 2026-11-28 | **`KolboxCaretOnePxLine` filed to kol-ds-ui** — the kolbox Dropdown's and ButtonSplit's chevron at 1.25 px against fxr's and Figma's 1 px (plan 66 13.1) |

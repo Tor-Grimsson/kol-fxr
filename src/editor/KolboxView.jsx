@@ -59,9 +59,13 @@ const SPACES = [
   { value: '/randomiser', icon: 'refresh', label: 'Randomiser' },
   { value: '/monitor', icon: 'rack-h', label: 'Monitor' },
   { value: '/write', icon: 'file-pen', label: 'Write' },
+  /* the type lab (plan 68 2.1) */
+  { value: '/type', icon: 'type', label: 'Type' },
+  /* the Tuner (plan 72 2.1): the Editor's Tune effect with a place of its own */
+  { value: '/tune', icon: 'bezier', label: 'Tuner' },
 ]
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
-const MODE = { '/home': 'home', '/library': 'library', '/media': 'library', '/monitor': 'home', '/write': 'home', '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
+const MODE = { '/home': 'home', '/library': 'library', '/media': 'library', '/monitor': 'home', '/write': 'home', '/type': 'home', '/tune': 'home', '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
 

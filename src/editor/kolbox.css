@@ -299,6 +299,35 @@ body {
     --fxr-accent-on-selected: #007be5;
   }
 }
+/* THE CONSTRUCTION STYLE'S ROLES (plan 73 1.1): the Atlas lockup sheet's ground, form, grey line and rust accent
+   (src/construction/; the values read off Figma node 1182:45214, _tmp/2026-11-29-plan73/atlas-measures.md). Light is the
+   sheet exactly; Dark takes the canvas and its ink, the line at the ruler label's 32%, the accent lifted to read. The
+   guide (and the anchor's line) is the form's ink at 64% in both. */
+:root[data-theme-variant="kolbox"],
+[data-theme-variant="kolbox"][data-theme="dark"]:not(:root) {
+  --color-construction-ground: var(--color-canvas);
+  --color-construction-form: var(--color-text);
+  --color-construction-line: color-mix(in srgb, var(--color-text) var(--kol-kolbox-ruler-ink, 32%), transparent);
+  --color-construction-accent: #d98a5f;
+  --color-construction-guide: color-mix(in srgb, var(--color-construction-form) 64%, transparent);
+}
+:root[data-theme-variant="kolbox"][data-theme="light"],
+[data-theme-variant="kolbox"][data-theme="light"]:not(:root) {
+  --color-construction-ground: #eeede8;
+  --color-construction-form: #0b0d11;
+  --color-construction-line: #bdbcb5;
+  --color-construction-accent: #a9532e;
+  --color-construction-guide: color-mix(in srgb, var(--color-construction-form) 64%, transparent);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-variant="kolbox"]:not([data-theme]) {
+    --color-construction-ground: #eeede8;
+    --color-construction-form: #0b0d11;
+    --color-construction-line: #bdbcb5;
+    --color-construction-accent: #a9532e;
+    --color-construction-guide: color-mix(in srgb, var(--color-construction-form) 64%, transparent);
+  }
+}
 /* kolbox's own families: Inter and JetBrains Mono (the theme package's kolbox variant sets colors only) */
 [data-theme-variant="kolbox"] {
   --kol-font-family-sans: 'Inter', system-ui, sans-serif;
@@ -451,6 +480,9 @@ textarea,
   --kol-kolbox-rail-right-w: var(--kol-kolbox-rail-w);
   --kol-kolbox-rail-right-snap: var(--kol-kolbox-rail-w);
   --kol-kolbox-rail-right-step: var(--kol-spacing-4);
+  --kol-kolbox-rail-code-w: 448px;
+  --kol-kolbox-rail-code-snap: var(--kol-kolbox-rail-w);
+  --kol-kolbox-rail-code-step: var(--kol-spacing-4);
   --kol-kolbox-pages-h: 165px;
   --kol-kolbox-pages-snap: 96px;
   --kol-kolbox-pages-step: var(--kol-spacing-4);
