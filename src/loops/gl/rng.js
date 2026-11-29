@@ -14,6 +14,13 @@ export function mulberry32(seed) {
   }
 }
 
+/** A string's seed (FNV-1a): a sim with no seed knob seeds from its layer id, which the file keeps (plan 75 1.1). */
+export function hashSeed(str) {
+  let h = 0x811c9dc5
+  for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193)
+  return (h >>> 0) || 1
+}
+
 /** A random integer seed for the seed input / Randomise button. */
 export function randomSeed() {
   return Math.floor(Math.random() * 1e9)

@@ -1,0 +1,163 @@
+---
+title: App strip and addresses
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: The narrow strip at the left of every screen, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
+tags:
+  - project/kol-fxr
+  - editor/screen
+  - domain/architecture
+aliases:
+  - app-strip
+  - addresses
+  - routes
+sources:
+  - src/App.jsx
+  - src/editor/KolboxView.jsx
+  - src/editor/nav/RailSwitcher.jsx
+  - src/editor/app/chrome.js
+  - src/editor/app/PhoneNav.jsx
+  - src/editor/app/GateNarrow.jsx
+covers:
+  - the app strip
+  - hash addresses
+  - redirects
+related:
+  - "[[INDEX|frame]]"
+  - "[[02-rails|rails]]"
+  - "[[04-wave-mark-menus|the wave mark's menus]]"
+  - "[[../02-home-and-library/01-home|Home]]"
+  - "[[../02-home-and-library/04-library|the Library]]"
+  - "[[../04-editor/INDEX|Editor]]"
+  - "[[../05-generative/INDEX|Generative]]"
+  - "[[../11-media/INDEX|Media]]"
+  - "[[../12-monitor/INDEX|Monitor]]"
+  - "[[../13-write/INDEX|Write]]"
+  - "[[../14-type/INDEX|Type]]"
+  - "[[../15-tuner/INDEX|Tuner]]"
+---
+
+# App strip and addresses
+
+![[frame-editor-strip-rails-dock.png]]
+*The Editor on `#/editor`: the app strip at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
+
+The strip is the 49 wide column at the far left of every screen on a desk. It holds the wave mark, then one tile for each of the 11 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it. Both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`.
+
+## The 11 tiles
+
+Top to bottom. A tile is 48 by 40 with a 32 square hover tile in it; the glyph is 18. The current screen's tile is filled in the selected pair (`--fxr-accent-selected` and `--fxr-accent-on-selected`, see [[07-themes-and-roles|themes and roles]]), and carries `aria-current="page"`.
+
+| # | Label | Address | Opens | Section |
+|---|---|---|---|---|
+| 1 | Home | `#/home` | the places, folders and recent files | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/01-home\|Home]] |
+| 2 | File | `#/editor` | the Editor, the file you are designing | [[../04-editor/INDEX\|Editor]] |
+| 3 | Media | `#/media` | the media library as a page (a Library page on its own address) | [[../11-media/INDEX\|Media]] |
+| 4 | Library | `#/library` | every saved file, on tabs by kind | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/04-library\|the Library]] |
+| 5 | Labs | `#/labs` | the generative lab | [[../05-generative/INDEX\|Generative]], [[../05-generative/07-labs\|Labs]] |
+| 6 | Morph | `#/morph` | morphing between two looks | [[../05-generative/INDEX\|Generative]], [[../05-generative/09-morph\|Morph]] |
+| 7 | Randomiser | `#/randomiser` | the randomiser | [[../05-generative/INDEX\|Generative]], [[../05-generative/08-randomiser\|The Randomiser]] |
+| 8 | Monitor | `#/monitor` | the rack | [[../12-monitor/INDEX\|Monitor]] |
+| 9 | Write | `#/write` | the writer | [[../13-write/INDEX\|Write]] |
+| 10 | Type | `#/type` | the type lab | [[../14-type/INDEX\|Type]], [[../14-type/01-the-screen\|the Type screen]] |
+| 11 | Tuner | `#/tune` | System and the Tuner | [[../15-tuner/INDEX\|Tuner]], [[../15-tuner/01-the-screen\|the Tuner screen]] |
+
+Two things on the strip are not tiles of the 11:
+
+| Part | What it does |
+|---|---|
+| Wave mark (top, `aria-label` "Main menu") | opens the screen's main menu, see [[04-wave-mark-menus\|the wave mark's menus]]; lit while its menu is open |
+| Settings (foot) | opens the Settings window (`openSettings()`), it is not an address; its tile is never lit |
+
+The tile "File" opens the screen the code calls the Editor; Cmd+K and the Chromes menu still call it "Editor". The "Tuner" tile is `#/tune`.
+
+## Keys that move you
+
+| Key | Does | Where |
+|---|---|---|
+| Option + 1 | Home | every screen, not while typing |
+| Option + 2 | Library | |
+| Option + 3 | Editor (File) | |
+| Option + 4 | Labs | |
+| Option + 5 | Randomiser | |
+| Option + 6 | Morph | |
+| Option + 7 | Settings window | |
+| `\` | hide or show the strip | every screen, not while typing |
+| § | Show or hide the whole UI | the Editor only |
+| Shift + Cmd + § | undock the rails into two pills | the Editor only |
+
+Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is matched on the key's place (`e.code`) because Option rewrites `e.key` on a Mac. The strip's hidden state, and the Editor's docked, undocked and hidden states, are kept in one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`).
+
+## When the strip is not there
+
+| Case | What happens |
+|---|---|
+| Window under 768 wide | the strip is not drawn; on a phone the bottom bar takes over (`src/editor/app/PhoneNav.jsx`: Recents, Search, Activity, Mirror, on `#/home`, `#/home/search`, `#/home/activity`, `#/home/mirror`; no bar on the Editor, Labs, Morph, Randomiser, the output window or the landing) |
+| Hidden with `\` | the strip is gone on every screen; on the Editor the wave mark moves into the left rail's header |
+| Editor undocked or UI hidden | the strip is gone; the pills carry the wave mark, see [[02-rails\|rails]] |
+| Editor under 1024 wide | a card says "Needs a window at least 1024 wide" with Labs, Randomiser and "Open the editor anyway" (`src/editor/app/GateNarrow.jsx`); under 768 a design opens in the phone's file view |
+
+## Addresses
+
+The app is one page. A router in `src/App.jsx` splits only two routes: `/output` (the output window, a second tab used as a recording surface) and everything else, which is the frame. The frame reads the hash itself.
+
+| Address | Shows | Notes |
+|---|---|---|
+| `#/home` | Home | |
+| `#/home/start` | the landing, the app carousel | the address a bare or unknown first load becomes; the wave mark's "Landing" row goes here |
+| `#/home/search`, `#/home/activity`, `#/home/mirror` | the phone's Home tabs | phone width only |
+| `#/library` | the Library on the tab last seen | |
+| `#/library/<tab>` | the Library on that tab | a tab press writes it, replacing, so Back does not walk tabs |
+| `#/library/<tab>/<id>` | one file's own page | |
+| `#/media` | Media | an old `#/library/media` lands here |
+| `#/editor` | the Editor | `?open=<id>` opens a saved file, `?new=1` a fresh frame |
+| `#/labs` | Labs | `?preset=<id>&cat=<group>` seeds and records the pick, written with `replaceState` |
+| `#/morph` | Morph | |
+| `#/randomiser` | the Randomiser | |
+| `#/monitor`, `#/monitor/<id>` | Monitor, or a patch file | `<id>` is URL encoded |
+| `#/write`, `#/write/<id>` | Write, or a document file | |
+| `#/type`, `#/type/<id>` | Type, or a project file | |
+| `#/tune`, `#/tune/<id>` | the Tuner, or a form file | |
+| `#/settings` | the Settings window over the screen beneath it | closing puts that screen's address back; with nothing beneath it, Home |
+| `#/dev` and `#/dev/...` | the Dev page | dev server only, and the wave mark's "Dev" row |
+| `/output` | the output window | a path, not a hash; `?view=output` redirects to it |
+
+Rules the frame applies on every change (`tidy()` in `src/editor/KolboxView.jsx`):
+
+| Rule | Detail |
+|---|---|
+| Unknown first load | a bare address or one nothing answers is replaced with `#/home/start` |
+| Unknown later | an address typed after load is left as typed and the Editor is shown |
+| `?view=<screen>` | an old query: opens that screen when the hash is empty, then the query loses `view` |
+| `?preset` and `?cat` | kept only on `#/labs`, `#/settings` and `#/randomiser`; any other screen drops them |
+| A sub-address | `#/library/x` is answered by the page registered at `/library`: a host page answers its own path and everything under it |
+
+The Dev page shows its two tabs (Cards, FX changelog) on `#/dev` and on the wave mark's row address `#/dev/controls`; it answers `#/dev/mobile`, `#/dev/splash`, `#/dev/write-top/b`, `#/dev/write-top/c`, `#/dev/type` and `#/dev/construction` (the proof page for [[../16-construction/INDEX|the construction marks]]).
+
+## Old paths that redirect
+
+Before React mounts, `src/App.jsx` rewrites an old path to its hash address (`history.replaceState`, the query kept).
+
+| Old path | Becomes |
+|---|---|
+| `/editor`, `/labs`, `/morph`, `/randomiser`, `/settings`, `/dev`, `/library`, `/media`, `/monitor` (exact, no hash) | `/<query>#/<path>` |
+| `/signin` | `/?signin=#/home`, which opens the Sign in window |
+| `/join?invite=...` | `/?invite=...&signin=#/home`, which opens the Sign in window on the invite |
+| `/join` with no invite | `/?signin=join#/home`, which opens Request an invite |
+| `/account` | `/#/home` |
+
+A path that is not in the first row (for example `/library/media`) is not rewritten: the page loads at that path and the hash alone picks the screen.
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/App.jsx` | the router split (`/output` or the frame), the old-path redirects, the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
+| `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 11 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
+| `src/editor/nav/RailSwitcher.jsx` | the strip: mark, divider, rows, foot |
+| `src/editor/app/chrome.js` | strip and Editor chrome state, `\` and § keys, the screen's published main menu |
+| `src/editor/app/PhoneNav.jsx` | the phone's bottom bar |
+| `src/editor/app/GateNarrow.jsx` | the Editor's 1024 gate |
+| `src/editor/app/SettingsHost.jsx` | the `#/settings` address and the sign-in link handling |

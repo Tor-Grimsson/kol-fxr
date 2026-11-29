@@ -11,6 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { buildRibbonGeometry } from './ribbonGeometry.js'
 import { FilterShader } from './filterPass.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* RibbonEngine — a single hero glass ribbon (the joe_ryba "Puddle" look). One
  * swept-ribbon mesh on a black stage with RoomEnvironment IBL; the form turns on
@@ -92,7 +93,7 @@ export default class RibbonEngine {
 
     this.dur = 12
     this.accum = 0
-    this.last = performance.now()
+    this.last = clockNow()
     this.recording = false
     this._recStop = null
     this.globals = {
@@ -103,7 +104,7 @@ export default class RibbonEngine {
       aberration: 1.0, bloom: 0.0, vignette: 0.35, grain: 0.0,
     }
     this.onProgress = null
-    if (this.autoLoop) this.raf = requestAnimationFrame(this.loop)
+    if (this.autoLoop) this.raf = clockFrame(this.loop)
   }
 
   makeMaterial(type) {
@@ -210,8 +211,8 @@ export default class RibbonEngine {
   frame(dt) { this.step(dt) }
 
   loop = () => {
-    this.raf = requestAnimationFrame(this.loop)
-    const now = performance.now()
+    this.raf = clockFrame(this.loop)
+    const now = clockNow()
     const dt = (now - this.last) / 1000
     this.last = now
     this.step(dt)
@@ -332,7 +333,7 @@ export default class RibbonEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf)
+    cancelFrame(this.raf)
     this.controls.dispose()
     this.material.dispose()
     this.lineMat.dispose()

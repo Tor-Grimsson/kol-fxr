@@ -135,7 +135,7 @@ export function instanceGlyphs(ctx, field, { w, h, cols, glyph, font, size, scal
       ctx.save()
       ctx.translate(x, y)
       ctx.rotate(Math.atan2(vy, vx))
-      ctx.font = `${s}px ${font}`
+      ctx.font = `${Math.round(s * 4) / 4}px ${font}`   /* a quarter px: hundreds of fractional sizes a frame drew differently from one draw to the next (plan 75 1.1) */
       ctx.fillStyle = colorAt(k)
       ctx.fillText(glyph, 0, 0)
       ctx.restore()

@@ -24,6 +24,7 @@ import { layerFamily, layerWeight, weightRange, familyCssFor, fontStyleFor, isOu
 import { appendParagraphs, capTrim, clampLines, hangMarks, paragraphLayout, textCss } from '../modes/type/textSettings'
 import { paintAlpha } from './paint'
 import { usePreviewDpr } from '../lib/previewScale'
+import { clipFrameAt, shownFrame } from './clipFrame.js'
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground } from './paintFill'
 import { paintDraws } from './paintSlot'
@@ -46,6 +47,39 @@ function strokeMaskStyle(l) {
   return out
 }
 import { regionShapes } from './vector/regions.js'
+import { now as clockNow, frame as clockFrame, cancelFrame, drawTick, hostDraws, drawn, isRendering, rendered } from '../params/clock.js'
+
+/* A FRAME IS DONE WHEN ITS LAYERS SAY SO (plan 75 1.2): every host below that draws to a canvas (or shows a clip)
+   registers while mounted, saying whether it redraws on every step of the clock (`moving`), and reports
+   `ready(at, dpr)` once its canvas holds the frame of draw tick `at` (read in its render, beside the transport's ctx) at
+   backing ratio `dpr`. A render awaits every moving host (clock.framesDrawn) before it reads, atFullRes every host's
+   ratio; nothing waits a fixed time. A host that is waiting on an async
+   part (a Pixi pass, a raster, a GL host loading, a clip's seek) reports when that lands and it draws again. */
+function useFrameReady(moving) {
+  const key = useRef(null)
+  if (!key.current) key.current = Symbol('layer host')
+  useEffect(() => hostDraws(key.current, moving), [moving])
+  return (at, dpr = null) => drawn(key.current, { tick: at, dpr })
+}
+
+/* plan 75 1.3: IN A RENDER A CLIP FOLLOWS THE RENDER'S CLOCK, the element paused: render second s is the clip's frame at
+   trimIn + (s × speed) mod (trimOut − trimIn), decoded from the file (plan 75 2.3, ./clipFrame.js). True once that frame
+   is decoded; otherwise `again` runs when it (or the clip's metadata) lands, and the host draws again then. */
+function seekClip(v, layer, again) {
+  if (typeof v?.pause !== 'function') return false
+  if (!v.paused) v.pause()
+  const win = trimWindow(v, layer)
+  if (!win) { v.addEventListener('loadedmetadata', again, { once: true }); return false }
+  const span = win.outSec - win.inSec
+  const s = rendered() * (layer.playbackRate ?? 1)
+  const at = win.inSec + (((s % span) + span) % span)
+  /* the frame is decoded from the file (./clipFrame.js), so a hidden window neither stalls nor freezes it (plan 75 2.3);
+     what draws the clip reads it through shownFrame(v) */
+  const frame = clipFrameAt(layer.src, at, again)
+  if (frame === undefined) return false
+  v.__kolFrame = frame ?? null
+  return true
+}
 
 /* The seam (editor/packs.js) — loop/misc layers render through the generators pack, kinetic
  * through motion, filter chains through effects. A layer whose pack is absent renders nothing;
@@ -265,6 +299,8 @@ function KineticLayer({ layer, layerStyle }) {
   const hostRef = useRef(null)
   const rig = useRef(null)          /* { engine, w, h, comp } */
   const tctx = useTransportCtx(true)
+  const at = drawTick()
+  const ready = useFrameReady(true)
 
   /* morphBlend bridge — the kinetic layer's one FLAT bindable prop. When
    * present (a knob write, or a binding already resolved to a number by
@@ -302,6 +338,7 @@ function KineticLayer({ layer, layerStyle }) {
     if (w !== r.w || h !== r.h) { r.engine.resize(w, h); r.w = w; r.h = h }
     if (r.comp !== comp) { r.engine.setComposition(comp); r.comp = comp }
     r.engine.renderAt(tctx.t)
+    ready(at)
   })
 
   return (
@@ -362,7 +399,7 @@ function pixiSig(srcToken, canvasStages, pxStages, w, h, dpr) {
 function runPixiPass(cv, g, w, h, pxStages, key, ref, forceDraw) {
   const cur = ref.current
   const blit = (c) => { g.clearRect(0, 0, w, h); g.drawImage(c, 0, 0, w, h) }
-  if (cur && cur.key === key && cur.canvas) { blit(cur.canvas); return }   /* fresh cache hit */
+  if (cur && cur.key === key && cur.canvas) { blit(cur.canvas); return true }   /* fresh cache hit: the canvas holds this frame */
   /* Cache miss (or a different key already in flight). Snapshot the PRE-PIXI
    * canvas output NOW — before any stale blit below overwrites cv — as the
    * stable pixi source; feeding a stale result back in would double-apply. */
@@ -384,6 +421,7 @@ function runPixiPass(cv, g, w, h, pxStages, key, ref, forceDraw) {
   /* Keep the last good result on screen while the new one computes (no pre-FX
    * flash during a param drag); falls back to the pre-pixi output if none. */
   if (cur?.canvas) blit(cur.canvas)
+  return false
 }
 
 /* Per-frame runChain input: each stage's params bag with a stable identity
@@ -419,7 +457,11 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
   const [, forceDraw] = useState(0)
   const isLoop = layer.type === 'loop' || layer.type === 'misc'
   const loopDef = isLoop ? defFor(layer) : null
-  const tctx = useTransportCtx(isLoop || chainAnimated(stages))
+  const moving = isLoop || chainAnimated(stages)
+  const tctx = useTransportCtx(moving)
+  const at = drawTick()
+  const ready = useFrameReady(moving)
+  const fresh = useRef(false)       /* the last full draw holds its frame (its raster and Pixi pass had landed) */
   const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
   const camKeys = useCameraKeysDrag(loopDef, layer, canvasRef)
 
@@ -435,15 +477,16 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
 
     /* — source — */
     let src = null
+    let srcFresh = true
     if (isLoop) {
       const loop = loopDef
-      if (!loop) return
+      if (!loop) { ready(at); return }
       /* Skip identical redraws (see LoopLayer) — same layer, same t, same
        * loop means loop.draw + filter.apply would repaint the same pixels.
        * Epoch is in the signature so stop/rewind at t=0 still repaints the
        * freshly-reset sims. */
       const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pixiResult]
-      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) return
+      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { if (fresh.current) ready(at, dpr); return }
       lastDraw.current = sig
       /* Source backed at dpr (like the unfiltered LoopLayer) so the filter
        * chain keeps full retina resolution — filters size their work off
@@ -468,6 +511,7 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
       src = sc
     } else {
       const key = `${sourceKey(layer, palette)}|${w}x${h}@${dpr}`
+      srcFresh = srcRef.current?.key === key
       if (srcRef.current?.key === key) {
         src = srcRef.current.canvas
       } else if (srcRef.current?.pending !== key) {
@@ -489,7 +533,7 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
      * layer's filters array → new layer object). */
     if (!isLoop) {
       const sig = [cv, layer, palette, tctx.t, dpr, src, pixiResult]
-      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) return
+      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { if (fresh.current) ready(at, dpr); return }
       lastDraw.current = sig
     }
 
@@ -503,10 +547,13 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
     g.clearRect(0, 0, w, h)
     runChain(g, src, w, h, chainArgs(layer, stages), tctx.t)
     /* — pixi GPU batch on the canvas-chain output (async, cache-gated) — */
+    let pxFresh = true
     if (pxStages.length) {
       const token = isLoop ? `loop:${tctx.t}:${tctx.epoch}` : (srcRef.current?.key ?? '')
-      runPixiPass(cv, g, w, h, pxStages, pixiSig(token, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
+      pxFresh = runPixiPass(cv, g, w, h, pxStages, pixiSig(token, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
     }
+    fresh.current = srcFresh && pxFresh
+    if (fresh.current) ready(at, dpr)
   })
 
   return (
@@ -541,6 +588,8 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
   const lastTs = useRef(null)
   const [, forceDraw] = useState(0)
   const tctx = useTransportCtx(true)
+  const at = drawTick()
+  const ready = useFrameReady(true)
   const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
   const orbitMode = useTool().tool === 'orbit'
   /* Param-camera engines (def.cameraKeys, no OrbitControls) — pointer orbit
@@ -553,7 +602,7 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
     gen().loadGlHost().then((host) => {
       if (dead || !canvasRef.current) return
       const engine = host.createEngine(def, canvasRef.current)
-      rig.current = { host, engine, w: 0, h: 0 }
+      rig.current = { host, engine, w: 0, h: 0, epoch: transport.getEpoch() }
       forceDraw((n) => n + 1)   /* re-run the draw effect now that the rig exists */
     })
     return () => {
@@ -573,11 +622,14 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
     if (w !== r.w || h !== r.h || dpr !== r.dpr) { r.engine.resize(w, h); r.w = w; r.h = h; r.dpr = dpr }   /* dpr: Preview resolution — engines re-read it in resize */
     r.host.applyParams(def, r.engine, layer)
     r.host.setCameraDrag?.(def, r.engine, def.orbit && orbitMode && layer.orbit !== false)
-    const now = performance.now()
+    /* a new epoch (stop, rewind, a render's start): a free-running engine starts over, and its first frame takes no dt */
+    if (r.epoch !== tctx.epoch) { r.epoch = tctx.epoch; if (def.drive === 'dt') r.host.resetEngine(def, r.engine); lastTs.current = null }
+    const now = clockNow()
     const dt = transport.isPlaying() && lastTs.current != null ? (now - lastTs.current) / 1000 : 0
     lastTs.current = now
     r.host.driveEngine(def, r.engine, { u: warpTime(tctx.t, layer), dt })
     const out = outRef.current
+    let pxFresh = true
     if (chained && out && canvasRef.current) {
       const gl = canvasRef.current
       const bw = Math.round(w * dpr), bh = Math.round(h * dpr)
@@ -597,8 +649,10 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, w, h)
       runChain(g, sc, w, h, chainArgs(layer, stages), tctx.t)
-      if (pxStages.length) runPixiPass(out, g, w, h, pxStages, pixiSig(`gl:${tctx.t}`, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
+      if (pxStages.length) pxFresh = runPixiPass(out, g, w, h, pxStages, pixiSig(`gl:${tctx.t}`, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
     }
+    /* the GL canvas keeps its drawing buffer (every engine's preserveDrawingBuffer), so it reads whole until the next drive */
+    if (pxFresh) ready(at, dpr)
   })
 
   /* Orbit mode on: the engine's OrbitControls own the pointer — swallow
@@ -644,13 +698,15 @@ function LoopLayer({ layer, layerStyle }) {
   const canvasRef = useRef(null)
   const lastDraw = useRef(null)
   const tctx = useTransportCtx(true)
-  const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
+  const at = drawTick()
+  const ready = useFrameReady(true)
+  const dpr = usePreviewDpr(true)   /* Settings › Preview resolution; in a render, the export's raster ratio (lib/previewScale.js liftLoops) */
   const def = defFor(layer)
   const camKeys = useCameraKeysDrag(def, layer, canvasRef)
   useEffect(() => {
     const cv = canvasRef.current
     const loop = def
-    if (!cv || !loop) return
+    if (!cv || !loop) { ready(at); return }
     const w = Math.max(1, layer.w ?? 1)
     const h = Math.max(1, layer.h ?? 1)
     /* Skip identical redraws. Renders reach here with everything unchanged —
@@ -660,7 +716,7 @@ function LoopLayer({ layer, layerStyle }) {
      * this signature only misses when a redraw would actually differ. Epoch
      * is in it so stop/rewind at t=0 still repaints freshly-reset sims. */
     const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch]
-    if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) return
+    if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { ready(at, dpr); return }
     lastDraw.current = sig
     const bw = Math.round(w * dpr)
     const bh = Math.round(h * dpr)
@@ -673,6 +729,7 @@ function LoopLayer({ layer, layerStyle }) {
     const params = loopDrawParams(loop, layer)
     if (params !== layer) g.clearRect(0, 0, w, h)
     drawLoopFrame(g, loop, tctx.t, w, h, params)
+    ready(at, dpr)
   })
   return (
     <canvas
@@ -913,6 +970,12 @@ function VideoPhotoLayer({ layer, layerStyle }) {
   const epoch = useTransportEpoch()
   const lastEpoch = useRef(epoch)
   const muted = layer.videoMuted !== false
+  /* in a render (plan 75 1.2, 1.3) the clip follows every step of the render's clock, and says when its frame is shown */
+  const rendering = isRendering()
+  useTransportCtx(rendering)
+  const at = drawTick()
+  const ready = useFrameReady(rendering)
+  const [, again] = useState(0)
 
   /* Transport + knobs → element. Runs after every render (play() on an
    * already-playing element is a no-op) — renders here are rare by design.
@@ -921,6 +984,11 @@ function VideoPhotoLayer({ layer, layerStyle }) {
   useEffect(() => {
     const v = ref.current
     if (!v) return
+    if (rendering) {
+      lastEpoch.current = epoch
+      if (!layer.src || seekClip(v, layer, () => again((n) => n + 1))) ready(at)
+      return
+    }
     v.playbackRate = layer.playbackRate ?? 1
     const win = trimWindow(v, layer)
     if (lastEpoch.current !== epoch) {
@@ -1294,7 +1362,11 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
   const isWebcam = layer.srcType === 'webcam'
   const isLive = isVideo || isWebcam   /* frames advance outside the clock */
   const media = useSourceMedia(layer.src, layer.srcType, layer.id)
-  const tctx = useTransportCtx(isLive || chainAnimated(stages))
+  const moving = isLive || chainAnimated(stages)
+  const tctx = useTransportCtx(moving)
+  const at = drawTick()
+  const ready = useFrameReady(moving)
+  const fresh = useRef(false)      /* the last full draw holds its frame (its Pixi pass had landed) */
   const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
 
   /* Webcam is always live but NOT transport-governed — drive the chain with a
@@ -1305,15 +1377,18 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
   useEffect(() => {
     if (!isWebcam) return undefined
     let raf
-    const loop = () => { tick((n) => n + 1); raf = requestAnimationFrame(loop) }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    const loop = () => { tick((n) => n + 1); raf = clockFrame(loop) }
+    raf = clockFrame(loop)
+    return () => cancelFrame(raf)
   }, [isWebcam])
 
   useEffect(() => {
     const cv = canvasRef.current
     if (!cv || !media) return
-    if (isVideo) syncVideoTransport(media, layer, tctx.epoch, epochRef)
+    if (isVideo && isRendering()) {
+      epochRef.current = tctx.epoch
+      if (!seekClip(media, layer, () => forceDraw((n) => n + 1))) return
+    } else if (isVideo) syncVideoTransport(media, layer, tctx.epoch, epochRef)
     /* Pixi result identity in the skip signature so an async pixi land
      * (forceDraw) re-runs this effect and blits the result (see EffectedLayer). */
     const pixiResult = pxStages.length ? (pixiRef.current?.canvas ?? null) : null
@@ -1323,7 +1398,7 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
      * array). */
     if (!isLive) {
       const sig = [cv, layer, media, tctx.t, dpr, pixiResult]
-      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) return
+      if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { if (fresh.current) ready(at, dpr); return }
       lastDraw.current = sig
     }
     const w = Math.max(1, Math.round(layer.w ?? 1))
@@ -1334,7 +1409,7 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
      * resolution (filters size their work off src's own pixel dims). */
     const key = `${w}x${h}|${fit}@${dpr}`
     if (isLive || !fittedRef.current || fittedRef.current.key !== key || fittedRef.current.media !== media) {
-      fittedRef.current = { key, media, canvas: fitSource(media, w, h, fit, dpr, mirror) }
+      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, dpr, mirror) }
     }
     const bw = Math.round(w * dpr)
     const bh = Math.round(h * dpr)
@@ -1345,12 +1420,15 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
     g.clearRect(0, 0, w, h)
     runChain(g, fittedRef.current.canvas, w, h, chainArgs(layer, stages), tctx.t)
     /* — pixi GPU batch on the canvas-chain output (async, cache-gated) — */
+    let pxFresh = true
     if (pxStages.length) {
       const token = isWebcam ? `cam:${tickV}`
         : isVideo ? `vid:${tctx.t}:${tctx.epoch}`
         : `${layer.src ?? ''}|${key}`
-      runPixiPass(cv, g, w, h, pxStages, pixiSig(token, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
+      pxFresh = runPixiPass(cv, g, w, h, pxStages, pixiSig(token, stages, pxStages, w, h, dpr), pixiRef, forceDraw)
     }
+    fresh.current = pxFresh
+    if (pxFresh) ready(at, dpr)
   })
 
   return (
@@ -1376,6 +1454,7 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
  * while it's pending the feed carries the canvas-chain output only. */
 function chainIntoFeed(feedRef, srcCanvas, layer, stages, w, h, t, pixi) {
   const hasPixi = pixi && pixi.stages.length
+  if (pixi) pixi.fresh = true
   if (!stages.length && !hasPixi) return srcCanvas
   let feed = feedRef.current
   if (!feed) { feed = document.createElement('canvas'); feedRef.current = feed }
@@ -1387,7 +1466,8 @@ function chainIntoFeed(feedRef, srcCanvas, layer, stages, w, h, t, pixi) {
   if (stages.length) runChain(g, srcCanvas, w, h, chainArgs(layer, stages), t)
   else g.drawImage(srcCanvas, 0, 0, w, h)
   if (hasPixi) {
-    runPixiPass(feed, g, w, h, pixi.stages, pixiSig(pixi.token, stages, pixi.stages, feed.width, feed.height, 1), pixi.ref, pixi.forceDraw)
+    /* `pixi.fresh`: the feed carries this frame's Pixi pass (plan 75 1.2), false while it computes */
+    pixi.fresh = runPixiPass(feed, g, w, h, pixi.stages, pixiSig(pixi.token, stages, pixi.stages, feed.width, feed.height, 1), pixi.ref, pixi.forceDraw)
   }
   invalidateSource(feed)
   return feed
@@ -1417,6 +1497,8 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
   const isLive = isVideo || isWebcam
   const media = useSourceMedia(layer.src, layer.srcType, layer.id)
   const tctx = useTransportCtx(true)
+  const at = drawTick()
+  const ready = useFrameReady(true)
   const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
   const orbitMode = useTool().tool === 'orbit'
 
@@ -1424,7 +1506,7 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
     let dead = false
     fx().loadGlHost().then((host) => {
       if (dead || !canvasRef.current) return
-      rig.current = { host, engine: host.createEngine(filter, canvasRef.current), w: 0, h: 0, srcCanvas: null }
+      rig.current = { host, engine: host.createEngine(filter, canvasRef.current), w: 0, h: 0, srcCanvas: null, epoch: transport.getEpoch() }
       forceDraw((n) => n + 1)
     })
     return () => {
@@ -1442,26 +1524,29 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
   useEffect(() => {
     if (!isWebcam) return undefined
     let raf
-    const loop = () => { forceDraw((n) => n + 1); raf = requestAnimationFrame(loop) }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
+    const loop = () => { forceDraw((n) => n + 1); raf = clockFrame(loop) }
+    raf = clockFrame(loop)
+    return () => cancelFrame(raf)
   }, [isWebcam])
 
   useEffect(() => {
     const r = rig.current
     if (!r || !media) return
-    if (isVideo) syncVideoTransport(media, layer, tctx.epoch, epochRef)
+    if (isVideo && isRendering()) {
+      epochRef.current = tctx.epoch
+      if (!seekClip(media, layer, () => forceDraw((n) => n + 1))) return
+    } else if (isVideo) syncVideoTransport(media, layer, tctx.epoch, epochRef)
     const w = Math.max(1, Math.round(layer.w ?? 1))
     const h = Math.max(1, Math.round(layer.h ?? 1))
     const fit = layer.fit ?? 'cover'
     const mirror = isWebcam && !!layer.mirror
     const key = `${w}x${h}|${fit}`
     if (!fittedRef.current || fittedRef.current.key !== key || fittedRef.current.media !== media) {
-      fittedRef.current = { key, media, canvas: fitSource(media, w, h, fit, 1, mirror) }
+      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, 1, mirror) }
     } else if (isLive) {
       /* Live frames (video/webcam) advance — redraw INTO the same canvas so the
        * engine's CanvasTexture binding survives; touchSource below re-uploads. */
-      drawFitted(media, fittedRef.current.canvas, fit, mirror)
+      drawFitted(shownFrame(media), fittedRef.current.canvas, fit, mirror)
       invalidateSource(fittedRef.current.canvas)   /* chain caches re-read */
     }
     const pixi = pxStages.length
@@ -1478,10 +1563,13 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
     }
     r.host.applyParams(filter, r.engine, { ...engine.params, id: `${layer.id}:${engine.key}` })
     r.host.setCameraDrag?.(filter, r.engine, filter.orbit && orbitMode && engine.params?.orbit !== false)
-    const now = performance.now()
+    /* a new epoch (stop, rewind, a render's start): the engine's time and buffers start over, its first frame takes no dt */
+    if (r.epoch !== tctx.epoch) { r.epoch = tctx.epoch; r.host.resetEngine(filter, r.engine); lastTs.current = null }
+    const now = clockNow()
     const dt = transport.isPlaying() && lastTs.current != null ? (now - lastTs.current) / 1000 : 0
     lastTs.current = now
     r.host.driveEngine(filter, r.engine, { u: tctx.t, dt })
+    if (!pixi || pixi.fresh) ready(at, dpr)
   })
 
   /* Camera drag on: the engine's OrbitControls own the pointer (Rutt-Etra). */
@@ -1519,6 +1607,8 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
   const lastTs = useRef(null)
   const [, forceDraw] = useState(0)
   const tctx = useTransportCtx(true)
+  const at = drawTick()
+  const ready = useFrameReady(true)
   const dpr = usePreviewDpr()   /* Settings › Preview resolution (lib/previewScale.js) */
   const orbitMode = useTool().tool === 'orbit'
   /* Param-camera 2d loops (surface/curves) keep their pointer orbit under a
@@ -1529,7 +1619,7 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
     let dead = false
     fx().loadGlHost().then((host) => {
       if (dead || !canvasRef.current) return
-      rig.current = { host, engine: host.createEngine(filter, canvasRef.current), w: 0, h: 0, srcCanvas: null }
+      rig.current = { host, engine: host.createEngine(filter, canvasRef.current), w: 0, h: 0, srcCanvas: null, epoch: transport.getEpoch() }
       forceDraw((n) => n + 1)
     })
     return () => {
@@ -1543,7 +1633,8 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
 
   useEffect(() => {
     const r = rig.current
-    if (!r || !loop) return
+    if (!r) return
+    if (!loop) { ready(at); return }
     const w = Math.max(1, Math.round(layer.w ?? 1))
     const h = Math.max(1, Math.round(layer.h ?? 1))
     /* — loop frame into the (stable) source canvas — engine sources live at
@@ -1571,10 +1662,13 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
     }
     r.host.applyParams(filter, r.engine, { ...engine.params, id: `${layer.id}:${engine.key}` })
     r.host.setCameraDrag?.(filter, r.engine, filter.orbit && orbitMode && engine.params?.orbit !== false)
-    const now = performance.now()
+    /* a new epoch (stop, rewind, a render's start): the engine's time and buffers start over, its first frame takes no dt */
+    if (r.epoch !== tctx.epoch) { r.epoch = tctx.epoch; r.host.resetEngine(filter, r.engine); lastTs.current = null }
+    const now = clockNow()
     const dt = transport.isPlaying() && lastTs.current != null ? (now - lastTs.current) / 1000 : 0
     lastTs.current = now
     r.host.driveEngine(filter, r.engine, { u: tctx.t, dt })
+    if (!pixi || pixi.fresh) ready(at, dpr)
   })
 
   const camDrag = filter.orbit && orbitMode

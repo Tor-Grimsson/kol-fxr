@@ -24,7 +24,7 @@ export const reactionDiff            = {
     { key: 'seeds', type: 'int', min: 1, max: 80, default: 20, label: 'seeds' },
     { key: 'interact', type: 'range', min: 0, max: 3, step: 0.1, default: 1, label: 'interaction' },
   ],
-  init({ ctx, sdf, W, H, params, pointer }) {
+  init({ ctx, sdf, W, H, params, pointer, rng }) {
     const { feed, kill, dA, dB, iter, seeds } = params
     const GRID = 220
     const A = new Float32Array(GRID * GRID)
@@ -52,8 +52,8 @@ export const reactionDiff            = {
       }
     }
     for (let i = 0; i < seeds; i++) {
-      const x = (Math.random() * GRID) | 0
-      const y = (Math.random() * GRID) | 0
+      const x = (rng() * GRID) | 0
+      const y = (rng() * GRID) | 0
       if (!isIn[y * GRID + x]) continue
       seedBlob(x, y)
     }
@@ -124,8 +124,8 @@ export const reactionDiff            = {
       for (let i = 0; i < GRID * GRID; i++) totalB += B[i]
       if (totalB < Math.max(10, nIn * 0.002)) {
         for (let s = 0; s < 4; s++) {
-          const x = (Math.random() * GRID) | 0
-          const y = (Math.random() * GRID) | 0
+          const x = (rng() * GRID) | 0
+          const y = (rng() * GRID) | 0
           if (isIn[y * GRID + x]) seedBlob(x, y)
         }
       }

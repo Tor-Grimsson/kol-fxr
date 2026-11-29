@@ -1,0 +1,173 @@
+---
+title: Home
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing."
+tags:
+  - project/kol-fxr
+  - editor/persistence
+aliases:
+  - home
+related:
+  - "[[INDEX|Home and Library]]"
+  - "[[02-folders-trash-and-search|folders, Trash and search]]"
+  - "[[03-create-and-open-file|Create and Open file]]"
+  - "[[04-library|the Library]]"
+  - "[[../03-files-and-accounts/INDEX|files and accounts]]"
+  - "[[../17-phone/INDEX|phone]]"
+sources:
+  - src/editor/pages/Home.jsx
+  - src/editor/ui/HomeRail.jsx
+  - src/editor/ui/FileCard.jsx
+  - src/editor/home/liveCovers.js
+  - src/editor/home/docCover.js
+  - src/editor/home/samples.js
+  - src/editor/home/RailFile.jsx
+  - src/editor/layout/Table.jsx
+  - src/editor/mobile/screens/ScreenLanding.jsx
+  - src/editor/mobile/screens/AppCarousel.jsx
+---
+
+# Home
+
+Home is the screen of your own files. Route `#/home`, first tile of the app strip. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+
+![[home-recents-grid.png]]
+*Home, Recents, grid view, on a fresh browser. The rail lists 10 places and the Starred group; the account chip is at its foot.*
+
+## The places
+
+The rail's 10 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders.
+
+| Place | Lists | The rule |
+|---|---|---|
+| Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
+| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type or Tuner |
+| Motion | 6 | Labs, Morph and Randomiser files |
+| Patches | 0 | Monitor files |
+| Documents | 0 | Write files |
+| Type | 0 | Type files |
+| Tuner | 0 | Tuner files |
+| Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
+| All folders | 0 | Your folders, as cards. Last modified of a folder is its newest file's |
+| Trash | 0 | Files you deleted, until you restore or delete them for good |
+
+The counts are what a fresh browser shows (read from the running app on 2026-11-29): the first visit seeds 14 example files, 8 designs and 6 motion. They are real files, stored like any other and marked as samples so they never sync. They are seeded once: a flag in the browser is set the moment the seed runs, or when your library already holds a file, so an emptied library is not seeded again.
+
+Below the rows, the **Starred** group (a fold-out) lists what you starred, in the order you starred it. A file in it opens; a folder in it is gone to. See [[02-folders-trash-and-search|folders, Trash and search]].
+
+A folder you made is a place too (the title shows its name) and lists the files that live in it. Make, rename, move and delete are in [[02-folders-trash-and-search|folders, Trash and search]].
+
+## The kinds a file can be
+
+A file's kind is the screen that made it. The card's mark and the Type filter use these labels.
+
+| Kind label | Stored kind | Place | Opens in |
+|---|---|---|---|
+| Editor | `editor` | Designs | the Editor, `#/editor` |
+| Labs | `labs` | Motion | the Editor, `#/editor` (see the note below) |
+| Morph | `morph` | Motion | Morph, `#/morph` |
+| Randomiser | `randomiser` | Motion | the Editor, `#/editor` (see the note below) |
+| Monitor | `monitor` | Patches | Monitor, `#/monitor/<id>` |
+| Write | `write` | Documents | Write, `#/write/<id>` |
+| Type | `type` | Type | the type lab, `#/type/<id>` |
+| Tuner | `tune` | Tuner | the Tuner, `#/tune/<id>` |
+
+Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Tuner opens with `?open=<id>` in the address, which the screen reads once on mount.
+
+## The top bar and the title row
+
+| Control | What it does |
+|---|---|
+| Breadcrumb | The place on screen |
+| Create | Menu of 9 rows, see [[03-create-and-open-file\|Create and Open file]] |
+| Share | Copies the page's address to the clipboard |
+| View options (the sliders icon) | Menu: Grid view, List view, then the three sorts |
+| Star | Stars the folder on screen. Disabled when the place is not a folder |
+| Tags | Dropdown, shown only when a file has a tag. Filters by tag |
+| Type | Dropdown: All types and each kind present in your files. Not shown in All folders |
+| Sort | Last modified, Created, Name. Default Last modified |
+| Grid and list buttons | The view. Default list |
+| Folder menu (a chevron beside the title) | Rename and Delete, for a folder you made |
+
+Shift + backslash hides and shows the rail, never while typing. Cmd or Ctrl + K opens the search window (frame, see [[../01-frame/INDEX|frame]]).
+
+Tags and notes are held for the session only: the stored file has no field for them, so a reload clears them.
+
+## A file in the list
+
+The list's columns: Star, Name, Last modified, Created, Size, and the Settings and Delete buttons. Under 768 px Created gives way.
+
+**Selecting.** A press selects one file. Shift + press selects a range from the last pressed. Cmd or Ctrl + press adds or takes one away. A drag over empty ground draws a band that selects what it crosses. A press on the ground clears. Delete or Backspace moves the selection to Trash.
+
+## The card
+
+A card is a 16:9 cover over a foot (grid view). Home and the Library use the same card (`src/editor/ui/FileCard.jsx`).
+
+| Part | Where | What it is |
+|---|---|---|
+| Kind mark | top left of the cover | The kind's icon; its tooltip is the kind label |
+| Download | top right | Saves the file as one `<name>.kol.json`, with its media inside it as data. Open file reads it back |
+| Star | top right | Stars the file |
+| Name | foot | The file's name, "Untitled" when empty |
+| Date and size | foot | Last modified as `YYYY-MM-DD`, and the stored file's size |
+| Settings (cog) | foot, right | Opens the file rail |
+| Delete (trash) | foot, right | Moves the file to Trash, no confirm |
+
+A double click or Enter opens the file. A right click opens the file menu: Rename, Duplicate, Move to, Star or Unstar, Delete.
+
+The **file rail** is the edge surface the cog opens, at the right. Read mode shows Name, Tags and Note when set, then Details: Date, Size, Chrome (the kind label), Layers, Aspect, Location (the folder). Its foot has Edit (Done editing), Download, Duplicate and Delete. Edit mode makes Name, Tags, Note and Cover (Upload image) editable. Escape closes it.
+
+### Where a cover comes from
+
+The cover is first found, in this order, and the card draws the first that exists.
+
+| Order | Source | When |
+|---|---|---|
+| 1 | The stored vector cover (`coverSvg`) | A file saved by a screen that stores one: the Editor (captured by `src/editor/compose/useComposeFile.js`), the type lab, the Tuner (a Generate form), the 14 example files |
+| 2 | A cover drawn on the spot | A file with no stored vector cover and with layers (none of them a frame), or a document: Home draws its layers as an SVG, text as outlines, and writes nothing back |
+| 3 | The stored raster (`thumb`) | Older files, files built of frames, files with an uploaded cover (Upload image in the file rail) |
+| 4 | Nothing | The cover stays empty (a new empty patch, a Modify form read from a file, until their first save) |
+
+By kind:
+
+| Kind | Cover |
+|---|---|
+| Editor, Labs, Morph, Randomiser | The file's layers drawn as SVG. A file built of frames keeps its raster, because the drawn path does not choose a frame |
+| Write | Drawn on the spot, never stored: the document's first 4 non-empty lines, 110 characters at most, set on a white 16:9 page in dark ink. Markdown loses its `---` frontmatter block, HTML its tags |
+| Type | The project drawn in its own letters, stored with the file |
+| Tuner | The form's mark on its board; a Modify form read from a file has none until its first save |
+| Monitor | None is stored by Create |
+
+A drawn cover over 64,000 characters is dropped, and the file shows its raster.
+
+## The landing
+
+`#/home/start` is what the app opens on: the bare address is rewritten to it. On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
+
+It is a looping row of cards, one per app, that you drag or step through. The centre card is full size, its neighbours smaller and dimmer. The mark (top left) opens the main menu, the arrows (bottom left) step, a mono breadcrumb (bottom right) names what the row holds and the centre card, and top right a split button opens the centre card, its arrow choosing what the row holds.
+
+| Row holds | Cards |
+|---|---|
+| Apps (default) | 9 cards: Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner |
+| Editor, Labs, Randomiser, Morph | The Library's list for that kind, each card the example's cover. A list with groups gets a group submenu |
+
+Keys: left and right arrows step, Enter opens the centre card, Escape goes back to where you came from, or to Home when there is nowhere to go back to. On a desk the File card opens `#/editor`; on a phone it opens the Designs list. Media and Library have no card.
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
+| `src/editor/ui/HomeRail.jsx` | The rail: search field and panel, the place rows, Starred, the account chip |
+| `src/editor/ui/FileCard.jsx` | The card |
+| `src/editor/layout/Table.jsx` | The list view |
+| `src/editor/home/RailFile.jsx` | The file rail the cog opens |
+| `src/editor/home/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions |
+| `src/editor/home/samples.js` | The 14 example files seeded once |
+| `src/editor/home/liveCovers.js` | Covers drawn on the spot |
+| `src/editor/home/docCover.js` | A document's cover text |
+| `src/editor/mobile/screens/ScreenLanding.jsx` | The landing |
+| `src/editor/mobile/screens/AppCarousel.jsx` | The looping row of cards |

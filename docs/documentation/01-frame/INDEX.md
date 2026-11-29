@@ -1,0 +1,90 @@
+---
+title: Frame
+type: index
+status: active
+updated: 2026-11-29
+description: What every screen shares: the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
+tags:
+  - project/kol-fxr
+  - editor/screen
+  - domain/architecture
+aliases:
+  - frame
+  - chrome
+related:
+  - "[[01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[02-rails|rails]]"
+  - "[[03-dock-and-timeline|dock, transport and timeline]]"
+  - "[[04-wave-mark-menus|the wave mark's menus]]"
+  - "[[05-search-and-shortcuts|search and shortcuts]]"
+  - "[[06-windows|windows]]"
+  - "[[07-themes-and-roles|themes and roles]]"
+  - "[[../16-construction/INDEX|construction]]"
+  - "[[../02-home-and-library/INDEX|Home and Library]]"
+  - "[[../04-editor/INDEX|Editor]]"
+  - "[[../05-generative/INDEX|Generative]]"
+  - "[[../11-media/INDEX|Media]]"
+  - "[[../12-monitor/INDEX|Monitor]]"
+  - "[[../13-write/INDEX|Write]]"
+  - "[[../14-type/INDEX|Type]]"
+  - "[[../15-tuner/INDEX|Tuner]]"
+---
+
+# Frame
+
+The frame is what every screen shares. fxr is one page with 11 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. It lives in `src/editor/` (the frame's parts are fxr's own copies of the design system's) and is drawn by `src/editor/KolboxView.jsx`, mounted from `src/App.jsx`.
+
+![[frame-editor-strip-rails-dock.png]]
+*The Editor: the app strip (49 wide), the left rail, the canvas and the tool dock, the right rail with the account, Preview and Export.*
+
+## The docs
+
+| Doc | What it holds | Type |
+|---|---|---|
+| [[01-app-strip-and-addresses\|App strip and addresses]] | the strip and its 11 tiles, every hash address and sub-address, the old paths that redirect, the keys that move you | reference |
+| [[02-rails\|Rails]] | the shell, the left and right rails, what a rail header and section hold, resizing, undocking, the house rules as the code keeps them | reference |
+| [[03-dock-and-timeline\|Dock, transport and timeline]] | the tool dock, the transport and the timeline, and which screen mounts which | reference |
+| [[04-wave-mark-menus\|The wave mark's menus]] | the main menu on each screen, the Editor's nine menus, the zoom, preview, file and page menus, where a menu opens, tooltips | reference |
+| [[05-search-and-shortcuts\|Search and shortcuts]] | Cmd+K, what it lists and how it ranks; the S sheet, its sections and counts; the keys the frame binds | reference |
+| [[06-windows\|Windows]] | the 13 registered windows, the hosts beside them, the shell's four doors, sizes | reference |
+| [[07-themes-and-roles\|Themes and roles]] | Dark, Light and System; the colour roles, type roles, sizes and radii of `kolbox.css` with their values | reference |
+
+The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined in the same `kolbox.css`.
+
+## The 11 screens
+
+| Screen | Address | Section |
+|---|---|---|
+| Home | `#/home` | [[../02-home-and-library/INDEX\|Home and Library]] |
+| File (the Editor) | `#/editor` | [[../04-editor/INDEX\|Editor]] |
+| Media | `#/media` | [[../11-media/INDEX\|Media]] |
+| Library | `#/library` | [[../02-home-and-library/INDEX\|Home and Library]] |
+| Labs, Morph, Randomiser | `#/labs`, `#/morph`, `#/randomiser` | [[../05-generative/INDEX\|Generative]] |
+| Monitor | `#/monitor` | [[../12-monitor/INDEX\|Monitor]] |
+| Write | `#/write` | [[../13-write/INDEX\|Write]] |
+| Type | `#/type` | [[../14-type/INDEX\|Type]] |
+| Tuner | `#/tune` | [[../15-tuner/INDEX\|Tuner]] |
+
+## The house rules, as the code keeps them
+
+| Rule | Where it is stated |
+|---|---|
+| One ground colour: a screen's page is `--color-ground`; rails and the dock are `--color-panel`; the stage is `--color-canvas`; a fill is a tint | [[02-rails#The house rules, as the code does them\|rails]], [[07-themes-and-roles#The house rules, as the colours do them\|themes and roles]] |
+| Edges are lines: a docked surface ends in one 1 px `--color-border` line; only floating surfaces carry a shadow | [[02-rails#The house rules, as the code does them\|rails]] |
+| No fill at rest in a rail: a row has one state, hover; the place on screen is `aria-current` | [[02-rails#Rows in a rail\|rails]] |
+| A menu opens under its button, 4 below, left edges together; the Editor's zoom menu opens over its field | [[04-wave-mark-menus#Where a menu opens\|the wave mark's menus]] |
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `src/App.jsx` | the router split, redirects, the pages handed to the frame |
+| `src/editor/KolboxView.jsx` | the frame: the hash, the strip, the screens |
+| `src/editor/nav/` | `RailSwitcher` (the strip), `Rail`, `RailHeader`, `LabeledControlSection`, `AccountMenu`, `Transport`, `MenuBar` |
+| `src/editor/shell/frame/` | `EditorShell`, `ToolRail`, `TimelineDock` |
+| `src/editor/ui/` | `LeftRail`, `RightRail`, `HomeRail`, `MenuMain`, `MenuZoom`, `NavRow`, `TileButton`, `SplitButton`, `Tip` |
+| `src/editor/search/` | the Cmd+K window and its rows |
+| `src/editor/shell/Windows.jsx`, `src/editor/shell/windows/` | the window registry and the windows |
+| `src/editor/app/` | `SettingsHost` (the doors), `chrome.js` (the shell's state), `RailResize`, `PhoneNav`, `GateNarrow` |
+| `src/editor/state/keymap.js` | the keymap the sheet and the search read |
+| `src/editor/kolbox.css`, `src/editor/variant.js` | the roles, the style context |

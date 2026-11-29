@@ -9,6 +9,8 @@
 // scale's hue. render() shades the field as a lit heightfield × that colour.
 
 import { mstpPresetById, mstpColorsById } from './mstp.js'
+import { frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
+import { mulberry32 } from '../gl/rng.js'
 
 export default class MSTPEngine {
   constructor(W = 240, H = 240) {
@@ -58,7 +60,8 @@ export default class MSTPEngine {
   setPaused(p) { this.paused = p }
   resetTime() { this.time = 0 }
 
-  reseed(rand = Math.random) {
+  /* seeded (plan 75 1.1): the same seed gives the same field; `seedN` is set by the host from the file */
+  reseed(rand = mulberry32(this.seedN ?? 1)) {
     for (let i = 0; i < this.grid.length; i++) this.grid[i] = rand() * 2 - 1
     this.color.fill(0)
     this.time = 0
@@ -221,11 +224,11 @@ export default class MSTPEngine {
   start() {
     if (this.raf) return
     const tick = () => {
-      this.raf = requestAnimationFrame(tick)
+      this.raf = clockFrame(tick)
       if (!this.paused) this.step()
       this.render()
     }
-    this.raf = requestAnimationFrame(tick)
+    this.raf = clockFrame(tick)
   }
 
   async exportBlob() { return await new Promise((res) => this.canvas.toBlob(res, 'image/png')) }
@@ -238,7 +241,7 @@ export default class MSTPEngine {
   }
 
   dispose() {
-    if (this.raf) cancelAnimationFrame(this.raf)
+    if (this.raf) cancelFrame(this.raf)
     this.raf = null
   }
 }

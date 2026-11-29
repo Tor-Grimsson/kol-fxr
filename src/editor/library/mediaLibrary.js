@@ -76,6 +76,40 @@ let custom = false
 export const setMediaProxyBase = (base) => {
   PROXY_BASE = base
   if (!custom) client = createMediaClient({ buckets: true, proxyPath: PROXY_BASE })
+  storedMediaTo(base)
+}
+
+/* A STORED `/media/…` WHERE NO HOST SERVES IT (plan 75 2.2, the Mac app): a file saved on the web keeps its pictures as
+ * `/media/<key>`, the web's same-origin proxy path, and the app has nothing behind that path. When the base is a host
+ * (App.jsx's MEDIA_BASE in the app), every load of such a path goes to that host instead, with crossOrigin so a canvas
+ * that draws it stays readable. The rewrite sits at the page's loaders (an element's src or href, and fetch), the one
+ * place drawing, filters and export inlining all pass, so no layer and no stored file is changed. On the web the base
+ * is `/media/` and nothing is installed. */
+let rewired = false
+function storedMediaTo(base) {
+  if (rewired || typeof window === 'undefined' || !/^https?:\/\//.test(base)) return
+  rewired = true
+  const to = (u) => (typeof u === 'string' && u.startsWith('/media/') ? base + u.slice(7) : u)
+  const cors = (el) => { if ((el instanceof HTMLImageElement || el instanceof HTMLMediaElement) && el.crossOrigin == null) el.crossOrigin = 'anonymous' }
+  const fetch0 = window.fetch
+  window.fetch = (input, init) => fetch0.call(window, to(input), init)
+  const set0 = Element.prototype.setAttribute
+  Element.prototype.setAttribute = function setAttribute(name, value) {
+    const n = String(name).toLowerCase()
+    const v = n === 'src' || n === 'href' ? to(value) : value
+    if (v !== value) cors(this)
+    return set0.call(this, name, v)
+  }
+  const setNS0 = Element.prototype.setAttributeNS
+  Element.prototype.setAttributeNS = function setAttributeNS(ns, name, value) {
+    const v = /(^|:)href$/i.test(String(name)) ? to(value) : value
+    return setNS0.call(this, ns, name, v)
+  }
+  for (const proto of [HTMLImageElement.prototype, HTMLMediaElement.prototype]) {
+    const d = Object.getOwnPropertyDescriptor(proto, 'src')
+    if (!d?.set) continue
+    Object.defineProperty(proto, 'src', { ...d, set(value) { const v = to(value); if (v !== value) cors(this); d.set.call(this, v) } })
+  }
 }
 
 /* A host's own client in kol-media-client's shape (`listMedia` · `mediaUrl` ·

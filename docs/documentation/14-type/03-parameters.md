@@ -1,0 +1,86 @@
+---
+title: Parameters
+type: reference
+status: active
+updated: 2026-11-29
+description: "The 13 parameters that shape every letter, with group, range, step and default, the locks on a row and on a letter, Randomise and Reset."
+tags:
+  - project/kol-fxr
+  - domain/typography
+  - editor/params
+aliases:
+  - parameters
+  - type-parameters
+verified: 2026-11-29
+sources:
+  - src/typelab/params.js
+  - src/typelab/RailSections.jsx
+  - src/typelab/TypeScreen.jsx
+  - src/typelab/engine/letters.js
+  - src/typelab/layout.js
+covers:
+  - the 13 parameters and their ranges
+  - locks on a row and on a letter
+  - Randomise and Reset
+related:
+  - "[[INDEX|Type]]"
+  - "[[../07-parameters-and-binding/INDEX|parameters and binding]]"
+---
+
+# Parameters
+
+A letter in Type is not a shape someone drew. It is a centre line (a skeleton of knots) and a handful of numbers. Move a number and every letter that uses it redraws. The numbers are in font units: 1000 to the em, the Glyphs defaults.
+
+They live in `src/typelab/params.js` as `PARAMS` and sit in the right rail under three headings. `PARAMS` holds 16 entries: these 13 and the nib's 3 (see [[04-the-nib|the nib]], which are also in the Shape section).
+
+| Parameter | Key | Group | Min | Max | Step | Default | What it moves |
+|---|---|---|---|---|---|---|---|
+| ascender | `ascender` | Metrics | 600 | 950 | 1 | 800 | The top of the tall letters (b, d, h, l) |
+| cap height | `capHeight` | Metrics | 500 | 850 | 1 | 700 | The cap height line. The engine draws no capitals, so it moves the line, the recipe and the Glyphs export |
+| x-height | `xHeight` | Metrics | 300 | 700 | 1 | 500 | The height of the lowercase body |
+| descender | `descender` | Metrics | -350 | -80 | 1 | -200 | The foot of p and q |
+| overshoot | `overshoot` | Metrics | 0 | 30 | 1 | 10 | How far round letters rise above the x-height and sink below the baseline |
+| weight | `weight` | Shape | 16 | 220 | 1 | 90 | The pen's full width on a vertical stroke |
+| contrast | `contrast` | Shape | 0 | 0.9 | 0.01 | 0.3 | How much thinner a horizontal stroke is than a vertical one (the thin width is the weight times one minus contrast, never under 8) |
+| width | `width` | Shape | 0.6 | 1.6 | 0.01 | 1 | The width of the counters (the space inside round letters) |
+| roundness | `roundness` | Shape | 0 | 1 | 0.01 | 0.6 | A round letter's shape: 1 is an ellipse, 0 is squarer |
+| arch | `arch` | Shape | 0.4 | 0.95 | 0.01 | 0.7 | The height, as a share of the x-height, where the arch of n, h and m leaves the stem |
+| aperture | `aperture` | Shape | 0.1 | 0.9 | 0.01 | 0.5 | How far c and e are open |
+| slant | `slant` | Shape | -12 | 20 | 0.5 | 0 | The lean, in degrees |
+| side-bearing | `sidebearing` | Spacing | 0 | 160 | 1 | 50 | The space left on each side of a letter's ink |
+
+A step of 1 is the code's default when `PARAMS` gives none. Typed values are clamped to the range (`clampParam`). A project saved before a parameter existed reads that parameter's default; the file is not rewritten.
+
+## Where the numbers are stored
+
+In the project, `params`: an object of the 16 numbers, and two more keys that are not in `PARAMS`: `nib` (a boolean, the letter's nib switch) and `ends` (`flat`, `round` or `square`, the letter's end). The project's JSON is in [[08-files-glyphs-and-export|files, Glyphs and export]].
+
+## Locks
+
+| Lock | What it holds | Stored as |
+|---|---|---|
+| A row's lock (the padlock at the right of a parameter row) | The parameter keeps its value when you press Randomise. It does not stop you moving the slider | `paramLocks` in the project: `{ <key>: true }` |
+| A letter's lock ("Lock `<letter>`", the switch under Randomise and Reset) | That one letter keeps the numbers it had when you locked it, while the others change. It needs a letter in work | `locks` in the project: `{ <character>: { ...the params at that moment } }` |
+
+A locked letter is drawn with its saved copy of all the parameters, including its nib. The layout asks `paramsFor(ch, params, locks)` for each character (`src/typelab/layout.js`).
+
+## Randomise and Reset
+
+| Button | What it does | Code |
+|---|---|---|
+| Randomise | Gives every parameter in Shape and Spacing a random value inside its range, rounded to its step. The five Metrics rows and any row with its lock on stay as they are. The Nib switch and Ends are not touched | `randomise` in `TypeScreen.jsx` |
+| Reset | Puts all of `params` back to the defaults above. That also turns the Nib switch off and clears Ends. Locks stay | `resetParams` in `TypeScreen.jsx` |
+
+Both are also rows in the search's Commands group ("Randomise parameters", "Reset parameters"). Randomise moves the three nib numbers too, even while the Nib switch is off.
+
+In Animate, a parameter that has a track writes a key at the playhead instead of changing the value for the whole letter. See [[07-animate-and-code|Animate and Code]].
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/typelab/params.js` | `PARAMS`, `GROUPS`, `defaults()`, `clampParam()`, `UPM` (1000) |
+| `src/typelab/RailSections.jsx` | The rows, sliders, row locks, Randomise, Reset and the letter lock |
+| `src/typelab/TypeScreen.jsx` | `setParam`, `randomise`, `resetParams`, `toggleParamLock`, `toggleLock` |
+| `src/typelab/engine/letters.js` | Where each parameter is read: `measures`, `archStroke`, `apertureAngle` |
+| `src/typelab/layout.js` | `paramsFor`: a letter's lock choosing its numbers |

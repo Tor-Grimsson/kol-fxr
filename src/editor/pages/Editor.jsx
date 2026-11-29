@@ -25,6 +25,7 @@ import ToolDockEditor from '../shell/tools/ToolDockEditor.jsx'
 import MenuFile from '../ui/MenuFile.jsx'
 import { useFileRows, useMenus, useSaved } from '../shell/MenuBar.jsx'
 import Windows, { useWindowEvents, WINDOWS } from '../shell/Windows.jsx'
+import { RenderingLine } from '../shell/export/renderQueue.jsx'
 import { AutosaveHost } from '../files/Autosave.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
@@ -399,6 +400,8 @@ function Screen() {
       <div data-theme="dark" className="kol-design-editor kol-editor-canvas relative h-full">
         {/* the engine's canvas parts draw kolbox's look (R2: the one selection drawing), apps/kolbox included */}
         <VariantContext.Provider value="kolbox"><CanvasArea /></VariantContext.Provider>
+        {/* the Mac app's render queue (plan 75 2.3): a render reads these layers, so edits now land in its frames */}
+        <RenderingLine />
       </div>
       <TuneStage />
       {/* the collapsed rail's pill (C4.3): the rail is gone and this brings it back */}

@@ -6,7 +6,7 @@ import { useGeneratorLibrary } from '../library/LibraryProvider'
 import { buildLayersSvg as buildLayersSvgRaw, downloadComposeSvg, downloadComposePng, svgToPngBlob } from './build'
 import { warmTextFonts } from '../modes/type/textOutline'
 import { pack } from '../packs'
-import { resolveLayersDeep, makeSmoothingState } from '../params/resolve'
+import { resolveLayersDeep } from '../params/resolve'
 import { transport } from '../params/transport'
 import { downloadBlob } from '../lib/download'
 import { PRESET_SIZES } from '../shell/aspects'
@@ -17,7 +17,7 @@ import { resolveCssVar } from '../color/cssVar'
 import { frameSpec, FRAME_MODEL, membersOf } from './frame'
 import { hasStyles } from './styles'
 import { expandLayersDeep, LAYER_MODEL } from './layerModel'
-import { findLayerDeep } from './helpers'
+import { stamp, wallFrame } from '../params/clock.js'
 
 /**
  * useComposeFile — the compose frame's save / save-as / export actions,
@@ -64,7 +64,8 @@ const THUMB_PX = 720
 /* ponytail: a size cap on the stored vector cover; a cover-only render path if big generative files want one */
 const COVER_SVG_MAX = 64_000
 
-const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
+/* a real animation frame (never the render's stepped one): Record's pump paces on it */
+const nextFrame = wallFrame
 
 /* PHOTOS GO INTO THE SVG AS DATA (plan 26 § 9): every raster export draws the frame as an SVG
  * inside an <img>, and an SVG loaded as an image fetches NOTHING — a `blob:` upload, a `/media/`
@@ -73,16 +74,6 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r))
  * (`warmImageSrcs`, async), then swap every photo's src for its data URL on the sync build.
  * Video stays out: build.js draws the live <video> frame itself. */
 const srcData = new Map()   /* src → data URL; ponytail: unbounded, one entry per distinct photo in a session */
-/* the bake's videos (plan 59 W3.2: a video fill draws as a video layer, LayerRenderer VideoPhotoLayer): each paused
-   <video> set to the frame's time in the loop, through the layer's trim window and rate, wrapped in it, so the webm
-   carries the clip moving; build.js draws the element's current frame. `byId` finds the layer (a fill's is its shape) */
-const seekVideos = (sec, byId) => Promise.all([...document.querySelectorAll('video[data-layer-id]')].map((v) => {
-  const l = byId(v.dataset.layerId), d = v.duration
-  if (!l || !(d > 0) || !Number.isFinite(d)) return null
-  const a = Math.min(1, Math.max(0, l.trimIn ?? 0)) * d, b = Math.max(a + 0.05, Math.min(1, Math.max(0, l.trimOut ?? 1)) * d)
-  v.pause()
-  return new Promise((done) => { v.addEventListener('seeked', done, { once: true }); setTimeout(done, 500); v.currentTime = a + ((sec * (l.playbackRate ?? 1)) % (b - a)) })
-}))
 const isStillPhoto = (l) => l.type === 'photo' && l.srcType !== 'video' && l.srcType !== 'webcam' && typeof l.src === 'string' && !l.src.startsWith('data:')
 const toDataUrl = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob) })
 async function warmImageSrcs(layers) {
@@ -256,7 +247,7 @@ export function useComposeFile() {
   const onExportSvg = () => !nothing() && atFullRes(async () => {
     const args = buildArgs()
     await warmExportFonts(args.layers)
-    downloadComposeSvg(frameSvg(args), `compose-${canvasW}x${canvasH}-${Date.now().toString(36)}.svg`)
+    downloadComposeSvg(frameSvg(args), `compose-${canvasW}x${canvasH}-${stamp().toString(36)}.svg`)
   })
   /* PNG takes the footer's 1×/2×/3× scale on top of the set W×H (the canvas
    * carries real output pixels; scale is a resolution bump). Guarded so
@@ -268,7 +259,7 @@ export function useComposeFile() {
     await warmExportFonts(args.layers)
     /* rasterScale bakes snapshot/redraw rasters (2d loops, video frames)
      * inside the SVG at k× so they stay crisp when the whole SVG scales. */
-    downloadComposePng(frameSvg({ ...args, rasterScale: k }), `compose-${canvasW * k}x${canvasH * k}-${Date.now().toString(36)}.png`, k)
+    downloadComposePng(frameSvg({ ...args, rasterScale: k }), `compose-${canvasW * k}x${canvasH * k}-${stamp().toString(36)}.png`, k)
   })
 
   /* Render the current frame at an ARBITRARY aspect preset + @Nx scale to a
@@ -311,83 +302,8 @@ export function useComposeFile() {
         })
       }
       onProgress?.(jobs.length, jobs.length)
-      downloadBlob(makeZip(entries), `compose-batch-${Date.now().toString(36)}.zip`)
+      downloadBlob(makeZip(entries), `compose-batch-${stamp().toString(36)}.zip`)
     } finally {
-      if (wasPlaying) transport.play()
-    }
-  })
-
-  /* Bake exactly one transport loop to webm, fully OFFLINE: seek t = i/N per
-   * frame, rasterize the resolved frame SVG onto a scratch canvas, and encode
-   * that frozen frame as VP9 via Mediabunny's CanvasSource (WebCodecs under the
-   * hood). No realtime pacing, no MediaRecorder — each frame is encoded as fast
-   * as it rasterizes with an explicit i/fps-second timestamp, so N frames = one
-   * deterministic seamless loop with zero dropped frames (the old captureStream
-   * + track.requestFrame path both drifted AND crashed — requestFrame isn't a
-   * function on the capture track in current Chrome). Free-running layers
-   * (engine loops / sim filters that don't derive from t) still bake whatever
-   * frame they happen to be at — live-canvas snapshots, not re-simulated. Prior
-   * transport t + play state are restored after the bake.
-   * ponytail: Mediabunny (dynamic import, code-split) — supersedes webm-muxer.
-   * WebCodecs-gated — Safari no-ops until it ships VideoEncoder. */
-  const onExportWebm = (scale, onProgress) => !nothing() && atFullRes(async () => {
-    if (typeof VideoEncoder === 'undefined') return
-    const k = [1, 2, 3].includes(scale) ? scale : 1
-    /* Warm text + kinetic fonts once — every baked frame builds sync from
-     * the same caches. */
-    await warmExportFonts(buildArgs().layers)
-    const N = Math.max(1, Math.round(transport.getLoopSeconds() * WEBM_FPS))
-    const wasPlaying = transport.isPlaying()
-    const prevT = transport.getT()
-    if (wasPlaying) transport.pause()
-
-    /* Isolated EMA store for `smooth` bindings — the bake steps it exactly
-     * once per baked frame, while the live renderers keep stepping the
-     * module-level store, so neither pass contaminates the other
-     * (deterministic bakes). One silent warm-up lap converges the EMA
-     * toward its looping steady state; an exact frame N-1 → 0 seam is
-     * inherently impossible with an EMA. */
-    const smoothState = makeSmoothingState()
-    for (let i = 0; i < N; i++) resolveLayersDeep(expandLayersDeep(layers), { ...transport.getCtx(), t: i / N, smoothState })
-
-    const w = canvasW * k
-    const h = canvasH * k
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const g = canvas.getContext('2d')
-
-    const { Output, WebMOutputFormat, BufferTarget, CanvasSource } = await import('mediabunny')
-    const output = new Output({ format: new WebMOutputFormat(), target: new BufferTarget() })
-    const source = new CanvasSource(canvas, { codec: 'vp9', bitrate: Math.round(w * h * WEBM_FPS * 0.1) })
-    output.addVideoTrack(source, { frameRate: WEBM_FPS })
-    await output.start()
-    const frameDur = 1 / WEBM_FPS // seconds per frame
-    onProgress?.(0, N)
-
-    try {
-      for (let i = 0; i < N; i++) {
-        transport.seek(i / N)
-        await seekVideos((i / N) * transport.getLoopSeconds(), (id) => findLayerDeep(layers, id))
-        /* Double rAF — the first fires around React's seek re-render commit,
-         * the second after the passive effects that repaint kinetic/filter
-         * layer canvases have flushed; a single rAF can snapshot the
-         * PREVIOUS frame's pixels under load. */
-        await nextFrame()
-        await nextFrame()
-        const svg = frameSvg({
-          layers: resolveLayersDeep(expandLayersDeep(layers), { ...transport.getCtx(), smoothState }),
-          palette, aspect, canvasW, canvasH,
-          rasterScale: k,
-        })
-        await drawSvgToCanvas(g, svg, w, h)
-        await source.add(i / WEBM_FPS, frameDur)
-        onProgress?.(i + 1, N)
-      }
-      await output.finalize()
-      downloadBlob(new Blob([output.target.buffer], { type: 'video/webm' }), `compose-loop-${w}x${h}-${Date.now().toString(36)}.webm`)
-    } finally {
-      transport.seek(prevT)
       if (wasPlaying) transport.play()
     }
   })
@@ -446,7 +362,7 @@ export function useComposeFile() {
         alive = false
         if (rec.state !== 'inactive') rec.stop()
         await stopped
-        downloadBlob(new Blob(chunks, { type: 'video/webm' }), `compose-live-${w}x${h}-${Date.now().toString(36)}.webm`)
+        downloadBlob(new Blob(chunks, { type: 'video/webm' }), `compose-live-${w}x${h}-${stamp().toString(36)}.webm`)
       },
     }
     return true
@@ -512,7 +428,7 @@ export function useComposeFile() {
   }
 
   return {
-    onSave, onSaveAs, onExportSvg, onExportPng, onExportWebm,
+    onSave, onSaveAs, onExportSvg, onExportPng,
     renderComposePngBlob, runBatchExport, onRecordStart, onRecordStop,
     onSaveSettings, onLoadSettings, openOutputWindow, currentPresetId,
     /* the live frame as a spec — FilesDialog saves through it, so the dialog

@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { CanvasZoomContext } from '../shell/Canvas'
+import { frame as clockFrame, cancelFrame } from '../params/clock.js'
 
 /**
  * KineticElementOverlay — element-edit chrome for a kinetic layer (the labs
@@ -77,7 +78,7 @@ export default function KineticElementOverlay({
   useEffect(() => {
     let raf
     const tick = () => {
-      raf = requestAnimationFrame(tick)
+      raf = clockFrame(tick)
       const frame = frameRef.current
       if (!frame) return
       const eng = getEngine()
@@ -97,8 +98,8 @@ export default function KineticElementOverlay({
       frame.style.width = `${x2 - x1 + PAD * 2}px`
       frame.style.height = `${y2 - y1 + PAD * 2}px`
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    raf = clockFrame(tick)
+    return () => cancelFrame(raf)
     // getEngine closes over layer.id only — the query re-runs each frame.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layer.id])

@@ -10,6 +10,7 @@
 
 import * as THREE from 'three'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 // surface id → shader branch (H()). kaleido = the banded "hall of mirrors" folds.
 const TYPE_INDEX = { glass: 0, ripple: 1, ice: 2, mirror: 3, kaleido: 4, waves: 5 }
@@ -146,7 +147,7 @@ export class RefractEngine {
     this.time = 0
     this.flow = 1
     this._raf = null
-    this.last = performance.now()
+    this.last = clockNow()
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })
     this.scene = new THREE.Scene()
     this.cam = new THREE.Camera()
@@ -260,13 +261,13 @@ export class RefractEngine {
   start() {
     if (!this.autoLoop || this._raf) return
     const loop = () => {
-      this._raf = requestAnimationFrame(loop)
-      const now = performance.now()
+      this._raf = clockFrame(loop)
+      const now = clockNow()
       const dt = Math.min(0.05, (now - this.last) / 1000)
       this.last = now
       this.frame(dt)
     }
-    this._raf = requestAnimationFrame(loop)
+    this._raf = clockFrame(loop)
   }
 
   async exportBlob(w, h) {
@@ -290,7 +291,7 @@ export class RefractEngine {
   }
 
   dispose() {
-    if (this._raf) cancelAnimationFrame(this._raf)
+    if (this._raf) cancelFrame(this._raf)
     this._raf = null
     if (this.tex) this.tex.dispose()
     this.mat.dispose()

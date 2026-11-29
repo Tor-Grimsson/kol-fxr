@@ -2,8 +2,8 @@
 title: Documentation
 type: index
 status: active
-updated: 2026-07-08
-description: The kol-fxr subject documentation — the app's systems in numbered sections, from the overview through the generative, effects, binding, camera, type, export, media, and persistence layers.
+updated: 2026-11-29
+description: The kol-fxr subject documentation, 19 numbered sections ordered as the app is met: the whole, the frame, his files, then each place.
 tags:
   - project/kol-fxr
   - editor/reference
@@ -11,26 +11,33 @@ aliases:
   - documentation
 related:
   - "[[00-overview/INDEX|overview]]"
+  - "[[../operations/INDEX|operations]]"
 ---
 
 # Documentation
 
-The subject documentation for **kol-fxr** — what the app *is about*, in numbered sections. Start at [[00-overview/INDEX|the overview]]; each section below is a folder with an `INDEX.md` and (for the larger areas) numbered sub-docs.
+What the app is and how each part works, in 19 numbered sections. Start at [[00-overview/INDEX|the overview]]. Status "written" means the section has its docs, counted with its INDEX: 117 docs in the 19 sections. The docs are kept true by `pnpm docs:check` ([[../operations/04-gates/INDEX|gates]]).
 
-| # | Section | What it covers |
-|---|---|---|
-| 00 | [[00-overview/INDEX\|Overview]] | What the app is, the DOM/SVG compositor, ships-as-library + standalone, the mental model + repo layout. |
-| 01 | [[01-hierarchy/INDEX\|Hierarchy]] | The METHOD > TYPE > CATEGORY > PRESET content structure and its data model. |
-| 02 | [[02-layers/INDEX\|Layers]] | The 11 layer types, full-frame vs placed defaults, the compositor, booleans/groups, state + history. |
-| 03 | [[03-generative/INDEX\|Generative]] | Loop layers + families, the scoped-randomize architecture, motion/look presets, engine lifecycle. |
-| 04 | [[04-effects/INDEX\|Effects]] | The filter chain, the three tiers (canvas · pixi GPU · GL engine), sweep stacks, the Effects panel. |
-| 05 | [[05-parameters-binding/INDEX\|Parameters & Binding]] | Schema + controls, bind dots + sources, response shaping + expressions, transport + timeline. |
-| 06 | [[06-camera-motion/INDEX\|Camera & Motion]] | Viewport motion, the Orbit tool (2D + 3D), per-layer duration, keyframes, transport governance. |
-| 07 | [[07-type-family/INDEX\|Type Family]] | Text layer, kinetic type (tier-2), Para Type — the three type surfaces. |
-| 08 | [[08-export/INDEX\|Export]] | Aspect/@Nx, PNG/SVG/webm, the batch zip matrix, live record, render/export parity. |
-| 09 | [[09-media/INDEX\|Media]] | Photo/video/webcam sources, trim/crop/clip persistence, the CDN media library + `/media` proxy. |
-| 10 | [[10-research/INDEX\|Research]] | The render-fork + param-graph decisions and the labs-parity audit (archived, drove the parity waves). |
-| 11 | [[11-persistence/INDEX\|Persistence]] | The whole-document draft autosave, the `.json` project file, the saved-preset library, global settings + theme — one map of every storage key. |
-| 12 | [[12-mobile/INDEX\|Mobile & Tablet]] | The touch-device generative chrome — the capability gate, the tabbed overlay, the touch-size control system, aspect/Fill, and the tablet + desktop escape hatches. |
+| # | Section | What it holds | Status |
+|---|---|---|---|
+| 00 | [[00-overview/INDEX\|Overview]] | What fxr is: the screens, the one library, the stack, how it ships, the map of the vault | written, 2 docs |
+| 01 | [[01-frame/INDEX\|Frame]] | What every screen shares: the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes and the colour and type roles | written, 8 docs |
+| 02 | [[02-home-and-library/INDEX\|Home and Library]] | Home's places, folders, Create, Open file; the Library and its tabs; cards and covers | written, 5 docs |
+| 03 | [[03-files-and-accounts/INDEX\|Files and accounts]] | A file and its kinds; autosave, versions, the project file; the account and sync; settings; the one map of every storage key | written, 7 docs |
+| 04 | [[04-editor/INDEX\|Editor]] | The File screen: pages and frames, layers, the tools and the dock, vector editing, paints and stroke, auto layout, booleans, the right rail | written, 10 docs |
+| 05 | [[05-generative/INDEX\|Generative]] | The content hierarchy, loops and families, scoped randomise, presets, engines; Labs, the Randomiser and Morph as the screens that drive them | written, 10 docs |
+| 06 | [[06-effects/INDEX\|Effects]] | The filter chain and its tiers, sweeps, the effects rows, Line Swell forms, the Tune effect | written, 10 docs |
+| 07 | [[07-parameters-and-binding/INDEX\|Parameters and binding]] | Schema and controls, bind dots and sources, response and expressions | written, 4 docs |
+| 08 | [[08-motion/INDEX\|Motion]] | Camera and orbit, per-layer duration, keyframes, the transport and the timeline dock | written, 4 docs |
+| 09 | [[09-type-layers/INDEX\|Type layers]] | The text layer, kinetic type, Para Type: type as layers in the Editor | written, 4 docs |
+| 10 | [[10-export/INDEX\|Export]] | Sizing, formats, batch and record, clocks, parity; the export window | written, 8 docs |
+| 11 | [[11-media/INDEX\|Media]] | Photo, video and webcam sources; the Media screen and the media library | written, 5 docs |
+| 12 | [[12-monitor/INDEX\|Monitor]] | The rack: patches as files, the screen | written, 5 docs |
+| 13 | [[13-write/INDEX\|Write]] | Text and Code, the page, zoom, images, fonts, a document as a file | written, 6 docs |
+| 14 | [[14-type/INDEX\|Type]] | The type lab: one canvas at two depths, parameters, the nib, ends and corners, Expand, Animate, Code, Glyphs files | written, 10 docs |
+| 15 | [[15-tuner/INDEX\|Tuner]] | System and the Tuner, the board, Show and Construction, the library, the export frame; the Tune effect on a shape and on a letter; the engine | written, 10 docs |
+| 16 | [[16-construction/INDEX\|Construction]] | The six marks, their numbers and roles, how a screen draws a construction | written, 1 docs |
+| 17 | [[17-phone/INDEX\|Phone]] | The phone's own screens and tabs, the landing, the view-only file | written, 4 docs |
+| 18 | [[18-research/INDEX\|Research]] | The two 2026-07 decision records and the parity audit, as they are, marked archived | written, 4 docs |
 
-Repo machinery (build/deploy/packaging) lives in the sibling [[../operations/INDEX|operations]] section, not here. Agent state (architecture, context, session logs) lives outside the vault in `.kol/llm-context/`.
+Repo machinery (build, checks, deploy, sources) is in the sibling section [[../operations/INDEX|operations]], not here. Agent state lives outside the vault in `.kol/llm-context/`.

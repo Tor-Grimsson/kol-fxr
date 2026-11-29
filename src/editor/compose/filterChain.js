@@ -33,6 +33,7 @@
  */
 import { pack } from '../packs'
 import { schemaDefaults } from '../params/schema'
+import { stamp } from '../params/clock.js'
 
 /* The seam (editor/packs.js) — the chain resolves its stages through the effects pack; without it
  * every stage is unknown (null) and the chain is a pass-through. */
@@ -41,7 +42,7 @@ const makeSweep = (...args) => pack('effects').makeSweep(...args)
 
 export const MAX_FILTERS = 8
 
-const newStageKey = () => `st-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+const newStageKey = () => `st-${stamp().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 /* Fresh stage for a filter id, params at schema defaults. */
 export function makeStage(filterId) {

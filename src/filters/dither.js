@@ -14,6 +14,8 @@
  * to a developed still.
  */
 import RDEngine from '../loops/abstract/RDEngine.js'
+import { hashSeed } from '../loops/gl/rng.js'
+import { transport } from '../editor/params/transport.js'
 import { DITHER_STYLES, ditherStyleById, buildFK, RD_PALETTES } from '../loops/abstract/models.js'
 
 const N = 180
@@ -82,8 +84,10 @@ export default {
     { key: 'speed', label: 'Speed', type: 'range', min: 0.2, max: 3, step: 0.1, default: 1, tab: 'anim', section: 'Motion' },
   ],
   apply(ctx, src, w, h, p, u) {
-    const s = ditherPool(p.id, () => {
+    /* keyed on the epoch and seeded from the layer id (plan 75 1.1), as the abstract sims are */
+    const s = ditherPool(`${p.id}|${transport.getEpoch()}`, () => {
       const engine = new RDEngine(tinyCanvas(), N)
+      engine.seedN = hashSeed(p.id)
       engine.setVariation({ model: 'gray-scott', params: { feed: 0.0545, kill: 0.062 }, palette: p.palette ?? 'ink', seed: 'scatter' })
       return { engine, cfg: { src: null, style: null, contrast: null, invert: null, palette: engine.palette }, lastU: null }
     })

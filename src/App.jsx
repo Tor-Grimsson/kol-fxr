@@ -14,8 +14,11 @@ import { Home, Library, Media } from './kolbox-pages.js'
 setLibraryApi(import.meta.env.VITE_FXR_API)
 
 /* the CDN through the same-origin `/media/` proxy (vercel.json + vite.config.js): a cross-origin picture taints every
-   filter and export path */
-const mediaClient = createMediaClient({ buckets: true, proxyPath: '/media/' })
+   filter and export path. In the Mac app (plan 75 2.1) there is no host to rewrite `/media/`, so the CDN is read
+   directly: it sends `access-control-allow-origin: *` and the layers load absolute URLs with crossOrigin, so the
+   canvas stays clean */
+const MEDIA_BASE = window.__TAURI_INTERNALS__ ? 'https://r2.kolkrabbi.io/' : '/media/'
+const mediaClient = createMediaClient({ buckets: true, proxyPath: MEDIA_BASE })
 
 /* the old chrome paths land on kolbox's hash address (/labs → /#/labs), so bookmarks keep their screen; the old account
    pages (/signin, /join?invite=…, /account) land on Home with `?signin`, which opens the sign-in window (SettingsHost) */
@@ -50,7 +53,7 @@ function Editor() {
     session: user ? { name: user.name, email: user.email, picture: user.avatar ?? null } : null,
     signOut: signOutLibrary,
   }), [user])
-  return <DesignEditor variant="kolbox" mediaProxyBase="/media/" mediaClient={mediaClient} pages={PAGES} account={account} />
+  return <DesignEditor variant="kolbox" mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} />
 }
 
 /* Legacy `?view=output` links (a second tab as a recording surface) still resolve */

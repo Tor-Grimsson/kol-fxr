@@ -38,6 +38,7 @@ import { setZoom } from '../shell/zoomStore'
 import { setHoverLayer, useHoverLayer } from './hoverStore'
 import { stillToDataUrl } from '../lib/stillUpload'
 import { useVariant as useChrome } from '../variant.js'
+import { stamp } from '../params/clock.js'
 
 /* Per-tool cursor on the canvas stage (spec R8.1–R8.2): every tool sets its own. Shape tools
  * `crosshair` (Photoshop/Figma), `cell` for pattern, the `text` I-beam, `zoom-in` (⌥ zoom-out);
@@ -1656,7 +1657,7 @@ export default function CanvasArea() {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && /^[0-9]$/.test(e.key) && selectedLayer && !selectedLayer.locked) {
         e.preventDefault()
         const digit = Number(e.key)
-        const now = performance.now()
+        const now = stamp()   /* the double-tap window is wall time, not drawing time */
         let v
         if (digit === 0) {
           v = zeroTapRef.current != null && now - zeroTapRef.current < 500 ? 0 : 1

@@ -10,6 +10,7 @@ import { PRESETS, DURATION } from './primitivePresets.js'
 import { sampleKeyframes } from './primitiveKeyframes.js'
 import { layout } from './primitiveComposition.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* PrimitiveEngine — a small 3D motion studio. N instanced items (shared geometry
  * + material + wireframe) are placed by an arrangement and animated by a preset
@@ -97,7 +98,7 @@ export default class PrimitiveEngine {
     this.presets = Object.fromEntries(PRESETS.map((p) => [p.id, p.sample]))
     this.dur = DURATION
     this.accum = 0
-    this.last = performance.now()
+    this.last = clockNow()
     this.recording = false
     this._recStop = null
     this.globals = {
@@ -111,7 +112,7 @@ export default class PrimitiveEngine {
     this.onProgress = null
     /* editor port: host drives via frame(dt); pass {autoLoop:true} for the
      * original self-running behavior. */
-    if (this.autoLoop) this.raf = requestAnimationFrame(this.loop)
+    if (this.autoLoop) this.raf = clockFrame(this.loop)
   }
 
   buildGeometry(id) {
@@ -366,8 +367,8 @@ export default class PrimitiveEngine {
   frame(dt) { this.step(dt) }
 
   loop = () => {
-    this.raf = requestAnimationFrame(this.loop)
-    const now = performance.now()
+    this.raf = clockFrame(this.loop)
+    const now = clockNow()
     const dt = (now - this.last) / 1000
     this.last = now
     this.step(dt)
@@ -501,7 +502,7 @@ export default class PrimitiveEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf)
+    cancelFrame(this.raf)
     this.controls.dispose()
     this.material.dispose()
     this.lineMat.dispose()

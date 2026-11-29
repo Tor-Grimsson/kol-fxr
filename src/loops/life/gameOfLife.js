@@ -1,5 +1,6 @@
 import { mulberry32 } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { now as clockNow } from '../../editor/params/clock.js'
 
 // GAME OF LIFE (plan 49 10.3, user 2026-10-31: *"INTRODUCE Game of life, its in kol-monitor, just grab that code file and
 // settings?"*). The simulation and its settings come from kol-monitor's `src/modules/generators/LifeModule.jsx` — the nine
@@ -113,9 +114,9 @@ export default {
     if (!st || st.key !== key) {
       const [mode, dens] = (p.seedMode ?? 'auto') === 'auto' ? AUTO[p.rule ?? 'life'] ?? ['methuselahs'] : [p.seedMode, p.density ?? 0.25]
       const a = seedGrid(cols, rows, mode, dens ?? 0.25, mulberry32((p.variant ?? 1) >>> 0))
-      st = { key, cols, rows, a, b: new Uint8Array(cols * rows), acc: 0, last: performance.now() }
+      st = { key, cols, rows, a, b: new Uint8Array(cols * rows), acc: 0, last: clockNow() }
     }
-    const now = performance.now(), dt = Math.min(0.1, (now - st.last) / 1000); st.last = now
+    const now = clockNow(), dt = Math.min(0.1, (now - st.last) / 1000); st.last = now
     if (transport.isPlaying()) {
       /* the pointer draws live cells */
       const s = transport.getCtx().stage

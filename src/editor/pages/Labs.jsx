@@ -162,7 +162,7 @@ function Screen() {
       left={!railsHidden && <RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={[...rows, RANDOMISER_ROW]} onPick={pick} /></RailResize>}
       right={!railsHidden && (
         <RailResize token="kol-kolbox-rail-right" side="right">
-        <RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export-png')} />}>
+        <RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>
         <RightRail variant="labs" title={railTitle(layer)} meta={presetLabel} tabs={tabs} tab={current} onTab={setTab}>
           {layer && (layer.type === 'photo' || layer.loopGroup === 'paratype') && (
             <div className="flex flex-col gap-2 px-4 pb-3 empty:hidden">

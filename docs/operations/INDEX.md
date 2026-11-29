@@ -1,60 +1,77 @@
 ---
 title: Operations
-type: guide
+type: index
 status: active
-updated: 2026-10-28
-description: Repo machinery for kol-fxr — the app build and the D1 Worker, the pnpm build-script gate, Vite gotchas, the production-bundle rule, and deploy.
+updated: 2026-11-29
+description: The repo's machinery, beside the subject docs: services, cloud sessions, accounts, the gates that close a piece of work, and where copied code came from.
 tags:
   - project/kol-fxr
+  - domain/operations
   - domain/build
-  - domain/packaging
 aliases:
   - operations
 related:
   - "[[../documentation/00-overview/INDEX|overview]]"
-  - "[[01-services|services]]"
+  - "[[01-services/INDEX|services]]"
   - "[[02-cloud-sessions/INDEX|cloud sessions]]"
-  - "[[03-accounts-rollout|accounts rollout]]"
+  - "[[03-accounts-rollout/INDEX|accounts]]"
+  - "[[04-gates/INDEX|gates]]"
+  - "[[05-sources/INDEX|sources]]"
+  - "[[06-the-mac-app/INDEX|the Mac app]]"
 ---
 
 # Operations
 
-Repo machinery — how kol-fxr is developed, built and deployed. This is *process*, kept out of the subject [[../documentation/INDEX|documentation]] by design. Stack: **React 19 + Vite + Tailwind 4 + pnpm**, consuming the published `@kolkrabbi/kol-*` design system as a normal npm consumer.
+How kol-fxr is run, built, checked and shipped. The subject docs (what the app is) are in [[../documentation/00-overview/INDEX|the overview]]; this folder is the machinery around it. The stack is React 19, Vite 8, Tailwind 4 and pnpm, with the KOL packages taken from npm as an ordinary consumer (`package.json`).
 
-The external accounts this app runs on — the Cloudflare D1 database, the Vercel deploy, the shared CDN, and where each credential is kept — are [[01-services|services]].
+## The six entries
 
-Taking accounts live (the D1 migration, the Worker deploy, the first invite link) is [[03-accounts-rollout|accounts rollout]].
+| # | Entry | What it holds |
+|---|---|---|
+| 01 | [[01-services/INDEX\|Services]] | Every service the app touches: the host, the Worker and its 14 routes, the database and its 6 tables, the media bucket, fonts, sign-in |
+| 02 | [[02-cloud-sessions/INDEX\|Cloud sessions]] | Working on the repo from a claude.ai container: authorship, the branch and its handoff, deploy, house rules |
+| 03 | [[03-accounts-rollout/INDEX\|Accounts]] | Bringing the database and the Worker up, the first invite, adding people, what follows an account |
+| 04 | [[04-gates/INDEX\|Gates]] | What closes a piece of work: the build, the 34 checks, the docs check, the walk of the built app, where pictures and scratch go |
+| 05 | [[05-sources/INDEX\|Sources]] | What was copied in from other repos, what fxr never writes back to, the KOL packages and their pins |
+| 06 | [[06-the-mac-app/INDEX\|The Mac app]] | Running and building fxr as a Mac app, placing ffmpeg, rendering video to a folder as a PNG sequence, ProRes 4444 or H.264, the queue, what differs from the browser |
 
-An agent working from a claude.ai container — no local machine, no skills, a fresh clone — starts at [[02-cloud-sessions/INDEX|cloud sessions]]: authorship, the branch and its handoff, what deploys where, and the house rules written down.
+## How do I
 
-## Build targets
+Every command is run from the repo root.
 
-| Command | Target |
+| I want to | Run |
 |---|---|
-| `pnpm dev` | **The app and its Worker**: applies the schema to local SQLite, starts the Worker on 8787 and Vite with `VITE_FXR_API` pointed at it — the rail shows Sign in, the password is `api/.dev.vars`'s. Ctrl+C stops both (`scripts/dev.mjs`) |
-| `pnpm dev:app` | Vite alone (`vite --force`) — no API, no Sign in, the library local only |
-| `pnpm build` | **The app** (Vercel) — `dist/` |
-| `pnpm api:dev` | The D1 Worker locally on 8787, against local SQLite (`pnpm api:schema:local` once) |
-| `pnpm api:schema` | Apply `api/schema.sql` to the real D1 |
-| `pnpm api:deploy` | Deploy `kol-fxr-api` to `fxr-api.kolkrabbi.io` |
+| run the app with its Worker and Sign in | `pnpm dev` |
+| run the app alone, no account server | `pnpm dev:app` |
+| build it | `pnpm build` |
+| look at the build | `pnpm preview` |
+| run every check file | `pnpm checks` |
+| check the docs | `pnpm docs:check` |
+| deploy the app | push `main`: Vercel builds it (a project setting, not in the repo) |
+| deploy the Worker | `pnpm api:deploy` |
+| apply the schema to the live database | `pnpm api:schema` |
+| mint the first invite link | `pnpm api:invite` |
+| copy the app's icons in from the KOL icon package | `pnpm icons` |
+| run the Mac app | `pnpm mac` |
+| build the Mac app | `pnpm mac:build` |
+| install the Mac app | drag `src-tauri/target/release/bundle/macos/FXR.app` into Applications |
+| place ffmpeg in the Mac app | `pnpm mac:ffmpeg <path>` |
 
-`VITE_FXR_API` names the Worker for the app: set on Vercel (config, not a secret — it is an address and lands in the bundle); `pnpm dev` injects `http://127.0.0.1:8787` itself. Unset, the app is localStorage only and the rail shows no Sign in. The Worker's password is its secret `ADMIN_PASSWORD`; see [[01-services|services]].
+`pnpm dev` applies `api/schema.sql` to wrangler's local SQLite, starts the Worker on port 8787, then starts Vite with `VITE_FXR_API` pointed at it (`scripts/dev.mjs`). Ctrl+C stops both. With `VITE_FXR_API` unset the app keeps its library in the browser and offers no Sign in.
 
-The editor's source is in `src/` (plan 06, 2026-10-08). `pnpm build:lib` and `vite.lib.config.js` are the old embeddable build's and are not used.
+## Where things are
 
-## Gotchas (load-bearing)
+| Path | What it holds |
+|---|---|
+| `package.json` | The scripts above and the pinned dependencies |
+| `vite.config.js` | Plugins, the dependency exclusions, the `/media` proxy in dev and preview |
+| `vercel.json` | The two rewrites on the live host: `/media` to the CDN, and the single page fallback |
+| `pnpm-workspace.yaml` | Which packages may run a build script, and the release-age exemption for `@kolkrabbi/*` |
+| `api/` | The Worker (`api/src/index.js`), its `wrangler.toml`, `schema.sql` and `migrations/` |
+| `scripts/` | `dev.mjs`, `invite.mjs`, `icons.mjs`, `docs.check.mjs`, and five generator tools |
+| `src/**/*.check.mjs` | The 34 check files, listed in [[04-gates/INDEX\|gates]] |
+| `_local/` | `retired/`, `tmp/`, `screenshots/` and `trash/`; gitignored. The rule is in `_local/README.md` |
 
-- **pnpm-11 build-script gate.** `pnpm dev`/`build` run a deps-status pre-check that fails if a package's build script is "ignored". `esbuild` needs its build to run — approved via `allowBuilds: esbuild: true` in `pnpm-workspace.yaml` (NOT the old `pnpm.onlyBuiltDependencies` in `package.json`, which pnpm 11 no longer reads).
-- **Verify on the built bundle, not on dev.** `pnpm build && vite preview`, then walk it. On 2026-10-08 a `package.json` `sideEffects: ["**/*.css"]` left over from the library build told the app bundler every module was pure; the import that registers the generator packs was tree-shaken out of production, and labs and the editor broke on the live site while every dev walk passed. Do not reintroduce `sideEffects` in this app.
-- **The raw-source KOL packages stay out of `optimizeDeps`.** `vite.config.js` excludes kol-icons · kol-component · kol-framework · kol-brand · kol-shell · kol-theme and pre-bundles kol-component's `react-syntax-highlighter` and `embla-carousel-react` by name. kol-component 0.240.0's `PdfPage` imports `pdfjs-dist/…?url`, which the optimizer reads as a filename and dies on.
-- **A Vercel redeploy rebuilds the old commit.** "Redeploy" reuses the deployment's commit. To ship a new push that the webhook missed, push again (an empty commit is enough); reconnecting the repo does not replay a push.
-- **kol-loader icons need `optimizeDeps.exclude`.** `@kolkrabbi/kol-loader`'s `Icon` reads its SVG registry via `import.meta.glob`; Vite only expands globs in source-transformed files, so pre-bundling the dep yields an empty registry (icons "not found" **in dev only** — prod builds are fine). `vite.config.js` excludes it from `optimizeDeps`. Any future DS package shipping `import.meta.glob` in source needs the same exclusion.
-- **zsh doesn't word-split unquoted variables.** The shell here is zsh — `cmd $FILES` passes the whole string as one arg. Use explicit args or a zsh array for multi-file scripting.
+## History
 
-## Media + fonts proxy
-
-Filters and export taint on cross-origin pixels, and mono fonts fall back, unless `/media/*` and `/fonts/*` are served **same-origin**. Deploy: `vercel.json` rewrites `/media` (and `/fonts`) to the CDN; the dev/preview Vite proxy does the same. **Any embedding host must proxy `/media/*` and `/fonts/*` same-origin**, or provide `mediaProxyBase`.
-
-## Publishing
-
-Nothing is published from this repo. The editor was `@kolkrabbi/design-editor`, built in kol-ds-ui from 2026-09-03; its source came back here on 2026-10-08 and the app no longer depends on the package.
+- 2026-11-29: rewritten as the section's front door. The old build story described a library build, a loader package and a fonts rewrite that no longer exist; its still-true parts moved to [[04-gates/INDEX|gates]].

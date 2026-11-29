@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /**
  * Chromatic-aberration distortion engine. Ported from kol-labs-single
@@ -127,7 +128,7 @@ export default class DistortionEngine {
     // pulse. shape 'off' = pointer only.
     this.motion = { shape: 'off', speed: 1, size: 0.6, pulse: 0 }
     this.time = 0
-    this.last = performance.now()
+    this.last = clockNow()
 
     // Cursor record/replay (labs radar/DistortPage:131-165). A recorded gesture
     // is a normalized track [{ t: 0..1, x, y }] (uv, origin bottom-left) plus
@@ -252,7 +253,7 @@ export default class DistortionEngine {
   startCursorRecord() {
     this.cursorReplay = false
     this._recBuf = []
-    this._recStart = performance.now()
+    this._recStart = clockNow()
     this._recording = true
     if (!this._onCanvasMove && this.canvas) {
       this._onCanvasMove = (e) => {
@@ -271,7 +272,7 @@ export default class DistortionEngine {
    * host can capture from a wrapper element instead of the engine canvas. */
   pushCursorSample(x, y) {
     if (!this._recording) return
-    this._recBuf.push({ t: performance.now() - this._recStart, x, y })
+    this._recBuf.push({ t: clockNow() - this._recStart, x, y })
     this.setPointer(x, y)
   }
 
@@ -335,7 +336,8 @@ export default class DistortionEngine {
   setPaused(p) { this.paused = !!p }
   setTimeScale(s) { this.timeScale = Math.max(0.05, s) }
   clearTrail() { this._clearTargets() }
-  reset() { this.time = 0; this._clearTargets() }
+  /* a new epoch starts the point where a fresh engine has it, so the same file gives the same trail (plan 75 1.1) */
+  reset() { this.time = 0; this._clearTargets(); this.target.set(0.5, 0.5); this.eased.set(0.5, 0.5); this.active = 0 }
 
   resize(w, h) {
     if (w < 1 || h < 1) return
@@ -372,13 +374,13 @@ export default class DistortionEngine {
   start() {
     if (!this.autoLoop || this._raf) return
     const loop = () => {
-      this._raf = requestAnimationFrame(loop)
-      const now = performance.now()
+      this._raf = clockFrame(loop)
+      const now = clockNow()
       const dt = Math.min(0.05, (now - this.last) / 1000)
       this.last = now
       this.frame(dt)
     }
-    this._raf = requestAnimationFrame(loop)
+    this._raf = clockFrame(loop)
   }
 
   // Externally-driven step: advance the clock by dt, feed the trail, render.
@@ -449,7 +451,7 @@ export default class DistortionEngine {
   dispose() {
     if (this._onCanvasMove && this.canvas) this.canvas.removeEventListener('pointermove', this._onCanvasMove)
     this._onCanvasMove = null
-    if (this._raf) cancelAnimationFrame(this._raf)
+    if (this._raf) cancelFrame(this._raf)
     this._raf = null
     this.rtA.dispose()
     this.rtB.dispose()

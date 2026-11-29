@@ -75,6 +75,9 @@ export const forceContainer            = {
       .force('collide', forceCollide   ().radius((d) => d.r + 1))
       .force('charge', forceManyBody   ().strength(params.charge).distanceMax(params.chargeDist))
       .force('sdf', sdfForce)
+      /* d3's own timer stopped (plan 75 1.1): it ticked on the wall clock, paused or not, so no two renders matched.
+       * The host's frame ticks it instead, twice, which is the pace the timer and the frame gave together before. */
+      .stop()
 
     let prevDown = false
 
@@ -90,7 +93,7 @@ export const forceContainer            = {
     for (let i = 0; i < egrid.length; i++) egrid[i] = []
 
     return wrapLoop(() => {
-      sim.tick(1)
+      sim.tick(2)
       // Pointer repel — positional push after the tick (d3 owns nodes[]), and
       // an alpha reheat so the cooled sim (alphaDecay) relaxes the pack back.
       const ptr = params.interact > 0 && pointer ? pointer() : null

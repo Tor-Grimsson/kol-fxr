@@ -1,0 +1,96 @@
+---
+title: Folders, Trash and search
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: "Home's folders (make, rename, move, delete), starred files, Trash and restore, and the search, filter and sort controls."
+tags:
+  - project/kol-fxr
+  - editor/persistence
+aliases:
+  - folders-trash-and-search
+related:
+  - "[[INDEX|Home and Library]]"
+  - "[[01-home|home]]"
+  - "[[03-create-and-open-file|Create and Open file]]"
+  - "[[04-library|the Library]]"
+  - "[[../03-files-and-accounts/INDEX|files and accounts]]"
+sources:
+  - src/editor/files/places.js
+  - src/editor/pages/Home.jsx
+  - src/editor/ui/HomeRail.jsx
+---
+
+# Folders, Trash and search
+
+How Home organises files: one folder per file, Trash, stars, and how you find a file. All of it acts on [[01-home|Home]]'s files; the Library has none of it (see [[04-library|the Library]]).
+
+Where it is kept: folders, each file's folder, Trash and stars live in this browser under the key `kolbox.places.v1`, written by `src/editor/files/places.js`. The library's sync code (`src/editor/library/libraryApi.js`, `src/editor/library/mergeRemote.js`) never reads it, so folders, Trash and stars are not sent to the account. How the files themselves sync is in [[../03-files-and-accounts/INDEX|files and accounts]].
+
+## Folders
+
+A file is in exactly one folder. **Drafts** is the built-in one and cannot be renamed or deleted: a file with no folder, or whose folder was deleted, is in Drafts. Your folders are listed under All folders, in the order made.
+
+| Do | How | What happens |
+|---|---|---|
+| Make | Create, New folder...; or a file's Move to, New folder... | Asks "New folder" (field "Folder name", button Create). The new folder opens. A name is trimmed; an empty name makes nothing; a name equal to an existing folder's, ignoring case, returns that folder instead of a second one |
+| Open | All folders, double click a folder card (or Enter); or its row in Starred | The place becomes the folder; its files list |
+| Rename | The chevron beside the folder's title, Rename; or right click the folder card | Asks "Rename:" with the current name |
+| Delete | The same menu, Delete | Asks `Delete "name"?` (button Delete). The folder goes, its files go to Trash and its star goes. Restored files land in Drafts |
+| Move a file | Right click, Move to, a folder (the current one is ticked), or New folder... | The file's folder changes. Acts on the whole selection |
+| Move by drag | Drag a file or the selection onto Drafts or Trash in the rail, or onto a folder card in All folders | The card is lit while it is over the target. Your own folders are not rows in the rail, so only Drafts takes a drag there |
+| Duplicate | Right click, Duplicate | The copy stays in the original's folder |
+
+There is no folder colour in the code: a folder card carries a folder icon and its name only. A folder has no nesting.
+
+A new file (Create, or Open file) lands in the folder on screen. From Recents or a kind's place it lands in Drafts; from All folders or Trash it lands in Drafts too, because those are not folders a file can live in. See [[03-create-and-open-file|Create and Open file]].
+
+## Starred
+
+A star marks a file or a folder. The star button is on a card, a list row, and the top bar (folders only); the right-click menu says Star or Unstar. Starred items are listed in the rail's Starred group in the order starred. Trashing a file removes its star. Deleting a folder removes its star.
+
+## Trash
+
+| Do | How | What happens |
+|---|---|---|
+| Delete a file | The card's trash button, the Delete key or Backspace, or Delete in the menu | Moves it to Trash. No confirm. It keeps its folder and loses its star |
+| See Trash | Rail, Trash | Lists trashed files, ordered by the sort control |
+| Restore | Right click a file in Trash, Restore | Back to its folder (Drafts when that folder is gone). Acts on the selection |
+| Delete for good | The card's trash button in Trash, or right click, Permanently delete | Asks `Permanently delete "name"?` (or "N files" for a selection), button Delete. The file, its folder entry, its star and its Trash entry are removed from the library |
+
+Nothing in the code empties Trash by itself.
+
+Trash and All folders have no Delete key action, and their cards cannot be dragged.
+
+## Search
+
+| Where | What it does |
+|---|---|
+| The rail's search field | Filters the list on screen by name, as you type (case ignored, substring) |
+| The search panel (a press on the field opens it over the rail's top) | Its own field, three filters, and a Recent list. Enter keeps the search; up to 5 recent searches are kept in this browser under `kol.editor.home.searches`, newest first |
+| Type: | Sets Home's Type filter, kind by kind, or All types |
+| By: | Lists the signed-in account only; "Not signed in" when signed out |
+| In: | Sets the place: Recents, Drafts or one of your folders |
+| Recent files | The 5 newest files that the type, the place and the query leave, each with its folder and "Edited" age; a press opens it |
+| Cmd or Ctrl + K | The search window for all screens, see [[../01-frame/INDEX\|frame]] |
+
+## Filter and sort
+
+| Control | Options | Default |
+|---|---|---|
+| Type (title row) | All types, then each kind your files have (labels as on the card: Editor, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner) | All types |
+| Tags | All tags, then each tag set this session; shown only when one exists | All tags |
+| Sort | Last modified, Created, Name | Last modified |
+| View | Grid view, List view | List view |
+
+Last modified and Created sort newest first; Name sorts A to Z. The view, the sort and the filters reset when you leave Home.
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/editor/files/places.js` | Folders, each file's folder, Trash, stars, the `kolbox.places.v1` store |
+| `src/editor/pages/Home.jsx` | The verbs, the selection, drag and drop, the filters and sorts |
+| `src/editor/ui/HomeRail.jsx` | The rail, the Starred group, the search panel and its saved searches |
+| `src/editor/ui/ask.js` | The prompts and confirms: New folder, Rename, Delete, Permanently delete |

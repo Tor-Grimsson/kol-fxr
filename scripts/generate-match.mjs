@@ -8,7 +8,7 @@
  * agree. Agreement = same / pixels; the bar is 0.90 (plan 52 § W2), AND white coverage within 0.75–1.33×
  * of the reference's, so a sparse reference cannot be matched by drawing nothing. ImageMagick only draws the
  * side-by-side picture. Writes `<id>.svg`, `<id>.png` and a side-by-side `<id>-vs.png` (reference left)
- * into _tmp/generate-match/. Exit 1 when any preset is under the bar. */
+ * into _local/tmp/064-generate-match/. Exit 1 when any preset is under the bar. */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -22,7 +22,7 @@ registerAll()
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REFS = process.env.STYLESET ?? '/Users/kolkrabbi/dev/bucket-proxy/kol-media-print-active/web/styleset'
-const OUT = join(ROOT, '_tmp/generate-match')
+const OUT = join(ROOT, '_local/tmp/064-generate-match')
 const BAR = 0.9
 const COMP = 0.75
 mkdirSync(OUT, { recursive: true })

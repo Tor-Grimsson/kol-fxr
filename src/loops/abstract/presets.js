@@ -13,6 +13,12 @@ import RDEngine from './RDEngine.js'
 import MSTPEngine from './MSTPEngine.js'
 import { RD_VARIATIONS, RD_SEEDS, RD_PALETTES, variationById } from './models.js'
 import { MSTP_PRESETS, MSTP_COLORS } from './mstp.js'
+import { hashSeed } from '../gl/rng.js'
+import { transport } from '../../editor/params/transport.js'
+
+/* A sim's pool key: its layer plus the transport's epoch, so stop, rewind and a render's start begin a fresh run, seeded
+ * from the layer id (plan 75 1.1: the same file gives the same frames) */
+const simKey = (p) => `${p.id}|${transport.getEpoch()}`
 
 const opts = (arr) => arr.map((o) => ({ value: o.value ?? o.id, label: o.label }))
 
@@ -78,9 +84,10 @@ const rdLoop = {
     { key: 'speed', label: 'Speed', type: 'range', min: 0.2, max: 3, step: 0.1, default: 1 },
   ],
   draw(ctx, u, w, h, p) {
-    const s = rdPool(p.id, () => {
+    const s = rdPool(simKey(p), () => {
       const engine = new RDEngine(tinyCanvas(), 180)
       const v = variationById(p.variation) || RD_VARIATIONS[0]
+      engine.seedN = hashSeed(p.id)
       engine.setVariation(v)
       engine.warmup(70)
       return { engine, cfg: { variation: p.variation, palette: v.palette, seed: v.seed }, lastU: null }
@@ -138,8 +145,10 @@ const mstpLoop = {
     { key: 'speed', label: 'Speed', type: 'range', min: 0.2, max: 3, step: 0.1, default: 1 },
   ],
   draw(ctx, u, w, h, p) {
-    const s = mstpPool(p.id, () => {
+    const s = mstpPool(simKey(p), () => {
       const engine = new MSTPEngine(240, 240)
+      engine.seedN = hashSeed(p.id)
+      engine.reseed()
       engine.setCanvas(tinyCanvas())
       engine.setPreset(p.scalePreset || 'classic')
       engine.setColors(p.colors || 'candy')

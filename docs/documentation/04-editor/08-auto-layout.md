@@ -1,0 +1,96 @@
+---
+title: Auto Layout
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: A frame or a group that lays its members out as a stack: direction, gap, padding, alignment, sizing, wrap, how it reflows after every write, and Shift+A.
+tags:
+  - project/kol-fxr
+  - editor/auto-layout
+aliases:
+  - auto-layout
+  - autolayout
+related:
+  - "[[02-pages-and-frames|pages and frames]]"
+  - "[[03-layers|layers]]"
+  - "[[09-booleans-groups-and-masks|booleans, groups and masks]]"
+sources:
+  - src/editor/compose/autoLayout.js
+  - src/editor/compose/autoLayout.check.mjs
+  - src/editor/shell/properties/AutoLayout.jsx
+  - src/editor/compose/state.jsx
+---
+
+# Auto Layout
+
+Auto layout makes a **frame** or a **group** lay its members out as a stack, the way Figma's does. The members are the layers carrying a frame's `frameId`, or a group's `children`, in list order (bottom first). Add, remove, resize, reorder or drag a member and the stack reflows; no one calls it by hand.
+
+## Turn it on
+
+| Where | What happens |
+|---|---|
+| `Shift+A` on a frame | Auto layout on, its stack read off where its layers sit |
+| `Shift+A` on layers | They are wrapped in a new white frame that hugs them; direction, order and gap are read off how they lie |
+| `Shift+A` on a group among several layers | The group is wrapped as one layer |
+| `Shift+A` on a group alone | The group takes auto layout itself |
+| The Auto layout section's plus | The same as `Shift+A` |
+| The section's minus | Auto layout off |
+
+Frames do not nest, so a frame in a selection of several layers is left out of the wrap. One write, one undo step; the frame is selected.
+
+## The Auto layout section
+
+It shows in the right rail for a frame and for a group.
+
+| Control | Sets (`autoLayout.`) | Values |
+|---|---|---|
+| Direction, three buttons | `direction` | Vertical layout, Horizontal layout, Wrap |
+| Alignment, the nine-dot grid | `alignX`, `alignY` | 0, 0.5, 1 each (left or top first) |
+| Gap | `gap` | 0 or more |
+| Line gap (wrap only) | `lineGap` | the gap between lines; unset reads as Gap |
+| Horizontal padding | `padding.left` and `padding.right` | Reads Mixed when they differ |
+| Vertical padding | `padding.top` and `padding.bottom` | Reads Mixed when they differ |
+
+Under the Layout section's W and H a sizing dropdown appears when it applies.
+
+| On | Options | Written to |
+|---|---|---|
+| A container's W and H | Fixed width or height, Hug contents | `autoLayout.sizeW`, `sizeH` |
+| A member's W and H | Fixed, Hug contents (a text and a group only), Fill container | `layoutW`, `layoutH`; a text writes `resizing` as well |
+
+Hug is offered where it means something: a container's own size, a text (its auto width and height) and a group. A plain shape's size is its own, so it has Fixed and Fill.
+
+## What the reflow does
+
+`reflowAutoLayout(prev, next, { live })` in `src/editor/compose/autoLayout.js` runs after every layer write (the one place every write passes: `setLayersTracked` in `state.jsx`). `layoutStack` is the maths: a container box and its members in, the members' boxes and the container's size out.
+
+| Case | Result |
+|---|---|
+| Three 100 wide members, gap 10, padding 20, hugging | x at 20, 130, 240; the frame hugs to 360 wide |
+| A Fill member in a fixed 500 frame | Takes the leftover: 500 minus 40 padding minus 200 minus 20 gap is 240 |
+| Wrap in a fixed 260 frame | Two per line; the second line goes below, spaced by Line gap |
+| Drag one member | It takes the place in the order its centre reaches; while the drag is live it follows the pointer and the others make room, and none for it once its centre is outside the container |
+| Drop a layer into the stack | It joins at the place its centre is over; from outside the box (a drop from the Layers list) it keeps its place in the order |
+| Resize a hugging container by hand | It turns Fixed on that axis |
+| Resize a Fill member by hand | It turns Fixed |
+| Set a member to Fill on an axis its container hugs | The container turns Fixed there |
+| A turned container | Lays members out in its own turned box and grows from its own top left corner |
+| A member turned against its container | Takes its turned footprint in the stack and keeps its own size |
+| A path member | Its nodes follow its new size, as a resize scales them |
+| A group inside an auto layout group | Laid out first; the outer one hugs it |
+
+A container's flip is not read: a flipped auto layout frame lays out as if unflipped.
+
+## What the check holds
+
+`src/editor/compose/autoLayout.check.mjs` asserts every row of the table above (the stacks, fill, wrap and line gap, vertical centring, the nine-dot grid, live drags, hand resizes, groups and nested groups, a frame turned 30 degrees, a member turned 90, Shift+A's `inferStack` reading direction and mean gap, and `sizingOptions` giving a rectangle Fixed and Fill, a text Fixed, Hug and Fill, a container Fixed and Hug). Run it with `node src/editor/compose/autoLayout.check.mjs`.
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/editor/compose/autoLayout.js` | `AUTO_LAYOUT`, `autoLayoutOf`, `layoutStack`, `reflowAutoLayout`, `inferStack` |
+| `src/editor/compose/autoLayout.check.mjs` | The maths and the reflow as assertions |
+| `src/editor/shell/properties/AutoLayout.jsx` | The section, `SizingRow`, `sizingOptions` |
+| `src/editor/compose/state.jsx` | `addAutoLayout` (Shift+A), the reflow call in `setLayersTracked` |

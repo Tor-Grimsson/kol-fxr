@@ -101,7 +101,7 @@ const pointerIn = (p) => {
   return { x: ptrSm.x, y: ptrSm.y, down: !!st.down }
 }
 
-const waveClock = playedClock()
+let waveClock = playedClock()   /* restarts with the sim (plan 75 1.1) */
 
 export default {
   id: 'flow-growth',
@@ -142,6 +142,7 @@ export default {
       sim = new Growth({ w: SIM_W, h: SIM_W / aspect, density: densityFrom(shape), rand: mulberry32((p.variant ?? 1) >>> 0) })
       sim.seed()
       simKey = key
+      waveClock = playedClock()
       if (import.meta.env?.DEV) globalThis.__fxrGrowth = sim /* dev only: read `hot` · `full` from the console */
     }
     /* THE LINE SETTLES (plan 45 W1, Home's engine since 2026-10-31): a node goes still as its heat fades, so a grown line

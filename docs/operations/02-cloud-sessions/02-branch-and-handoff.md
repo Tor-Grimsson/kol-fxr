@@ -33,7 +33,7 @@ The handoff is a **fast-forward**: `main` moves up to the branch's last commit, 
 made, so the branch name never lands in history.
 
 That only works while the branch sits on top of `main`. If the user has pushed to `main` since the
-session started, the agent **rebases** its branch onto `origin/main` (its own branch — safe) and
+session started, the agent **rebases** its branch onto `origin/main` (its own branch, so it is safe) and
 force-pushes the branch. It never merges `main` into the branch: that merge commit would read
 *"Merge … into claude/…"* and carry the name into history.
 
@@ -48,11 +48,13 @@ git pull
 git fetch origin claude/<words>
 git merge --ff-only origin/claude/<words>
 pnpm install
-pnpm build               # green, the chunk-size warning is known
+pnpm build               # green
+pnpm checks              # all checks green
+pnpm docs:check          # 0 findings
 git push origin main     # Vercel deploys main
 ```
 
-`--ff-only` refuses to merge when a fast-forward is impossible — if it fails, stop and ask the agent
+`--ff-only` refuses to merge when a fast-forward is impossible. If it fails, stop and ask the agent
 to rebase (§ 1), never drop the flag.
 
 Then whatever [[03-deploy|Deploy]] says is owed, then delete the branch:

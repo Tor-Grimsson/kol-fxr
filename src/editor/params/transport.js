@@ -14,12 +14,25 @@ import { getAppSettings } from '../lib/appSettings'
 import { useSyncExternalStore } from 'react'
 import { createTransport } from '@kolkrabbi/kol-hardware/signal'
 import { anyLiveSourceActive } from './sources'
+import { frame, isRendering, renderId, rendered, beginRender, step, endRender, framesDrawn } from './clock'
 
 /* THE CLOCK IS THE DS'S (TransportFromHardware, kol-hardware 0.8.0, 2026-10-28): one `createTransport()` — mirror's and this
  * file's clock merged. `phase()` is `t` (0..1 in the loop, the loops' `u`), `epoch` bumps on stop and rewind only (never
  * pause), `setLoopSeconds` moves the window's out point. What stays here: the pointer and stage inputs, `pointerInterest`,
  * live sources and the per-frame notify for bound layers. The hand-rolled clock is in `_tmp/2026-10-28-transport-from-hardware/`. */
 const clock = createTransport({ loopIn: 0, loopOut: 4, looping: true })
+
+/* IN A RENDER (plan 75 1.1) `t` comes from the stepped clock (./clock.js), not the DS clock's wall time: the phase at the
+ * render's start (or its last seek) plus the clock's time since, over the loop length. The transport reads as playing
+ * throughout, so every host's `dt` is the step, never 0. Outside a render it is the DS clock, as before. */
+let held = null   /* { id, u, s } — the render this phase belongs to, its phase and the render's seconds it was taken at */
+const wrap1 = (x) => ((x % 1) + 1) % 1
+function phase() {
+  if (!isRendering()) { held = null; return clock.phase() }
+  if (!held || held.id !== renderId()) held = { id: renderId(), u: clock.phase(), s: rendered() }
+  return wrap1(held.u + (rendered() - held.s) / clock.loopSeconds)
+}
+const playingNow = () => clock.playing || isRendering()
 
 let mouse       = { x: 0.5, y: 0.5 }
 let stage       = null   /* pointer in virtual-canvas px (CanvasArea feeds it) */
@@ -39,17 +52,17 @@ function notify() { version++; subs.forEach((cb) => cb()) }
 clock.subscribe(notify)
 
 function tick() {
-  if (clock.playing) notify()
+  if (playingNow()) notify()
   else if (subs.size > 0 && anyLiveSourceActive()) {
     /* Live sources (audio, gamepad) change outside play/mouse events —
      * bound layers must re-sample per frame even while paused. */
     notify()
   }
   /* Keep the loop alive only while it has work (playing or subscribers). */
-  if (clock.playing || subs.size > 0) raf = requestAnimationFrame(tick)
+  if (playingNow() || subs.size > 0) raf = frame(tick)
   else raf = null
 }
-function ensureRaf() { if (raf == null) raf = requestAnimationFrame(tick) }
+function ensureRaf() { if (raf == null) raf = frame(tick) }
 
 /* Live pointer → normalized 0..1 over the window. Notifies so mouse-bound
  * params update even when the transport is paused (modulation is live).
@@ -70,18 +83,18 @@ export const transport = {
   play()  { clock.play(); ensureRaf() },
   pause() { clock.pause() },
   toggle() { clock.playing ? transport.pause() : transport.play() },
-  seek(frac) { clock.seekPhase(frac) },
+  seek(frac) { clock.seekPhase(frac); if (isRendering()) held = { id: renderId(), u: wrap1(frac), s: rendered() } },
   /* Stop = pause + rewind + new epoch; rewind keeps the play state. Both are
    * the ONLY epoch writers (pause-coherence) — the clock's stop and home. */
   stop()   { clock.stop() },
   rewind() { clock.home() },
   /* the head keeps its place IN the loop when the length changes (the clock alone keeps seconds, so a shorter loop jumped it) */
   setLoopSeconds(s) { const u = clock.phase(); clock.setLoopSeconds(s); clock.seekPhase(u) },
-  isPlaying() { return clock.playing },
+  isPlaying() { return playingNow() },
   getLoopSeconds() { return clock.loopSeconds },
-  getT() { return clock.phase() },
+  getT() { return phase() },
   getEpoch() { return clock.epoch },
-  getCtx() { return { t: clock.phase(), mouse, stage, epoch: clock.epoch } },
+  getCtx() { return { t: phase(), mouse, stage, epoch: clock.epoch } },
   /* the DS clock itself — for kol-hardware's faces (`Scrubber`, `TimeStrip`), which read it directly */
   clock,
   /* Stage pointer in virtual px — feeds the layer-local pointer sources and
@@ -97,6 +110,39 @@ export const transport = {
   /* See `pointerInterest` above — compose state scans layers for pointer
    * bindings and flips this so unbound editors skip pointer notifies. */
   setPointerInterest(on) { pointerInterest = !!on },
+}
+
+/* THE RENDER DRIVER (plan 75 1.1, 1.2, 1.3): `frames` frames at `fps`, the transport running on the stepped clock, frame 0
+ * at phase `from`. Every sim starts over first (a new epoch), so the same file gives the same frames. `warm` frames are
+ * stepped before frame 0 and yielded with negative numbers, -warm to -1 (a warm up: the sims run, the transport's phase
+ * and a clip's time lead up to frame 0 from before it; the caller draws them as it draws a frame, and writes none). Each frame moves the clock exactly 1 / fps and runs every frame callback once (the
+ * transport's tick among them, so every bound layer re-renders with that `dt`); then it waits until every layer that
+ * draws to a canvas says its canvas holds that frame (clock.framesDrawn), never a fixed time. `signal` aborts between
+ * or inside frames (an AbortError). Afterwards the clock is the wall's again and the transport is back at its phase,
+ * playing or paused as it was; the epoch stays the new one.
+ *   for await (const i of renderSteps({ fps: 30, frames: 120 })) { read frame i (i < 0: warm up) }   */
+export async function* renderSteps({ fps = 30, frames, from = 0, warm = 0, signal }) {
+  const wasPlaying = clock.playing
+  const prevT = clock.phase()
+  const lead = Math.max(0, Math.round(warm) || 0)
+  if (wasPlaying) clock.pause()
+  clock.home()
+  clock.seekPhase(from)
+  beginRender({ fps, lead })
+  held = { id: renderId(), u: wrap1(from), s: 0 }
+  try {
+    for (let i = -lead; i < frames; i++) {
+      signal?.throwIfAborted()
+      if (i > -lead) step()
+      notify()
+      await framesDrawn(signal)
+      yield i
+    }
+  } finally {
+    endRender()
+    clock.seekPhase(prevT)
+    if (wasPlaying) transport.play()
+  }
 }
 
 function subscribe(cb)   { subs.add(cb); ensureRaf(); return () => subs.delete(cb) }
@@ -116,7 +162,7 @@ export function useTransport() {
   return {
     playing: clock.playing,
     loopSeconds: clock.loopSeconds,
-    t: clock.phase(),
+    t: phase(),
     play:  transport.play,
     pause: transport.pause,
     toggle: transport.toggle,

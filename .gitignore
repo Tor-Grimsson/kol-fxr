@@ -24,6 +24,8 @@ LLM_RULES.md
 # new one untracked-but-visible. .gitignore has no trailing comments —
 # a `#` only starts one at the beginning of a line.
 .kol/llm-context/.active-goal*.md
+_local/
+# the old places, kept listed so a stray one is never committed
 _tmp/
 
 # The D1 Worker's local secret (plan 07) — ADMIN_PASSWORD for `wrangler dev`; the deployed one is `wrangler secret put`
@@ -34,3 +36,7 @@ api/.wrangler/
 
 # pictures taken for review (they can show account pictures); never pushed
 _screenshots/
+
+# the Mac app (plan 75 2.1): cargo output and tauri's generated schemas
+src-tauri/target/
+src-tauri/gen/

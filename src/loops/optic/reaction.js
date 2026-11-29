@@ -93,7 +93,7 @@ export class GrayScott {
     }
   }
 
-  reseed(rand = Math.random) {
+  reseed(rand = mulberry32(1)) {   /* seeded (plan 75 1.1); the host reseeds from scatterSeed */
     const { n, u, v, seed } = this
     u.fill(1)
     v.fill(0)

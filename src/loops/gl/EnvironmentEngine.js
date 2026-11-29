@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { writePositions, writeVParam, buildIndex, isWrapped } from './envScenes.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* EnvironmentEngine — abstract mood scenes (mountain / ocean / tunnel) as a
  * single displaced grid mesh. Mirrors FormsEngine's contract (camera / clock /
@@ -53,7 +54,7 @@ export default class EnvironmentEngine {
 
     this.dur = 8
     this.accum = 0
-    this.last = performance.now()
+    this.last = clockNow()
     this.recording = false
     this._recStop = null
     this.globals = {
@@ -62,7 +63,7 @@ export default class EnvironmentEngine {
       color: '#e5dfcf', accent: '#8b8fd6',
     }
     this.onProgress = null
-    if (this.autoLoop) this.raf = requestAnimationFrame(this.loop)
+    if (this.autoLoop) this.raf = clockFrame(this.loop)
   }
 
   _rebuild() {
@@ -143,8 +144,8 @@ export default class EnvironmentEngine {
   frame(dt) { this.step(dt) }
 
   loop = () => {
-    this.raf = requestAnimationFrame(this.loop)
-    const now = performance.now()
+    this.raf = clockFrame(this.loop)
+    const now = clockNow()
     const dt = (now - this.last) / 1000
     this.last = now
     this.step(dt)
@@ -242,7 +243,7 @@ export default class EnvironmentEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf)
+    cancelFrame(this.raf)
     this.controls.dispose()
     this.material.dispose()
     this.geometry.dispose()

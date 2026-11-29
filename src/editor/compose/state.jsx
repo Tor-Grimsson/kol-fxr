@@ -25,6 +25,7 @@ import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorO
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
 import { LAYER_MODEL, FILL_TYPES, filledRect, toModel, toModelDeep, healShapesDeep, makeContent, patchContent, contentOf, contentView } from './layerModel'
 import { inferStack, reflowAutoLayout } from './autoLayout'
+import { stamp } from '../params/clock.js'
 
 /* The seam (editor/packs.js): the loop, kinetic and filter catalogs are reached through their
  * packs. `loop`/`misc` and `kinetic` are only offered when their pack is registered, so the
@@ -103,7 +104,7 @@ const generateFor = (poolId, modeId, currentColors, locks) => {
 /* 8 random base36 chars (~2.8e12 space) — 3 chars + a per-batch-identical
  * Date.now() collided measurably when minting ~100 ids in one tick
  * (flattenText mints one per glyph). */
-const newId = (type) => `${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+const newId = (type) => `${type}-${stamp().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 /* Immutable deep patch: match `id` through group/bool children so layers
  * selected from the panel stay editable wherever they live. Untouched

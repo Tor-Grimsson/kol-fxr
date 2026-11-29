@@ -11,6 +11,7 @@
  *
  * A style that changes writes its value into every layer that points at it (`follow`), in the same undo step. A style
  * removed leaves each layer its value and drops the pointer. Plain JS, no React. */
+import { stamp } from '../params/clock.js'
 export const EMPTY_STYLES = { colors: [], texts: [] }
 
 export const TEXT_STYLE_KEYS = [
@@ -19,7 +20,7 @@ export const TEXT_STYLE_KEYS = [
   'trim', 'listStyle', 'paragraphSpacing', 'truncate', 'wrap', 'features', 'hangPunctuation', 'hangLists', 'paragraphIndent',
 ]
 
-export const newStyleId = (kind) => `${kind}-style-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+export const newStyleId = (kind) => `${kind}-style-${stamp().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 /* a spec's styles, or none; anything malformed is left out */
 export function stylesFrom(spec) {

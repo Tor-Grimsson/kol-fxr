@@ -25,6 +25,7 @@
 // snaps: the line goes still as its heat fades (`hot` counts the nodes still warm). `settle` 0 is the framed, always-live
 // engine; since 2026-10-31 (user: *"Home is best version the other ones were jittery right?"*) the effect and the
 // generator settle too (60, Home's), so nothing draws with settle 0 today.
+import { now as clockNow } from '../../editor/params/clock.js'
 
 export const SIM_W = 1000
 
@@ -35,7 +36,7 @@ export const waveAt = (ms) => ({ a: 9, k: (2 * Math.PI) / 640, p: (2 * Math.PI *
 /* a clock that only runs while the transport plays — the wave's time in the editor and Labs */
 export function playedClock() {
   let t = 0, last = null
-  return (playing) => { const now = performance.now(); if (playing && last != null) t += Math.min(100, now - last); last = now; return t }
+  return (playing) => { const now = clockNow(); if (playing && last != null) t += Math.min(100, now - last); last = now; return t }
 }
 /* heat below this is cold: no force, no resample, no growth, and it does not count as hot */
 const COLD = 0.02

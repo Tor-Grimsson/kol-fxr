@@ -30,6 +30,7 @@ export default function LabsWindows({ files = true }) {
   const act = useRef(null)
   act.current = {
     output: () => onWindow('output'),
+    export: () => onWindow('export'),
     file: () => onWindow('file'),
     shortcuts: () => onWindow('shortcuts'),
     settings: () => onWindow('settings'),

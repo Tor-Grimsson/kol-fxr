@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { formCount, writePositions, writeVParam } from './formsShapes.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* FormsEngine — parametric point-cloud forms (helix + creatures) as a real 3D
  * THREE.Points cloud: the de-lofi'd cousin of the interfaces lofi widgets. The
@@ -72,7 +73,7 @@ export default class FormsEngine {
 
     this.dur = 8
     this.accum = 0
-    this.last = performance.now()
+    this.last = clockNow()
     this.recording = false
     this._recStop = null
     this.globals = {
@@ -82,7 +83,7 @@ export default class FormsEngine {
       color: '#e5dfcf', accent: '#8b8fd6',
     }
     this.onProgress = null
-    if (this.autoLoop) this.raf = requestAnimationFrame(this.loop)
+    if (this.autoLoop) this.raf = clockFrame(this.loop)
   }
 
   // Allocate buffers for the current form/density and seed colours; positions are
@@ -162,8 +163,8 @@ export default class FormsEngine {
   frame(dt) { this.step(dt) }
 
   loop = () => {
-    this.raf = requestAnimationFrame(this.loop)
-    const now = performance.now()
+    this.raf = clockFrame(this.loop)
+    const now = clockNow()
     const dt = (now - this.last) / 1000
     this.last = now
     this.step(dt)
@@ -262,7 +263,7 @@ export default class FormsEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf)
+    cancelFrame(this.raf)
     this.controls.dispose()
     this.material.dispose()
     this.sprite.dispose()

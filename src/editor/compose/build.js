@@ -28,6 +28,7 @@ let buildLayers = []
 const findDeep = (ls, id) => { for (const l of ls) { if (l.id === id) return l; const c = l.children && findDeep(l.children, id); if (c) return c } return null }
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground, patternSvg, resolvedGradient } from './paintFill'
+import { shownFrame } from './clipFrame.js'
 import { gradientSvg } from './gradient'
 import { paintDraws } from './paintSlot'
 import { applyCase } from '../modes/type/cuts'
@@ -45,6 +46,7 @@ import { computeBooleanCached } from './boolean-ops'
 import { hasEnabledFilters } from './filterChain'
 import { svgToPngBlob } from '@kolkrabbi/kol-component'
 import { transport } from '../params/transport'
+import { isRendering } from '../params/clock.js'
 import { pack } from '../packs'
 import { downloadBlob } from '../lib/download'
 import { shapeMorphDef } from '../morph/shape'
@@ -276,7 +278,8 @@ function photoLayerSvg(layer, w, h, idx, defs, snapScale) {
     c.height = Math.max(1, Math.round(lh * snapScale))
     const r = mediaBox({ ...layer, w: lw, h: lh }, live.videoWidth, live.videoHeight)
     const kx = c.width / lw, ky = c.height / lh
-    c.getContext('2d').drawImage(live, r.x * kx, r.y * ky, r.w * kx, r.h * ky)
+    /* in a render, the frame decoded for the render's time (./clipFrame.js), not the element's last picture */
+    c.getContext('2d').drawImage(shownFrame(live), r.x * kx, r.y * ky, r.w * kx, r.h * ky)
     return `<image href="${escapeXml(c.toDataURL('image/png'))}" x="${lx}" y="${ly}" width="${lw}" height="${lh}" preserveAspectRatio="none"/>`
   }
   /* Cropped photo — explicit crop window (imgX/Y/W/H frame-local): image
@@ -533,6 +536,14 @@ function loopLayerSvg(layer, snapScale) {
     if (!live) return ''
     return `<image href="${escapeXml(live.toDataURL('image/png'))}" x="${x}" y="${y}" width="${lw.toFixed(2)}" height="${lh.toFixed(2)}"/>`
   }
+  /* THE CANVAS IS THE FRAME (plan 75 W1c): a loop on screen is read off its live canvas, never drawn a second time, so a
+     sim that steps once per draw steps once per frame here as there. Read always in a render (the vector below is not
+     the picture the canvas draws); in a still, a raster loop's canvas when it is at the export's size (a render lifts it
+     there, previewScale liftLoops); else drawn below, as before */
+  const live = document.querySelector(`canvas[data-layer-id="${layer.id}"]`)
+  if (live && (isRendering() || (!loop.svg && live.width === Math.round(lw * snapScale) && live.height === Math.round(lh * snapScale)))) {
+    return `<image href="${escapeXml(live.toDataURL('image/png'))}" x="${x}" y="${y}" width="${lw.toFixed(2)}" height="${lh.toFixed(2)}"/>`
+  }
   /* a loop that draws vector (the growing line, plan 43 § 4.1) exports as vector, not a snapshot */
   const vec = loop.svg?.(lw, lh, loopDrawParams(loop, layer))
   if (vec) return `<svg x="${x}" y="${y}" width="${lw.toFixed(2)}" height="${lh.toFixed(2)}" viewBox="0 0 ${lw} ${lh}">${vec}</svg>`
@@ -540,7 +551,9 @@ function loopLayerSvg(layer, snapScale) {
   const c = document.createElement('canvas')
   c.width = Math.round(lw * scale)
   c.height = Math.round(lh * scale)
-  const g = c.getContext('2d')
+  /* read back at once (toDataURL), and a CPU canvas: the GPU's glyph atlas drew the same text at one u differently
+     from one export to the next (plan 75 1.1, the glyph vortex), the CPU raster draws it the same every time */
+  const g = c.getContext('2d', { willReadFrequently: true })
   g.scale(scale, scale)
   /* Same bg suppression as the live LoopLayer (fresh canvas → already clear). */
   drawLoopFrame(g, loop, transport.getT(), lw, lh, loopDrawParams(loop, layer))
@@ -693,6 +706,9 @@ function frameBoxSvg(frame, palette, fill, fillOpacity, x, y, w, h) {
  * wherever the frame sits. */
 /* `viewW` (frames as objects, C1): the exported frame's width in page units, its layers given frame-relative; the
  * height follows canvasW by canvasH. Unset, the 1080-wide stage as always. */
+/* the px per page unit a 2D loop is rastered at in an export `outW` px wide over `viewW` units (null: the 1080 stage) at
+   `rasterScale`: what buildLayersSvg uses, and what a render lifts the live loop canvases to (render.js regionFrames) */
+export const snapScaleOf = (outW, viewW, rasterScale = 1) => Math.min(4, Math.max(2, (outW / (viewW > 0 ? viewW : CANVAS_W)) * rasterScale))
 /* `fillPaint` (plan 60 W1.2): the page's or the frame's paint (a gradient, a picture) over its colour */
 export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = null, canvasW = null, canvasH = null, rasterScale = 1, fill = null, fillOpacity = 1, viewW = null, edge = null, fillPaint = null }) {
   buildLayers = layers
@@ -713,7 +729,7 @@ export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = 
    * @Nx `rasterScale`. Floor 2 keeps the historical 2× loop quality; cap 4
    * bounds canvas memory on big exports. Live-canvas snapshots (engine
    * loops, filtered layers) stay at their backing-store resolution. */
-  const snapScale = Math.min(4, Math.max(2, (outW / vw) * rasterScale))
+  const snapScale = snapScaleOf(outW, vw, rasterScale)
 
   const defs = []
   const bodies = []

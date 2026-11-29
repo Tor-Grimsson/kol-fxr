@@ -1,0 +1,137 @@
+---
+title: The Library
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: "The Library: the examples that ship with the app, its 7 tabs with their counts, how a card and an example's page behave, and what opening an example does."
+tags:
+  - project/kol-fxr
+  - editor/persistence
+aliases:
+  - library
+related:
+  - "[[INDEX|Home and Library]]"
+  - "[[01-home|home]]"
+  - "[[02-folders-trash-and-search|folders, Trash and search]]"
+  - "[[03-create-and-open-file|Create and Open file]]"
+  - "[[../03-files-and-accounts/INDEX|files and accounts]]"
+  - "[[../11-media/INDEX|media]]"
+sources:
+  - src/editor/pages/Library.jsx
+  - src/editor/library/files.js
+  - src/editor/library/covers.js
+  - src/editor/library/LibraryFile.jsx
+  - src/editor/library/shipped.js
+  - src/typelab/typeFiles.js
+  - src/tune/tunerFiles.js
+  - src/monitor/data/patches.js
+---
+
+# The Library
+
+The Library is what the app ships with: examples to look at, open and copy. Route `#/library`, fourth tile of the app strip. Its headline reads "Library" and "Everything the app ships with, by chrome." (the app's word for a screen kind is chrome).
+
+![[library-labs-grid.png]]
+*The Library on its Labs tab, grid view. The 7 tabs top right, the filter, search and view buttons under the headline.*
+
+## Against Home
+
+| | Home | The Library |
+|---|---|---|
+| Lists | Your files | The app's examples |
+| Made by | You: Create, Open file, Duplicate, saving in a screen | The code: built or loaded when the screen opens, never written to your library |
+| Syncs to the account | Yes, as files do (see [[../03-files-and-accounts/INDEX\|files and accounts]]), except the 14 seeded examples | Never |
+| Folders, Trash, stars | Yes | None |
+| Create, Open file | Yes | None |
+| Card | Download, Star, cog, Delete (Trash) | Download, cog, Delete (hides it on this device) |
+| Opening a card | The file in its screen | The example's own page, whose Open loads it in its screen |
+
+Duplicate is the bridge: an example duplicated becomes a file of yours, named `<name> copy`, and lists on Home. Duplicating happens in the example's page or the right-click menu.
+
+## The tabs
+
+7 tabs, in this order, each a kind of file. Write has no tab and Media is its own screen (`#/media`, see [[../11-media/INDEX|media]]); an old `#/library/media` address is sent there. The first visit of a session opens Labs, and the tab last seen is kept for the session.
+
+| Tab | Lists | Count | Where the examples are defined |
+|---|---|---|---|
+| EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 | `src/editor/library/shipped.js` (`editorFiles`) |
+| LABS | Every loops preset (564) and every kinetic type preset (90), one file each, in 24 groups | 654 | `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`) |
+| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 654 | the same |
+| MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 | `src/editor/library/shipped.js` (`morphs`) |
+| MONITOR | Patches the standalone Monitor ships, one group "Patch" | 41 | `src/monitor/data/patches.js`, 43 entries less `ref` and `empty` |
+| TYPE | The type lab's samples, one group "Example" | 5 | `src/typelab/project.js` (`SAMPLES`), made into files in `src/typelab/typeFiles.js` |
+| TUNER | The Tuner's rolls, one group "Example" | 24 | `src/tune/tunerFiles.js` (`SEEDS`) |
+
+The counts total 1,398 cards. They were read in the running app on 2026-11-29 (cards on each tab), and the Labs split from the Kinetic type group (90 cards), the Monitor count from the patches file (43 entries). Monitor, Type and Tuner load when the Library is first opened, so those tabs are empty for a moment.
+
+The Labs tab's group chips are Simple, Pattern, Pattern Loops, Penrose, Field, Scanline, Optic, Abstract, Math, Para-type, Modulator, Distressor, Flow, Letter gap, Drift, Gradients, Soft forms, Soft forms 3D, 3D scene, Forms, Environment, Ribbon, Line Swell and Kinetic type. The Randomiser has the same 24. The Editor's are Preset, Type, Logo, Vector form; Morph's are Simple, Field, Optic, Math, Flow, Line Swell, Gradients.
+
+## The controls
+
+| Control | What it does |
+|---|---|
+| Tabs | Switch kind. Writes `#/library/<tab>`, replacing the entry so Back does not walk tabs; clears the chips and the search |
+| "All <Kind>" | The title of the list |
+| Filter (the funnel) | Shows the Group chips and a count "N of M". A chip toggles; several chips add |
+| Search | Matches the name, the group and the category (substring, case ignored) |
+| Grid and list | The view. Default grid |
+
+The tab, chips, search, view and scroll position are kept for the session, so Back from an example's page lands where you were.
+
+## A card
+
+Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date and size are not real (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes `<name>.json` with the name and the spec. The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session.
+
+Rename and Delete act on this device only, stored as an override of the shipped list (`readShippedRaw`); they do not change the app. Delete asks `Delete "name"?`.
+
+| Detail | What it is |
+|---|---|
+| Date | The ship date minus one day per place in the list (modulo 60). Not a real file date |
+| Size | 640 bytes plus 97 a place, a made-up figure. Not a real size |
+| Cover | Editor, Labs, Randomiser, Morph, Monitor: one of 40 generated abstract pictures (a gradient wash, triangles, a bent line grid, neon strokes or concentric rings, picked by position), not a render of the file. Type and Tuner: the example drawn for real, in its own letters or as the form on its board |
+
+## An example's page
+
+`#/library/<tab>/<id>`: a Back button, the name, a subtitle line (kind, group, category), then Description, Specifications (a detail per line), Steps for a Morph (its steps numbered), Tags, and at the foot **Open** and **Duplicate**, with the cover beside. An id not in the list shows "File not found".
+
+Details by kind:
+
+| Kind | Specifications |
+|---|---|
+| Labs, Randomiser | Group, Category (when there is one), Aspect (cycles 1:1, 4:5, 16:9 by position) |
+| Editor | Kind, Layers, Aspect |
+| Morph | Steps, From, To |
+| Monitor | Modules, Cables |
+| Type | Text |
+| Tuner | Mode (Generate) |
+
+## What opening an example does
+
+Open does not copy anything into your library: it loads the example in its screen.
+
+| Tab | Open goes to | With |
+|---|---|---|
+| Editor | `#/editor` | `?open=<ship id>`, the file loads |
+| Labs | `#/labs` | `?preset=<id>` and `cat=<group>`, Labs seeds from that preset |
+| Randomiser | `#/randomiser` | the same query |
+| Morph | `#/morph` | `?open=<ship id>`, the steps load |
+| Monitor | `#/monitor/<name>` | the patch by name |
+| Type | `#/type/<id>` | the sample |
+| Tuner | `#/tune/<id>` | the roll |
+
+It is a new history entry, so Back returns to the Library. To keep an example, Duplicate it: that writes a file of yours, listed on Home.
+
+On the landing, a row held on one of the Library's lists (Editor, Labs, Randomiser, Morph) shows these same examples; see [[01-home|home]].
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/editor/pages/Library.jsx` | The screen: tabs, filters, search, verbs, the address |
+| `src/editor/library/files.js` | What each tab lists, the tab labels and icons, how Open goes to a screen |
+| `src/editor/library/shipped.js` | The Editor and Morph examples; the rename and remove overrides |
+| `src/editor/library/covers.js` | The generated cover pictures |
+| `src/editor/library/LibraryFile.jsx` | An example's own page |
+| `src/editor/ui/FileCard.jsx` | The card |
+| `src/editor/library/starters.js` | The starter presets (the File menu's Templates; used by Home's example files) |

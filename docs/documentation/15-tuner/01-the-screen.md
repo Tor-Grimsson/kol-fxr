@@ -1,0 +1,111 @@
+---
+title: The Tuner screen
+type: reference
+status: active
+updated: 2026-11-29
+verified: 2026-11-29
+description: "The Tuner's place in the app: its route, its two rails, the board, the form's menu, the keys, and how a form is saved."
+tags:
+  - project/kol-fxr
+  - domain/generative
+aliases:
+  - tuner-screen
+sources:
+  - src/editor/pages/Tuner.jsx
+  - src/tune/TunerScreen.jsx
+  - src/tune/TuneMode.jsx
+  - src/tune/tune.js
+  - src/App.jsx
+  - src/editor/KolboxView.jsx
+related:
+  - "[[INDEX|Tuner]]"
+  - "[[02-system|System]]"
+  - "[[03-the-tuner|The Tuner's settings]]"
+  - "[[04-the-board|The board]]"
+  - "[[05-sources-and-library|Sources and the library]]"
+  - "[[06-export|Export frame]]"
+  - "[[07-the-tune-effect|The Tune effect]]"
+  - "[[08-files|The Tuner's files]]"
+  - "[[09-the-engine|The Tuner's engine]]"
+---
+
+# The Tuner screen
+
+The Tuner is one of the app's eleven screens: the tile named Tuner in the app strip (the bezier icon). It holds one form at a time and has two tools on one board: **Generate** (System) and **Modify** (the Tuner). The screen is loaded when you first open it, not with the app.
+
+![[tuner-generate-screen.png]]
+*The Tuner in Generate: the 24 rolls in the left rail, the board, the System panel in the right rail.*
+
+## Where it opens
+
+| Address | Opens | Code |
+|---|---|---|
+| `#/tune` | a new form, not a file yet | `src/App.jsx` (`PAGES`), `src/editor/pages/Tuner.jsx` |
+| `#/tune/<id>` | the form with that id: one of your files, one of the 24 examples (`ship:tune:<n>`), or a form the Editor just handed over (Open in Tuner) | `openForm()` in `src/tune/TunerScreen.jsx` |
+
+An unknown id opens a new form. A new form becomes a file on its first change, and the address then names it.
+
+## The parts
+
+| Part | What it holds |
+|---|---|
+| Left rail, header | The form's name with its menu (a split button), the saved line, a button that hides the rail |
+| Left rail, Generate | "Systems, 24 rolls": 24 small drawings of System, one per roll; a pick sets `random` |
+| Left rail, Modify | Source: the file the form is read from, with Replace… (the upload button); From the library… |
+| Board | The form and its construction on a light sheet, on the dark stage ([[04-the-board|the board]]) |
+| Right rail, top | The account, Preview (the play button: the form's SVG in a new browser tab), Export; under them the two tabs, Generate and Modify |
+| Right rail, panel | The settings of the tab ([[02-system|System]], [[03-the-tuner|the Tuner]]), then the Readout at the foot |
+
+The Modify tab names the tool (the Tuner); the screen is also called the Tuner. The effect on a shape keeps the word Tune ([[07-the-tune-effect|the Tune effect]]).
+
+## The form's menu
+
+The split button in the left rail's header, and File under the wave mark, hold the same rows.
+
+| Row | Does |
+|---|---|
+| New form | Opens an empty Generate form, named `Untitled <n>`; the one on screen is saved first if it changed |
+| Rename… | Asks for a name |
+| Duplicate | A copy named `<name> copy`, opened at once |
+| Open file… | Picks an SVG or an image and opens it as a new form in Modify |
+| Export… | The export frame ([[06-export|export]]) |
+| Back to library | Goes to `#/library` |
+
+The wave mark's View menu holds Generate, Modify, Shape alone (H), Left rail (`[`) and Right rail (`]`). Cmd+K lists five commands of the screen: Generate, Modify, Export…, Open file…, New form.
+
+## Keys
+
+| Key | Does |
+|---|---|
+| H | Shows the form alone and back again |
+| Space, held | Shows the form alone, filled, while held |
+| `[` and `]` | Hide or show the left and the right rail |
+| Cmd+S | Saves the form now |
+| Cmd+Z | Undo the last change of settings |
+| S | Opens the shortcuts sheet, which has a Tuner heading listing H, `[`, `]`, Cmd+S and Cmd+Z |
+
+Every key but Cmd+S stands down while a field, a menu or a dialog has focus. Space is also left alone while a menu or an overlay is open.
+
+## Saved as you go
+
+There is no Done and no Cancel on this screen. A form is a library file of kind `tune` ([[08-files|the file]]) and is written to its file one second after the last change (a moved setting, a picture read in, a rename). Cmd+S writes at once. The left rail's saved line reads "Not saved yet" until the first write, then "Saved <time ago>", or "Not saved" if the write failed. Switching to another form (New form, Duplicate, Open file…) saves the one on screen first if it changed.
+
+## Undo and Reset
+
+| What | Rule | Code |
+|---|---|---|
+| Cmd+Z | Steps back through the settings of both tabs. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. There is no redo | `createTuneStore` in `src/tune/tune.js` |
+| Reset | A button in Modify's first section (Start here). Puts every setting of the Modify tab back to its start, as one undo step. Generate has no Reset button: Cmd+Z, or move the controls back | `reset` in `src/tune/tune.js`, `TunerPanel` in `src/tune/TunePanel.jsx` |
+
+What is a setting: everything in the panels. The form's name, its source file and the reference image are not undone.
+
+## Code map
+
+| File | What it holds |
+|---|---|
+| `src/editor/pages/Tuner.jsx` | The page box: loads the screen lazily |
+| `src/tune/TunerScreen.jsx` | The screen: address, rails, menus, keys, autosave, export and library windows |
+| `src/tune/TuneMode.jsx` | `TuneBoard` (the stage), `TunePanels` (the panels and the Readout), and the Editor's `TuneStage` and `TuneRail` |
+| `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result of a visit, the effect scale stamp |
+| `src/tune/TunePanel.jsx` | System's and the Tuner's panels, the starts, the 24 rolls |
+| `src/editor/KolboxView.jsx` | The app strip's Tuner tile |

@@ -1,128 +1,168 @@
 ---
-title: kol-fxr — Overview
+title: Overview
 type: index
 status: active
-updated: 2026-11-27
-description: The front door to the kol-fxr vault — what the app is, the stack it runs on, how it ships, its mental model, and a map to every section.
+updated: 2026-11-29
+verified: 2026-11-29
+description: What kol-fxr is today, its 11 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
   - project/kol-fxr
   - domain/architecture
-  - editor/compositor
-  - editor/packaging
+  - editor/screen
 aliases:
   - overview
   - kol-fxr
   - readme
+  - 00-overview
+sources:
+  - src/App.jsx
+  - src/editor/KolboxView.jsx
+  - src/main.jsx
+  - package.json
+  - vite.config.js
+  - vercel.json
+  - api/wrangler.toml
+  - scripts/docs.check.mjs
 related:
-  - "[[01-hierarchy/INDEX|hierarchy]]"
-  - "[[02-layers/INDEX|layers]]"
-  - "[[03-generative/INDEX|generative]]"
-  - "[[04-effects/INDEX|effects]]"
-  - "[[05-parameters-binding/INDEX|parameters-binding]]"
-  - "[[06-camera-motion/INDEX|camera-motion]]"
-  - "[[07-type-family/INDEX|type-family]]"
-  - "[[08-export/INDEX|export]]"
-  - "[[09-media/INDEX|media]]"
-  - "[[10-research/INDEX|research]]"
+  - "[[01-repo-map|repo map]]"
+  - "[[../01-frame/INDEX|frame]]"
+  - "[[../02-home-and-library/INDEX|home and library]]"
+  - "[[../03-files-and-accounts/INDEX|files and accounts]]"
+  - "[[../16-construction/INDEX|construction]]"
+  - "[[../17-phone/INDEX|phone]]"
+  - "[[../../operations/INDEX|operations]]"
+  - "[[../../operations/04-gates/INDEX|gates]]"
+  - "[[../18-research/INDEX|research]]"
 ---
 
-# kol-fxr — Overview
+# Overview
 
-**kol-fxr is the canonical Kolkrabbi vector + generative design editor** — a browser-based compositor where you build a canvas out of stacked layers (shapes, patterns, photos, type, generative loops) and modulate their parameters live. It is the single home that consolidates the scattered `kol-editors/*` prototypes into one codebase, and it ships as a standalone app on Vercel, with a small Cloudflare Worker beside it for the saved-file sync. This page is the map; every subsystem has its own section, linked below.
+fxr is Kolkrabbi's own tool for making images, motion, type and documents in the browser, at `fxr.kolkrabbi.io`. It is one web page with 11 screens, each a place for one kind of work, all drawn on one frame: the same strip at the left, rails, dock and menus.
 
-This vault (`docs/documentation/`) is the human-readable documentation. Agent state and decision records live separately under `.kol/llm-context/` (`ARCHITECTURE.md`, `AGENT-CONTEXT.md`, `history.md`, session logs).
+Everything you make is a file in one library, kept in the browser and, signed in, on an account. A file has one of 8 kinds, and each kind belongs to one screen. The editor that draws a file as layers is one screen of the 11, the File tile.
 
-## What it is
+Under 768 pixels wide the app swaps to screens made for a phone. It is one build on Vercel, with a small Cloudflare Worker beside it for accounts and sync.
 
-| Fact | Detail |
-|---|---|
-| **Role** | The one canonical Kolkrabbi vector/shape + generative editor. New editor work lands here — not in a new repo (ARCHITECTURE §1). |
-| **Render engine** | A **DOM/SVG compositor** — layers are DOM/SVG nodes and canvases, not a single retained-mode canvas engine. **It is NOT Konva** (ARCHITECTURE §4); that engine question is settled. |
-| **Consolidation** | Absorbs the ~5 half-finished prototypes under `kol-apparat/kol-editors/` (`kol-cl-edr`, `kol-draw-3d`, `kol-editor`, `kol-radar`). Those are harvest sources, then retired — not parallel codebases (§1). |
-| **Neutral core + brand layer** | A general-purpose editor; the Kolkrabbi brand identity (currently the color pool feeding palette mode) is a layer on top, not a fork and not baked into core (§3). |
+![[overview-the-app-strip-on-the-editor.png]]
+*The Editor on a desk: the strip of 11 tiles at the far left, then the left rail, the canvas with its dock, and the right rail.*
 
-## Tech stack
+## The 11 screens
 
-| Piece | Choice |
-|---|---|
-| **Framework** | React 19 |
-| **Bundler** | Vite (`vite.config.js` app · `vite.lib.config.js` library) |
-| **Styling** | Tailwind 4 (`@tailwindcss/vite`) |
-| **Package manager** | pnpm |
-| **Design system** | Consumes the published `@kolkrabbi/kol-*` packages (`kol-component`, `kol-framework`, `kol-loader`, `kol-theme`) as a **normal external npm consumer** — no workspace linking, no symlinks (§2). DS updates arrive via version bumps, which also validates the published DS. |
-| **Notable deps** | `paper` (vector geometry), `opentype.js` (glyph outlines), `three` + `pixi.js`/`pixi-filters` (GL/GPU effects), `d3-delaunay`/`d3-force`, `simplex-noise`, `colord`. |
+One tile each, in the strip's order, read from `src/editor/KolboxView.jsx`. The address is what follows the `#` in the browser's address bar.
+
+| Tile | Address | What it is | Section |
+|---|---|---|---|
+| Home | `#/home` | Your own files: places, folders, Create, Open file | [[../02-home-and-library/INDEX\|Home and Library]] |
+| File | `#/editor` | The design editor: pages, frames, layers, paints, tools | [[../04-editor/INDEX\|Editor]] |
+| Media | `#/media` | The media buckets as a page | [[../11-media/INDEX\|Media]] |
+| Library | `#/library` | The examples the app ships, on seven tabs | [[../02-home-and-library/INDEX\|Home and Library]] |
+| Labs | `#/labs` | The bench for one generator or effect | [[../05-generative/INDEX\|Generative]] |
+| Morph | `#/morph` | Steps between looks | [[../05-generative/INDEX\|Generative]] |
+| Randomiser | `#/randomiser` | A short flow that rolls a generator or an effect | [[../05-generative/INDEX\|Generative]] |
+| Monitor | `#/monitor` | A rack of modules patched with cables | [[../12-monitor/INDEX\|Monitor]] |
+| Write | `#/write` | Documents: Text, and Code with Markdown | [[../13-write/INDEX\|Write]] |
+| Type | `#/type` | The type lab: letters built from a centre line and a nib | [[../14-type/INDEX\|Type]] |
+| Tuner | `#/tune` | Rebuilds a form from circles and straight lines | [[../15-tuner/INDEX\|Tuner]] |
+
+The strip also has Settings at its foot and the wave mark at its head. [[../01-frame/01-app-strip-and-addresses|App strip and addresses]] lists every address and sub-address.
+
+## What every screen shares
+
+| Shared | What it is | Where it is written |
+|---|---|---|
+| The frame | The strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts, windows, Dark, Light and System | [[../01-frame/INDEX\|Frame]] |
+| One library | Every file of every screen, with folders, Trash, stars and versions; Home lists yours, the Library the shipped examples | [[../02-home-and-library/INDEX\|Home and Library]], [[../03-files-and-accounts/INDEX\|Files and accounts]] |
+| One account | Optional. Signed in, the library syncs through the Worker; signed out, it stays in this browser | [[../03-files-and-accounts/04-the-account\|The account]] |
+| One construction style | The six marks the Tuner and Type draw every guide, joint and measure with | [[../16-construction/INDEX\|Construction]] |
+| A phone's own screens | Home, Settings, signing in and a design file, under 768 wide | [[../17-phone/INDEX\|Phone]] |
+
+## The stack
+
+Read from `package.json`. The scripts run with pnpm.
+
+| Part | Choice | Version |
+|---|---|---|
+| Framework | React | ^19.2.8 |
+| Router | react-router-dom, only to split `/output` from the app | ^7.18.2 |
+| Bundler | Vite with `@vitejs/plugin-react` and `vite-plugin-svgr` | ^8.2.1 |
+| Styling | Tailwind with `@tailwindcss/vite`, over the KOL theme and `src/editor/kolbox.css` | ^4.3.3 |
+| Package manager | pnpm | |
+| Worker | Cloudflare Worker and D1, with wrangler | ^4.148.0 |
+| Design system | The `@kolkrabbi/kol-*` packages, from npm, pinned exact | 10 packages |
+
+The 10 KOL packages with their pins, and the notable dependencies, are in [[01-repo-map|the repo map]].
 
 ## How it ships
 
-> [!warning] Since 2026-11-27 (plan 55) the editor is the published `@kolkrabbi/design-editor` 0.48.0 under its kolbox style, mounted by `src/App.jsx`; the local source below sits in `_tmp/2026-11-27-local-editor/` until plan 55 W5 takes it back. Paths in this doc under `src/editor/`, `src/loops/` and the rest describe that retired tree.
+One build, two services. `package.json` has one `build` script (`vite build`) and no library build.
 
-The editor is this repo's own source (`src/index.jsx` and below). From 2026-09-03 to 2026-10-08 it lived in kol-ds-ui as `@kolkrabbi/design-editor` and came back here as a dependency; on 2026-10-08 the source returned (plan 06) and nothing is published from either side for this app.
-
-| | **standalone app** | **library sync API** |
+| | App | Worker |
 |---|---|---|
-| **Target** | Vercel — `fxr.kolkrabbi.io` | Cloudflare Worker `kol-fxr-api` — `fxr-api.kolkrabbi.io` |
-| **Entry** | `src/main.jsx` → `src/App.jsx` → the router: `AppLayout` (kol-shell's `AppHub`) over Home · Library · Settings and the three chromes; `/output` outside it | `api/src/index.js` over D1 `kol-fxr` |
-| **Build** | `pnpm build` (`vite.config.js`) | `pnpm api:deploy` (`api/wrangler.toml`) |
-| **Reaches the other** | only when `VITE_FXR_API` names the API and the user signs in from the rail | — |
+| Where | Vercel, `fxr.kolkrabbi.io` | Cloudflare, `kol-fxr-api` at `fxr-api.kolkrabbi.io` |
+| Source | `src/main.jsx`, then `src/App.jsx` | `api/src/index.js` over D1 `kol-fxr` |
+| Build or deploy | `pnpm build` makes `dist/`; Vercel builds on a push to `main` | `pnpm api:deploy` |
+| Holds | The editor and every screen | Accounts, the synced library, versions |
 
-`vite.lib.config.js`, `build:lib` and `src/index.lib.css` are the embeddable build's and are vestigial for this app.
+The Worker is reached only when `VITE_FXR_API` names it; without it the library stays in the browser and Sign in says accounts are not set up. The `/output` route is part of the same build. Media comes through a same-origin `/media` rewrite (`vercel.json`; `vite.config.js` in dev), because the bucket sends no cross-origin headers and a picture loaded from it directly would taint every filter and export.
 
-**`mediaProxyBase` is load-bearing.** The media CDN (`media.kolkrabbi.io`) sends no CORS headers, so a cross-origin media load taints the canvas and breaks photo filters + export. Both modes proxy `/media/*` same-origin — the app via `vite.config.js` (dev) and `vercel.json` (prod), an embedder by standing up its own rewrite and passing its path to `<DesignEditor mediaProxyBase />`.
+[[../../operations/01-services/INDEX|Services]] has the Worker's routes and tables.
 
-## Mental model
+### Decisions that hold
 
-The whole app is one idea repeated at different scales:
-
-- **Canvas / frame + layers.** A frame (sized, themeable fill, optional infinite backdrop + rulers/guides) holds an ordered, nestable stack of layers. Layer state, boolean/reparent/flatten ops live in `src/editor/compose/state.jsx`.
-- **Content hierarchy: METHOD > TYPE > CATEGORY > PRESET.** Every generative family, effect, and modulation source sits at a fixed depth so hundreds of presets never feel like hundreds of anything — each step is one short list. This is the structural backbone; see [[01-hierarchy/INDEX|hierarchy]].
-- **Layer types.** `background` · `pattern` · `photo` · `shape` · `text` · `path` · `bool` (non-destructive booleans) · `group` · `loop` (generative) · `kinetic` (type) · `misc` (Para Type). See [[02-layers/INDEX|layers]].
-- **Additive systems.** Generative catalogs, effects/filter chains, parameter binding, and export are layered on top of the vector base — never baked into core, so each grows independently. See [[03-generative/INDEX|generative]], [[04-effects/INDEX|effects]], [[05-parameters-binding/INDEX|parameters-binding]], [[08-export/INDEX|export]].
-
-## Repo layout (post-migration)
-
-Converged onto the `.kol/` convention (2026-07-08) — agent machinery hidden, `docs/` a pure documentation vault.
-
-| Path | Holds |
+| Decision | What it means |
 |---|---|
-| `.kol/llm-context/` | Agent state: `ARCHITECTURE.md`, `AGENT-CONTEXT.md`, `history.md`, `plan.md`, `session-log/`, `session-bridge/`. |
-| `.kol/docs-framework/` | The kol-docs spec every doc in this vault conforms to (conventions, archetypes, tags). |
-| `docs/documentation/` | **This vault** — the numbered human-readable sections below. |
-| `src/` | Application source (see the key-files table). |
-| `api/` | The D1 Worker — `wrangler.toml`, `schema.sql`, `src/index.js`; `.dev.vars` (gitignored) holds the local secret. |
-| root | `LLM_RULES.md` (boot pointer), `vite.config.js`, `vite.lib.config.js` (vestigial), `package.json`. |
+| One editor repo | New editor work lands here; older prototypes are sources, not codebases |
+| The editor is this repo's source | Copied in on 2026-11-27 from the design system's editor package (0.49.1) and changed here. Nothing is published from here |
+| The design system is consumed, not linked | KOL packages arrive by version bump, pinned |
+| A neutral editor with a brand layer | The Kolkrabbi colours feed palette mode and are a layer on top, not a fork |
+| Re-skin an engine, never swap the interface | Taking a feature from a prototype means porting its engine and restyling it |
+| Shape editing before effects | Effects and image fills are additive, never baked into the core |
 
-## The sections
+## Where things are in the repo, and the Dev pages
 
-| Section | What it covers |
+[[01-repo-map|The repo map]] counts every folder of `src/` (16 folders, 901 files with the 8 loose ones), tables what is outside it, and lists the Dev pages under `#/dev`.
+
+## The map of this vault
+
+The subject is `docs/documentation/`, 19 sections in the order the app is met. The machinery is `docs/operations/`, 5 entries: [[../../operations/INDEX|operations]]. Counts include INDEX files.
+
+| # | Section | What it holds | Docs |
+|---|---|---|---|
+| 00 | This page, and [[01-repo-map\|the repo map]] | What fxr is, and where its code is | 2 |
+| 01 | [[../01-frame/INDEX\|Frame]] | What every screen shares | 8 |
+| 02 | [[../02-home-and-library/INDEX\|Home and Library]] | Your files, and the shipped examples | 5 |
+| 03 | [[../03-files-and-accounts/INDEX\|Files and accounts]] | A file, saving, versions, the account, every storage key | 7 |
+| 04 | [[../04-editor/INDEX\|Editor]] | The File screen | 10 |
+| 05 | [[../05-generative/INDEX\|Generative]] | Loops, generate styles, Labs, the Randomiser, Morph | 10 |
+| 06 | [[../06-effects/INDEX\|Effects]] | The filter chain, the three tiers, Layer Effects | 10 |
+| 07 | [[../07-parameters-and-binding/INDEX\|Parameters and binding]] | Schema, bind dots, sources, expressions | 4 |
+| 08 | [[../08-motion/INDEX\|Motion]] | Camera, transport, timeline, keyframes | 4 |
+| 09 | [[../09-type-layers/INDEX\|Type layers]] | Text, kinetic type and Para Type as layers | 4 |
+| 10 | [[../10-export/INDEX\|Export]] | Sizing, formats, batch, record, clocks | 8 |
+| 11 | [[../11-media/INDEX\|Media]] | Pictures, clips and the camera; the Media screen | 5 |
+| 12 | [[../12-monitor/INDEX\|Monitor]] | The rack and patches as files | 5 |
+| 13 | [[../13-write/INDEX\|Write]] | Text and Code, the page, a document as a file | 6 |
+| 14 | [[../14-type/INDEX\|Type]] | The type lab | 10 |
+| 15 | [[../15-tuner/INDEX\|Tuner]] | System, the Tuner, the Tune effect | 10 |
+| 16 | [[../16-construction/INDEX\|Construction]] | The six marks | 1 |
+| 17 | [[../17-phone/INDEX\|Phone]] | The phone's screens | 4 |
+| 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07, kept as written | 4 |
+
+[[../INDEX|The documentation index]] has the same map with each section's status.
+
+## How these docs are kept true
+
+`pnpm docs:check` reads the whole vault against the code. It finds a backticked path that does not exist, a link that does not resolve, a missing frontmatter key, a route, strip tile or storage key named nowhere, and the retired words. It exits 1 on any finding. It is one of the gates that closes a piece of work: [[../../operations/04-gates/INDEX|gates]].
+
+A doc is corrected in the same change as the code it describes. Every doc names the code it was read from in `sources:` and the day it was checked in `verified:`.
+
+## Code map
+
+| File | What it holds |
 |---|---|
-| **00-overview** | This page — what the app is, stack, ship modes, mental model, the map. |
-| [[01-hierarchy/INDEX|hierarchy]] | The METHOD > TYPE > CATEGORY > PRESET content model — the structural backbone. |
-| [[02-layers/INDEX|layers]] | The layer types and the layer state / nesting / boolean model. |
-| [[03-generative/INDEX|generative]] | Generative families and presets (the `loops/taxonomy.js` catalogs). |
-| [[04-effects/INDEX|effects]] | Filter chains (`layer.filters[]`) and the lazy Pixi GPU filter tier. |
-| [[05-parameters-binding/INDEX|parameters-binding]] | Parameters and modulation binding — time, mouse, layer, audio, MIDI, LFO, gamepad, expression. |
-| [[06-camera-motion/INDEX|camera-motion]] | Camera, keyframes, transport, and motion. |
-| [[07-type-family/INDEX|type-family]] | The type family — text, kinetic type, and Para Type (misc). |
-| [[08-export/INDEX|export]] | Export — aspect/@Nx sizing, PNG/SVG/webm, batch multi-size zip. |
-| [[09-media/INDEX|media]] | Media library, webcam, OS drag-drop, and clip persistence. |
-| [[10-research/INDEX|research]] | RFCs and decision history (render-fork, param-graph, engine call). |
-
-## Key source files
-
-Where to start reading, per subsystem (full table in `.kol/llm-context/AGENT-CONTEXT.md`):
-
-| File | Role |
-|---|---|
-| `src/App.jsx` | Standalone host — gates `?view=output` / `?view=desktop` / `?view=mobile`, touch-primary → `MobileView`, else `<Editor/>`. |
-| `src/editor/mobile/` | Mobile generative chrome — `MobileView` (entry/category/live screens over the `OutputStage`), `MobileOverlay` (scoped rolls, download, hide-UI), `device.js` (coarse-pointer gate + tablet desktop opt-in). |
-| `src/index.jsx` | The editor's entry — `DesignEditor`, the chromes, and every export the app's pages import (`./index.jsx`, not a package). |
-| `src/AppLayout.jsx` | kol-shell's `AppHub`: the rail (labs' rows spliced under Labs, Sign in above Settings), Home (chromes signed out, your files signed in), Settings. |
-| `src/editor/library/` | The saved library — `LibraryProvider`, the Files dialog, the D1 sync (`libraryApi`, `mergeRemote`, `libraryOps`), `OpenFromUrl`. |
-| `src/editor/morph/` | The Morph tab — a morph file's steps, the two-door picker, the builder (`buildMorph`). |
-| `_tmp/2026-11-28-old-chrome/src/components/NewFileDialog.jsx` | New File's four doors — Editor · Labs · Randomiser · Morph. |
-| `_tmp/2026-11-28-old-chrome/src/editor/Editor.jsx` | Provider stack (library/tool/compose/palette/pattern/type) + Compose + ColorModesWindow (the palette generator). |
-| `src/loops/taxonomy.js` | `GENERATIVE_TREE` / `MISC_TREE` / `PICKER_TREE` — the TYPE level as data. |
-| `src/editor/compose/state.jsx` | Layer state, `LAYER_TYPES`, boolean / reparent / flatten actions. |
-| `src/editor/compose/CanvasArea.jsx` | Pointer router — tool gestures + keymap. |
-| `src/editor/compose/inspectors/` | Rail surfaces — `LoopPicker`, `KineticPanel`, `TextPanel`, `PatternPanel`, `EffectsPanel`. |
-| `src/index.css` | Tailwind import + published DS imports (token/DS wiring). |
+| `src/main.jsx` | The entry that mounts the app |
+| `src/App.jsx` | The router, the old paths, the host's pages, the account |
+| `src/editor/KolboxView.jsx` | The strip's 11 tiles (`SPACES`), the hash routing, the Option and digit keys |
+| `package.json` | Scripts and pinned dependencies |
+| `vite.config.js`, `vercel.json` | Plugins and the `/media` proxy; the rewrites on the live host |
+| `scripts/docs.check.mjs` | The docs gate |

@@ -8,6 +8,8 @@
 // pixel size / aspect).
 
 import { RD_MODELS, RD_PALETTES, MODEL_DEFAULTS } from './models.js'
+import { frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
+import { mulberry32 } from '../gl/rng.js'
 
 const rgbStops = (hexes) => hexes.map((h) => {
   const n = parseInt(h.slice(1), 16)
@@ -83,7 +85,8 @@ export default class RDEngine {
     }
   }
 
-  reseed(rand = Math.random) {
+  /* seeded (plan 75 1.1): the same seed gives the same field; `seedN` is set by the host from the file */
+  reseed(rand = mulberry32(this.seedN ?? 1)) {
     const { n, u, v, model, seedStyle } = this
     const noise = model.noise || 0
     for (let i = 0; i < n * n; i++) {
@@ -205,11 +208,11 @@ export default class RDEngine {
   start() {
     if (this.raf) return
     const tick = () => {
-      this.raf = requestAnimationFrame(tick)
+      this.raf = clockFrame(tick)
       if (!this.paused) this.step()
       this.render()
     }
-    this.raf = requestAnimationFrame(tick)
+    this.raf = clockFrame(tick)
   }
 
   // ── export ──
@@ -223,7 +226,7 @@ export default class RDEngine {
   }
 
   dispose() {
-    if (this.raf) cancelAnimationFrame(this.raf)
+    if (this.raf) cancelFrame(this.raf)
     this.raf = null
   }
 }

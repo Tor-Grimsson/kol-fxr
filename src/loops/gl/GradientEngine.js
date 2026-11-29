@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { gradientVertex, gradientFragment, bgVertex, bgFragment } from './gradientShaders.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* GradientEngine — one renderer, one WebGL context. Grid mode renders every
  * variation into its own scissored viewport (the three.js multi-scene
@@ -60,8 +61,8 @@ export default class GradientEngine {
     this.idx = 0
     this.globals = { glow: 0.6, grain: 0.06, speed: 1, paused: false, bg: 0.85, bgStyle: 0 }
     this.time = 0
-    this.last = performance.now()
-    if (this.autoLoop) this.raf = requestAnimationFrame(this.loop)
+    this.last = clockNow()
+    if (this.autoLoop) this.raf = clockFrame(this.loop)
   }
 
   buildTile(spec) {
@@ -173,8 +174,8 @@ export default class GradientEngine {
   frame(dt) { this.step(dt) }
 
   loop = () => {
-    this.raf = requestAnimationFrame(this.loop)
-    const now = performance.now()
+    this.raf = clockFrame(this.loop)
+    const now = clockNow()
     const dt = (now - this.last) / 1000
     this.last = now
     this.step(dt)
@@ -248,7 +249,7 @@ export default class GradientEngine {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf)
+    cancelFrame(this.raf)
     this.controls.dispose()
     for (const tile of this.tiles) {
       tile.material.dispose()

@@ -302,6 +302,15 @@ export function driveEngine(def, engine, { u, dt }) {
   }
 }
 
+/* A new epoch (stop, rewind, a render's start, plan 75 1.1): a free-running engine's own time, and its buffers where it
+ * keeps any, start over, so the same file gives the same frames. */
+export function resetEngine(def, engine) {
+  if (!engine) return
+  if (typeof engine.reset === 'function') engine.reset()
+  else if (typeof engine.resetTime === 'function') engine.resetTime()
+  else if (typeof engine.time === 'number') engine.time = 0
+}
+
 export function destroyEngine(engine) {
   if (!engine) return
   for (const [id, e] of LIVE) if (e === engine) LIVE.delete(id)

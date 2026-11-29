@@ -23,6 +23,7 @@
  * backdrop inside a filter (SVG has no BackgroundImage), so a below effect blends Normal.
  * ponytail: Profile curves, the Offset Tool and extra 3D lights are not built — named in the plan.
  */
+import { stamp } from '../params/clock.js'
 
 const BLENDS = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn',
   'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity']
@@ -100,7 +101,7 @@ export const effectDef = (id) => LAYER_EFFECTS.find((e) => e.id === id) ?? null
 const BELOW = ['outerShadow', 'outerGlow']
 const ABOVE = ['colorOverlay', 'gradientOverlay', 'innerShadow', 'innerGlow', 'bevel', 'threeD', 'outline']
 
-const newKey = () => `fx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+const newKey = () => `fx-${stamp().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 export function makeEffect(id, enabled = true) {
   const def = effectDef(id)
   const params = {}

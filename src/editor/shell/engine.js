@@ -114,7 +114,7 @@ export { CANVAS_W, CANVAS_H } from '../compose/state.jsx'
    Output, File), the eyedropper's own canvas pick, the timeline's pin, clock and tracks */
 export { default as KolLogo, KOL_LOGO_VARIANTS, KOL_LOGO_NATURAL_DIMS } from '../../brand/logos/KolLogo.jsx'
 export { listMedia, mediaSrc, isImageType, isVideoType, bucketOptions, DEFAULT_BUCKET } from '../library/mediaLibrary.js'
-export { buildLayersSvg } from '../compose/build.js'
+export { buildLayersSvg, snapScaleOf } from '../compose/build.js'
 export { pickFromCanvas } from '../color/canvasEyedropper.js'
 export { useTransport } from '../params/transport.js'
 export { toggleTimelinePinned } from '../params/timelinePinned.js'

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { previewDpr } from '../../editor/lib/previewScale.js'
+import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
 /* SynthEngine — shared base for the "Synth" image-effect family (analog
  * video-synthesis lineage: trails, slitscan, Rutt-Etra scan, disco). Ported
@@ -41,7 +42,7 @@ export default class SynthEngine {
     this.renderer.setClearColor(0x000000, 0) // transparent → the stage bg shows through
     this.params = {}        // plain numerics/strings (no expression resolve)
     this.time = 0
-    this.last = performance.now()
+    this.last = clockNow()
     this.tex = null
     this.imageAspect = 1
     this.w = 1
@@ -120,13 +121,13 @@ export default class SynthEngine {
   start() {
     if (!this.autoLoop || this._raf) return
     const loop = () => {
-      this._raf = requestAnimationFrame(loop)
-      const now = performance.now()
+      this._raf = clockFrame(loop)
+      const now = clockNow()
       const dt = Math.min(0.05, (now - this.last) / 1000) // clamp huge gaps (tab switch)
       this.last = now
       this.step(dt)
     }
-    this._raf = requestAnimationFrame(loop)
+    this._raf = clockFrame(loop)
   }
 
   // PNG = the current on-screen canvas as-is (preserves the accumulated state of
@@ -154,7 +155,7 @@ export default class SynthEngine {
   }
 
   dispose() {
-    if (this._raf) cancelAnimationFrame(this._raf)
+    if (this._raf) cancelFrame(this._raf)
     this._raf = null
     this._dispose?.()
     if (this.tex) this.tex.dispose()

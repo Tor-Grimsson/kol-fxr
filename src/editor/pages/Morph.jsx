@@ -245,7 +245,7 @@ function Screen() {
       canvasFooter={timelineOn && <MorphTimeline morph={morph} onClose={() => setTimelineOn(false)} />}
       toolbar={!timelineOn && <MorphTransport onTimeline={() => setTimelineOn(true)} />}
       left={<RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={rows} onPick={(r) => r.run?.()} /></RailResize>}
-      right={<RailResize token="kol-kolbox-rail-right" side="right"><RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export-png')} />}>{editing != null && layer ? (
+      right={<RailResize token="kol-kolbox-rail-right" side="right"><RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>{editing != null && layer ? (
         /* a step being edited: its own fields, the Labs bodies writing to the step on the stage; the header's arrow goes
            back to the morph's settings */
         <RightRail

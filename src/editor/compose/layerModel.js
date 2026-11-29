@@ -5,6 +5,7 @@ import { vehicleOf as lineSwellVehicle } from '../../generate/lineSwell/row.js'
 import { gradientOf } from './gradient'
 import { paintAt, paintDraws, paintPatch } from './paintSlot'
 import { DEFAULT_SHAPE_ID, SHAPE_OPTIONS } from '../modes/pattern/shapes'
+import { stamp } from '../params/clock.js'
 
 /**
  * THE LAYER MODEL (plan-2026-11-18-kolbox-system W22, his words: "layers are shapes, text and frames; the rest is a
@@ -69,7 +70,7 @@ const CHAIN_KEYS = ['filters', 'effects', 'effectsRefW', 'effectsFillOpacity']
 
 const pick = (o, keys) => { const out = {}; for (const k of keys) if (o[k] !== undefined) out[k] = o[k]; return out }
 const omit = (o, keys) => { const out = { ...o }; for (const k of keys) delete out[k]; return out }
-const newKey = () => `ct-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+const newKey = () => `ct-${stamp().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 
 /* a content row for a type, from the old layer's own fields (or the defaults a fresh one gets) */
 export const makeContent = (type, params = {}) => ({ key: newKey(), type, enabled: true, params })

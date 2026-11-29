@@ -11,7 +11,7 @@ import { Growth, densityFrom, SIM_W, waveAt, playedClock } from '../loops/growth
 
 let sim = null
 let simKey = ''
-const waveClock = playedClock()
+let waveClock = playedClock()   /* restarts with the sim (plan 75 1.1) */
 let lastSrc = null
 
 const ensure = (src, w, h, p) => {
@@ -21,6 +21,7 @@ const ensure = (src, w, h, p) => {
   sim = new Growth({ w: SIM_W, h: SIM_W * h / w, density: densityFrom(src, 160, p.invert), rand: mulberry32((p.variant ?? 1) >>> 0) })
   sim.seed()
   simKey = key
+  waveClock = playedClock()
 }
 
 export default {

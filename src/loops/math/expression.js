@@ -29,7 +29,7 @@ const HELPERS = `
       wave=function(x){return(sin(x)*0.5+0.5)*max},
       saw=function(x){return(x%1)*max},
       pulse=function(x,w){w=w||0.5;var p=((x%1)+1)%1;return p<w?max:0},
-      rand=function(){return Math.random()*max},
+      __n=0,rand=function(){var x=sin(t*12.9898+(++__n)*78.233)*43758.5453;return(x-floor(x))*max},
       tri=function(x){var p=((x%1)+1)%1;return(p<0.5?p*2:(1-p)*2)*max},
       ease=function(x,c){c=c||2;var p=((x%1)+1)%1;var v=p<0.5?p*2:(1-p)*2;return pow(v,c)*max},
       bell=function(x){var p=((x%1)+1)%1;return Math.exp(-pow((p-0.5)*6,2))*max},

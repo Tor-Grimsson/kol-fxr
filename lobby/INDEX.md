@@ -73,6 +73,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🔵 | [local-folder-replaces-tmp](outbox/local-folder-replaces-tmp.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none |
 | 🔵 | [KolboxDropdownOpensUnder](outbox/KolboxDropdownOpensUnder.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump; Write's pickers go back to the plain Dropdown and `DropdownUnder` (`src/writer/parts.jsx`) retires to `_tmp/` |
 | 🔵 | [PromptEnterReopensItsOpener](outbox/PromptEnterReopensItsOpener.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump; drop Write's work-round on Folder › New folder… |
 | 🔵 | [KolboxCaretOnePxLine](outbox/KolboxCaretOnePxLine.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | when it returns: bump kol-component and kol-theme; read the four chevrons' line again (plan 66 13.1) |
@@ -195,6 +196,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | Date | Event |
 |---|---|
+| 2026-11-29 | 🔵 **`local-folder-replaces-tmp` filed into dotfiles** — his ask to make `_local/` the rule for every repo; fxr's build (plan 75 W4) is the reference. |
 | 2026-11-29 | 🔵 **`LogoShapes` and `LogoShapesReorganized`: the tuner half built here** (plan 73) — the engine ported into `src/tune/engine/` from the reorganized canvas, fxr's own board, one settings list equal to the audit's, Reset, drags written back, the 151-mark library, the export frame; **both stay open**: the line effects' half waits for a plan of its own |
 | 2026-11-28 | 🔵 **`LogoShapes` and `LogoShapesReorganized` forwarded from kol-ds-ui** — filed by kol-branding, sent on here on the user's word |
 | 2026-11-28 | **`KolboxDropdownOpensUnder` and `PromptEnterReopensItsOpener` filed to kol-ds-ui** — plan 66 12.1 and 6.2 |
