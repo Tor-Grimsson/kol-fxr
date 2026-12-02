@@ -1,7 +1,7 @@
 // the one runnable check — `node src/editor/nav/spaces.check.mjs` (plan 77 1.8): one list of screens, read everywhere
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { SPACES, spaceWord } from './spaces.js'
+import { deskOnly, screenOf, SPACES, spaceWord } from './spaces.js'
 
 const here = new URL('.', import.meta.url).pathname
 const routes = readFileSync(here + '../../App.jsx', 'utf8')
@@ -15,4 +15,9 @@ for (const f of ['../KolboxView.jsx', '../search/ModalSearchHost.jsx', '../ui/Me
   assert.ok(!/label: 'Randomiser'/.test(src), `${f} keeps its own screen list`)
 }
 assert.equal(spaceWord('/tune'), 'tune')
+/* the phone's places (plan 80): files, Labs and the Randomiser stay; the rest draw GatePhone's card */
+assert.equal(screenOf('/write/abc'), '/write')
+assert.equal(screenOf('/home/start'), '/home')
+for (const p of ['/home', '/home/start', '/editor', '/labs', '/morph', '/randomiser', '/settings']) assert.ok(!deskOnly(p), `${p} is a phone place`)
+for (const p of ['/monitor', '/write/abc', '/type', '/tune', '/library', '/media']) assert.ok(deskOnly(p), `${p} is desk only`)
 console.log(`spaces: ${SPACES.length} screens, ${pages.length + 4} routed, 3 of 3 lists read the one`)

@@ -104,7 +104,7 @@ The File menu's file rows and the autosave are [[../03-files-and-accounts/INDEX|
 
 ## How the screen is put together
 
-`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. They turn on layer model 3 and frames as objects, which are what the rest of this section describes. Inside, `EditorShell` lays out the left rail, the canvas, the right rail, the dock and the timeline. Under 768 px wide the canvas goes on top, the timeline under it and both rails stack below at half the display height. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap.
+`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. They turn on layer model 3 and frames as objects, which are what the rest of this section describes. Inside, `EditorShell` lays out the left rail, the canvas, the right rail, the dock and the timeline. Under 768 px wide the canvas goes on top and takes what is left, the dock in the column under it, the timeline under that and both rails stack below, up to half the display height. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap.
 
 The state is one store, `ComposeStateProvider` in `src/editor/compose/state.jsx`: the pages, the layers, the selection, the undo history. Every write goes through it, and one gesture is one undo step.
 

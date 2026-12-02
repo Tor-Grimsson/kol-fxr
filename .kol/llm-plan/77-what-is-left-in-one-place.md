@@ -137,7 +137,7 @@ The cause: fxr's screens are addressed one at a time (`#/…` in `src/editor/Kol
 - The tabs button at the strip's right opens the panel of his shot: a search field (⇧⌘Y), Tabs in this window, Recently closed with ⇧⌘T on its first row; typing filters both lists; Enter opens.
 - **Acceptance:** ⇧⌘Y opens the panel with the field focused; typing three letters of a file's name leaves only matches; Enter on a closed one reopens it as a tab; Escape closes the panel.
 
-## W6 — Zipped to another drive — PARKED: needs his ruling on the drive and how often (plan 75 4.5)
+## W6 — Zipped to another drive — ✅ done by him 2026-12-02 (plan 75 4.5): `_local/retired/` archived off this disk, emptied here
 
 ## Results
 

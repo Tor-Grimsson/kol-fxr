@@ -59,7 +59,7 @@ A window titled **Media** that reads the same client as the [[01-the-media-scree
 |---|---|
 | Bucket | A dropdown of the buckets, as on the screen |
 | Crumbs | The bucket, then each folder |
-| Views | Columns (the default, one column per folder level then the pick's preview), Rows, Grid |
+| Views | Columns (the default, one column per folder level then the pick's preview), Rows, Grid. Under 768 none of them: one level at a time (Back in the list and the path), each row 56 high with a 40 picture, the pick lit in the accent tint and shown in a preview over the footer, a second tap on it is Use; the window takes the display's height (plan 79 2.2) |
 | Search | An icon opening a field, `Search this bucket`: finds by name in place |
 | Row size | A slider, 48 to 192 in steps of 8, the size of the tiles |
 | Filter, Display settings | Shown dimmed, each with a tooltip saying it lives in the Library |

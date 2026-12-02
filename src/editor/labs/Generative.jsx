@@ -48,6 +48,10 @@ function Picker({ layer, tree = PICKER_TREE }) {
     })
   }
   const step = (dir) => { const pt = stepPreset(layer, dir); if (pt) updateLayer(layer.id, pt) }
+  /* Type and Category step as Preset does (plan 79 3.3), round the ends */
+  const next = (list, at, dir) => list[(list.indexOf(at) + dir + list.length) % list.length]
+  const toType = (t) => { if (t) apply(presetsInGroup(t.groups[0])[0], t.groups[0]) }
+  const toSub = (s) => apply(presets.find((p) => p.sub === s))
   const mixedPreset = useMixed((v) => v.presetId ?? null)
   return (
     <>
@@ -55,7 +59,12 @@ function Picker({ layer, tree = PICKER_TREE }) {
         <LabeledControl variant="kolbox" horizontal label="Type">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {parent
-              ? <Dropdown variant="kolbox" className="min-w-0" value={parent.label} options={tree.map((t) => t.label)} onChange={(l) => { const t = tree.find((x) => x.label === l); if (t) apply(presetsInGroup(t.groups[0])[0], t.groups[0]) }} />
+              ? (
+                <div className="flex min-w-0 items-center gap-2">
+                  <DropdownStepper variant="kolbox" value={parent.label} options={tree.map((t) => t.label)} onChange={(l) => toType(tree.find((x) => x.label === l))}
+                    onStep={(d) => toType(next(tree, parent, d))} prevLabel="Previous type" nextLabel="Next type" />
+                </div>
+              )
               : <span className="text-label text-muted">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
             {parent && parent.groups.length > 1 && (
               <Dropdown variant="kolbox" className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
@@ -64,9 +73,11 @@ function Picker({ layer, tree = PICKER_TREE }) {
         </LabeledControl>
       )}
       {subs.length > 1 && (
-        <LabeledControl variant="kolbox" horizontal label="Category"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={sub} options={subs} onChange={(s) => apply(presets.find((p) => p.sub === s))} /></LabeledControl>
+        <LabeledControl variant="kolbox" horizontal label="Category">
+          <DropdownStepper variant="kolbox" value={sub} options={subs} onChange={toSub} onStep={(d) => toSub(next(subs, sub, d))} prevLabel="Previous category" nextLabel="Next category" />
+        </LabeledControl>
       )}
-      <LabeledControl variant="kolbox" label={mixedLabel('Preset', mixedPreset)}>
+      <LabeledControl variant="kolbox" horizontal label={mixedLabel('Preset', mixedPreset)}>
         <DropdownStepper variant="kolbox" value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
           onStep={step} prevLabel="Previous preset (H)" nextLabel="Next preset (L)" />
         <AboutButton about={aboutOf(loopById(layer.loopId), false)} />

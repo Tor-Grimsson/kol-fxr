@@ -5,7 +5,7 @@ import {
   useComposeState, useLabsKeys, useLabsLayer, useLayerEdit, useRollSeed,
 } from './engine.js'
 import { CommitInput, OffOn } from './Params.jsx'
-import { Button, ButtonGroup, Dropdown, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleCheckbox, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleCheckbox, ColorInputRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -267,16 +267,23 @@ export default function KineticBody({ layer, tab, editor = false }) {
 function KineticPicker({ current, onPick, mixed }) {
   const type = KINETIC_TREE.find((t) => t.subs.includes(current.sub)) ?? KINETIC_TREE[0]
   const firstOf = (sub) => KINETIC_PRESETS.find((p) => p.sub === sub)
+  /* each level steps as Generate's does (plan 79 3.3), round the ends */
+  const next = (list, at, dir) => list[(list.indexOf(at) + dir + list.length) % list.length]
+  const toType = (t) => { if (t) onPick(firstOf(t.subs[0])) }
+  const presets = KINETIC_PRESETS.filter((p) => p.sub === current.sub)
   return (
     <>
       <LabeledControl variant="kolbox" horizontal label="Type">
-        <Dropdown variant="kolbox" className="min-w-0 flex-1" value={type.label} options={KINETIC_TREE.map((t) => t.label)} onChange={(l) => { const t = KINETIC_TREE.find((x) => x.label === l); if (t) onPick(firstOf(t.subs[0])) }} />
+        <DropdownStepper variant="kolbox" value={type.label} options={KINETIC_TREE.map((t) => t.label)} onChange={(l) => toType(KINETIC_TREE.find((x) => x.label === l))}
+          onStep={(d) => toType(next(KINETIC_TREE, type, d))} prevLabel="Previous type" nextLabel="Next type" />
       </LabeledControl>
       <LabeledControl variant="kolbox" horizontal label="Category">
-        <Dropdown variant="kolbox" className="min-w-0 flex-1" value={current.sub} options={type.subs} onChange={(s) => onPick(firstOf(s))} />
+        <DropdownStepper variant="kolbox" value={current.sub} options={type.subs} onChange={(s) => onPick(firstOf(s))}
+          onStep={(d) => onPick(firstOf(next(type.subs, current.sub, d)))} prevLabel="Previous category" nextLabel="Next category" />
       </LabeledControl>
       <LabeledControl variant="kolbox" horizontal label={mixedLabel('Preset', mixed)}>
-        <Dropdown variant="kolbox" className="min-w-0 flex-1" value={current.id} options={KINETIC_PRESETS.filter((p) => p.sub === current.sub).map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => onPick(KINETIC_PRESETS.find((p) => p.id === id))} />
+        <DropdownStepper variant="kolbox" value={current.id} options={presets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => onPick(KINETIC_PRESETS.find((p) => p.id === id))}
+          onStep={(d) => onPick(next(presets, presets.find((p) => p.id === current.id) ?? presets[0], d))} prevLabel="Previous preset" nextLabel="Next preset" />
       </LabeledControl>
     </>
   )

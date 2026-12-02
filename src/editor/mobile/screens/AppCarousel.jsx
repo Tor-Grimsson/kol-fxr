@@ -36,16 +36,21 @@ const APPS = [
    window's height lets it be (his, 2026-11-28: "give me bigger cards"), 62% of it and never over 640. The card is its
    width plus 41 high (16, the square picture, 20, the 21 title, 16; the desk's title is 28, so plus 48); the next card
    stands a little under one width along. */
-const widthOf = (large, desk) => (desk ? Math.round(Math.min(640, window.innerHeight * 0.62)) : large ? 344 : 200)
+/* the phone's landing card (plan 79 1.4): 72 % of the display high, its picture the phone still's 390 by 844, the card that
+   picture's width and 16 a side; the title row is 41, the card's padding 32 */
+const PHONE_H = () => Math.round(window.innerHeight * 0.72)
+const widthOf = (large, desk) => (desk ? Math.round(Math.min(640, window.innerHeight * 0.62)) : large ? Math.round((PHONE_H() - 73) * 390 / 844 + 32) : 200)
 /* `items`: what the row holds, [{ id?, label, icon?, still?, to? | run? }]; the apps when none is given (the landing's
    picker hands in a library group's files instead). `api`: a ref the row fills with { step(n), open() }, so the landing's arrows
    and keys can move it a card at a time and its button can open the centre card. */
-export default function AppCarousel({ large = false, desk = false, items = APPS, api, onCentre }) {
+/* a phone's landing holds the phone's places only (plan 80 1.1): Home, File, Labs, Randomiser; the desk keeps all nine */
+const PHONE_APPS = APPS.filter((a) => ['Home', 'File', 'Labs', 'Randomiser'].includes(a.label))
+export default function AppCarousel({ large = false, desk = false, items = desk ? APPS : PHONE_APPS, api, onCentre }) {
   /* `onCentre(item)`: called when another card comes to the centre (the landing's breadcrumb reads it) */
   const centred = useRef(onCentre); centred.current = onCentre
   const N = items.length
   const W = widthOf(large, desk)
-  const H = W + (desk ? 48 : 41)
+  const H = !desk && large ? PHONE_H() : W + (desk ? 48 : 41)
   const row = useRef(null)
   useEffect(() => {
     /* the next card stands a little under one width along; on a desk the cards are big and keep the composition they had
@@ -131,7 +136,7 @@ export default function AppCarousel({ large = false, desk = false, items = APPS,
       {items.map((a, i) => (
         <div key={a.id ?? a.label} data-app={i} data-app-label={a.label} className="absolute top-0 left-1/2 will-change-transform" style={{ width: W, height: H, marginLeft: -W / 2 }}>
           {desk && <span data-shade="" aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[16px]" />}
-          <MobileAnnouncementCard compact={!large} className={`pointer-events-none ${!desk && a.phone ? '[&_img]:object-contain' : ''} ${desk ? 'bg-[color-mix(in_srgb,var(--color-text)_5%,var(--color-panel))]!' : ''}`} style={{ width: W }} picture={(!desk && a.phone) || a.still}
+          <MobileAnnouncementCard compact={!large} className={`pointer-events-none ${!desk && a.phone && large ? '[&>div:first-child]:aspect-[390/844]' : !desk && a.phone ? '[&_img]:object-contain' : ''} ${desk ? 'bg-[color-mix(in_srgb,var(--color-text)_5%,var(--color-panel))]!' : ''}`} style={{ width: W }} picture={(!desk && a.phone) || a.still}
             title={<span className={`flex min-w-0 items-center ${desk ? 'gap-3 text-[22px] leading-[28px]' : 'gap-2'}`}>{a.icon && <IconLoader name={a.icon} size={desk ? 24 : 20} />}<span className="min-w-0 truncate">{a.label}</span></span>} />
         </div>
       ))}

@@ -27,8 +27,10 @@ const APPS = [
   ['type', '#/type'],
   ['tuner', '#/tune'],
 ]
+/* a phone's landing holds four cards (plan 80 1.4): its set is shot for those only; the other phone stills stay on disk */
+const PHONE = new Set(['home', 'file', 'labs', 'randomiser'])
 const SETS = [
-  { dir: join(ROOT, 'phone'), at: 1, ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } },
+  { dir: join(ROOT, 'phone'), at: 1, phone: true, ctx: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } },
   { dir: ROOT, at: 2, ctx: { viewport: { width: 1200, height: 1200 }, deviceScaleFactor: 1 } },
 ]
 const only = process.env.STILLS_ONLY // `phone` or `desk`, for one set
@@ -49,7 +51,7 @@ for (const set of SETS) {
   /* the first visit seeds the example files; the theme is dark; the phone's Got it card is already seen, so Recents shows */
   await page.goto(`${BASE}#/home`, { waitUntil: 'networkidle' })
   await page.evaluate(() => { localStorage.setItem('kol-theme', 'dark'); localStorage.setItem('kolbox.phone.got-it', '1') })
-  for (const [name, ...to] of APPS) {
+  for (const [name, ...to] of APPS.filter(([n]) => !set.phone || PHONE.has(n))) {
     const hash = to[set.at - 1] ?? to[0]
     await page.goto(`${BASE}?still=${name}${hash}`, { waitUntil: 'networkidle' })
     await page.clock.runFor(2500)

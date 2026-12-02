@@ -10,6 +10,7 @@ import Randomiser from './pages/Randomiser.jsx'
 import { ModalAskHost } from './ui/ask.js'
 import SettingsHost from './app/SettingsHost.jsx'
 import GateNarrow from './app/GateNarrow.jsx'
+import GatePhone from './app/GatePhone.jsx'
 import PhoneNav from './app/PhoneNav.jsx'
 import MenuMain, { appRows, openSearch } from './ui/MenuMain.jsx'
 import { openSettings } from './app/SettingsHost.jsx'
@@ -30,6 +31,13 @@ import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
  * every device, plan 63 8.1), else the Editor.
  * Every screen sits in the variant context at 'kolbox', which the Settings window reads to show its Style row. */
 const read = () => window.location.hash.replace(/^#/, '')
+/* a phone's first visit (plan 79 0.1): false once, then true; a desk is never asked */
+const OPENED = 'fxr.phone.opened'
+const phoneOpened = () => {
+  if (!window.matchMedia('(max-width: 767px)').matches) return false
+  try { if (localStorage.getItem(OPENED) === '1') return true; localStorage.setItem(OPENED, '1') } catch { /* this visit only */ }
+  return false
+}
 /* the address to the tabs (plan 77 10.1): the open file's tab is lit, or added */
 const sync = (p) => syncAddress(p, new URLSearchParams(window.location.search).get('open'))
 const SCREENS = { '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
@@ -101,8 +109,9 @@ export default function KolboxView({ pages = {} }) {
     const p = read()
     if (SCREENS[p] || p === '/settings' || hostKey(pages, p) || !pages['/home']) { restoreOnBoot(p); sync(p); return p }
     /* the bare or an unknown address, Home; the address says so */
-    /* fxr opens on the landing, the app carousel (plan 63 8.1, his rulings 2026-11-28), on a phone and on a desk */
-    const to = '/home/start'
+    /* fxr opens on the landing, the app carousel (plan 63 8.1, his rulings 2026-11-28), on a desk; a phone shows it on its
+       first visit only and opens on Recents after (plan 79 0.1, his word 2026-12-02) */
+    const to = phoneOpened() ? '/home' : '/home/start'
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#${to}`)
     sync(to)
     return to
@@ -147,7 +156,7 @@ export default function KolboxView({ pages = {} }) {
         <div className="flex min-h-0 flex-1" data-kolbox-frame>
           <Switcher shown={shown} available={available} />
           <div key={screenKey} className="relative h-full min-w-0 flex-1" data-kolbox-screen={shown}>
-            {Page ? <Page /> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? <Randomiser />
+            {Page ? <GatePhone path={shown}><Page /></GatePhone> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? <Randomiser />
               : <GateNarrow><Editor /></GateNarrow>}
           </div>
         </div>

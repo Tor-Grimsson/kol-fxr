@@ -39,7 +39,7 @@ function View({ id: asked, onAnyway }) {
   const link = `${window.location.origin}${window.location.pathname}${id ? `?open=${encodeURIComponent(id)}` : ''}#/editor`
   /* ponytail: history.length > 1 is the browser's own count, so a link opened in a fresh tab goes to Recents */
   const back = () => { if (window.history.length > 1) { window.history.back(); return } window.history.pushState(null, '', `${window.location.pathname}#/home`); window.dispatchEvent(new HashChangeEvent('hashchange')) }
-  const output = () => { window.location.href = `/output${id ? `?open=${encodeURIComponent(id)}` : ''}` }
+  const output = () => { const q = new URLSearchParams({ ...(id ? { open: id } : {}), back: window.location.search + window.location.hash }); window.location.href = `/output?${q}` }
   const item = (fn) => () => { setMenu(false); fn?.() }
   return (
     <MobileScreen ground data-screen="file">

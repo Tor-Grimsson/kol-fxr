@@ -2,6 +2,7 @@ import { transport, useComposeState, useTransport } from './engine.js'
 import { labsAction } from '../ui/MenuMain.jsx'
 import { ToolRailSlot } from '../shell/frame/ToolRail.jsx'
 import AppFloatNav from '../nav/Transport.jsx'
+import { useMediaQuery } from '@kolkrabbi/kol-component'
 
 /* The engine's clock as kolbox's parts read it: the position in the loop in seconds, the loop's length and the loop
    switch (the DS clock's own `looping`). It re-renders on every tick, so only the leaf that draws the time calls it. */
@@ -23,6 +24,7 @@ export function useClock() {
 export default function LabsTransport({ railsHidden = false, onRails }) {
   const c = useClock()
   const { canUndo, canRedo } = useComposeState()
+  const phone = useMediaQuery('(max-width: 767px)')
   return (
     <AppFloatNav variant="kolbox" transport
       playing={c.playing}
@@ -38,7 +40,8 @@ export default function LabsTransport({ railsHidden = false, onRails }) {
         <>
           <ToolRailSlot icon="undo" label="Undo" kbd="⌘Z" disabled={!canUndo} className="disabled:opacity-50" onClick={labsAction('undo')} />
           <ToolRailSlot icon="redo" label="Redo" kbd="⇧⌘Z" disabled={!canRedo} className="disabled:opacity-50" onClick={labsAction('redo')} />
-          <ToolRailSlot icon="download" label="Output" onClick={labsAction('output')} />
+          {/* a phone keeps two rows (plan 79 1.1): the Output window is the desk's; Export and Preview are in the rail's top */}
+          {!phone && <ToolRailSlot icon="download" label="Output" onClick={labsAction('output')} />}
           <ToolRailSlot icon="file" label="File" onClick={labsAction('file')} />
           <ToolRailSlot icon={railsHidden ? 'sidebar-expand' : 'sidebar-collapse'} label={railsHidden ? 'Expand navigation' : 'Collapse navigation'} kbd="⇧\" onClick={onRails} />
         </>

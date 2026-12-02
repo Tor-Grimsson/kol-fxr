@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { TabsRow, Tooltip, Button, Dropdown } from '@kolkrabbi/kol-component'
+import { TabsRow, Tooltip, Button, Dropdown, useMediaQuery } from '@kolkrabbi/kol-component'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
 import AccountMenu from '../nav/AccountMenu.jsx'
@@ -26,6 +26,7 @@ export const RailTop = createContext(null)
 
 export default function RightRail({ variant = 'editor', title, titleMenu, meta, actions, tabs, tab, onTab, children }) {
   const top = useContext(RailTop)
+  const phone = useMediaQuery('(max-width: 767px)')
   const editorHead = variant === 'editor' && (title || actions) && (
     <div className="px-4 pt-3.5 pb-3 font-normal" data-rail-header>
       <div className="flex h-(--kol-kolbox-ctl) items-center">
@@ -48,7 +49,8 @@ export default function RightRail({ variant = 'editor', title, titleMenu, meta, 
       header={(top || editorHead || variant !== 'editor' || tabs) && (
         <>
           {top}
-          {variant === 'editor' ? editorHead : <RailHeader variant="kolbox" title={title} subtitle={meta} actions={actions} />}
+          {/* a phone draws no empty header: it was the dead band over the tabs (plan 79 1.1) */}
+          {variant === 'editor' ? editorHead : (!phone || title || meta || actions) && <RailHeader variant="kolbox" title={title} subtitle={meta} actions={actions} />}
           {tabs && (
             <div className="flex px-4 pb-3">
               <TabsRow variant="kolbox" tabs={tabs} value={tab} onChange={onTab} className="w-full" />

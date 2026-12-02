@@ -421,7 +421,9 @@ export function useComposeFile() {
         JSON.stringify({ page: SETTINGS_PAGE, version: SETTINGS_VERSION, spec: buildSpec(currentPresetName) }),
       )
     } catch { /* storage blocked/full — open anyway; output renders its default */ }
-    window.open(`${window.location.pathname}?view=output`, '_blank', 'noopener')
+    /* a phone opens it in place, as a screen with a way back (plan 79 3.1): a home-screen app has no tabs to close */
+    if (window.matchMedia('(max-width: 767px)').matches) window.location.assign(`/output?back=${encodeURIComponent(window.location.hash || '#/home')}`)
+    else window.open(`${window.location.pathname}?view=output`, '_blank', 'noopener')
   }
 
   return {

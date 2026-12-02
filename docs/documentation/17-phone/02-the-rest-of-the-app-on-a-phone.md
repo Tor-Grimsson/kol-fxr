@@ -28,7 +28,7 @@ related:
 
 # The rest of the app on a phone
 
-Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]). Every other screen draws its desk layout in a window under 768, folded into one column. Each row below was opened in a 390 by 844 window with touch on (2026-11-29); "draws" means the screen loaded, showed its content and the page had no horizontal scroll (`scrollWidth` 390).
+Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs, Morph and the Randomiser draw folded for the phone (below). Monitor, Write, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home (`src/editor/app/GatePhone.jsx`, the phone's places in `PHONE_SPACES`, `src/editor/nav/spaces.js`; plan 80 1.2, his word 2026-12-02). The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29); "draws" means the screen loaded, showed its content and the page had no horizontal scroll (`scrollWidth` 390).
 
 ## Screen by screen at 390
 
@@ -36,15 +36,15 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 |---|---|---|---|
 | Home | `#/home` | The phone's Recents and tabs | Yes |
 | File (Editor) | `#/editor` | View-only file, not the Editor | No |
-| Media | `#/media` | Draws the desk page (R2 folders and files); no phone layout | Yes; the screen ends above it |
-| Library | `#/library` | Draws; files are full-width cards | Yes; the screen ends above it |
+| Media | `#/media` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
+| Library | `#/library` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
 | Labs | `#/labs` | Draws stacked: stage on top, rails below. An empty stage opens a picker of Color, Effects, Generative, Morph, Vector, Composition. The timeline starts closed | No |
 | Morph | `#/morph` | Draws stacked; the timeline starts closed | No |
 | Randomiser | `#/randomiser` | Draws: the stage, then a bottom rail "Randomiser" with the rows Generate and Effects; the wave mark top left | No |
-| Monitor | `#/monitor` | Draws the rack and its toolbar; the rack sits on its canvas, wider than the window, and pans and pinches; the toolbar wraps to two rows | Yes; the screen ends above it |
-| Write | `#/write` | Draws: the page, the word count line, then the Text and Code panel | Yes; the screen ends above it |
-| Type | `#/type` | Draws: the letter, the dock, then the Design and Animate panel | Yes; the screen ends above it |
-| Tuner | `#/tune` | Draws: the board, then the Generate and Modify panel | Yes; the screen ends above it |
+| Monitor | `#/monitor` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
+| Write | `#/write` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
+| Type | `#/type` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
+| Tuner | `#/tune` | Draws the desk-only card (GatePhone), not the screen | Yes; the screen ends above it |
 
 Where the bar is drawn, every screen but Home's ends 104 above the window's foot, the bar's strip (`kolbox.css`, `body:has([data-mobile-tab-bar])`); Home's own screens scroll under the pill.
 
@@ -52,7 +52,7 @@ The left strip of tiles is never drawn under 768 (`Switcher` returns null, `Kolb
 
 ## How the stacked layout works
 
-`EditorShell` (`src/editor/shell/frame/EditorShell.jsx:16`), the frame of Editor, Labs, Morph and Monitor, folds under 768: the canvas first, the timeline under it (kept 768 wide, sliding sideways), then both rails in one column at half the window's height (`50dvh`), the right rail first. The Randomiser lays itself out (`src/editor/randomiser/Screens.jsx:24`, `(max-width: 767px), (pointer: coarse)`): its menus take the form of a rail from the bottom edge that a swipe down closes.
+`EditorShell` (`src/editor/shell/frame/EditorShell.jsx:16`), the frame of Editor, Labs, Morph and Monitor, folds under 768: the canvas first, taking what is left, the dock or transport under it in the column (never over the canvas's foot), the timeline under that (kept 768 wide, sliding sideways), then both rails in one column up to half the window's height (`max-h-[50dvh]`), the right rail first (plan 79 1.1). In Labs the rail draws no empty header on a phone, and the transport leaves out the Output cell (Export and Preview are at the rail's top), so it keeps two rows. Every screen but the Editor and the phone's own takes the touch size: controls 44 high (`--kol-kolbox-ctl`, set on body) and the UI text 16 on 20 (`--kol-ui-text`, set on the root, where kol-theme resolves it), both in `src/editor/kolbox.css` (plan 79 1.2). Only one card is over the canvas at a time: the start picker never shows with the media card, and the media browser hides the media card under it (plan 79 1.3). The Randomiser lays itself out (`src/editor/randomiser/Screens.jsx:24`, `(max-width: 767px), (pointer: coarse)`): its menus take the form of a rail from the bottom edge that a swipe down closes.
 
 ## The Editor's three widths
 
@@ -83,7 +83,7 @@ Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They dr
 
 | File | Holds |
 |---|---|
-| `src/editor/KolboxView.jsx` | Switcher hidden under 768, the bare address going to `#/home/start` |
+| `src/editor/KolboxView.jsx` | Switcher hidden under 768, the bare address going to `#/home/start` (a phone: its first visit only, Recents after) |
 | `src/editor/app/PhoneNav.jsx` | Where the bar is and is not drawn |
 | `src/editor/app/GateNarrow.jsx` | The 1024 gate |
 | `src/editor/shell/frame/EditorShell.jsx` | The stacked frame |

@@ -2394,7 +2394,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     }
     ;(async () => {
       /* ModalConfirmLabels shipped (0.35.0) — the buttons say the outcome. */
-      const ok = await modal.confirm('Restore your last canvas?', { okLabel: 'Restore', cancelLabel: 'New file' })
+      /* a phone never asks (plan 79 0.1): it opens on Recents, and a screen reached without a file takes the draft back */
+      const ok = window.matchMedia('(max-width: 767px)').matches || await modal.confirm('Restore your last canvas?', { okLabel: 'Restore', cancelLabel: 'New file' })
       if (ok) {
         adoptDoc(draft)
         /* Raw setters, not the smart setAspect — a saved 'custom' canvas

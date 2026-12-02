@@ -182,7 +182,7 @@ function Screen() {
       {/* the output with the engine's on-canvas editors (round 4 W7), its zoom, pan and fps (round 4, 6.3) */}
       <LabsStage />
       {needsSource && <SourceCard layer={layer} title={sheetLabels(layer).title} onBack={() => removeLayer(layer.id)} />}
-      {picker && (
+      {picker && !needsSource && (
         <LabsStartPicker
           rows={pickerRows}
           initialOpen={door}

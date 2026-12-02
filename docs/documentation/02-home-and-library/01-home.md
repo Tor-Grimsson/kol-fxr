@@ -146,7 +146,7 @@ A drawn cover over 64,000 characters is dropped, and the file shows its raster.
 
 ## The landing
 
-`#/home/start` is what the app opens on: the bare address is rewritten to it. On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
+`#/home/start` is what the app opens on: the bare address is rewritten to it. A phone sees it on its first visit only and opens on Recents after (plan 79 0.1). On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
 
 It is a looping row of cards, one per app, that you drag or step through. The centre card is full size, its neighbours smaller and dimmer. The mark (top left) opens the main menu, the arrows (bottom left) step, a mono breadcrumb (bottom right) names what the row holds and the centre card, and top right a split button opens the centre card, its arrow choosing what the row holds.
 

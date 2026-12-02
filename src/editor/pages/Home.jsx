@@ -462,13 +462,10 @@ function Screen() {
           folders: listFolders, placeOf: (f) => placeOf(f.id), move: (f, to) => moveAll([f.id], to),
           moveNew: async (f) => { const id = await newFolder(); if (id) moveAll([f.id], id) },
         }}
+        /* the phone makes what it can work on (plan 80 1.3): a motion file, in Labs; a design, patch, document, type
+           project or tuned form is made on a desk, where its tools are */
         createRows={[[
-          { label: 'New file', icon: MARK_ICON.editor, run: create },
           { label: 'New motion', icon: MARK_ICON.labs, run: createMotion },
-          { label: 'New patch', icon: MARK_ICON.monitor, run: createPatch },
-          { label: 'New document', icon: MARK_ICON.write, run: createDocument },
-          { label: 'New type project', icon: MARK_ICON.type, run: createType },
-          { label: 'New tuned form', icon: MARK_ICON.tune, run: createTune },
         ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
       />
     )

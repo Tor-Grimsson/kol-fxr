@@ -57,7 +57,7 @@ The Editor's tool dock is drawn in the picture on [[01-app-strip-and-addresses|t
 | Divider | a rule 1 by 24 in the line ink between groups; `end` is a second group after one |
 | A tool with variants | a split button: the tool, and a chevron that opens a menu "Tool variants" with its members; the tool shows its current member's glyph |
 | A one-shot | `{ id, icon, label, kbd, onClick }`; greyed when `disabled` |
-| Under 768 | the dock and its end wrap to a second row |
+| Under 768 | the dock sits in the column under the canvas, not over it, and its end wraps to a second row; Labs' transport leaves out Output (plan 79 1.1) |
 
 What each screen puts in it:
 

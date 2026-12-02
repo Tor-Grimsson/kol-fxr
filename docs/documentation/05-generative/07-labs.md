@@ -97,7 +97,7 @@ Tabs depend on the layer:
 | an effect on a photo | Effect, Motion |
 | a kinetic type | its own composer |
 
-On a loop, Generate holds Type, Category and Preset (a stepper with the previous and next arrows and the info button), Look where there is one, Theme, Invert, Palette (relation, Roll, Color Modes), Rolls chips, Background, the Generate-tab params, and the randomise block: Type, Category, Preset, Settings, the scope buttons and Reset. Style holds the Style-tab params and Post-Processing (the canvas effects stacked on the frame, Add FX up to 8). Animation holds Modulation, Motion Frame and Form, Interaction (Drag, key C) or 3D (Orbit, key C and 3D zoom), the Animation params, camera params and pose slots. Details: [[02-engines-and-schema|Engines and schema]], [[03-scoped-randomise|Scoped randomise]], [[04-motion-and-look-presets|Motion and look presets]].
+On a loop, Generate holds Type, Category and Preset, each a stepper with the previous and next arrows, round the ends, labels beside (Preset with the info button; Kinetic's picker the same, plan 79 3.3), Look where there is one, Theme, Invert, Palette (relation, Roll, Color Modes), Rolls chips, Background, the Generate-tab params, and the randomise block: Type, Category, Preset, Settings, the scope buttons and Reset. Style holds the Style-tab params and Post-Processing (the canvas effects stacked on the frame, Add FX up to 8). Animation holds Modulation, Motion Frame and Form, Interaction (Drag, key C) or 3D (Orbit, key C and 3D zoom), the Animation params, camera params and pose slots. Details: [[02-engines-and-schema|Engines and schema]], [[03-scoped-randomise|Scoped randomise]], [[04-motion-and-look-presets|Motion and look presets]].
 
 ## Keys
 

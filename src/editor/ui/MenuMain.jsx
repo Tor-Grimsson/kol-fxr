@@ -1,6 +1,6 @@
 import { Menu } from '@kolkrabbi/kol-component'
 import { isSignedIn, openMedia, openSettings, signIn } from '../app/SettingsHost.jsx'
-import { SPACES, spaceWord } from '../nav/spaces.js'
+import { SPACES, PHONE_SPACES, phoneNow, spaceWord } from '../nav/spaces.js'
 
 /* The one menu on the logo (round 3, 10.1; his model is Figma's main menu): "Actions…" with the lens and ⌘K, which
    asks for the search modal (the `kolbox:search` event); then each menu as a row that opens its own rows as a child
@@ -23,9 +23,10 @@ export function appRows({ mode, settings } = {}) {
     { label: 'Home', run: go('#/home') },
     /* Home first among them, checked on Home, so each screen checks its own row (round 4 seams) */
     /* every screen, from the rail's one list (nav/spaces.js, plan 77 1.8), the current one checked */
-    { label: 'Chromes', submenu: [SPACES.map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) }))] },
+    /* a phone lists its own places only (plan 80 1.3) */
+    { label: 'Chromes', submenu: [SPACES.filter((r) => !phoneNow() || PHONE_SPACES.has(r.value)).map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) }))] },
     ...(import.meta.env.DEV ? [{ label: 'Dev', run: go('#/dev/controls') }] : []),
-    { label: 'Media', run: openMedia },
+    ...(phoneNow() ? [] : [{ label: 'Media', run: openMedia }]),
     { label: isSignedIn() ? 'Signed in' : 'Sign in', run: signIn },
     { label: 'Settings…', shortcut: '⌘,', run: () => openSettings(), ...settings },
   ]

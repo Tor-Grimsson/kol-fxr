@@ -120,6 +120,8 @@ It is wall-clock, not frame-locked: a heavy picture can drop below 30 fps becaus
 
 The snapshot is taken when you press the button and does not follow later edits. Press it again after changing the file.
 
+On a phone (under 768) the page opens in place, not in a new tab, as `/output?back=<the screen's address>` (the phone file view's Device button the same, with `?open=`). A round close button at the top right goes back to that screen; a home-screen app has no tab to close (plan 79 3.1).
+
 ## Code map
 
 | File | What it holds |

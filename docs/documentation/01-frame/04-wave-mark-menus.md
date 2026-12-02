@@ -49,7 +49,7 @@ The menu is the same shape everywhere (`src/editor/ui/MenuMain.jsx`), in four gr
 | App row | Does |
 |---|---|
 | Landing | `#/home/start`, the app carousel |
-| Chromes | a child menu: Home, Library, Editor, Labs, Randomiser, Morph; the current screen is checked. Media, Monitor, Write, Type and the Tuner are not in it |
+| Chromes | a child menu: every place of `SPACES` (`src/editor/nav/spaces.js`), the current one checked; under 768 only the phone's places, Home, File, Labs, Morph, Randomiser, and no Media row in the group (plan 80 1.3) |
 | Dev | `#/dev/controls` |
 | Media | the media picker window |
 | Sign in or Signed in | the Sign in window, or "Sign out? Your files stay on this device." |

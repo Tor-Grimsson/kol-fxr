@@ -69,7 +69,7 @@ The bar is not drawn on the landing (`#/home/start`) and on Editor, Labs, Morph,
 | Screen | Address | Shows | You can | File |
 |---|---|---|---|---|
 | Landing | `#/home/start` | The app carousel alone, no bar | Step, tap a card to open its app, pick what the row holds, Esc goes back | `ScreenLanding.jsx` |
-| App carousel | inside the landing | A looping row of cards, one per app | Drag sideways with a throw, tap the centre card to open it, a side card to bring it centre | `AppCarousel.jsx` |
+| App carousel | inside the landing | A looping row of cards, one per phone place (Home, File, Labs, Randomiser) | Drag sideways with a throw, tap the centre card to open it, a side card to bring it centre | `AppCarousel.jsx` |
 | Recents | `#/home` | Large title, avatar top right, every file as a row with cover, name and folder, a plus button | Tap a file to open it, long press (500 ms) for its menu, plus for Create | `HomePhone.jsx` |
 | Search | `#/home/search` | Field, Drafts and Starred as sideways cards, Your folders as rows | Type to list files and folders by name, tap a group title or a folder to open it as a list, open a file | `ScreenSearch.jsx` |
 | Activity | `#/home/activity` | Title, the filter All and Unread, a rule | Nothing: the list is empty, fxr keeps no notifications | `ScreenActivity.jsx` |
@@ -88,7 +88,7 @@ Every file in the library, newest first, in one list (`[...files].sort(modified)
 | Control | Rows |
 |---|---|
 | Long press menu | Rename, Duplicate, Move to (the folders, then New folder…), Star or Unstar, Delete |
-| Create (the plus) | New file, New motion, New patch, New document, New type project, New tuned form; then New folder…, Open file… |
+| Create (the plus) | New motion; then New folder…, Open file… (a design, patch, document, type project or tuned form is made on a desk, plan 80 1.3) |
 | Avatar | Signed in: Settings. Signed out: the Log in screen |
 
 A first visit shows a card over Recents, "Review, share, and export on the go", with Got it. The flag `kolbox.phone.got-it` (localStorage) keeps it away once pressed. An empty library shows "No files found".
@@ -100,9 +100,9 @@ Search's "Designs" list is the carousel's File card: `#/home/designs` draws Sear
 ![[phone-landing-app-carousel.png]]
 *The landing at 390 by 844: the wave mark top left, Open top right, the arrows and breadcrumb at the foot.*
 
-The bare address opens `#/home/start` on a phone and on a desk (`KolboxView.jsx`). It is a row of cards on a dark ground, no title, no bar. A card is an app's still picture over its label and icon.
+The bare address opens `#/home/start` on a desk, and on a phone's first visit only; after that a phone opens on Recents (`#/home`, `KolboxView.jsx`, the `fxr.phone.opened` flag, plan 79 0.1). It is a row of cards on a dark ground, no title, no bar. A card is an app's still picture over its label and icon.
 
-The stills come in two sets. Under 768 a card shows the phone's own screen, shot at 390 by 844 from the screen that card opens on a phone (Home is Recents with the tab bar, File the Designs list) and drawn whole in the card's square box (`public/previews/apps/phone/`). On a desk it shows the desk's screen, shot at 1200 by 1200 (`public/previews/apps/`). `pnpm stills` reshoots both from a running `vite preview` (`pnpm build && pnpm preview` first; give it the address if it is not `http://localhost:4173/`), in a fresh dark browser with Home's 14 example files, the clock stopped at one moment so the same screen gives the same picture (`scripts/stills.mjs`).
+The stills come in two sets. Under 768 a card shows the phone's own screen, shot at 390 by 844 from the screen that card opens on a phone (Home is Recents with the tab bar, File the Designs list) and drawn whole in a box of the still's own 390 by 844 (`public/previews/apps/phone/`); the card is 72 % of the display high, centred between the top and bottom rows (plan 79 1.4). On a desk it shows the desk's screen, shot at 1200 by 1200 (`public/previews/apps/`). `pnpm stills` reshoots both from a running `vite preview` (`pnpm build && pnpm preview` first; give it the address if it is not `http://localhost:4173/`), in a fresh dark browser with Home's 14 example files, the clock stopped at one moment so the same screen gives the same picture (`scripts/stills.mjs`).
 
 | Part | Does |
 |---|---|
@@ -111,7 +111,7 @@ The stills come in two sets. Under 768 a card shows the phone's own screen, shot
 | Arrows, bottom left | Step one card back or forward; the arrow keys do too, Enter opens the centre card |
 | Breadcrumb, bottom right | What the row holds, the group, and the centre card |
 
-The 9 cards, in order (`APPS` in `AppCarousel.jsx`): Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner. Library and Media have no card. On a phone File opens the Designs list, not the Editor. The picker swaps the row for the Library's lists (Editor, Labs, Randomiser, Morph), each card a shipped file's cover that opens as the Library opens it. On a desk (768 and wider) the same landing fills the window with bigger cards (`ScreenLanding desk`).
+On a phone 4 cards, in order: Home, File, Labs, Randomiser (`PHONE_APPS` in `AppCarousel.jsx`, plan 80 1.1); Morph is reached from Labs' picker. On a desk the 9 of `APPS`: Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner. Library and Media have no card. `pnpm stills` shoots the phone set for the 4 only; the other phone stills stay on disk. On a phone File opens the Designs list, not the Editor. The picker swaps the row for the Library's lists (Editor, Labs, Randomiser, Morph), each card a shipped file's cover that opens as the Library opens it. On a desk (768 and wider) the same landing fills the window with bigger cards (`ScreenLanding desk`).
 
 ## The view-only file
 

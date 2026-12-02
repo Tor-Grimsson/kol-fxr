@@ -86,7 +86,7 @@ On mount the Editor reads the draft. If it holds a non-empty `layers` array it a
 
 Restore puts the draft's canvas, palette, paint, styles and pages back and re-reads the video clips. New file removes the draft. A draft that cannot be parsed, or has no layers, is removed without asking.
 
-The prompt does not appear when the address carries `?open=`, `?new=` or `?preset=`: the user asked for a specific file, and that wins (`state.jsx`, the first branch of the restore effect).
+The prompt does not appear when the address carries `?open=`, `?new=` or `?preset=`: the user asked for a specific file, and that wins (`state.jsx`, the first branch of the restore effect). On a phone (under 768) it never appears: the draft is taken back without asking, as Restore (plan 79 0.1).
 
 Video clips are kept beside the draft in IndexedDB `kol-editor-clips`, keyed by layer id (`src/editor/lib/clipStore.js`). On restore `hydrateVideoClips` makes each clip playable again and `gcClips` removes clips no longer owned by the canvas; the same sweep runs when no draft exists.
 

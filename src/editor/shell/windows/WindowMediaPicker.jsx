@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANVAS_H, CANVAS_W, formatSize, getMediaClient, findLayerDeep, proxied, useComposeState } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { SAMPLE_LINE } from '../../app/sampleMedia.js'
-import { Button, ButtonGroup, Dropdown, Input, ModalDialog, Slider, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, ModalDialog, Slider, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import NavRow from '../../ui/NavRow.jsx'
 
 /* The media picker (round 3, 3.1): the real MediaPickerDialog (library/MediaPickerDialog.jsx, MediaLibrary
@@ -44,6 +44,8 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
   const [size, setSize] = useState(96)
+  /* a phone (plan 79 2.2): one level at a time, a picture on each row, the pick lit and shown before Use */
+  const phone = useMediaQuery('(max-width: 767px)')
 
   useEffect(() => {
     if (!open) return
@@ -92,6 +94,29 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
   )
 
   const listing = () => {
+    if (phone) {
+      const up = crumbs.length ? `${crumbs.slice(0, -1).join('/')}${crumbs.length > 1 ? '/' : ''}` : null
+      const row = (key, onClick, picked, lead, label, trail) => (
+        <button key={key} type="button" onClick={onClick}
+          className={`flex h-14 w-full shrink-0 items-center gap-3 rounded-control px-2 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${picked ? 'bg-accent-tint' : 'active:bg-field'}`}>
+          {lead}
+          <span className={`min-w-0 flex-1 truncate text-label ${picked ? 'text-accent' : 'text-text'}`}>{label}</span>
+          {trail}
+        </button>
+      )
+      return (
+        <div className="flex flex-col gap-1 p-2" data-media-column={prefix}>
+          {up != null && !q && <div data-media-up>{row('..', () => { setPrefix(up); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center text-muted"><Icon name="arrow-left" /></span>, 'Back')}</div>}
+          {here.folders.map((f) => <div key={f} data-media-folder={f}>{row(f, () => { setPrefix(f); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-field text-muted"><Icon name="folder" /></span>, nameOf(f), <Icon name="chevron-right" size={12} className="text-muted" />)}</div>)}
+          {here.files.map((o) => (
+            <div key={o.key} data-media-file={o.key} data-picked={file?.key === o.key || undefined}>
+              {row(o.key, () => (file?.key === o.key && ok ? use(o) : setFile(o)), file?.key === o.key, thumb(o, 'size-10 shrink-0 rounded-control'), nameOf(o.key),
+                <span className="shrink-0 font-mono text-meta text-muted">{formatSize?.(o.size) ?? o.size}</span>)}
+            </div>
+          ))}
+        </div>
+      )
+    }
     if (view === 'grid') {
       return (
         <div className="grid gap-2 p-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
@@ -137,7 +162,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       onClose={onClose}
       title="Media"
       width="var(--spacing-modal-wide)"
-      className="h-modal-generator-height"
+      className={phone ? 'h-[calc(100dvh-24px)]' : 'h-modal-generator-height'}
       actions={(
         <>
           <Dropdown variant="kolbox" ariaLabel="Bucket" value={bucket} options={buckets.map((b) => ({ value: b.id, label: b.label ?? b.id }))} onChange={setBucket} className="w-44" />
@@ -171,14 +196,17 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
           {searching && <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search this bucket" aria-label="Search this bucket" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus className="w-56"/>}
           <Why label="Filters are in the Library; Search finds by name here"><Button variant="kolbox" iconOnly="filter" aria-label="Filter" disabled/></Why>
           <Button variant="kolbox" iconOnly="search" aria-label="Search" pressed={searching} onClick={() => { setSearching((s) => !s); setQuery('') }}/>
-          <ButtonGroup layout="joined" variant="kolbox" options={VIEWS.map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: view === v, onPress: () => setView(v) }))}/>
+          {!phone && <ButtonGroup layout="joined" variant="kolbox" options={VIEWS.map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: view === v, onPress: () => setView(v) }))}/>}
         </div>
-        <div className="min-h-0 flex-1 overflow-auto rounded-well bg-ground" data-media-listing={view}>{listing()}</div>
+        <div className="min-h-0 flex-1 overflow-auto rounded-well bg-ground" data-media-listing={phone ? 'phone' : view}>{listing()}</div>
+        {phone && file && (
+          <div className="flex h-[22dvh] shrink-0 items-center justify-center rounded-well bg-ground p-2" data-media-preview>{thumb(file, 'h-full w-full rounded-control object-contain')}</div>
+        )}
         <div className="flex h-control shrink-0 items-center gap-2">
           <span className="min-w-0 flex-1 truncate font-mono text-meta text-muted" data-media-count>
             {`${here.folders.length} ${here.folders.length === 1 ? 'folder' : 'folders'}, ${here.files.length} ${here.files.length === 1 ? 'file' : 'files'}, ${formatSize?.(totalBytes) ?? totalBytes}`}
           </span>
-          <Slider variant="kolbox" aria-label="Row size" value={size} min={48} max={192} step={8} onChange={setSize} formatValue={(v) => `${v}`} className="w-40" />
+          {!phone && <Slider variant="kolbox" aria-label="Row size" value={size} min={48} max={192} step={8} onChange={setSize} formatValue={(v) => `${v}`} className="w-40" />}
         </div>
       </div>
     </ModalDialog>

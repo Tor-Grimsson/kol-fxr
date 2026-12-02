@@ -88,6 +88,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol-fxr:dock-h` | localStorage | `src/editor/params/Timeline.jsx` | The dock's height in px, 128 to 480 | live |
 | `kol.editor.pinchStrength` | localStorage | `src/editor/shell/CanvasView.jsx` | A multiplier on trackpad pinch zoom, default 1. Set it by hand in the console | read only |
 | `kol.editor.home.searches` | localStorage | `src/editor/ui/HomeRail.jsx` | Home's last 5 searches, newest first | live |
+| `fxr.phone.opened` | localStorage | `src/editor/KolboxView.jsx` | A phone has opened the app once; the bare address then goes to Recents, not the landing | live |
 | `kolbox.phone.got-it` | localStorage | `src/editor/mobile/screens/HomePhone.jsx` | The phone's first-visit card was dismissed | live |
 | `folio-demo-4` | localStorage | `src/writer/settings.js` | Write's viewer state: reading size and family, theme, palette, accent, open documents, where each was left | live |
 | `folio-rich-view` | localStorage | `src/writer/Rich.jsx` | Write's rich text view, default `wrap` | live |
