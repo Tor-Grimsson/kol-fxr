@@ -13,7 +13,7 @@ import NavRow from './NavRow.jsx'
    search: the field's value and onChange;
    items [{ id, icon, label, selected, onClick, disabled, hint, onDrop }], a disabled row showing its `hint` in a tooltip;
    a row (or folder) with `onDrop` takes the files dragged from the browser (W3.2), lit while they are over it;
-   starred [{ id, icon, label, selected, onClick }], the Starred group (empty: the group with no rows).
+   starred [{ id, icon, iconColor, label, selected, onClick }], the Starred group (empty: the group with no rows).
    account: { name, initial }; accountMenu: the chip's Menu groups (signed out: the line that says
    so and Sign in; with a session: Profile, Plan, Sign out).
    recent: the search panel's rows (Figma's file-browser search, 2026-11-24): { files: [{ id, name, icon, folder,
@@ -24,7 +24,7 @@ export const FILES_TYPE = 'application/x-kolbox-files'
 function DropRow({ i }) {
   const [over, setOver] = useState(false)
   /* fxr's own navigation row (ui/NavRow.jsx): the place on screen is marked, never filled; the fill is the hover's */
-  const tree = <NavRow icon={i.icon} label={i.label} selected={!!i.selected} lit={over} disabled={i.disabled} onClick={i.onClick} />
+  const tree = <NavRow icon={i.icon} iconColor={i.iconColor} label={i.label} selected={!!i.selected} lit={over} disabled={i.disabled} onClick={i.onClick} />
   if (!i.onDrop) return tree
   const takes = (e) => e.dataTransfer.types.includes(FILES_TYPE)
   return (

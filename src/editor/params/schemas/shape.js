@@ -20,8 +20,8 @@ const KIND_OPTIONS = [
 const LOGO_VARIANTS = [
   { value: 'logomark',    label: 'Logomark' },
   { value: 'wordmark',    label: 'Wordmark' },
-  { value: 'lockup-hori', label: 'Lockup · horizontal' },
-  { value: 'lockup-vert', label: 'Lockup · vertical' },
+  { value: 'lockup-hori', label: 'Lockup, horizontal' },
+  { value: 'lockup-vert', label: 'Lockup, vertical' },
 ]
 const FIT_OPTIONS = [
   { value: 'fill',    label: 'Stretch (fill)' },

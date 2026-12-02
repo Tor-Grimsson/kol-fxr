@@ -37,6 +37,7 @@ related:
   - "[[../13-write/INDEX|Write]]"
   - "[[../14-type/INDEX|Type]]"
   - "[[../15-tuner/INDEX|Tuner]]"
+  - "[[08-tabs|tabs]]"
 ---
 
 # App strip and addresses

@@ -55,7 +55,7 @@
 - With nodes selected in node editing, the Vector section gets a corner radius field, as Figma's.
 - **Acceptance:** radius 20 on one corner of a square leaves that corner an arc of radius 20 (within 0.5) and the other three sharp; the node count in the model is unchanged (the radius is a field, the rounding is drawn).
 
-### 2.4 — Dynamic and Brush strokes — PARKED: ruled 2026-11-28, the two tabs are drawn greyed (2.2) until he says what they do
+### 2.4 — Dynamic and Brush strokes — PARKED: ruled 2026-11-28, the two tabs are drawn greyed (2.2) until he says what they do — STALE 2026-11-29 (plan 77): built in plan 61 W5
 
 ## W3 — Fill types
 

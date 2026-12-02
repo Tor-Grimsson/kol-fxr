@@ -38,7 +38,7 @@ function ImageThumbs() {
       {state.status === 'loading' ? <p className="text-help text-muted">Loading…</p> : (
         <div className="grid grid-cols-3 gap-2">
           {state.items.map((o) => (
-            <button key={o.key} type="button" title={o.key.split('/').pop()} onClick={() => addLayer('photo', { src: mediaSrc(o.key, state.bucket), fit: 'cover' })}
+            <button key={o.key} type="button" onClick={() => addLayer('photo', { src: mediaSrc(o.key, state.bucket), fit: 'cover' })}
               className="flex flex-col gap-1 rounded-well p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
               <img src={mediaSrc(o.key, state.bucket)} alt="" loading="lazy" className="aspect-square w-full rounded-control object-cover" />
               <span className="truncate px-1 text-help text-text">{o.key.split('/').pop()}</span>

@@ -68,6 +68,8 @@ let session = null
 const listeners = new Set()
 const emit = () => listeners.forEach((l) => l())
 export function getLibrarySession() { return session }
+/* outside React: places and settings follow the account (files/places.js, App.jsx; plan 77 1.5) */
+export const subscribeLibrarySession = (l) => { listeners.add(l); return () => listeners.delete(l) }
 export const useLibrarySession = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, getLibrarySession, getLibrarySession)
 /* the signed-in user, or null */
 export const useAccount = () => useLibrarySession()?.user ?? null

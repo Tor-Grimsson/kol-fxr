@@ -171,6 +171,16 @@ export function enabledEngineStage(layer) {
   return engines.length ? engines[engines.length - 1] : null
 }
 
+/* THE TIERS IN THE LIST (plan 77 W1): the render runs canvas stages, then the pixi batch, then the one engine, whatever
+   the array says, so a list is legal only in that order: the rail never shows an order the picture does not use.
+   `kindOf(stage)` is the stage's def kind (undefined for a canvas stage). */
+const TIER = { pixi: 1, engine: 2 }
+export const inTierOrder = (chain, kindOf) => chain.every((s, i) => i === 0 || (TIER[kindOf(chain[i - 1])] ?? 0) <= (TIER[kindOf(s)] ?? 0))
+
+/* CAMERA DRAG (plan 77 W1): an orbit effect's camera takes the pointer under the Orbit tool (C), or always when the
+   layer's Camera drag switch is on (the effect card's row, `layer.cameraDrag`); a stage with `orbit: false` never */
+export const cameraDragOn = (def, params, layer, orbitTool) => !!def?.orbit && (!!orbitTool || !!layer?.cameraDrag) && params?.orbit !== false
+
 /* Any enabled stage at all — gates the export paths' live-canvas snapshot. */
 export function hasEnabledFilters(layer) {
   if (Array.isArray(layer?.filters)) return layer.filters.some((s) => s && s.enabled !== false && s.id)

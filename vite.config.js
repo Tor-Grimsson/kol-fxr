@@ -58,7 +58,6 @@ export default defineConfig({
       '@kolkrabbi/kol-component',
       '@kolkrabbi/kol-framework',
       '@kolkrabbi/kol-brand',
-      '@kolkrabbi/kol-shell',
       '@kolkrabbi/kol-theme',
     ],
     include: [
@@ -77,7 +76,7 @@ export default defineConfig({
   // without tainting the canvas (the CDN sends NO CORS headers; a cross-origin
   // load poisons every filtered/export path). Labs model (kol-labs-single).
   // Prod note: a static build needs an equivalent rewrite at the host, e.g.
-  // vercel.json { "source": "/media/:path*", "destination": "https://media.kolkrabbi.io/:path*" }.
+  // vercel.json { "source": "/media/:path*", "destination": "https://r2.kolkrabbi.io/:path*" } (the one it carries).
   server: {
     host: true,
     proxy: {

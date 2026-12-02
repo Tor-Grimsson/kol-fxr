@@ -79,7 +79,7 @@ Points verbatim: *"when morph reaches the edges is just jitters, its very bugged
 - Fix: the column overlays a full-bleed stage and only the background changes; the stage keeps its size. HubHome is kol-shell's, so the overlay goes to kol-ds-ui as a ticket; HomeStage restarts on a real viewport resize only.
 - Acceptance: open and close sign in mid-growth and after the cap — the same line, never reseeded.
 
-### 6.3 — Loader → logo — TALK (frames up 2026-10-30, canvas page "Loader → logo": A Lands · B Grows · C Opens)
+### 6.3 — Loader → logo — TALK (frames up 2026-10-30, canvas page "Loader → logo": A Lands · B Grows · C Opens) — STALE 2026-11-29 (plan 77): the landing is #/home/start
 - Scope something built here, not bound to kol-framework's `loaderApp`: the boot mark travels and morphs into Home's logo at its spot (desk and phone).
 - Frames on the canvas first; nothing built before his pick.
 - Acceptance: written once he picks a frame.

@@ -64,7 +64,7 @@ Counted from the registry on 2026-11-29. A type with several families gets a sec
 |---|---|---|---|
 | Scanline | `scanline` | 6: Spaced, Glyph, Lattice, Vortex, Rings, Spiral | 30 |
 | Pattern | `pattern` (shown as Rules), `patternloop`, `field` | 18 in all: Rules 6 (Stripes, Tartan, Blocks, Organic, Interlace, Weave), Pattern Loops 6 (Grids, Tessellations, Abstract, Flow, Stripes, Noise), Field 6 (Bands, Plasma, Rings, Swirl, Moire, Contour) | 113 |
-| Loops | `shape` (Simple) | 7: Discs, Curves, Rings, Grids, Lines, Particles, Sliced | 59 |
+| Loops | `shape` (Simple) | 7: Discs, Curves, Rings, Grids, Lines, Particles, Sliced | 60 |
 | Math | `math` | 9: Expression, Waveforms, Parametric, Surfaces, Fields, Sync, Attractors, Geometry, Topology | 72 |
 | Penrose | `penrose` | 8: Packing, Growth, Fields, Layered, Reaction and Life, Flow and Dynamics, Pattern and Signal, Form and Geometry | 48 |
 | Flow | `flow` | 4: Streamlines, Glyphs, Cells, Growth | 15 |
@@ -75,7 +75,7 @@ Counted from the registry on 2026-11-29. A type with several families gets a sec
 | Soft Forms | `softforms` | 3: Stack, Solo, Cluster | 12 |
 | 3D Scene | `scene` (Primitive), `ribbon`, `forms`, `environment`, `abstract`, `softforms3d` (Soft forms) | 4 in all: Abstract 2 (Reaction, Turing), Soft forms 3D 2 (Forms, Metaballs); the other four families have none | 67 |
 
-The 12 types hold 500 of the 564 presets. The other 64 are in families that are not Generative types: Optic 28, Para-type 22, Modulator 6, Distressor 8.
+The 12 types hold 501 of the 565 presets. The other 64 are in families that are not Generative types: Optic 28, Para-type 22, Modulator 6, Distressor 8.
 
 Two types span several families. Pattern holds the field loops and the pattern loops beside the rule-driven patterns, and 3D Scene holds Soft forms 3D as its Soft forms family. When a type has no categories under a family, the Category dropdown is not drawn and the Preset stepper lists the whole family.
 

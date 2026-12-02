@@ -74,4 +74,4 @@ The transport (play, loop length, rewind) and the keyframe timeline are in [[../
 
 ## Not mounted
 
-`src/editor/params/AutoControls.jsx`, `ModulationEditor.jsx` and `BindDot.jsx` still exist. They are imported only by `EffectsPanel.jsx`, `LoopFields.jsx` and `TextPanel.jsx`, whose panels no screen draws. They are the older versions of what `src/editor/labs/Params.jsx` does now, so read that file, not these.
+The older controls (`params/AutoControls.jsx`, `ModulationEditor.jsx`, `FunctionPlot.jsx`, `BindDot.jsx`) and the panels that drew them (`EffectsPanel.jsx`, `LoopFields.jsx`, `TextPanel.jsx`), which no screen drew, left the tree with plan 77 W1 for `_local/retired/080-w1-dead-code/`. `src/editor/labs/Params.jsx` is what the screens draw.

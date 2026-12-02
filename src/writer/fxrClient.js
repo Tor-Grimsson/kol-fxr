@@ -6,7 +6,7 @@
    in the `preset` slot, as Monitor's patches are (monitor/hooks/useLibraryStore.js). The writer's own autosave (a second
    after typing) is the save; each save keeps the stored copy it replaces as a version (files/versions.js). Its shelves
    are fxr's folders. Media is fxr's (kol-media-client), read-only by ruling: `upload` hands the export over as a
-   download. `check` is left out (optional in the contract). */
+   download. `check` is left out (optional in the contract): Code checks with its language's parser (CodeEditor.jsx). */
 import { getMediaClient, isImageType } from '../editor/library/mediaLibrary.js'
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'
 import { getLibrarySession } from '../editor/library/libraryApi.js'
@@ -86,11 +86,13 @@ export const fxrClient = {
     if (shelf && listFolders().some((d) => d.id === shelf)) moveFile(id, shelf)
     return { ok: true, collection: 'write', id, file: fileOf(f) }
   },
-  async save({ file, source, page }) {
+  /* `title`: the one the document has now (its heading, or the name given it), so a title is not fixed at the first
+     save (MW3); the file's address follows it */
+  async save({ file, source, page, title }) {
     const f = stored(file)
     await keepVersion(f)
-    put(f.id, { ...f.write, source, ...(page ? { page } : {}) })
-    return { ok: true }
+    const next = put(f.id, { ...f.write, source, ...(page ? { page } : {}), ...(title ? { title } : {}) })
+    return { ok: true, file: fileOf(next) }
   },
   /* Markdown, plain text, rich text and code are one file: the format changes in place, in one write */
   async convert({ file, ext, source, page }) {

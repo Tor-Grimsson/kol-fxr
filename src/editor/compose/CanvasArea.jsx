@@ -2055,7 +2055,7 @@ export default function CanvasArea() {
               />
               {/* the mode chip — crop is invisible otherwise on a cover-fit photo (audit B4) */}
               <div className="kol-helper-10 text-emphasis bg-surface-secondary border border-oq-08 rounded px-2 py-1 pointer-events-none select-none" style={{ position: 'absolute', left: cropLayer.x, top: Math.max(0, cropLayer.y - 28), transform: `scale(${1 / getScale()})`, transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>
-                Crop · drag to pan · scroll to zoom · handles crop · ⏎ done · esc
+                Crop, drag to pan, scroll to zoom, handles crop, ⏎ done, esc
               </div>
             </>
           )}

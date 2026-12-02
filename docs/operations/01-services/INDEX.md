@@ -44,6 +44,7 @@ What this app runs on, where each piece is configured, and what it is for. Nothi
 | Fonts | `public/fonts/` | Served from the app's own origin; no service |
 | Sign in | `src/editor/app/WindowSignIn.jsx`, `src/editor/library/libraryApi.js` | The window that talks to the Worker; needs `VITE_FXR_API` |
 | npm | `package.json` (`private: true`) | Nothing is published from here; the KOL packages are only read |
+| Figma file `fxr--kol` (key `uaSKxmR49yOgWg9c3fTwpi`) | https://www.figma.com/design/uaSKxmR49yOgWg9c3fTwpi/fxr--kol | fxr's own parts and screens, measured from the app: Parts (Frame, Panels) and Screens (Home and Library, Editor, Labs, Morph, Randomiser, Monitor, Write, Type and Tuner, Phone); its local `fxr` colours are the blue and the selected tile; base parts are instances from `❖ library--kol-ds-ui`. Not published |
 
 Everything is held by Thordur on the Kolkrabbi Cloudflare account and the Vercel account. fxr is Kolkrabbi's own tool; there is no client handover.
 

@@ -4,9 +4,9 @@ import {
   openColorModes, PICKER_TREE, presetLayerPatch, presetParams, presetsInGroup, randomPresetPatch, randomSeed, RELATIONS,
   resolvePalette, rollPalette, stepPreset, themeParams, THEME_OPTIONS, tidyScopes, useComposeState, useLabsKeys,
   useLabsLayer, useLayerEdit, useRollSeed, fitBounds, paramSection, resolveCameraKeys, setAppSetting, useAppSettings,
-  wildExpression,
+  wildExpression, SEED_MIN_PARAMS,
 } from './engine.js'
-import { AboutButton, InputList, ModulateList, ModulationList, OffOn, ParamList, ParamSelect, RollScopes } from './Params.jsx'
+import { AboutButton, CommitInput, InputList, ModulateList, ModulationList, OffOn, ParamList, ParamSelect, RollScopes } from './Params.jsx'
 import { StackCards } from './Effect.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
@@ -205,6 +205,10 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="generate" />
         {/* the randomise block as the real rail has it; untitled (Figma plan, left for later) */}
         <LabeledControlSection variant="kolbox">
+          {/* the roll's seed, as an effect page draws it (plan 77 1.22): a roll is replayed by typing its seed back */}
+          {allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
+            <LabeledControl variant="kolbox" horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
+          )}
           <ButtonGroup layout="wrap">
             {[['type', 'Type'], ['category', 'Category'], ['preset', 'Preset']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => (
               <Button variant="kolbox" key={lvl} tone="secondary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {

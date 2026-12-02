@@ -40,7 +40,7 @@ Tier: **C** Canvas-2D ([[03-canvas-tier|canvas tier]]), **P** Pixi GPU ([[04-pix
 
 | Label | Id | Tier | Note |
 |---|---|---|---|
-| Dither | `fx-halftone-dither` | C | Takes sweeps |
+| Halftone Dither | `fx-halftone-dither` | C | Takes sweeps |
 | ASCII | `fx-ascii` | C | Takes sweeps |
 | Bitmap | `fx-bitmap` | C | Takes sweeps |
 | Riso | `fx-riso` | C | Two inks over paper, dots or a maze screen |
@@ -67,7 +67,7 @@ Tier: **C** Canvas-2D ([[03-canvas-tier|canvas tier]]), **P** Pixi GPU ([[04-pix
 |---|---|---|---|
 | Lens | `gl-lens` | G | |
 | Distortion | `gl-distort` | G | |
-| RGB Split | `fx-chromatic` | C | |
+| Chromatic Aberration | `fx-chromatic` | C | |
 | Glass | `glass` | C | |
 
 ## Color adjustments (16)
@@ -123,7 +123,7 @@ Tier: **C** Canvas-2D ([[03-canvas-tier|canvas tier]]), **P** Pixi GPU ([[04-pix
 | Solarize | `fx-solarize` | C |
 | Emboss | `fx-emboss` | C |
 | Noise | `fx-noise` | C |
-| ASCII | `filter-ascii` | P |
+| ASCII Grid | `filter-ascii` | P |
 | Cross Hatch | `filter-cross-hatch` | P |
 | Dot Screen | `filter-dot` | P |
 | CRT | `filter-crt` | P |
@@ -176,7 +176,7 @@ Tier: **C** Canvas-2D ([[03-canvas-tier|canvas tier]]), **P** Pixi GPU ([[04-pix
 |---|---|---|---|
 | Dither | `dither` | C | Reaction-diffusion (Gray-Scott) seeded from the picture; animated |
 
-The category is labelled Dither, and it holds only `dither`. The Halftone category also has a filter labelled Dither (`fx-halftone-dither`).
+The category is labelled Dither, and it holds only `dither`. Each effect has one name: the Halftone category's `fx-halftone-dither` is Halftone Dither, `fx-chromatic` is Chromatic Aberration beside the pixi tier's RGB Split, and the pixi tier's `filter-ascii` is ASCII Grid beside `fx-ascii`'s ASCII.
 
 ## Counts
 
@@ -196,7 +196,7 @@ Seven filters carry one param that the effect card shows as **Preset**, above th
 
 | Filter | Preset param |
 |---|---|
-| Dither (`fx-halftone-dither`) | `mode` |
+| Halftone Dither (`fx-halftone-dither`) | `mode` |
 | ASCII (`fx-ascii`) | `algorithm` |
 | Bitmap (`fx-bitmap`) | `palette` |
 | Glass | `pattern` |
@@ -206,7 +206,7 @@ Seven filters carry one param that the effect card shows as **Preset**, above th
 
 ## The second menu: Live Filters
 
-The menu bar's **Layer** menu has **Live Filters**, a submenu over the selected layer that adds the same filters in 13 groups of its own (`LIVE_FILTER_GROUPS`). A filter is listed once, with "…" after its label, and a check marks the ones already in the chain. **None** at the top clears the chain. Some labels differ from the Effects menu: `fx-blur` reads Gaussian Blur, `fx-chromatic` reads Chromatic Aberration, `fx-halftone-dither` reads Halftone Dither.
+The menu bar's **Layer** menu has **Live Filters**, a submenu over the selected layer that adds the same filters in 13 groups of its own (`LIVE_FILTER_GROUPS`). A filter is listed once, with "…" after its label, and a check marks the ones already in the chain. **None** at the top clears the chain. One label differs from the Effects menu: `fx-blur` reads Gaussian Blur.
 
 | Group | Rows |
 |---|---|

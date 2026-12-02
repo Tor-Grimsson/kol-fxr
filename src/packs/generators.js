@@ -9,8 +9,6 @@ import { drawLoopFrame } from '../editor/lib/viewport'
 import { GENERATIVE_TREE, MISC_TREE } from '../loops/taxonomy'
 import { THEME_OPTIONS } from '../editor/lib/themes'
 import { buildParatypeFlattenGroup } from '../loops/paratype/flatten.js'
-import { LoopPicker } from '../editor/compose/inspectors/LoopPicker'
-import { LoopFields } from '../editor/compose/inspectors/LoopFields'
 import { stepFromPreset } from '../editor/morph/StepPicker'
 /* fxr's generate engine (W7.6) — the `generate` layer type is this pack's: its params, marks, SVG body and canvas render */
 import { paramsFor as generateParamsFor } from '../generate/index.js'
@@ -24,7 +22,7 @@ export const generators = {
   GROUPS, loopById, loopDrawParams, resolveCameraKeys, loopBgToggleable, presetById, presetParams,
   presetsInGroup, presetsInSub, presetLayerPatch, isToolPreset, groupById,
   drawLoopFrame, GENERATIVE_TREE, MISC_TREE, THEME_OPTIONS, buildParatypeFlattenGroup,
-  LoopPicker, LoopFields, stepFromPreset,
+  stepFromPreset,
   generateParamsFor, generateMarks, generateBody, GenerateLayer, GeneratorWindows,
   /* the three.js engines stay lazy — loaded when an engine layer first renders */
   loadGlHost: () => import('../loops/gl/host.js'),

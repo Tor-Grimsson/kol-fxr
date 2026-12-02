@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Button, ButtonGroup, Dropdown, Input, ModalDialog, LabeledControl, LabeledControlSection, Slider, TabsRow, ToggleSwitch, Tooltip,
+  Button, ButtonGroup, Dropdown, Input, ModalDialog, LabeledControl, LabeledControlSection, Slider, TabsRow, ToggleSwitch,
 } from '@kolkrabbi/kol-component'
 import { SettingsGrid, SettingsPoint, SettingsRamp, SettingsRampHead, SettingsLights, SettingsFieldMap, SettingsDisclosure } from './settingsParts.jsx'
 import { CURVES, splitSection, stepId, familyOf, familyStyles, rememberStyle, paramsForFamily } from './windows'
@@ -129,9 +129,7 @@ export default function ModalSettings({ id, open, onClose }) {
       headerEnd={(
         <div className="flex items-center gap-2">
           {expandCtl && (
-            <Tooltip label="Expand to editable paths">
-              <Button tone="ghost" size="sm" disabled={!t.canApply} data-control="Expand" onClick={() => { t.expand(); onClose() }}>Expand</Button>
-            </Tooltip>
+            <Button tone="ghost" size="sm" disabled={!t.canApply} data-control="Expand" onClick={() => { t.expand(); onClose() }}>Expand</Button>
           )}
           {styleCtl && <LabeledControl horizontal label="Style" labelWidth="fit-content" className="gap-2"><div className="w-[140px]" data-control="Style"><Dropdown size="sm" value={t.valueOf(styleCtl)} onChange={(v) => { t.set(styleCtl)(v); setSection('style') }} options={familyStyles(params)} ariaLabel="Style" className={FILL} /></div></LabeledControl>}
           {t.presets && <LabeledControl horizontal label="Preset" labelWidth="fit-content" className="gap-2"><div className="w-[140px]" data-control="Preset"><Dropdown size="sm" value={params.genPreset ?? 'custom'} onChange={t.setPreset} options={t.presets} ariaLabel="Preset" className={FILL} /></div></LabeledControl>}

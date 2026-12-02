@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import {
-  ASPECTS, blendLayers, BOOL_OP_LABELS, canBlend, canMask, CASES, comboLabel, docOf, findLayerDeep,
+  ASPECTS, blendLayers, BOOL_OP_LABELS, canBlend, canMask, comboLabel, docOf, findLayerDeep,
   isBooleanable, isDirty, layerTypes, markSaved, openFiles, pack, shortcutById, STARTERS, toggleDots, toggleTimelinePinned, useBindDots,
   useColorTarget, useComposeFile, useComposeState, useEffectTarget, useGeneratorLibrary, useSavedMark, useTimelinePinned, useZoomSettled,
 } from './engine.js'
 import { appRows, openSearch } from '../ui/MenuMain.jsx'
 import { anchorStore, openRailTab } from './Properties.jsx'
 import { shapeParamsOf } from './properties/Parameters.jsx'
+import { caseTabs, useFontFeatures } from './properties/Typography.jsx'
 import { openShapeParams, vectorGroups } from '../ui/MenuVector.jsx'
 import { insertImage } from './windows/InsertImage.jsx'
 import { applyWorkspace, currentWorkspaceName, resetWorkspace, saveWorkspace, setLayout, toggleLeftRail, useLayout } from './windows/workspace.js'
@@ -118,6 +119,8 @@ export function useMenus({ onWindow, windows = [] } = {}) {
   const editable = !!layer && !layer.locked
   const positioned = sel.some((l) => typeof l.x === 'number' && !l.locked)
   const textLayer = layer?.type === 'text' && !layer.locked ? layer : null
+  /* the Case rows are the rail's (Small caps where the font has it) */
+  const caseFeats = useFontFeatures(textLayer ?? {})
 
   const addGenerative = (preset, groupId) => addLayer('loop', { loopGroup: groupId, presetId: preset.id, presetLabel: preset.label, loopId: preset.loop, ...gen().presetParams(preset) })
   const generative = (groupId) => bySub(gen()?.presetsInGroup(groupId) ?? [], (p) => addGenerative(p, groupId))
@@ -340,7 +343,7 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         ))] },
       ],
       [
-        { label: 'Case', disabled: !textLayer, submenu: [CASES.map((c) => ({ label: c.label, check: (textLayer?.case ?? 'original') === c.id, run: () => updateLayer(textLayer.id, { case: c.id }) }))] },
+        { label: 'Case', disabled: !textLayer, submenu: [caseTabs(caseFeats).map((c) => ({ label: c.tooltip, disabled: c.disabled, check: (textLayer?.case ?? 'original') === c.value, run: () => updateLayer(textLayer.id, { case: c.value }) }))] },
         { label: 'Italic', check: !!textLayer?.italic, run: () => updateLayer(textLayer.id, { italic: !textLayer.italic }), disabled: !textLayer },
       ],
       [{ label: 'Convert to path', run: () => flattenText(textLayer.id), disabled: !textLayer }],
@@ -426,7 +429,8 @@ export function useMenus({ onWindow, windows = [] } = {}) {
           [{ label: 'Layers', run: focusLayers }, ...[['Assets', 'assets'], ['History', 'history'], ['Navigator', 'navigator']].map(([t, id]) => ({ label: t, ...win(id) }))],
           [{ label: 'Stroke', ...win('stroke') }, { label: 'Color', ...(sel.length ? win('color') : { disabled: true }) }, { label: 'Swatches', ...win('swatches') }, { label: 'Color Modes', ...win('color-modes') }],
           [
-            ...(kinetic ? [{ label: 'Transport', run: () => { if (!timelineUp) toggleTimelinePinned(); setLayout({ transport: true }) } }] : []),
+            /* a check row, as Figma's Window rows (plan 77 W1): a second press hides the bar again */
+            ...(kinetic ? [{ label: 'Transport', check: !!(timelineUp && layout.transport), run: () => { if (timelineUp && layout.transport) { setLayout({ transport: false }); return } if (!timelineUp) toggleTimelinePinned(); setLayout({ transport: true }) } }] : []),
             { label: 'Output', ...win('output') },
             { label: 'File', ...win('file') },
           ],

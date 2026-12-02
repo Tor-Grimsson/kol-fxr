@@ -151,8 +151,8 @@ From [[lobby/inbox/effects-intake-motion-references-2026-10|effects-intake-motio
 
 **Acceptance:** as 6.3, mapping ← cell area.
 
-### 6.8 — E8 line portrait — PARKED: heavy; same family as E6's labyrinth, vector output — after W6.6
-### 6.9 — E7 eye-tile poster — PARKED: layout, not motion; likely composable today with frames + masks
+### 6.8 — E8 line portrait — PARKED: heavy; same family as E6's labyrinth, vector output — after W6.6 — STALE 2026-11-29 (plan 77): parked a month, Line Swell covers line portraits
+### 6.9 — E7 eye-tile poster — PARKED: layout, not motion; likely composable today with frames + masks — STALE 2026-11-29 (plan 77): parked a month, no return
 
 ## W7 — Labs is a level; its sections expand in place
 
@@ -218,7 +218,7 @@ Points verbatim (the user, 2026-10-22, screenshots of the editor):
 
 **Acceptance:** the bar reads visibly darker than the panes and the toolbar band in dark and light; token named here.
 
-### 8.4 — UI typeface — PARKED: ruled "later" 2026-10-22; Right Grotesk stays for now (P17)
+### 8.4 — UI typeface — PARKED: ruled "later" 2026-10-22; Right Grotesk stays for now (P17) — STALE 2026-11-29 (plan 77): fxr's UI is on kolbox's Inter
 - Suggestion: the platform UI face (`system-ui` → SF Pro on Mac) for the menu bar, menus and pane chrome — what the mac reference uses, zero load; Right Grotesk stays brand, mono stays for numbers/labels. A typeface is a KOL decision — if ruled, it is a kol-theme ask, not a local override.
 
 **Acceptance:** written after the ruling.
@@ -253,7 +253,7 @@ Points verbatim (the user, 2026-10-22, screenshots of the editor):
 
 **Acceptance:** the corner square is empty.
 
-### 8.11 — Text frames, Character and Paragraph — PARKED: ruled its own plan (38) 2026-10-22 (P22)
+### 8.11 — Text frames, Character and Paragraph — PARKED: ruled its own plan (38) 2026-10-22 (P22) — FOLDED into plan 77 W4
 - Two text kinds: **point text** (no frame, grows with content) and **frame text** (a box; text aligns and wraps inside it). Panels split into **Character** (font, size, tracking, leading) and **Paragraph** (alignment, indents, spacing).
 - Big enough to be its own plan; scope with him first.
 

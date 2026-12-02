@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import { Menu } from '@kolkrabbi/kol-component'
-import Tip from './Tip.jsx'
+import { Menu, Tooltip } from '@kolkrabbi/kol-component'
 
 /* SplitButton: fxr's own split button, the kind the DS does not have (the user, 2026-11-28: "this is a BEAST of a split
    button.. this is what I want", on Figma's Present button). Built from that button as it reads in Chrome's dev tools:
@@ -26,19 +25,20 @@ export default function SplitButton({ icon, glyph = 18, shift = 0, filled = fals
   const [open, setOpen] = useState(false)
   return (
     <div className={`group/split inline-flex shrink-0 gap-px ${className}`.trim()} data-split-button {...rest}>
-      <Tip label={label}>
+      {/* neither half names itself while the menu is open (plan 77 W9): the menu is what is read then */}
+      <Tooltip variant="kolbox" asChild label={label}>
         <button type="button" aria-label={label} onClick={onClick} data-split-main
           className={`${HALF} w-8 rounded-l-[5px] text-text ${open ? (filled ? 'bg-field' : '') : ground}`}>
           <IconLoader name={icon} size={glyph} className="kol-kolbox-icon" style={shift ? { transform: `translateX(${shift}px)` } : undefined} />
         </button>
-      </Tip>
-      <Tip label={open ? '' : menuLabel}>
+      </Tooltip>
+      <Tooltip variant="kolbox" asChild label={menuLabel}>
         <button ref={arrow} type="button" aria-label={menuLabel} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-split-arrow
           className={`${HALF} w-4 rounded-r-[5px] ${open ? 'bg-(--fxr-accent-selected) text-(--fxr-accent-on-selected)' : `text-text ${ground}`}`}>
           {/* Figma's small chevron (his, 2026-11-28: "it shoudl be much smaller"): drawn 6 by 3 with the 1 px line */}
           <IconLoader name="chevron-down" size={8} className="kol-kolbox-icon" />
         </button>
-      </Tip>
+      </Tooltip>
       <Menu variant="kolbox" aria-label={menuLabel} anchor={arrow} open={open} onClose={() => setOpen(false)} onSelect={(r) => r.run?.()} groups={groups} />
     </div>
   )

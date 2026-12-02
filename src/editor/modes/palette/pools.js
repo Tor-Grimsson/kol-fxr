@@ -68,7 +68,7 @@ export const POOLS = [
   /* All · light — every brand ramp + cream + grey. Cream-leaning bg. */
   pool(
     'all-light',
-    'All · light',
+    'All, light',
     [...RAMP.yellow, ...RAMP.red, ...RAMP.blue, ...RAMP.orange, ...RAMP.teal, ...RAMP.cream, ...RAMP.grey],
     ['--kol-color-yellow-300', '--kol-color-red-200', '--kol-color-cream-100', '--kol-color-blue-400', '--kol-color-orange-300', '--kol-color-cream-200'],
   ),
@@ -76,7 +76,7 @@ export const POOLS = [
   /* All · dark — every brand ramp + cream + grey. Dark bg. */
   pool(
     'all-dark',
-    'All · dark',
+    'All, dark',
     [...RAMP.yellow, ...RAMP.red, ...RAMP.blue, ...RAMP.orange, ...RAMP.teal, ...RAMP.cream, ...RAMP.grey],
     ['--kol-color-yellow-300', '--kol-color-orange-300', '--grey-700', '--kol-color-blue-400', '--kol-color-red-200', '--kol-color-blue-500'],
   ),

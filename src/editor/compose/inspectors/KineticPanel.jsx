@@ -249,15 +249,15 @@ export default function KineticPanel({ layer, setProp, updateLayer, palette, ren
           insts={insts} idx={idx} onSelect={selectElement} onWrite={writeInstances}
           marked={marked} onMark={toggleMark} onGroup={groupMarked} onUngroup={ungroupMarked}
         />
-        <Tooltip label="Edit elements on the canvas (click to select, drag to move, corners to scale)"><Button aria-label="Edit elements on the canvas (click to select, drag to move, corners to scale)"
+        <Button aria-label="Edit elements on the canvas (click to select, drag to move, corners to scale)"
           tone="primary" size={cs} className="w-full"
           onClick={() => window.dispatchEvent(new CustomEvent('kol:kinetic-edit', { detail: { id: layer.id, index: idx } }))}
         >
           Edit on canvas
-        </Button></Tooltip>
+        </Button>
       </div>
       ) : insts.length > 1 && (
-        <span className="kol-helper-12 text-meta truncate">Element {idx + 1} · {selInst?.text || '—'}</span>
+        <span className="kol-helper-12 text-meta truncate">Element {idx + 1}, {selInst?.text || '—'}</span>
       )}
 
       {(tab === 'generate' || tab === 'labs-effect') && (

@@ -49,11 +49,11 @@ Counted on 2026-11-29.
 | Thing | Count | Where |
 |---|---|---|
 | Loop families (registry groups) | 23 | `src/loops/registry.js` |
-| Loop definitions | 146: 135 canvas 2D, 11 engines | `src/loops/` |
-| Loop presets | 564 | the registry |
+| Loop definitions | 147: 136 canvas 2D, 11 engines | `src/loops/` |
+| Loop presets | 565 | the registry |
 | Generative types in the pickers | 12 | `src/loops/taxonomy.js` |
 | Generate styles | 9 (60 presets), plus the Line Swell vehicle | `src/generate/` |
-| Line Swell | 9 forms, 8 boards, 17 loops with 41 presets | `src/generate/lineSwell/` |
+| Line Swell | 25 forms, 8 boards, 33 loops with 57 presets | `src/generate/lineSwell/` |
 | Morph runs | 21 | `src/editor/morph/presets.js` |
 | Check files | 14 | `src/generate/` (7), `src/loops/` (3), `src/editor/morph/` (2), `src/editor/params/` (2) |
 
@@ -62,7 +62,7 @@ Counted on 2026-11-29.
 | Doc | What it answers |
 |---|---|
 | [[05-hierarchy\|The content hierarchy]] | Method, type, category, preset: the 12 types with their categories and counts. Read this first |
-| [[01-loops-and-families\|Loops and families]] | The 23 families, the 146 loops, the contract, how a loop reaches the canvas today |
+| [[01-loops-and-families\|Loops and families]] | The 23 families, the 147 loops, the contract, how a loop reaches the canvas today |
 | [[02-engines-and-schema\|Engines and schema]] | 2D draw versus the three.js engines, their lifecycle and duration, the param grammar, cameras |
 | [[03-scoped-randomise\|Scoped randomise]] | The seeded roll, scopes, the four levels, Randomize all, the keys |
 | [[04-motion-and-look-presets\|Motion and look presets]] | The Frame, Form and Look dropdowns and the Custom state |

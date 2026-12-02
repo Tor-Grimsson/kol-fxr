@@ -80,7 +80,7 @@ Rows that depend on the layer:
 | Text | Morph, Flatten text, Edit object, Save type to library |
 | Boolean | Convert to path, Release boolean |
 | A mask | Release mask |
-| Photo layer | Crop image, Replace image. The menu tests for the `photo` type, which a model 3 file does not hold, so an image fill shows neither row |
+| A picture (a photo layer, or a shape or path with an image fill) | Crop image, Replace image. Replace keeps the fill and puts the new image in it |
 | Frame | No order rows, no Group, Flatten or flip rows. Rename frame. A frame is never grouped |
 | Nothing under the pointer | Undo, Redo, then Paste and Paste here |
 

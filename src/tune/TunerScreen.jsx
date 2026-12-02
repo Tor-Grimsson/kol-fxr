@@ -9,6 +9,7 @@
    A form is a library file of kind tune (./tunerFiles.js): autosaved a second after the last change, with versions,
    on Home and in the account as any file. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
 import { Button, ButtonSplit, TabsRow } from '@kolkrabbi/kol-component'
 import EditorShell from '../editor/shell/frame/EditorShell.jsx'
 import Rail from '../editor/nav/Rail.jsx'
@@ -23,6 +24,7 @@ import { useMainMenu } from '../editor/app/chrome.js'
 import { askConfirm, askPrompt } from '../editor/ui/ask.js'
 import ModalSearchHost from '../editor/search/ModalSearchHost.jsx'
 import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
+import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import { mainMenus } from '../writer/EditorChrome.jsx'
 import { ago } from '../writer/settings.js'
 import { Icon } from '../writer/parts.jsx'
@@ -41,7 +43,8 @@ if (import.meta.env.DEV) window.__kolboxTune = store
 /* the form on the address: #/tune/<id>, a file of kind tune. The bare #/tune and an unknown id open a form that is not a
    file yet: its first change makes it one and the address names it, as Type's projects are made */
 const idOf = () => { const m = /^#\/tune\/([^/?]+)/.exec(window.location.hash); return m ? decodeURIComponent(m[1]) : null }
-const here = (id) => window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/tune/${encodeURIComponent(id)}`)
+/* the address names the file, and its tab is added or lit (plan 77 10.1) with the screen kept mounted */
+const here = (id) => { window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/tune/${encodeURIComponent(id)}`); adoptAddress() }
 function openForm() {
   const id = idOf()
   const f = id && findFile(id)
@@ -63,7 +66,7 @@ const pickFile = () => new Promise((resolve) => {
 
 /* the screen's menus under the wave mark (MenuMain), as Write and Type publish theirs */
 function MainMenu({ menus }) {
-  useMainMenu({ menus: mainMenus(menus), app: appRows({ mode: 'home' }) })
+  useMainMenu({ menus: mainMenus(menus), app: appRows({ mode: 'tune' }) })
   return null
 }
 
@@ -92,6 +95,8 @@ export default function TunerScreen() {
     const t = setTimeout(() => saveNow(form, s), 1000)
     return () => clearTimeout(t)
   }, [s, form, saveNow])
+  /* a move to another tab writes it first (plan 77 10.1) */
+  useSaveOnLeave(changed(s, form.name), () => saveNow(form, s))
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t) }, [])
   /* another form from the menu (New form, Duplicate, Open file…): the one on screen is written first if it changed, the
@@ -117,7 +122,9 @@ export default function TunerScreen() {
   /* Replace… (Modify's Source): the form is read from another file, in place */
   const replace = async () => {
     const file = await pickFile()
-    if (!file || !isFormFile(file)) return
+    if (!file) return
+    /* not a picture: said, as Open file… says it (plan 77 W1) */
+    if (!isFormFile(file)) return askConfirm({ title: 'Not an SVG or an image', action: 'OK', cancel: null })
     const source = await sourceOf(file)
     const img = new Image()
     img.onload = () => { if (source.svg) img.__svg = source.svg; store.set({ source, img }) }
@@ -126,7 +133,7 @@ export default function TunerScreen() {
   /* From the library… (plan 73 4.2): Modify reads a mark of the canvas's library, its name the source */
   const [libraryOpen, setLibraryOpen] = useState(false)
   const fromLibrary = (m) => { const source = { kind: 'library', ...m }; store.set({ source, img: libraryImage(source) }); setLibraryOpen(false) }
-  const formRows = [['New form', openNew], ['Rename…', rename], ['Duplicate', duplicate], ['Open file…', openFile], '-', ['Export…', exportSvg], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
+  const formRows = [['New form', openNew], ['Rename…', rename], ['Duplicate', duplicate], ['Open file…', openFile], '-', ['Export…', exportSvg], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
 
   /* KEYS: H the shape alone (the board's key), the rails on [ and ] (as Write's and Type's), ⌘S, ⌘Z (the settings, plan
      73 4.1), S the sheet */
@@ -197,11 +204,13 @@ export default function TunerScreen() {
   return (
     <div className="h-full overflow-hidden" data-tuner-screen>
       <MainMenu menus={menus} />
-      <ModalSearchHost mode="home" menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'home' })] }]} />
+      <ModalSearchHost mode="tune" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'tune' })] }]} />
       {exporting && <WindowExportFrame form={exporting} name={form.name} onClose={() => setExporting(null)} />}
       {libraryOpen && <LibraryPicker onPick={fromLibrary} onClose={() => setLibraryOpen(false)} />}
       {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
       <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', formRows]])[0].groups} />
+      {/* File › Version history… (plan 77 W1): the versions saveForm keeps; Restore opens one and writes it in place */}
+      <VersionsHost fileId={saved ? form.id : null} onRestore={(v) => { const f = { id: form.id, name: v.item.name || form.name, tune: v.item.tune }; setForm(f); visit(f); saveNow(f) }} />
       <EditorShell
         left={left && (
           <RailResize token="kol-kolbox-rail-left" side="left">

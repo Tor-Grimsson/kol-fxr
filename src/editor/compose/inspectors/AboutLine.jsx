@@ -17,7 +17,7 @@ export default function AboutLine({ def, isFilter = false }) {
     <>
       <Button size={cs} iconOnly="info" aria-label="About this preset" popoverTarget={id} />
       <div id={id} popover="auto" className="m-auto w-[min(320px,calc(100vw-32px))] rounded-[var(--kol-radius-sm)] border-0 bg-surface-primary p-4 text-body shadow-[var(--kol-shadow-rail-up)]">
-        <p className="kol-eyebrow text-meta">{a.kind} · {a.engine} · {a.dimension}</p>
+        <p className="kol-eyebrow text-meta">{a.kind}, {a.engine}, {a.dimension}</p>
         {a.basis && <p className="kol-sans-body-03 mt-2">{a.basis}</p>}
       </div>
     </>

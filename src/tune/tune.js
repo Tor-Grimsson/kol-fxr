@@ -18,9 +18,11 @@ export const formImage = (form) => (form?.svg ? { __svg: form.svg, naturalWidth:
 /* a library mark as the tuner reads it (./LibraryPicker.jsx: drawn at 1024) */
 export const libraryImage = (source) => ({ __svg: source.svg, naturalWidth: source.w ?? 1024, naturalHeight: source.h ?? 1024 })
 
-/* a dropped or picked file as the tuner reads it: the image, and an SVG's own text beside it */
+/* a dropped or picked file as the tuner reads it: the image, and an SVG's own text beside it. False when it is not a
+   picture (the caller says so), true when it is being read */
 export function readFile(file, done) {
-  if (!file || !/^image\//.test(file.type)) return
+  if (!file) return true
+  if (!/^image\//.test(file.type)) return false
   const r = new FileReader()
   r.onload = () => {
     if (!/svg/.test(file.type)) return done({ kind: 'file', name: file.name, src: r.result, svg: null })
@@ -29,6 +31,7 @@ export function readFile(file, done) {
     t.readAsText(file)
   }
   r.readAsDataURL(file)
+  return true
 }
 /* a kept file source back into an image */
 export function imageOf(source, done) {

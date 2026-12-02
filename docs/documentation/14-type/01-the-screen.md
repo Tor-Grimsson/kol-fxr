@@ -81,7 +81,7 @@ Which sections show depends on the depth and the tab. Sections that do not apply
 | Tracks and Clip | Animate | See [[07-animate-and-code|Animate and Code]] |
 | Metrics, Shape, Spacing | Always | The 13 parameters and the nib rows. See [[03-parameters|parameters]] |
 | Randomise, Reset, Lock | Design | |
-| Nibs | Design | The project's named nibs, with a plus button. See [[04-the-nib|the nib]] |
+| Nibs | Design | The project's named nibs, with a plus button and a remove button on each. See [[04-the-nib|the nib]] |
 | Project | Always | Name, Default string, Card shows (up to 12 characters, the letter drawn on a file's card) and the Construction slider |
 
 ## The zoom menu
@@ -90,8 +90,8 @@ The zoom button in the right rail's second row shows the canvas's zoom. Its menu
 
 | Rows | Keys |
 |---|---|
-| Zoom in, Zoom out | the menu shows `⌘+` and `⌘−` |
-| Zoom to fit | the menu shows `⇧1` |
+| Zoom in, Zoom out | `⌘+` and `⌘−` (shown in the menu) |
+| Zoom to fit | `⇧1` (shown in the menu) |
 | Zoom to 50%, Zoom to 100%, Zoom to 200% | |
 | Seven canvas layers: Grid, Metrics, Fill, Outline, Skeleton, Cross-sections, Handles | Grid `G`, Metrics `M` |
 | Code | `3` |

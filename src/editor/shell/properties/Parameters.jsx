@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { stillToDataUrl } from '../../lib/stillUpload'
 import {
   CURVE_OPTIONS, editLayer, isBinding, isOutlineFamily, layerFamily, layerWeight, PATTERN_SCHEMA, SHAPE_SCHEMA,
   TEXT_SCHEMA, TEXT_TAB_KEYS, useComposeState, useGeneratorLibrary, visibleParams, weightRange,
@@ -89,9 +90,8 @@ function ImageSource({ layer, patch }) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => patch({ src: reader.result, srcType: 'image' })
-    reader.readAsDataURL(file)
+    /* downscaled to 2048 webp as a drop is (plan 77 1.14) */
+    stillToDataUrl(file).then((src) => patch({ src, srcType: 'image' }))
   }
   return (
     <LabeledControlSection variant="kolbox" label="Image">

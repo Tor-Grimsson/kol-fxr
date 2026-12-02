@@ -7,10 +7,9 @@ import { hideLoaderApp } from '@kolkrabbi/kol-framework/src/loaderApp.js'
    The account pages and their KOL-theme sheet (index.css) retired with plan 56 2.2: signing in is kolbox's window. */
 
 /* kolbox's colours are keyed to `data-theme-variant` on <html> (its sheet, `[data-theme-variant="kolbox"]`); without it
-   the default theme's values draw. Stamped before the sheet lands: Settings › Theme's last pick, else kolbox */
-let variant = null
-try { variant = localStorage.getItem('kolbox-theme-variant') } catch { /* storage blocked */ }
-document.documentElement.dataset.themeVariant = variant || 'kolbox'
+   the default theme's values draw. Stamped before the sheet lands, always kolbox: fxr's roles are kolbox's only, and the
+   Settings row that picked another left with plan 77 1.19 (a pick it left in storage is not read) */
+document.documentElement.dataset.themeVariant = 'kolbox'
 
 import('./kolbox.lib.css').then(() => {
   createRoot(document.getElementById('root')).render(

@@ -5,7 +5,7 @@ import {
   useComposeState, useLabsKeys, useLabsLayer, useLayerEdit, useRollSeed,
 } from './engine.js'
 import { CommitInput, OffOn } from './Params.jsx'
-import { Button, ButtonGroup, Dropdown, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleCheckbox, Tooltip, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleCheckbox, ColorInputRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -186,12 +186,10 @@ export default function KineticBody({ layer, tab, editor = false }) {
           <LabeledControlSection variant="kolbox" label="Elements">
             <ElementList insts={insts} idx={idx} onSelect={selectElement} onWrite={writeInstances} marked={marked} onMark={toggleMark} onGroup={groupMarked} onUngroup={ungroupMarked} />
             {/* the real button: it toggles the engine's element editor on the stage (labs/Stage.jsx, the editor's own canvas) */}
-            <Tooltip variant="kolbox" label={EDIT_TIP}>
-              <Button variant="kolbox" tone="primary" className="w-full" aria-label={EDIT_TIP}
-                onClick={() => window.dispatchEvent(new CustomEvent('kol:kinetic-edit', { detail: { id: layer.id, index: idx } }))}>
-                Edit on canvas
-              </Button>
-            </Tooltip>
+            <Button variant="kolbox" tone="primary" className="w-full" aria-label={EDIT_TIP}
+              onClick={() => window.dispatchEvent(new CustomEvent('kol:kinetic-edit', { detail: { id: layer.id, index: idx } }))}>
+              Edit on canvas
+            </Button>
           </LabeledControlSection>
           <LabeledControlSection variant="kolbox">
             <LabeledControl variant="kolbox" label={mixedLabel('Text', mixedText)}>

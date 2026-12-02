@@ -78,26 +78,37 @@ export default {
     { key: 'faceLeft', noRandom: true, label: 'Left face', type: 'range', min: 0, max: 1, step: 0.05, default: 0.2, section: 'Band' },
     { key: 'faceRight', noRandom: true, label: 'Right face', type: 'range', min: 0, max: 1, step: 0.05, default: 0.1, section: 'Band' },
   ],
-  draw(ctx, u, w, h, p) {
+  draw(ctx, u, w, h, p) { drawCubeLattice(ctx, w, h, p, latticeClocks(u, p)) },
+}
+
+/* the clock: board time t = start + u · loopLength · speed, every cycle snapped to whole ones */
+export function latticeClocks(u, p) {
+  const T = p.loopLength * p.speed, up = p.direction === 'up', t0 = p.start
+  const snap = (rate, period) => Math.round((rate * T) / period) * period
+  const S = snap(p.scroll, 2)                                   // rows scrolled per loop: the grid repeats every two
+  const PERIOD = p.grow + p.spacing, roll = up ? -S : S
+  const F = (Math.round((p.travel * (up ? -1 : 1) * T + roll) / PERIOD) * PERIOD) - roll
+  const breathPh = t0 / p.breathTime + u * Math.round(T / p.breathTime)
+  const step = Math.max(1e-6, p.dash + p.dashGap)
+  return {
+    front: p.travel * (up ? -1 : 1) * t0 + u * F,
+    shiftRows: p.scroll * t0 + u * S,
+    breathArg: breathPh * Math.PI * 2,
+    nodeArg: p.nodeSpeed * t0 + u * snap(p.nodeSpeed, 2 * Math.PI),
+    dashOff: -(p.dashSpeed * t0 + u * snap(p.dashSpeed, step)),
+    bandPh: ((((p.bandSpeed * t0 + u * snap(p.bandSpeed, p.bandPeriod)) % p.bandPeriod) + p.bandPeriod) % p.bandPeriod),
+  }
+}
+
+/* the drawing, a pure function of the params and the clocks (front and shiftRows in rows, breathArg and nodeArg in
+   radians, dashOff in px, bandPh in band periods); the Cube pattern (cubePattern.js) drives it from its own clocks */
+export function drawCubeLattice(ctx, w, h, p, { front, shiftRows, breathArg, nodeArg, dashOff, bandPh }) {
     const s = w / WIDE, H = h / s
     ctx.fillStyle = p.bg
     ctx.fillRect(0, 0, w, h)
     ctx.save()
     ctx.scale(s, s)
-
-    /* the clock: board time t = start + u · loopLength · speed, every cycle snapped to whole ones */
-    const T = p.loopLength * p.speed, up = p.direction === 'up', t0 = p.start
-    const snap = (rate, period) => Math.round((rate * T) / period) * period
-    const S = snap(p.scroll, 2)                                   // rows scrolled per loop: the grid repeats every two
-    const GROW = p.grow, PERIOD = GROW + p.spacing, roll = up ? -S : S
-    const F = (Math.round((p.travel * (up ? -1 : 1) * T + roll) / PERIOD) * PERIOD) - roll
-    const front = p.travel * (up ? -1 : 1) * t0 + u * F
-    const shiftRows = p.scroll * t0 + u * S
-    const breathPh = t0 / p.breathTime + u * Math.round(T / p.breathTime)
-    const nodeArg = p.nodeSpeed * t0 + u * snap(p.nodeSpeed, 2 * Math.PI)
-    const step = Math.max(1e-6, p.dash + p.dashGap)
-    const dashOff = -(p.dashSpeed * t0 + u * snap(p.dashSpeed, step))
-    const bandPh = ((((p.bandSpeed * t0 + u * snap(p.bandSpeed, p.bandPeriod)) % p.bandPeriod) + p.bandPeriod) % p.bandPeriod)
+    const up = p.direction === 'up', GROW = p.grow, PERIOD = GROW + p.spacing
 
     const M = p.margin, BAND = WIDE - 2 * M, N = p.cubes
     const W = BAND / (2 * N), A = W * p.cubeHeight, ROW = 1.5 * A
@@ -116,7 +127,7 @@ export default {
     }
 
     /* breath: the whole grid swells and settles around the frame's centre */
-    const k = 1 + p.breath * (0.5 - 0.5 * Math.cos(breathPh * Math.PI * 2))
+    const k = 1 + p.breath * (0.5 - 0.5 * Math.cos(breathArg))
     ctx.translate(WIDE / 2, H / 2); ctx.scale(k, k); ctx.translate(-WIDE / 2, -H / 2)
     const round = on(p.roundJoins)
     ctx.lineJoin = round ? 'round' : 'miter'; ctx.lineCap = round ? 'round' : 'butt'
@@ -214,7 +225,6 @@ export default {
       }
     }
     ctx.restore()
-  },
 }
 
 /* a colour at an opacity, for the canvas: '#rgb', '#rrggbb' or anything the canvas takes (left as it is at 1) */

@@ -16,4 +16,4 @@ database_id = "3dfc8e68-1c2e-4525-96ae-7bbfa20bd61d"
 [vars]
 # browser origins allowed to call this API — localhost and 127.0.0.1 on any port are always allowed
 ALLOWED_ORIGINS = "https://fxr.kolkrabbi.io"
-# ADMIN_PASSWORD is a secret: `wrangler secret put ADMIN_PASSWORD --config api/wrangler.toml`; locally api/.dev.vars
+# no secrets: accounts sign in with their own passwords (plan 43); the shared ADMIN_PASSWORD of plan 07 is gone

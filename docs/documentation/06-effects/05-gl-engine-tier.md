@@ -83,11 +83,11 @@ The engine reads one stable canvas, so the earlier tiers are composited into one
 | `EngineFilterLayer` | A photo, video or webcam layer whose chain ends in a GL engine |
 | `EngineLoopFilterLayer` | A 2D loop layer whose chain ends in a GL engine. The loop's live canvas is the source |
 
-`effectHost(layer)` in `src/editor/compose/inspectors/effectCategories.js` decides who may host: a layer of type `photo`, or a `loop` or `misc` that is a 2D loop. A shape, text, pattern or path takes Canvas-2D and Pixi only, and a loop that is itself a GL engine takes nothing. The menu hides the six engines on a layer that cannot host one, and when it already has one.
+`effectHost(layer)` in `src/editor/compose/inspectors/effectCategories.js` decides who may host: a layer of type `photo`, a `loop` or `misc` that is a 2D loop, or a shape or path whose image fill (a picture in layer model 3) or 2D generator draws first, since that is the layer the chain is handed to. Any other shape, text, pattern or path takes Canvas-2D and Pixi only, and so does a loop that is itself a GL engine. The menu hides the six engines on a layer that cannot host one, and when it already has one.
 
 ## Camera drag
 
-Rutt-Etra carries real three.js orbit controls, which start disabled. The host enables them (`setCameraDrag`) only while the **Orbit tool** (key C) is active and the engine's `orbit` param is not false. While on, the layer canvas swallows the pointer press so the Editor's move drag never sees it, and the cursor is a grab hand. The effect card also shows a **Camera drag** row for such an effect (`StageHead` in `src/editor/shell/properties/Effects.jsx`), but it writes `layer.cameraDrag`, which the engine hosts do not read; the Orbit tool is what turns it on.
+Rutt-Etra carries real three.js orbit controls, which start disabled. The host enables them (`setCameraDrag`) while the **Orbit tool** (key C) is active, or while the layer's **Camera drag** switch is on, and never when the engine's `orbit` param is false (`cameraDragOn` in `src/editor/compose/filterChain.js`). While on, the layer canvas swallows the pointer press as it bubbles, after the orbit controls on that canvas have it, so the Editor's move drag never sees it, and the cursor is a grab hand (swallowed in the capture phase the press never reached the canvas and the camera did not turn). The effect card shows the **Camera drag** row for such an effect (`StageHead` in `src/editor/shell/properties/Effects.jsx`); it writes `layer.cameraDrag`, which both engine hosts read. On a shape whose fill is a picture the switch rides with the effect chain to the picture the chain draws on (`CHAIN_KEYS` in `src/editor/compose/layerModel.js`).
 
 ## Code map
 

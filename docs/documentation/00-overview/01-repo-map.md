@@ -29,12 +29,12 @@ Where code lives and what it is built on. The first screen of the overview says 
 
 ## Folders of `src/`
 
-`src/` holds 16 folders and 8 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx`, `ownership.check.mjs` and two stylesheets, `index.lib.css` and `kolbox.lib.css`, that nothing builds). File counts are all files under each folder, counted on 2026-11-29.
+`src/` holds 16 folders and 8 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx`, `ownership.check.mjs` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
 
 | Folder | Files | What it holds |
 |---|---|---|
 | `src/editor/` | 415 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
-| `src/loops/` | 204 | The generators that move: 146 loops in 23 families |
+| `src/loops/` | 207 | The generators that move: 147 loops in 23 families |
 | `src/monitor/` | 116 | Monitor: the rack, its 59 modules, its patch store |
 | `src/generate/` | 34 | The nine generate styles and Line Swell |
 | `src/typelab/` | 31 | Type: the engine, the canvas, the files |
@@ -106,11 +106,9 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | `@kolkrabbi/kol-hardware` | 0.11.1 | Monitor's module panels and knobs |
 | `@kolkrabbi/kol-framework` | 0.74.1 | Theme boot, the loader, the Vite helpers |
 | `@kolkrabbi/kol-theme` | 0.227.0 | Colour and type tokens |
-| `@kolkrabbi/kol-shell` | 0.132.0 | The rail classes Tailwind scans |
 | `@kolkrabbi/kol-media-client` | 0.7.0 | The media buckets |
 | `@kolkrabbi/kol-brand` | 0.2.0 | Named only in `vite.config.js`'s optimizer exclusions; no import in `src/` |
 | `@kolkrabbi/kol-search` | 0.3.0 | The index behind Cmd+K |
-| `@kolkrabbi/kol-dashboards` | 0.18.0 | Nothing: installed, 0 imports |
 
 ## Notable dependencies
 

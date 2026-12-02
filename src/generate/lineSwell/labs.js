@@ -1,6 +1,6 @@
 /* LINE SWELL in Labs (R8.3, R8.4): every board of his canvas that Labs carries, as a loop. Its settings are the board's own
  * Tweaks panel from `spec.json` (the declaration the editor's panel draws: his names, sections, ranges and defaults), drawn
- * by the board engine (`source.js`, `waveOrganism.js`) through the call the board makes. The categories are his canvas's
+ * by the board engine (`engine/`, `waveOrganism.js`) through the call the board makes. The categories are his canvas's
  * pages, in its order: Presets (Blinds), Master (Swell), Line Effects (the seven, with their Motion section), References
  * (the refs sheet's marks as presets), Motion (Wave, Keys and the three references) and Wave shapes (Capsules, Band, the
  * landing). Labs reads no photo or outline, so a letter is the pixel font and the image source is the board's lit sphere.
@@ -9,9 +9,10 @@
  * transport to it), the loop's u is elapsed / loop, and with `play` off a board draws at its `frame`. A board whose speeds
  * need not be whole (`run`) loops over the fewest cycles after which both of its waves are whole again (`spanOf`). */
 import { SPEC, drawForm, colorsOf, presetsOf, lineSwellLabel, parseRot, rings } from './index.js'
-import * as LS from './source.js'
+import * as LS from './engine/index.js'
 import * as WO from './waveOrganism.js'
 import { pixelRings } from '../glyphs.js'
+import { libraryImage } from './library.js'
 
 /* a layer's own fields a board's name cannot take (vortex's x and y): stored under another key, shown under his name */
 const RESERVED = new Set(['id', 'type', 'x', 'y', 'w', 'h', 'src'])
@@ -37,9 +38,12 @@ const paramsOf = (spec) => {
   const open = new Set(spec.sections.filter((s) => s.controls.length - 1 <= room && ((room -= s.controls.length - 1), true)).map((s) => s.title))
   const own = spec.sections.some((s) => s.controls.some((c) => c.name === 'random'))
   let rolls = 0
-  return spec.sections.flatMap((s) => s.controls.map((c) => {
+  /* a button is an action, not a value (the Sheet's Save and Remove); a tile number and a library mark are loaded by the
+     panel (plan 76 4.3), so the Randomiser leaves them */
+  return spec.sections.flatMap((s) => s.controls.filter((c) => c.editor !== 'button').map((c) => {
     const row = rowOf(c, s.title), x = sourceOf(s)
-    const rolled = own ? c.name === 'random' : row.type === 'color' || s.title === 'Color' || (s.title !== 'Time' && rolls++ < ROLL_CAP)
+    const held = c.name === 'variant' || c.name === 'library'
+    const rolled = !held && (own ? c.name === 'random' : row.type === 'color' || s.title === 'Color' || (s.title !== 'Time' && s.title !== 'Sheet' && s.title !== 'Sheet tiles' && rolls++ < ROLL_CAP))
     return { ...row, ...(open.has(s.title) ? {} : { collapsed: true }), ...(rolled ? {} : { noRandom: true }), ...(x ? { when: (l) => (l.source ?? src.default) === x } : {}) }
   }))
 }
@@ -73,7 +77,8 @@ function formLoop(form) {
       const motion = v0.motion && v0.motion !== 'off'
       const moving = (form === 'master' && v0.source === 'wave') || motion
       const { ink, ground } = colorsOf(form, v0)
-      const key = JSON.stringify([w, h, moving ? u : 0, v0])
+      /* a library mark redraws the form once it has been drawn in (library.js) */
+      const key = JSON.stringify([w, h, moving ? u : 0, v0, !!libraryImage(v0.library)])
       if (key !== last.key) {
         const ch = String(v0.letter || (v0.shape === 'letter' ? 'R' : '')).trim()
         const v = drawForm(form, { ...v0, ...(motion ? { motionT: u } : {}) }, letterEnv(ch), form === 'master' && v0.source === 'wave' ? u : undefined)
@@ -164,8 +169,9 @@ export const LINE_SWELL_LOOPS = [...FORMS.map(formLoop), ...LOOPS.map(boardLoop)
 
 /* his canvas's pages, in its order; a form's board preset sits on its page */
 const PAGE = { blinds: 'Presets', master: 'Master' }
-const board = (form) => ({ id: `lineswell-board-${form}`, label: form === 'master' ? 'Swell' : lineSwellLabel({ form }), loop: formId(form), sub: PAGE[form] ?? 'Line Effects', params: {} })
-const ORDER = ['Presets', 'Master', 'Line Effects', 'References', 'Motion', 'Wave shapes']
+const pageOf = (form) => SPEC.forms[form].page ?? PAGE[form] ?? 'Line Effects'
+const board = (form) => ({ id: `lineswell-board-${form}`, label: form === 'master' ? 'Swell' : lineSwellLabel({ form }), loop: formId(form), sub: pageOf(form), params: {} })
+const ORDER = ['Presets', 'Master', 'Gen', 'Image', 'Gradient', 'Line Effects', 'References', 'Motion', 'Wave shapes']
 export const LINE_SWELL_LOOP_PRESETS = [
   ...FORMS.map(board),
   ...FORMS.flatMap((form) => presetsOf(form).map((pr) => ({ id: `lineswell-${pr.id}`, label: pr.label, loop: formId(form), sub: 'References', params: Object.fromEntries(Object.entries(pr.values).map(([k, v]) => [keyOf(k), v])) }))),

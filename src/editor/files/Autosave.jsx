@@ -3,6 +3,7 @@ import { Button, ModalDialog } from '@kolkrabbi/kol-component'
 import { docOf, isDirty, useComposeState, useGeneratorLibrary, useSavedMark } from '../shell/engine.js'
 import { useFileVerbs } from './useFileVerbs.js'
 import { listVersions, recordVersion } from './versions.js'
+import { useSaveOnLeave } from '../tabs/tabs.js'
 
 /* AUTOSAVE AND VERSION HISTORY (plan 56 W4, 2026-11-27; the user: "editor should auto save file states like figma? and
  * rather have version history"). Mounted on the editor screen, inside its providers.
@@ -29,16 +30,19 @@ export function AutosaveHost() {
   const libRef = useRef(library); libRef.current = library
   const dirty = !!currentPresetId && !!mark && isDirty(doc, mark)
 
+  const write = async () => {
+    const stored = (libRef.current.preset ?? []).find((p) => p.id === currentPresetId)
+    try { await recordVersion(stored) } catch { /* no IndexedDB (private window): save without a version */ }
+    quiet = true
+    try { await saveRef.current() } finally { setTimeout(() => { quiet = false }, 500) }
+  }
   useEffect(() => {
     if (!dirty) return undefined
-    const t = setTimeout(async () => {
-      const stored = (libRef.current.preset ?? []).find((p) => p.id === currentPresetId)
-      try { await recordVersion(stored) } catch { /* no IndexedDB (private window): save without a version */ }
-      quiet = true
-      try { await saveRef.current() } finally { setTimeout(() => { quiet = false }, 500) }
-    }, AUTOSAVE_MS)
+    const t = setTimeout(write, AUTOSAVE_MS)
     return () => clearTimeout(t)
   })
+  /* leaving for another tab (plan 77 10.1): the pending write now, and the move waits for it */
+  useSaveOnLeave(dirty, write)
 
   return <VersionsHost fileId={currentPresetId} onRestore={(v) => state.loadPreset({ ...v.item, id: currentPresetId })} />
 }

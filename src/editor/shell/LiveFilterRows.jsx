@@ -3,11 +3,11 @@ import { MenuDropdownItem, MenuDropdownDivider, MenuDropdownNest } from '@kolkra
 import { useComposeState } from '../compose/state'
 import { findLayerDeep } from '../compose/helpers'
 import { bareChain } from '../compose/filterChain'
+import { effectHost } from '../compose/inspectors/effectCategories'
 import { pack } from '../packs'
 
 const fx = () => pack('effects')
 const filterById = (id) => fx()?.filterById(id) ?? null
-const loopById = (id) => pack('generators')?.loopById(id) ?? null
 const check = (on) => (on ? <IconLoader name="check" size={11} /> : undefined)
 
 /**
@@ -20,11 +20,11 @@ const check = (on) => (on ? <IconLoader name="check" size={11} /> : undefined)
 export function useEffectTarget() {
   const { layers, selectedId, addFilter, updateLayer } = useComposeState()
   const layer = selectedId && selectedId !== 'canvas' ? findLayerDeep(layers, selectedId) : null
-  const engineLoop = layer?.type === 'loop' && loopById(layer.loopId)?.kind === 'engine'
   const target = layer && ['shape', 'text', 'pattern', 'path', 'loop', 'misc', 'photo'].includes(layer.type) ? layer : null
   const chain = target ? bareChain(target) : []
   const hasEngine = chain.some((s) => filterById(s.id)?.kind === 'engine')
-  const engineHost = target && !engineLoop && (target.type === 'photo' || target.type === 'loop' || target.type === 'misc')
+  /* the one rule (compose/inspectors/effectCategories.js effectHost, plan 77 W1): a picture fill takes the GL engines too */
+  const engineHost = !!target && effectHost(target).engineHost
   const options = (fx()?.FILTERS ?? []).filter((f) => !target || f.kind !== 'engine' || (engineHost && !hasEngine))
   return {
     target, chain, options,

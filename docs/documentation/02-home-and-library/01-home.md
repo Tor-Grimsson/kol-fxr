@@ -91,6 +91,7 @@ Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, 
 | Sort | Last modified, Created, Name. Default Last modified |
 | Grid and list buttons | The view. Default list |
 | Folder menu (a chevron beside the title) | Rename and Delete, for a folder you made |
+| Folder glyph (left of the title) | In the rail icons' ink. On a folder you made it is drawn in the folder's colour and opens the colour picker (see [[02-folders-trash-and-search\|folders, Trash and search]]) |
 
 Shift + backslash hides and shows the rail, never while typing. Cmd or Ctrl + K opens the search window (frame, see [[../01-frame/INDEX|frame]]).
 

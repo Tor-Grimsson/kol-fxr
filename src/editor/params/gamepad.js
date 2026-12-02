@@ -68,22 +68,22 @@ function stickForce(xi, yi) {
  * can map a detected input back to its source id. Derived sticks are NOT
  * learnable (they need a whole-stick gesture) — picked from the menu instead. */
 export const GAMEPAD_SOURCES = [
-  { id: 'pad-leftX',  label: 'Pad · Left stick X',   axis: 0,   read: () => axis01(0) },
-  { id: 'pad-leftY',  label: 'Pad · Left stick Y',   axis: 1,   read: () => axis01(1) },
-  { id: 'pad-rightX', label: 'Pad · Right stick X',  axis: 2,   read: () => axis01(2) },
-  { id: 'pad-rightY', label: 'Pad · Right stick Y',  axis: 3,   read: () => axis01(3) },
-  { id: 'pad-LT',     label: 'Pad · L2 (trigger)',   button: 6, read: () => buttonValue(6) },
-  { id: 'pad-RT',     label: 'Pad · R2 (trigger)',   button: 7, read: () => buttonValue(7) },
-  { id: 'pad-a',      label: 'Pad · A (south)',      button: 0, read: () => buttonBit(0) },
-  { id: 'pad-b',      label: 'Pad · B (east)',       button: 1, read: () => buttonBit(1) },
-  { id: 'pad-x',      label: 'Pad · X (west)',       button: 2, read: () => buttonBit(2) },
-  { id: 'pad-y',      label: 'Pad · Y (north)',      button: 3, read: () => buttonBit(3) },
-  { id: 'pad-L1',     label: 'Pad · L1 (bumper)',    button: 4, read: () => buttonBit(4) },
-  { id: 'pad-R1',     label: 'Pad · R1 (bumper)',    button: 5, read: () => buttonBit(5) },
-  { id: 'pad-leftAngle',  label: 'Pad · Left stick ∠ (circle)',  read: () => stickAngle(0, 1) },
-  { id: 'pad-leftForce',  label: 'Pad · Left stick ⊙ (push)',    read: () => stickForce(0, 1) },
-  { id: 'pad-rightAngle', label: 'Pad · Right stick ∠ (circle)', read: () => stickAngle(2, 3) },
-  { id: 'pad-rightForce', label: 'Pad · Right stick ⊙ (push)',   read: () => stickForce(2, 3) },
+  { id: 'pad-leftX',  label: 'Pad, Left stick X',   axis: 0,   read: () => axis01(0) },
+  { id: 'pad-leftY',  label: 'Pad, Left stick Y',   axis: 1,   read: () => axis01(1) },
+  { id: 'pad-rightX', label: 'Pad, Right stick X',  axis: 2,   read: () => axis01(2) },
+  { id: 'pad-rightY', label: 'Pad, Right stick Y',  axis: 3,   read: () => axis01(3) },
+  { id: 'pad-LT',     label: 'Pad, L2 (trigger)',   button: 6, read: () => buttonValue(6) },
+  { id: 'pad-RT',     label: 'Pad, R2 (trigger)',   button: 7, read: () => buttonValue(7) },
+  { id: 'pad-a',      label: 'Pad, A (south)',      button: 0, read: () => buttonBit(0) },
+  { id: 'pad-b',      label: 'Pad, B (east)',       button: 1, read: () => buttonBit(1) },
+  { id: 'pad-x',      label: 'Pad, X (west)',       button: 2, read: () => buttonBit(2) },
+  { id: 'pad-y',      label: 'Pad, Y (north)',      button: 3, read: () => buttonBit(3) },
+  { id: 'pad-L1',     label: 'Pad, L1 (bumper)',    button: 4, read: () => buttonBit(4) },
+  { id: 'pad-R1',     label: 'Pad, R1 (bumper)',    button: 5, read: () => buttonBit(5) },
+  { id: 'pad-leftAngle',  label: 'Pad, Left stick ∠ (circle)',  read: () => stickAngle(0, 1) },
+  { id: 'pad-leftForce',  label: 'Pad, Left stick ⊙ (push)',    read: () => stickForce(0, 1) },
+  { id: 'pad-rightAngle', label: 'Pad, Right stick ∠ (circle)', read: () => stickAngle(2, 3) },
+  { id: 'pad-rightForce', label: 'Pad, Right stick ⊙ (push)',   read: () => stickForce(2, 3) },
 ]
 
 /* Is a binding source one of ours (incl. the padX/padY back-compat aliases)? */

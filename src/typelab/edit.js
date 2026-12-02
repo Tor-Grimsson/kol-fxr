@@ -103,6 +103,13 @@ export function applyNamedNib(overrides, { id, w, h, a }) {
   return next
 }
 
+/* a named nib removed (plan 77 W1): every knot that had it keeps its numbers as its own, as Figma's detached style */
+export function detachNamedNib(overrides, id) {
+  const next = clone(overrides)
+  Object.values(next).forEach((ov) => ov?.strokes?.forEach((st) => st.knots.forEach((k) => { if (k.nib?.id === id) { const { id: _, ...own } = k.nib; k.nib = own } })))
+  return next
+}
+
 /* a knot's end (plan 71 3.1: flat, round, square) or join (3.2: round, bevel) on the knots `picks`; null takes it off */
 export function setKnotProp(ov, picks, key, value) {
   const next = clone(ov)

@@ -9,8 +9,9 @@ gsap.registerPlugin(Draggable, InertiaPlugin)
 
 /* THE APP CAROUSEL (plan 63 8.1; his reference, GSAP's infinite card slider): the landing's (ScreenLanding, and the
    desk's demo at #/dev/splash), never on Recents: a row of cards that loops with no end, one an app in the left rail's order with its label and icon (KolboxView
-   SPACES). A card is the Got it card's own parts, the picture box (the app's still, public/previews/chromes; Monitor and
-   Write have none, so their box is empty) and the title (MobileAnnouncementCard compact, 200 by 241); the centre card is
+   SPACES). A card is the Got it card's own parts, the picture box (the app's still: off a desk the phone's screen,
+   public/previews/apps/phone/, 390 by 844 drawn whole in the box; on a desk the desk's, public/previews/apps/; both
+   reshot by `pnpm stills`, plan 77 7.1) and the title (MobileAnnouncementCard compact, 200 by 241); the centre card is
    full size, its neighbours smaller and dimmer.
    As the reference: a paused looping timeline, one second a card, whose playhead a Draggable moves (a sideways drag
    only; the row is `touch-action: pan-y`, so the page takes an up or down drag), with a throw (InertiaPlugin) that snaps to a card; with reduced
@@ -19,17 +20,17 @@ gsap.registerPlugin(Draggable, InertiaPlugin)
    app, on a side card brings it to the centre. `large`: the card at its full 344, the next one 330 along.
    `desk`: File opens the editor; on a phone it opens the Designs list (a phone views designs, W7). */
 const APPS = [
-  { label: 'Home', icon: 'home-01', still: '/previews/apps/home.png', to: '#/home' },
-  { label: 'File', icon: 'file', still: '/previews/apps/file.png', to: '#/home/designs' },
-  { label: 'Labs', icon: 'globe', still: '/previews/apps/labs.png', to: '#/labs' },
-  { label: 'Morph', icon: 'swap', still: '/previews/apps/morph.png', to: '#/morph' },
-  { label: 'Randomiser', icon: 'refresh', still: '/previews/apps/randomiser.png', to: '#/randomiser' },
-  { label: 'Monitor', icon: 'rack-h', still: '/previews/apps/monitor.png', to: '#/monitor' },
-  { label: 'Write', icon: 'file-pen', still: '/previews/apps/write.png', to: '#/write' },
+  { label: 'Home', icon: 'home-01', still: '/previews/apps/home.png', phone: '/previews/apps/phone/home.png', to: '#/home' },
+  { label: 'File', icon: 'file', still: '/previews/apps/file.png', phone: '/previews/apps/phone/file.png', to: '#/home/designs' },
+  { label: 'Labs', icon: 'globe', still: '/previews/apps/labs.png', phone: '/previews/apps/phone/labs.png', to: '#/labs' },
+  { label: 'Morph', icon: 'swap', still: '/previews/apps/morph.png', phone: '/previews/apps/phone/morph.png', to: '#/morph' },
+  { label: 'Randomiser', icon: 'refresh', still: '/previews/apps/randomiser.png', phone: '/previews/apps/phone/randomiser.png', to: '#/randomiser' },
+  { label: 'Monitor', icon: 'rack-h', still: '/previews/apps/monitor.png', phone: '/previews/apps/phone/monitor.png', to: '#/monitor' },
+  { label: 'Write', icon: 'file-pen', still: '/previews/apps/write.png', phone: '/previews/apps/phone/write.png', to: '#/write' },
   /* the type lab (plan 68 2.1) */
-  { label: 'Type', icon: 'type', still: '/previews/apps/type.png', to: '#/type' },
+  { label: 'Type', icon: 'type', still: '/previews/apps/type.png', phone: '/previews/apps/phone/type.png', to: '#/type' },
   /* the Tuner (plan 72 2.1) */
-  { label: 'Tuner', icon: 'bezier', still: '/previews/apps/tuner.png', to: '#/tune' },
+  { label: 'Tuner', icon: 'bezier', still: '/previews/apps/tuner.png', phone: '/previews/apps/phone/tuner.png', to: '#/tune' },
 ]
 /* the card's width by where it is drawn: the phone's row 200, the phone's landing 344, the desk's landing as big as the
    window's height lets it be (his, 2026-11-28: "give me bigger cards"), 62% of it and never over 640. The card is its
@@ -130,7 +131,7 @@ export default function AppCarousel({ large = false, desk = false, items = APPS,
       {items.map((a, i) => (
         <div key={a.id ?? a.label} data-app={i} data-app-label={a.label} className="absolute top-0 left-1/2 will-change-transform" style={{ width: W, height: H, marginLeft: -W / 2 }}>
           {desk && <span data-shade="" aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[16px]" />}
-          <MobileAnnouncementCard compact={!large} className={`pointer-events-none ${desk ? 'bg-[color-mix(in_srgb,var(--color-text)_5%,var(--color-panel))]!' : ''}`} style={{ width: W }} picture={a.still}
+          <MobileAnnouncementCard compact={!large} className={`pointer-events-none ${!desk && a.phone ? '[&_img]:object-contain' : ''} ${desk ? 'bg-[color-mix(in_srgb,var(--color-text)_5%,var(--color-panel))]!' : ''}`} style={{ width: W }} picture={(!desk && a.phone) || a.still}
             title={<span className={`flex min-w-0 items-center ${desk ? 'gap-3 text-[22px] leading-[28px]' : 'gap-2'}`}>{a.icon && <IconLoader name={a.icon} size={desk ? 24 : 20} />}<span className="min-w-0 truncate">{a.label}</span></span>} />
         </div>
       ))}

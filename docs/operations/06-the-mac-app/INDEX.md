@@ -25,13 +25,17 @@ related:
   - "[[../../documentation/10-export/04-formats|formats]]"
   - "[[../../documentation/10-export/06-clocks|the clocks]]"
   - "[[../../documentation/11-media/04-the-media-library|the media library and its proxy]]"
+  - "[[../../documentation/01-frame/08-tabs|tabs]]"
 sources:
   - package.json
   - src-tauri/tauri.conf.json
   - src-tauri/Cargo.toml
   - src-tauri/src/lib.rs
+  - src-tauri/capabilities/default.json
+  - src/editor/tabs/TabsDocument.jsx
   - src-tauri/src/sink.rs
   - src-tauri/ffmpeg-sidecar.mjs
+  - scripts/mac-icon.mjs
   - src-tauri/selftest.js
   - src/App.jsx
   - src/editor/shell/export/WindowExport.jsx
@@ -52,7 +56,9 @@ fxr in a window of its own, so a render writes its frames to a folder instead of
 | Build it | `pnpm mac:build`, lands in `src-tauri/target/release/bundle/macos/FXR.app` |
 | Install it | Drag `FXR.app` from that folder into Applications |
 | Add ffmpeg for .mov and .mp4 | `pnpm mac:ffmpeg <path to a static arm64 ffmpeg>`, then `pnpm mac:build` |
+| Remake the icon | `pnpm mac:icon`, then `pnpm mac:build`: KOL's `fxr-app-icon.svg` (kol-icons identity) on Apple's grid (the tile 824 in 1024, corners 185.4, transparent round it) into every size in `src-tauri/icons/`. A full-bleed square stands smaller than other apps, because macOS shrinks it onto the grid |
 | Window | FXR, 1440 by 900, at least 1024 by 700, identifier `io.kolkrabbi.fxr`, bundle target `app` only |
+| Title bar | An overlay title bar, the title hidden, the traffic lights at 14, 20: the tabs' strip is the title bar, its empty parts move the window ([[../../documentation/01-frame/08-tabs\|tabs]]) |
 
 ## What it is and is not
 
@@ -192,6 +198,7 @@ All of it on 2026-11-29 on the machine the app was built on, in the release app 
 | What | Result |
 |---|---|
 | Opens | To `#/home` with 0 console errors and 0 failed loads. 11 of 11 screens mount; 5 of 5 sampled presets draw |
+| The tabs' strip (plan 77 10.2, self-report) | On 11 of 11 screens: top 0, 40 high, the page 900 high in a 900 high window (content under the title bar), the Home tab at 80 |
 | Same file, same frames | In Chromium, 727 of 727 frame 30s equal across two renders (564 generative presets, 163 filters and kinetic presets). The app's PNG frames: 600 of 600 equal by SHA-256 between a run shown then hidden and a run minimised |
 | 2160 by 2700, 60 fps, a plain shape, window hidden | PNG 3,600 files at 18.4 fps, ProRes 14.1 fps, H.264 26.1 fps. Visible, PNG paced at 55 to 61 fps |
 | 2160 by 2700, 60 fps, the real file (reaction diffusion, a mesh engine, a clip, kinetic type) | 1.3 fps hidden for most of the run; 3.5 to 4 fps shown. The cost is the page, which rasterises each frame's SVG, not the native side |
@@ -223,7 +230,8 @@ Two ways to check an app you built.
 
 | File | What it holds |
 |---|---|
-| `src-tauri/tauri.conf.json` | The window, the identifier, the dev address, `backgroundThrottling: "disabled"`, bundle target `app` |
+| `src-tauri/tauri.conf.json` | The window, the identifier, the dev address, `backgroundThrottling: "disabled"`, the overlay title bar (`titleBarStyle`, `hiddenTitle`, `trafficLightPosition`), bundle target `app` |
+| `src-tauri/capabilities/default.json` | `core:default` and `core:window:allow-start-dragging`, which the strip's drag region needs |
 | `src-tauri/src/lib.rs` | Window creation, the commands (`show_in_finder`, the self-report ones), the sink commands registered |
 | `src-tauri/src/sink.rs` | The file sink: `sink_pick_folder`, `sink_ffmpeg`, `sink_open`, `sink_write`, `sink_close`, `sink_abort`, `dock_progress`; PNG workers, the ffmpeg pipe, the activity held while a job is open |
 | `src-tauri/ffmpeg-sidecar.mjs` | `pnpm mac:ffmpeg` |
@@ -238,4 +246,5 @@ Two ways to check an app you built.
 
 ## History
 
+- 2026-11-29: the overlay title bar for the tabs; the self-report records the strip on each screen.
 - 2026-11-29: the app and its three file codecs, the queue and the hidden render were built and measured in one day.

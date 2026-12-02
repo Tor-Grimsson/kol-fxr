@@ -21,3 +21,7 @@ Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from 
 **Remainder here:** bump kol-component to ≥0.330.0; ProfileEditor and CustomPathPoints render `BezierPathEditor` (ProfileEditor maps its y −1…1 / `hlx`… to the 0–1 value and keeps its end rule in `onChange`; CustomPathPoints maps `[x, y]` pairs to `{ x, y }` nodes), retire the local SVG to `_tmp/`.
 
 **Adopted:** ProfileEditor and Kinetic path points render it; the local SVG editors in `_tmp/2026-10-31-beziereditor/`.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — plan 64 drew the line between the DS and fxr (`src/ownership.check.mjs`) and this part is fxr's own now: `src/editor/compose/inspectors/BezierPathEditor.jsx`, rendered by ProfileEditor and KineticPanel.

@@ -30,7 +30,7 @@ related:
 |---|---|
 | `MobileScreen` | The full screen: top 47 left empty for the status bar, panel ground or the darker `ground`; marked `data-mobile-screen` |
 | `MobileTabBar` | The four tabs in a 62 high pill, 21 from each side and the bottom |
-| `MobileTab` | One tab, 91 by 52: glyph over label, the lit one on a dark pill |
+| `MobileTab` | One tab, 52 high and at most 91 wide (the four share a narrower bar): glyph over label, the lit one on a dark pill |
 | `MobileNavBar` | The 44 high bar with a title and Done |
 | `BottomRail` | A rail from the foot, full width, top 118 down; a drag down on its head past 80 closes it |
 | `RailGrabber` | The 36 by 6 handle on a rail |
@@ -75,7 +75,7 @@ Count read: 36 files in the folder, 36 rows.
 | Exempt from that stretch | The Editor and any phone screen | the rule's `:not(:has(...))` |
 | The Settings window | 44 even over the Editor | `[data-window="settings"]` |
 | Buttons, menu rows, field, nav bar | 44 | the parts above |
-| Tab | 91 by 52, in a 62 high bar | `MobileTab`, `MobileTabBar` |
+| Tab | At most 91 by 52, in a 62 high bar | `MobileTab`, `MobileTabBar` |
 | File row | 64 | `MobileFileRow` |
 | Switch | 51 by 31, on a 44 band | `MobileSwitch` |
 

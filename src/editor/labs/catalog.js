@@ -6,7 +6,7 @@ import { effectCategories, FX_RACK_GROUPS } from '../compose/inspectors/effectCa
 import { openColorModes } from '../color/ModalColorModes'
 import { MORPH_TYPES, morphPresets, firstMorphPreset, loadMorphPreset } from '../morph/presets'
 import { getMorph } from '../morph/morphStore'
-import { STYLES, presetsOf } from '../../generate/index.js'
+import { LISTED_STYLES, presetsOf } from '../../generate/index.js'
 import { generatePatch } from '../generate/labsGenerate'
 
 /**
@@ -248,7 +248,7 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
       id: 'gen:Generate',
       label: 'Generate',
       icon: GROUP_ICONS['gen:Generate'],
-      pages: STYLES.map((st) => ({ label: st.label, onSelect: () => pickGenerate(st.id), active: layer?.type === 'generate' && layer.genStyle === st.id })),
+      pages: LISTED_STYLES.map((st) => ({ label: st.label, onSelect: () => pickGenerate(st.id), active: layer?.type === 'generate' && layer.genStyle === st.id })),
     },
 
     /* MORPH (plan 47 W2) — a METHOD with the full ladder: its TYPES are the modes, a type's CATEGORIES the generators

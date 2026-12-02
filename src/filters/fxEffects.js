@@ -612,7 +612,7 @@ export const EFFECTS_FX = [
     stillKey: stillUnless('flicker'),   /* Flicker 0 = one frozen grain (plan 27 § 1) */
     params: [
       { key: 'noise', label: 'Noise', type: 'range', min: 0, max: 1, step: 0.01, default: 0.2 },
-      { key: 'flicker', label: 'Flicker · steps', type: 'range', min: 0, max: 12, step: 1, default: 8 },
+      { key: 'flicker', label: 'Flicker, steps', type: 'range', min: 0, max: 12, step: 1, default: 8 },
       AMOUNT_PARAM,
     ],
     apply(ctx, src, w, h, p, u) {

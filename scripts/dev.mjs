@@ -1,7 +1,7 @@
 // `pnpm dev` — the app AND its D1 Worker, one command (plan 07, 2026-10-08).
 //
 //   1. applies api/schema.sql to wrangler's local SQLite (idempotent — CREATE IF NOT EXISTS)
-//   2. starts the Worker on 8787 against that local database (api/.dev.vars holds the password)
+//   2. starts the Worker on 8787 against that local database (accounts sign in with their own passwords)
 //   3. starts Vite with VITE_FXR_API pointed at it, so the rail shows Sign in
 //
 // Ctrl+C stops both. `pnpm dev:app` is Vite alone — no API, no Sign in, the library local only.

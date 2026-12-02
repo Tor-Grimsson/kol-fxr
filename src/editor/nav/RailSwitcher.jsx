@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import Tip from '../ui/Tip.jsx'
+import { Tooltip } from '@kolkrabbi/kol-component'
 
 /* RailSwitcher: fxr's own icon strip, the narrow Rail at the far left that switches spaces (plan 64 1.2). Copied from
    KOL's RailSwitcher (kol-component organisms/RailSwitcher.jsx, kolbox, already all utilities), so its look is fxr's to
@@ -26,13 +26,13 @@ const focus = 'outline-none focus-visible:outline-solid focus-visible:outline-1 
 
 function Row({ row, lit, onSelect }) {
   return (
-    <Tip label={row.label}>
+    <Tooltip variant="kolbox" asChild label={row.label}>
       <button type="button" aria-label={row.label} aria-current={lit ? 'page' : undefined} data-space={row.value}
         onClick={() => (row.onClick ? row.onClick() : onSelect?.(row))}
         className={`${rowCls} ${focus}`}>
         <span className={`${tile} ${lit ? `${TILE} ${SOFT}` : 'text-text group-hover:bg-hover'}`}><IconLoader name={row.icon} size={18} /></span>
       </button>
-    </Tip>
+    </Tooltip>
   )
 }
 
@@ -40,12 +40,12 @@ const RailSwitcher = forwardRef(function RailSwitcher({ variant: _variant = 'kol
   return (
     <nav aria-label="Spaces" data-rail-switcher="kolbox"
       className={`relative flex h-full w-(--kol-kolbox-rail-w-collapsed) shrink-0 flex-col items-start bg-panel pt-2 pb-1 after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-(--kol-kolbox-line) ${className}`.trim()} {...rest}>
-      <Tip label={markOpen ? '' : markLabel}>
+      <Tooltip variant="kolbox" asChild label={markLabel}>
         <button ref={ref} type="button" aria-label={markLabel} aria-haspopup="menu" aria-expanded={markOpen} onClick={onMark} data-mark
           className={`${tile} ml-2 shrink-0 p-1 ${markOpen ? `${TILE} ${SOFT}` : 'text-text hover:bg-hover'} ${focus}`}>
           <IconLoader name={markIcon} size={18} />
         </button>
-      </Tip>
+      </Tooltip>
       <span aria-hidden className="mx-4 mt-2 mb-[7px] h-px w-4 shrink-0 bg-(--kol-kolbox-line)" data-rail-switcher-divider />
       <div className="flex flex-col">{items.map((r) => <Row key={r.value} row={r} lit={r.value === value} onSelect={onSelect} />)}</div>
       {foot.length > 0 && <div className="mt-auto flex flex-col">{foot.map((r) => <Row key={r.value ?? r.label} row={r} lit={r.value != null && r.value === value} onSelect={onSelect} />)}</div>}

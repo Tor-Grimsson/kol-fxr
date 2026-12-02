@@ -74,11 +74,6 @@
 @source "../../node_modules/@kolkrabbi/kol-component/src/organisms/Table.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/SectionText.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ParamBindDot.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogGrid.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogPage.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/DocumentCapsule.jsx";
 
 /* IconLoader's own wrapper classes */
 @source "../../node_modules/@kolkrabbi/kol-icons/src";
@@ -254,6 +249,8 @@ body {
   --kol-accent-primary: revert-layer;
   --kol-accent-on-primary: revert-layer;
   --kol-accent-primary-strong: revert-layer;
+  --kol-accent-secondary: revert-layer;
+  --kol-accent-on-secondary: revert-layer;
   --kol-palette-blue: revert-layer;
   --kol-palette-teal: revert-layer;
   --kol-palette-green: revert-layer;
@@ -267,15 +264,14 @@ body {
    blue. The values are Figma's own, read from its page in Chrome's dev tools the same day: #0c8ce9 its brand in dark and
    #0d99ff in light, white on both. The secondary is the yellow that was kolbox's primary (#fabd2f on #1d2021 in dark,
    #9c4a1e on #f9f5d7 in light). The strong, tint and soft tint follow the primary by the theme's own mixes.
-   Asked of the DS too (lobby: KolboxAccentBlueAndSecondary), so its kolbox variant carries both and a base part can be
-   told which one to draw; when that lands, this block goes. */
+   KOL's kolbox carries the secondary since kol-theme 0.228.0 (lobby: KolboxAccentBlueAndSecondary), with the same
+   values, so this block sets only the blue: KOL's blue is #3b82f6, and fxr keeps Figma's (his, 2026-11-29: "ok keep
+   it", plan 76 3.1). A part that should be yellow passes accent="secondary". */
 /* and on a part of the screen that names its own theme (Write's stage), which the theme package would give its own accent */
 :root[data-theme-variant="kolbox"],
 [data-theme-variant="kolbox"][data-theme="dark"]:not(:root) {
   --kol-accent-primary: #0c8ce9;
   --kol-accent-on-primary: #ffffff;
-  --kol-accent-secondary: #fabd2f;
-  --kol-accent-on-secondary: #1d2021;
   /* Figma's selected tile and the glyph on it (its --color-bg-selected and --color-icon-brand), exact */
   --fxr-accent-selected: #394360;
   --fxr-accent-on-selected: #7cc4f8;
@@ -284,8 +280,6 @@ body {
 [data-theme-variant="kolbox"][data-theme="light"]:not(:root) {
   --kol-accent-primary: #0d99ff;
   --kol-accent-on-primary: #ffffff;
-  --kol-accent-secondary: #9c4a1e;
-  --kol-accent-on-secondary: #f9f5d7;
   --fxr-accent-selected: #e5f4ff;
   --fxr-accent-on-selected: #007be5;
 }
@@ -293,8 +287,6 @@ body {
   :root[data-theme-variant="kolbox"]:not([data-theme]) {
     --kol-accent-primary: #0d99ff;
     --kol-accent-on-primary: #ffffff;
-    --kol-accent-secondary: #9c4a1e;
-    --kol-accent-on-secondary: #f9f5d7;
     --fxr-accent-selected: #e5f4ff;
     --fxr-accent-on-selected: #007be5;
   }
@@ -419,6 +411,13 @@ textarea,
     min-width: var(--kol-kolbox-ctl);
     min-height: var(--kol-kolbox-ctl);
   }
+}
+
+/* THE PHONE'S BAR KEEPS ITS OWN STRIP (plan 77 W1): where PhoneNav draws the bar (62 high, 21 off the bottom), every
+   screen but Home's ends above it, at the bar's 104, so its foot is never under the bar. Home's own screens scroll
+   under the pill on purpose (their pb-[104px]), as Figma's phone app does. */
+body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/home"]) {
+  height: calc(100% - 104px);
 }
 
 /* The engine's ratio tag inside the frame ("4:5", CanvasView.jsx CanvasFrame's label span) is not in the design

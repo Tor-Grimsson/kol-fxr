@@ -51,7 +51,7 @@
 - Measured on a 30fps capture (`_tmp/2026-10-31-loader/run2/`): line ~3 s (FXR reads at ~2 s) → fill 0.9 s → fly 0.9 s → ground fades 0.6 s → Home's line starts; the landed mark matches the logo box (64/64/112) to video noise.
 - Acceptance: a 30fps capture of a cold load shows the six steps in that order, each visible for at least 0.5 s, the white mark landing exactly on the logo's box (64/64, 112 px on a desk).
 
-### 2.2 — Pace, cold load vs every visit, and the phone — TALK
+### 2.2 — Pace, cold load vs every visit, and the phone — TALK — STALE 2026-11-29 (plan 77): the landing is #/home/start
 - His rulings on the capture from 2.1: the timing; whether D plays on every visit to Home or only on a cold load (it adds seconds to the load); how it lands on a phone (16 / 24, 48 px).
 
 ## W3 — Home's dock floats like Labs

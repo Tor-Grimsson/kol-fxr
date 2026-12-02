@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
+import { getLibrarySession, subscribeLibrarySession, updateAccount } from '../library/libraryApi.js'
+import { syncStep } from './placesSync.js'
 
 /* WHERE A FILE LIVES (plan-2026-11-19-kolbox-whats-left C8, W30.3 and 30.4): the account's folders, the ONE folder each file
  * is in, and what each file keeps with it (its media, its theme). A file is the engine's stored preset (the library,
  * `kol.editor.library.v3`); its validator keeps only the fields it knows, so the place is held here, by file id, and
  * a file with no entry is in Drafts.
- * THE BACKEND SEAM: kol-fxr's D1 holds folders and files per account; this repo is not connected, so this module is the
- * local stand-in and its calls are the ones a backend replaces: listFolders, createFolder, placeOf, moveFile,
- * keepOf/setKeep, trashFile/restoreFile, toggleStar, renameFolder/removeFolder (and forget, on delete). Each answers at once from this browser's storage; a backend makes them async
+ * THE ACCOUNT holds them in `prefs.places` (plan 77 1.5, `write` below); the calls answer from this browser at once:
+ * listFolders, createFolder, placeOf, moveFile,
+ * keepOf/setKeep, trashFile/restoreFile, toggleStar, renameFolder/setFolderColor/removeFolder (and forget, on delete). Each answers at once from this browser's storage; a backend makes them async
  * behind the same names and pushes `kolbox:places` when the account's rows change. */
 const KEY = 'kolbox.places.v1'
 export const DRAFTS = { id: 'drafts', name: 'Drafts', builtIn: true }
@@ -20,11 +22,33 @@ function read() {
   try { cache = { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || 'null') } } catch { cache = { ...EMPTY } }
   return cache
 }
-function write(next) {
+function store(next) {
   cache = next
   try { localStorage.setItem(KEY, JSON.stringify(next)) } catch (e) { console.warn('places: could not save to this browser:', e?.message || e) }
   window.dispatchEvent(new CustomEvent('kolbox:places'))
 }
+/* ON THE ACCOUNT (plan 77 1.5): every change is stamped `at` and, signed in, the whole set goes to the account's
+   `prefs.places` (the Worker merges prefs key by key); a session (sign-in, a restored one, the account refreshed) brings
+   the account's copy when it is newer (placesSync.js), so a second browser finds the folders, Trash and stars, and a file
+   trashed on one device is trashed on the other */
+let pushTimer = 0
+const push = () => {
+  clearTimeout(pushTimer)
+  pushTimer = setTimeout(() => {
+    if (getLibrarySession()) updateAccount({ prefs: { places: read() } }).catch((e) => console.warn('places: could not reach the account:', e?.message || e))
+  }, 400)
+}
+function write(next) {
+  store({ ...next, at: Date.now() })
+  push()
+}
+const settle = () => {
+  const remote = getLibrarySession()?.user?.prefs?.places
+  const step = syncStep(read(), remote)
+  if (step === 'adopt') store({ ...EMPTY, ...remote })
+  else if (step === 'push') push()
+}
+if (typeof window !== 'undefined') { subscribeLibrarySession(settle); settle() }
 const subscribe = (on) => {
   const storage = (e) => { if (e.key === KEY) { cache = null; on() } }
   window.addEventListener('kolbox:places', on)
@@ -93,6 +117,11 @@ export function renameFolder(id, name) {
   const n = String(name ?? '').trim()
   const s = read()
   if (n) write({ ...s, folders: s.folders.map((f) => (f.id === id ? { ...f, name: n } : f)) })
+}
+/* a folder's colour (plan 77 2.3): a hex its glyph is drawn in, on Home's title row and in the rail; none, the ink */
+export function setFolderColor(id, color) {
+  const s = read()
+  write({ ...s, folders: s.folders.map((f) => (f.id === id ? { ...f, color } : f)) })
 }
 export function removeFolder(id) {
   const s = read()

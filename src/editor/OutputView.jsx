@@ -114,7 +114,7 @@ function OutputBody() {
   useTheme()
   useEffect(() => {
     try {
-      /* `?open=<id>` renders that saved file — the cover generator's surface (scripts/generate-file-thumbs.mjs);
+      /* `?open=<id>` renders that saved file (the phone's Device button opens it; no cover script exists any more);
          otherwise the one-shot snapshot the Open output button wrote */
       const open = new URLSearchParams(window.location.search).get('open')
       const file = open && findFile(open)

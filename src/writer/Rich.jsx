@@ -4,12 +4,13 @@
    history. Fonts come from Google Fonts (google-fonts.json, scripts/google-fonts.mjs); the families a document uses are
    saved with it as one <link>, so the reader loads them too. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Button, Input, LabeledControl, ModalShell, QuantityInput } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, Input, LabeledControl, ModalShell, QuantityInput } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { ImagePicker } from './Media'
-import { DropdownUnder } from './parts'
+
 import { urlOf } from './fxrClient'
 import TreeRow from '../editor/ui/TreeRow.jsx'
+import { keepView, keptView, useKeptScroll } from '../editor/tabs/tabs.js'
 import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
 import { CanvasRuler } from '../editor/shell/CanvasView.jsx'
 import { useSettings } from './settings'
@@ -129,7 +130,7 @@ const Nav = ({ children, className = '', ...rest }) => (
   <Button variant="kolbox" tone="ghost" pressed={rest['aria-pressed']} onMouseDown={(e) => e.preventDefault()} {...rest} className={className}>{children}</Button>
 )
 const Drop = ({ w, label, options, ...rest }) => (
-  <DropdownUnder tone="grey" ariaLabel={label} options={options.map(([value, text]) => ({ value, label: text }))} {...rest} className={`shrink-0 justify-between ${w}`} />
+  <Dropdown variant="kolbox" tone="grey" ariaLabel={label} options={options.map(([value, text]) => ({ value, label: text }))} {...rest} className={`shrink-0 justify-between ${w}`} />
 )
 const Rule = () => <span className="mx-2.5 h-6 w-px shrink-0 bg-border" />
 /* the icon set's text alignment (kol-icons 0.72.0 typography): it has no `align-left` and the rest Folio asked for */
@@ -150,11 +151,11 @@ const Dialog = ({ title, onClose, children, footer }) => (
   </div>
 )
 const Stepper = ({ label, sub, unit, value, onChange, step = 1 }) => (
-  <div className="flex h-13 items-center px-6">
+  <div className="flex h-13 items-center px-4">
     <span className="w-42.5 text-sm/5.5">{label}</span>
     <span className="w-26.5 text-sm/5.5 text-muted">{sub}</span>
     <QuantityInput variant="kolbox" ariaLabel={`${label || ''} ${sub || ''}`.trim()} downLabel={`Less ${label || sub}`} upLabel={`More ${label || sub}`}
-      value={+value || 0} min={0} max={999} step={step} unit={unit} onChange={(n) => onChange(String(+n.toFixed(2)))} className="w-40" />
+      value={+value || 0} min={0} max={999} step={step} unit={unit} onChange={(n) => onChange(String(+n.toFixed(2)))} className="ml-auto w-40" />
   </div>
 )
 
@@ -169,28 +170,33 @@ function FontChooser({ family, variant, size, onDone, onClose }) {
   const pick = (name) => { setF(name); const s = (FONTS.find(([x]) => x === name)?.[2] ?? '400').split(' '); if (!s.includes(v)) setV(s.includes('400') ? '400' : s[0]) }
   return (
     <Dialog title="Fonts" onClose={onClose}>
-      <div className="px-6 pt-4">
-        <Input variant="kolbox" size="md" autoFocus aria-label="Search fonts" placeholder="Search fonts" value={q} onChange={(e) => setQ(e.target.value)} className="w-full" />
+      {/* ONE EDGE (plan 77 2.1): the window's own inset, 16, where ModalShell kolbox sets its title; down the left the title,
+          the field's box, the heads, the rows' words, the sample and its line; the field, the Style rows and Done end 16
+          in from the right. The field is the DS's search field (the library's Filter), its glyph insetting the text */}
+      <div className="px-4 pt-4">
+        <Input variant="kolbox" size="md" text iconLeft="search" autoFocus aria-label="Search fonts" placeholder="Search fonts" value={q} onChange={(e) => setQ(e.target.value)} className="w-full" />
       </div>
       <div className="mt-4 grid h-49 grid-cols-[16.5rem_1fr]">
         <div className="flex min-h-0 flex-col border-r border-border">
-          <p className="px-6 pb-2.5 text-help text-muted">Family, {FONTS.length} on Google Fonts</p>
-          <div aria-label="Family" className="min-h-0 flex-1 overflow-y-auto pr-2 pl-4">
+          <p className="px-4 pb-2.5 text-help text-muted">Family, {FONTS.length} on Google Fonts</p>
+          {/* a row's words 6 into its box (TreeRow), so the box starts 10 in and the words on 16; its box ends 10 short of
+              the divider, as the Style rows' box starts 10 past it: the divider in the middle of the gap */}
+          <div aria-label="Family" className="min-h-0 flex-1 overflow-y-auto px-2.5">
             {/* fxr's own picked row (TreeRow, plan 65 1.2): the DS's Menu rows have no inline kolbox list (MenuList draws the
                 default look, mono and with no chosen fill), so a chosen row here is a tree row's */}
-            {list.map(([name, cat]) => <TreeRow key={name} size="sm" label={name} active={name === f} count={SYSTEM_NAMES.has(name) ? undefined : cat} onClick={() => pick(name)} className="w-full" />)}
+            {list.map(([name, cat]) => <TreeRow key={name} size="sm" label={name} active={name === f} trailing={!SYSTEM_NAMES.has(name) && <span className="shrink-0 text-help text-muted">{cat}</span>} onClick={() => pick(name)} className="w-full" />)}
             {!list.length && <p className="px-3 py-2 text-help text-muted">No family matches “{q}”.</p>}
           </div>
         </div>
         <div className="flex min-h-0 flex-col">
           <p className="px-4 pb-2.5 text-help text-muted">Style</p>
-          <div aria-label="Style" className="min-h-0 flex-1 overflow-y-auto px-2">
+          <div aria-label="Style" className="min-h-0 flex-1 overflow-y-auto pr-4 pl-2.5">
             {styles.map((s) => <TreeRow key={s} size="sm" active={s === v} onClick={() => setV(s)} className="w-full"
               label={<span style={{ fontFamily: `"${f}"`, fontWeight: parseInt(s, 10), fontStyle: s.endsWith('i') ? 'italic' : 'normal' }}>{styleName(s)}</span>} />)}
           </div>
         </div>
       </div>
-      <div className="mt-3 flex items-end justify-between border-t border-border px-6 pt-4 pb-6">
+      <div className="mt-3 flex items-end justify-between border-t border-border px-4 pt-4 pb-6">
         <div>
           <p className="text-xl/7" style={{ fontFamily: `"${f}"`, fontWeight: parseInt(v, 10), fontStyle: v.endsWith('i') ? 'italic' : 'normal' }}>The quick brown fox</p>
           <p className="mt-2 text-help text-muted">{`${f} ${styleName(v)}, ${size} pt`}</p>
@@ -207,7 +213,8 @@ function SpacingDialog({ initial, onApply, onClose }) {
   const field = (k) => ({ value: s[k], onChange: (v) => set({ ...s, [k]: v }) })
   return (
     <Dialog title="Paragraph spacing" onClose={onClose} footer={
-      <div className="flex h-20 items-center justify-end gap-7 border-t border-border pr-8.25">
+      /* the window's one edge (plan 77 2.4): rows, rule and buttons 16 in, where the title stands, as the Fonts window's */
+      <div className="flex h-20 items-center justify-end gap-7 border-t border-border pr-4">
         <Nav onClick={onClose}>Cancel</Nav>
         <Button variant="kolbox" tone="primary" onClick={() => onApply(s)}>Apply</Button>
       </div>
@@ -217,7 +224,7 @@ function SpacingDialog({ initial, onApply, onClose }) {
         <Stepper label="Minimum line height" unit="pt" {...field('min')} />
         <Stepper label="Maximum line height" unit="pt" {...field('max')} />
         <Stepper label="Inter-line spacing" unit="pt" {...field('inter')} />
-        <span className="mx-6 my-2.5 block h-px bg-border" />
+        <span className="mx-4 my-2.5 block h-px bg-border" />
         <Stepper label="Paragraph spacing" sub="Before" unit="pt" {...field('before')} />
         <Stepper label="" sub="After" unit="pt" {...field('after')} />
       </div>
@@ -372,8 +379,11 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
   const [view, setView] = useState(() => { try { return localStorage.getItem('folio-rich-view') || 'wrap' } catch { return 'wrap' } })
   /* the zoom is the scale the page is drawn at (plan 66 1.1): a picked percent, or Zoom to fit, where the field reads the
      fitted percent and follows the window. A page view opens on fit; Wrap has no sheet to fit */
-  const [zoom, setZoomTo] = useState(100)
-  const [fit, setFit] = useState(true)
+  /* the lit tab's zoom and page scroll come back with its document (plan 77 10.1) */
+  const [kept] = useState(() => keptView('write'))
+  const [zoom, setZoomTo] = useState(kept?.zoom ?? 100)
+  const [fit, setFit] = useState(kept?.fit ?? true)
+  useEffect(() => { keepView({ write: { zoom, fit } }) }, [zoom, fit])
   const pickView = (v) => { setView(v); setFit(v !== 'wrap') }
   /* a picked percent leaves fit; a step is 10, from the percent on screen */
   const setZoom = (z) => { setFit(false); setZoomTo(Math.max(10, Math.min(400, Math.round(z)))) }
@@ -550,11 +560,14 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
     if (k === 's') { e.preventDefault(); onSave() }
     if (k === 'f') { e.preventDefault(); onFind() }
     if (k === 'u') { e.preventDefault(); cmd('underline')() }
+    /* ⌘K, as Insert › Link… prints it */
+    if (k === 'k') { e.preventDefault(); link() }
   }
+  const link = act(() => { const u = prompt('Link to'); if (u) run('createLink', u) })
 
   const menus = {
     edit: [['Cut', cmd('cut'), '⌘X'], ['Copy', cmd('copy'), '⌘C'], ['Select all', cmd('selectAll'), '⌘A']],
-    insert: [['Link…', act(() => { const u = prompt('Link to'); if (u) run('createLink', u) }), '⌘K'], ['Image…', () => setPicking(true)], ['Image from a link…', act(() => { const u = prompt('Image link'); if (u) { run('insertImage', u); fitImages() } })], ['Horizontal rule', cmd('insertHorizontalRule')], '-', ['Bulleted list', cmd('insertUnorderedList')], ['Numbered list', cmd('insertOrderedList')], { heading: 'Placeholder text' }, ['A sentence', fill('sentence')], ['A paragraph', fill('paragraph')], ['A page', fill('page')]],
+    insert: [['Link…', link, '⌘K'], ['Image…', () => setPicking(true)], ['Image from a link…', act(() => { const u = prompt('Image link'); if (u) { run('insertImage', u); fitImages() } })], ['Horizontal rule', cmd('insertHorizontalRule')], '-', ['Bulleted list', cmd('insertUnorderedList')], ['Numbered list', cmd('insertOrderedList')], { heading: 'Placeholder text' }, ['A sentence', fill('sentence')], ['A paragraph', fill('paragraph')], ['A page', fill('page')]],
     format: [['Bold', cmd('bold'), '⌘B'], ['Italic', cmd('italic'), '⌘I'], ['Underline', cmd('underline'), '⌘U'], ['Strikethrough', cmd('strikeThrough')], '-', ['Heading 1', cmd('formatBlock', 'h1')], ['Heading 2', cmd('formatBlock', 'h2')], ['Heading 3', cmd('formatBlock', 'h3')], ['Heading 4', cmd('formatBlock', 'h4')], ['Paragraph', cmd('formatBlock', 'p')], ['Quote', cmd('formatBlock', 'blockquote')], '-', ['Align left', cmd('justifyLeft'), '', (st.align ?? 'left') === 'left'], ['Align center', cmd('justifyCenter'), '', st.align === 'center'], ['Align right', cmd('justifyRight'), '', st.align === 'right'], ['Align justify', cmd('justifyFull'), '', st.align === 'justify'], '-', ['Paragraph spacing…', () => setDialog('spacing')], ['Fonts…', () => setDialog('fonts')], ['Clear formatting', cmd('removeFormat')], '-', ['List level deeper', act(() => listLevel(page.current, true)), '⇥'], ['List level back', act(() => listLevel(page.current, false)), '⇧⇥']],
     view: [...VIEWS.map(([v, l]) => [l, () => pickView(v), '', view === v]), '-', ['Zoom in', zoomIn], ['Zoom out', zoomOut], ['Actual size', () => setZoom(100)]],
     help: [['Bold, italic, underline', null, '⌘B ⌘I ⌘U']],
@@ -594,7 +607,7 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
   </>
 
   /* the page (plan 65 W6): the sheet on the stage, its own ground one step off it, the stage's 24 round it */
-  const pageClass = view === 'wrap' ? 'min-h-full w-full py-8'
+  const pageClass = view === 'wrap' ? 'min-h-full w-full'
     /* 1123: an A4 page's height at 96 per inch, as PAGE (794) is its width */
     /* a sheet is a line round it, on the same ground (the user, 2026-11-28: no second colour, "use border instead") */
     : view === 'one' ? 'mx-auto min-h-[1123px] border border-border'
@@ -610,13 +623,14 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
   const pct = Math.round(scale * 100)
   const ml = margins.l ?? (view === 'wrap' ? 56 : 80)
   const mr = margins.r ?? (view === 'wrap' ? 56 : 80)
-  /* Top and Bottom are a sheet's; Wrap keeps its own 32 */
-  const mt = margins.t ?? 80
-  const mb = margins.b ?? 80
+  /* Top and Bottom: a sheet's 80, Wrap's own 32, unless the document sets them */
+  const mt = margins.t ?? (view === 'wrap' ? 32 : 80)
+  const mb = margins.b ?? (view === 'wrap' ? 32 : 80)
 
   /* where the text runs, on the ruler's box: the page's box less its margins, read off the screen (the zoom folded in) */
   const rulerAt = useRef(null)
   const scroller = useRef(null)
+  useKeptScroll(scroller, 'writeScroll')
   const [geo, setGeo] = useState(null)
   useLayoutEffect(() => {
     const measure = () => {
@@ -654,7 +668,7 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
       <div ref={scroller} {...ground} className="min-h-0 flex-1 overflow-auto bg-ground p-6 text-text">
         <div ref={page} contentEditable suppressContentEditableWarning spellCheck aria-label="Document" role="textbox" aria-multiline
           onInput={changed} onKeyDown={onKey} onBlur={changed} onClick={pick}
-          style={{ zoom: scale, width: pageWidth, paddingLeft: ml, paddingRight: mr, ...(view === 'wrap' ? {} : { paddingTop: mt, paddingBottom: mb }), ...(view === 'two' ? { ...sheetLines(Math.max(1, 1 / scale)), columnGap: mr + SHEETS + ml } : view === 'one' ? { borderWidth: Math.max(1, 1 / scale) } : {}) }}
+          style={{ zoom: scale, width: pageWidth, paddingLeft: ml, paddingRight: mr, paddingTop: mt, paddingBottom: mb, ...(view === 'two' ? { ...sheetLines(Math.max(1, 1 / scale)), columnGap: mr + SHEETS + ml } : view === 'one' ? { borderWidth: Math.max(1, 1 / scale) } : {}) }}
           className={`rich-page write-type flow-root bg-ground text-text caret-text outline-none [&_a]:text-accent [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_hr]:my-4 [&_hr]:border-border [&_img]:max-w-full [&_ol]:pl-6 [&_ul]:pl-6 ${pageClass}`} />
       </div>
       {shown && <ImageFrame img={shown} scale={scale} within={scroller} onWide={(w) => { setWide(shown, w); redraw((n) => n + 1) }} onDone={changed} />}
@@ -665,7 +679,7 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
   const rail = shown && (
     <LabeledControlSection label="Image">
       <LabeledControl variant="kolbox" horizontal label="Placement">
-        <DropdownUnder ariaLabel="Placement" className="min-w-0 flex-1" value={placeOf(shown)} onChange={(k) => onImage((el) => setPlace(el, k))} options={PLACES.map(([value, label]) => ({ value, label }))} />
+        <Dropdown variant="kolbox" ariaLabel="Placement" className="min-w-0 flex-1" value={placeOf(shown)} onChange={(k) => onImage((el) => setPlace(el, k))} options={PLACES.map(([value, label]) => ({ value, label }))} />
       </LabeledControl>
       <LabeledControl variant="kolbox" horizontal label="Width">
         <QuantityInput variant="kolbox" ariaLabel="Image width" downLabel="Narrower" upLabel="Wider" value={Math.round(shown.getBoundingClientRect().width / scale)} min={40} max={2000} step={10} unit="px" onChange={(n) => onImage((el) => setWide(el, n))} className="min-w-0 flex-1" />
@@ -674,7 +688,7 @@ export default function Rich({ source, sheet, onSheet, onInput, find, repl, matc
   )
 
   const status = <>
-    <DropdownUnder tone="grey" size="xs" ariaLabel="Page view" value={view} onChange={pickView} options={VIEWS.map(([value, label]) => ({ value, label }))} />
+    <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Page view" value={view} onChange={pickView} options={VIEWS.map(([value, label]) => ({ value, label }))} />
   </>
 
   return <>

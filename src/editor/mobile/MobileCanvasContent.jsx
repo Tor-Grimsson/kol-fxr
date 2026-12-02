@@ -11,7 +11,7 @@ import { OutputCanvas } from '../OutputView.jsx'
 const GUTTER = 16
 
 export default function MobileCanvasContent() {
-  const { layers, palette, pageId } = useComposeState()
+  const { layers, palette, pageId, canvasW, canvasH } = useComposeState()
   const box = useRef(null)
   const shown = useMemo(() => {
     const hidden = new Set(layers.filter((l) => l.type === 'frame' && l.visible === false).map((l) => l.id))
@@ -63,8 +63,10 @@ export default function MobileCanvasContent() {
       data-mobile-canvas-content data-artboards={frames.length}>
       {view && (frames.length
         ? (
-          <div className="kol-design-editor pointer-events-none absolute top-0 left-0 size-0 origin-top-left" data-theme="dark" data-stage-transform
-            style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
+          /* the stage the canvas's size, as the desk's: a layer that covers the stage (`inset: 0`, the background)
+             had a 0 by 0 box here and drew nothing (plan 77 1.33) */
+          <div className="kol-design-editor pointer-events-none absolute top-0 left-0 origin-top-left" data-theme="dark" data-stage-transform
+            style={{ width: canvasW, height: canvasH, transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}>
             {layerStack(shown, palette)}
           </div>
         )

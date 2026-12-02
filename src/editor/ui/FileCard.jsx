@@ -52,7 +52,7 @@ export default function FileCard({ file, media, meta, onOpen, onDownload, onStar
         </span>
       </div>
       <div className="kol-content-card-foot flex h-[59px] shrink-0 items-center gap-3 border-t px-4 py-3">
-        <Icon name={file.icon ?? 'file'} className="kol-content-card-icon" />
+        <span className="contents" style={{ '--folder-ink': file.iconColor }}><Icon name={file.icon ?? 'file'} className={file.iconColor ? 'kol-content-card-icon text-(--folder-ink)!' : 'kol-content-card-icon'} /></span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="kol-content-card-name truncate">{file.name}</span>
           {meta != null

@@ -34,7 +34,7 @@ const Value = ({ children, ...rest }) => <span className="min-w-0 flex-1 truncat
 const Switch = ({ label, ...rest }) => <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label={label} {...rest} /></span>
 
 export default function RailSections({ lab }) {
-  const { depth, propTab, params, setParam, randomise, resetParams, lockOn, toggleLock, target, focus, project, update, motion, setMotion, keyed, keyParam, edGlyph, edSel, edCommit, hist, overrides, resetTo, edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib, setEnds, knotPick, nibs, addNib, setNamed, openTune, expandStroke, layers, setLayers } = lab
+  const { depth, propTab, params, setParam, randomise, resetParams, lockOn, toggleLock, target, focus, project, update, motion, setMotion, keyed, keyParam, edGlyph, edSel, edCommit, hist, overrides, resetTo, edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib, setEnds, knotPick, nibs, addNib, setNamed, removeNib, openTune, expandStroke, layers, setLayers } = lab
   const animate = propTab === 'animate'
   const ov = target ? overrides[target] : null
   const setDuration = (n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))
@@ -125,7 +125,11 @@ export default function RailSections({ lab }) {
     <LabeledControlSection label="Nibs" end={<Act icon="plus" label="Add a nib" onClick={addNib} data-add-nib />} data-nibs-section>
       {nibs.map((x) => (
         <div key={x.id} className="flex flex-col gap-2" data-named-nib={x.name}>
-          <Input variant="kolbox" className="min-w-0 w-full" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
+          {/* the name and its remove (plan 77 W1), as a keyed row's track is removed: its knots keep the numbers */}
+          <div className="flex items-center gap-2">
+            <Input variant="kolbox" className="min-w-0 flex-1" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
+            <Act icon="trash" label={`Remove ${x.name}`} onClick={() => removeNib(x.id)} data-remove-nib />
+          </div>
           <div className="grid grid-cols-3 gap-2">
             {[['w', 'W', 'width'], ['h', 'H', 'height'], ['a', 'A', 'angle']].map(([k, lead, word]) => (
               <Field key={k} lead={lead} aria-label={`${x.name} ${word}`} data-named-field={k} value={String(r1(x[k]))}

@@ -46,9 +46,10 @@ function weightOptions(layer) {
 
 /* a row of the window: its label beside its control (Figma's, 11 px, cut with an ellipsis; `tip` shows the whole of a
    label too long for its column); a row whose feature the layer's font does not carry is dimmed and does nothing */
-const Row = ({ label, off, tip, children }) => {
+/* stacked: the control under its label, for a row of words wider than the column beside the label (plan 77 1.23) */
+const Row = ({ label, off, tip, stacked, children }) => {
   const row = (
-    <LabeledControl variant="kolbox" horizontal label={label} labelWidth={label.length > 12 ? 116 : undefined} aria-disabled={off || undefined} className={`${off ? 'opacity-40 [&_*]:pointer-events-none' : ''}${tip ? ' w-full' : ''}`}>
+    <LabeledControl variant="kolbox" horizontal={!stacked} label={label} labelWidth={label.length > 12 ? 116 : undefined} aria-disabled={off || undefined} className={`${off ? 'opacity-40 [&_*]:pointer-events-none' : ''}${tip ? ' w-full' : ''}`}>
       {children}
     </LabeledControl>
   )
@@ -70,7 +71,7 @@ const setNumber = (tag) => `${tag.startsWith('ss') ? 'Stylistic set' : 'Characte
 
 /* what the layer's font file carries ({ gsub, gpos, names }); none for a family with no file here */
 const NONE = { gsub: new Set(), gpos: new Set(), names: {} }
-function useFontFeatures(layer) {
+export function useFontFeatures(layer) {
   const family = layerFamily(layer)
   const italic = !!layer.italic
   const [feats, setFeats] = useState(null)
@@ -83,7 +84,8 @@ function useFontFeatures(layer) {
 }
 const has = (feats, tag) => feats.gsub.has(tag) || feats.gpos.has(tag)
 
-function caseTabs(feats) {
+/* the one Case list (plan 77 W1): the rail's tabs and the Text menu's Case rows */
+export function caseTabs(feats) {
   return [
     { value: 'original', label: '–', tooltip: 'As typed' },
     { value: 'upper', label: 'AG', tooltip: 'Upper case' },
@@ -167,10 +169,10 @@ function Basics({ layer, set, feats, onMore }) {
         <TabsRow variant="kolbox" className="w-full min-w-0 [&_button]:px-0" tabs={caseTabs(feats)} value={layer.case ?? 'original'} onChange={(v) => set('case', v)} />
       </Row>
       <hr className="border-border" />
-      <Row label="Vertical trim">
+      <Row label="Vertical trim" stacked>
         <TabsRow variant="kolbox" className={TABS} tabs={[{ value: 'standard', label: 'Standard' }, { value: 'cap', label: 'Cap height' }]} value={layer.trim ?? 'standard'} onChange={(v) => set('trim', v === 'standard' ? undefined : v)} />
       </Row>
-      <Row label="List style">
+      <Row label="List style" stacked>
         <TabsRow variant="kolbox" className={TABS} tabs={[{ value: 'none', label: 'None' }, { value: 'bullets', label: 'Bullets' }, { value: 'numbers', label: 'Numbers' }]} value={layer.listStyle ?? 'none'} onChange={(v) => set('listStyle', v === 'none' ? undefined : v)} />
       </Row>
       <Row label="Paragraph spacing">

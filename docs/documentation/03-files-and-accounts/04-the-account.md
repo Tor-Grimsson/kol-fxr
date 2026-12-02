@@ -145,11 +145,18 @@ The first account that signs up claims every row that has no owner, the library 
 | The Editor's and Labs's drafts | The draft is the browser's safety copy; the worker's own header says the draft autosave never reaches it |
 | Shipped files, and your renames and removals of them | `shipped` files and `ship:` ids are skipped (`isShippedOp`); the overrides are `kol.editor.library.shipped.v2` |
 | Type samples and Tuner examples | Never in the library (`library/files.js`) |
-| Home's examples | Marked `sample`, skipped by push and merge, but the mark is dropped when the library is next read from storage; see [[01-a-file|a file]] |
-| Folders, which folder a file is in, what a file keeps, Trash and stars | Held in `kolbox.places.v1` only (`files/places.js`); the worker has no table for them. On a second browser every file lands in Drafts, nothing is starred or trashed there, and a file you trash stays live on the account |
-| Viewer settings and the theme | `kol-editor-settings`, `kol-theme`, `kolbox-theme-variant`. The settings module has a store seam, but `App.jsx` passes none to the editor, so nothing leaves the browser |
+| Home's examples | Marked `sample` (kept by the library's validator since plan 77 1.3), skipped by push and merge; see [[01-a-file|a file]] |
+| The theme (`kol-theme`) | A browser key |
 | Workspaces, the dock's height, the chrome, rulers, recent searches, the Type canvas layers, Write's viewer state | Browser keys, listed in [[06-storage-map|the storage map]] |
-| The account's `prefs` | The worker keeps a `prefs` column and `PATCH /api/me` merges it, but no screen writes it |
+
+### What travels in the account's prefs
+
+Since plan 77 1.5 the account's `prefs` column (merged key by key by `PATCH /api/me`) holds two things besides the files.
+
+| Key | What | How it syncs |
+|---|---|---|
+| `prefs.places` | Folders, which folder a file is in, what a file keeps, Trash and stars (`files/places.js`) | Every change is stamped `at` and goes up while signed in; at sign-in the newer side wins whole (`files/placesSync.js`). Two devices changed offline keep the later one's places |
+| `prefs.settings` | The app settings (`kol-editor-settings`) | `App.jsx` hands the account to the settings store: at sign-in the account's copy lands and wins, an account with none takes this browser's, every change goes up |
 
 ## Signed out
 

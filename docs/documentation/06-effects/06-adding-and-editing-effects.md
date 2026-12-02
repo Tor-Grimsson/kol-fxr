@@ -19,7 +19,6 @@ sources:
   - src/editor/shell/properties/Effects.jsx
   - src/editor/ui/MenuEffects.jsx
   - src/editor/ui/PopoverEffect.jsx
-  - src/editor/ui/PopoverEffects.jsx
   - src/editor/shell/MenuBar.jsx
   - src/editor/shell/LiveFilterRows.jsx
   - src/editor/shell/windows/WindowLayerEffects.jsx
@@ -38,7 +37,7 @@ related:
 
 # Adding and editing effects
 
-Effects are added and edited in the **Effects** section of the Editor's right rail. The section has a plus button (**Add effect**), a list of rows, and, when you click a row, a card that opens beside the rail with that effect's settings. There is no Effects tab and no separate Effects panel: an older file, `src/editor/compose/inspectors/EffectsPanel.jsx`, still exists but nothing mounts it.
+Effects are added and edited in the **Effects** section of the Editor's right rail. The section has a plus button (**Add effect**), a list of rows, and, when you click a row, a card that opens beside the rail with that effect's settings. There is no Effects tab and no separate Effects panel (the old `EffectsPanel.jsx`, which nothing mounted, left with plan 77 W1).
 
 ![[effects-menu-shader-submenu.png]]
 *The Effects menu on a rectangle: the plus button of the Effects section, and its submenu of shader effects by category.*
@@ -53,7 +52,7 @@ Effects are added and edited in the **Effects** section of the Editor's right ra
 | Live Filters | Menu bar, Layer, Live Filters | One shader effect, from 13 groups ([[02-effects-catalog\|effects catalog]]) |
 | Layer Effects window | Menu bar, Layer, Layer Effects… | The ten Layer Effects ([[09-layer-and-vector-effects\|Layer Effects and Vector effects]]) |
 
-Window, Right rail, Effects brings the rail to the Effects section. Labs has its own Effect tab on its own screen (`src/editor/labs/Effect.jsx`), built from the same filter catalog. `src/editor/ui/PopoverEffects.jsx`, a searchable picker with preview tiles and the title Shader effects, is mounted in the rail but no menu row opens it today; the submenu below is how a shader effect is chosen.
+Window, Right rail, Effects brings the rail to the Effects section. Labs has its own Effect tab on its own screen (`src/editor/labs/Effect.jsx`), built from the same filter catalog. The submenu below is how a shader effect is chosen (the searchable picker with tiles that no row opened left with plan 77 W1).
 
 ## The Effects menu
 
@@ -67,7 +66,7 @@ Window, Right rail, Effects brings the rail to the Effects section. Labs has its
 | Generate | Submenu: Screens, Arrays, Repeat, Motion. A family adds a Generate row and opens its window; Repeat adds a Repeat row; Motion opens the motion window | Never |
 | Tune | Opens the Tuner's board on the layer, as an effect row | The layer cannot be tuned. See [[../15-tuner/07-the-tune-effect\|Tune effect]] |
 | Morph | Adds the Morph row | Not a text layer, or it already has one |
-| Line Swell | Opens the Line Swell picker: 14 tiles (made from 9 forms) in three groups (Swell 4, Half 3, Line effects 7). A pick adds a Line Swell row. See [[../05-generative/INDEX\|generative]] | Never |
+| Line Swell | Opens the Line Swell picker: 30 tiles (made from 25 forms) in six groups (Swell 4, Half 3, Line effects 7, Gen 12, Image 3, Gradient 1). A pick adds a Line Swell row. See [[../05-generative/INDEX\|generative]] | Never |
 
 The Shader effects entry lists up to 73 effects (67 on a layer that cannot host a GL engine). Why a layer cannot host one, and the two messages the menu uses, are in [[01-filter-chain|filter chain]].
 
@@ -103,7 +102,7 @@ The card (`PopoverEffect`, `src/editor/ui/PopoverEffect.jsx`) holds one effect's
 | More button | Move up, Move down, Disable effect or Enable effect, Reset to defaults, Delete effect (the set depends on the kind; vector and Line Swell rows have no Move) |
 | Preset | For the seven filters that carry one ([[02-effects-catalog\|effects catalog]]) |
 | Note | "Filters don't apply to cropped photos." on a cropped photo |
-| Camera drag | A switch on Rutt-Etra. See [[05-gl-engine-tier\|GL engine tier]] before relying on it |
+| Camera drag | A switch on Rutt-Etra: on, the camera takes the pointer without the Orbit tool. See [[05-gl-engine-tier\|GL engine tier]] |
 | Tabs Effect and Animation | A shader effect's params are split by the `tab` each param declares. Params named `time`, `speed` and the motion ones sit on Animation |
 | Param rows | `range` is a slider with a number box; `select` and `segmented` are a dropdown; `toggle` is a switch; `color` is the colour row; an X and Y pair of ranges share one row. The card draws no bind dot. A shader effect's param can still be bound, from Labs' Effect tab, where its rows carry the dot ([[../07-parameters-and-binding/INDEX\|parameters and binding]]) |
 | Seed, Randomize all, Reset to defaults, scope buttons | The rolls. The Animation tab's button reads **Randomize motion**. Holding Alt on a button resets what it would roll. The seed box shows once there are enough params |
@@ -132,7 +131,6 @@ Every add, switch, remove, move and param edit goes through the layer's edit pat
 | `src/editor/shell/properties/Effects.jsx` | `StageHead` (Preset, note, Camera drag), `StageRolls` (the rolls), `FX_TABS` |
 | `src/editor/ui/MenuEffects.jsx` | The menu, and the seven vector rows |
 | `src/editor/ui/PopoverEffect.jsx` | The card |
-| `src/editor/ui/PopoverEffects.jsx` | The picker no menu opens |
 | `src/editor/shell/properties/Canvas.jsx` | A frame's Effects section |
 | `src/editor/shell/MenuBar.jsx`, `src/editor/shell/LiveFilterRows.jsx` | Live Filters, and which layer a pick lands on |
 | `src/editor/shell/windows/WindowLayerEffects.jsx` | The Layer Effects window |

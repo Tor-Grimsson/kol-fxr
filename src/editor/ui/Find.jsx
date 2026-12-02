@@ -157,7 +157,7 @@ export default function Find({ iconFor }) {
       {query.trim() && (
         <LabeledControlSection variant="kolbox">
           <div className="flex items-center gap-1 text-row text-muted" data-find-count>
-            <span className="shrink-0">{hits.length} result{hits.length === 1 ? '' : 's'} ·</span>
+            <span className="shrink-0">{hits.length} result{hits.length === 1 ? '' : 's'},</span>
             <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Find in" options={['This page', 'All pages']} value={all ? 'All pages' : 'This page'} onChange={(v) => { setFind({ all: v === 'All pages', cursor: 0 }); setShut(new Set()) }} />
             <span className="ml-auto flex items-center gap-2">
               <Button variant="kolbox" iconOnly="chevron-up" aria-label="Previous result" disabled={!hits.length} onClick={() => step(-1)} className="size-4! text-text!"/>

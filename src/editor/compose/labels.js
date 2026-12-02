@@ -43,15 +43,15 @@ export const SHAPE_KIND_LABELS = {
 export function labelForLayer(layer) {
   if (layer.type === 'shape') {
     const kind = SHAPE_KIND_LABELS[layer.kind ?? 'logo'] ?? 'Shape'
-    return `Shape · ${kind}`
+    return `Shape, ${kind}`
   }
   if (layer.type === 'bool') {
     const op = BOOL_OP_LABELS[layer.op]
-    return op ? `Boolean · ${op}` : TYPE_LABELS.bool
+    return op ? `Boolean, ${op}` : TYPE_LABELS.bool
   }
-  if (layer.type === 'loop' && layer.presetLabel) return `Loop · ${layer.presetLabel}`
-  if (layer.type === 'misc' && layer.presetLabel) return `Misc · ${layer.presetLabel}`
-  if (layer.type === 'kinetic' && layer.presetLabel) return `Kinetic · ${layer.presetLabel}`
+  if (layer.type === 'loop' && layer.presetLabel) return `Loop, ${layer.presetLabel}`
+  if (layer.type === 'misc' && layer.presetLabel) return `Misc, ${layer.presetLabel}`
+  if (layer.type === 'kinetic' && layer.presetLabel) return `Kinetic, ${layer.presetLabel}`
   return TYPE_LABELS[layer.type] ?? layer.type
 }
 

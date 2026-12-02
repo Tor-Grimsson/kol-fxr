@@ -88,7 +88,7 @@ export function morphPresets() {
       const label = steps.map((p) => p.label).join(' → ')
       const id = `ship:morph:${t.id}:${steps.map((p) => p.id).join('--')}`
       out.push({
-        id, type: t.id, typeLabel: t.label, category, sub: `${t.label} · ${category}`, label, steps,
+        id, type: t.id, typeLabel: t.label, category, sub: `${t.label}, ${category}`, label, steps,
         morph: { mode: t.id, loopId: steps[0].loop, steps: steps.map(stepFromPreset), curve: 'in-out', cycle: 'loop', resolution: 0, syncLoop: false, seconds: 2 * steps.length },
       })
     }

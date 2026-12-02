@@ -309,7 +309,9 @@ const AXIS_OPTIONS = [
 export const RADAR_FX = [
   {
     id: 'fx-chromatic',
-    label: 'RGB Split',
+    /* one name per effect (plan 77 W1): 'RGB Split' is the pixi tier's, which offsets each channel on its own; this is the Live
+       Filters menu's name for it */
+    label: 'Chromatic Aberration',
     stillKey: stillUnless('wobble'),   /* plan 27 § 1 */
     params: [
       { key: 'offsetX', label: 'Offset X', type: 'range', min: 0, max: 50, step: 1, default: 5 },
@@ -384,7 +386,7 @@ export const RADAR_FX = [
     params: [
       { key: 'segments', label: 'Segments', type: 'range', min: 2, max: 16, step: 1, default: 6 },
       { key: 'angle', label: 'Angle', type: 'range', min: 0, max: 360, step: 1, default: 0 },
-      { key: 'spin', label: 'Spin · turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0 },
+      { key: 'spin', label: 'Spin, turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0 },
       AMOUNT_PARAM,
     ],
     apply(ctx, src, w, h, p, u) {

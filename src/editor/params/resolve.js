@@ -23,13 +23,37 @@ export function isBinding(v) {
 }
 
 /* Does a layer carry ANY binding? Lets the renderer skip per-frame work for
- * fully-static layers (the whole editor, today). Filter-chain stages keep
- * their params NESTED (layer.filters[i].params) — scanned here so a bound
- * effect knob animates like any flat prop. */
+ * fully-static layers (the whole editor, today). Filter-chain stages and Layer
+ * Effects rows keep their params NESTED (layer.filters[i].params,
+ * layer.effects[i].params) — scanned here so a bound knob in either animates
+ * like any flat prop (plan 77 W1: a bind dot in the Layer Effects window wrote
+ * a binding nothing resolved). */
+const NESTED = ['filters', 'effects']
+/* A LAYER'S KEYFRAME TRACKS (plan 77 1.30): its own keyed values and its effects' and Layer Effects' keyed settings
+ * (nested, as above), each `{ key, keys, patch(keys) }`: `key` names it (an effect's setting by its own key), `patch`
+ * the layer write that puts new keys back where the track lives. The dock and `useTimelineUp` read this one list. */
+export function layerTracks(layer) {
+  const out = []
+  for (const k in layer) {
+    const v = layer[k]
+    if (isBinding(v) && v.bind === 'track') out.push({ key: k, keys: v.keys, patch: (keys) => ({ [k]: { bind: 'track', keys } }) })
+  }
+  for (const list of NESTED) {
+    if (!Array.isArray(layer[list])) continue
+    layer[list].forEach((s, i) => {
+      for (const k in s?.params ?? {}) {
+        const v = s.params[k]
+        if (isBinding(v) && v.bind === 'track') out.push({ key: k, keys: v.keys, patch: (keys) => ({ [list]: layer[list].map((x, j) => (j === i ? { ...x, params: { ...x.params, [k]: { bind: 'track', keys } } } : x)) }) })
+      }
+    })
+  }
+  return out
+}
 export function hasBindings(layer) {
   for (const k in layer) if (isBinding(layer[k])) return true
-  if (Array.isArray(layer.filters)) {
-    for (const s of layer.filters) {
+  for (const list of NESTED) {
+    if (!Array.isArray(layer[list])) continue
+    for (const s of layer[list]) {
       const ps = s?.params
       if (ps) for (const k in ps) if (isBinding(ps[k])) return true
     }
@@ -65,8 +89,9 @@ export function resolveLayer(layer, ctx) {
   if (!hasBindings(layer)) return layer
   const out = { ...layer }
   for (const k in layer) if (isBinding(layer[k])) out[k] = resolveValue(layer[k], ctx, layer)
-  if (Array.isArray(layer.filters)) {
-    out.filters = layer.filters.map((s) => {
+  for (const list of NESTED) {
+    if (!Array.isArray(layer[list])) continue
+    out[list] = layer[list].map((s) => {
       const ps = s?.params
       if (!ps) return s
       let changed = false

@@ -36,7 +36,7 @@ const SIZE = {
  * @param {string} [mode] - What it is bound to ("LFO", "Keyframes"…) — shown in the tooltip and the name while bound
  * @param {Array<Object>} [items=[]] - The menu rows — `{ label, onClick }` and every other Menu row key
  * @param {string} [label] - The param's name, for the accessible name ("Modulate Opacity")
- * @param {string} [tooltip] - Overrides the tooltip (default "Modulate", or "Bound · <mode>" while bound)
+ * @param {string} [tooltip] - Overrides the tooltip (default "Modulate", or "Bound to <mode>" while bound)
  * @param {'xs'|'sm'|'md'} [size='sm'] - The control rung — the hit box matches a field of this size
  * @param {'start'|'end'} [align='end'] - The menu's edge against the dot
  * @param {number} [minWidth=180] - The menu's minimum width
@@ -53,11 +53,11 @@ function ParamBindDotDefault({
   minWidth = 180,
   className = '',
 }) {
-  const tip = tooltip ?? (bound ? (mode ? `Bound · ${mode}` : 'Bound') : 'Modulate')
+  const tip = tooltip ?? (bound ? (mode ? `Bound to ${mode}` : 'Bound') : 'Modulate')
   const name = [`Modulate${label ? ` ${label}` : ''}`, bound && mode ? `(${mode})` : ''].filter(Boolean).join(' ')
   return (
     <Menu align={align} minWidth={minWidth} items={items} trigger={({ open, props }) => (
-      <Tooltip label={open ? null : tip}>
+      <Tooltip label={tip}>
         <button
           type="button"
           aria-label={name}

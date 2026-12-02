@@ -36,17 +36,16 @@ fxr has two themes, Dark and Light, and a third setting, System, that follows th
 | Setting | Where | Values | Kept in |
 |---|---|---|---|
 | Mode | Settings › Display › Mode | `dark`, `light`, `system` | `localStorage` key `kol-theme`; it writes `data-theme` on `<html>`; `system` removes the attribute |
-| Theme | Settings › Display › Theme | `kolcore`, `kolbox`, `minimal`, `folio` | `localStorage` key `kolbox-theme-variant`; it writes `data-theme-variant` on `<html>`; `kolbox` is the default |
 | Style | Settings › Display › Style | `default`, `kolbox` | the app setting `style` |
 
-The roles on this page are `kolbox`'s. Another Theme value re-points every role to its own colours; none of them is the app's look.
+The roles on this page are `kolbox`'s, the only theme fxr draws: `src/main.jsx` stamps `data-theme-variant="kolbox"` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only).
 
 | Case | What happens |
 |---|---|
 | First visit, nothing saved | Dark: `index.html` carries `data-theme="dark"` |
 | A saved `light` or `dark` | `THEME_BOOT_SCRIPT` stamps it on `<html>` before first paint |
 | `system` chosen | follows the OS live, with no reload: `data-theme` is removed and the theme's `prefers-color-scheme` rules answer (62 properties read with the OS scheme light equalled Light, with it dark equalled Dark) |
-| A reload with `system` saved | the boot script stamps only `light` and `dark`, so `index.html`'s own `data-theme="dark"` stays: the page opens Dark, whatever the OS says, until Mode is set again |
+| A reload with `system` saved | a line in `index.html` after the boot script removes `data-theme`, so the page follows the OS from the first paint and Settings reads System (plan 77 1.6) |
 | A part that names its own theme | Write's stage (View › Light canvas, Dark canvas) puts `data-theme-variant="kolbox"` and `data-theme` on one element; `kolbox.css` redeclares the roles on that element so they resolve there. The Tuner's board is always Light (its `<svg>` carries `data-theme="light"`). The Editor draws its canvas in the engine's dark tokens (`data-theme="dark"` on `.kol-design-editor`) |
 
 Fonts: Inter (variable, 100 to 900) and JetBrains Mono (variable, 100 to 800), both from `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace` in both themes. Interface text is Inter; values, numbers and the construction marks' numbers are mono.

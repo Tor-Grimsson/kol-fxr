@@ -10,10 +10,21 @@ import FileCard from '../editor/ui/FileCard.jsx'
 const IMAGE = /\.(png|jpe?g|webp|gif|svg)$/i
 const BUCKET = client().read('bucket')
 export const IMAGES = BUCKET.folders.flatMap((f) => f.files).filter((f) => IMAGE.test(f.key))
-const byName = (name) => IMAGES.find((f) => f.key === name) ?? IMAGES.find((f) => f.name === name.split('/').pop())
+/* fxr has no private index (plan 61 1.2): an embed is looked up in the Media bucket too (the picker's first), listed
+   the first time a document holds one; `kol:write-media` tells the page to draw it again once the list lands */
+let media = null
+export const MEDIA_LISTED = 'kol:write-media'
+const listMedia = () => {
+  if (media) return
+  media = []
+  listOf(BUCKETS[0]).then((l) => { media = l; window.dispatchEvent(new Event(MEDIA_LISTED)) }).catch(() => {})
+}
+const findIn = (list, name) => list.find((f) => f.key === name) ?? list.find((f) => f.name === name.split('/').pop())
+const byName = (name) => findIn(IMAGES, name) ?? findIn(media, name)
 
 /* `![[name|opt]]` → `![caption](url "w=300")`; an embed that finds no file stays as written */
 export function embeds(md, urlOf) {
+  if (md.includes('![[')) listMedia()
   return md.replace(/!\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (all, name, opt) => {
     const file = byName(name.trim())
     if (!file) return all

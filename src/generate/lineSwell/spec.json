@@ -1,5 +1,5 @@
 {
- "source": "https://claude.ai/artifact/4Npm9zbKAg753Cz4TMPSKw",
+ "source": "https://claude.ai/artifact/A7rTvoHJNvi9DrCEevJeBt",
  "forms": {
   "master": {
    "board": "swell-00-master",
@@ -709,6 +709,30 @@
    },
    "sections": [
     {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 5
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
      "title": "Shape",
      "controls": [
       {
@@ -722,7 +746,7 @@
         "split",
         "letter"
        ],
-       "default": "circle"
+       "default": "split"
       },
       {
        "name": "letter",
@@ -733,9 +757,9 @@
        "name": "size",
        "editor": "range",
        "min": 0.3,
-       "max": 1.3,
+       "max": 1.5,
        "step": 0.01,
-       "default": 0.9
+       "default": 0.61
       },
       {
        "name": "breakUp",
@@ -743,14 +767,14 @@
        "min": 0,
        "max": 0.8,
        "step": 0.01,
-       "default": 0
+       "default": 0.49
       },
       {
        "name": "pattern",
        "editor": "int",
        "min": 1,
        "max": 99,
-       "default": 1
+       "default": 16
       },
       {
        "name": "thickPart",
@@ -770,8 +794,8 @@
        "name": "count",
        "editor": "int",
        "min": 2,
-       "max": 60,
-       "default": 14
+       "max": 120,
+       "default": 15
       },
       {
        "name": "angle",
@@ -780,7 +804,7 @@
        "max": 175,
        "step": 5,
        "unit": "°",
-       "default": 0
+       "default": 90
       },
       {
        "name": "thin",
@@ -788,7 +812,7 @@
        "min": 0,
        "max": 1,
        "step": 0.01,
-       "default": 0
+       "default": 0.28
       },
       {
        "name": "thick",
@@ -813,7 +837,7 @@
        "min": 0,
        "max": 120,
        "unit": "px",
-       "default": 0
+       "default": 27
       },
       {
        "name": "ends",
@@ -822,7 +846,7 @@
         "square",
         "round"
        ],
-       "default": "square"
+       "default": "round"
       }
      ]
     },
@@ -836,7 +860,7 @@
        "max": 240,
        "step": 1,
        "unit": "px",
-       "default": 0
+       "default": 50
       },
       {
        "name": "curve",
@@ -845,7 +869,7 @@
         "bevel",
         "swell"
        ],
-       "default": "bevel"
+       "default": "swell"
       },
       {
        "name": "shift",
@@ -853,7 +877,7 @@
        "min": -1.5,
        "max": 1.5,
        "step": 0.05,
-       "default": 0
+       "default": -0.2
       },
       {
        "name": "growFrom",
@@ -862,7 +886,7 @@
         "center",
         "base"
        ],
-       "default": "center"
+       "default": "base"
       }
      ]
     },
@@ -870,9 +894,24 @@
      "title": "Color",
      "controls": [
       {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
        "name": "ink",
        "editor": "color",
-       "default": "#ffffff",
+       "default": "#1e1e1e",
        "options": [
         "#111111",
         "#ffffff",
@@ -883,7 +922,7 @@
       {
        "name": "ground",
        "editor": "color",
-       "default": "#000000",
+       "default": "#fafafa",
        "options": [
         "#f4f4f4",
         "#000000",
@@ -894,7 +933,30 @@
      ]
     }
    ],
-   "left": []
+   "left": [],
+   "base": {
+    "variant": 0,
+    "shape": "circle",
+    "letter": "R",
+    "size": 0.61,
+    "breakUp": 0.49,
+    "pattern": 2,
+    "thickPart": "inside",
+    "count": 16,
+    "angle": 0,
+    "thin": 0.25,
+    "thick": 0.56,
+    "length": "shape",
+    "overhang": 27,
+    "ends": "round",
+    "transition": 0,
+    "curve": "swell",
+    "shift": -0.2,
+    "growFrom": "base",
+    "palette": "preset",
+    "ink": "#1e1e1e",
+    "ground": "#fafafa"
+   }
   },
   "warp": {
    "board": "fx-01-warp",
@@ -903,6 +965,264 @@
     "fn": "warp"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47",
+        "ref-01",
+        "ref-02",
+        "ref-03",
+        "ref-04",
+        "ref-05",
+        "ref-06",
+        "ref-07",
+        "ref-08",
+        "ref-09",
+        "ref-10",
+        "ref-11",
+        "ref-12",
+        "ref-13",
+        "ref-14",
+        "ref-15",
+        "ref-16",
+        "ref-17",
+        "ref-18",
+        "ref-19",
+        "ref-20",
+        "ref-21",
+        "ref-22",
+        "ref-23",
+        "ref-24",
+        "ref-25",
+        "ref-26",
+        "ref-27",
+        "ref-28",
+        "ref-29",
+        "ref-30",
+        "ref-31",
+        "ref-32",
+        "ref-33",
+        "ref-34",
+        "ref-35",
+        "ref-36",
+        "ref-37",
+        "ref-38",
+        "ref-39",
+        "ref-40",
+        "ref-41",
+        "ref-42",
+        "ref-43",
+        "ref-44",
+        "ref-45",
+        "ref-46",
+        "ref-47",
+        "ref-48",
+        "ref-49",
+        "ref-50",
+        "ref-51",
+        "ref-52",
+        "ref-53",
+        "ref-54",
+        "ref-55",
+        "ref-56",
+        "ref-57",
+        "ref-58",
+        "ref-59",
+        "ref-60",
+        "ref-61",
+        "ref-62",
+        "ref-63",
+        "ref-64",
+        "ref-65",
+        "ref-66",
+        "ref-67",
+        "ref-68",
+        "ref-69",
+        "ref-70"
+       ],
+       "default": "none"
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -1145,27 +1465,62 @@
     {
      "name": "view",
      "section": "Source",
-     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it"
+     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it",
+     "editor": "enum",
+     "default": "effect",
+     "options": [
+      "effect",
+      "original"
+     ]
     },
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "bend",
+      "phase",
+      "wave",
+      "wavelength",
+      "weight",
+      "swell",
+      "angle"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 1
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4
     }
    ],
    "motion": {
@@ -1207,7 +1562,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 4
@@ -1222,6 +1577,264 @@
     "fn": "radial"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47",
+        "ref-01",
+        "ref-02",
+        "ref-03",
+        "ref-04",
+        "ref-05",
+        "ref-06",
+        "ref-07",
+        "ref-08",
+        "ref-09",
+        "ref-10",
+        "ref-11",
+        "ref-12",
+        "ref-13",
+        "ref-14",
+        "ref-15",
+        "ref-16",
+        "ref-17",
+        "ref-18",
+        "ref-19",
+        "ref-20",
+        "ref-21",
+        "ref-22",
+        "ref-23",
+        "ref-24",
+        "ref-25",
+        "ref-26",
+        "ref-27",
+        "ref-28",
+        "ref-29",
+        "ref-30",
+        "ref-31",
+        "ref-32",
+        "ref-33",
+        "ref-34",
+        "ref-35",
+        "ref-36",
+        "ref-37",
+        "ref-38",
+        "ref-39",
+        "ref-40",
+        "ref-41",
+        "ref-42",
+        "ref-43",
+        "ref-44",
+        "ref-45",
+        "ref-46",
+        "ref-47",
+        "ref-48",
+        "ref-49",
+        "ref-50",
+        "ref-51",
+        "ref-52",
+        "ref-53",
+        "ref-54",
+        "ref-55",
+        "ref-56",
+        "ref-57",
+        "ref-58",
+        "ref-59",
+        "ref-60",
+        "ref-61",
+        "ref-62",
+        "ref-63",
+        "ref-64",
+        "ref-65",
+        "ref-66",
+        "ref-67",
+        "ref-68",
+        "ref-69",
+        "ref-70"
+       ],
+       "default": "none"
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -1238,7 +1851,7 @@
        "min": 0,
        "max": 2,
        "step": 0.05,
-       "default": 0.5
+       "default": 0.7
       }
      ]
     },
@@ -1291,7 +1904,7 @@
        "min": 0.3,
        "max": 1.5,
        "step": 0.01,
-       "default": 1
+       "default": 1.18
       },
       {
        "name": "depth",
@@ -1312,7 +1925,7 @@
        "min": 0.5,
        "max": 3,
        "step": 0.05,
-       "default": 1.4
+       "default": 1.8
       }
      ]
     },
@@ -1375,7 +1988,7 @@
        "min": 0,
        "max": 0.9,
        "step": 0.01,
-       "default": 0.1
+       "default": 0.16
       },
       {
        "name": "thin",
@@ -1383,7 +1996,7 @@
        "min": 0,
        "max": 1,
        "step": 0.01,
-       "default": 0.08
+       "default": 0.25
       },
       {
        "name": "thick",
@@ -1459,27 +2072,60 @@
     {
      "name": "view",
      "section": "Source",
-     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it"
+     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it",
+     "editor": "enum",
+     "default": "effect",
+     "options": [
+      "effect",
+      "original"
+     ]
     },
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "angle",
+      "thin",
+      "thick",
+      "transition",
+      "hole"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.3
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4
     }
    ],
    "motion": {
@@ -1519,7 +2165,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 4
@@ -1534,6 +2180,264 @@
     "fn": "moire"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47",
+        "ref-01",
+        "ref-02",
+        "ref-03",
+        "ref-04",
+        "ref-05",
+        "ref-06",
+        "ref-07",
+        "ref-08",
+        "ref-09",
+        "ref-10",
+        "ref-11",
+        "ref-12",
+        "ref-13",
+        "ref-14",
+        "ref-15",
+        "ref-16",
+        "ref-17",
+        "ref-18",
+        "ref-19",
+        "ref-20",
+        "ref-21",
+        "ref-22",
+        "ref-23",
+        "ref-24",
+        "ref-25",
+        "ref-26",
+        "ref-27",
+        "ref-28",
+        "ref-29",
+        "ref-30",
+        "ref-31",
+        "ref-32",
+        "ref-33",
+        "ref-34",
+        "ref-35",
+        "ref-36",
+        "ref-37",
+        "ref-38",
+        "ref-39",
+        "ref-40",
+        "ref-41",
+        "ref-42",
+        "ref-43",
+        "ref-44",
+        "ref-45",
+        "ref-46",
+        "ref-47",
+        "ref-48",
+        "ref-49",
+        "ref-50",
+        "ref-51",
+        "ref-52",
+        "ref-53",
+        "ref-54",
+        "ref-55",
+        "ref-56",
+        "ref-57",
+        "ref-58",
+        "ref-59",
+        "ref-60",
+        "ref-61",
+        "ref-62",
+        "ref-63",
+        "ref-64",
+        "ref-65",
+        "ref-66",
+        "ref-67",
+        "ref-68",
+        "ref-69",
+        "ref-70"
+       ],
+       "default": "none"
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -1771,27 +2675,60 @@
     {
      "name": "view",
      "section": "Source",
-     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it"
+     "why": "shows the source picture in place of the lines; the port reads the source as numbers and has no picture of it",
+     "editor": "enum",
+     "default": "effect",
+     "options": [
+      "effect",
+      "original"
+     ]
     },
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "push",
+      "spread",
+      "angle",
+      "pitchRatio",
+      "weight"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.5
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4
     }
    ],
    "motion": {
@@ -1805,8 +2742,9 @@
        "push",
        "spread",
        "angle",
-       "ratio",
-       "weight"
+       "pitchRatio",
+       "weight",
+       "ratio"
       ],
       "default": "off"
      },
@@ -1831,7 +2769,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 4
@@ -1846,6 +2784,30 @@
     "fn": "pinch"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -2001,27 +2963,58 @@
     {
      "name": "handles",
      "section": "Poles",
-     "why": "the board's drag handles on its own picture; the editor has none"
+     "why": "the board's drag handles on its own picture; the editor has none",
+     "editor": "boolean",
+     "default": true
     },
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "position",
+     "options": [
+      "off",
+      "position",
+      "strength",
+      "fan",
+      "gather",
+      "release",
+      "weight",
+      "angle"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 62.36
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 5
     }
    ],
    "motion": {
@@ -2063,7 +3056,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 5
@@ -2078,6 +3071,30 @@
     "fn": "flow"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -2255,22 +3272,51 @@
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "phase",
+      "amplitude",
+      "stretch",
+      "drift",
+      "weight",
+      "stagger",
+      "angle"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 1
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4
     }
    ],
    "motion": {
@@ -2312,7 +3358,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 4
@@ -2327,6 +3373,30 @@
     "fn": "rotor"
    },
    "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -2623,22 +3693,55 @@
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "angle",
+      "twist",
+      "width",
+      "taper",
+      "inner",
+      "gap",
+      "shift",
+      "twist2",
+      "angle2",
+      "ringRadius",
+      "ringDepth"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 40
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4
     }
    ],
    "motion": {
@@ -2684,7 +3787,7 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 4
@@ -2699,6 +3802,30 @@
     "fn": "vortex"
    },
    "sections": [
+    {
+     "title": "Sheet tiles",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
     {
      "title": "Randomise",
      "controls": [
@@ -2752,7 +3879,7 @@
        "min": -3,
        "max": 3,
        "step": 0.05,
-       "default": 1
+       "default": 1.25
       },
       {
        "name": "radius",
@@ -2760,7 +3887,7 @@
        "min": 0.03,
        "max": 2,
        "step": 0.01,
-       "default": 0.17
+       "default": 0.65
       },
       {
        "name": "hole",
@@ -2768,7 +3895,7 @@
        "min": 0,
        "max": 0.9,
        "step": 0.01,
-       "default": 0.06
+       "default": 0.16
       },
       {
        "name": "twist",
@@ -2825,7 +3952,7 @@
        "max": 355,
        "step": 5,
        "unit": "°",
-       "default": 0
+       "default": 80
       },
       {
        "name": "x",
@@ -2833,7 +3960,7 @@
        "min": -1,
        "max": 1,
        "step": 0.01,
-       "default": -0.16
+       "default": 0.14
       },
       {
        "name": "y",
@@ -2841,7 +3968,7 @@
        "min": -1,
        "max": 1,
        "step": 0.01,
-       "default": 0.2
+       "default": 0.45
       }
      ]
     },
@@ -2891,22 +4018,52 @@
     {
      "name": "motion",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "off",
+     "options": [
+      "off",
+      "twist",
+      "wellDepth",
+      "tilt",
+      "turn",
+      "radius",
+      "hole",
+      "planeX",
+      "planeY"
+     ]
     },
     {
      "name": "motionKind",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "enum",
+     "default": "swing",
+     "options": [
+      "swing",
+      "run"
+     ]
     },
     {
      "name": "motionAmount",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 99.21
     },
     {
      "name": "loop",
      "section": "Motion",
-     "why": "the layer does not animate here; motion is Labs (R8.4)"
+     "why": "the layer does not animate here; motion is Labs (R8.4)",
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 5.5
     }
    ],
    "motion": {
@@ -2918,11 +4075,14 @@
       "options": [
        "off",
        "twist",
-       "depth",
+       "wellDepth",
        "tilt",
        "turn",
        "radius",
        "hole",
+       "planeX",
+       "planeY",
+       "depth",
        "x",
        "y"
       ],
@@ -2949,13 +4109,4746 @@
       "name": "loop",
       "editor": "range",
       "min": 0.5,
-      "max": 20,
+      "max": 30,
       "step": 0.5,
       "unit": "s",
       "default": 5.5
      }
     ]
    }
+  },
+  "swell-sun": {
+   "board": "Main",
+   "title": "Sun line mark",
+   "label": "Sun",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Sun"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "circle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.92
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 5
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 17
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.07
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.66
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 28
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 90
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-steps": {
+   "board": "swell-03-steps",
+   "title": "Steps line mark",
+   "label": "Steps",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Steps"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "split"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 1.02
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 4
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 130
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": -1
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-keys": {
+   "board": "swell-04-keys",
+   "title": "Keys line mark",
+   "label": "Keys",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Keys"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "peak"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.9
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "outside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 26
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 90
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.12
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.55
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-hex": {
+   "board": "swell-05-hex",
+   "title": "Hex line mark",
+   "label": "Hex",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Hex"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "hexagon"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 1.17
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0.4
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 8
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 20
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 115
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.25
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.67
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "round"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-ridge": {
+   "board": "swell-06-ridge",
+   "title": "Ridge line mark",
+   "label": "Ridge",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Ridge"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "circle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 7
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 10
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.08
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.8
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 44
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "base"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-glyph": {
+   "board": "swell-07-glyph",
+   "title": "Glyph line mark",
+   "label": "Glyph",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Glyph"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split",
+        "letter"
+       ],
+       "default": "letter"
+      },
+      {
+       "name": "letter",
+       "editor": "text",
+       "default": "A"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.99
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0.1
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 16
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.45
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.45
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 26
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0.5
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-pulse": {
+   "board": "swell-08-pulse",
+   "title": "Pulse line mark",
+   "label": "Pulse",
+   "page": "Gen",
+   "call": {
+    "fn": "vals",
+    "name": "Pulse"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "circle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.85
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      },
+      {
+       "name": "thickPart",
+       "editor": "enum",
+       "options": [
+        "inside",
+        "outside"
+       ],
+       "default": "inside"
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 18
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 90
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.64
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.33
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "swell-telescope": {
+   "board": "swell-09-telescope",
+   "title": "Line Swell telescope",
+   "label": "Telescope",
+   "page": "Gen",
+   "call": {
+    "fn": "swell",
+    "kind": "telescope"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape source",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "circle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.95
+      },
+      {
+       "name": "depth",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.75
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "title": "Field",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 3
+      },
+      {
+       "name": "invert",
+       "editor": "boolean",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 32
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.1
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.6
+      },
+      {
+       "name": "taper",
+       "editor": "range",
+       "min": -1,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "dash",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#111111",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#f4f4f4",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#35363a"
+       ]
+      }
+     ]
+    }
+   ],
+   "motion": {
+    "at": 4,
+    "controls": [
+     {
+      "name": "motion",
+      "editor": "enum",
+      "options": [
+       "off",
+       "thin",
+       "thick",
+       "shift",
+       "transition",
+       "angle",
+       "taper",
+       "dash",
+       "count",
+       "overhang"
+      ],
+      "default": "off"
+     },
+     {
+      "name": "motionKind",
+      "editor": "enum",
+      "options": [
+       "swing",
+       "run"
+      ],
+      "default": "swing"
+     },
+     {
+      "name": "motionAmount",
+      "editor": "range",
+      "min": -360,
+      "max": 360,
+      "step": 0.01,
+      "default": 0.2
+     },
+     {
+      "name": "loop",
+      "editor": "range",
+      "min": 0.5,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s",
+      "default": 4
+     }
+    ]
+   },
+   "left": []
+  },
+  "swell-taper": {
+   "board": "swell-10-taper",
+   "title": "Line Swell taper",
+   "label": "Taper",
+   "page": "Gen",
+   "call": {
+    "fn": "swell",
+    "kind": "taper"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape source",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "hexagon"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.95
+      },
+      {
+       "name": "depth",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "title": "Field",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 1
+      },
+      {
+       "name": "invert",
+       "editor": "boolean",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 14
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 140
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.8
+      },
+      {
+       "name": "taper",
+       "editor": "range",
+       "min": -1,
+       "max": 1,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "dash",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#111111",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#f4f4f4",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#35363a"
+       ]
+      }
+     ]
+    }
+   ],
+   "motion": {
+    "at": 4,
+    "controls": [
+     {
+      "name": "motion",
+      "editor": "enum",
+      "options": [
+       "off",
+       "thin",
+       "thick",
+       "shift",
+       "transition",
+       "angle",
+       "taper",
+       "dash",
+       "count",
+       "overhang"
+      ],
+      "default": "off"
+     },
+     {
+      "name": "motionKind",
+      "editor": "enum",
+      "options": [
+       "swing",
+       "run"
+      ],
+      "default": "swing"
+     },
+     {
+      "name": "motionAmount",
+      "editor": "range",
+      "min": -360,
+      "max": 360,
+      "step": 0.01,
+      "default": 0.2
+     },
+     {
+      "name": "loop",
+      "editor": "range",
+      "min": 0.5,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s",
+      "default": 4
+     }
+    ]
+   },
+   "left": []
+  },
+  "swell-dash": {
+   "board": "swell-11-dash",
+   "title": "Line Swell dash",
+   "label": "Dash",
+   "page": "Gen",
+   "call": {
+    "fn": "swell",
+    "kind": "dash"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape source",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "circle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.92
+      },
+      {
+       "name": "depth",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.85
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 5
+      }
+     ]
+    },
+    {
+     "title": "Field",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 0
+      },
+      {
+       "name": "invert",
+       "editor": "boolean",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 20
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "taper",
+       "editor": "range",
+       "min": -1,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "dash",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 30
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "frame"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 28
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "round"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#111111",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#f4f4f4",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#35363a"
+       ]
+      }
+     ]
+    }
+   ],
+   "motion": {
+    "at": 4,
+    "controls": [
+     {
+      "name": "motion",
+      "editor": "enum",
+      "options": [
+       "off",
+       "thin",
+       "thick",
+       "shift",
+       "transition",
+       "angle",
+       "taper",
+       "dash",
+       "count",
+       "overhang"
+      ],
+      "default": "off"
+     },
+     {
+      "name": "motionKind",
+      "editor": "enum",
+      "options": [
+       "swing",
+       "run"
+      ],
+      "default": "swing"
+     },
+     {
+      "name": "motionAmount",
+      "editor": "range",
+      "min": -360,
+      "max": 360,
+      "step": 0.01,
+      "default": 0.2
+     },
+     {
+      "name": "loop",
+      "editor": "range",
+      "min": 0.5,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s",
+      "default": 4
+     }
+    ]
+   },
+   "left": []
+  },
+  "piano-shape-half": {
+   "board": "piano-01-shape-half",
+   "title": "Line Swell half",
+   "label": "Piano shape half",
+   "page": "Gen",
+   "call": {
+    "fn": "swell",
+    "kind": "half"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape source",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "hexagon"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.95
+      },
+      {
+       "name": "depth",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "title": "Field",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 1
+      },
+      {
+       "name": "invert",
+       "editor": "boolean",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 14
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "taper",
+       "editor": "range",
+       "min": -1,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "dash",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Solid part",
+     "controls": [
+      {
+       "name": "solid",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "solidTurn",
+       "editor": "range",
+       "min": 0,
+       "max": 355,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "solidGap",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      }
+     ]
+    },
+    {
+     "title": "Piano keys",
+     "controls": [
+      {
+       "name": "keys",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "keysFrom",
+       "editor": "enum",
+       "options": [
+        "start",
+        "end",
+        "alternate",
+        "middle"
+       ],
+       "default": "start"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#111111",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#f4f4f4",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#35363a"
+       ]
+      }
+     ]
+    }
+   ],
+   "motion": {
+    "at": 6,
+    "controls": [
+     {
+      "name": "motion",
+      "editor": "enum",
+      "options": [
+       "off",
+       "thin",
+       "thick",
+       "shift",
+       "transition",
+       "angle",
+       "taper",
+       "dash",
+       "solid",
+       "solidTurn",
+       "solidGap",
+       "keys",
+       "count",
+       "overhang"
+      ],
+      "default": "off"
+     },
+     {
+      "name": "motionKind",
+      "editor": "enum",
+      "options": [
+       "swing",
+       "run"
+      ],
+      "default": "swing"
+     },
+     {
+      "name": "motionAmount",
+      "editor": "range",
+      "min": -360,
+      "max": 360,
+      "step": 0.01,
+      "default": 0.2
+     },
+     {
+      "name": "loop",
+      "editor": "range",
+      "min": 0.5,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s",
+      "default": 4
+     }
+    ]
+   },
+   "left": []
+  },
+  "piano-shape": {
+   "board": "piano-02-shape",
+   "title": "Line Swell piano",
+   "label": "Piano shape",
+   "page": "Gen",
+   "call": {
+    "fn": "swell",
+    "kind": "piano"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Shape source",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "triangle"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.95
+      },
+      {
+       "name": "depth",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 4
+      }
+     ]
+    },
+    {
+     "title": "Field",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 1
+      },
+      {
+       "name": "invert",
+       "editor": "boolean",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 13
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.06
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.72
+      },
+      {
+       "name": "taper",
+       "editor": "range",
+       "min": -1,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "dash",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 36
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Solid part",
+     "controls": [
+      {
+       "name": "solid",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "solidTurn",
+       "editor": "range",
+       "min": 0,
+       "max": 355,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "solidGap",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 0
+      }
+     ]
+    },
+    {
+     "title": "Piano keys",
+     "controls": [
+      {
+       "name": "keys",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.7
+      },
+      {
+       "name": "keysFrom",
+       "editor": "enum",
+       "options": [
+        "start",
+        "end",
+        "alternate",
+        "middle"
+       ],
+       "default": "start"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#111111",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#f4f4f4",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#35363a"
+       ]
+      }
+     ]
+    }
+   ],
+   "motion": {
+    "at": 6,
+    "controls": [
+     {
+      "name": "motion",
+      "editor": "enum",
+      "options": [
+       "off",
+       "thin",
+       "thick",
+       "shift",
+       "transition",
+       "angle",
+       "taper",
+       "dash",
+       "solid",
+       "solidTurn",
+       "solidGap",
+       "keys",
+       "count",
+       "overhang"
+      ],
+      "default": "off"
+     },
+     {
+      "name": "motionKind",
+      "editor": "enum",
+      "options": [
+       "swing",
+       "run"
+      ],
+      "default": "swing"
+     },
+     {
+      "name": "motionAmount",
+      "editor": "range",
+      "min": -360,
+      "max": 360,
+      "step": 0.01,
+      "default": 0.2
+     },
+     {
+      "name": "loop",
+      "editor": "range",
+      "min": 0.5,
+      "max": 30,
+      "step": 0.5,
+      "unit": "s",
+      "default": 4
+     }
+    ]
+   },
+   "left": []
+  },
+  "image-upload": {
+   "board": "image-01-upload",
+   "title": "Line mark from an image",
+   "label": "Upload",
+   "page": "Image",
+   "call": {
+    "fn": "vals",
+    "name": "Image"
+   },
+   "kind": "image",
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47"
+       ],
+       "default": "none"
+      }
+     ]
+    },
+    {
+     "title": "Image",
+     "controls": [
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 4
+      },
+      {
+       "name": "effect",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "scale",
+       "editor": "range",
+       "min": 0.3,
+       "max": 3,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "darkAreas",
+       "editor": "enum",
+       "options": [
+        "thick",
+        "thin"
+       ],
+       "default": "thick"
+      },
+      {
+       "name": "contrast",
+       "editor": "range",
+       "min": 0.5,
+       "max": 3,
+       "step": 0.05,
+       "default": 1.95
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 18
+      },
+      {
+       "name": "amplitude",
+       "editor": "range",
+       "min": 0,
+       "max": 12,
+       "step": 0.1,
+       "default": 0
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.72
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "round"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 38
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": -0.8
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "image-relief": {
+   "board": "image-02-relief",
+   "title": "Relief line mark from an image",
+   "label": "Relief",
+   "page": "Image",
+   "call": {
+    "fn": "vals",
+    "name": "Relief"
+   },
+   "kind": "image",
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47"
+       ],
+       "default": "none"
+      }
+     ]
+    },
+    {
+     "title": "Image",
+     "controls": [
+      {
+       "name": "effect",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "scale",
+       "editor": "range",
+       "min": 0.3,
+       "max": 3,
+       "step": 0.01,
+       "default": 1.79
+      },
+      {
+       "name": "darkAreas",
+       "editor": "enum",
+       "options": [
+        "thick",
+        "thin"
+       ],
+       "default": "thick"
+      },
+      {
+       "name": "contrast",
+       "editor": "range",
+       "min": 0.5,
+       "max": 3,
+       "step": 0.05,
+       "default": 2.2
+      },
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 7
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 30
+      },
+      {
+       "name": "amplitude",
+       "editor": "range",
+       "min": 0,
+       "max": 12,
+       "step": 0.1,
+       "default": 0
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 105
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.13
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.5
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "round"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 5
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0.45
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "base"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "image-inverted": {
+   "board": "image-03-inverted",
+   "title": "Inverted line mark from an image",
+   "label": "Inverted",
+   "page": "Image",
+   "call": {
+    "fn": "vals",
+    "name": "Inverted"
+   },
+   "kind": "image",
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Library",
+     "controls": [
+      {
+       "name": "library",
+       "editor": "enum",
+       "options": [
+        "none",
+        "flow-01",
+        "flow-02",
+        "flow-03",
+        "flow-04",
+        "flow-05",
+        "flow-06",
+        "flow-07",
+        "flow-08",
+        "flow-09",
+        "flow-10",
+        "flow-11",
+        "flow-12",
+        "flow-13",
+        "flow-14",
+        "flow-15",
+        "flow-16",
+        "flow-17",
+        "flow-18",
+        "flow-19",
+        "flow-20",
+        "flow-21",
+        "flow-22",
+        "flow-23",
+        "flow-24",
+        "flow-25",
+        "flow-26",
+        "flow-27",
+        "flow-28",
+        "flow-29",
+        "flow-30",
+        "flow-31",
+        "flow-32",
+        "flow-33",
+        "flow-34",
+        "flow-35",
+        "flow-36",
+        "flow-37",
+        "flow-38",
+        "flow-39",
+        "flow-40",
+        "flow-41",
+        "flow-42",
+        "flow-43",
+        "flow-44",
+        "flow-45",
+        "flow-46",
+        "flow-47",
+        "flow-48",
+        "piano-01",
+        "piano-02",
+        "piano-03",
+        "piano-04",
+        "piano-05",
+        "piano-06",
+        "piano-07",
+        "piano-08",
+        "piano-09",
+        "piano-10",
+        "piano-11",
+        "piano-12",
+        "piano-13",
+        "piano-14",
+        "piano-15",
+        "piano-16",
+        "piano-17",
+        "piano-18",
+        "piano-19",
+        "piano-20",
+        "piano-21",
+        "piano-22",
+        "piano-23",
+        "piano-24",
+        "piano-25",
+        "piano-26",
+        "piano-27",
+        "piano-28",
+        "piano-29",
+        "piano-30",
+        "piano-31",
+        "piano-32",
+        "piano-33",
+        "piano-34",
+        "piano-35",
+        "piano-36",
+        "piano-37",
+        "piano-38",
+        "piano-39",
+        "piano-40",
+        "piano-41",
+        "pshape-01",
+        "pshape-02",
+        "pshape-03",
+        "pshape-04",
+        "pshape-05",
+        "pshape-06",
+        "pshape-07",
+        "pshape-08",
+        "pshape-09",
+        "pshape-10",
+        "pshape-11",
+        "pshape-12",
+        "pshape-13",
+        "pshape-14",
+        "pshape-15",
+        "radial-01",
+        "radial-02",
+        "radial-03",
+        "radial-04",
+        "radial-05",
+        "radial-06",
+        "radial-07",
+        "radial-08",
+        "radial-09",
+        "radial-10",
+        "radial-11",
+        "radial-12",
+        "radial-13",
+        "radial-14",
+        "radial-15",
+        "radial-16",
+        "radial-17",
+        "radial-18",
+        "radial-19",
+        "radial-20",
+        "radial-21",
+        "radial-22",
+        "radial-23",
+        "radial-24",
+        "radial-25",
+        "radial-26",
+        "radial-27",
+        "radial-28",
+        "radial-29",
+        "radial-30",
+        "radial-31",
+        "radial-32",
+        "radial-33",
+        "radial-34",
+        "radial-35",
+        "radial-36",
+        "radial-37",
+        "radial-38",
+        "radial-39",
+        "radial-40",
+        "radial-41",
+        "radial-42",
+        "radial-43",
+        "radial-44",
+        "radial-45",
+        "radial-46",
+        "radial-47"
+       ],
+       "default": "none"
+      }
+     ]
+    },
+    {
+     "title": "Image",
+     "controls": [
+      {
+       "name": "effect",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "scale",
+       "editor": "range",
+       "min": 0.3,
+       "max": 3,
+       "step": 0.01,
+       "default": 1
+      },
+      {
+       "name": "darkAreas",
+       "editor": "enum",
+       "options": [
+        "thick",
+        "thin"
+       ],
+       "default": "thick"
+      },
+      {
+       "name": "contrast",
+       "editor": "range",
+       "min": 0.5,
+       "max": 3,
+       "step": 0.05,
+       "default": 1.2
+      },
+      {
+       "name": "levels",
+       "editor": "int",
+       "min": 0,
+       "max": 8,
+       "default": 4
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 24
+      },
+      {
+       "name": "amplitude",
+       "editor": "range",
+       "min": 0,
+       "max": 12,
+       "step": 0.1,
+       "default": 0
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 0
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.18
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.45
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "square"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 26
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "bevel"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.05,
+       "default": 0.5
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "center"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
+  },
+  "gradient": {
+   "board": "gradient-master",
+   "title": "Gradient master",
+   "label": "Gradient",
+   "page": "Gradient",
+   "call": {
+    "fn": "gradient"
+   },
+   "sections": [
+    {
+     "title": "Sheet",
+     "controls": [
+      {
+       "name": "variant",
+       "editor": "int",
+       "min": 0,
+       "max": 99,
+       "default": 0
+      },
+      {
+       "name": "newSlot",
+       "editor": "button",
+       "text": "Save",
+       "default": false
+      },
+      {
+       "name": "removeSlot",
+       "editor": "button",
+       "text": "Remove",
+       "default": false
+      }
+     ]
+    },
+    {
+     "title": "Source",
+     "controls": [
+      {
+       "name": "preset",
+       "editor": "enum",
+       "options": [
+        "sun",
+        "blinds",
+        "steps",
+        "keys",
+        "hex",
+        "ridge",
+        "glyph",
+        "pulse",
+        "telescope",
+        "taper",
+        "dash",
+        "piano-shape-half",
+        "piano-shape"
+       ],
+       "default": "blinds"
+      }
+     ]
+    },
+    {
+     "title": "Gradient",
+     "controls": [
+      {
+       "name": "gradientAngle",
+       "editor": "range",
+       "min": 0,
+       "max": 355,
+       "step": 5,
+       "unit": "°",
+       "default": 45
+      },
+      {
+       "name": "start",
+       "editor": "range",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "unit": "%",
+       "default": 100
+      },
+      {
+       "name": "end",
+       "editor": "range",
+       "min": 0,
+       "max": 100,
+       "step": 1,
+       "unit": "%",
+       "default": 66
+      }
+     ]
+    },
+    {
+     "title": "Shape",
+     "controls": [
+      {
+       "name": "shape",
+       "editor": "enum",
+       "options": [
+        "circle",
+        "hexagon",
+        "diamond",
+        "triangle",
+        "ring",
+        "peak",
+        "split"
+       ],
+       "default": "peak"
+      },
+      {
+       "name": "size",
+       "editor": "range",
+       "min": 0.3,
+       "max": 1.5,
+       "step": 0.01,
+       "default": 0.61
+      },
+      {
+       "name": "breakUp",
+       "editor": "range",
+       "min": 0,
+       "max": 0.8,
+       "step": 0.01,
+       "default": 0.49
+      },
+      {
+       "name": "pattern",
+       "editor": "int",
+       "min": 1,
+       "max": 99,
+       "default": 12
+      }
+     ]
+    },
+    {
+     "title": "Lines",
+     "controls": [
+      {
+       "name": "count",
+       "editor": "int",
+       "min": 2,
+       "max": 120,
+       "default": 15
+      },
+      {
+       "name": "angle",
+       "editor": "range",
+       "min": 0,
+       "max": 175,
+       "step": 5,
+       "unit": "°",
+       "default": 135
+      },
+      {
+       "name": "thin",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.15
+      },
+      {
+       "name": "thick",
+       "editor": "range",
+       "min": 0,
+       "max": 1,
+       "step": 0.01,
+       "default": 0.69
+      },
+      {
+       "name": "length",
+       "editor": "enum",
+       "options": [
+        "frame",
+        "shape"
+       ],
+       "default": "shape"
+      },
+      {
+       "name": "overhang",
+       "editor": "int",
+       "min": 0,
+       "max": 120,
+       "unit": "px",
+       "default": 27
+      },
+      {
+       "name": "ends",
+       "editor": "enum",
+       "options": [
+        "square",
+        "round"
+       ],
+       "default": "round"
+      }
+     ]
+    },
+    {
+     "title": "Transition",
+     "controls": [
+      {
+       "name": "transition",
+       "editor": "range",
+       "min": 0,
+       "max": 240,
+       "step": 1,
+       "unit": "px",
+       "default": 0
+      },
+      {
+       "name": "curve",
+       "editor": "enum",
+       "options": [
+        "bevel",
+        "swell"
+       ],
+       "default": "swell"
+      },
+      {
+       "name": "shift",
+       "editor": "range",
+       "min": -1.5,
+       "max": 1.5,
+       "step": 0.01,
+       "default": -0.21
+      },
+      {
+       "name": "growFrom",
+       "editor": "enum",
+       "options": [
+        "center",
+        "base"
+       ],
+       "default": "base"
+      }
+     ]
+    },
+    {
+     "title": "Color",
+     "controls": [
+      {
+       "name": "palette",
+       "editor": "enum",
+       "options": [
+        "preset",
+        "ink on paper",
+        "paper on ink",
+        "white on blue",
+        "blue on paper",
+        "red on ink",
+        "light on grey",
+        "custom"
+       ],
+       "default": "preset"
+      },
+      {
+       "name": "ink",
+       "editor": "color",
+       "default": "#1e1e1e",
+       "options": [
+        "#111111",
+        "#ffffff",
+        "#0a1fff",
+        "#e5303f"
+       ]
+      },
+      {
+       "name": "ground",
+       "editor": "color",
+       "default": "#fafafa",
+       "options": [
+        "#f4f4f4",
+        "#000000",
+        "#0a1fff",
+        "#111111"
+       ]
+      }
+     ]
+    }
+   ],
+   "left": []
   }
  },
  "presets": {
@@ -5143,6 +11036,487 @@
       "palette": "paper on ink",
       "ink": "#ffffff",
       "ground": "#000000"
+     }
+    }
+   ]
+  },
+  {
+   "group": "Gen",
+   "items": [
+    {
+     "id": "swell-sun",
+     "label": "Sun",
+     "form": "swell-sun",
+     "values": {
+      "variant": 0,
+      "shape": "circle",
+      "size": 0.92,
+      "breakUp": 0.5,
+      "pattern": 5,
+      "thickPart": "inside",
+      "count": 17,
+      "angle": 0,
+      "thin": 0.07,
+      "thick": 0.66,
+      "length": "shape",
+      "overhang": 28,
+      "ends": "square",
+      "transition": 90,
+      "curve": "swell",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-steps",
+     "label": "Steps",
+     "form": "swell-steps",
+     "values": {
+      "variant": 0,
+      "shape": "split",
+      "size": 1.02,
+      "breakUp": 0,
+      "pattern": 1,
+      "thickPart": "inside",
+      "count": 4,
+      "angle": 0,
+      "thin": 0.5,
+      "thick": 0.5,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 130,
+      "curve": "swell",
+      "shift": -1,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-keys",
+     "label": "Keys",
+     "form": "swell-keys",
+     "values": {
+      "variant": 0,
+      "shape": "peak",
+      "size": 0.9,
+      "breakUp": 0,
+      "pattern": 1,
+      "thickPart": "outside",
+      "count": 26,
+      "angle": 90,
+      "thin": 0.12,
+      "thick": 0.55,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-hex",
+     "label": "Hex",
+     "form": "swell-hex",
+     "values": {
+      "variant": 0,
+      "shape": "hexagon",
+      "size": 1.17,
+      "breakUp": 0.4,
+      "pattern": 8,
+      "thickPart": "inside",
+      "count": 20,
+      "angle": 115,
+      "thin": 0.25,
+      "thick": 0.67,
+      "length": "shape",
+      "overhang": 0,
+      "ends": "round",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-ridge",
+     "label": "Ridge",
+     "form": "swell-ridge",
+     "values": {
+      "variant": 0,
+      "shape": "circle",
+      "size": 1,
+      "breakUp": 0.5,
+      "pattern": 7,
+      "thickPart": "inside",
+      "count": 10,
+      "angle": 0,
+      "thin": 0.08,
+      "thick": 0.8,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 44,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "base",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-glyph",
+     "label": "Glyph",
+     "form": "swell-glyph",
+     "values": {
+      "variant": 0,
+      "shape": "letter",
+      "letter": "A",
+      "size": 0.99,
+      "breakUp": 0.1,
+      "pattern": 1,
+      "thickPart": "inside",
+      "count": 16,
+      "angle": 0,
+      "thin": 0.45,
+      "thick": 0.45,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 26,
+      "curve": "bevel",
+      "shift": 0.5,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-pulse",
+     "label": "Pulse",
+     "form": "swell-pulse",
+     "values": {
+      "variant": 0,
+      "shape": "circle",
+      "size": 0.85,
+      "breakUp": 0,
+      "pattern": 1,
+      "thickPart": "inside",
+      "count": 18,
+      "angle": 90,
+      "thin": 0.64,
+      "thick": 0.33,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "swell-telescope",
+     "label": "Telescope",
+     "form": "swell-telescope",
+     "values": {
+      "variant": 0,
+      "shape": "circle",
+      "size": 0.95,
+      "depth": 0.75,
+      "breakUp": 0,
+      "pattern": 1,
+      "levels": 3,
+      "invert": false,
+      "count": 32,
+      "angle": 0,
+      "thin": 0.1,
+      "thick": 0.6,
+      "taper": 0,
+      "dash": 0,
+      "length": "frame",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#111111",
+      "ground": "#f4f4f4"
+     }
+    },
+    {
+     "id": "swell-taper",
+     "label": "Taper",
+     "form": "swell-taper",
+     "values": {
+      "variant": 0,
+      "shape": "hexagon",
+      "size": 0.95,
+      "depth": 0,
+      "breakUp": 0,
+      "pattern": 1,
+      "levels": 1,
+      "invert": false,
+      "count": 14,
+      "angle": 140,
+      "thin": 0,
+      "thick": 0.8,
+      "taper": 1,
+      "dash": 0,
+      "length": "shape",
+      "overhang": 0,
+      "ends": "square",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#111111",
+      "ground": "#f4f4f4"
+     }
+    },
+    {
+     "id": "swell-dash",
+     "label": "Dash",
+     "form": "swell-dash",
+     "values": {
+      "variant": 0,
+      "shape": "circle",
+      "size": 0.92,
+      "depth": 0.85,
+      "breakUp": 0,
+      "pattern": 5,
+      "levels": 0,
+      "invert": false,
+      "count": 20,
+      "angle": 0,
+      "thin": 0.5,
+      "thick": 0.5,
+      "taper": 0,
+      "dash": 30,
+      "length": "frame",
+      "overhang": 28,
+      "ends": "round",
+      "transition": 0,
+      "curve": "swell",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#111111",
+      "ground": "#f4f4f4"
+     }
+    },
+    {
+     "id": "piano-shape-half",
+     "label": "Piano shape half",
+     "form": "piano-shape-half",
+     "values": {
+      "variant": 0,
+      "shape": "hexagon",
+      "size": 0.95,
+      "depth": 0,
+      "breakUp": 0,
+      "pattern": 1,
+      "levels": 1,
+      "invert": false,
+      "count": 14,
+      "angle": 0,
+      "thin": 0,
+      "thick": 0.5,
+      "taper": 0,
+      "dash": 0,
+      "length": "shape",
+      "overhang": 0,
+      "ends": "square",
+      "solid": 0.5,
+      "solidTurn": 0,
+      "solidGap": 0,
+      "keys": 0,
+      "keysFrom": "start",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#111111",
+      "ground": "#f4f4f4"
+     }
+    },
+    {
+     "id": "piano-shape",
+     "label": "Piano shape",
+     "form": "piano-shape",
+     "values": {
+      "variant": 0,
+      "shape": "triangle",
+      "size": 0.95,
+      "depth": 0,
+      "breakUp": 0,
+      "pattern": 4,
+      "levels": 1,
+      "invert": false,
+      "count": 13,
+      "angle": 0,
+      "thin": 0.06,
+      "thick": 0.72,
+      "taper": 0,
+      "dash": 0,
+      "length": "shape",
+      "overhang": 36,
+      "ends": "square",
+      "solid": 0,
+      "solidTurn": 0,
+      "solidGap": 0,
+      "keys": 0.7,
+      "keysFrom": "start",
+      "transition": 0,
+      "curve": "bevel",
+      "shift": 0,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#111111",
+      "ground": "#f4f4f4"
+     }
+    }
+   ]
+  },
+  {
+   "group": "Image",
+   "items": [
+    {
+     "id": "image-upload",
+     "label": "Upload",
+     "form": "image-upload",
+     "values": {
+      "variant": 0,
+      "library": "none",
+      "levels": 4,
+      "effect": 1,
+      "scale": 1,
+      "darkAreas": "thick",
+      "contrast": 1.95,
+      "count": 18,
+      "amplitude": 0,
+      "angle": 0,
+      "thin": 0,
+      "thick": 0.72,
+      "ends": "round",
+      "transition": 38,
+      "curve": "swell",
+      "shift": -0.8,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "image-relief",
+     "label": "Relief",
+     "form": "image-relief",
+     "values": {
+      "variant": 0,
+      "library": "none",
+      "effect": 1,
+      "scale": 1.79,
+      "darkAreas": "thick",
+      "contrast": 2.2,
+      "levels": 7,
+      "count": 30,
+      "amplitude": 0,
+      "angle": 105,
+      "thin": 0.13,
+      "thick": 0.5,
+      "ends": "round",
+      "transition": 5,
+      "curve": "swell",
+      "shift": 0.45,
+      "growFrom": "base",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    },
+    {
+     "id": "image-inverted",
+     "label": "Inverted",
+     "form": "image-inverted",
+     "values": {
+      "variant": 0,
+      "library": "none",
+      "effect": 1,
+      "scale": 1,
+      "darkAreas": "thick",
+      "contrast": 1.2,
+      "levels": 4,
+      "count": 24,
+      "amplitude": 0,
+      "angle": 0,
+      "thin": 0.18,
+      "thick": 0.45,
+      "ends": "square",
+      "transition": 26,
+      "curve": "bevel",
+      "shift": 0.5,
+      "growFrom": "center",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
+     }
+    }
+   ]
+  },
+  {
+   "group": "Gradient",
+   "items": [
+    {
+     "id": "gradient",
+     "label": "Gradient",
+     "form": "gradient",
+     "values": {
+      "variant": 0,
+      "preset": "blinds",
+      "gradientAngle": 45,
+      "start": 100,
+      "end": 66,
+      "shape": "peak",
+      "size": 0.61,
+      "breakUp": 0.49,
+      "pattern": 12,
+      "count": 15,
+      "angle": 135,
+      "thin": 0.15,
+      "thick": 0.69,
+      "length": "shape",
+      "overhang": 27,
+      "ends": "round",
+      "transition": 0,
+      "curve": "swell",
+      "shift": -0.21,
+      "growFrom": "base",
+      "palette": "preset",
+      "ink": "#1e1e1e",
+      "ground": "#fafafa"
      }
     }
    ]

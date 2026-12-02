@@ -9,13 +9,12 @@ import KineticType from '../kinetic/KineticType'
 import { applyKnobBridges } from '../kinetic/knobs'
 import { loadFonts, warmFontCss, kineticFontCss } from '../kinetic/fonts'
 import KineticPanel from '../editor/compose/inspectors/KineticPanel'
-import TimelineDock, { useTimelineUp } from '../editor/params/TimelineDock'
-import TransportBar from '../editor/params/TransportBar'
+import { useTimelineUp } from '../editor/params/Timeline'
 
 export const motion = {
   layerTypes: ['kinetic'],
   kineticPresetById, presetComp, KINETIC_TREE, KINETIC_PRESETS, KineticType, applyKnobBridges, loadFonts, warmFontCss, kineticFontCss,
-  KineticPanel, TimelineDock, useTimelineUp, TransportBar,
+  KineticPanel, useTimelineUp,
 }
 
 registerPack('motion', motion)

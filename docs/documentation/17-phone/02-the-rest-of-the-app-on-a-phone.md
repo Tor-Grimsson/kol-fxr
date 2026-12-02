@@ -36,15 +36,17 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 |---|---|---|---|
 | Home | `#/home` | The phone's Recents and tabs | Yes |
 | File (Editor) | `#/editor` | View-only file, not the Editor | No |
-| Media | `#/media` | Draws the desk page (R2 folders and files); no phone layout | Yes, over its foot |
-| Library | `#/library` | Draws; files are full-width cards | Yes, over its foot |
+| Media | `#/media` | Draws the desk page (R2 folders and files); no phone layout | Yes; the screen ends above it |
+| Library | `#/library` | Draws; files are full-width cards | Yes; the screen ends above it |
 | Labs | `#/labs` | Draws stacked: stage on top, rails below. An empty stage opens a picker of Color, Effects, Generative, Morph, Vector, Composition. The timeline starts closed | No |
 | Morph | `#/morph` | Draws stacked; the timeline starts closed | No |
 | Randomiser | `#/randomiser` | Draws: the stage, then a bottom rail "Randomiser" with the rows Generate and Effects; the wave mark top left | No |
-| Monitor | `#/monitor` | Draws the rack and its toolbar; the rack is wider than the window, so its right modules are cut off at the edge | Yes, over the patch table |
-| Write | `#/write` | Draws: the page, the word count line, then the Text and Code panel | Yes, over its foot |
-| Type | `#/type` | Draws: the letter, the dock, then the Design and Animate panel | Yes, over its foot |
-| Tuner | `#/tune` | Draws: the board, then the Generate and Modify panel | Yes, over its foot |
+| Monitor | `#/monitor` | Draws the rack and its toolbar; the rack sits on its canvas, wider than the window, and pans and pinches; the toolbar wraps to two rows | Yes; the screen ends above it |
+| Write | `#/write` | Draws: the page, the word count line, then the Text and Code panel | Yes; the screen ends above it |
+| Type | `#/type` | Draws: the letter, the dock, then the Design and Animate panel | Yes; the screen ends above it |
+| Tuner | `#/tune` | Draws: the board, then the Generate and Modify panel | Yes; the screen ends above it |
+
+Where the bar is drawn, every screen but Home's ends 104 above the window's foot, the bar's strip (`kolbox.css`, `body:has([data-mobile-tab-bar])`); Home's own screens scroll under the pill.
 
 The left strip of tiles is never drawn under 768 (`Switcher` returns null, `KolboxView.jsx:78`). The ways between screens on a phone are the landing, the bottom bar's tabs (which only reach Home's four addresses), a file you open, and the main menu where a screen draws its wave mark.
 

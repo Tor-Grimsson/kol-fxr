@@ -67,7 +67,7 @@ The library's validator keeps `write` whole (`src/editor/library/LibraryProvider
 
 ### The title
 
-A new document's title is the first `# ` heading of a Markdown source or the first `<h1>` of a Text page at its first save, else the file name, else `Untitled`. It is stored then and does not follow the text after that: a Text document first saved as `First line` and later made Heading 1 stays `Untitled` in the library. Rename… in the File menu works only before the first save.
+A document's title is the first `# ` heading of a Markdown source or the first `<h1>` of a Text page, else the name given with Rename…, else the stored title, else `Untitled`. Every save carries it, so the title follows the text: a Text document first saved with no heading and later given Heading 1 `Essay` is stored as `Essay`, and its file name becomes `essay.html`. Rename… in the File menu is open while the document has no heading (with one, the heading is its name).
 
 ## Making and opening one
 
@@ -92,7 +92,7 @@ The first save creates the file in the folder Drafts, or in the folder the Docum
 | Sync | A save is pushed to the account when signed in |
 | This session | The source, caret and undo history of each open address are kept in session storage (`folio-write`), so a reload loses nothing |
 
-The mechanism of autosave, versions and sync is shared with every file: see [[../03-files-and-accounts/INDEX|files and accounts]]. Write has no Version history window: versions of a document are kept, but nothing on this screen lists or restores them.
+The mechanism of autosave, versions and sync is shared with every file: see [[../03-files-and-accounts/INDEX|files and accounts]]. File › Version history… (off until the first save) opens the Editor's Version history window on the document; Restore writes that version over the file, keeping the copy it replaces as a version, and the page takes its text, format and page.
 
 ## Export
 
@@ -110,16 +110,11 @@ Each of these is read off the code and, where marked, seen in the app.
 
 | Limit | Where |
 |---|---|
-| The title is fixed at the first save (seen in the app) | `save` in `src/writer/Writer.jsx` sends no title; `save` in `src/writer/fxrClient.js` keeps `write.title` |
-| `⌘K` does nothing on a Text page, though Insert › Link… shows it (seen in the app) | `onKey` in `src/writer/Rich.jsx` has no `k` case |
-| Check in Code finds nothing: the counts stay 0 | `fxrClient` has no `check` |
-| `![[name.png]]` embeds in Markdown are left as written: fxr's bucket index is empty, so no name resolves. The shortcuts sheet still lists them | `INDEXES` in `src/writer/fxrClient.js`, `embeds` in `src/writer/Media.jsx` |
+| Check in Code finds syntax errors only, from the language's parser; Markdown and shell have none | `parseProblems` in `src/writer/CodeEditor.jsx` |
+| `![[name.png]]` embeds resolve from the Media store only (by key or file name), once its list has loaded; Website and Vault are not searched | `embeds` in `src/writer/Media.jsx` |
 | Images are chosen from the stores, never uploaded | `upload` in `src/writer/fxrClient.js` downloads instead |
-| Text to Code drops headings' marks and joins paragraphs into consecutive lines (seen in the app) | `toPlain` in `src/writer/Writer.jsx` |
-| In Wrap, Top and Bottom margins have no effect | `src/writer/Rich.jsx` |
 | Two up has no pagination past two pages | `src/writer/Rich.jsx` |
 | Plain text has no zoom | `plain` in `src/writer/Writer.jsx` |
-| No version window, as above | |
 
 ## Code map
 

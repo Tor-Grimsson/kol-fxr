@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ModalProvider, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
 import RailSwitcher from './nav/RailSwitcher.jsx'
+import { SPACES, spaceWord } from './nav/spaces.js'
 import { VariantContext } from './variant.js'
 import Editor from './pages/Editor.jsx'
 import Labs from './pages/Labs.jsx'
@@ -16,6 +17,8 @@ import { useChrome, useChromeKeys, useMainMenuOf, useSwitcherKey } from './app/c
 import { hostClient } from './host.js'
 import { sampleMediaClient } from './app/sampleMedia.js'
 import { setMediaClient } from './shell/engine.js'
+import TabsDocument from './tabs/TabsDocument.jsx'
+import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
 
 /* THE EDITOR UNDER THE KOLBOX STYLE (plan-2026-11-19-kolbox-whats-left C3): what `<DesignEditor variant="kolbox">`
  * mounts. The kolbox screens on the hash, as apps/kolbox routes them (its App.jsx, the Editor, Labs and Morph branches):
@@ -23,10 +26,12 @@ import { setMediaClient } from './shell/engine.js'
  * the one prompt and confirm (ModalAskHost, before the screen, so the draft restore asked on its first effects finds
  * them), the toasts, the shell's doors (Settings, the S sheet, Media, Sign in) and the phone's bottom bar. The Randomiser
  * is #/randomiser (batch 6). Home and Library are the host's pages, never the engine's (batch 7): a host hands them in
- * `pages` and they draw here on their addresses; with '/home' given the bare address opens it (a phone: the Randomiser),
- * as apps/kolbox's App, else the Editor.
+ * `pages` and they draw here on their addresses; with '/home' given the bare address opens the landing (#/home/start, on
+ * every device, plan 63 8.1), else the Editor.
  * Every screen sits in the variant context at 'kolbox', which the Settings window reads to show its Style row. */
 const read = () => window.location.hash.replace(/^#/, '')
+/* the address to the tabs (plan 77 10.1): the open file's tab is lit, or added */
+const sync = (p) => syncAddress(p, new URLSearchParams(window.location.search).get('open'))
 const SCREENS = { '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
 /* the host page an address names: its key, or a key it sits under ('/library/x' → '/library') */
 const hostKey = (pages, path) => Object.keys(pages).find((k) => path === k || path.startsWith(`${k}/`))
@@ -47,25 +52,7 @@ function tidy(pages) {
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
 }
 
-/* RAILSWITCHER'S SPACES (plan-2026-11-20-kolbox-everything-left W1.1): Home first, File (the editor) second, decided
-   for his review; Media is the Library, opened on its Media tab (W4.2). A space is a row here. Settings at the foot opens the shell's Settings. */
-const SPACES = [
-  { value: '/home', icon: 'home-01', label: 'Home' },
-  { value: '/editor', icon: 'file', label: 'File' },
-  { value: '/media', icon: 'image', label: 'Media' },
-  { value: '/library', icon: 'library', label: 'Library' },
-  { value: '/labs', icon: 'globe', label: 'Labs' },
-  { value: '/morph', icon: 'swap', label: 'Morph' },
-  { value: '/randomiser', icon: 'refresh', label: 'Randomiser' },
-  { value: '/monitor', icon: 'rack-h', label: 'Monitor' },
-  { value: '/write', icon: 'file-pen', label: 'Write' },
-  /* the type lab (plan 68 2.1) */
-  { value: '/type', icon: 'type', label: 'Type' },
-  /* the Tuner (plan 72 2.1): the Editor's Tune effect with a place of its own */
-  { value: '/tune', icon: 'bezier', label: 'Tuner' },
-]
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
-const MODE = { '/home': 'home', '/library': 'library', '/media': 'library', '/monitor': 'home', '/write': 'home', '/type': 'home', '/tune': 'home', '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
 
@@ -95,7 +82,7 @@ function Switcher({ shown, available }) {
   }, [shown])
   const published = useMainMenuOf()
   if (narrow) return null
-  const menu = published ?? { app: appRows({ mode: MODE[base] }) }
+  const menu = published ?? { app: appRows({ mode: spaceWord(base) }) }
   return (
     <>
       {!minimized && !editorAway && (
@@ -103,7 +90,7 @@ function Switcher({ shown, available }) {
           items={SPACES.filter((r) => available[r.value])} foot={FOOT} value={base}
           onSelect={(r) => { window.location.hash = `#${r.to ?? r.value}` }} />
       )}
-      <MenuMain anchor={mark} open={open && !minimized && !editorAway} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: MODE[base] })} />
+      <MenuMain anchor={mark} open={open && !minimized && !editorAway} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
     </>
   )
 }
@@ -112,15 +99,16 @@ export default function KolboxView({ pages = {} }) {
   const [path, setPath] = useState(() => {
     tidy(pages)
     const p = read()
-    if (SCREENS[p] || p === '/settings' || hostKey(pages, p) || !pages['/home']) return p
+    if (SCREENS[p] || p === '/settings' || hostKey(pages, p) || !pages['/home']) { restoreOnBoot(p); sync(p); return p }
     /* the bare or an unknown address, Home; the address says so */
     /* fxr opens on the landing, the app carousel (plan 63 8.1, his rulings 2026-11-28), on a phone and on a desk */
     const to = '/home/start'
     window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#${to}`)
+    sync(to)
     return to
   })
   useEffect(() => {
-    const on = () => { tidy(pages); setPath(read()) }
+    const on = () => { tidy(pages); sync(read()); setPath(read()) }
     window.addEventListener('hashchange', on)
     window.addEventListener('popstate', on)
     return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on) }
@@ -148,14 +136,20 @@ export default function KolboxView({ pages = {} }) {
   useChromeKeys(screen === 'editor')
   useSwitcherKey()
   const available = { ...pages, '/editor': 1, '/labs': 1, '/morph': 1, '/randomiser': 1 }
+  /* the screen is keyed on the lit tab, so a move between two files on one screen mounts it again on the other file */
+  const { screen: screenKey } = useTabs()
   return (
     <VariantContext.Provider value="kolbox">
       <ModalProvider variant="kolbox"><ModalAskHost /></ModalProvider>
-      <div className="flex h-full" data-kolbox-frame>
-        <Switcher shown={shown} available={available} />
-        <div className="relative h-full min-w-0 flex-1" data-kolbox-screen={shown}>
-          {Page ? <Page /> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? <Randomiser />
-            : <GateNarrow><Editor /></GateNarrow>}
+      {/* the tabs along the top on a desk (plan 77 10.2), the frame under them */}
+      <div className="flex h-full flex-col">
+        <TabsDocument />
+        <div className="flex min-h-0 flex-1" data-kolbox-frame>
+          <Switcher shown={shown} available={available} />
+          <div key={screenKey} className="relative h-full min-w-0 flex-1" data-kolbox-screen={shown}>
+            {Page ? <Page /> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? <Randomiser />
+              : <GateNarrow><Editor /></GateNarrow>}
+          </div>
         </div>
       </div>
       <ToastHost />

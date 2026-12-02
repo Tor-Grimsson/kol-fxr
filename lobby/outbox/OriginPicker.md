@@ -10,3 +10,7 @@
 kol-component 0.329.0: OriginPicker, a new atom. value [x, y] (each 0, 0.5 or 1), onChange([x, y]), size xs · sm · md, tone, ariaLabel. A radiogroup of nine radios with roving tabindex: arrows move x / y and focus together (no wrap), one tab stop; each point named (left top … right bottom). Heights match the field at every size (xs 22 · sm 26 · md 32, light and dark); dots oq-24 at rest, oq-48 on hover, the selected dot in the accent; no border. Figma: component set OriginPicker (283:1047) on 03-atoms, size × value × state, bound to tone/bg, radius, oq and accent; Code Connect uploaded.
 
 **Remainder here:** bump kol-component@0.329.0; LayerInspector's AnchorPicker → OriginPicker, retire AnchorPicker to _tmp/
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — plan 64 drew the line between the DS and fxr (`src/ownership.check.mjs`) and this part is fxr's own now: `src/editor/shell/properties/OriginPicker.jsx`; AnchorPicker is gone from `src/`.

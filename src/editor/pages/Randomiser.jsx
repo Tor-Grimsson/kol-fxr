@@ -186,7 +186,7 @@ function Body() {
   }, [])
 
   return (
-    <div className="relative h-dvh overflow-hidden bg-ground" data-randomiser>
+    <div className="relative h-full overflow-hidden bg-ground" data-randomiser>
       <div
         ref={stageRef}
         className="absolute inset-y-0 left-0 touch-none overflow-hidden"

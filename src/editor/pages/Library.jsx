@@ -3,6 +3,7 @@ import { downloadBlob, formatSize, pickImage } from '../home/engine.js'
 import { GeneratorLibraryProvider, removeShipped, renameShipped, subscribeShipped, useGeneratorLibrary } from '../library/engine.js'
 import { CHROMES, VIEWS, libraryList, loadMonitorPatches, loadTunerSeeds, loadTypeSamples } from '../library/files.js'
 import LibraryFile from '../library/LibraryFile.jsx'
+import { portableFile } from '../files/portable.js'
 import { askPrompt } from '../ui/ask.js'
 import { askConfirm } from '../ui/ask.js'
 import BrowserTopBar from '../home/BrowserTopBar.jsx'
@@ -20,7 +21,7 @@ import CatalogPage from '../layout/CatalogPage.jsx'
 
 /* The Library (round 4, W10): the real Library page (apps/editor-hub pages/Library.jsx on kol-shell's CatalogPage) in
    kolbox's kit. "Library", "Everything the app ships with, by chrome.", the view strip EDITOR, LABS, RANDOMISER, MORPH
-   (under 768 its tabs size to their text and the strip scrolls sideways if they run over, plan 60 5.2);
+   (its tabs size to their text, plan 77 1.23; under 768 the strip scrolls sideways if they run over, plan 60 5.2);
    under it "All <Chrome>" with the filter (the Group chips and "N of M") and the search (name, group and category), the
    grid or the list. Home's file browser parts carry it: the top bar (its mark is RailSwitcher's since plan-2026-11-20 W1.1), the title row,
    the card and row with their real parts (the chrome's mark, date and size, download, cog, trash, the right-click
@@ -182,7 +183,8 @@ function Screen() {
       if (ok) removeShipped(f.id)
       return ok
     },
-    download: (f) => downloadBlob(new Blob([JSON.stringify({ name: f.name, ...f.spec() }, null, 2)], { type: 'application/json' }), `${f.name}.json`),
+    /* the portable file Home's download writes and Open file… reads back (plan 77 1.4: a bare `.json` was "Not a KOL file") */
+    download: async (f) => { const out = await portableFile({ ...f.spec(), name: f.name }, f.name); downloadBlob(out.blob, out.name) },
     cover: async (f) => { const src = await pickImage(); if (src) putExtra(f.id, { cover: src }) },
   }
   const askRename = async (f) => {
@@ -221,7 +223,7 @@ function Screen() {
           <SectionText variant="kolbox"
             headline="Library"
             menu={<span className="ml-3 truncate text-value text-muted max-md:ml-0 max-md:basis-full max-md:whitespace-normal">Everything the app ships with, by chrome.</span>}
-            actions={<TabsRow variant="kolbox" tabs={VIEWS} value={tab} onChange={setTab} className="w-136 max-md:w-full max-md:overflow-x-auto max-md:[&>.kol-tabs-tab]:flex-auto max-md:[&>.kol-tabs-tab]:shrink-0" />}
+            actions={<TabsRow variant="kolbox" tabs={VIEWS} value={tab} onChange={setTab} className="w-136 max-md:w-full max-md:overflow-x-auto [&>.kol-tabs-tab]:flex-auto max-md:[&>.kol-tabs-tab]:shrink-0" />}
           />
           {(<>
           <div className="flex h-12 shrink-0 items-center gap-2 px-8 max-md:px-4" data-library-filters>

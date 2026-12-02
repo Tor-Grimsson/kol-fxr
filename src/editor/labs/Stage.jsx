@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Tooltip } from '@kolkrabbi/kol-component'
 import {
   getAppSettings, isTyping, KineticElementOverlay, loopById, OutputCanvas, SoftformsHandleOverlay, transport, useAppSettings,
   useComposeState, useFps, useLabsLayer, useTool,
@@ -159,9 +158,7 @@ export default function Stage() {
       </div>
       {showFps && (
         <div className="absolute right-3 bottom-3 flex items-center gap-2" data-fps>
-          <Tooltip variant="kolbox" label="Framerate — press F to hide">
-            <span className="rounded-control bg-panel px-2 py-1 font-mono text-meta text-text tabular-nums">{fps} fps</span>
-          </Tooltip>
+          <span className="rounded-control bg-panel px-2 py-1 font-mono text-meta text-text tabular-nums">{fps} fps</span>
         </div>
       )}
     </div>

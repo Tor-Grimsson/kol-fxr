@@ -46,6 +46,9 @@ const DEFAULTS = {
   /* WRITE'S DEFAULTS (plan 66 7.2): what a new document's page starts with, { paper, ink, margins: { l, r, t, b } };
      unset, the app's own */
   writePage: null,
+  /* LINE SWELL'S SAVED SLOTS IN LABS (plan 76 4.3): { [form]: [values] }, the sheet tiles Save keeps for a Labs loop.
+     Labs has no file, and a preset link seeds a fresh layer, so they live here; an effect row keeps its own in the file */
+  lineSwellSlots: {},
 }
 
 function load() {

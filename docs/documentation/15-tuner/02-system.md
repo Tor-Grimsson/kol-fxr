@@ -81,7 +81,7 @@ Double-click a handle to put its control back to its start. Dragging after a rol
 
 ## The panel
 
-The right rail in Generate has 32 rows: the 29 settings of the table below, From the library… (the first row, a button), and two rows the board adds in the Show section, **Show** (five steps) and **Construction** (the marks' opacity, 0 to 100%, default 100). Both are described in [[04-the-board|the board]]. The rows are labelled with the setting's own name. Below the settings sit the 24 rolls when the screen does not show them in the left rail, and a line "H switches to the mark alone and back."
+The right rail in Generate has 32 rows: 28 of the 29 settings of the table below (all but `fill`), From the library… (the first row, a button), Reset (a button at the foot of Randomise, every setting back to its start, one undo step), and two rows the board adds in the Show section, **Show** (five steps) and **Construction** (the marks' opacity, 0 to 100%, default 100). Both are described in [[04-the-board|the board]]. The rows are labelled with the setting's own name. Below the settings sit the 24 rolls when the screen does not show them in the left rail, and a line "H switches to the mark alone and back."
 
 ## System's 29 settings
 
@@ -119,7 +119,7 @@ Read from `systemSpec` in `src/tune/engine/specs.js`. The Step column is the sli
 | Color | `ink` | colour | #111111, #ffffff, #0a1fff, #e5303f |  | #111111 |
 | Color | `ground` | colour | #f4f4f4, #000000, #0a1fff, #35363a |  | #f4f4f4 |
 
-The board draws the form in the construction style's own colours, so `palette`, `ink` and `ground` do not recolour it. They colour the form's cover picture, the Preview and the 24 rolls; `custom` takes `ink` and `ground`. The export frame has its own colours ([[06-export|export]]). `size` scales the mark. `math` switches the numbers on and off, `construction` the circles and arms, `keylines` the 24-unit keylines. `fill` is carried from the canvas the engine came from and changes nothing on the board today.
+The board draws the form in the construction style's own colours, so `palette`, `ink` and `ground` do not recolour it. They colour the form's cover picture, the Preview and the 24 rolls; `custom` takes `ink` and `ground`. The export frame has its own colours ([[06-export|export]]). `size` scales the mark. `math` switches the numbers on and off, `construction` the circles and arms, `keylines` the 24-unit keylines. `fill` is carried from the canvas the engine came from; only that canvas's seed tiles read it, so its row is left out of the panel.
 
 ## Code map
 

@@ -15,7 +15,8 @@ import { PopoverSolid } from './PopoverPaint.jsx'
    name alone, and no more.
    head: nodes above the rows (the real card's Preset, notes, Camera drag); tabs, tab, onTab: a tab track under them
    (the card's Effect and Animation); foot: nodes after the rows (the card's rolls and its sweep rig). width: the
-   panel's, when an effect's rows need more than the popover's own. */
+   panel's, when an effect's rows need more than the popover's own. dot(param): a node after a single row's control (the
+   effect card's bind dot, plan 77 W1). */
 
 const opts = (p) => (p.options ?? []).map((o) => (typeof o === 'object' ? o : { value: o, label: String(o) }))
 const num = (raw) => { const n = parseFloat(raw); return Number.isFinite(n) ? n : null }
@@ -50,7 +51,7 @@ const Half = ({ p, lead, value, onChange, mixed }) => (
     onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
 )
 
-export default function PopoverEffect({ anchor, open, onClose, name = 'Effect', icon = 'sparkles', params = [], values = {}, mixed = [], onChange, types, onType, more: moreRows, onMore, head, tabs, tab, onTab, foot, width }) {
+export default function PopoverEffect({ anchor, open, onClose, name = 'Effect', icon = 'sparkles', params = [], values = {}, mixed = [], onChange, types, onType, more: moreRows, onMore, head, tabs, tab, onTab, foot, width, dot }) {
   const typeRef = useRef(null), moreRef = useRef(null)
   const [menu, setMenu] = useState(null)
   const canType = !!(types && onType), canMore = !!(moreRows && onMore)
@@ -85,7 +86,7 @@ export default function PopoverEffect({ anchor, open, onClose, name = 'Effect', 
           <LabeledControl variant="kolbox" horizontal key={a.key} label={b ? a.label.replace(/ X$/, '') : a.label}>
             {b
               ? <><Half p={a} lead="X" value={values[a.key]} mixed={mixed.includes(a.key)} onChange={onChange} /><Half p={b} lead="Y" value={values[b.key]} mixed={mixed.includes(b.key)} onChange={onChange} /></>
-              : <div className="flex min-w-0 flex-1 items-center" data-param={a.key}><Control p={a} value={values[a.key]} mixed={mixed.includes(a.key)} onChange={onChange} /></div>}
+              : <div className="flex min-w-0 flex-1 items-center" data-param={a.key}><Control p={a} value={values[a.key]} mixed={mixed.includes(a.key)} onChange={onChange} />{dot?.(a)}</div>}
           </LabeledControl>
         ))}
         {foot}

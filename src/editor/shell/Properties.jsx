@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   BLEND_MODES, BOOL_OP_LABELS, canMask, COVER_TYPES, effectDef, effectHost, findLayerDeep,
   flatCategories, isBooleanable, LAYER_EFFECTS, layerEffectsOf, makeEffect, MAX_FILTERS, pack,
-  presetParamOf, presetPatchFor, resolvedChain, rowLabelForLayer, scalePathNodes, useComposeState, useLayerEdit,
+  inTierOrder, presetParamOf, presetPatchFor, resolvedChain, rowLabelForLayer, scalePathNodes, useComposeState, useLayerEdit,
   VECTOR_FX_SCHEMA, visibleParams, FAMILIES,
   CONTENT_LABELS, contentOf, ContentScope, editContent, familyOf, makeContent, morphRowOf, paramsForFamily, tunable, tuneRowOf,
 } from './engine.js'
@@ -15,6 +16,7 @@ import { Menu } from '@kolkrabbi/kol-component'
 import { paramTab } from '../labs/engine.js'
 import { FX_TABS, StageHead, StageRolls } from './properties/Effects.jsx'
 import { SweepStack } from '../labs/Parts.jsx'
+import { BindDot } from '../labs/Params.jsx'
 import CanvasProperties from './properties/Canvas.jsx'
 import VectorSection, { useVectorSelection } from './properties/Vector.jsx'
 import ShapeFields from './properties/Shape.jsx'
@@ -25,7 +27,7 @@ import { Act, Dim, Field, shown, useBeside, WHY } from './properties/parts.jsx'
 import { AlignmentRow, AppearanceSection, HeaderActions, LayoutSection, PaintField, PaintRows, paintRowLabel, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './properties/Sections.jsx'
 import { canAlignStroke, canSideStroke, pathEndsOf, strokeModeOf } from '../compose/stroke.js'
 import { isBinding, resolveValue } from '../params/resolve.js'
-import { useTransportCtx } from '../params/transport.js'
+import { transport, useTransportCtx } from '../params/transport.js'
 import { strokeWindowPatch, strokeWindowValue } from './properties/strokeSettings.js'
 import { ColorStylesButton, StyledSlot, topSlot, valueAt } from './properties/Styles.jsx'
 import RightRail from '../ui/RightRail.jsx'
@@ -38,9 +40,9 @@ import PopoverStroke, { EndPointSelect } from '../ui/PopoverStroke.jsx'
 import PopoverPaint, { paintKindOf, PopoverSolid } from '../ui/PopoverPaint.jsx'
 import { paintBackground } from '../compose/paintFill'
 import PopoverEffect from '../ui/PopoverEffect.jsx'
-import PopoverEffects from '../ui/PopoverEffects.jsx'
 import WindowLineSwell from './lineSwell/WindowLineSwell.jsx'
 import LineSwellSettings from './lineSwell/LineSwellSettings.jsx'
+import LineSwellHandles from '../labs/LineSwellHandles.jsx'
 import { lineSwellLabel, valuesOn, SPEC as LINE_SWELL } from '../../generate/lineSwell/index.js'
 import { ButtonGroup, DividerLabel, FieldPair, ColorInputRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
@@ -833,6 +835,10 @@ function LayerProperties({ layer }) {
           <LineSwellSettings key={`${row.key}-${row.params.form}`} form={row.params.form} values={row.params.values}
             layerSource={layer.type === 'shape' || layer.type === 'path'}
             onChange={(k, v) => setParams({ values: { ...row.params.values, [k]: v } })} onValues={(values) => setParams({ values })} />
+          {/* plan 77 5.1: the row's drag handles over the layer, on the canvas (Labs' own, labs/LineSwellHandles.jsx) */}
+          {document.querySelector('[data-canvas]') && createPortal(
+            <LineSwellHandles layerId={layer.id} target={`[data-canvas] [data-layer-id="${layer.id}"]:not([data-line-swell-handle])`} form={row.params.form}
+              values={row.params.values} onValues={(values) => setParams({ values })} />, document.querySelector('[data-canvas]'))}
         </div>
       ),
       more: [[{ label: openFx.on ? 'Disable effect' : 'Enable effect', value: 'toggle' }], [{ label: 'Delete effect', value: 'delete' }]],
@@ -912,12 +918,17 @@ function LayerProperties({ layer }) {
     const patchStage = (patch) => edit.patch({ filters: bare.map((x, j) => (j === i ? { ...x, params: { ...x.params, ...patch } } : x)) })
     const presetKey = def ? presetParamOf(def.id) : null
     const presetParam = presetKey ? def.params.find((p) => p.key === presetKey) : null
-    const canUp = i > 0 && def?.kind !== 'engine'
-    const canDown = i < chain.length - 1 && def?.kind !== 'engine' && chain[i + 1]?.def?.kind !== 'engine'
+    /* a move is offered only where moveFilter takes it: the tiers stay in render order (plan 77 W1) */
+    const swapped = (j) => { const n = [...chain]; [n[i], n[j]] = [n[j], n[i]]; return inTierOrder(n, (x) => x.def?.kind) }
+    const canUp = i > 0 && swapped(i - 1)
+    const canDown = i < chain.length - 1 && swapped(i + 1)
     const tabParams = def ? visibleParams(def.params, view).filter((p) => (fxTab === 'anim' ? paramTab(p) === 'anim' : paramTab(p) !== 'anim' && p !== presetParam)) : []
     fxSettings = {
       params: tabParams,
-      values: s.params,
+      /* a bound value shows the number it gives now; moving the slider sets a number, as Constant does (plan 77 W1) */
+      values: Object.fromEntries(Object.entries(s.params).map(([k, v]) => [k, isBinding(v) ? resolveValue(v, transport.getCtx(), view) : v])),
+      /* the bind dot on a range row, as Labs' Effect tab draws it (M shows the dots; a bound value always) */
+      dot: (p) => p.type === 'range' && p.animatable !== false && <BindDot param={p} layer={view} setProp={(k, v) => patchStage({ [k]: v })} />,
       onChange: (k, v) => (k === 'cameraDrag' ? set(k, v) : patchStage({ [k]: v })),
       head: def && <StageHead layer={layer} stage={s} presetParam={presetParam} onPreset={(v) => patchStage(presetPatchFor(def, v))} onCameraDrag={(v) => set('cameraDrag', v)} />,
       tabs: def ? FX_TABS : undefined,
@@ -1171,7 +1182,6 @@ function LayerProperties({ layer }) {
         groups={[[{ label: 'Open in Tuner', value: 'tuner', icon: 'bezier' }]]}
         onSelect={() => { close(); openInTuner(layer, content.find((c) => c.key === tuneMenuRow.current)) }} />
       <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={menuGroups} onSelect={(row) => {
-        if (row.value === 'stages') return setOpen('effects-picker')
         if (row.value === 'tune') { close(); return openTune(layer, tuneRowOf(layer)) }
         if (row.value === 'line-swell') return setOpen('line-swell')
         /* R4.2: Morph adds its row (on) and opens its card; the layer's own axisOn stays off, the row is the switch */
@@ -1205,7 +1215,6 @@ function LayerProperties({ layer }) {
           writeContent([...content, r]); setOpen(`fx:${r.key}`); reveal('Effects')
         }} />
       )}
-      <PopoverEffects anchor={fxPlusAnchor} open={open === 'effects-picker'} onClose={closeIf('effects-picker')} groups={pickerGroups} onChange={onPick} />
       {openFx && fxSettings && (
         <PopoverEffect
           key={openFx.key}

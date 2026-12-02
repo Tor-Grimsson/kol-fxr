@@ -69,7 +69,7 @@ Media in a portable file travels as data (`inlineMedia` in `src/editor/shell/exp
 | Writer | Name | Rule |
 |---|---|---|
 | Export as file…, Download | `<name>.kol.json` | `safeName`: backslash, slash, colon, asterisk, question mark, double quote, the two angle brackets and the bar become `-`, runs of spaces collapse, trimmed, cut to 80 characters, `Untitled` when empty (`render.js` line 26) |
-| Save to file | `<name>.json` | The name is the open file's name, else `kol-design-editor` (`useComposeFile.js`, `onSaveSettings`); the same envelope and tag |
+| Save to file | `<name>.kol.json` | The same portable file, media inside it (`useComposeFile.js`, `onSaveSettings` calls `portableFile`, plan 77 1.4); the name is the open file's, else `kol-design-editor` |
 
 The Editor's own Export as file… names the file after the open document, or `Untitled`.
 

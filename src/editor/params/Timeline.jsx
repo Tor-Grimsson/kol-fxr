@@ -5,9 +5,9 @@ import { useComposeState } from '../compose/state'
 import { rowLabelForLayer as labelForLayer } from '../compose/labels'   /* the LayerStack's row name — a named layer by its name */
 import { keysFor } from '../morph/buildMorph'
 import { setMorph, useMorph } from '../morph/morphStore'
-import { useTimelinePinned } from './timelinePinned'
+import { useTimelineDismissed, useTimelinePinned } from './timelinePinned'
 import { EASINGS, EASING_OPTIONS } from './easing'
-import { isBinding } from './resolve'
+import { isBinding, layerTracks } from './resolve'
 import { readAudio } from './audioBands'
 import { transport, useTransport } from './transport'
 
@@ -68,10 +68,10 @@ function collectTracks(layers, out = []) {
       const keys = mt ? mt.keys : keysFor(steps.map((_, i) => i), l.morph.cycle ?? 'loop', l.morph.curve ?? 'in-out')
       out.push({ id: `${l.id}:morph`, layerId: l.id, key: 'morphT', label: name, keys, header: true, readOnly: !mt, names: names(keys), steps: steps.length })
     }
-    for (const k in l) {
-      if (k === 'morphT' && steps?.length) continue
-      const v = l[k]
-      if (isBinding(v) && v.bind === 'track') out.push({ id: `${l.id}:${k}`, layerId: l.id, key: k, label: `${labelForLayer(l)} · ${k}`, keys: v.keys, under: steps?.length ? `${l.id}:morph` : null })
+    /* the layer's own keyed values and its effects' keyed settings (plan 77 1.30), named as the dock names a clip */
+    for (const tr of layerTracks(l)) {
+      if (tr.key === 'morphT' && steps?.length) continue
+      out.push({ id: `${l.id}:${tr.key}`, layerId: l.id, key: tr.key, label: `${labelForLayer(l)} / ${tr.key}`, keys: tr.keys, patch: tr.patch, under: steps?.length ? `${l.id}:morph` : null })
     }
     if (Array.isArray(l.children)) collectTracks(l.children, out)
   }
@@ -164,7 +164,7 @@ function KeyLane({ track, view, selected, setSelected, writeKeys, lit }) {
       {track.keys.map((k, i) => {
         const kt = drag.current?.index === i ? drag.current.t : k.t
         const name = header ? track.names?.[i] : null
-        const tip = header ? `${name} · ${secs(kt, view.loop)} s` : `${secs(kt, view.loop)} s · v=${typeof k.v === 'number' ? Math.round(k.v * 100) / 100 : k.v} (alt-click deletes)`
+        const tip = header ? `${name}, ${secs(kt, view.loop)} s` : `${secs(kt, view.loop)} s, v=${typeof k.v === 'number' ? Math.round(k.v * 100) / 100 : k.v} (alt-click deletes)`
         return (
           <Tooltip key={i} label={tip} asChild>
             <span
@@ -492,8 +492,9 @@ export function useTimelineUp() {
   const { layers } = useComposeState()
   const morph = useMorph()
   const pinned = useTimelinePinned()
+  const dismissed = useTimelineDismissed()
   const hasTrack = useMemo(() => collectTracks(layers).length > 0, [layers])
-  return hasTrack || !!morph.active || pinned
+  return !!morph.active || (!dismissed && (hasTrack || pinned))
 }
 
 export default function Timeline({ surface = 'solid' }) {
@@ -530,7 +531,7 @@ export default function Timeline({ surface = 'solid' }) {
 
   const writeKeys = (track, nextKeys) => {
     const sorted = [...nextKeys].sort((a, b) => a.t - b.t)
-    updateLayer(track.layerId, { [track.key]: { bind: 'track', keys: sorted } })
+    updateLayer(track.layerId, track.patch ? track.patch(sorted) : { [track.key]: { bind: 'track', keys: sorted } })
   }
   const toggleFold = (id) => setFolded((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
 
@@ -564,7 +565,7 @@ export default function Timeline({ surface = 'solid' }) {
     lit: litLayer(row.layer) || (!!row.track && selected?.trackId === row.track.id),
     labelLit: litLayer(row.layer),
     name: row.sub ? row.track.key : row.layer ? labelForLayer(row.layer) : row.track.label,
-    label: row.kind === 'wave' ? `${labelForLayer(row.layer)} · audio` : undefined,
+    label: row.kind === 'wave' ? `${labelForLayer(row.layer)}, audio` : undefined,
     wave: row.kind === 'wave' ? wave.current : undefined,
     fold: row.track?.header && tracks.some((x) => x.under === row.track.id) ? { folded: folded.has(row.track.id), toggle: () => toggleFold(row.track.id) } : null,
     /* the selected key's lane opens as a value graph (numbers only; a morph header is step indices) */

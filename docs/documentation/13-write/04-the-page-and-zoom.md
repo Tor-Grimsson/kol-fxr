@@ -52,7 +52,7 @@ The Page section of the right rail. Paper and Ink are in every format; the margi
 
 Paper and Ink take the page's ground alone: the ruler over it and the rest of the frame stay the app's. The lightness of Paper picks which theme the page is drawn in (a light paper gets the light set of muted ink, lines and code colours), so those follow the paper. Unset, Paper and Ink are the app's own ground and text.
 
-A margin that is unset takes the view's own: in Wrap 56 at the sides; in One up and Two up 80 all round. In Wrap, Top and Bottom are shown but the page keeps its own 32 px above and below. Only the margins you have changed are stored.
+A margin that is unset takes the view's own: in Wrap 56 at the sides and 32 above and below; in One up and Two up 80 all round. Only the margins you have changed are stored.
 
 ## Canvas rows
 

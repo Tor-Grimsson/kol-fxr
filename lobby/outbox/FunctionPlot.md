@@ -21,3 +21,7 @@ Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from 
 **Remainder here:** bump kol-component to ≥0.330.0; ModulationEditor's ExprPlot draws through `FunctionPlot` (pass `fn={(u) => c.fn(u * secs)}`, `min={Math.min(lo, 0)}` / `max={Math.max(hi, 1)}` to keep the 0–1 rails' range, `cursor` the loop phase on each frame).
 
 **Adopted:** ModulationEditor's expression plot draws through it; the canvas plot in `_tmp/2026-10-31-exprplot/`.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — plan 64 drew the line between the DS and fxr (`src/ownership.check.mjs`) and this part is fxr's own now: `src/editor/params/FunctionPlot.jsx`, drawn by ModulationEditor's plot.

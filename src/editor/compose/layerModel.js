@@ -64,9 +64,11 @@ const morphOf = (l) => { const r = morphRowOf(l); return r ? { axisOn: r.enabled
 const BOX_KEYS = ['id', 'x', 'y', 'w', 'h', 'rotation', 'flipX', 'flipY', 'skewX', 'skewY', 'opacity', 'blend', 'maskedBy', 'isMask', '_clipD']
 /* what stays the layer's own when an old layer converts (the effect systems the rail lists stay on the layer) */
 /* `frameId`: the frame a layer sits in (frames as objects, ./frame.js) stays the layer's */
-const HOST_KEYS = [...BOX_KEYS, 'visible', 'name', 'locked', 'aspectLocked', 'filters', 'effects', 'effectsRefW', 'effectsFillOpacity', 'frameId']
-/* the rendering systems that act on the WHOLE layer: given to its first vehicle so they run once, as before */
-const CHAIN_KEYS = ['filters', 'effects', 'effectsRefW', 'effectsFillOpacity']
+const HOST_KEYS = [...BOX_KEYS, 'visible', 'name', 'locked', 'aspectLocked', 'filters', 'effects', 'effectsRefW', 'effectsFillOpacity', 'cameraDrag', 'frameId']
+/* the rendering systems that act on the WHOLE layer: given to its first vehicle so they run once, as before.
+   `cameraDrag`: the effect card's Camera drag switch rides with the chain it acts on (plan 77 W1 walk: on a picture
+   fill the vehicle drew the engine without it, so the switch did nothing) */
+const CHAIN_KEYS = ['filters', 'effects', 'effectsRefW', 'effectsFillOpacity', 'cameraDrag']
 
 const pick = (o, keys) => { const out = {}; for (const k of keys) if (o[k] !== undefined) out[k] = o[k]; return out }
 const omit = (o, keys) => { const out = { ...o }; for (const k of keys) delete out[k]; return out }

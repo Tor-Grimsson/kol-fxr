@@ -71,7 +71,7 @@ Other keys on the page:
 | `⌘S`, `⌘F` | Save now, find |
 | `⌘+`, `⌘−`, `⌘0`, `⇧1` | Zoom in, out, 100 percent, fit ([[04-the-page-and-zoom\|the page and zoom]]) |
 
-`⌘K` is shown on the Insert menu's Link… row, but pressing it on a Text page does nothing; use the row.
+`⌘K` on a Text page runs Insert › Link…: it asks for the address and links the selection.
 
 ## More tools and the menus
 
@@ -152,11 +152,13 @@ Font › More fonts…, the `Fonts…` button and Format › Fonts… open the F
 
 | Part | What it does |
 |---|---|
-| Search fonts | Filters the family list by name |
-| Family | 1963 families by the window's own count: 5 system (Inter, Arial, Georgia, Helvetica, Times New Roman) and the rest from Google Fonts, each with its category; at most 200 rows show at a time |
+| Search fonts | The search field with its glyph; filters the family list by name |
+| Family | 1963 families by the window's own count: 5 system (Inter, Arial, Georgia, Helvetica, Times New Roman) and the rest from Google Fonts, each with its category in the window's type, muted; at most 200 rows show at a time |
 | Style | The styles the chosen family has, each set in its own face |
 | Preview | `The quick brown fox` set in the choice, and `Family Style, N pt` under it |
 | Done | Applies the family and style to the selection |
+
+The window has one edge, 16 in from each side, where its title stands: on the left the title, the search field, the Family head, the rows' names, the preview and its line; on the right the search field, the Style rows and Done. The Style head stands over its rows' names, and the line between the lists is in the middle of the gap between them. The Paragraph spacing window keeps the same 16 on both sides.
 
 A Google family is loaded into the page when it is used. A document that uses Google families saves one stylesheet link for them at the head of its HTML, and strips it again when the document is opened, so the page's text stays clean and an exported file loads the same fonts. The list comes from `src/writer/google-fonts.json`.
 

@@ -77,7 +77,6 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.generator.library.v2._backup` | localStorage | `src/editor/library/LibraryProvider.jsx` | A copy of v2 written once before migrating | legacy |
 | `kol-editor-settings` | localStorage | `src/editor/lib/appSettings.js` | The app settings object, version 1 ([[05-settings-and-theme|settings and theme]]) | live |
 | `kol-theme` | localStorage | `src/editor/shell/windows/WindowSettings.jsx` | Light, dark or system; read before first paint by the boot script | live |
-| `kolbox-theme-variant` | localStorage | `src/editor/shell/windows/WindowSettings.jsx` | The theme: `kolcore`, `kolbox`, `minimal` or `folio`; stamped by `src/main.jsx` | live |
 | `kolbox.chrome` | localStorage | `src/editor/app/chrome.js` | Which rails and the switcher show: `{ switcher, ui, back, floats }` | live |
 | `kol.editor.workspace` | localStorage | `src/editor/state/workspace.js` | The engine's pane arrangement: tabs in panes, collapsed panes, heights | live |
 | `kol.editor.workspaces` | localStorage | `src/editor/state/workspace.js` | Saved pane arrangements by name | live |
@@ -88,10 +87,8 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol-editor-timeline-pinned` | localStorage | `src/editor/params/timelinePinned.js` | The timeline dock pinned, `1` or `0` | live |
 | `kol-fxr:dock-h` | localStorage | `src/editor/params/Timeline.jsx` | The dock's height in px, 128 to 480 | live |
 | `kol.editor.pinchStrength` | localStorage | `src/editor/shell/CanvasView.jsx` | A multiplier on trackpad pinch zoom, default 1. Set it by hand in the console | read only |
-| `kol-editor:mode` | localStorage | `src/editor/mode.js` | The remembered screen id; `getMode` and `setMode` exist and nothing calls them | dead |
 | `kol.editor.home.searches` | localStorage | `src/editor/ui/HomeRail.jsx` | Home's last 5 searches, newest first | live |
 | `kolbox.phone.got-it` | localStorage | `src/editor/mobile/screens/HomePhone.jsx` | The phone's first-visit card was dismissed | live |
-| `kolbox.phone.file-tip` | localStorage | `src/editor/mobile/screens/ScreenFile.jsx` | The phone file view's hint was dismissed | live |
 | `folio-demo-4` | localStorage | `src/writer/settings.js` | Write's viewer state: reading size and family, theme, palette, accent, open documents, where each was left | live |
 | `folio-rich-view` | localStorage | `src/writer/Rich.jsx` | Write's rich text view, default `wrap` | live |
 | `write-rich-margins` | localStorage | `src/writer/Rich.jsx` | An old margins key; Write removes it on mount | legacy |

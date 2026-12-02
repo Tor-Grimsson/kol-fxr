@@ -16,3 +16,7 @@ The prompt is the DS's `useModal`; the fault is in when it confirms.
 🟢 `closed` in **kol-ds-ui**: `useModal`'s prompt, confirm and alert (default and kolbox looks, `molecules/Modal.jsx`) arm on Enter's key down and act on its key up, so the focus goes back to the opener after the press is over. Measured: a prompt opened from a kolbox Dropdown's row, typed and confirmed with Enter, resolves with the value and the Dropdown's list is not in the DOM 300 ms later (before the fix it was open again).
 
 **Remainder here:** bump kol-component ≥0.382.0; drop Write's work-round on Folder › New folder….
+
+## Remainder answered — 2026-11-29 (plan 76 2.4)
+
+**Remainder here:** none — Write's Folder › New folder… work-round is gone; walked: typed and confirmed with Enter, 0 menus open 300 ms later.

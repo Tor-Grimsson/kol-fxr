@@ -7,7 +7,7 @@ import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
 import { VariantContext } from '../variant.js'
 import {
-  CanvasArea, getAppSettings, isBinding, isTyping, matchCombo, pack, rowLabelForLayer,
+  CanvasArea, dismissTimeline, getAppSettings, isBinding, isTyping, layerTracks, matchCombo, pack, rowLabelForLayer,
   sampleTrack, setMediaClient, setMountedView, setSettingsStore, toggleTimelinePinned, transport, useComposeFile, useComposeState,
   useGeneratorLibrary, useGlobalShortcuts, useTimelinePinned, useTransport, urlIntent,
 } from '../shell/engine.js'
@@ -100,7 +100,8 @@ function useLayerRows() {
    (Window › Left rail › Transport) stands on the timeline's top edge at the left, where the real footer's Transport tab
    sits, at the foot of the left rail over the timeline. */
 const flatLayers = (list, out = []) => { for (const l of list) { out.push(l); if (Array.isArray(l.children)) flatLayers(l.children, out) } return out }
-const tracksOf = (l) => Object.keys(l).filter((k) => isBinding(l[k]) && l[k].bind === 'track').map((k) => ({ key: k, keys: l[k].keys }))
+/* the layer's own keyed values and its effects' keyed settings (plan 77 1.30, params/resolve.js) */
+const tracksOf = layerTracks
 
 function EditorTimeline({ withTransport }) {
   const { layers, selectedIds, updateLayer, select, toggleLayer, toggleLayerLock, currentPresetName } = useComposeState()
@@ -116,7 +117,7 @@ function EditorTimeline({ withTransport }) {
     const ts = tracksOf(l)
     if (!ts.length) return [{ id: l.id, name: rowLabelForLayer(l), keyframes: [], ...own }]
     return ts.map((tr, i) => ({
-      id: `${l.id}:${tr.key}`, layerId: l.id, key: tr.key, keys: tr.keys,
+      id: `${l.id}:${tr.key}`, layerId: l.id, key: tr.key, keys: tr.keys, patch: tr.patch,
       name: i ? tr.key : rowLabelForLayer(l),
       clip: `${rowLabelForLayer(l)} / ${tr.key}`,
       keyframes: tr.keys.map((k) => k.t * c.loopSeconds),
@@ -124,7 +125,7 @@ function EditorTimeline({ withTransport }) {
     }))
   })
   /* the real writeKeys: a track's keys, sorted, back on its layer */
-  const writeKeys = (r, keys) => updateLayer(r.layerId, { [r.key]: { bind: 'track', keys: [...keys].sort((a, b) => a.t - b.t) } })
+  const writeKeys = (r, keys) => { const sorted = [...keys].sort((a, b) => a.t - b.t); updateLayer(r.layerId, r.patch ? r.patch(sorted) : { [r.key]: { bind: 'track', keys: sorted } }) }
   /* the target: the selection's first track; a selected layer with none starts one on its rotation, the one value the
      real inspector's Transform gives a bind dot (plan 60 5.1: the layer menu's Add motion selects the layer and opens
      this, so the + keys it) */
@@ -174,7 +175,8 @@ function EditorTimeline({ withTransport }) {
         onLaneAdd={laneAdd}
         onKeyMove={keyMove}
         onKeyDelete={keyDelete}
-        onClose={() => pinned && toggleTimelinePinned()}
+        /* the close puts the dock away even when a track holds it up (plan 77 W1); Window › Timeline brings it back */
+        onClose={() => { if (pinned) toggleTimelinePinned(); dismissTimeline() }}
       />
     </div>
   )
@@ -279,6 +281,8 @@ function Screen() {
   useEffect(() => {
     const s = getAppSettings()
     setAspect(s.defaultAspect && s.defaultAspect !== 'custom' ? s.defaultAspect : aspect)
+    /* Settings › Loop length at start, as Labs boots with it (plan 77 W1); an opened file's own length lands after */
+    if (s.defaultLoopSeconds) transport.setLoopSeconds(s.defaultLoopSeconds)
     /* firstVisit() last: it marks the visit, so it is asked only when the seed would otherwise apply */
     /* a new file is an empty page (C1, his ruling 2026-11-19: "frame is not automatically there when you open page"):
        the first-visit seed of three shapes is off (decided for review) */

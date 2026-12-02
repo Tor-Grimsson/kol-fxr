@@ -12,7 +12,8 @@
    A project is a library file of kind type (plan 68 3.1, typeFiles.js): autosaved a second after the last change, with
    versions, on Home and in the account as any file. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, ButtonSplit, Dropdown, Menu, TabsRow } from '@kolkrabbi/kol-component'
+import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
+import { Button, ButtonSplit, Dropdown, Menu, TabsRow, toast } from '@kolkrabbi/kol-component'
 import EditorShell from '../editor/shell/frame/EditorShell.jsx'
 import { ToolRail } from '../editor/shell/frame/ToolRail.jsx'
 import Rail from '../editor/nav/Rail.jsx'
@@ -30,11 +31,11 @@ import { CanvasRuler } from '../editor/shell/CanvasView.jsx'
 import { mainMenus } from '../writer/EditorChrome.jsx'
 import { ago } from '../writer/settings.js'
 import { Icon } from '../writer/parts.jsx'
-import { PARAMS, defaults, clampParam } from './params.js'
+import { PARAMS, defaults, clampParam, randomParams } from './params.js'
 import { buildGlyph, canDraw, letterNib } from './engine/index.js'
 import './unite.js'
 import { layoutText, findItem, paramsFor } from './layout.js'
-import { splineOverride, outlineOverride, moveKnot, setKnotType, insertKnot, moveNode, setSmooth, nibAt, setKnotNibs, setKnotProp, applyNamedNib } from './edit.js'
+import { splineOverride, outlineOverride, moveKnot, setKnotType, insertKnot, moveNode, setSmooth, nibAt, setKnotNibs, setKnotProp, applyNamedNib, detachNamedNib } from './edit.js'
 import { stringToSVG, downloadSVG } from './exportSvg.js'
 import { recipeFor } from './recipe.js'
 import { writeGlyphsText } from './glyphsFile.js'
@@ -42,6 +43,7 @@ import { rounded } from './glyph.js'
 import { newMotion, paramsAt, setKey } from './motion.js'
 import { newProject, LAYERS } from './project.js'
 import { countFiles, findFile, findSample, projectOf, saveProject } from './typeFiles.js'
+import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import Canvas from './canvas/Canvas.jsx'
 import GlyphWorld from './views/GlyphWorld.jsx'
 import CodeEditor from './views/CodeEditor.jsx'
@@ -101,7 +103,8 @@ function openProject() {
   if (sample) return { project: { ...structuredClone(sample), id: freshId(), created: Date.now(), updated: Date.now() }, stored: false }
   return { project: newProject(`Untitled ${countFiles() + 1}`, { id: freshId() }), stored: false }
 }
-const here = (id) => window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/type/${encodeURIComponent(id)}`)
+/* the address names the file, and its tab is added or lit (plan 77 10.1) with the screen kept mounted */
+const here = (id) => { window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/type/${encodeURIComponent(id)}`); adoptAddress() }
 
 /* the canvas's 7 layers are this viewer's, not the project's: kept in this browser, with the construction's opacity
    beside them (plan 73 5.2: `construction`, 0 to 100) */
@@ -110,7 +113,7 @@ const readLayers = () => { try { return { ...LAYERS, construction: 100, ...JSON.
 
 /* the screen's menus under the wave mark (MenuMain), as Write publishes its own */
 function MainMenu({ menus }) {
-  useMainMenu({ menus: mainMenus(menus), app: appRows({ mode: 'home' }) })
+  useMainMenu({ menus: mainMenus(menus), app: appRows({ mode: 'type' }) })
   return null
 }
 
@@ -151,8 +154,18 @@ export default function TypeScreen() {
     const t = setTimeout(() => saveNow(project), 1000)
     return () => clearTimeout(t)
   }, [project, saveNow, opened])
+  /* a move to another tab writes it first (plan 77 10.1) */
+  useSaveOnLeave(project !== clean.current && !(!opened.stored && project === opened.project), () => saveNow(project))
   const [, tick] = useState(0)
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t) }, [])
+  /* A FONT READ IN SAYS WHAT IT LEFT OUT (plan 77 W1: the glyphs with no character or no outline went silently), once:
+     the project then keeps that it was told */
+  useEffect(() => {
+    const n = project.source?.skipped
+    if (!n || project.source.told) return
+    toast({ message: `${n} of ${project.source.glyphs} glyphs left out: they have no character or no outline` })
+    update((p) => ({ ...p, source: { ...p.source, told: true } }))
+  }, [project.source, update])
   /* another project from the menu (New project…, Duplicate): the one on screen is written first, the new one at once */
   const switchTo = (p) => { if (project !== clean.current && (opened.stored || project !== opened.project)) saveNow(project); setProject(p); saveNow(p) }
 
@@ -277,7 +290,9 @@ export default function TypeScreen() {
     if (depth === 'string') goIn(ch)
     setTool('node')
   }
+  /* Reset to spline and Reset to generated are one undo step each (plan 77 W1), as History's Generated is */
   const resetTo = (ch, kind) => {
+    setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), overrides[ch] ?? null], future: [] } }))
     setOverrides((o) => {
       const rest = { ...o }
       if (kind === 'spline' && o[ch]?.prev) rest[ch] = o[ch].prev
@@ -300,15 +315,8 @@ export default function TypeScreen() {
 
   /* PARAMETERS (the right rail's sections, 2.2): in Motion a keyed parameter writes a key at the playhead */
   const setParam = (k, v) => (inMotion && keyed(k) ? keyParam(k, clampParam(k, v)) : setParams((p) => ({ ...p, [k]: clampParam(k, v) })))
-  const randomise = () => setParams((p) => {
-    const next = { ...p }
-    Object.entries(PARAMS).forEach(([k, d]) => {
-      if (d.group === 'Metrics' || paramLocks[k]) return
-      const v = d.min + Math.random() * (d.max - d.min)
-      next[k] = d.step ? Math.round(v / d.step) * d.step : Math.round(v)
-    })
-    return next
-  })
+  /* the nib's numbers roll only while the nib is on (plan 77 W1, params.js randomParams) */
+  const randomise = () => setParams((p) => randomParams(p, paramLocks))
   const resetParams = () => setParams(defaults())
   /* a row's lock (plan 68 2.2): a locked parameter keeps its value on Randomise; kept in the project as `paramLocks` */
   const paramLocks = project.paramLocks || {}
@@ -444,7 +452,7 @@ export default function TypeScreen() {
   const openNew = () => switchTo(newProject(`Untitled ${countFiles() + 1}`, { id: freshId() }))
   const rename = async () => { const n = (await askPrompt({ title: 'Rename', value: project.name, placeholder: 'Project name', action: 'Rename' }))?.trim(); if (n) update((p) => ({ ...p, name: n })) }
   const duplicate = () => switchTo(newProject(`${project.name} copy`, { ...structuredClone(project), id: freshId(), name: `${project.name} copy`, pinned: false, created: Date.now(), updated: Date.now() }))
-  const projectRows = [['New project…', openNew], ['Rename…', rename], ['Duplicate', duplicate], '-', ['Export SVG', exportSvg], ['Export Glyphs file', exportGlyphs], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
+  const projectRows = [['New project…', openNew], ['Rename…', rename], ['Duplicate', duplicate], '-', ['Export SVG', exportSvg], ['Export Glyphs file', exportGlyphs], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
 
   /* UNDO and REDO: the letter in work's point history (the lab has no other), on their keys and in the Edit menu, as
      the Editor has them; the points canvas answers the keys itself while it is on */
@@ -469,6 +477,9 @@ export default function TypeScreen() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !points && !e.target.closest?.('input, textarea, [contenteditable]')) { e.preventDefault(); if (e.shiftKey) edRedo(); else edUndo(); return }
       if (inMotion && e.key === ' ' && !e.target.closest?.('input:not([type=range]), textarea, [contenteditable]')) { e.preventDefault(); setPlaying((p) => !p); return }
       if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog], [role=menu]')) return
+      /* the zoom menu's keys (plan 77 W1: printed and never answered): ⌘+ and ⌘− in and out, ⇧1 to fit */
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '=' || e.key === '+' || e.key === '-')) { e.preventDefault(); zoomSet(e.key === '-' ? zoom / 1.2 : zoom * 1.2); return }
+      if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === 'Digit1') { e.preventDefault(); setFitKey((k) => k + 1); return }
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (tool === 'type' && depth === 'string') {
         if (e.key === 'Escape') { setTool('select'); return }
@@ -568,6 +579,8 @@ export default function TypeScreen() {
     const nb = list.find((x) => x.id === id)
     return { ...p, nibs: list, overrides: 'name' in patch ? p.overrides : applyNamedNib(p.overrides, nb) }
   })
+  /* a named nib removed (plan 77 W1): its knots keep its numbers as their own */
+  const removeNib = (id) => update((p) => ({ ...p, nibs: (p.nibs || []).filter((x) => x.id !== id), overrides: detachNamedNib(p.overrides, id) }))
 
   /* Code's recipe is the letter in work's: inside a letter the letter, on the string the one picked there */
   const codeCh = target ?? focus
@@ -698,9 +711,11 @@ export default function TypeScreen() {
   return (
     <div className="h-full overflow-hidden [&_[data-canvas]]:min-w-[200px]" data-type-screen>
       <MainMenu menus={menus} />
-      <ModalSearchHost mode="type" menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'home' })] }]} />
+      <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
       {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
       <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', projectRows]])[0].groups} />
+      {/* File › Version history… (plan 77 W1): the versions saveProject keeps; Restore puts one back, which autosave writes */}
+      <VersionsHost fileId={saved ? project.id : null} onRestore={(v) => setProject({ ...projectOf(v.item), updated: Date.now() })} />
       <EditorShell
         left={left && (
           <RailResize token="kol-kolbox-rail-left" side="left">
@@ -747,7 +762,7 @@ export default function TypeScreen() {
                     project, update, motion, setMotion, keyed, keyParam, t, setT, playing, setPlaying, layers, setLayers, toggleLayer,
                     edGlyph, edSel, setEdSel, edCommit, hist, overrides, setOverrides, resetTo,
                     edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })),
-                    knotPick, nibs, addNib, setNamed, openTune, expandStroke: expandable(focus) ? expandStroke : null,
+                    knotPick, nibs, addNib, setNamed, removeNib, openTune, expandStroke: expandable(focus) ? expandStroke : null,
                   }} />
                 </Rail>
               </RailResize>

@@ -73,6 +73,8 @@ Any letter with an override has this section at the head of the right rail.
 | Reset to spline | The letter is an outline that came from a spline | Puts the spline override back (`prev`) |
 | Reset to generated | The letter has any override | Deletes the override: the letter is drawn from the parameters again |
 
+Each Reset is one undo step: `⌘Z` brings back what the letter was.
+
 Both leave the letter on the Select tool.
 
 ## Undo and redo

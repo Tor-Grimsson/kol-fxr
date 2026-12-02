@@ -2,7 +2,7 @@ import { Button, Dropdown, LabeledControl } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import { randomSeed, useComposeState, useLabsKeys, useLabsLayer, useLayerEdit } from './engine.js'
 import { ParamList } from './Params.jsx'
-import { STYLES, styleById, presetsOf } from '../../generate/index.js'
+import { LISTED_STYLES, styleById, presetsOf } from '../../generate/index.js'
 import { generatePatch, labsSchema, rollGenerate } from '../generate/labsGenerate'
 
 /* GENERATE IN LABS (plan 54 § 1.2, brought back onto kolbox in plan 56 W3): one generate layer, its Style and Preset as
@@ -28,7 +28,7 @@ export default function GenerateLabs({ layer }) {
     <>
       <LabeledControlSection variant="kolbox">
         <LabeledControl variant="kolbox" horizontal label="Style">
-          <Dropdown variant="kolbox" className="min-w-0 flex-1" value={style.id} options={STYLES.map((s) => ({ value: s.id, label: s.label }))} onChange={pickStyle} />
+          <Dropdown variant="kolbox" className="min-w-0 flex-1" value={style.id} options={LISTED_STYLES.map((s) => ({ value: s.id, label: s.label }))} onChange={pickStyle} />
         </LabeledControl>
         <LabeledControl variant="kolbox" horizontal label="Preset">
           <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer.genPreset ?? presets[0]?.id} options={presets.map((p) => ({ value: p.id, label: p.label }))} onChange={pickPreset} />

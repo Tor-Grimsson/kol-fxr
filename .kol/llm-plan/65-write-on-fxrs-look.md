@@ -49,7 +49,7 @@ The most used: `kol-folio-meta` (32, its small text), `text-folio-muted` (43), `
 
 ## W2 — The top
 
-### 2.1 — Pictures of the top, for his pick — TALK
+### 2.1 — Pictures of the top, for his pick — TALK — STALE heading 2026-11-29 (plan 77): picture A, ruled at the close
 - *"I feel like we can organise the top much better"*: the arrangement is his to pick, so it goes to him as pictures first, three of them, built on a dev page with fxr's real parts and taken at 1440 by 900 into `_screenshots/`.
 - Proposed, picture A: the Editor's own arrangement. The file's name and its saved line are the library rail's header (as the Editor's left rail carries the file name); the seven menus go into the main menu under the wave mark, as the Editor's and Labs' do, and the menu bar row is gone; the account chip, the preview and Export are the right rail's top row, as on the Editor; the toolbar is one row over the page, starting where the page's text starts. Two rows in all where there are five.
 - B and C vary where the menus and the toolbar sit (the menus kept as a bar on the toolbar's row; the toolbar floating over the page as the Editor's tool dock).
@@ -69,7 +69,7 @@ The most used: `kol-folio-meta` (32, its small text), `text-folio-muted` (43), `
 - *"we dont need this right rail for shortcuts, we use s or alt s if in write mode"*: the list comes out. S opens fxr's shortcuts sheet (the one with the search field) with Write's keys; while the caret is in a document, where S types an s, Alt+S opens it.
 - **Acceptance:** the right rail holds 0 shortcut rows; with the focus outside the document S opens the sheet in 1 press; with the caret in the document Alt+S opens it and S types "s"; the sheet lists as many rows as Write has keys (the same list the rail had, counted); typing 3 letters of a key's name in its field leaves that key.
 
-### 4.2 — Where Document goes — TALK
+### 4.2 — Where Document goes — TALK — STALE heading 2026-11-29 (plan 77): Document in the right rail, ruled at the close
 - *"document can go to settings, or keep in this rail. dunno about show/hide?"*
 - Proposed: it stays in the right rail, drawn as the Editor's Properties are: a Document section (Shelf, Format, File, Length) and, in Markdown, a Details section (date, language, description), each a `LabeledControlSection` with `LabeledControl` rows. The rail shows and hides as the Editor's right rail does, by the same key and the same View row, and is open by default. Nothing of it goes to Settings, since it is about this document, not about the app.
 - His to rule: rail or Settings, and whether the rail starts open.

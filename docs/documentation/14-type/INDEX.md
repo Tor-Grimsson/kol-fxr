@@ -69,4 +69,4 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 
 - 13 lowercase letters are drawn; every other character is an empty box.
 - Glyphs import takes only glyphs that have a character and an outline.
-- The recipe in Code is not parsed back; Animate has no easing control.
+- The recipe in Code is not parsed back; Animate has no easing control (every key is linear).

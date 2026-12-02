@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <!-- kol-theme-boot: THEME_BOOT_SCRIPT from kol-framework, injected by vite.config.js -->
+    <!-- MODE SYSTEM SURVIVES A RELOAD (plan 77 1.6): the boot stamps only a saved light or dark, so the page kept the
+         `data-theme="dark"` above and System opened Dark on a light OS; a saved System hands the page to the OS. -->
+    <script>try{if(localStorage.getItem('kol-theme')==='system')delete document.documentElement.dataset.theme}catch(e){}</script>
     <!-- THE BOOT INTRO (plan 45 W4, user 2026-10-31: "just make it happen on every reload"): every load of `/` stamps
          `fxr-intro` before paint and the static loader shows its ground alone; signed-out Home's stage
          (src/components/HomeStage.jsx) grows the mark over it. Reduced motion keeps the plain loader. In dev,

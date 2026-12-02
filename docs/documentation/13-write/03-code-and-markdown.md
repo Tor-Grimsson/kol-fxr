@@ -61,7 +61,7 @@ The list is the footer's Language picker and Format's rows, Markdown first, then
 | Code to Text | The source becomes a page, each line a paragraph |
 | Code language to another | The stored extension changes in place; the text stays |
 
-A switch is one write: the file's extension and source change together, and a saved document keeps its place in the library. Switching from Text drops the formatting: a heading's text stays but its `#` marks are not made, and paragraphs become consecutive lines (a Markdown preview of them reads as one paragraph, because Markdown needs a blank line between paragraphs).
+A switch is one write: the file's extension and source change together, and a saved document keeps its place in the library. Text to Markdown writes Markdown: a heading takes its `#` marks, paragraphs stand a blank line apart, list items become `- ` or `1. `, and bold, italic, inline code, links and images take their marks. Text to another language keeps the words only.
 
 ## Markdown
 
@@ -138,7 +138,7 @@ The keys the shortcuts sheet (`S`) lists for Code:
 | Selection | `⇧⌘\` matching bracket; `⌘I` the enclosing block; `⌘U` undo the last selection |
 | Problems | `F8` next problem; `⇧⌘M` list of problems |
 
-Check finds nothing in fxr: the check Write asks for is optional in its client contract and fxr's client leaves it out (`src/writer/fxrClient.js`), so the counts stay at 0.
+Check is the language's own parser: every syntax error it finds is a problem, marked in the gutter and counted in the footer (`parseProblems` in `src/writer/CodeEditor.jsx`; fxr's client has no check of its own). Markdown and shell have no parser, so they show none.
 
 ## Code map
 

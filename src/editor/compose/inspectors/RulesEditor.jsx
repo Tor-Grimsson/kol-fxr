@@ -43,7 +43,7 @@ export default function RulesEditor({ layer, patch, seed }) {
   }
 
   return (
-    <LabeledControl label={`Rules · ${rules.length}`}>
+    <LabeledControl label={`Rules, ${rules.length}`}>
       <div className="flex flex-col gap-2">
         {rules.map((rule, i) => (
           <RuleRow

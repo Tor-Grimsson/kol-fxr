@@ -22,6 +22,8 @@ const BASE = [
      we shouldnt have to have the window even"); fxr's copies of 5.1 are retired */
   'CommandOverlay', 'ShellSearchOverlay', 'FullscreenOverlay', 'MediaLibrary',
 ]
+/* kol-controls is not a dependency (kol-hardware replaced it); it stays listed because a comment in
+   monitor/modules/parametric/Fader.jsx quotes its old import, which this scan reads as one (plan 77) */
 const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search']
 /* the Dev tab's Cards page exists to show the DS's cards, so those two names are allowed under src/pages/ only */
 const PAGES_ONLY = ['ContentCard', 'ContentRow']

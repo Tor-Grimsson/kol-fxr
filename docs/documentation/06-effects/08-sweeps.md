@@ -41,7 +41,7 @@ A **sweep** is a wavefront that moves across a picture over the loop and changes
 
 | Fact | Value |
 |---|---|
-| Filters that take sweeps | 4: `fx-ascii` (ASCII), `fx-halftone-dither` (Dither), `fx-bitmap` (Bitmap), `scanline` (Scanline) |
+| Filters that take sweeps | 4: `fx-ascii` (ASCII), `fx-halftone-dither` (Halftone Dither), `fx-bitmap` (Bitmap), `scanline` (Scanline) |
 | Stored at | `layer.filters[i].params.sweeps`, an array of sweep objects |
 | Shapes | 5 |
 | Targets | 3 |

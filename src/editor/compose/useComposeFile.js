@@ -3,7 +3,7 @@ import { useModal } from '@kolkrabbi/kol-component'
 import { currentView } from '../mode'
 import { useComposeState, resolveColor } from './state'
 import { useGeneratorLibrary } from '../library/LibraryProvider'
-import { buildLayersSvg as buildLayersSvgRaw, downloadComposeSvg, downloadComposePng, svgToPngBlob } from './build'
+import { buildLayersSvg as buildLayersSvgRaw, downloadComposePng, svgToPngBlob } from './build'
 import { warmTextFonts } from '../modes/type/textOutline'
 import { pack } from '../packs'
 import { resolveLayersDeep } from '../params/resolve'
@@ -29,9 +29,6 @@ import { stamp, wallFrame } from '../params/clock.js'
  * reject foreign files (labs settingsIO idiom). */
 const SETTINGS_PAGE = 'kol-design-editor'
 
-/* A user's file name reaches a filesystem — strip the separators and the
- * characters Windows refuses, collapse whitespace, and never return empty. */
-const safeFilename = (s) => (String(s).replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || SETTINGS_PAGE)
 const SETTINGS_VERSION = 1
 /* One-shot handoff key: the "Open output" button writes the whole-doc envelope
  * here, the chromeless OutputView (`../OutputView`) reads it on mount. */
@@ -142,11 +139,11 @@ export function useComposeFile() {
   const liveRef = useRef(null)
   liveRef.current = { layers, palette }
 
-  /* `mode` says where a file opens (plan 09): labs for the labs and randomiser chromes, editor
-   * otherwise; a morph save overrides it with 'morph'. Files saved before keep the inference. */
+  /* `mode` says where a file opens (plan 09): the chrome that saved it, labs, randomiser or editor (plan 77 1.2: the
+   * Randomiser saved as labs and its files reopened in Labs); a morph save overrides it with 'morph'. */
   const buildSpec = (name) => ({
     intent:  'whole',
-    mode:    currentView() === 'labs' || currentView() === 'randomiser' ? 'labs' : 'editor',
+    mode:    currentView() === 'labs' || currentView() === 'randomiser' ? currentView() : 'editor',
     name:    name ?? null,
     aspect,
     canvasW, canvasH,
@@ -244,11 +241,7 @@ export function useComposeFile() {
   }
   /* every export renders at full resolution, whatever Settings › Preview resolution says — the live
      canvases it snapshots are lifted first (lib/previewScale.js) */
-  const onExportSvg = () => !nothing() && atFullRes(async () => {
-    const args = buildArgs()
-    await warmExportFonts(args.layers)
-    downloadComposeSvg(frameSvg(args), `compose-${canvasW}x${canvasH}-${stamp().toString(36)}.svg`)
-  })
+  /* onExportSvg left with plan 77 W1 (no control called it; the Export window writes SVG): _local/retired/080-w1-dead-code/ */
   /* PNG takes the footer's 1×/2×/3× scale on top of the set W×H (the canvas
    * carries real output pixels; scale is a resolution bump). Guarded so
    * event-object callers (topbar menu onClick) fall back to 1×. SVG is
@@ -259,7 +252,11 @@ export function useComposeFile() {
     await warmExportFonts(args.layers)
     /* rasterScale bakes snapshot/redraw rasters (2d loops, video frames)
      * inside the SVG at k× so they stay crisp when the whole SVG scales. */
-    downloadComposePng(frameSvg({ ...args, rasterScale: k }), `compose-${canvasW * k}x${canvasH * k}-${stamp().toString(36)}.png`, k)
+    /* named by its frame, as the loop is (plan 77 1.32: one rule for a still and a loop of one frame; it was
+       compose-WxH-<time>), the scale after it */
+    const { regionsOf, safeName } = await import('../shell/export/render.js')
+    const name = safeName(regionsOf(composeState, 'frame')[0]?.name, 'Canvas')
+    downloadComposePng(frameSvg({ ...args, rasterScale: k }), `${name}${k > 1 ? `@${k}x` : ''}.png`, k)
   })
 
   /* Render the current frame at an ARBITRARY aspect preset + @Nx scale to a
@@ -385,13 +382,13 @@ export function useComposeFile() {
    * old filename. `spec` may be passed to export a STORED item rather than the
    * live frame — the dialog exports what is selected, which is not necessarily
    * what is open. */
-  const onSaveSettings = (name, spec) => {
+  /* ONE PORTABLE FILE (plan 77 1.4): the same `.kol.json` Home's download writes, its media inside it as data, so a
+   * file saved here reopens anywhere (the bare `.json` it wrote kept a photo's library address and a clip's blob) */
+  const onSaveSettings = async (name, spec) => {
     const label = (typeof name === 'string' && name.trim()) || currentPresetName || SETTINGS_PAGE
-    const env = { page: SETTINGS_PAGE, version: SETTINGS_VERSION, spec: spec ?? buildSpec(currentPresetName) }
-    downloadBlob(
-      new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' }),
-      `${safeFilename(label)}.json`,
-    )
+    const { portableFile } = await import('../files/portable.js')
+    const out = await portableFile(spec ?? buildSpec(currentPresetName), label)
+    downloadBlob(out.blob, out.name)
   }
 
   /* Read + validate a picked settings File, then load its spec into the
@@ -428,7 +425,7 @@ export function useComposeFile() {
   }
 
   return {
-    onSave, onSaveAs, onExportSvg, onExportPng,
+    onSave, onSaveAs, onExportPng,
     renderComposePngBlob, runBatchExport, onRecordStart, onRecordStop,
     onSaveSettings, onLoadSettings, openOutputWindow, currentPresetId,
     /* the live frame as a spec — FilesDialog saves through it, so the dialog

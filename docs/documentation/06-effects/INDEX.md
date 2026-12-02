@@ -51,7 +51,7 @@ The Effects menu also adds rows that are not filters: Pattern, Kinetic type, Mot
 
 | Entry | What it adds | Where it is described |
 |---|---|---|
-| Line Swell | Opens a picker of 14 tiles (made from 9 forms) in three groups (Swell 4, Half 3, Line effects 7). A pick adds a Line Swell row to the layer | [[../05-generative/INDEX\|generative]] |
+| Line Swell | Opens a picker of 30 tiles (made from 25 forms) in six groups (Swell 4, Half 3, Line effects 7, Gen 12, Image 3, Gradient 1). A pick adds a Line Swell row to the layer | [[../05-generative/INDEX\|generative]] |
 | Tune | Opens the Tuner's board on the layer as an effect row, and Done writes a Tune row that draws the tuned form | [[../15-tuner/07-the-tune-effect\|Tune effect]] |
 
 How all of them are added, ordered and edited is in [[06-adding-and-editing-effects|adding and editing effects]].
@@ -80,7 +80,7 @@ How all of them are added, ordered and edited is in [[06-adding-and-editing-effe
 | `src/editor/compose/` | `filterChain.js`, `layerEffects.js`, `vectorEffects.js`, `LayerRenderer.jsx`, `build.js` |
 | `src/editor/compose/inspectors/` | `effectCategories.js`: the menu's categories and the host rule |
 | `src/editor/shell/` | `Properties.jsx` (the rows), `properties/Effects.jsx` (the card's parts), `windows/WindowLayerEffects.jsx` |
-| `src/editor/ui/` | `MenuEffects.jsx`, `PopoverEffect.jsx`, `PopoverEffects.jsx` |
+| `src/editor/ui/` | `MenuEffects.jsx`, `PopoverEffect.jsx` |
 | `src/packs/effects.js` | The effects pack: registers the catalog and the two lazy loaders |
 
 ## Counts

@@ -5,7 +5,7 @@
 - *"we have NO [type] NO [categories] OR [preset]"* (screenshot: Scanline's header — Type · Category · Preset — which Morph has none of) *"so we should make a few that accts like a preset matrx. 1>1 1>2 1>3 1>4 etc so that we have a good combination of different files to morph. Then we save them to thi system"* (screenshot: Labs' rail, Generative › Scanline · Pattern · Loops …) *"clear? you can choose icons for Morph/Type in rail."*
 - Earlier the same day: Home's dock Morph opens Shape · Blend · Crossfade (plan 45 PARKED, "Morph still owed").
 
-**Status:** DRAFT — 2026-10-31. Ruled: Morph's ladder (section › type = mode › category = starting generator › preset = run). Ruled: the runs are curated by the agent (2–4 steps). ✅ W1 and W2 built 2026-10-31. Open: nothing.
+**Status:** BUILT — 2026-10-31, all four phases (header corrected 2026-11-29, plan 77).
 **Shape:** W › phase › list.
 **Laws carried:** METHOD > TYPE > CATEGORY > PRESET (`docs/documentation/01-hierarchy/INDEX.md`); the labs catalog lands once in `src/editor/labs/catalog.js` for desk and phone; the working file carries between chromes; icons are shipped kol-icons drawings only; retired code to `_tmp/`.
 **How a phase closes:** measurable acceptance line first, gates green, then Playwright against his own words.

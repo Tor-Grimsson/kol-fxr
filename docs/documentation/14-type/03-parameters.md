@@ -68,10 +68,10 @@ A locked letter is drawn with its saved copy of all the parameters, including it
 
 | Button | What it does | Code |
 |---|---|---|
-| Randomise | Gives every parameter in Shape and Spacing a random value inside its range, rounded to its step. The five Metrics rows and any row with its lock on stay as they are. The Nib switch and Ends are not touched | `randomise` in `TypeScreen.jsx` |
+| Randomise | Gives every parameter in Shape and Spacing a random value inside its range, rounded to its step. The five Metrics rows, any row with its lock on, and the three nib numbers while the Nib switch is off stay as they are. The Nib switch and Ends are not touched | `randomParams` in `params.js` |
 | Reset | Puts all of `params` back to the defaults above. That also turns the Nib switch off and clears Ends. Locks stay | `resetParams` in `TypeScreen.jsx` |
 
-Both are also rows in the search's Commands group ("Randomise parameters", "Reset parameters"). Randomise moves the three nib numbers too, even while the Nib switch is off.
+Both are also rows in the search's Commands group ("Randomise parameters", "Reset parameters"). `src/typelab/typelab.check.mjs` holds the nib numbers still on 50 rolls with the switch off.
 
 In Animate, a parameter that has a track writes a key at the playhead instead of changing the value for the whole letter. See [[07-animate-and-code|Animate and Code]].
 

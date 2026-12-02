@@ -86,7 +86,7 @@ What each screen puts in it:
 | 8 | Timeline, when the screen can open one | "Timeline" (lit while it is up) |
 | 9 | the screen's own extras | Labs adds Undo, Redo, Output, File and the rails toggle (Expand or Collapse navigation, `Shift + \`) |
 
-The Editor shows its transport above the timeline's left edge (not in the dock slot), and only when Window › Left rail › Transport has turned it on. Type shows it above its timeline the whole time Animate is on. Labs shows it as its only dock. Morph shows it until its timeline is turned on, then the timeline replaces it.
+The Editor shows its transport above the timeline's left edge (not in the dock slot), and only when Window › Left rail › Transport has turned it on; the row is a check, and a second press hides the bar. Type shows it above its timeline the whole time Animate is on. Labs shows it as its only dock. Morph shows it until its timeline is turned on, then the timeline replaces it.
 
 ## The timeline
 

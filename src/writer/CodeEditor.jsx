@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view'
 import { EditorState, Compartment } from '@codemirror/state'
 import { history, defaultKeymap, historyKeymap, indentWithTab, indentSelection } from '@codemirror/commands'
-import { foldGutter, foldKeymap, indentOnInput, bracketMatching, syntaxHighlighting, defaultHighlightStyle, StreamLanguage } from '@codemirror/language'
+import { foldGutter, foldKeymap, indentOnInput, bracketMatching, syntaxHighlighting, defaultHighlightStyle, StreamLanguage, ensureSyntaxTree } from '@codemirror/language'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { linter, lintGutter, lintKeymap } from '@codemirror/lint'
 import { javascript } from '@codemirror/lang-javascript'
@@ -35,6 +35,9 @@ const look = (zoom) => EditorView.theme({
   '.cm-foldGutter span': { padding: '0 6px', cursor: 'pointer' },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--kol-kolbox-field)', border: '1px solid var(--kol-kolbox-line)', color: 'var(--kol-oq-64)', padding: '0 6px' },
   '.cm-tooltip': { backgroundColor: 'var(--kol-surface-primary)', border: '1px solid var(--kol-kolbox-line)', color: 'var(--kol-surface-on-primary)' },
+  '.cm-panels': { backgroundColor: 'var(--kol-surface-primary)', color: 'var(--kol-surface-on-primary)' },
+  '.cm-panels-bottom': { borderTop: '1px solid var(--kol-kolbox-line)' },
+  '.cm-panel.cm-panel-lint ul [aria-selected]': { backgroundColor: 'color-mix(in oklab, var(--kol-accent-primary) 24%, transparent)', color: 'inherit' },
   '.cm-diagnostic': { fontFamily: 'var(--kol-font-family-mono), monospace', fontSize: '12px' },
   '.cm-minimap-gutter': { borderLeft: '1px solid var(--kol-kolbox-line)' },
   '.cm-minimap-overlay': { backgroundColor: 'var(--kol-surface-on-primary) !important' },
@@ -52,6 +55,15 @@ export function formatDocument(view) {
     .map((l) => l.replace(/^\t+/, (t) => '  '.repeat(t.length)).replace(/[ \t]+$/, ''))
     .join('\n').replace(/\n{3,}/g, '\n\n').replace(/\n*$/, '\n')
   view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text }, selection: { anchor: Math.min(keep, text.length) } })
+}
+
+/* fxr's client has no check (Folio's came from record's dev server): the language's own parser is the check, every
+   error node in its tree one problem. A language with no parser (Markdown, shell) has none */
+export function parseProblems(state) {
+  const tree = ensureSyntaxTree(state, state.doc.length, 200)
+  const out = []
+  tree?.iterate({ enter: (n) => { if (n.type.isError) { const from = Math.min(n.from, state.doc.length); out.push({ from, to: Math.min(Math.max(n.to, from + 1), state.doc.length), severity: 'error', message: 'Syntax error' }) } } })
+  return out
 }
 
 export default function CodeEditor({ value, onChange, ext, dark, zoom = 100, minimap = true, viewRef, onProblems }) {
@@ -74,10 +86,11 @@ export default function CodeEditor({ value, onChange, ext, dark, zoom = 100, min
           p.paint.of(syntaxHighlighting(dark ? oneDarkHighlightStyle : defaultHighlightStyle)),
           p.size.of(look(zoom)),
           p.map.of(minimap ? MAP : []),
-          /* 19.2 — the check runs through the client (record: its dev server) a moment after typing stops */
+          /* 19.2 — the check runs through the client (record: its dev server), or the parser (fxr), a moment after typing stops */
           linter(async (v) => {
-            const out = await Promise.resolve(client().check?.({ ext: latest.current.ext, source: v.state.doc.toString() }))
-              .then((r) => r ?? { problems: [] }).catch(() => ({ problems: [] }))
+            const c = client()
+            const out = c.check ? await Promise.resolve(c.check({ ext: latest.current.ext, source: v.state.doc.toString() }))
+              .then((r) => r ?? { problems: [] }).catch(() => ({ problems: [] })) : { problems: parseProblems(v.state) }
             const problems = (out.problems ?? []).filter((d) => d.to <= v.state.doc.length)
             latest.current.onProblems?.({ errors: problems.filter((d) => d.severity === 'error').length, warnings: problems.filter((d) => d.severity === 'warning').length })
             return problems

@@ -40,7 +40,7 @@ const COMPLEX_CAP = 640 // complex remap buffer long edge (per-frame CPU work)
 
 // ── Frozen scalar fields (labs SCALAR_EXPRS, compileVars dropped).
 export const FIELD_FN_OPTIONS = [
-  { value: 'waves', label: 'sin x · cos y', fn: (x, y) => Math.sin(x) * Math.cos(y) },
+  { value: 'waves', label: 'sin x, cos y', fn: (x, y) => Math.sin(x) * Math.cos(y) },
   { value: 'ripples', label: 'sin 2r', fn: (x, y) => Math.sin(Math.hypot(x, y) * 2) },
   { value: 'saddle', label: 'x² − y²', fn: (x, y) => x * x - y * y },
   { value: 'sinsum', label: 'sin 1.5x + cos 1.5y', fn: (x, y) => Math.sin(x * 1.5) + Math.cos(y * 1.5) },

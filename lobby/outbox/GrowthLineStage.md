@@ -17,3 +17,7 @@ kol-atlas wants fxr's growing line on its home, growing into the Atlas hexagon. 
 - **Not carried** — transport / epoch keying, the editor params schema, the `?stage=logo` switch.
 
 **Remainder here:** 📌 bump kol-component 0.319.0 and add `@kolkrabbi/kol-growth` 0.1.0; `src/components/HomeStage.jsx` → `<GrowthLineStage className="text-fg-48" />` (and the mark via `shape`); `src/loops/flow/growthLine.js` and `filters/fxGrowth.js` import `Growth` · `densityFrom` · `SIM_W` (and `mulberry32` where they seed) from `@kolkrabbi/kol-growth`; retire `src/loops/growth/engine.js` to `_tmp/` — one engine.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — his ruling on GrowthLineIntro: fxr keeps its own growth engine (`src/loops/growth/engine.js`); kol-growth is Atlas's.

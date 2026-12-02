@@ -46,7 +46,7 @@ Two kinds of loop exist. A 2D loop is a function that paints a canvas. An engine
 
 | | 2D loop | Engine loop |
 |---|---|---|
-| Count | 135 | 11 |
+| Count | 136 | 11 |
 | How it paints | `draw(ctx, u, w, h, params)`, run after every render | an engine object on its own canvas, driven by the host |
 | Time | `u` from 0 to 1, from the transport | `u` or `dt` depending on its drive mode |
 | Camera | folded `vp*` params, or the field camera | its own, with Orbit |

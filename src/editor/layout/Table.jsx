@@ -55,7 +55,7 @@ function TableRow({ file, onOpen, actions = false, onStar, onSettings, onRemove,
         {onStar && <Tooltip variant="kolbox" label={file.starred ? 'Unstar' : 'Star'}><Button variant="kolbox" iconOnly="star" aria-label="Star" pressed={!!file.starred} onClick={stop(onStar)} onDoubleClick={(e) => e.stopPropagation()} /></Tooltip>}
       </span>
       <span role="cell" className="flex min-w-0 items-center gap-3 pl-2">
-        <Icon name={file.icon ?? 'file'} className="text-muted" />
+        <span className={file.iconColor ? 'contents' : 'contents text-muted'} style={{ color: file.iconColor }}><Icon name={file.icon ?? 'file'} /></span>
         <span className="truncate font-[550]">{file.name}</span>
       </span>
       <span role="cell" className="flex min-w-0 items-center pl-2"><span className="truncate">{ago(file.modified)}</span></span>

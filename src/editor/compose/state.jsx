@@ -16,7 +16,7 @@ import { shapeToPathNodes } from './shape-math'
 import { booleanCombine, computeBoolean, hasBooleanGeometry, isBooleanable, refitBoolLayer } from './boolean-ops'
 import { transport } from '../params/transport'
 import { pack } from '../packs'
-import { MAX_FILTERS, makeStage, bareChain, normalizeLayersDeep } from './filterChain'
+import { MAX_FILTERS, makeStage, bareChain, inTierOrder, normalizeLayersDeep } from './filterChain'
 import { hydrateVideoClips } from '../lib/clipStore'
 import { marksCount, marksToShapes } from '../../generate/geom.js'
 import { REPEAT_DEFAULTS, copyMatrices, decompose, apply as applyMatrix } from '../../generate/repeat.js'
@@ -1396,10 +1396,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       const next = [...chain]
       const [moved] = next.splice(from, 1)
       next.splice(to, 0, moved)
-      /* Engine stays terminal — reject any order that puts a canvas stage
-       * after it (or the engine anywhere but last). */
-      const engineIdx = next.findIndex((s) => filterById(s.id)?.kind === 'engine')
-      if (engineIdx >= 0 && engineIdx !== next.length - 1) return null
+      /* the tiers stay in render order (canvas, pixi, engine last): a move across a tier is refused (plan 77 W1) */
+      if (!inTierOrder(next, (s) => filterById(s.id)?.kind)) return null
       return next
     })
   }, [withChain])

@@ -76,7 +76,7 @@ The sweep is a lot of overlapping polygons. `src/typelab/unite.js` joins them wi
 
 ## Not on the screen
 
-`src/typelab/` also holds code the screen does not call. It reads a design from its key letters and estimates marks for it. Nothing imports `accents.js` or `views/MarkSheet.jsx`; `analyse.js`, `figures.js` and `marks.js` are imported only by each other and by `accents.js`. They are kept in the tree, not documented further here.
+The code that read a design from its key letters and estimated marks for it (`accents.js`, `analyse.js`, `figures.js`, `marks.js`, `views/MarkSheet.jsx`) was called by nothing on the screen and left the tree with plan 77 W1; it waits in `_local/retired/080-w1-dead-code/src/typelab/`.
 
 ## Known limits
 
@@ -100,4 +100,3 @@ The sweep is a lot of overlapping polygons. `src/typelab/unite.js` joins them wi
 | `src/typelab/unite.js` | `uniteContours`, `sweepStrokes` |
 | `src/typelab/layout.js` | `layoutText`: the string into lines of letters, `lineHeight`, `caretAt` |
 | `src/typelab/glyph.js` | The glyph model (nodes with handles) and Glyphs' node conversions |
-| `src/typelab/analyse.js`, `accents.js`, `figures.js`, `marks.js`, `views/MarkSheet.jsx` | Reading a design and estimating marks (not used by the screen) |

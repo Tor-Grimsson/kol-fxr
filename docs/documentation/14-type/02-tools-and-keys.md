@@ -94,7 +94,7 @@ With the Type tool on at the string depth, keys are text: characters are typed a
 
 | Menu | Rows |
 |---|---|
-| File | New project…, Rename…, Duplicate, Export SVG, Export Glyphs file, Back to library. The project menu next to the name holds the same rows |
+| File | New project…, Rename…, Duplicate, Export SVG, Export Glyphs file, Version history… (on once the project is a file: Restore puts a version back, which autosave writes), Back to library. The project menu next to the name holds the same rows |
 | Edit | Undo, Redo |
 | View | Code, Animate, Left rail, Right rail, the seven canvas layers |
 | Tools | The 8 tools, Tune, Expand stroke, Expand all |

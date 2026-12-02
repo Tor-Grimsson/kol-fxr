@@ -14,6 +14,7 @@ import { paintBackground } from '../compose/paintFill'
 import { colorAt, defaultHandles, GRADIENT_KINDS, gradientOf, stopsCss } from '../compose/gradient'
 import { setGradientEdit } from '../compose/GradientHandles.jsx'
 import { pack } from '../packs'
+import { stillToDataUrl } from '../lib/stillUpload'
 import { InlineParams } from '../shell/properties/Parameters.jsx'
 import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
 import { clipKey, saveClip } from '../lib/clipStore'
@@ -363,9 +364,8 @@ function MediaBody({ fill: f, video, write, palette, crop, clipIds }) {
     e.target.value = ''
     if (!file) return
     if (video) { clipIds.forEach((id) => saveClip(id, file)); return write((p) => ({ ...p, src: URL.createObjectURL(file), srcType: 'video' })) }
-    const r = new FileReader()
-    r.onload = () => write((p) => ({ ...p, src: r.result, srcType: 'image' }))
-    r.readAsDataURL(file)
+    /* downscaled to 2048 webp as a drop is (lib/stillUpload.js, plan 77 1.14): the raw photo filled the library's quota */
+    stillToDataUrl(file).then((src) => write((p) => ({ ...p, src, srcType: 'image' })))
   }
   /* the Media picker hands the pick back; it is this paint's whatever place it is in */
   const fromLibrary = async () => {

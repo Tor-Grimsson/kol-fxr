@@ -67,7 +67,7 @@ export function BindDot({ param, layer, setProp }) {
     { value: 'none', label: 'Constant' },
     { value: 'track', label: 'Keyframes' },
     /* the engine's labels carry a middot; shown with a comma, as the input rows below show them */
-    ...srcs.filter((s) => !isGamepadSource(s.id)).map((s) => ({ value: s.id, label: s.label.replace(/ · /g, ', ') })),
+    ...srcs.filter((s) => !isGamepadSource(s.id)).map((s) => ({ value: s.id, label: s.label.replace(/ \u00b7 /g, ', ') })),
     ...(firstPad ? [{ value: firstPad.id, label: 'Joystick' }] : []),
   ]
   /* the dot and its menu are ParamBindDot's kolbox look (W31.2 batch 5); the binding stays here */
@@ -93,7 +93,8 @@ function RangeRow({ param: p, layer, setProp, wide }) {
   const commit = (s) => {
     const n = Number(s)
     if (Number.isFinite(n)) { setProp(p.key, n); return }
-    if (!compileExpr(s).ok) return
+    /* a param marked `animatable: false` takes numbers only: no dot, no expression (plan 77 W1) */
+    if (p.animatable === false || !compileExpr(s).ok) return
     const range = (bound && raw.transform?.range) || (p.min != null && p.max != null ? [p.min, p.max] : [0, 1])
     setProp(p.key, { bind: 'mod', source: 'expr', transform: { ...(bound ? raw.transform : {}), expr: s, range } })
   }
@@ -102,7 +103,7 @@ function RangeRow({ param: p, layer, setProp, wide }) {
       {bound
         ? <CommitInput value={shown} onCommit={commit} aria-label={p.label} />
         : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" value={dec ? Number(num.toFixed(dec)) : num} min={p.min} max={p.max} step={p.step ?? 1} aria-label={p.label} onChange={(v) => setProp(p.key, v)} />}
-      <BindDot param={p} layer={layer} setProp={setProp} />
+      {p.animatable !== false && <BindDot param={p} layer={layer} setProp={setProp} />}
     </LabeledControl>
   )
 }
@@ -316,7 +317,7 @@ const EXPR_EXAMPLES = [
   { code: 'rand()', desc: 'Noise' },
 ]
 /* the engine's source names carry a middot ("LFO · sine"); shown with a comma */
-const sourceLabel = (id) => (getSource(id)?.label ?? id).replace(/ · /g, ', ')
+const sourceLabel = (id) => (getSource(id)?.label ?? id).replace(/ \u00b7 /g, ', ')
 
 export function ModulationList({ layer, schema, setProp }) {
   const bound = (schema ?? []).filter((p) => { const v = layer[p.key]; return isBinding(v) && v.bind === 'mod' })
@@ -388,7 +389,7 @@ function ModulationEditor({ layer, param, setProp }) {
         </LabeledControl>
       )}
       {isGamepadSource(source) && (
-        <LabeledControl variant="kolbox" horizontal label={getSource(source)?.label ?? 'Gamepad'}>
+        <LabeledControl variant="kolbox" horizontal label={getSource(source) ? sourceLabel(source) : 'Gamepad'}>
           <Button variant="kolbox" tone="secondary" onClick={async () => { setPadLearning(true); const id = await learnGamepad(); setPadLearning(false); if (id) setProp(param.key, { ...value, source: id }) }}>
             {padLearning ? 'Move a control…' : 'Learn'}
           </Button>

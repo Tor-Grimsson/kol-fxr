@@ -72,20 +72,20 @@ Needed first, from him: Rust (`rustup`) and full Xcode on the MBP. Neither is on
 
 All of it waits on his word (2026-11-29: *"I dont care so much about other things at this current juncture"*). Kept here so it is in one place.
 
-### 3.1 — The 119 app findings — PARKED: his, not at this juncture
+### 3.1 — The 119 app findings — PARKED: his, not at this juncture — FOLDED into plan 77 W1
 - `.kol/llm-context/audit/2026-11-29-app-findings.md`. The two that touch a render (the Export window's bake never seeks clips; its stills ignore full resolution) are fixed by 1.3. The other 117 are sorted by cause before any is built, the ones that lose work first.
 - **Acceptance, when it runs:** 119 of 119 carry a state (fixed, ruled out by him, or parked with its reason).
 
-### 3.2 — The parked audit of Write and Home — PARKED: his, not at this juncture
+### 3.2 — The parked audit of Write and Home — PARKED: his, not at this juncture — FOLDED into plan 77 W2
 - Plan 67's group (2.1 to 2.3: the New folder prompt, the folder header's icon) and plan 64's check that fxr owns its shape.
 
-### 3.3 — The line effects of the LogoShapes tickets — PARKED: his, not at this juncture
+### 3.3 — The line effects of the LogoShapes tickets — PARKED: his, not at this juncture — ✅ built in plan 76 W4
 - `lobby/inbox/LogoShapes.md`, `LogoShapesReorganized.md`: the Tuner half is built (plan 73), the line effects are not. Both tickets stay as they are.
 
-### 3.4 — The Atlas cube pattern generator — PARKED: his, not at this juncture
+### 3.4 — The Atlas cube pattern generator — PARKED: his, not at this juncture — ✅ built in plan 76 W5
 - `lobby/inbox/AtlasCubePatternGenerator.md`, not read into a plan yet.
 
-### 3.5 — The bumps owed — PARKED: his, not at this juncture
+### 3.5 — The bumps owed — PARKED: his, not at this juncture — ✅ built in plan 76 W2
 - kol-component 0.381.0 to 0.383.0, kol-theme 0.227.0 to 0.229.0, and the six answered kol-ds-ui tickets whose cleanup here follows the bump (Tooltip, Dropdown under its button, the text fields, the two accents, the chevrons, the folder prompt).
 
 ## W4 — What leaves the tree has no sorting
@@ -116,7 +116,7 @@ The cause for all of W4: one folder, `_tmp/`, takes everything that leaves the t
 
 ### 4.4 — The same in his other repos: ruled 2026-11-29, see W5
 
-### 4.5 — Zipped to another drive — PARKED: needs his ruling on the drive and how often; not part of the close
+### 4.5 — Zipped to another drive — PARKED: needs his ruling on the drive and how often; not part of the close — FOLDED into plan 77 W6
 - `retired/` as one archive per repo on the other drive, and what happens to `retired/` here afterwards (kept, or emptied to `trash/`). Needs the drive's name and his word on how often.
 
 ## W5 — The rule is written in dotfiles, and it says `_tmp/`

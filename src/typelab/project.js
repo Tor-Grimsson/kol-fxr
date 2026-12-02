@@ -45,6 +45,8 @@ export function projectFromFont(font) {
   return newProject(font.family, {
     params: { ...defaults(), ascender: Math.round((m.ascender ?? 800) * k), capHeight: Math.round((m.capHeight ?? 700) * k), xHeight: Math.round((m.xHeight ?? 500) * k), descender: Math.round((m.descender ?? -200) * k) },
     overrides, focus, text, card: focus, settings: { defaultString: text },
-    source: { family: font.family, upm: font.upm || 1000, master: font.master?.name, metrics: font.master?.metrics, glyphs: font.glyphs.length, names },
+    source: { family: font.family, upm: font.upm || 1000, master: font.master?.name, metrics: font.master?.metrics, glyphs: font.glyphs.length, names,
+      /* the glyphs left out, with no character or no outline (plan 77 W1: the screen says how many, once) */
+      skipped: font.glyphs.length - Object.keys(overrides).length },
   })
 }

@@ -17,7 +17,6 @@ import FlipToggle from '../parametric/FlipToggle'
 import { PanelLabel } from '@kolkrabbi/kol-hardware'
 import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
-import { Tooltip } from '@kolkrabbi/kol-component/utilities/Popover'
 
 const BUF_SIZE = 120 // ring-buffer slot count
 const MAX_DELAY_SECONDS = 2.0 // total time window the buffer represents (FPS-independent)
@@ -188,7 +187,6 @@ function MagnetoPanel({
                       </div>
                     </div>
                   </div>
-                  <Tooltip label="Palette: 70s / neon / mono" asChild>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, paddingTop: 16 }}>
                       <span className="kol-helper-8 text-fg-32" style={{ textTransform: 'uppercase', lineHeight: 1 }}>palette</span>
                       <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -202,7 +200,6 @@ function MagnetoPanel({
                         </div>
                       </div>
                     </div>
-                  </Tooltip>
                   <Knob value={speedPitch} onChange={onSpeedPitchChange} label="spd/pitch" size="xl" />
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, paddingTop: 16 }}>
                     <span className="kol-helper-8 text-fg-32" style={{ textTransform: 'uppercase', lineHeight: 1 }}>tap</span>
@@ -240,7 +237,6 @@ function MagnetoPanel({
                     </div>
                   </div>
                   {/* Layer — head z-order within wet trails */}
-                  <Tooltip label="Head z-order: 1234 / 4321 / alternating" asChild>
                     <div style={{ paddingTop: 8, alignSelf: 'flex-start', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
                       <span className="kol-helper-8 text-fg-32" style={{ textTransform: 'uppercase', lineHeight: 1 }}>layer</span>
                       <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -252,7 +248,6 @@ function MagnetoPanel({
                         </div>
                       </div>
                     </div>
-                  </Tooltip>
                 </div>
 
                 {/* 4 heads */}
@@ -309,7 +304,6 @@ function MagnetoPanel({
                     </div>
                   </div>
                   {/* Order — controls z-layering of dry vs wet trails */}
-                  <Tooltip label="Layer order: wet on top / mix (tbd) / dry on top (disco)" asChild>
                     <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
                       <span className="kol-helper-8 text-fg-32" style={{ textTransform: 'uppercase', lineHeight: 1 }}>order</span>
                       <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
@@ -321,7 +315,6 @@ function MagnetoPanel({
                         </div>
                       </div>
                     </div>
-                  </Tooltip>
                 </div>
               </div>
 

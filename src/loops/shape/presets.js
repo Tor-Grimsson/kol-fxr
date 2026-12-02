@@ -21,6 +21,7 @@ import blob from './blob.js'
 import radialBars from './radialBars.js'
 import slicedSolid from './slicedSolid.js'
 import cubeLattice from './cubeLattice.js'
+import cubePattern from './cubePattern.js'
 import signalSpikes from './signalSpikes.js'
 import signalBars from './signalBars.js'
 import signalRing from './signalRing.js'
@@ -32,7 +33,7 @@ import recordTape from './recordTape.js'
 export const SHAPE_LOOPS = [
   morphCircle, squareToCircle, barsWave, ringPulse, lissajous, spiral,
   starMorph, orbitDots, waveGrid, checkerPulse, arcSweep, concentricArcs,
-  rose, gridRotor, blob, radialBars, slicedSolid, cubeLattice,
+  rose, gridRotor, blob, radialBars, slicedSolid, cubeLattice, cubePattern,
   signalSpikes, signalBars, signalRing, signalMonitor, signalSteps, dotWarp, recordTape,
 ]
 
@@ -80,6 +81,8 @@ export const SHAPE_PRESETS = [
      blue-01-sweep as settings; colours stay the theme's. Loop length is where each board's own speeds close: white 70.6 s (its scroll, waves and breath exactly), navy 35.3 s (its dashes and pulse). */
   P('cube-waves', 'Cube waves', 'cube-lattice', {}, 'Grids'),
   P('cube-waves-nodes', 'Cube waves with nodes', 'cube-lattice', { nodes: true }, 'Grids'),
+  /* Atlas Pattern 06 (plan 76 W5): its 13 controls, its clocks run free, Loop snaps them */
+  P('cube-pattern', 'Cube pattern', 'cube-pattern', {}, 'Grids'),
   /* white-01-slow (C7): one slow wave a loop, each cube nested at 0.82 with a ring opening out of it, then fading */
   /* signal-11-live-bridge (C7): a dot lattice read from your shape or image */
   P('dot-warp', 'Dot warp', 'dot-warp', {}, 'Grids'),

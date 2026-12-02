@@ -120,7 +120,7 @@ Space plays and pauses. In Labs only (`useLabsKeys`, `Labs.jsx`):
 
 ## What it saves
 
-Labs has its own draft slot, `kol.editor.labs-draft` (`LABS_DRAFT_KEY`). A file saved from Labs is written to the file library with `mode: 'labs'` (`buildSpec` in `src/editor/compose/useComposeFile.js`); the Randomiser writes the same kind. The Library lists a Labs tab: 654 files, one per loop preset (564) and per kinetic preset (90), the pool built in `src/editor/library/files.js`. A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick with `replaceState` (`app/labsAddress.js`), so Back leaves Labs instead of walking presets.
+Labs has its own draft slot, `kol.editor.labs-draft` (`LABS_DRAFT_KEY`). A file saved from Labs is written to the file library with `mode: 'labs'` (`buildSpec` in `src/editor/compose/useComposeFile.js`); the Randomiser writes the same kind. The Library lists a Labs tab: 655 files, one per loop preset (565) and per kinetic preset (90), the pool built in `src/editor/library/files.js`. A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick with `replaceState` (`app/labsAddress.js`), so Back leaves Labs instead of walking presets.
 
 New motion on Home makes an empty Labs file and opens `#/labs`.
 

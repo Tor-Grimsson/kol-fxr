@@ -1,4 +1,4 @@
-import { Button, Dropdown, LabeledControl, XYPad, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, LabeledControl, XYPad } from '@kolkrabbi/kol-component'
 import { useComposeState } from '../state'
 import { visibleParams } from '../../params/schema'
 import { isBinding } from '../../params/resolve'
@@ -32,12 +32,12 @@ function FlattenAction({ layer }) {
   const { flattenParatype } = useComposeState()
   if (!flattenParatype) return null
   return (
-    <Tooltip label="Flatten the glyph(s) to vector shape layers (one-way)"><Button aria-label="Flatten the glyph(s) to vector shape layers (one-way)"
+    <Button aria-label="Flatten the glyph(s) to vector shape layers (one-way)"
       tone="primary" size={cs} className="w-full"
       onClick={() => flattenParatype(layer.id)}
     >
       Flatten to vector
-    </Button></Tooltip>
+    </Button>
   )
 }
 

@@ -79,9 +79,9 @@ const lfoPhase = (ctx, opts) => {
   const phase = opts?.transform?.phase ?? 0
   return ((ctx?.t ?? 0) * rate + phase) % 1
 }
-registerSource({ id: 'lfo-sine',     label: 'LFO · sine',     sample: (c, o) => 0.5 - 0.5 * Math.cos(lfoPhase(c, o) * Math.PI * 2) })
-registerSource({ id: 'lfo-triangle', label: 'LFO · triangle', sample: (c, o) => { const p = lfoPhase(c, o); return p < 0.5 ? p * 2 : 2 - p * 2 } })
-registerSource({ id: 'lfo-square',   label: 'LFO · square',   sample: (c, o) => (lfoPhase(c, o) < 0.5 ? 1 : 0) })
+registerSource({ id: 'lfo-sine',     label: 'LFO, sine',     sample: (c, o) => 0.5 - 0.5 * Math.cos(lfoPhase(c, o) * Math.PI * 2) })
+registerSource({ id: 'lfo-triangle', label: 'LFO, triangle', sample: (c, o) => { const p = lfoPhase(c, o); return p < 0.5 ? p * 2 : 2 - p * 2 } })
+registerSource({ id: 'lfo-square',   label: 'LFO, square',   sample: (c, o) => (lfoPhase(c, o) < 0.5 ? 1 : 0) })
 
 /* ── expression — labs' exprParam grammar over loop time (see ./expr for
  *    the t/max semantics). transform.expr holds the string; oscillators are
@@ -110,7 +110,7 @@ registerSource({
 
 const band = (key) => ({
   id: `audio-${key}`,
-  label: `Audio · ${key}`,
+  label: `Audio, ${key}`,
   live: true,
   active: isAudioEnabled,
   ensure: () => enableAudio(),

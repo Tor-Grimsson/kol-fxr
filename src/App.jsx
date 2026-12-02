@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { createMediaClient } from '@kolkrabbi/kol-media-client'
 import { DesignEditor, OutputView, setLibraryApi, useAccount, signOutLibrary } from './index.jsx'
 import { Home, Library, Media } from './kolbox-pages.js'
+import { getAppSettings } from './editor/lib/appSettings.js'
+import { getLibrarySession, updateAccount } from './editor/library/libraryApi.js'
 
 /* THE EDITOR IS THIS REPO'S SOURCE (plan 56, 2026-11-27): kol-ds-ui's design-editor 0.49.1 source, copied into `src/`
    (`index.jsx` and below), under its kolbox style. The pre-kolbox editor waits in `_tmp/2026-11-27-local-editor/` (plan 56
@@ -22,9 +24,11 @@ const mediaClient = createMediaClient({ buckets: true, proxyPath: MEDIA_BASE })
 
 /* the old chrome paths land on kolbox's hash address (/labs → /#/labs), so bookmarks keep their screen; the old account
    pages (/signin, /join?invite=…, /account) land on Home with `?signin`, which opens the sign-in window (SettingsHost) */
-const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor']
+const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor', '/write', '/type', '/tune']
 const ACCOUNT_PATHS = ['/signin', '/join', '/account']
-if (OLD_PATHS.includes(location.pathname) && !location.hash) history.replaceState(null, '', `/${location.search}#${location.pathname}`)
+/* and an address under one (/library/media, /monitor/<patch>; plan 77 1.18): it loaded at that path with the hash picking the screen */
+const oldPath = (p) => OLD_PATHS.some((o) => p === o || p.startsWith(`${o}/`))
+if (oldPath(location.pathname.replace(/\/+$/, '')) && !location.hash) history.replaceState(null, '', `/${location.search}#${location.pathname.replace(/\/+$/, '')}`)
 if (ACCOUNT_PATHS.includes(location.pathname)) {
   const q = new URLSearchParams(location.search)
   /* /join with no invite asks for one, as the old page did: `?signin=join` opens Request an invite */
@@ -45,15 +49,36 @@ const Type = lazy(() => import('./editor/pages/Type.jsx'))
 const Tuner = lazy(() => import('./editor/pages/Tuner.jsx'))
 const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, '/type': Type, '/tune': Tuner, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
 
+/* SETTINGS ON THE ACCOUNT (plan 77 1.5): the account's `prefs.settings` is the editor's settings store
+   (lib/appSettings.js setSettingsStore): signed in, the account's copy lands and wins, every change goes up; an account
+   with none takes this browser's. ponytail: the account's copy wins at sign-in over a change made signed out */
+const accountSettings = () => {
+  let timer = 0
+  const save = (s) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => updateAccount({ prefs: { settings: s } }).catch((e) => console.warn('settings: could not reach the account:', e?.message || e)), 400)
+  }
+  return {
+    load: async () => {
+      const saved = getLibrarySession()?.user?.prefs?.settings ?? null
+      if (!saved) save(getAppSettings())
+      return saved
+    },
+    save,
+  }
+}
+
 /* the account, as kolbox reads it: the session and Sign out (Sign in is kolbox's own window) */
 function Editor() {
   const user = useAccount()
+  /* one store per account, so a second sign-in loads that account's settings */
+  const settingsStore = useMemo(() => (user ? accountSettings() : null), [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   /* one object per session: kolbox announces every new `account` to its screens */
   const account = useMemo(() => ({
     session: user ? { name: user.name, email: user.email, picture: user.avatar ?? null } : null,
     signOut: signOutLibrary,
   }), [user])
-  return <DesignEditor variant="kolbox" mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} />
+  return <DesignEditor variant="kolbox" mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} settingsStore={settingsStore} />
 }
 
 /* Legacy `?view=output` links (a second tab as a recording surface) still resolve */

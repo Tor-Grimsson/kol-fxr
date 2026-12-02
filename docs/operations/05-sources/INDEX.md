@@ -23,7 +23,9 @@ sources:
   - src/tune/engine/canvas.check.mjs
   - src/tune/LibraryPicker.jsx
   - public/tune/svg-library.json
-  - src/generate/lineSwell/source.js
+  - src/generate/lineSwell/engine/index.js
+  - src/generate/lineSwell.organized.fixture/boards.json
+  - src/generate/lineSwell.first.fixture/source.js
   - src/generate/lineSwell/waveOrganism.js
   - src/generate/lineSwell.motion.check.mjs
   - src/monitor/hooks/useLibraryStore.js
@@ -55,7 +57,9 @@ Several folders of this repo started as a copy of code in another repo. Once cop
 | `src/tune/engine/` | kol-branding, the reorganized Line Swell canvas, in `05-logo-shapes` | 2026-11-29 (header of `src/tune/engine/index.js`) | Ported as pure functions: settings in, SVG paths, labels and numbers out; no React, no colour. Replaced the old tuner package. Differences from that package are listed in `src/tune/engine/parity.check.mjs` (effect is 0 to 1; an SVG of several parts is read part by part) |
 | `src/tune/engine/canvas.check.mjs` | kol-branding, `05-logo-shapes/_files/checks` (the canvas's System and comb checks) | 2026-11-29 (its header) | Carried as functions of an engine, run on fxr's engine |
 | `public/tune/svg-library.json` | kol-branding, `docs/documentation/05-logo-shapes/_files/canvas-organized/project/svg-library.js` | 2026-11-29 (the file's own `source` field) | Copied as it is into JSON: 151 marks (flow, piano, pshape, radial), fetched the first time From the library... opens |
-| `src/generate/lineSwell/source.js` | kol-branding, `05-logo-shapes/_files/canvas/project/line-swell.js`, the first Line Swell canvas | not recorded in the file | Carried verbatim for the line effects. Only the board's pixel read-back was replaced by the engine's own field scan, and a letter arrives as outline rings |
+| `src/generate/lineSwell/engine/` | kol-branding, `05-logo-shapes/_files/canvas-organized/project/line-swell.js`, the reorganized Line Swell canvas | 2026-11-29 (plan 76 W4.2, headers of each module) | Verbatim in one module per family. The board's pixel read-back is the first port's field scan; the canvas's workarounds (the saved-settings copies, the slots in browser storage, the renames, switches as buttons) are left behind, and the five offset boards take direct values |
+| `src/generate/lineSwell.organized.fixture/` | the same folder: `line-swell.js`, `wave-organism.js`, and `boards.json` read from its boards by `spec/build.mjs` | 2026-11-29 | The reference the engine and export checks run against |
+| `src/generate/lineSwell.first.fixture/` | fxr's first port (`source.js`, until 2026-11-29 the engine in `lineSwell/`) and the spec it shipped with | 2026-11-19, moved 2026-11-29 | Read by the checks only, so a file saved on the first engine is held to draw as it did |
 | `src/generate/lineSwell/waveOrganism.js` | the same canvas, `wave-organism.js` | not recorded in the file | Verbatim; the wrapper became a module with the same three drawings |
 | `src/generate/lineSwell.motion.fixture/` | kol-ds-ui, `_tmp/2026-11-19-line-swell/live-motion/project` | not recorded (the origin folder is dated 2026-11-19) | Copied as the reference the motion check compares against; it is test data, not app code |
 | `src/monitor/` | kol-monitor, the rack | 2026-11-28 (headers of `src/monitor/hooks/useLibraryStore.js`) | The sheet is kolbox's one sheet; a patch is an fxr library file, not Monitor's own list; module pages and seeded starters were left out; `modules/utility/ModuleFrame.jsx` is lifted from Monitor's `modules/utility/Module.jsx` |
@@ -77,11 +81,9 @@ Nothing is copied here: these are installed, pinned to an exact version in `pack
 | `@kolkrabbi/kol-hardware` | 0.11.1 | devDependency | 16 |
 | `@kolkrabbi/kol-framework` | 0.74.1 | devDependency | 7 (and `vite.config.js`) |
 | `@kolkrabbi/kol-theme` | 0.227.0 | devDependency | 4, stylesheets |
-| `@kolkrabbi/kol-shell` | 0.132.0 | devDependency | 2 |
 | `@kolkrabbi/kol-media-client` | 0.7.0 | devDependency | 2 |
 | `@kolkrabbi/kol-brand` | 0.2.0 | devDependency | 1 |
 | `@kolkrabbi/kol-search` | 0.3.0 | dependency | 1 |
-| `@kolkrabbi/kol-dashboards` | 0.18.0 | devDependency | 0 |
 
 The counts are files under `src/` whose text names the package, `index.html` and `vite.config.js` included where noted. The line between what fxr takes from the design system and what it owns is held by `src/ownership.check.mjs` ([[../04-gates/INDEX|gates]]).
 
@@ -100,7 +102,7 @@ The counts are files under `src/` whose text names the package, `index.html` and
 | `src/typelab/TypeScreen.jsx` | The head naming the foundry's type lab |
 | `src/tune/engine/index.js` | The head naming the reorganized canvas |
 | `src/tune/engine/parity.check.mjs` | The listed differences from the old tuner package |
-| `src/generate/lineSwell/source.js` | The head naming the first canvas and what changed |
+| `src/generate/lineSwell/engine/core.js` | The head naming the reorganized canvas and what changed |
 | `src/monitor/hooks/useLibraryStore.js` | The head saying what Monitor's library became |
 | `public/tune/svg-library.json` | The 151 marks and their `source` field |
 | `scripts/icons.mjs` | The identity set copy |

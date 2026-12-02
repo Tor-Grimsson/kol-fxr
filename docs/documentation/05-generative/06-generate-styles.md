@@ -31,11 +31,15 @@ sources:
   - src/generate/lineSwell/row.js
   - src/generate/lineSwell/labs.js
   - src/generate/lineSwell/spec.json
+  - src/generate/lineSwell/engine/index.js
+  - src/generate/lineSwell/tiles.js
+  - src/generate/lineSwell/library.js
   - src/editor/generate/windows.js
   - src/editor/generate/labsGenerate.js
   - src/editor/generate/generateCore.js
   - src/editor/labs/Generate.jsx
   - src/editor/labs/LineSwellLabs.jsx
+  - src/editor/labs/LineSwellHandles.jsx
   - src/editor/shell/Properties.jsx
 covers:
   - the nine styles, their presets and check files
@@ -100,22 +104,22 @@ Rolls keep a style's look. `rollGenerate` rolls the visible rows and never rolls
 
 ## Line Swell
 
-Line Swell is a set of boards from the user's canvas: families of swelling lines drawn from a source shape, a letter, or a photo. The board engine is `src/generate/lineSwell/source.js` (1043 lines); `spec.json` holds each board's own panel, built by `src/generate/lineSwell/spec/build.mjs` from the boards' files.
+Line Swell is a set of boards from the user's canvas: families of swelling lines drawn from a source shape, a letter, a photo or a library mark. The engine is `src/generate/lineSwell/engine/`, his reorganized canvas's `line-swell.js` ("Line Swell organized", 2026-11-21) in one module per family: `core` (the field and the line builder), `swell` (the gen and image effects and the gradient), `line` (the seven line effects), `osc` (Wave and Keys), `roll` (Randomise) and `export` (a mark in a frame). `spec.json` holds each form's panel, built by `src/generate/lineSwell/spec/build.mjs` from the boards' `data-props`. Two of the ticket's calls are taken: every swell effect takes direct values with one range per shared control, and colour is one Colors choice (preset, six palettes, custom) on every effect. The first canvas's engine is kept as a fixture (`src/generate/lineSwell.first.fixture/`) so a file saved on it is checked to draw as it did.
 
 | Part | Count | What |
 |---|---|---|
-| Forms | 9 | Swell (the master, 14 panel sections), Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex |
+| Forms | 25 | Swell (the first canvas's master), Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex; Gen: Sun, Steps, Keys, Hex, Ridge, Glyph, Pulse, Telescope, Taper, Dash, Piano shape half, Piano shape; Image: Upload, Relief, Inverted; Gradient |
 | Form presets | 24 | the References page, redrawn: Swell 18, Blinds 3, Warp 2, Pinch 1 |
-| Picker tiles | 14 | three groups: Swell 4, Half 3, Line effects 7 |
+| Picker tiles | 30 | six groups: Swell 4, Half 3, Line effects 7, Gen 12, Image 3, Gradient 1 |
 | Loops | 8 | boards that move or sit still: Wave loop, Keys loop, Spikes, Ribbon, Center bars, Capsules, Band, Manual home |
-| Labs loops | 17 | 9 forms plus 8 loops, as `lineswell-*` loop definitions in the registry (41 presets) |
+| Labs loops | 33 | 25 forms plus 8 loops, as `lineswell-*` loop definitions in the registry (57 presets) |
 
 Two ways in:
 
-1. As a row. Effects, Line Swell opens a picture picker of the 14 tiles. A pick adds a content row `{ type: 'lineSwell', params: { form, values } }`. The row draws as the single generate style `lineSwell` (`vehicleOf` in `row.js`), so the canvas, export and Expand go through the generate pipeline. The source is the layer: its outline for a shape or path, its first character for a text layer, its image fill for a photo.
-2. As a loop. The 17 Labs loops are in the Line Swell type of the Generative tree; Labs draws a board page as picture tiles above the board's own panel (`LineSwellLabs.jsx`) and a Line Swell loop sets the transport's length. The Editor reaches the moving ones through Effects, Generate, Motion.
+1. As a row. Effects, Line Swell opens a picture picker of the 30 tiles. A pick adds a content row `{ type: 'lineSwell', params: { form, values } }`. The row draws as the single generate style `lineSwell` (`vehicleOf` in `row.js`), so the canvas, export and Expand go through the generate pipeline. The source is the layer: its outline for a shape or path, its first character for a text layer, its image fill for a photo.
+2. As a loop. The 33 Labs loops are in the Line Swell type of the Generative tree; Labs draws a board page as picture tiles above the board's own panel (`LineSwellLabs.jsx`) and a Line Swell loop sets the transport's length. The Editor reaches the moving ones through Effects, Generate, Motion.
 
-The panel is the board's, in its own names. A 1200 by 800 layer is the board; any other layer takes the board's 800 square centred, scaled by the shorter side over 800.
+The panel is the board's, in its own names. Every form but Swell has a Sheet section: Variant loads a tile of the form's sheet, all of its values (`tiles.js`: 0 the form's settings, then 12 generated variations, 24 on Piano shape half, Piano shape, Flow, Rotor and Gradient, then the reference marks filed under the effect, then the slots saved in the file); Save keeps the settings as one more tile, Remove takes away the saved tile the number is on; an effect row keeps its slots in the file, a Labs loop in the app's settings (`lineSwellSlots`), since a preset link seeds a fresh layer. In Labs the board's drag handles sit over the canvas (`src/editor/labs/LineSwellHandles.jsx`): the solid cut's two on an effect with a solid part, pinch's pole, the gradient's two stops; a drag writes solid and solidTurn, position, or gradientAngle with start and end once on release, one undo step. The Editor draws the same handles over a selected layer's Line Swell effect row while the row's settings are open (`src/editor/shell/Properties.jsx`, the component portalled onto the canvas); the drag writes the row's values the same way. A rotated layer's handles sit off the turned drawing. The image effects, and Warp, Radial and Moire, take a Library mark (one of the 151 in `public/tune/svg-library.json`) as their picture; an image effect on a photo layer reads the photo. Gradient's preset loads the named effect's settings onto its own controls. A 1200 by 800 layer is the board; any other layer takes the board's 800 square centred, scaled by the shorter side over 800.
 
 ## Checks
 
@@ -128,6 +132,9 @@ The panel is the board's, in its own names. A 1200 by 800 layer is the board; an
 | `src/generate/letter.check.mjs` | the letter mask against a real font |
 | `src/generate/lineSwell.check.mjs` | every form draws; every preset draws its reference path |
 | `src/generate/lineSwell.motion.check.mjs` | the moving boards against the canvas's live engine, fixtures in `src/generate/lineSwell.motion.fixture/` |
+| `src/generate/lineSwell.engine.check.mjs` | the reorganized canvas (`src/generate/lineSwell.organized.fixture/`) against the engine: the 10 shared boards and the 16 new forms at their defaults, every sheet tile, a file saved on the first engine, a slot kept in a file |
+| `src/generate/lineSwell.export.check.mjs` | a mark at the 9 ratios against the canvas's export frame |
+| `src/generate/lineSwell.photoMark.check.mjs` | a mark exported from a photo source on the canvas's path, point for point within 0.01 px |
 
 Run any with `node <path>`; the whole set runs with `pnpm checks`.
 
@@ -141,7 +148,7 @@ Run any with `node <path>`; the whole set runs with `pnpm checks`.
 | `src/generate/repeat.js` | the repeat rows and matrices |
 | `src/generate/geom.js`, `path.js`, `raster.js`, `glyphs.js`, `fonts.js` | marks, path output, image sampling, pixel glyphs, outline fonts |
 | `src/generate/styles/` | the nine style files |
-| `src/generate/lineSwell/` | `index.js` (marks), `row.js` (the row side), `labs.js` (the 17 loops), `source.js` (the engine), `waveOrganism.js`, `spec.json` |
+| `src/generate/lineSwell/` | `index.js` (marks), `row.js` (the row side), `labs.js` (the 33 loops), `engine/` (the engine), `tiles.js` (the sheets), `library.js` (a library mark as a source), `waveOrganism.js`, `spec.json` |
 | `src/editor/generate/` | the editor side: `generateCore.js`, `windows.js`, `labsGenerate.js`, `ModalSettings.jsx`, `GenerateLayer.jsx` |
 | `src/editor/labs/Generate.jsx`, `LineSwellLabs.jsx` | the Labs rails for a style and for a board |
 | `src/editor/shell/lineSwell/` | the Line Swell picker and settings windows in the Editor |
@@ -149,3 +156,4 @@ Run any with `node <path>`; the whole set runs with `pnpm checks`.
 ## History
 
 - 2026-11-29: new. Line Swell was missing from the section; the generate styles had no doc.
+- 2026-11-29: plan 76 W4. The engine is the reorganized canvas's, 16 new forms (Gen, Image, Gradient), sheets and slots, the library as a source.

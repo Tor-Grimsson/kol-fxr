@@ -11,7 +11,7 @@ import { useLocation, useNavigate, useParams, hrefOf } from './route'
 import Rich, { withFonts, withoutFonts, lorem, LOREM_SENTENCE, LOREM_PARAGRAPH, LOREM_WRAP, CANVASES, groundOf, paperTheme } from './Rich'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { DropdownUnder, Icon } from './parts'
+import { Icon } from './parts'
 import { SHELVES, findDoc } from './fxrClient'
 import { ago, useSKey, useSettings, setSettings, CanvasTheme } from './settings'
 import { fenceOf, CodeLine, CODE_LANGS, prismOf, useCodeTheme } from './Fence'
@@ -35,11 +35,13 @@ import CodeEditor, { formatDocument } from './CodeEditor'
 import { undo as cmUndo, redo as cmRedo, toggleComment, selectAll as cmSelectAll } from '@codemirror/commands'
 import { foldAll, unfoldAll } from '@codemirror/language'
 import { nextDiagnostic, openLintPanel } from '@codemirror/lint'
-import { figureOf, ImagePicker, embeds, pastedImage } from './Media'
+import { figureOf, ImagePicker, embeds, pastedImage, MEDIA_LISTED } from './Media'
 import { urlOf } from './fxrClient'
 import { client } from './client'
 import { createFolder, listFolders, usePlaces } from '../editor/files/places.js'
 import { askPrompt } from '../editor/ui/ask.js'
+import { mdOf } from './toMd.js'
+import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 
 /* the data seam (client.js): record's dev-server endpoints, now the client's verbs */
 const post = (verb, body) => client()[verb](body)
@@ -59,6 +61,8 @@ const FORMATS = [['text', 'Text'], ['code', 'Code']]
 const kindOf = (f) => (f === 'rich' || f === 'txt' ? 'text' : 'code')
 /* Code's languages as the footer's picker and the Format menu list them: Markdown first */
 const LANGUAGES = [['md', 'Markdown'], ...CODE_LANGS.map(([e, , label]) => [e, label])]
+/* Text to Markdown (MW7): toMd.js, given the page's HTML as nodes */
+const toMd = (html) => { const d = document.createElement('div'); d.innerHTML = html; return mdOf(d) }
 const toPlain = (html) => { const d = document.createElement('div'); d.innerHTML = html.replace(/<\/(p|h\d|li|blockquote|div)>/gi, '$&\n'); return (d.textContent ?? '').replace(/\n{3,}/g, '\n\n') }
 /* a new file's first lines, per format and language (16.4) */
 const CODE_START = { js: '// untitled.js\n\n', jsx: 'export default function Untitled() {\n  return <div />\n}\n', ts: '// untitled.ts\n\n', json: '{\n  \n}\n', css: '/* untitled.css */\n\n', py: '# untitled.py\n\n', sh: '#!/usr/bin/env bash\n\n', yaml: '# untitled.yaml\n\n' }
@@ -202,13 +206,9 @@ function DocumentSections({ source, onApply, isMd, shelf, onShelf, format, fileN
         {/* the document's folder (plan 66 6.2): Home's word and Home's folders, ending with New folder… as Save as and
             Home's Move to do; a new one is made with Home's prompt and the document moved into it */}
         <LabeledControl variant="kolbox" horizontal label="Folder">
-          <DropdownUnder ariaLabel="Folder" className="min-w-0 flex-1" value={shelf} options={[...folders.map((x) => ({ value: x.id, label: x.name })), { value: NEW_FOLDER, label: 'New folder…' }]}
+          <Dropdown variant="kolbox" ariaLabel="Folder" className="min-w-0 flex-1" value={shelf} options={[...folders.map((x) => ({ value: x.id, label: x.name })), { value: NEW_FOLDER, label: 'New folder…' }]}
             onChange={async (v) => {
               if (v !== NEW_FOLDER) return onShelf(v)
-              /* the prompt hands the focus back to what had it when it closes; on the picker, the Enter that closed the
-                 prompt would open the picker again: once the menu has given the focus back to the picker, it is let go */
-              await new Promise((r) => setTimeout(r))
-              document.activeElement?.blur?.()
               const n = (await askPrompt({ title: 'New folder', value: '', placeholder: 'Folder name', action: 'Create' }))?.trim()
               const id = n && createFolder(n)
               if (id) onShelf(id)
@@ -361,7 +361,8 @@ function FolioWrite({ routeKey }) {
   const [where, setWhere] = useState(memory?.where ?? (existing ? { collection: existing.collection, id: existing.id } : null))
   /* a new document is Text (plan 65 W3), so it starts empty: Text's starter is no text */
   const [source, setSource] = useState(memory?.source ?? existing?.source ?? starterOf('rich'))
-  const [name, setName] = useState(memory?.name ?? (existing ? existing.file.split('/').pop() : ''))
+  /* the name given with Rename… (none for a stored document: its title is the stored one) */
+  const [name, setName] = useState(memory?.name ?? '')
   /* fxr: a stored document's shelf is its folder, which Home's Move to can change while the tab's memory still holds
      the old one, so the folder it is in wins */
   const [shelf, setShelf] = useState(existing?.shelf ?? memory?.shelf ?? 'drafts')
@@ -418,7 +419,10 @@ function FolioWrite({ routeKey }) {
   const scroller = useRef(null)
   const dirty = useRef(false)
 
-  const title = (isMd && /^#\s+(.+)$/m.exec(source)?.[1]?.trim()) || (isRich && /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(source)?.[1]?.replace(/<[^>]+>/g, '').trim()) || existing?.title || (name ? name.replace(/\.\w+$/, '') : 'Untitled')
+  /* the title (MW3): the first heading while there is one, else the name given with Rename…, else the stored one; each
+     save carries it */
+  const heading1 = (isMd && /^#\s+(.+)$/m.exec(source)?.[1]?.trim()) || (isRich && /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(source)?.[1]?.replace(/<[^>]+>/g, '').trim()) || ''
+  const title = heading1 || (name ? name.replace(/\.\w+$/, '') : '') || existing?.title || 'Untitled'
   const lines = source.split('\n')
   const words = (source.match(/[\p{L}\p{N}’'-]+/gu) ?? []).length
   const shelfLabel = SHELVES.find((s) => s.id === shelf)?.label ?? shelf
@@ -442,7 +446,8 @@ function FolioWrite({ routeKey }) {
         })
         navigate(to, { replace: true })
       } else {
-        await post('save', { file, page, source: isRich ? withFonts(source) : source })
+        const made = await post('save', { file, page, title, source: isRich ? withFonts(source) : source })
+        if (made?.file && made.file !== file) setFile(made.file)
         if (where && shelf !== existing?.shelf) await post('meta', { key: `${where.collection}/${where.id}`, ...(existing?.own ?? {}), shelf })
       }
       dirty.current = false
@@ -454,7 +459,7 @@ function FolioWrite({ routeKey }) {
     const t = setTimeout(save, 1000)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source, shelf, page])
+  }, [source, shelf, page, name])
   useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 30000); return () => clearInterval(t) }, [])
 
   /* undo / redo (13.2): the editor's own history — a shortcut, a paste, Details or an image is one step; typing joins
@@ -681,7 +686,10 @@ function FolioWrite({ routeKey }) {
     navigate(where ? `/${where.collection}/${where.id}` : '/library')
   }
 
-  const body = useMemo(() => embeds(source.replace(/^---\n[\s\S]*?\n---\n?/, ''), urlOf), [source])
+  /* an embed's Media list lands after the first draw (Media.jsx): draw the preview again then */
+  const [listed, setListed] = useState(0)
+  useEffect(() => { const on = () => setListed((n) => n + 1); addEventListener(MEDIA_LISTED, on); return () => removeEventListener(MEDIA_LISTED, on) }, [])
+  const body = useMemo(() => embeds(source.replace(/^---\n[\s\S]*?\n---\n?/, ''), urlOf), [source, listed])
 
   /* 16.2 — any format to any other, from every format, before or after the first save. A saved file changes its
      extension in place (only the ones written here — the library's own Markdown stays Markdown). Text is rich or plain
@@ -698,7 +706,7 @@ function FolioWrite({ routeKey }) {
     const fresh = !source.trim() || source === starterOf(format, ext)
     const next = fresh ? starterOf(to, toExt)
       : to === 'rich' ? (format === 'rich' ? source : toRich(source))
-        : format === 'rich' ? toPlain(withoutFonts(source)) : source
+        : format === 'rich' ? (to === 'md' ? toMd(withoutFonts(source)) : toPlain(withoutFonts(source))) : source
     hist.current = { past: [], future: [], at: 0 }
     const nextExt = to === 'code' || to === 'md' ? toExt : ext
     if (file) {
@@ -717,6 +725,19 @@ function FolioWrite({ routeKey }) {
     setSource(next); setFormat(to); setExt(nextExt)
   }
   const switchText = () => kindOf(format) === 'text' && convertTo(format === 'rich' ? 'txt' : 'rich')
+  /* Version history (MW1, the Editor's window): Restore writes the version over the file (the copy it replaces kept as a
+     version, as any save), then the page takes its text, format and page; Text's page is drawn again (`rev`) */
+  const [rev, setRev] = useState(0)
+  const restore = async (v) => {
+    const w = v.item?.write
+    if (!w || !file || !where) return
+    try { await post('convert', { file, ext: w.ext, page: w.page ?? {}, source: w.source ?? '' }) } catch (e) { setState(`Not restored — ${e.message}`); return }
+    const doc = findDoc(where.collection, where.id)
+    hist.current = { past: [], future: [], at: 0 }
+    dirty.current = false
+    setSource(doc.source); setPage(doc.page ?? {}); setFormat(doc.format); setExt(doc.ext); setFile(doc.file); setName('')
+    setSaved(Date.now()); setRev((n) => n + 1)
+  }
 
   const showSource = !isMd || mode !== 'preview'
   const showPreview = isMd && mode !== 'write'
@@ -748,7 +769,7 @@ function FolioWrite({ routeKey }) {
   /* ── the one shell (W16): every format hands in its own parts — `m` — and wears the same chrome ── */
   const shell = (m) => {
     /* the file's rows: the File menu, and the file name's own menu in the library rail's header */
-    const fileRows = [['New document…', () => navigate('/new')], ['Rename…', file ? null : () => { const n = prompt('File name', name || fileName); if (n != null) setName(n.trim()) }], ['Save', save, '⌘S'], [`Export .${extension}`, exportMd], '-', ['Back to library', done]]
+    const fileRows = [['New document…', () => navigate('/new')], ['Rename…', heading1 ? null : () => { const n = prompt('File name', name || fileName); if (n != null && n.trim()) { dirty.current = true; setName(n.trim()) } }], ['Save', save, '⌘S'], [`Export .${extension}`, exportMd], '-', ['Version history…', file ? openVersions : null], '-', ['Back to library', done]]
     const menus = [
       ['File', fileRows],
       ['Edit', [['Undo', m.undo, '⌘Z'], ['Redo', m.redo, '⇧⌘Z'], '-', ...m.edit, '-', ['Find & replace', () => setFinding(true), '⌘F']]],
@@ -806,7 +827,7 @@ function FolioWrite({ routeKey }) {
         /* 4 of lead in place of the field's 12 (it has no fill at rest); lit while its menu is open, the selected tile and
            its text (Figma's, the split button's) */
         className={`${RAIL_ZOOM_LIT} shrink-0 pl-1!`} />
-        : m.zoom && <DropdownUnder tone="grey" ariaLabel="Zoom" value={m.zoom.value} onChange={m.zoom.set} options={steps.map((n) => ({ value: n, label: `${n}%` }))}
+        : m.zoom && <Dropdown variant="kolbox" tone="grey" ariaLabel="Zoom" value={m.zoom.value} onChange={m.zoom.set} options={steps.map((n) => ({ value: n, label: `${n}%` }))}
         /* 4 of lead in place of the field's 12 (it has no fill at rest), or 100% does not fit beside three formats at 240 */
         className={`${RAIL_ZOOM} shrink-0 pl-1!`} />}
     </>
@@ -849,7 +870,7 @@ function FolioWrite({ routeKey }) {
             <div className="flex min-h-0 flex-1 flex-col">{m.surface}</div>
           </CanvasTheme.Provider>
           {!hidden.foot && <StatusBar left={`${m.stats.words} words      ${m.stats.chars} characters      ${m.stats.lines} ${isRich ? 'paragraphs' : 'lines'}`}>
-            {kindOf(format) === 'code' && <DropdownUnder tone="grey" size="xs" ariaLabel="Language" value={isMd ? 'md' : ext} disabled={!canConvert} onChange={(e) => convertTo('code', e)} options={LANGUAGES.map(([value, label]) => ({ value, label }))} />}
+            {kindOf(format) === 'code' && <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Language" value={isMd ? 'md' : ext} disabled={!canConvert} onChange={(e) => convertTo('code', e)} options={LANGUAGES.map(([value, label]) => ({ value, label }))} />}
             {m.status}
           </StatusBar>}
         </div>
@@ -885,17 +906,17 @@ function FolioWrite({ routeKey }) {
     toolbar: isMd ? <>
       {/* the mode tabs sit on the toolbar's bottom rule (13.1) */}
       <TabsRow variant="kolbox" tabs={[{ value: 'write', label: 'Write' }, { value: 'split', label: 'Split' }, { value: 'preview', label: 'Preview' }]} value={mode} onChange={setMode} className="mr-8 shrink-0" />
-      <DropdownUnder tone="grey" ariaLabel="Heading" value={<span className="flex items-center gap-2"><Icon name="heading-6" />Heading</span>} onChange={heading} options={[...[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `Heading ${n}` })), { value: 0, label: 'Body text' }]}
+      <Dropdown variant="kolbox" tone="grey" ariaLabel="Heading" value={<span className="flex items-center gap-2"><Icon name="heading-6" />Heading</span>} onChange={heading} options={[...[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `Heading ${n}` })), { value: 0, label: 'Body text' }]}
         className="shrink-0" />
       {SHORTCUTS.slice(1).map((sc) => <Tool key={sc.label} icon={sc.icon} onMouseDown={(e) => e.preventDefault()} onClick={() => shortcut(sc)}>{sc.label}</Tool>)}
       <Tool icon="image" onClick={() => setPicking(true)}>Image</Tool>
     </> : format === 'txt' ? <>
-      <Tool onClick={switchText} title="⇧⌘T">Make Rich Text</Tool>
+      <Tool onClick={switchText}>Make Rich Text</Tool>
       <p className="ml-2 text-help text-muted">Plain text — no formatting, nothing to preview.</p>
     </> : <>
-      {codeTools.map(([label, fn, keys]) => <Button variant="kolbox" key={label} title={keys} onClick={fn}>{label}</Button>)}
+      {codeTools.map(([label, fn]) => <Button variant="kolbox" key={label} onClick={fn}>{label}</Button>)}
       <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-      <Button variant="kolbox" iconLeft="search" onClick={() => setCommands(true)} title="⇧⌘P or F1">Commands</Button>
+      <Button variant="kolbox" iconLeft="search" onClick={() => setCommands(true)}>Commands</Button>
     </>,
     status: isCode ? <>
       <Button variant="kolbox" tone="ghost" onClick={cm((v) => { openLintPanel(v); nextDiagnostic(v) })} title="Go to the next problem">
@@ -964,7 +985,7 @@ function FolioWrite({ routeKey }) {
         the saved line are the library rail's header, Export the rail top's, Done is File › Back to library, the shelf
         is Document's; the old block is in _tmp/2026-11-28-plan65/retired/Writer.before-two.jsx.txt */}
     {isRich
-      ? <Rich key={routeKey} source={source} sheet={page} onSheet={onPage} find={find} repl={repl} matchCase={matchCase} onFind={() => setFinding(true)} onSave={save} onPlain={switchText}
+      ? <Rich key={`${routeKey}:${rev}`} source={source} sheet={page} onSheet={onPage} find={find} repl={repl} matchCase={matchCase} onFind={() => setFinding(true)} onSave={save} onPlain={switchText}
           onInput={(html) => { if (html === source || (!source && html === '<p><br></p>')) return; dirty.current = true; setSource(html) }}>
           {(r) => shell({ ...r, edit: r.menus.edit, insert: r.menus.insert, format: r.menus.format, view: r.menus.view, help: [...r.menus.help, ['Make Plain Text', null, '⇧⌘T']] })}
         </Rich>
@@ -995,6 +1016,7 @@ function FolioWrite({ routeKey }) {
       {drop && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-40 w-1/2 border-2 border-accent bg-accent-tint" />}
       </div>
 
+      <VersionsHost fileId={file ? where?.id : null} onRestore={restore} />
       {picking && <ImagePicker urlOf={urlOf} onPick={insertImage} onClose={() => setPicking(false)} />}
 
       {keysOpen && <WindowShortcuts sections={sheetOf(formatLabel)} onClose={() => setKeysOpen(false)} />}

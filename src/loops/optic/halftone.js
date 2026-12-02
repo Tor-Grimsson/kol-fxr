@@ -178,7 +178,7 @@ export default {
     { key: 'rotate', label: 'Rotate', type: 'range', min: 0, max: 360, step: 1, default: 0, when: (l) => l.field === 'linear' || l.field === 'noise' },
     { key: 'invert', label: 'Invert', type: 'toggle', default: false },
     { key: 'flow', label: 'Flow', type: 'range', min: -8, max: 8, rMin: 0, rMax: 4, step: 1, default: 1, noRandom: true, tab: 'anim', section: 'Motion' },
-    { key: 'spin', label: 'Spin · turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0, noRandom: true, tab: 'anim', section: 'Motion' },
+    { key: 'spin', label: 'Spin, turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0, noRandom: true, tab: 'anim', section: 'Motion' },
   ],
   draw(ctx, u, w, h, p) {
     renderHalftone(ctx, u, w, h, p)

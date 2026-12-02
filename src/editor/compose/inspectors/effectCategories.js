@@ -12,6 +12,7 @@
  */
 import { filterById } from '../../../filters'
 import { loopById } from '../../../loops/registry'
+import { expandLayer, hasVehicles } from '../layerModel'
 
 const CATEGORIES = [
   { id: 'halftone',   label: 'Halftone',   filterIds: ['fx-halftone-dither', 'fx-ascii', 'fx-bitmap', 'fx-riso', 'fx-growth'] },   /* labs page order: Dither · ASCII · Bitmap; Riso (plan 37 § 6.6) after */
@@ -120,25 +121,30 @@ export const presetPatchFor = (def, value) => ({
 
 /**
  * Which layer types can host an effect, and which can feed a GL engine
- * stage — the ONE rule, read by both the desktop Effects panel and the
- * mobile Effects sheet. It lived inline in EffectsPanel until 2026-08-27,
- * when the mobile sheet needed the same answer; two copies of "can this
- * layer take a filter" is exactly how the two surfaces drift apart.
+ * stage — the ONE rule, read by the Editor's Effects menu, Labs and the
+ * Randomiser. It lived inline in EffectsPanel until 2026-08-27, when the
+ * mobile sheet needed the same answer; two copies of "can this layer take a
+ * filter" is exactly how the surfaces drift apart.
  *
- * Photo layers (video included — a video is a photo layer with
- * srcType:'video') and 2d loops get everything incl. GL engines, since
- * their live pixels feed the engine source. Other effectable types are
- * canvas-only; engine loops can't host effects at all (no GL source path).
+ * THE RULE READS THE LAYER THAT CARRIES THE CHAIN (plan 77 W1). In layer model
+ * 3 a picture is a shape whose fill is an image, and a generator is a fill or a
+ * content row; the renderer draws the first of those as its old layer (the
+ * photo or loop vehicle, compose/layerModel.js expandLayer) and hands it the
+ * whole chain. So a picture or a 2d generator takes the GL engines wherever it
+ * sits, as a photo layer always did; a plain shape, text or path takes the
+ * canvas and pixi tiers. An engine loop takes the canvas and pixi tiers too:
+ * its own canvas is the chain's source (LayerRenderer's EngineLoopLayer), but
+ * never a second GL engine.
  */
 export function effectHost(layer) {
   if (!layer) return { effectable: false, engineHost: false, engineLoop: false }
-  const loopLike = layer.type === 'loop' || layer.type === 'misc'
-  const engineLoop = loopLike && loopById(layer.loopId)?.kind === 'engine'
+  const host = hasVehicles(layer) ? expandLayer(layer).find((v) => v._v !== 'body') ?? layer : layer
+  const loopLike = (l) => l.type === 'loop' || l.type === 'misc'
+  const engineLoop = loopLike(layer) && loopById(layer.loopId)?.kind === 'engine'
+  const engineFed = host.type === 'photo' || (loopLike(host) && loopById(host.loopId)?.kind !== 'engine')
   return {
-    effectable: layer.type === 'photo'
-      || ['shape', 'text', 'pattern', 'path'].includes(layer.type)
-      || (loopLike && !engineLoop),
-    engineHost: layer.type === 'photo' || (loopLike && !engineLoop),
+    effectable: ['photo', 'shape', 'text', 'pattern', 'path'].includes(layer.type) || loopLike(layer),
+    engineHost: engineFed,
     engineLoop,
   }
 }

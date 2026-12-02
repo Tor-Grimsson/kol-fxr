@@ -3,6 +3,7 @@
  * in font units (y up); labels and handles draw in screen pixels. */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { keepView, keptView } from '../../editor/tabs/tabs.js'
 import { caretAt } from '../layout.js'
 import { spiroCubics } from '../engine/stroke.js'
 import { letterNib } from '../engine/index.js'
@@ -27,7 +28,10 @@ export default function Canvas({
 }) {
   const ref = useRef(null)
   const [size, setSize] = useState({ w: 1440, h: 900 })
-  const [tState, setT] = useState(null)
+  /* the lit tab's zoom and pan come back with its project (plan 77 10.1), and are kept as they move; a frame's are its own */
+  const [tState, setT] = useState(() => (frameT ? null : keptView('type')))
+  const restored = useRef(!!tState)
+  useEffect(() => { if (!frameT && tState) keepView({ type: tState }) }, [frameT, tState])
   /* a frame (plan 07, 1.1) hands its own transform: the content is fixed, nothing pans inside */
   const t = frameT || tState
   const drag = useRef(null)
@@ -58,7 +62,10 @@ export default function Canvas({
   }, [])
 
   /* refit when the host asks (a new letter on the artboard, the fit button) */
-  useLayoutEffect(() => { if (fitKey !== undefined) setT(fitRef.current()) }, [fitKey])
+  useLayoutEffect(() => {
+    if (restored.current) { restored.current = false; return } /* the view brought back is not fitted over */
+    if (fitKey !== undefined) setT(fitRef.current())
+  }, [fitKey])
   /* the host asks for a zoom (100%): about the middle of the box */
   const zoomN = zoomTo?.n
   useLayoutEffect(() => {

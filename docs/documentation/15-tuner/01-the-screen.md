@@ -69,6 +69,7 @@ The split button in the left rail's header, and File under the wave mark, hold t
 | Duplicate | A copy named `<name> copy`, opened at once |
 | Open file… | Picks an SVG or an image and opens it as a new form in Modify |
 | Export… | The export frame ([[06-export|export]]) |
+| Version history… | The form's versions (on once it is a file); Restore puts one back and writes it |
 | Back to library | Goes to `#/library` |
 
 The wave mark's View menu holds Generate, Modify, Shape alone (H), Left rail (`[`) and Right rail (`]`). Cmd+K lists five commands of the screen: Generate, Modify, Export…, Open file…, New form.
@@ -95,7 +96,7 @@ There is no Done and no Cancel on this screen. A form is a library file of kind 
 | What | Rule | Code |
 |---|---|---|
 | Cmd+Z | Steps back through the settings of both tabs. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. There is no redo | `createTuneStore` in `src/tune/tune.js` |
-| Reset | A button in Modify's first section (Start here). Puts every setting of the Modify tab back to its start, as one undo step. Generate has no Reset button: Cmd+Z, or move the controls back | `reset` in `src/tune/tune.js`, `TunerPanel` in `src/tune/TunePanel.jsx` |
+| Reset | A button in Modify's first section (Start here) and at the foot of Generate's Randomise section. Puts every setting of the tab on screen back to its start, as one undo step | `reset` in `src/tune/tune.js`, `TunerPanel` and `SystemPanel` in `src/tune/TunePanel.jsx` |
 
 What is a setting: everything in the panels. The form's name, its source file and the reference image are not undone.
 

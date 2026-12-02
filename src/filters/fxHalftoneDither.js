@@ -164,7 +164,9 @@ const INTENSITY_MODES = new Set(['glitch', 'flow', 'edges', 'melt', 'jitter', 'i
 
 export default {
   id: 'fx-halftone-dither',
-  label: 'Dither',
+  /* one name per effect (plan 77 W1, decided for review): 'Dither' is the Dither category's own effect (dither.js); this
+     one takes the name the Live Filters menu already gave it */
+  label: 'Halftone Dither',
   stillKey: stillUnless('sweeps'),   /* moves only through the sweep rig (plan 27 § 1) */
   sweeps: true,   /* stacked sweep rig (sweeps.js) — Effects panel Motion tab */
   params: [

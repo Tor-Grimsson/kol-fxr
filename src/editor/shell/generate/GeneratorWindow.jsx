@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CANVAS_H, CANVAS_W, contentOf, CURVES, familyOf, findLayerDeep, proxied, familyStyles, getTool, openTool, paramsForFamily, rememberStyle, setTool, setUi, splitSection, stepId, ToolPreview, useGeneratorTool, useToolUi, visibleGroups } from '../engine.js'
 import { valueOf } from '../../generate/windows.js'
+import { stillToDataUrl } from '../../lib/stillUpload'
 import { CommitInput } from '../../labs/Params.jsx'
 import Icon from '../../ui/Icon.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
@@ -78,9 +79,8 @@ const imageDrop = (t) => ({
     const f = [...(e.dataTransfer?.files ?? [])].find((x) => x.type.startsWith('image/'))
     if (!f || t.id !== 'generate') return
     e.preventDefault()
-    const r = new FileReader()
-    r.onload = () => { const id = placePhoto(t, r.result); t.setParams((p) => ({ ...p, fKind: 'image', fImgLayer: id, genPreset: null })) }
-    r.readAsDataURL(f)
+    /* downscaled to 2048 webp as a drop on the canvas is (plan 77 1.14) */
+    stillToDataUrl(f).then((src) => { const id = placePhoto(t, src); t.setParams((p) => ({ ...p, fKind: 'image', fImgLayer: id, genPreset: null })) })
   },
 })
 
@@ -413,9 +413,7 @@ export default function GeneratorWindow({ id, onClose }) {
       actions={(
         <div className="mr-1 flex items-center gap-3">
           {expandCtl && (
-            <Tooltip variant="kolbox" label="Expand to editable paths">
-              <Button variant="kolbox" tone="ghost" disabled={!t.canApply} data-control="Expand" onClick={() => { expandAll(); onClose() }}>Expand</Button>
-            </Tooltip>
+            <Button variant="kolbox" tone="ghost" disabled={!t.canApply} data-control="Expand" onClick={() => { expandAll(); onClose() }}>Expand</Button>
           )}
           {styleCtl && (
             <LabeledControl variant="kolbox" horizontal labelWidth="auto" label="Style">

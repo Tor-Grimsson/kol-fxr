@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-11-29
 verified: 2026-11-29
-description: The 23 loop families the registry holds, the 146 loop definitions in them, the 564 presets, the contract a loop follows and how a loop reaches the canvas today.
+description: The 23 loop families the registry holds, the 147 loop definitions in them, the 565 presets, the contract a loop follows and how a loop reaches the canvas today.
 tags:
   - project/kol-fxr
   - domain/generative
@@ -28,6 +28,7 @@ sources:
   - src/loops/contract.js
   - src/loops/taxonomy.js
   - src/loops/gl/catalog.js
+  - src/loops/shape/cubePattern.js
   - src/packs/generators.js
   - src/editor/compose/layerModel.js
   - src/editor/compose/LayerRenderer.jsx
@@ -50,13 +51,13 @@ Read from the registry on 2026-11-29 by loading it and counting.
 | What | Count |
 |---|---|
 | Families (registry groups, `GROUPS`) | 23 |
-| Loop definitions | 146 (135 draw on a 2D canvas, 11 are three.js or shader engines) |
-| Presets (`PRESETS`) | 564 |
+| Loop definitions | 147 (136 draw on a 2D canvas, 11 are three.js or shader engines) |
+| Presets (`PRESETS`) | 565 |
 | Generative types shown in the pickers (`GENERATIVE_TREE`) | 12 |
-| Shape loops in the Simple family (`SHAPE_LOOPS`) | 25 |
+| Shape loops in the Simple family (`SHAPE_LOOPS`) | 26 |
 | Loops held back from the randomiser (`tool: true`) | 1 (Oscilloscope, `math-expression`) |
 
-Every one of the 146 definitions is reached by at least one preset. A type is a row in a picker and may hold several families; see [[05-hierarchy|the content hierarchy]] for the types and categories.
+Every one of the 147 definitions is reached by at least one preset. A type is a row in a picker and may hold several families; see [[05-hierarchy|the content hierarchy]] for the types and categories.
 
 ## The 23 families
 
@@ -68,12 +69,12 @@ Every one of the 146 definitions is reached by at least one preset. A type is a 
 | `pattern` | Pattern (shown as Rules) | Pattern | 1 | 57 | canvas 2D (`pattern-rules`) |
 | `patternloop` | Pattern Loops | Pattern | 0 (presets of `pattern-rules`) | 30 | canvas 2D |
 | `field` | Field | Pattern | 10 | 26 | canvas 2D |
-| `shape` | Simple | Loops | 25 | 59 | canvas 2D |
+| `shape` | Simple | Loops | 26 | 60 | canvas 2D |
 | `math` | Math | Math | 10 | 72 | canvas 2D |
 | `penrose` | Penrose | Penrose | 56 | 48 | canvas 2D simulations |
 | `flow` | Flow | Flow | 6 | 15 | canvas 2D |
 | `lettergap` | Letter gap | Letter Gap | 1 | 3 | canvas 2D |
-| `lineswell` | Line Swell | Line Swell | 17 | 41 | canvas 2D |
+| `lineswell` | Line Swell | Line Swell | 33 | 57 | canvas 2D |
 | `drift` | Drift | Drift | 3 | 18 | engine |
 | `gradients` | Gradients | Gradients | 1 | 22 | engine |
 | `softforms` | Soft forms | Soft Forms | 1 | 12 | engine |
@@ -90,11 +91,12 @@ Every one of the 146 definitions is reached by at least one preset. A type is a 
 
 Notes on the table:
 
-- The Loops column sums to 146 by the loop's own `group`. The Penrose family holds 55 simulations plus Game of Life (`life-game`, added to Reaction & Life), 56 in all. Eight of the Penrose simulations are listed under Math (Aizawa, Thomas, Hopf, Clifford, Apollonian, Alpha shape, Barabasi Albert, Maurer rose), which is why Penrose shows 48 presets and Math 72.
+- The Loops column sums to 147 by the loop's own `group`. The Penrose family holds 55 simulations plus Game of Life (`life-game`, added to Reaction & Life), 56 in all. Eight of the Penrose simulations are listed under Math (Aizawa, Thomas, Hopf, Clifford, Apollonian, Alpha shape, Barabasi Albert, Maurer rose), which is why Penrose shows 48 presets and Math 72.
 - Pattern, Pattern Loops and Field share the type Pattern, with Rules for `pattern`. Pattern Loops has no loop of its own: its presets drive the same `pattern-rules` loop.
 - The 3D Scene type holds six families: Primitive (`scene`), Ribbon, Forms, Environment, Abstract and Soft forms (`softforms3d`).
 - Optic, Para-type, Modulator and Distressor are not Generative types. Optic is listed under Effects, Pattern in Labs; Para-type belongs to `MISC_TREE`; Modulator and Distressor are the two entries of Labs' Vector section.
-- Line Swell holds 17 loops: 9 forms (Swell, Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex) and 8 moving or still boards (Wave loop, Keys loop, Spikes, Ribbon, Center bars, Capsules, Band, Manual home). See [[06-generate-styles|Generate styles and Line Swell]].
+- Simple holds two loops on the Atlas cube mechanism, both under Grids. Cube lattice (`cube-lattice`) is the boards' full control set on a clock that always closes. Cube pattern (`cube-pattern`) is Atlas Pattern 06 with its 13 controls: its clocks run free at the board's rates on fxr's clock, and Loop snaps them to whole cycles of the transport's loop length (at margin 0 with whole cubes it also tiles side to side). It draws with the Cube lattice's drawing, and `cubePattern.check.mjs` holds it to the board pixel for pixel.
+- Line Swell holds 33 loops: 25 forms (Swell, Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex; the Gen page's Sun, Steps, Keys, Hex, Ridge, Glyph, Pulse, Telescope, Taper, Dash, Piano shape half and Piano shape; the Image page's Upload, Relief and Inverted; Gradient) and 8 moving or still boards (Wave loop, Keys loop, Spikes, Ribbon, Center bars, Capsules, Band, Manual home). See [[06-generate-styles|Generate styles and Line Swell]].
 
 ## The 11 engines
 
@@ -131,7 +133,7 @@ The registry then adds shared params once, at load:
 | Fold | Params added | Added to |
 |---|---|---|
 | Time shape | Time, Speed, Phase (`vpTime`, `vpSpeed`, `vpPhase`) | every definition except Penrose and the still ones |
-| Viewport camera | Spin, Zoom, Pulse, Wobble, Rate (`vpSpin`, `vpZoom`, `vpPulse`, `vpWobble`, `vpRate`) | the 25 shape loops, `pattern-rules`, and the field, Penrose, distress, paratype and modulator groups (2D only) |
+| Viewport camera | Spin, Zoom, Pulse, Wobble, Rate (`vpSpin`, `vpZoom`, `vpPulse`, `vpWobble`, `vpRate`) | the 26 shape loops, `pattern-rules`, and the field, Penrose, distress, paratype and modulator groups (2D only) |
 | Orbit | an `orbit` toggle | every definition that has a drag rig |
 | 3D zoom | the camera distance or field of view, relabelled 3D zoom | the 3D engines |
 
@@ -162,13 +164,14 @@ The loop picker, the Generative submenu of Tools and Labs' left rail all read `G
 | `src/loops/contract.js` | the loop contract, `loopDefaults`, the viewport fold on shape and pattern loops |
 | `src/loops/taxonomy.js` | `GENERATIVE_TREE`, `MISC_TREE`, `PICKER_TREE`, `LEGACY_GROUP_LABELS` |
 | `src/loops/about.js` | a one-line basis for each loop, shown behind the info button |
-| `src/loops/shape/presets.js` | `SHAPE_LOOPS` (25), `SHAPE_PRESETS` |
+| `src/loops/shape/presets.js` | `SHAPE_LOOPS` (26), `SHAPE_PRESETS` |
+| `src/loops/shape/cubePattern.js` | the Cube pattern: its clocks, Loop, and the 13 controls; draws with `drawCubeLattice` in `cubeLattice.js` |
 | `src/loops/field/presets.js` | the 10 field loops |
 | `src/loops/penrose/presets.js` | 55 simulations (15 in `protos/`, 40 in `round2/`) |
 | `src/loops/math/presets.js` | the Math loops and presets |
 | `src/loops/flow/presets.js` | Flow and Letter gap |
 | `src/loops/gl/catalog.js` | `GL_GROUPS`, `GL_LOOPS`, the engine presets |
-| `src/generate/lineSwell/labs.js` | the 17 Line Swell loops and their 41 presets |
+| `src/generate/lineSwell/labs.js` | the 33 Line Swell loops and their 57 presets |
 | `src/packs/generators.js` | registers the generators pack into the editor core |
 | `src/editor/compose/layerModel.js` | `LAYER_MODEL`, `FILL_TYPES`, `FILL_SOURCES`, `fillOf` |
 | `src/editor/ui/PopoverPaint.jsx` | the Fill picker's Pattern body with the Generator source |
@@ -176,4 +179,5 @@ The loop picker, the Generative submenu of Tools and Labs' left rail all read `G
 
 ## History
 
-- 2026-11-29: rewritten from `01-loop-layer`. The old picker files `LoopPicker.jsx` and `LoopFields.jsx` are still imported by the generators pack but are not the mounted pickers; Labs' `Generative.jsx` is.
+- 2026-11-29: the Cube pattern joins Simple, Grids (plan 76 W5): one loop and one preset.
+- 2026-11-29: rewritten from `01-loop-layer`. The old picker files `LoopPicker.jsx` and `LoopFields.jsx` were not the mounted pickers (Labs' `Generative.jsx` is); they left the tree with plan 77 W1.

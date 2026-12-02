@@ -110,7 +110,7 @@ Several frames export as several videos in one `.zip`, one after another.
 ![[export-window-video-length-rate.png]]
 *The Video tab in the browser: Length, Rate and Warm up under Scale.*
 
-The Output window's **Export loop (webm)** is the same `render()` for the active frame: one loop at 30 fps, no warm up, no cancel, with its own `Baking loop…` window, writing `compose-loop-<w>x<h>-<time>.webm`. There is one bake now, so a clip moves in both.
+The Output window's **Export loop (webm)** is the same `render()` for the active frame: one loop at 30 fps, no warm up, no cancel, with its own `Baking loop…` window, writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21). There is one bake now, so a clip moves in both.
 
 ### In the Mac app
 

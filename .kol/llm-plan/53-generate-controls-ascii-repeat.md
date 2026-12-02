@@ -35,7 +35,7 @@
 - **Flow** warp: a smooth noise vector field displaces the grid like fabric. **Interference**: two radial sine sources summed (moiré), plus a floor so the faint dots stay.
 - **Acceptance:** slipstream and interference ≥ 90 %; interference draws ≥ 1 dot in ≥ 95 % of grid cells (the floor).
 
-### 1.6 — Moiré controls — TALK
+### 1.6 — Moiré controls — TALK — STALE 2026-11-29 (plan 77): Moiré is a Line Swell form (plan 76)
 - Figma's Moire as a reference: line count, scale, RGB split, line offset, warp origin. Rule: its own style, or presets on the line screen.
 
 ## W2 — One ASCII style (fields, data, text started as ASCII)

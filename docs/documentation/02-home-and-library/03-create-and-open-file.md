@@ -34,7 +34,7 @@ The **Create** button (top right of Home) opens a menu of 9 rows in two groups. 
 | 1 | New file | An empty Editor file: no layers, in today's frame and layer models, so it opens as an empty page. Takes the aspect set in Settings as the default unless that is "custom" | `#/editor`, kind Editor |
 | 2 | New motion | An empty Labs file (intent whole, no palette, the same default aspect) | `#/labs`, kind Labs |
 | 3 | New patch | A Monitor patch named "Untitled" built from Monitor's empty patch, 1:1 | `#/monitor/<id>`, kind Monitor |
-| 4 | New document | A Write file: Markdown (`md`), empty source, title "Untitled", 1:1 | `#/write/<id>`, kind Write |
+| 4 | New document | A Write file: Text (`html`), empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
 | 5 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
 | 6 | New tuned form | A Tuner form in Generate named "Untitled N", N counted the same way | `#/tune/<id>`, kind Tuner |
 | 7 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
@@ -80,7 +80,7 @@ Row 9 uses the folder picker, reads `fontinfo.plist` and every `.glyph` file in 
 
 A card's Download button and the file rail's Download write the **portable file** `<name>.kol.json`: the engine's settings envelope (`page` `kol-design-editor`, `version` 1, `spec`), every photo or clip inside it as data. It is what row 5 reads back. How a file is stored is in [[../03-files-and-accounts/INDEX|files and accounts]].
 
-The Library's Download is a different file: it writes `<name>.json` holding the name and the spec, with no envelope, so Open file does not accept it (it says "Not a KOL file"). See [[04-library|the Library]].
+The Library's Download writes the same portable file (plan 77 1.4), so a Library example downloaded opens again here. See [[04-library|the Library]].
 
 ## Code map
 

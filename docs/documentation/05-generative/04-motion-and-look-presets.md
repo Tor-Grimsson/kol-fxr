@@ -43,7 +43,7 @@ A motion or look preset is a named patch over a loop's raw sliders. It is a quic
 | Frame | Animation | Motion | 99 loops (5 with their own table, 94 on the viewport table) |
 | Form | Animation | Motion | the same 99 |
 
-The other 47 of the 146 loops have no motion table: the 17 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 11 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
+The other 47 of the 147 loops have no motion table: the 17 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 11 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
 
 ## Frame and Form
 
@@ -64,7 +64,7 @@ A loop's motion splits in two. Frame means the whole picture moves (spin, pan, f
 | `math-field` | `kind` is complex | Static, Cycle, Turn, Breathe, Rush | Static, Rings, Pulse, Fast |
 | any loop with `vpSpin` (94 loops) | | Static, Spin, Spin x2, Push in | Static, Pulse, Wobble, Breathe |
 
-The 94 on the viewport table are the 25 shape loops, the 56 Penrose loops, the 10 field loops and one each of paratype, modulator and distress. The viewport table writes `vpSpin` and `vpZoom` for Frame, and `vpPulse` and `vpWobble` for Form.
+The 95 on the viewport table are the 26 shape loops, the 56 Penrose loops, the 10 field loops and one each of paratype, modulator and distress. The viewport table writes `vpSpin` and `vpZoom` for Frame, and `vpPulse` and `vpWobble` for Form.
 
 ## Look
 

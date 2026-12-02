@@ -81,7 +81,7 @@ R resets and Shift R rolls everything with the effect chain, the same keys as La
 
 ## What it keeps
 
-Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both (`buildSpec`, `src/editor/compose/useComposeFile.js`). The Library has a Randomiser tab listing the same 654 preset pool as Labs (564 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
+Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both (`buildSpec`, `src/editor/compose/useComposeFile.js`). The Library has a Randomiser tab listing the same 655 preset pool as Labs (565 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
 
 ## A phone
 

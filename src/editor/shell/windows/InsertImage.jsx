@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { stillToDataUrl } from '../../lib/stillUpload'
 import { CANVAS_H, CANVAS_W, isTyping, matchCombo, shortcutById, useComposeState } from '../engine.js'
 
 /* Insert image (round 3, 4.1), as the real ActionBar does it: the computer's file picker, then the picked image as a
@@ -26,18 +27,17 @@ export function InsertImageHost() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
+    /* downscaled to 2048 webp as a drop is (lib/stillUpload.js, plan 77 1.14): the raw photo filled the library's quota */
+    stillToDataUrl(file).then((src) => {
       const img = new Image()
       img.onload = () => {
         if (!img.naturalWidth || !img.naturalHeight) return
         const k = Math.min(1, 720 / img.naturalWidth, 720 / img.naturalHeight)
         const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k)
-        addLayer('photo', { src: reader.result, x: Math.round((CANVAS_W - w) / 2), y: Math.round((CANVAS_H - h) / 2), w, h, fit: 'cover' })
+        addLayer('photo', { src, x: Math.round((CANVAS_W - w) / 2), y: Math.round((CANVAS_H - h) / 2), w, h, fit: 'cover' })
       }
-      img.src = reader.result
-    }
-    reader.readAsDataURL(file)
+      img.src = src
+    })
   }
   return <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPick} data-insert-image />
 }

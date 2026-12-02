@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Dropdown, LabeledControl, Slider, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, LabeledControl, Slider } from '@kolkrabbi/kol-component'
 import StepList from './StepList'
 import { useComposeState } from '../state'
 import { useLayerEdit } from '../useLayerEdit'
@@ -230,12 +230,12 @@ export default function SoftformsLayers({ layer }) {
       )}
 
       {!is3d && (
-        <Tooltip label="Edit forms on the canvas (click to select, drag to move, corners to scale, knob to rotate)"><Button aria-label="Edit forms on the canvas (click to select, drag to move, corners to scale, knob to rotate)"
+        <Button aria-label="Edit forms on the canvas (click to select, drag to move, corners to scale, knob to rotate)"
           tone="primary" size={cs} className="w-full"
           onClick={() => window.dispatchEvent(new CustomEvent('kol:softform-edit', { detail: { id: layer.id, index: Math.max(0, sel) } }))}
         >
           Edit forms on canvas
-        </Button></Tooltip>
+        </Button>
       )}
 
       {selForm && (

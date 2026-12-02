@@ -88,7 +88,7 @@ Clicking the dot opens a menu 220 wide of 17 rows. It only picks; shaping is on 
 | 14 sources | Time, Mouse X, Mouse Y, Pointer over layer X, Pointer over layer Y, LFO sine, LFO triangle, LFO square, Expression, Audio level, Audio bass, Audio mid, Audio high, MIDI CC. Each writes `{ bind: 'mod', source, transform: { range: [min, max] } }`, the row's own range |
 | Joystick | The 16 pad sources as one row. It binds `pad-leftX`; Learn on the Modulation card re-points it |
 
-2 + 14 + 1 = 17. The menu's labels use a comma where the registry's labels have a middle dot ("LFO, sine"). Picking Audio or MIDI also asks the browser for the microphone or MIDI access (`ensure`), on the click.
+2 + 14 + 1 = 17. The registry's labels use a comma ("LFO, sine", "Pad, Left stick X"), on the dot's menu and the Learn row alike. Picking Audio or MIDI also asks the browser for the microphone or MIDI access (`ensure`), on the click.
 
 ## The sources
 

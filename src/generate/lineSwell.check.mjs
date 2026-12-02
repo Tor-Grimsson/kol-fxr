@@ -4,7 +4,7 @@
  * defaults (another control holds them off there, as on his canvas: a letter while the shape is not a letter). */
 import assert from 'node:assert/strict'
 import { SPEC, defaultsOf, drawForm, colorsOf } from './lineSwell/index.js'
-import * as LS from './lineSwell/source.js'
+import * as LS from './lineSwell.first.fixture/source.js'
 import { renderGenerate } from './index.js'
 import { marksD } from './geom.js'
 

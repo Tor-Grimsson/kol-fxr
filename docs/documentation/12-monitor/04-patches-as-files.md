@@ -131,7 +131,7 @@ The Library page has seven tabs, EDITOR, LABS, RANDOMISER, MORPH, MONITOR, TYPE 
 | A card | Name, and in the file rail its Modules and Cables counts |
 | Open | `#/monitor/<name>`, the patch by its name, not a file |
 | Duplicate | Makes your own file, `<name> copy` |
-| Download | Writes `{ name, mode, ..., patch }` as `<name>.json` |
+| Download | Writes the portable file `<name>.kol.json` (`files/portable.js`), which Open file reads back as a patch |
 
 The examples are, in the order the Library lists them: `init`, `morph`, `trail-spin`, `morph-wave`, `melody`, `breathing`, `pendulum`, `kraftwerk`, `seq-geo`, `color-cycle`, `color-steps`, `sh-color`, `matrix`, `rhythm`, `vca-pulse`, `metallic`, `echo-trail`, `wash`, `solarize`, `staircase`, `wire-color`, `system`, `70s`, `radial`, `modulator`, `magneto`, `genLofi`, `genHifi`, `consoleMixer`, `rutt-etra`, `slit-echo`, `raster`, `wireframe`, `dither`, `filter`, `life`, `lineGen`, `smx3`, `filmstrip`, `kaleidoscope`, `qvcaSynth`.
 
@@ -139,7 +139,7 @@ The examples are, in the order the Library lists them: `init`, `morph`, `trail-s
 
 Home's Open file… takes a `.json` that Monitor's Export wrote. `readPortable` in `src/editor/files/portable.js` calls a JSON a Monitor patch when it has no `page` key and has a `rows` or a `connections` array. The file is made into a patch named by its `name`, or by the file's name without `.json`, with the file's `description` and the whole export as `patch.data`; it goes into the folder on screen and opens on the rack.
 
-A card downloaded from the Library does not read back this way: the Library's download is `{ name, mode, patch: { data } }`, with no top level `rows`, so Open file says "Not a KOL file". Home's own download of a stored patch is the library's portable `.kol.json` and does read back.
+A card downloaded from the Library reads back too: since plan 77 1.4 the Library's download is the same portable `.kol.json` Home's download writes.
 
 ## The sub-address
 

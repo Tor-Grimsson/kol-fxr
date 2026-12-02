@@ -57,7 +57,7 @@ Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|th
 | Defaults | Default aspect | Yes | Yes | `defaultAspect` |
 | Defaults | Loop theme | When the generators are loaded | When the generators are loaded | `defaultTheme` |
 | Defaults | Clip to frame | Yes | Yes | `clipToFrame` |
-| Defaults | Modulation dots | Yes, the bind dots switch | Yes, but see the known gap | `kol-editor-show-dots` on the editor, `labsModDots` elsewhere |
+| Defaults | Modulation dots | Yes, the bind dots switch | Yes, the same switch | `kol-editor-show-dots`, the M key's |
 | Canvas | Grab (C) | Yes | No | `grab` |
 | Canvas | Interactions | Yes | No | `interactions` |
 | Canvas | Zoom lock (Z) | Yes | No | `zoomLock` |
@@ -81,7 +81,7 @@ Default aspect offers every aspect but Custom: 1:1, 4:5, 3:5, 9:16, 5:4, 5:3, 16
 | `defaultTheme` | `kol` | The loop palette new loop layers start with. Not the interface theme |
 | `autoplay` | false | The transport plays on load |
 | `clipToFrame` | true | New layers and exports crop to the aspect frame |
-| `labsModDots` | false | The bind dots switch the shorter row set writes |
+| `labsModDots` | false | Read by nothing; the Modulation dots row writes `kol-editor-show-dots` on every screen |
 | `rollScopes` | `{}` | Randomize all: scope id to on or off; absent means the default (look on, motion off) |
 | `rollEffects` | true | Randomize all also rolls the effect chain. Both are set in the roll scopes dialog in Labs |
 | `defaultLoopSeconds` | 4 | The loop length seeded at Labs boot |
@@ -92,22 +92,17 @@ Default aspect offers every aspect but Custom: 1:1, 4:5, 3:5, 9:16, 5:4, 5:3, 16
 | `style` | `default` | `default` or `kolbox`; the host reads it |
 | `writePage` | null | What a new document's page starts with: `{ paper, ink, margins: { l, r, t, b } }` |
 
-A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins when it arrives and every later write goes through to it. `src/App.jsx` does not attach one, so the browser's copy is the only copy.
+A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins when it arrives and every later write goes through to it. `src/App.jsx` attaches the account's `prefs.settings` while signed in (plan 77 1.5): at sign-in the account's copy lands and wins, an account with none takes this browser's, and every change goes up. Signed out, the browser's copy is the only copy.
 
 ## The theme
 
-Two independent keys, both written by the Settings window and both read before first paint so the page does not flash.
+One key, written by the Settings window and read before first paint so the page does not flash. The theme variant is always `kolbox`: `src/main.jsx` stamps `data-theme-variant` on `<html>` (the Theme row left with plan 77 1.19).
 
 | Key | Values | Set by | Read by |
 |---|---|---|---|
-| `kolbox-theme-variant` | `kolcore`, `kolbox`, `minimal`, `folio` | Theme row; sets `data-theme-variant` on `<html>` | `src/main.jsx` line 12 stamps it before the stylesheet loads; `kolbox` when none |
-| `kol-theme` | `dark`, `light`, `system` | Mode row; sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system | The boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`) |
+| `kol-theme` | `dark`, `light`, `system` | Mode row; sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system | The boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`), and the line after it that drops `data-theme` for a saved `system` |
 
 `<html>` starts as `data-theme="dark"` (`index.html` line 2). Write's own palette, accent and reading size are Write's viewer state under `folio-demo-4`, not these keys ([[06-storage-map|the storage map]]).
-
-### Known gap
-
-On the shorter row set, Modulation dots writes `labsModDots`, and nothing in `src/` reads that field; the bind dots are driven by `kol-editor-show-dots`, which only the Editor's row sets. On every screen but the Editor, Labs included, the switch changes a value no screen uses (in Labs the M key toggles `kol-editor-show-dots`).
 
 ## Code map
 

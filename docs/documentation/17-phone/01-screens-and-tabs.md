@@ -21,6 +21,7 @@ sources:
   - src/editor/mobile/screens/HomePhone.jsx
   - src/editor/mobile/screens/ScreenLanding.jsx
   - src/editor/mobile/screens/AppCarousel.jsx
+  - scripts/stills.mjs
   - src/editor/mobile/screens/ScreenSearch.jsx
   - src/editor/mobile/screens/ScreenActivity.jsx
   - src/editor/mobile/screens/ScreenMirror.jsx
@@ -92,7 +93,7 @@ Every file in the library, newest first, in one list (`[...files].sort(modified)
 
 A first visit shows a card over Recents, "Review, share, and export on the go", with Got it. The flag `kolbox.phone.got-it` (localStorage) keeps it away once pressed. An empty library shows "No files found".
 
-Search's "Designs" list is the carousel's File card: `#/home/designs` draws Search opened on Designs, the files that are not Labs, Morph, Randomiser, Monitor, Write or Type files.
+Search's "Designs" list is the carousel's File card: `#/home/designs` draws Search opened on Designs, the files that are not Labs, Morph, Randomiser, Monitor, Write, Type or Tuner files.
 
 ## The landing
 
@@ -100,6 +101,8 @@ Search's "Designs" list is the carousel's File card: `#/home/designs` draws Sear
 *The landing at 390 by 844: the wave mark top left, Open top right, the arrows and breadcrumb at the foot.*
 
 The bare address opens `#/home/start` on a phone and on a desk (`KolboxView.jsx`). It is a row of cards on a dark ground, no title, no bar. A card is an app's still picture over its label and icon.
+
+The stills come in two sets. Under 768 a card shows the phone's own screen, shot at 390 by 844 from the screen that card opens on a phone (Home is Recents with the tab bar, File the Designs list) and drawn whole in the card's square box (`public/previews/apps/phone/`). On a desk it shows the desk's screen, shot at 1200 by 1200 (`public/previews/apps/`). `pnpm stills` reshoots both from a running `vite preview` (`pnpm build && pnpm preview` first; give it the address if it is not `http://localhost:4173/`), in a fresh dark browser with Home's 14 example files, the clock stopped at one moment so the same screen gives the same picture (`scripts/stills.mjs`).
 
 | Part | Does |
 |---|---|
@@ -115,17 +118,17 @@ The 9 cards, in order (`APPS` in `AppCarousel.jsx`): Home, File, Labs, Morph, Ra
 ![[phone-file-view-only.png]]
 *A design opened on a phone: the page, drawn by the editor's renderer, under the back button, the title pill and the actions pill.*
 
-Under 768 `#/editor` is `ScreenFile`, not the Editor. The page is drawn by the editor's own renderer (`MobileCanvasContent`) and nothing on it takes a press.
+Under 768 `#/editor` is `ScreenFile`, not the Editor. The page is drawn by the editor's own renderer (`MobileCanvasContent`) on a stage the canvas's size, as the desk's, so a layer that covers the stage (a background) draws; nothing on it takes a press. The actions pill stands 20 in from the right edge, as Back stands from the left.
 
 | You can | How |
 |---|---|
 | Look at the page, fitted to the width | Opens fitted, 16 a side |
 | Pan and zoom | One finger pans, two pinch |
 | Change page | The title pill (file name over page name) opens the page list |
-| Go back | The round button top left, to `#/home` |
+| Go back | The round button top left, back to where the file was opened from (`#/home` when the tab opened on it) |
 | Copy link, Share link | The More menu; the link is `/?open=<id>#/editor` |
 | Invite | More, opens Settings on the account's rows |
-| View prototypes | More, opens `/output?open=<id>` |
+| View prototypes | More, or the round Device button bottom right; opens `/output?open=<id>` |
 | Open the editor anyway | More; lets the real Editor through for this visit |
 
 | You cannot | Because |
@@ -134,7 +137,7 @@ Under 768 `#/editor` is `ScreenFile`, not the Editor. The page is drawn by the e
 | Save | The file loads with the draft off (`persistDraft={false}`); nothing is written |
 | Comment | The Comments rail opens and is always empty; fxr keeps no comments |
 
-Controls that look live and do nothing: Hide comments in More (no handler) and the round Device button bottom right (no handler); the first-visit hint "Tap & hold anywhere on the canvas to add a comment" (flag `kolbox.phone.file-tip`) names a gesture that adds nothing.
+More has no Hide comments and there is no first-visit hint about tapping to comment: fxr keeps no comments, so neither had anything to act on (plan 77 W1).
 
 ## Signing in on a phone
 
@@ -148,6 +151,7 @@ The avatar on Recents is the way in. Signed out it shows a person glyph and open
 | `src/editor/mobile/screens/HomePhone.jsx` | Recents, the tab switch (`tabOf`), Create and long-press menus, Got it |
 | `src/editor/mobile/screens/ScreenLanding.jsx` | The landing and its controls |
 | `src/editor/mobile/screens/AppCarousel.jsx` | The looping row, `APPS` |
+| `scripts/stills.mjs` | `pnpm stills`: reshoots the cards' phone and desk stills |
 | `src/editor/mobile/screens/ScreenSearch.jsx` | Search and the list places |
 | `src/editor/mobile/screens/ScreenActivity.jsx` | Activity |
 | `src/editor/mobile/screens/ScreenMirror.jsx` | Mirror |

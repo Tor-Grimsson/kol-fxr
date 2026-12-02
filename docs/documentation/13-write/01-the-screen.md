@@ -109,7 +109,7 @@ The seven menus are under the wave mark, with the app's own rows after them.
 
 | Menu | Rows |
 |---|---|
-| File | New document…, Rename… (before the first save only), Save `⌘S`, Export `.ext`, Back to library |
+| File | New document…, Rename… (while the document has no heading), Save `⌘S`, Export `.ext`, Version history… (after the first save), Back to library |
 | Edit | Undo, Redo, Cut, Copy, Select all and Find & replace `⌘F`; Markdown and Code also have Paste |
 | Insert | By format: see [[02-text\|Text]] and [[03-code-and-markdown\|Code and Markdown]] |
 | Format | Text and Code, Make Plain Text or Make Rich Text `⇧⌘T`, then the format's own rows |

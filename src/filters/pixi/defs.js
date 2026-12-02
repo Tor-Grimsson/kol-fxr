@@ -129,7 +129,7 @@ export const PIXI_FILTERS = [
   ] },
 
   // ── Artistic ───────────────────────────────────────────────────────────
-  { id: 'filter-ascii', label: 'ASCII', kind: 'pixi', group: 'artistic', params: [
+  { id: 'filter-ascii', label: 'ASCII Grid', /* one name per effect (plan 77 W1): 'ASCII' is fx-ascii's */ kind: 'pixi', group: 'artistic', params: [
     range('size', 'Size', 2, 20, 1, 8),
     toggle('replaceColor', 'Replace color', false),
   ] },

@@ -5,7 +5,7 @@ status: active
 updated: 2026-11-29
 verified: 2026-11-29
 audience: internal
-description: What closes a piece of work in this repo: the build, the 34 check files, the docs check, the walk of the built app, where pictures and scratch go, and the rule that nothing is deleted.
+description: What closes a piece of work in this repo: the build, the 49 check files, the docs check, the walk of the built app, where pictures and scratch go, and the rule that nothing is deleted.
 tags:
   - project/kol-fxr
   - domain/operations
@@ -33,7 +33,7 @@ A piece of work is closed when the gates below pass and its pictures and scratch
 | Gate | Command | Passes when |
 |---|---|---|
 | Build | `pnpm build` | Vite builds `dist/` without an error |
-| Checks | `pnpm checks` | all 34 check files exit 0; it prints `all checks green` |
+| Checks | `pnpm checks` | all 49 check files exit 0; it prints `all checks green` |
 | Docs | `pnpm docs:check` | 0 findings; the docs gate is below |
 | Walk | `pnpm preview` | every screen of the built app opens and the console shows 0 errors |
 
@@ -50,7 +50,7 @@ pnpm build
 
 `package.json` has no `sideEffects` key and must not get one. The app relies on imports that register things (the generator packs), and a `sideEffects` list tells the bundler which imports it may drop. Dev does not drop them, so only a build, then `pnpm preview`, shows the difference.
 
-`vite.config.js` keeps six KOL packages out of the dependency optimizer (`kol-icons`, `kol-component`, `kol-framework`, `kol-brand`, `kol-shell`, `kol-theme`), because they publish JSX and `kol-icons` builds its registry with `import.meta.glob`, which only expands in source files. The two CodeMirror and Markdown groups under `include` are pre-bundled by name so the Write screen does not reload the dev server on first visit.
+`vite.config.js` keeps five KOL packages out of the dependency optimizer (`kol-icons`, `kol-component`, `kol-framework`, `kol-brand`, `kol-theme`), because they publish JSX and `kol-icons` builds its registry with `import.meta.glob`, which only expands in source files. The two CodeMirror and Markdown groups under `include` are pre-bundled by name so the Write screen does not reload the dev server on first visit.
 
 ## 2. Checks
 
@@ -60,46 +60,61 @@ pnpm checks
 
 It runs every `*.check.mjs` under `src/`, sorted by path, each as `node <file>` with its output discarded. It stops at the first failure and prints `FAIL <path>`. To read one file's output, run it alone: `node src/ownership.check.mjs`.
 
-The 34 files, by folder, from each file's own head:
+The 49 files, by folder, from each file's own head:
 
 | Folder | File | What it holds |
 |---|---|---|
-| `src/` (1) | `ownership.check.mjs` | Every name `src/` takes from `@kolkrabbi/*` against the base list of what fxr takes from the design system; exits 1 on a name over the line |
+| `src/` (3) | `middots.check.mjs` | No middot in `src/` with comments taken out, but the drawn characters it lists (ASCII ramps, the pixel font's glyph, a kinetic preset's set text); `--plant` catches 4 of 4 |
+|  | `ownership.check.mjs` | Every name `src/` takes from `@kolkrabbi/*` against the base list of what fxr takes from the design system; exits 1 on a name over the line |
+|  | `tooltips.check.mjs` | A tooltip only on a control with no name of its own: every `Tooltip`, its local wrappers and every `title=` read with Vite's JSX parser; fails on a tip over words (plan 77 W9) |
 | `src/editor/color/` (1) | `palette.check.mjs` | A seed rolls the same palette twice; a roll's colours are one palette; a theme resolves as it did before |
-| `src/editor/compose/` (6) | `autoLayout.check.mjs` | Auto layout's acceptance lines |
-| | `blend.check.mjs` | Blend maths |
-| | `gradient.check.mjs` | Colour at a position on a ramp, handles, gradient SVG |
-| | `layerModel.check.mjs` | The migration to layer model 3 |
-| | `shapeMath.check.mjs` | Shape maths, the arc cases |
-| | `stroke.check.mjs` | Stroke and expand stroke geometry |
+| `src/editor/compose/` (8) | `autoLayout.check.mjs` | Auto layout's acceptance lines |
+|  | `blend.check.mjs` | Blend maths |
+|  | `cameraDrag.check.mjs` | Camera drag reaches the picture a picture-filled shape draws (`CHAIN_KEYS`), and the engine canvases swallow the press as it bubbles |
+|  | `effectChain.check.mjs` | A Layer Effects binding resolves, the render tiers, Camera drag, `effectHost`, the dock's tracks (`layerTracks`) |
+|  | `gradient.check.mjs` | Colour at a position on a ramp, handles, gradient SVG |
+|  | `layerModel.check.mjs` | The migration to layer model 3 |
+|  | `shapeMath.check.mjs` | Shape maths, the arc cases |
+|  | `stroke.check.mjs` | Stroke and expand stroke geometry |
 | `src/editor/compose/vector/` (1) | `pathMath.check.mjs` | 20 random curved paths: the box is the drawn curve's within 0.05 of a dense sampling; cut, bend, erase, point in polygon |
+| `src/editor/files/` (2) | `openFile.check.mjs` | Every kind of file opens on its own screen, through the one open path (plan 77 1.2) |
+|  | `placesSync.check.mjs` | Folders, Trash and stars with the account: the newer side wins whole (plan 77 1.5) |
 | `src/editor/home/` (1) | `docCover.check.mjs` | A document cover's first lines: frontmatter stripped, line endings |
+| `src/editor/lib/` (1) | `stillUpload.check.mjs` | Every image the Editor takes from a file goes through the 2048 webp downscale, none raw (plan 77 1.14) |
 | `src/editor/library/` (1) | `mergeRemote.check.mjs` | The merge of the account's rows with the local library: newest wins, tombstones |
 | `src/editor/morph/` (2) | `buildMorph.check.mjs` | The morph build over a parameter schema |
-| | `shape.check.mjs` | The Shape engine, on a 2D context stub |
+|  | `shape.check.mjs` | The Shape engine, on a 2D context stub |
+| `src/editor/nav/` (1) | `spaces.check.mjs` | One list of screens, read by the rail, the search's Pages and the main menu (plan 77 1.8) |
 | `src/editor/params/` (4) | `clock.check.mjs` | The render clock: a render steps exactly 1 / fps, each frame callback runs once per step, cancel works in both modes, time never runs backward across a render, hidden and shown waits |
-| | `clockReads.check.mjs` | No file in `src/loops`, `src/filters`, `src/kinetic` or `src/editor/compose` reads time on its own: 0 direct reads, all through `clock.js` |
-| | `rolls.check.mjs` | At most 12 knobs per rail tab and at most 10 non-colour values moved by Randomize all, on every preset of every loop |
-| | `schemas.check.mjs` | Every range slider's default sits in its range on the step grid, and every slider has a label |
-| `src/editor/ui/` (1) | `colorText.check.mjs` | Each colour format's text reads back as the colour |
+|  | `clockReads.check.mjs` | No file in `src/loops`, `src/filters`, `src/kinetic` or `src/editor/compose` reads time on its own: 0 direct reads, all through `clock.js` |
+|  | `rolls.check.mjs` | At most 12 knobs per rail tab and at most 10 non-colour values moved by Randomize all, on every preset of every loop |
+|  | `schemas.check.mjs` | Every range slider's default sits in its range on the step grid, and every slider has a label |
 | `src/editor/shell/export/` (1) | `render.check.mjs` | One stepping loop and one video encoder in `src/`, and 0 fixed waits in the files a render runs through |
+| `src/editor/tabs/` (1) | `tabs.check.mjs` | The document tabs' moves: open, close to a neighbour, reopen in place, step (plan 77 10.1) |
+| `src/editor/ui/` (1) | `colorText.check.mjs` | Each colour format's text reads back as the colour |
 | `src/filters/` (1) | `sweeps.check.mjs` | Every sweep shape and travel closes at u = 1; the origin moves the band |
-| `src/generate/` (7) | `ascii.check.mjs` | The ASCII style: ramp order, vector only, 120 by 160 in 100 ms |
-| | `controls.check.mjs` | Randomness, smoothing, round ends: zero is identity, one seed is one picture |
-| | `field.check.mjs` | The field kit's sources against their formulas; Steps = 4 gives 4 values |
-| | `letter.check.mjs` | The letter mask: no mark's centre outside the letter; loads Right Grotesk Black |
-| | `lineSwell.check.mjs` | Every Line Swell form draws at its board's defaults; every preset draws its reference path |
-| | `lineSwell.motion.check.mjs` | Line Swell's motion in Labs against the canvas's live engine, read from the fixture folder beside it |
-| | `stipple.check.mjs` | Stipple keeps its spacing: no two dots closer than 0.7 of Spacing |
-| `src/loops/` (3) | `growth/growth.check.mjs` | The growing line grows, stays in the frame, never crosses itself |
-| | `life/life.check.mjs` | The Game of Life step matches known patterns |
-| | `math/pendulum.check.mjs` | The pendulum wave's maths |
+| `src/generate/` (10) | `ascii.check.mjs` | The ASCII style: ramp order, vector only, 120 by 160 in 100 ms |
+|  | `controls.check.mjs` | Randomness, smoothing, round ends: zero is identity, one seed is one picture |
+|  | `field.check.mjs` | The field kit's sources against their formulas; Steps = 4 gives 4 values |
+|  | `letter.check.mjs` | The letter mask: no mark's centre outside the letter; loads Right Grotesk Black |
+|  | `lineSwell.check.mjs` | Every Line Swell form draws at its board's defaults; every preset draws its reference path |
+|  | `lineSwell.engine.check.mjs` | Line Swell's engine against his reorganized canvas: shared boards string for string, the old loops unchanged, the new forms, tiles and slots (plan 76 W4) |
+|  | `lineSwell.export.check.mjs` | A Line Swell mark at each of the 9 ratios: 1080 on the short side, the SVG his export frame writes (plan 76 4.4) |
+|  | `lineSwell.motion.check.mjs` | Line Swell's motion in Labs against the canvas's live engine, read from the fixture folder beside it |
+|  | `lineSwell.photoMark.check.mjs` | A Line Swell mark from a photo layer: the exported path maps back onto the canvas's (plan 77 5.3) |
+|  | `stipple.check.mjs` | Stipple keeps its spacing: no two dots closer than 0.7 of Spacing |
+| `src/loops/` (4) | `growth/growth.check.mjs` | The growing line grows, stays in the frame, never crosses itself |
+|  | `life/life.check.mjs` | The Game of Life step matches known patterns |
+|  | `math/pendulum.check.mjs` | The pendulum wave's maths |
+|  | `shape/cubePattern.check.mjs` | The Cube pattern against Atlas Pattern 06: 0 px at 10 times, no jump on a control change, the tile and the loop (plan 76 W5) |
 | `src/monitor/hooks/` (1) | `rackChanged.check.mjs` | The rack's changed signal fires on a real change only |
 | `src/tune/engine/` (2) | `canvas.check.mjs` | The Line Swell canvas's own System and comb checks, run on fxr's tuner engine |
-| | `parity.check.mjs` | The engine draws the 50 System and 50 Tuner sets the old tuner package drew, but for the listed differences |
+|  | `parity.check.mjs` | The engine draws the 50 System and 50 Tuner sets the old tuner package drew, but for the listed differences |
+| `src/typelab/` (1) | `typelab.check.mjs` | Type: the nib's numbers roll only with the nib on; a removed named nib; a font read in; the recipe writes a knot's own nib (plan 77 W1) |
 | `src/typelab/engine/` (1) | `stroke.check.mjs` | The nib's checks: stroke expansion, cross sections, contours |
+| `src/writer/` (1) | `toMd.check.mjs` | Text to Markdown: heading marks, paragraphs a blank line apart, lists, bold, italic, code, links, images |
 
-Counted: 1 + 1 + 6 + 1 + 1 + 1 + 2 + 4 + 1 + 1 + 1 + 7 + 3 + 1 + 2 + 1 = 34, equal to `find src -name '*.check.mjs'`. A check added under `src/` joins `pnpm checks` by its name alone; this table is updated in the same change.
+Counted: 3 + 1 + 8 + 1 + 2 + 1 + 1 + 1 + 2 + 1 + 4 + 1 + 1 + 1 + 1 + 10 + 4 + 1 + 2 + 1 + 1 + 1 = 49, equal to `find src -name '*.check.mjs'`. A check added under `src/` joins `pnpm checks` by its name alone; this table is updated in the same change.
 
 Most checks load a module through Vite's own loader, because the app's source imports without file extensions.
 
@@ -179,4 +194,4 @@ A file, folder, asset or block of code that leaves the tree moves to `_local/ret
 | `vite.config.js` | The dependency exclusions the build relies on, the `/media` proxy for preview |
 | `pnpm-workspace.yaml` | `allowBuilds` for `esbuild` and `workerd` |
 | `.gitignore` | `_local/` (the old `_tmp/` and `_screenshots/` stay listed so a stray one is never committed) |
-| `src/**/*.check.mjs` | The 34 check files in the table above |
+| `src/**/*.check.mjs` | The 49 check files in the table above |

@@ -93,7 +93,7 @@ A still and a video both run inside `atFullRes`, which lifts Settings, Preview r
 
 The browser's sink is `webmSink()`: VP9 in a WebM held in memory by Mediabunny, bitrate `w × h × fps × 0.1`, resolving to `{ name, blob }`. The Mac app hands `render()` its own sink that writes to disk ([[../../operations/06-the-mac-app/INDEX|the Mac app]]).
 
-The Output window's **Export loop (webm)** goes through the same `render()` (`bakeLoop` in `WindowBaking.jsx`): the active frame, one loop at 30 fps, no warm up, no cancel, writing `compose-loop-<w>x<h>-<time>.webm`.
+The Output window's **Export loop (webm)** goes through the same `render()` (`bakeLoop` in `WindowBaking.jsx`): the active frame, one loop at 30 fps, no warm up, no cancel, writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21).
 
 ## What `buildLayersSvg` writes
 
@@ -122,12 +122,11 @@ How a filtered or GL layer's live canvas is captured, and why a layer must be mo
 
 | Handler | What it does | Who calls it |
 |---|---|---|
-| `onExportPng(scale)` | `compose-<w×k>x<h×k>-<time>.png`; scale is 1, 2 or 3, anything else is 1 | Output window, Randomiser Download (at 2), Labs |
-| `onExportSvg()` | `compose-<w>x<h>-<time>.svg` | No control calls it today |
+| `onExportPng(scale)` | `<frame>.png`, the frame's name (`regionsOf(state, 'frame')`, as the loop's bake names its `.webm`), `@2x` or `@3x` after it; scale is 1, 2 or 3, anything else is 1 | Output window, Randomiser Download (at 2), Labs |
 | `renderComposePngBlob(aspectId, scale)` | One PNG as a blob for a given aspect | `runBatchExport` |
 | `runBatchExport(jobs, onProgress)` | The aspect by scale matrix into one `.zip` | Batch export window |
 | `onRecordStart(scale)`, `onRecordStop()` | Live recording | Output window |
-| `onSaveSettings`, `onLoadSettings` | The document as `<name>.json`, tagged `kol-design-editor`, version 1 | The File window's Save to file and Load from file (the document, not pixels) |
+| `onSaveSettings`, `onLoadSettings` | The document as the portable `<name>.kol.json` (`files/portable.js`, media inside it), tagged `kol-design-editor`, version 1 | The File window's Save to file and Load from file (the document, not pixels) |
 | `openOutputWindow()` | Writes the snapshot and opens the output page | File menu, Preview button |
 
 `<time>` is `Date.now()` in base 36. The wrapped `buildLayersSvg` in this file first inlines each layer's still `src` (`inlineSrcs`), then calls the one in `build.js`.

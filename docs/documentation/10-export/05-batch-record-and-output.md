@@ -57,8 +57,8 @@ The chevron's rows:
 
 | Row | What it does |
 |---|---|
-| Export PNG | `compose-<w>x<h>-<time>.png` |
-| Export loop (webm) | Renders one loop of the active frame at 30 fps through `render()` ([[02-pipeline#Steps for a video\|the pipeline]]), with the `Baking loop…` window (`done / total` and a bar), writing `compose-loop-<w>x<h>-<time>.webm`. Not dismissible, and it has no cancel. The Export window's Video has Length, Rate, Warm up and Cancel; this row has none of them |
+| Export PNG | `<frame>.png`, `<frame>@2x.png` at 2 and `@3x` at 3: the frame's name, as Export loop names its `.webm` |
+| Export loop (webm) | Renders one loop of the active frame at 30 fps through `render()` ([[02-pipeline#Steps for a video\|the pipeline]]), with the `Baking loop…` window (`done / total` and a bar), writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21). Not dismissible, and it has no cancel. The Export window's Video has Length, Rate, Warm up and Cancel; this row has none of them |
 | Record, then Stop recording | Live record, below |
 | Batch export | Opens the Batch export window |
 

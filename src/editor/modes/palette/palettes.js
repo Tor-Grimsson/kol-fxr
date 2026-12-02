@@ -21,9 +21,9 @@ export const LAYOUTS = [
   { id: 'applied-card',  label: 'Applied card',     uses: [0, 1, 2, 3, 4] },
 
   /* Slide layouts — typographic, designed for 16:9 / 5:4. */
-  { id: 'slide-cover',     label: 'Slide · Cover',     uses: [0, 2, 3], aspect: '16:9' },
-  { id: 'slide-manifesto', label: 'Slide · Manifesto', uses: [2, 3, 4], aspect: '16:9' },
-  { id: 'slide-end',       label: 'Slide · End',       uses: [2, 3, 4], aspect: '16:9' },
+  { id: 'slide-cover',     label: 'Slide, Cover',     uses: [0, 2, 3], aspect: '16:9' },
+  { id: 'slide-manifesto', label: 'Slide, Manifesto', uses: [2, 3, 4], aspect: '16:9' },
+  { id: 'slide-end',       label: 'Slide, End',       uses: [2, 3, 4], aspect: '16:9' },
 ]
 
 export const LOGOS = [

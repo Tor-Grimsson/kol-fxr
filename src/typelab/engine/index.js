@@ -33,7 +33,7 @@ export const letterNib = (p) => (p.nib ? { w: p.nibW, h: p.nibH, a: p.nibA } : n
    while a nib draws the letter, so the pen's path data never changes */
 let unite = null
 export const setUnite = (fn) => { unite = fn }
-/* figures and marks drawn with a nib take the same union (figures.js, marks.js) */
+/* figures and marks drawn with a nib take the same union (the old figures.js and marks.js, retired with plan 77 W1) */
 export const uniteNib = (contours) => (unite ? unite(contours) : contours)
 /* THE SWEEP (plan 73 6.1, typelab/unite.js): the nib placed along the whole line and united; set with the union. A
    letter with no nib never reaches it */

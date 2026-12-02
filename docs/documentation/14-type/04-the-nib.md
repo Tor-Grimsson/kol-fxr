@@ -63,7 +63,7 @@ Which one draws a knot: the knot's own nib, else the letter's, else the pen's wi
 
 ## The letter's nib
 
-The Shape section has a Nib switch, then Nib width, Nib height and Nib angle, then Ends. While the switch is on, the nib replaces the pen's widths. Weight and contrast still place the skeleton, but no longer set how thick a stroke is (the engine's check holds an l at weights 40, 90 and 200 to the same nib thickness). Each of the four rows has a padlock like any other row; see [[03-parameters|parameters]]. Reset turns the switch off.
+The Shape section has a Nib switch, then Nib width, Nib height and Nib angle, then Ends. While the switch is on, the nib replaces the pen's widths. Weight and contrast still place the skeleton, but no longer set how thick a stroke is (the engine's check holds an l at weights 40, 90 and 200 to the same nib thickness). Each of the four rows has a padlock like any other row; see [[03-parameters|parameters]]. Reset turns the switch off. Randomise moves the three nib numbers only while the switch is on.
 
 ## A knot's own nib
 
@@ -84,7 +84,7 @@ The Knot section in the right rail shows the picked knot's nib as Width, Height 
 
 The Nibs section holds the project's short list. The plus button ("Add a nib") adds one called "Nib 1", "Nib 2", and so on, at 30 by 15 at 45 degrees, with a name field and W, H and A fields. In the Knot section, the Nib dropdown gives the picked knots a named nib's numbers and its id. A knot's dropdown reads the name, "None" (no named nib) or "Mixed".
 
-Changing a named nib's width, height or angle changes every knot that holds its id, in every letter (`applyNamedNib` in `edit.js`). Renaming it changes nothing in the letters. Changing a knot's own numbers, by a field or a handle, takes its id off: it keeps its numbers and no longer follows the name. There is no row to delete a named nib.
+Changing a named nib's width, height or angle changes every knot that holds its id, in every letter (`applyNamedNib` in `edit.js`). Renaming it changes nothing in the letters. Changing a knot's own numbers, by a field or a handle, takes its id off: it keeps its numbers and no longer follows the name. The trash button beside a named nib's name ("Remove <name>") takes it off the list; every knot that held it keeps its numbers as its own (`detachNamedNib` in `edit.js`).
 
 ## How it is drawn
 
@@ -104,7 +104,7 @@ The nib is placed along the whole line, not only on the knots. Between two knots
 | `src/typelab/engine/index.js` | `letterNib`: the letter's nib from the params, or null |
 | `src/typelab/engine/stroke.js` | `nibOffset`, `edgePoint`, `sweepPieces`: the ellipse's edge points and the sweep |
 | `src/typelab/unite.js` | `sweepStrokes`: the union of the pieces |
-| `src/typelab/edit.js` | `nibAt`, `setKnotNibs`, `applyNamedNib` |
+| `src/typelab/edit.js` | `nibAt`, `setKnotNibs`, `applyNamedNib`, `detachNamedNib` |
 | `src/typelab/canvas/Canvas.jsx` | The nib marks and their handles |
 | `src/typelab/RailSections.jsx` | The Nib switch, the Knot section, the Nibs section |
 | `src/typelab/TypeScreen.jsx` | `knotPick` (the picked knots' nib and the changes), `addNib`, `setNamed` |

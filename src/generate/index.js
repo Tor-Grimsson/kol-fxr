@@ -21,6 +21,8 @@ import { REPEAT_SCHEMA, copyMatrices, apply } from './repeat.js'
 /* Line Swell (R8) is one style: an effect row's form drawn as a generate vehicle; it is never listed in a window */
 export const STYLES = [lineScreen, dotScreen, ascii, stripeArray, radialArray, symbolGrid, tiling, stipple, mosaic, LINE_SWELL_STYLE]
 export const styleById = (id) => STYLES.find((s) => s.id === id) ?? STYLES[0]
+/* the styles a picker lists: every one but Line Swell's vehicle (plan 77 1.22: Labs listed it) */
+export const LISTED_STYLES = STYLES.filter((s) => s !== LINE_SWELL_STYLE)
 
 /* RANDOMNESS (plan 53 § 1.3): a seeded jitter on every mark after the style draws — position (px), size
    (share) and drop-out (chance). All zero = the marks untouched, byte for byte. */

@@ -21,3 +21,7 @@ Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from 
 **Remainder here:** bump kol-component to ≥0.330.0; Soft forms' and Penrose's Layers sections render `StepList` with the row slots (`activeIndex = items.findIndex(id)`), LayerRow retires to `_tmp/`.
 
 **Adopted:** both Layers sections render StepList (Soft forms reorders by drag — StepList's arrows grey out at the ends); LayerRow in `_tmp/2026-10-31-layerrow/`.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — plan 64 drew the line between the DS and fxr (`src/ownership.check.mjs`) and this part is fxr's own now: `src/editor/compose/inspectors/StepList.jsx`, rendered by PenroseLayers and `src/editor/labs/Parts.jsx`.

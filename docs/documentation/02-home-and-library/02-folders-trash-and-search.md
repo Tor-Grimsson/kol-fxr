@@ -41,8 +41,9 @@ A file is in exactly one folder. **Drafts** is the built-in one and cannot be re
 | Move a file | Right click, Move to, a folder (the current one is ticked), or New folder... | The file's folder changes. Acts on the whole selection |
 | Move by drag | Drag a file or the selection onto Drafts or Trash in the rail, or onto a folder card in All folders | The card is lit while it is over the target. Your own folders are not rows in the rail, so only Drafts takes a drag there |
 | Duplicate | Right click, Duplicate | The copy stays in the original's folder |
+| Colour | The folder glyph beside the folder's title (Folder colour) | Opens the colour picker (Custom, the hex field and the swatches). The picked colour is the folder's: its glyph on the title row, its row in Starred, its card and its list row in All folders are drawn in it, as the solid folder (`folder-solid`). Unpicked, the glyph is the outline folder in the rail's ink |
 
-There is no folder colour in the code: a folder card carries a folder icon and its name only. A folder has no nesting.
+The colour is kept on the folder in `kolbox.places.v1` (`setFolderColor`). A folder card in All folders and a list row still draw the plain folder icon. Your icons have no solid folder, so the glyph is the outline one. A folder has no nesting.
 
 A new file (Create, or Open file) lands in the folder on screen. From Recents or a kind's place it lands in Drafts; from All folders or Trash it lands in Drafts too, because those are not folders a file can live in. See [[03-create-and-open-file|Create and Open file]].
 

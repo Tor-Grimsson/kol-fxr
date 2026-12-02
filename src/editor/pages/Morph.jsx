@@ -17,7 +17,7 @@ import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
-import { Button, Dropdown, LabeledControl, Slider, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, LabeledControl, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import EditorShell from '../shell/frame/EditorShell.jsx'
 import TimelineDock from '../shell/frame/TimelineDock.jsx'
@@ -270,7 +270,7 @@ function Screen() {
               <Dropdown variant="kolbox" className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
             </LabeledControl>
             <LabeledControl variant="kolbox" label="Preset">
-              <Tooltip variant="kolbox" label="Preset"><Dropdown variant="kolbox" className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} /></Tooltip>
+              <Dropdown variant="kolbox" className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
             </LabeledControl>
           </LabeledControlSection>
           <LabeledControlSection variant="kolbox" label="Steps" end={<Button variant="kolbox" iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
@@ -281,7 +281,7 @@ function Screen() {
           <LabeledControlSection variant="kolbox">
             <LabeledControl variant="kolbox" horizontal label="Curve"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
             <LabeledControl variant="kolbox" horizontal label="Cycle"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
-            <LabeledControl variant="kolbox" horizontal label="Sync loop"><span className="flex flex-1 justify-end"><Tooltip variant="kolbox" label="Sync loop"><ToggleSwitch variant="kolbox" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></Tooltip></span></LabeledControl>
+            <LabeledControl variant="kolbox" horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
             {mode === 'shape' && (
               <LabeledControl variant="kolbox" horizontal label="Resolution">
                 <Slider variant="kolbox" className="min-w-0 flex-1" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)} />

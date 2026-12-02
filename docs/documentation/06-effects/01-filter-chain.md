@@ -71,7 +71,7 @@ These live in `src/editor/compose/state.jsx` (`addFilter`, `moveFilter`, `replac
 |---|---|
 | Cap | `addFilter` does nothing at 8 stages. The Effects menu shows "Chain is full (8 effects)" and disables Shader effects |
 | One engine | A second GL engine is refused. The engine is added at the end |
-| Engine last | `moveFilter` refuses any order that leaves the engine anywhere but last. `replaceFilter` only swaps to an engine on the last stage |
+| Tiers in order | `moveFilter` refuses any order the render does not use: Canvas-2D stages, then Pixi, then the engine last (`inTierOrder` in `filterChain.js`). The effect card's Move up and Move down are dimmed where the move would be refused. `replaceFilter` only swaps to an engine on the last stage |
 | Insert by tier | A new Canvas-2D stage goes before the first Pixi or engine stage. A new Pixi stage goes before the engine |
 | Pinned first | A filter with `first: true` (only `fx-media`, Media motion) goes to position 0, once per chain |
 
@@ -99,16 +99,16 @@ Others in the file: `bareChain(layer)` (the stages, normalized), `resolvedChain(
 
 ## Which layers take a chain
 
-`effectHost(layer)` in `src/editor/compose/inspectors/effectCategories.js` is the one rule the Effects menu reads.
+`effectHost(layer)` in `src/editor/compose/inspectors/effectCategories.js` is the one rule the Effects menu, Layer › Live Filters, Labs and the Randomiser read. It reads the layer that carries the chain: in layer model 3 a picture is a shape whose fill is an image, drawn as a photo layer that is handed the whole chain (`expandLayer` in `src/editor/compose/layerModel.js`), so the rule asks that layer.
 
 | Layer | Takes Canvas-2D and Pixi | Takes a GL engine |
 |---|---|---|
-| `photo`, and a `loop` or `misc` that is a 2D loop | yes | yes |
-| `shape`, `text`, `pattern`, `path` | yes | no |
-| a `loop` or `misc` whose loop is a GL engine | no ("Engine loops can't host effects yet.") | no |
+| `photo`, a `loop` or `misc` that is a 2D loop, and a shape or path whose image fill or 2D generator fill or row draws first | yes | yes |
+| any other `shape`, `text`, `pattern`, `path` | yes | no |
+| a `loop` or `misc` whose loop is a GL engine | yes (its own canvas is the chain's source, `EngineLoopLayer`) | no |
 | anything else | no ("This layer can't host an effect.") | no |
 
-In layer model 3 a picture or a pattern is a rectangle with a fill, so in the Editor it is a `shape` and its menu offers no GL engine. Layers of type `photo` and `loop` come from Labs and from older files.
+Layers of type `photo` and `loop` come from Labs and from older files; in the Editor a picture is a rectangle with an image fill and takes the six GL engines all the same.
 
 ## Old chains
 

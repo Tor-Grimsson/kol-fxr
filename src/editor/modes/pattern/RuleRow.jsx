@@ -88,9 +88,10 @@ function NumInput({ value, onChange, min = 0, max = 99 }) {
   )
 }
 
-function ToggleChip({ active, onClick, children, title }) {
+/* `title`: the chip's tip and name, for a glyph chip; a chip whose words are on it takes `aria-label` alone (plan 77 W9) */
+function ToggleChip({ active, onClick, children, title, 'aria-label': name }) {
   return (
-    <Tooltip label={title}><Button aria-label={title}
+    <Tooltip label={title}><Button aria-label={name ?? title}
       tone={active ? 'primary' : 'outline'}
       size="sm"
       onClick={onClick}
@@ -173,7 +174,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
             onChange={(e) => set({ expression: e.target.value })}
             placeholder="sin(col * 0.6) + cos(row * 0.6)"
           />
-          <span className="kol-mono-10 text-subtle mt-1">vars: i, col, row, cols, rows · Math.* in scope</span>
+          <span className="kol-mono-10 text-subtle mt-1">vars: i, col, row, cols, rows, Math.* in scope</span>
         </Section>
       )}
 
@@ -200,7 +201,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
         <ToggleChip active={rule.flipV} onClick={() => set({ flipV: !rule.flipV })} title="Flip vertical">
           ⇵
         </ToggleChip>
-        <ToggleChip active={rule.hide} onClick={() => set({ hide: !rule.hide })} title="Hide cell">
+        <ToggleChip active={rule.hide} onClick={() => set({ hide: !rule.hide })} aria-label="Hide cell">
           hide
         </ToggleChip>
       </div>

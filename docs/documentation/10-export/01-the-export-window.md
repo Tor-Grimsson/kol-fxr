@@ -26,12 +26,14 @@ covers:
   - 5 formats (PNG, JPG, SVG, PDF, Video)
   - 5 scales for stills, 3 for video in the browser, 8 in the Mac app
   - Video: Length, Rate, Warm up, Cancel
-  - 3 contents and 2 page scopes
+  - 3 contents and 2 page scopes, plus a Line Swell mark at 9 ratios
 sources:
   - src/editor/shell/export/WindowExport.jsx
   - src/editor/shell/export/render.js
   - src/editor/shell/export/renderQueue.jsx
   - src/editor/shell/export/nativeSink.js
+  - src/editor/shell/export/lineSwellMarks.js
+  - src/generate/lineSwell/engine/export.js
   - src/editor/shell/properties/Export.jsx
   - src/editor/shell/MenuBar.jsx
   - src/editor/pages/Editor.jsx
@@ -70,8 +72,23 @@ The preview column holds the first file as the SVG the export will write, on a c
 | `Frame: <name>` | Always. `Frame` when the file has no frames, `Page` when it has frames and none is active | The active frame (the selected one, else the frame of the selected layer, else the first) |
 | `Selection`, `Selection (n)` | Something is selected, unless the selection is only the active frame | The selected layers in their bounds, on nothing. One selected frame writes as that frame |
 | `Every frame (n)` | The file has more than one frame | One file per frame, on this page or on all pages |
+| `Mark: <effect>` | A Line Swell is on the selection (an effect row, or a Labs loop of a form); with nothing selected, any layer's | The mark alone in a frame: PNG or SVG only, and a Frame group in place of Scale and Frame fill (below) |
 
 When several files are written they go into one `.zip` named by the Name field. Inside, each file is called `<name> 01 <frame name>`, `<name> 02 …`. With all pages and more than one page, a frame's name leads with its page's name so two `Frame 1` stay two files. The names are cleaned for a file system: `\ / : * ? " < > |` become `-`, runs of spaces collapse and the name is cut at 80 characters (`safeName` in `render.js`). A scale other than 1 on a picture adds `@2x` to the file name; Video never does.
+
+### A Line Swell mark at a ratio
+
+The reorganized Line Swell canvas's export frame (plan 76 W4.4), as a Content row. The mark is drawn as the effect draws it, held still, and framed by the canvas's own `exportMark`.
+
+| Control | Values | What it does |
+|---|---|---|
+| Ratio | 1:1, 4:5, 3:5, 9:16, 2:3, 5:4, 3:2, 5:3, 16:9 | The frame, 1080 on its short side |
+| Fit | 0.2 to 1 | How much of the short side the mark's longest side takes |
+| Foreground | a colour, the mark's ink to start | The mark |
+| Surface | a colour, the mark's ground to start | The frame; hidden while Transparent is on |
+| Transparent | on or off | Leaves the surface out |
+
+An effect row's mark is the canvas's own drawing: the same `rowDrawing` (`src/generate/lineSwell/index.js`) with the source the canvas resolved for that layer (its outline, letter or photo, from `ringCache` and `imageSamplers` in `src/editor/generate/generateCore.js`). A Labs loop's letter is the editor's outline font, a library mark the library's. `src/generate/lineSwell.export.check.mjs` holds the 9 ratios to 1080 on the short side and the SVG to his canvas's, string for string.
 
 ## What each format does with the controls
 
@@ -120,6 +137,7 @@ On a layer or a frame the settings are saved in the file (`layer.exports`, one `
 |---|---|
 | `src/editor/shell/export/WindowExport.jsx` | The window: targets, pages scope, name, format tabs, scale, fill, preview, progress, Export and Reset |
 | `src/editor/shell/export/render.js` | `FORMATS`, `SCALES`, `RATES`, `regionsOf`, `targetsOf`, `regionSvg`, `regionFile`, `render`, `webmSink`, `pdfOf`, `writeFiles`, `safeName`, `inlineMedia`, `moves` |
+| `src/editor/shell/export/lineSwellMarks.js` | The Line Swell marks on the selection, drawn still and framed; `src/generate/lineSwell/engine/export.js` is the frame |
 | `src/editor/shell/export/nativeSink.js`, `renderQueue.jsx` | The Mac app's sink and render queue; unused in the browser |
 | `src/editor/shell/properties/Export.jsx` | The right rail's Export section and its per-layer settings |
 | `src/editor/shell/MenuBar.jsx` | `Export…`, `Batch export…`, `Open output window` in the File menu |

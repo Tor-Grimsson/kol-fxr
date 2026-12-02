@@ -55,7 +55,15 @@ const withBoardRows = (spec, section) => {
 }
 /* System's `library` (the canvas's first row, a board setting): a library mark as the reference image behind the form,
    picked in the same window as Modify's source (./LibraryPicker.jsx, plan 73 4.2); looked at, never written */
-const SYSTEM_PANEL = { library: { editor: 'button', text: 'From the library…', section: 'Library' }, ...withBoardRows(systemSpec, 'Show') }
+/* Reset (plan 77 W1, as the Tuner's): a button at the foot of Randomise that puts every System setting back, one undo step.
+   `fill` (ink or grey) is left out: only the source canvas's seed tiles read it, and fxr's board draws the form in the
+   construction style's roles (plan 73), so the row moved nothing (decided for review) */
+const systemRows = Object.entries(withBoardRows(systemSpec, 'Show')).filter(([k]) => k !== 'fill')
+const randomiseEnd = systemRows.map(([, r]) => r.section).lastIndexOf('Randomise') + 1
+const SYSTEM_PANEL = {
+  library: { editor: 'button', text: 'From the library…', section: 'Library' },
+  ...Object.fromEntries([...systemRows.slice(0, randomiseEnd), ['reset', { editor: 'button', text: 'Reset', section: 'Randomise' }], ...systemRows.slice(randomiseEnd)]),
+}
 /* ONE BOARD (plan 73 4.1, LogoShapesReorganized): the Tuner's settings are the advanced board's, every one. The simple
    board's eight (preset, effect, read, view, Reset, keylines, grid, comb) and the board's two rows show first; the
    advanced switch shows the rest, in the canvas's order. `reset` is a button, not a switch: it puts every setting back */
@@ -114,10 +122,10 @@ export function SystemRolls({ values, onPick }) {
 }
 
 /* `rolls`: the 24 rolls under the settings (the Tuner screen shows them in its left rail instead) */
-export function SystemPanel({ values, onChange, onLibrary, rolls = true }) {
+export function SystemPanel({ values, onChange, onLibrary, onReset, rolls = true }) {
   return (
     <>
-      <RailTweaks spec={SYSTEM_PANEL} values={shownBoard(values)} onChange={(k, x) => (k === 'library' ? onLibrary?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={BOARD_LABELS} />
+      <RailTweaks spec={SYSTEM_PANEL} values={shownBoard(values)} onChange={(k, x) => (k === 'library' ? onLibrary?.() : k === 'reset' ? onReset?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={BOARD_LABELS} />
       {rolls && <SystemRolls values={values} onPick={(n) => onChange('random', n)} />}
       <PeekHint />
     </>

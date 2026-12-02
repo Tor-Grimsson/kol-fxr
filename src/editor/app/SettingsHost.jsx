@@ -27,8 +27,9 @@ import ScreenSettings from '../mobile/screens/ScreenSettings.jsx'
    (Home, Library, Dev), as the hub's S key is off on the chrome routes: there the chrome's own S opens its sheet.
    screen: the route shown ('/home', '/editor' …), its keymap's word picked here. onLeave: called when the window opened
    by the #/settings address closes (App puts the screen's address back). */
-const VIEW = { '/editor': 'editor', '/labs': 'labs', '/morph': 'labs' }
-const CHROMES = new Set(Object.keys(VIEW))
+/* the keymap's word for a screen; the Randomiser's S sheet lists its own keys (plan 77 1.8), though its S is this host's */
+const VIEW = { '/editor': 'editor', '/labs': 'labs', '/morph': 'labs', '/randomiser': 'randomiser' }
+const CHROMES = new Set(['/editor', '/labs', '/morph'])
 export const viewOf = (screen) => VIEW[screen] ?? 'home'
 
 const send = (name, detail) => () => window.dispatchEvent(new CustomEvent(name, { detail }))

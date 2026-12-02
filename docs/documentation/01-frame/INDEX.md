@@ -3,7 +3,7 @@ title: Frame
 type: index
 status: active
 updated: 2026-11-29
-description: What every screen shares: the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
+description: What every screen shares: the tabs, the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -19,6 +19,7 @@ related:
   - "[[05-search-and-shortcuts|search and shortcuts]]"
   - "[[06-windows|windows]]"
   - "[[07-themes-and-roles|themes and roles]]"
+  - "[[08-tabs|tabs]]"
   - "[[../16-construction/INDEX|construction]]"
   - "[[../02-home-and-library/INDEX|Home and Library]]"
   - "[[../04-editor/INDEX|Editor]]"
@@ -48,6 +49,7 @@ The frame is what every screen shares. fxr is one page with 11 screens; the fram
 | [[05-search-and-shortcuts\|Search and shortcuts]] | Cmd+K, what it lists and how it ranks; the S sheet, its sections and counts; the keys the frame binds | reference |
 | [[06-windows\|Windows]] | the 13 registered windows, the hosts beside them, the shell's four doors, sizes | reference |
 | [[07-themes-and-roles\|Themes and roles]] | Dark, Light and System; the colour roles, type roles, sizes and radii of `kolbox.css` with their values | reference |
+| [[08-tabs\|Tabs]] | the open files along the top, the Home tab, closing and reopening, the keys, the search panel, the Mac app's title bar | reference |
 
 The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined in the same `kolbox.css`.
 
@@ -85,6 +87,7 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 | `src/editor/ui/` | `LeftRail`, `RightRail`, `HomeRail`, `MenuMain`, `MenuZoom`, `NavRow`, `TileButton`, `SplitButton`, `Tip` |
 | `src/editor/search/` | the Cmd+K window and its rows |
 | `src/editor/shell/Windows.jsx`, `src/editor/shell/windows/` | the window registry and the windows |
+| `src/editor/tabs/` | `tabs.js` (the open files), `TabsDocument` (the strip and its search panel) |
 | `src/editor/app/` | `SettingsHost` (the doors), `chrome.js` (the shell's state), `RailResize`, `PhoneNav`, `GateNarrow` |
 | `src/editor/state/keymap.js` | the keymap the sheet and the search read |
 | `src/editor/kolbox.css`, `src/editor/variant.js` | the roles, the style context |

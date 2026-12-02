@@ -50,7 +50,7 @@ export function timecode(seconds) {
   return `${two(Math.floor(f / 1800))}:${two(Math.floor(f / 30) % 60)}:${two(f % 30)}`
 }
 
-/* node src/lab/motion.js */
+/* node src/typelab/motion.js */
 if (globalThis.process?.argv[1]?.endsWith('motion.js')) {
   const eq = (a, b, what) => { if (Math.abs(a - b) > 1e-9) throw new Error(`${what}: ${a} is not ${b}`) }
   const keys = [{ t: 0, v: 40, easing: 'linear' }, { t: 1, v: 200, easing: 'linear' }]

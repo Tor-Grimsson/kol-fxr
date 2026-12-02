@@ -152,7 +152,7 @@ File › Version history… opens a window titled Version history. It is enabled
 | File never saved | "Save the file first; its versions are kept from then on." |
 | No rows | "No earlier versions yet. One is kept every few minutes while you edit." |
 
-Write, Type and the Tuner record versions but have no menu row for the window in the code today (`openVersions` is called from `MenuBar.jsx` and `PatchAutosave.jsx` only). Their versions are on the browser and the account, ready for a window.
+Type and the Tuner open the same window from File, Version history… (`TypeScreen.jsx`, `TunerScreen.jsx`); Restore puts the version back and the next save writes it. Write records versions but has no menu row for the window in the code today (`openVersions` is called from `MenuBar.jsx`, `PatchAutosave.jsx`, `TypeScreen.jsx` and `TunerScreen.jsx`).
 
 ## Code map
 

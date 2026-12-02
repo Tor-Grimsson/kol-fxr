@@ -20,7 +20,10 @@
         "minHeight": 700,
         "resizable": true,
         "create": false,
-        "backgroundThrottling": "disabled"
+        "backgroundThrottling": "disabled",
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 14, "y": 20 }
       }
     ],
     "security": {

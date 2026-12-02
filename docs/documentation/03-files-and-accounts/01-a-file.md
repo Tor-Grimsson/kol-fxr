@@ -61,9 +61,9 @@ All 8 are stored in the `preset` slot. The kind is the file's `mode`; a file wit
 | Kind (`mode`) | Home labels it | Made by | Opens in | Body field | What the body holds | Cover | Defined in |
 |---|---|---|---|---|---|---|---|
 | `editor` | Editor | Save or Save as in the File screen; Create, New file | `#/editor` (`?open=<id>`) | `layers`, or `pages` with frames | The document: aspect, canvas size, the frame's place and fill, layers (or pages of layers), the palette, styles, the layer and frame model marks | Raster `thumb` and, when small enough, a vector `coverSvg` | `src/editor/compose/useComposeFile.js` (`buildSpec`, `buildSavedSpec`) |
-| `labs` | Labs | Save in Labs or in the Randomiser; Create, New motion | `#/editor` from Home (`?open=<id>`); `#/labs` from New motion and from a Library example | `layers` | The same document shape, its layers usually a loop or kinetic layer | Raster `thumb` and `coverSvg`, as the Editor | `src/editor/compose/useComposeFile.js` (`buildSpec`) |
+| `labs` | Labs | Save in Labs; Create, New motion | `#/labs` (`?open=<id>`) | `layers` | The same document shape, its layers usually a loop or kinetic layer | Raster `thumb` and `coverSvg`, as the Editor | `src/editor/compose/useComposeFile.js` (`buildSpec`) |
 | `morph` | Morph | Save in Morph | `#/morph` | `morph` | `{ mode, loopId, steps, curve, cycle, resolution, syncLoop, seconds }` beside the layers | Raster `thumb` and `coverSvg`, as the Editor | `src/editor/pages/Morph.jsx` (the save, `mode: 'morph'`) |
-| `randomiser` | Randomiser | Only shipped files carry it | `#/randomiser` from a Library example; `#/editor` from Home | `layers` | One loop layer, a record of the pick | Drawn on demand | `src/editor/library/shipped.js` (`base(... 'randomiser' ...)`) |
+| `randomiser` | Randomiser | Save in the Randomiser; the shipped Randomiser cards | `#/randomiser` (`?open=<id>`) | `layers` | One loop layer, a record of the pick | Raster `thumb` and `coverSvg`, as the Editor; a shipped card's drawn on demand | `src/editor/library/shipped.js` (`base(... 'randomiser' ...)`) |
 | `monitor` | Monitor | Save on the rack; Create, New patch; Open file on a Monitor export | `#/monitor/<id>` | `patch` | `{ kind, description, data }`, `data` being the rack's rows and cables | The rack's output frame as `thumb` | `src/monitor/hooks/useLibraryStore.js` (`toFile`) |
 | `write` | Write | Create, New document; Write's own autosave; Open file on a `.md`, `.txt` or `.html` | `#/write/<id>` | `write` | `{ ext, source, title, page }`; `page` holds the paper, ink and margins | The document's first lines set as text (`docCover.js`: up to 4 lines, 110 characters) | `src/writer/fxrClient.js` (`put`) |
 | `type` | Type | Create, New type project; the Type screen's autosave; Open file on a `.glyphs` file | `#/type/<id>` | `typelab` | The Type lab's project JSON | The text set in its own letters on a white page, 16:9 (`coverOf`) | `src/typelab/typeFiles.js` (`fileSpec`, `saveProject`) |
@@ -71,9 +71,9 @@ All 8 are stored in the `preset` slot. The kind is the file's `mode`; a file wit
 
 Notes on the table:
 
-- **Randomiser has no user files.** The Randomiser's own save runs `buildSpec`, which writes `mode: 'labs'` when the screen is Labs or the Randomiser (`useComposeFile.js`, the `buildSpec` line with `currentView()`). The kind `randomiser` exists on the shipped Randomiser cards and in Home's type filter, and opens `#/randomiser`. The Randomiser itself keeps no draft and autosaves nothing (`src/editor/pages/Randomiser.jsx`, `persistDraft={false}`).
+- **A save is the kind of the screen that made it.** `buildSpec` writes `mode` from `currentView()`: `labs` in Labs, `randomiser` in the Randomiser (plan 77 1.2; before, the Randomiser saved as `labs`), `editor` otherwise. A Randomiser file saved before that stays `labs` and opens in Labs. The Randomiser keeps no draft and autosaves nothing (`src/editor/pages/Randomiser.jsx`, `persistDraft={false}`).
 - **Designs and motion are Home's two places over these kinds.** Designs is every kind that is not motion, Monitor, Write, Type or Tune; Motion is `labs`, `morph` and `randomiser` (`Home.jsx`, `MOTION` and `KIND`).
-- **Where a file opens.** Home's `open` writes `#/monitor/<id>`, `#/write/<id>`, `#/type/<id>` or `#/tune/<id>` for those four kinds, and `?open=<id>` on `#/editor` (or `#/morph` for a morph) for the rest, so a saved Labs or Randomiser file opens in the Editor (`Home.jsx`, `open`; checked in the running app). Create's New motion row alone sends a new Labs file to `#/labs`. A Library example opens in its own screen (`src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`).
+- **Where a file opens.** One door, `openFile` in `src/editor/files/openFile.js` (Home and the search modal both call it; plan 77 1.2): `#/monitor/<id>`, `#/write/<id>`, `#/type/<id>` or `#/tune/<id>` for those four kinds, and `?open=<id>` on `#/labs`, `#/randomiser`, `#/morph` or `#/editor` for the rest, so each file opens in the screen that made it. A Library example opens in its own screen (`src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`).
 - **Cover rules.** A file saved from the Editor, Labs or Morph keeps a 240 px raster beside a vector copy when the frame's SVG is 64,000 characters or fewer; over that only a 720 px raster is kept (`useComposeFile.js`, `COVER_SVG_MAX`, `THUMB_PX`, `captureCover`). A file saved before vector covers existed is drawn live from its layers for display and nothing is written back (`src/editor/home/liveCovers.js`). A file with no cover on open gets one 1,500 ms after it renders (`src/editor/library/UrlIntents.jsx`, `COVER_DELAY_MS`).
 
 ## What is on every file
@@ -92,6 +92,7 @@ The fields the library keeps on any file are the envelope and the spec (`validat
 | `thumb`, `coverSvg` | The cover |
 | `mode`, `morph`, `patch`, `write`, `typelab`, `tune` | The kind and its body, as the table says |
 | `shipped`, `sample`, `group`, `sub` | Local only: shipped files and Home's examples (below) |
+| `tags`, `note` | Home's FILE rail: the file's tags and its note, kept with the file since plan 77 1.3 |
 
 A spec that fails its slot's validator is refused on save and dropped on load (`validatePreset` returns `null` without a `layers` array).
 
@@ -110,15 +111,15 @@ Palettes, patterns and types are not files on Home. They are picked from the edi
 
 ## Examples, samples and shipped files
 
-Three things look like files and are not yours. The merge and the push skip them (`mergeRemote.js`, `isShippedOp` in `LibraryProvider.jsx`), with one exception for Home's examples, noted under the table.
+Three things look like files and are not yours. The merge and the push skip them (`mergeRemote.js`, `isShippedOp` in `LibraryProvider.jsx`), Home's examples by their `sample` mark.
 
 | What | Where it lives | Count | How it becomes yours |
 |---|---|---|---|
-| **Home's examples** | Written into your library once, marked `sample: true`; the flag `kol.editor.library.samples.v1` stops a second seeding (`src/editor/home/samples.js`) | Up to 14 (the list in `sources()`; one that cannot be drawn is left out) | They are real files in your library, listed on Home. While the page is open the `sample` mark keeps them off the account |
+| **Home's examples** | Written into your library once, marked `sample: true`; the flag `kol.editor.library.samples.v1` stops a second seeding (`src/editor/home/samples.js`) | Up to 14 (the list in `sources()`; one that cannot be drawn is left out) | They are real files in your library, listed on Home. The `sample` mark keeps them off the account |
 | **Shipped files** | Built in code, never written to your library; only your renames and removals are kept, under `kol.editor.library.shipped.v2` (`shipped.js`) | 10 Editor, 10 Morph, 10 Labs and 10 Randomiser built by `shipped.js`; the Library page lists the full Labs and Randomiser pool (654 each), 41 Monitor patches, 5 Type samples and 24 Tuner examples | Open runs them in their screen. Duplicate makes a file of yours (`applyDuplicate` drops `shipped`) and it then syncs |
 | **Type samples and Tuner examples** | Built in code, never in the library | 5 and 24 | Open runs one in its screen; its first change or Duplicate makes your file (`typeFiles.js`, `SAMPLE_PROJECTS`; `tunerFiles.js`, `SEEDS`) |
 
-**The `sample` mark does not survive a reload.** `validatePreset` and `pickEnvelope` in `LibraryProvider.jsx` do not carry a `sample` field, so loading the library from storage drops it. After a reload Home's examples are ordinary files to the merge, and the next sign-in sends them to the account (`sample: true` is set at `addItem`, and a file written by `updateItem` spreads the file already in memory, so it keeps the mark only until then). Shipped files are different: `shipped` is in the validator's list and their ids start with `ship:`, so they stay local.
+**The `sample` mark survives a reload.** `validatePreset` in `LibraryProvider.jsx` carries `sample` (plan 77 1.3; before, a reload dropped it and the next sign-in sent the examples to the account). Shipped files stay local the same way: `shipped` is in the validator's list and their ids start with `ship:`.
 
 The Library page's tab counts total 1,398 cards; they are read in [[../02-home-and-library/04-library|the Library]], and `src/editor/library/files.js` builds each list.
 

@@ -12,14 +12,13 @@ import {
  *                named Preset 1a … for these (its note: "kol-fxr makes these from the editor's own layer kinds")
  *   MORPH        the ten morph files the package ships, the same way (the hub's: "kol-fxr generates these on first load")
  *
- * The card's fields are the hub's: date and size from the item's place (SHIP_DATE less a day per place, 640 B plus 97 a
- * place), the cover `cover(i % 40)`, tags the group and category, the details Group, Category, Aspect (Kind, Layers,
+ * The card's fields: the date the set shipped (SHIP_DATE, one for every card) and the size of the file Download writes (its
+ * spec's JSON; plan 77 1.17, the hub's made-up date and size less a day and plus 97 B a place misled), the cover `cover(i % 40)`, tags the group and category, the details Group, Category, Aspect (Kind, Layers,
  * Aspect for an editor file; Steps, From, To for a morph). Only what ships: the user's own files are Home's (a
  * Duplicate is the user's and lists there, as the package's applyDuplicate says). This device's renames and removals of
  * a shipped file are the package's own
  * override store (shipped.js `renameShipped` / `removeShipped`), applied to every shipped item here by its id. */
 const SHIP_DATE = Date.parse('2026-10-19T12:00:00Z')
-const DAY = 86400000
 export const CHROMES = {
   editor: { icon: 'desktop', label: 'Editor' },
   labs: { icon: 'globe', label: 'Labs' },
@@ -48,9 +47,10 @@ export function openAt(params, hash) {
 /* a Randomiser file opens in the Randomiser (round 4, W11), on its pick */
 const SCREEN = { editor: '#/editor', labs: '#/labs', randomiser: '#/randomiser', morph: '#/morph' }
 
+const specBytes = (f) => { try { return new TextEncoder().encode(JSON.stringify(f.spec())).length } catch { return 0 } }
 /* the hub's item, with what kolbox needs to open, copy and download it */
 const item = (chrome, i, f) => ({
-  chrome, date: SHIP_DATE - (i % 60) * DAY, bytes: 640 + (i * 97) % 2400, cover: cover(i % 40),
+  chrome, date: SHIP_DATE, bytes: specBytes(f), cover: cover(i % 40),
   tags: [f.group, ...(f.sub ? [f.sub] : [])].map((t) => t.toLowerCase()), ...f,
 })
 

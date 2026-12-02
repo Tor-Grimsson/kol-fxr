@@ -32,3 +32,16 @@ export const GROUPS = ['Metrics', 'Shape', 'Spacing']
 export const defaults = () => Object.fromEntries(Object.entries(PARAMS).map(([k, d]) => [k, d.def]))
 
 export const clampParam = (k, v) => Math.min(PARAMS[k].max, Math.max(PARAMS[k].min, v))
+
+/* RANDOMISE (plan 77 W1): every parameter but the metrics and the locked ones to a value in its range; the nib's three
+   numbers only while the nib is on, so a roll with the nib off leaves them where they were */
+const NIB = ['nibW', 'nibH', 'nibA']
+export function randomParams(p, locks = {}, rnd = Math.random) {
+  const next = { ...p }
+  Object.entries(PARAMS).forEach(([k, d]) => {
+    if (d.group === 'Metrics' || locks[k] || (!p.nib && NIB.includes(k))) return
+    const v = d.min + rnd() * (d.max - d.min)
+    next[k] = d.step ? Math.round(v / d.step) * d.step : Math.round(v)
+  })
+  return next
+}

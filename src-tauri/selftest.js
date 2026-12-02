@@ -78,7 +78,11 @@
         location.hash = `#${route}`
         /* a lazy page (Monitor, Write, Type, the Tuner) gets up to 3 times the settle to arrive */
         for (let t = 0; t < 3 && mounted(route) <= 5; t++) await wait(SETTLE)
-        s.screens.push({ route, mounted: mounted(route) > 5, nodes: mounted(route), errors: take() })
+        /* the tabs (plan 77 10.2): the strip's top against the window's, its height, where the Home tab starts */
+        const strip = document.querySelector('[data-tabs-strip]')?.getBoundingClientRect()
+        const home = document.querySelector('[data-tab="home"]')?.getBoundingClientRect()
+        const tabs = strip && { top: strip.top, height: strip.height, homeLeft: home?.left, innerHeight, outerHeight }
+        s.screens.push({ route, mounted: mounted(route) > 5, nodes: mounted(route), tabs, errors: take() })
       }
       s.next = 0
       await save(s)

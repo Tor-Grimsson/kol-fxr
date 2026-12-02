@@ -14,7 +14,7 @@ import { shapeMorphDef, crossfadeMorphDef } from '../morph/shape'
 import { warpTime } from '../lib/viewport'
 import { useTransportCtx, useTransportPlaying, useTransportEpoch, transport } from '../params/transport'
 import { pack } from '../packs'
-import { enabledCanvasStages, enabledEngineStage, pixiStages } from './filterChain'
+import { cameraDragOn, enabledCanvasStages, enabledEngineStage, pixiStages } from './filterChain'
 import { rasterizeLayer, sourceKey } from './rasterizeLayer'
 import { ensureWebcam, getWebcamStream, stopWebcam } from '../lib/webcam'
 import MorphedText from '../modes/type/MorphedText'
@@ -673,8 +673,10 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
       key={layer.loopId}
       ref={canvasRef}
       data-layer-id={layer.id}
-      onPointerDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
-      onMouseDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
+      /* swallowed as it bubbles, after the canvas's own OrbitControls have the press (in the capture phase React stopped
+         it at the root, so the camera never turned; plan 77 W1 walk) */
+      onPointerDown={camDrag ? (e) => e.stopPropagation() : undefined}
+      onMouseDown={camDrag ? (e) => e.stopPropagation() : undefined}
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
@@ -1562,7 +1564,7 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
       r.host.touchSource?.(filter, r.engine)
     }
     r.host.applyParams(filter, r.engine, { ...engine.params, id: `${layer.id}:${engine.key}` })
-    r.host.setCameraDrag?.(filter, r.engine, filter.orbit && orbitMode && engine.params?.orbit !== false)
+    r.host.setCameraDrag?.(filter, r.engine, cameraDragOn(filter, engine.params, layer, orbitMode))
     /* a new epoch (stop, rewind, a render's start): the engine's time and buffers start over, its first frame takes no dt */
     if (r.epoch !== tctx.epoch) { r.epoch = tctx.epoch; r.host.resetEngine(filter, r.engine); lastTs.current = null }
     const now = clockNow()
@@ -1573,14 +1575,16 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
   })
 
   /* Camera drag on: the engine's OrbitControls own the pointer (Rutt-Etra). */
-  const camDrag = filter.orbit && orbitMode
+  const camDrag = cameraDragOn(filter, engine.params, layer, orbitMode)
   return (
     <canvas
       key={engine.id}  /* fresh node per filter — see EngineLoopLayer */
       ref={canvasRef}
       data-layer-id={layer.id}
-      onPointerDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
-      onMouseDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
+      /* swallowed as it bubbles, after the canvas's own OrbitControls have the press (in the capture phase React stopped
+         it at the root, so the camera never turned; plan 77 W1 walk) */
+      onPointerDown={camDrag ? (e) => e.stopPropagation() : undefined}
+      onMouseDown={camDrag ? (e) => e.stopPropagation() : undefined}
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
@@ -1661,7 +1665,7 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
       r.host.touchSource?.(filter, r.engine)
     }
     r.host.applyParams(filter, r.engine, { ...engine.params, id: `${layer.id}:${engine.key}` })
-    r.host.setCameraDrag?.(filter, r.engine, filter.orbit && orbitMode && engine.params?.orbit !== false)
+    r.host.setCameraDrag?.(filter, r.engine, cameraDragOn(filter, engine.params, layer, orbitMode))
     /* a new epoch (stop, rewind, a render's start): the engine's time and buffers start over, its first frame takes no dt */
     if (r.epoch !== tctx.epoch) { r.epoch = tctx.epoch; r.host.resetEngine(filter, r.engine); lastTs.current = null }
     const now = clockNow()
@@ -1671,14 +1675,16 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
     if (!pixi || pixi.fresh) ready(at, dpr)
   })
 
-  const camDrag = filter.orbit && orbitMode
+  const camDrag = cameraDragOn(filter, engine.params, layer, orbitMode)
   return (
     <canvas
       key={engine.id}  /* fresh node per filter — see EngineLoopLayer */
       ref={canvasRef}
       data-layer-id={layer.id}
-      onPointerDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
-      onMouseDownCapture={camDrag ? (e) => e.stopPropagation() : undefined}
+      /* swallowed as it bubbles, after the canvas's own OrbitControls have the press (in the capture phase React stopped
+         it at the root, so the camera never turned; plan 77 W1 walk) */
+      onPointerDown={camDrag ? (e) => e.stopPropagation() : undefined}
+      onMouseDown={camDrag ? (e) => e.stopPropagation() : undefined}
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,

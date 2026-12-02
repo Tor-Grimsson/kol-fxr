@@ -1,6 +1,6 @@
 /* LINE SWELL, as his canvas has it (plan-2026-11-19-kolbox-whats-left R8): a form is one board of the canvas, its
  * settings that board's own Tweaks panel (`spec.json`, built by `spec/build.mjs` from each board's `data-props`), drawn
- * by the board engine (`source.js`) through the call the board makes. Picked from the Effects menu, a form is an effect
+ * by the board engine (`engine/`, the reorganized canvas's, plan 76 W4.2) through the call the board makes. Picked from the Effects menu, a form is an effect
  * row on a layer (`type: 'lineSwell'`, params `{ form, values }`); the row draws as a generate vehicle of the one style
  * here, so the canvas, the export and Expand go through the generate pipeline as before.
  *
@@ -9,17 +9,25 @@
  * The source, where a form takes a shape: `shape` 'layer' is the layer's own outline (a shape or a path), a letter
  * is read from the editor's outline fonts, `source` 'image' reads the layer's own image fill (or the board's lit
  * sphere when it has none). */
-import * as LS from './source.js'
+import * as LS from './engine/index.js'
+import { libraryImage } from './library.js'
 import { pixelRings } from '../glyphs.js'
 
 export { SPEC, formOf, defaultsOf, presetsOf, lineSwellLabel, sourceOf, colorsOf, vehicleOf, valuesOn } from './row.js'
 import { SPEC, formOf, sourceOf } from './row.js'
 
 /* the board's call, with the editor's source: env { image(x, y) → brightness at a field pixel, rings } */
+/* a library mark picked (plan 76 4.3) is the image: on warp, radial and moire it turns the source to the image, as the board does */
 export function drawForm(form, values, env = {}, t) {
-  const c = formOf(form).call
-  const v = { ...values, ...(t != null ? { waveT: t } : {}) }
-  return c.fn === 'vals' ? LS.vals(v, c.name, env) : LS[c.fn](v, env)
+  const f = formOf(form), c = f.call
+  const lib = libraryImage(values.library)
+  const v = { ...values, ...(t != null ? { waveT: t } : {}), ...(lib && !f.kind ? { source: 'image' } : {}) }
+  const e = lib ? { ...env, image: lib } : env
+  if (c.fn === 'vals') return LS.vals(v, c.name, e)
+  if (c.fn === 'swell') return LS.swell(v, c.kind, e)
+  /* the first canvas's Swell: its own look, so a saved file opens as it was */
+  if (c.fn === 'master') return LS.master(v, e, true)
+  return LS[c.fn](v, e)
 }
 
 /* ── the board's output → marks ─────────────────────────────────────────────────────────────────────────────────── */
@@ -74,7 +82,11 @@ export const LINE_SWELL_STYLE = {
   schema: KEYS.map((key) => ({ key, type: 'text', default: undefined, section: 'Line Swell' })),
   draw(m, p, box, ctx) {
     if (!formOf(p.lsForm)) return
-    push(m, drawForm(p.lsForm, p.lsValues ?? {}, envOf(box, ctx, sourceOf(p.lsForm, p.lsValues ?? {}))), box)
+    push(m, rowDrawing(p, box, ctx), box)
   },
 }
+/* what a Line Swell vehicle draws, in the board's space, for its box and the source the canvas resolved (ctx: the
+   rings and image sampler, editor/generate/generateCore.js's ringCache and imageSamplers): the canvas pushes it onto
+   the layer, the Export window frames it (plan 76 W4.4), so the two are one drawing */
+export const rowDrawing = (p, box, ctx = {}) => drawForm(p.lsForm, p.lsValues ?? {}, envOf(box, ctx, sourceOf(p.lsForm, p.lsValues ?? {})))
 

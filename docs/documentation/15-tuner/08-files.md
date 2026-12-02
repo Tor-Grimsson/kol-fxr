@@ -61,7 +61,7 @@ The settings of the tab not on screen are not kept: a form reopened on Generate 
 | A new form | Not a file until its first change; then the address names it |
 | Autosave | One second after the last change |
 | Cmd+S | At once |
-| Versions | The copy being replaced is kept as a version first, at most one every 5 minutes, the newest 30 per file, in this browser's IndexedDB |
+| Versions | The copy being replaced is kept as a version first, at most one every 5 minutes, the newest 30 per file, in this browser's IndexedDB. File, Version history… lists them; Restore puts one back |
 | Account | When signed in, each save is pushed to the account |
 | The cover | Drawn from the form on every save |
 

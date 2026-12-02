@@ -101,8 +101,8 @@ A window beside the rail, a preview of the layer's text over three tabs. The pre
 | Alignment | Align text left, Center text, Align text right, Justify text |
 | Decoration | None, Underline, Strikethrough, and More for the underline view |
 | Case | As typed, Upper case, Lower case, Title case, Small caps (dimmed if the font has no `smcp`) |
-| Vertical trim | Standard, Cap height (the box's top at the first line's cap height, its foot at the last baseline) |
-| List style | None, Bullets, Numbers |
+| Vertical trim | Standard, Cap height (the box's top at the first line's cap height, its foot at the last baseline); drawn under its label, the words wider than the column beside it |
+| List style | None, Bullets, Numbers; drawn under its label, as Vertical trim |
 | Paragraph spacing | A number of pixels between paragraphs |
 | Truncate text | Off, On: the lines past the box's foot are cut and the last one ends in an ellipsis |
 | Wrap style | Auto, Balanced |
@@ -144,7 +144,7 @@ Kerning, ligatures, contextual alternates and clig are on unless set off.
 | Apply saved spec | Appears when the library holds a type spec; it sets text, width, weight, italic, size, tracking, line height, case and align |
 | Morph | An effect row that morphs a text layer's weight between two values ([[../04-editor/03-layers|Layers]]) |
 
-The Text menu's Case offers Aa, AA, aa and Aa. (as typed, upper, lower, sentence). The rail's Case offers title and small caps and not sentence. The two lists differ.
+The Text menu's Case offers the rail's five (As typed, Upper case, Lower case, Title case, Small caps, dimmed the same way): one list, `caseTabs` in `src/editor/shell/properties/Typography.jsx`.
 
 ## Fonts
 

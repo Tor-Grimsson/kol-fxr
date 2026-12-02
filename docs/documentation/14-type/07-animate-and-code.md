@@ -100,7 +100,7 @@ glyph("h", {
 
 With the letter's nib on, the `pen` line is a `nib: { w, h, a }` line. A drawn outline shows "outline: N contours, M nodes" in place of the skeleton. A letter the engine cannot draw shows `// <letter> is not drawn yet`.
 
-The recipe is read-only in effect: what you type is kept as a draft until the letter in work changes, and is never parsed back into the letter. A knot's own nib, end and join are not in the recipe.
+The recipe is read-only in effect: what you type is kept as a draft until the letter in work changes, and is never parsed back into the letter. A knot's own nib, end and join are written after its type, as `{ nib: { w, h, a, id }, end, join }`, only when it has them.
 
 ## Code map
 

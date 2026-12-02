@@ -101,7 +101,7 @@ Only the knobs particular to a type live in a schema. Position, size, fill, stro
 
 A row whose value differs across the layers a card was opened on reads "Mixed" beside its label.
 
-The bind dot is drawn for every `range` row, whatever `animatable` says: `ParamRow` does not read it. `isAnimatable` is used by the Modulate and Inputs lists, which skip a range with `animatable: false`, a missing `min` or `max`, or a key containing "seed" ([[02-binding-and-sources|binding and sources]]).
+A `range` row with `animatable: false` has no bind dot and takes numbers only, no expression (`RangeRow` in `src/editor/labs/Params.jsx`). The effect card draws the same dot on its range rows. `isAnimatable` is used by the Modulate and Inputs lists, which skip a range with `animatable: false`, a missing `min` or `max`, or a key containing "seed" ([[02-binding-and-sources|binding and sources]]).
 
 ## `ParamList`
 

@@ -10,8 +10,8 @@ import { Field } from '../properties/parts.jsx'
 
 /* Display settings, as the real AppSettings drawer with the editor's host section: Display, Defaults, Canvas,
    Transport, then the editor's own Canvas (Show grid); the reset foot. Every row reads and writes the engine's
-   appSettings store (localStorage and the host's settings store), so a change outlives a reload. Display's Theme row picks
-   the theme variant (kolcore, kolbox, minimal, folio; plan-2026-11-18-kolbox-system 8.2, W15), on every screen.
+   appSettings store (localStorage and the host's settings store), so a change outlives a reload. Display holds Mode (dark,
+   light, system); the Theme row left with plan 77 1.19.
    Round 4, W12, the real hub's Settings rail (kol-shell HubSettingsRail over editor-hub AppLayout's rows): the tabs
    Settings, Shortcuts and About on every screen. view: the screen, the keymap's word for it ('editor' default, 'labs',
    or any other for a page with no chrome). On the editor the Settings tab keeps the editor's own rows above; elsewhere
@@ -22,17 +22,9 @@ import { Field } from '../properties/parts.jsx'
 const ASPECT_OPTIONS = ASPECTS.map((a) => ({ value: a.id, label: a.label })).filter((o) => o.value !== 'custom')
 const PREVIEW_RES_OPTIONS = [{ value: 'full', label: 'Full' }, { value: 'half', label: 'Half' }]
 const LOOP_LENGTH_OPTIONS = [2, 4, 8, 12, 16].map((n) => ({ value: n, label: `${n} s` }))
-/* the theme variant (plan-2026-11-18-kolbox-system 8.2): `data-theme-variant` on <html>, remembered for index.html's
-   boot to stamp before first paint */
-const THEME_OPTIONS = ['kolcore', 'kolbox', 'minimal', 'folio']
-const setThemeVariant = (v) => {
-  document.documentElement.dataset.themeVariant = v
-  try { localStorage.setItem('kolbox-theme-variant', v) } catch { /* private window: this session only */ }
-}
-function ThemeChoice() {
-  const [v, setV] = useState(() => THEME_OPTIONS.includes(document.documentElement.dataset.themeVariant) ? document.documentElement.dataset.themeVariant : 'kolbox')
-  return <Choice label="Theme" options={THEME_OPTIONS} value={v} onChange={(n) => { setThemeVariant(n); setV(n) }} />
-}
+/* THE THEME ROW LEFT (plan 77 1.19, decided for review): it offered kolcore, minimal and folio, but fxr's roles
+   (kolbox.css: the construction roles, Inter and JetBrains Mono, Figma's accents) are kolbox's only, so any other pick drew
+   a broken app. fxr is kolbox (main.jsx stamps it); the row is in _local/retired/080-w1-dead-code/. */
 
 /* light or dark within the theme: `data-theme` on <html>, remembered as `kol-theme` for index.html's boot. `system`
    drops the attribute, so the theme package follows the OS (explicit beats system beats light). */
@@ -55,10 +47,10 @@ function ModeChoice() {
   const [m, setM] = useState(() => document.documentElement.dataset.theme || 'system')
   return <Choice label="Mode" options={MODE_OPTIONS} value={m} onChange={(n) => { setThemeMode(n); setM(n) }} />
 }
-/* AppSettings' DEFAULTS, written back through setAppSetting by the reset foot; the hub's (SETTING_DEFAULTS) add its
-   Modulation dots row's key */
+/* AppSettings' DEFAULTS, written back through setAppSetting by the reset foot; the hub's (SETTING_DEFAULTS) add Write's
+   page. Modulation dots is M's own switch (params/dotVisibility.js), not a setting the reset writes */
 const DEFAULTS = { defaultAspect: '4:5', defaultTheme: 'kol', autoplay: false, clipToFrame: true, defaultLoopSeconds: 4 }
-const HUB_DEFAULTS = { defaultAspect: '4:5', defaultTheme: 'kol', autoplay: false, clipToFrame: true, labsModDots: false, defaultLoopSeconds: 4, writePage: null }
+const HUB_DEFAULTS = { defaultAspect: '4:5', defaultTheme: 'kol', autoplay: false, clipToFrame: true, defaultLoopSeconds: 4, writePage: null }
 const resetTo = (defaults) => () => {
   for (const [k, v] of Object.entries(defaults)) setAppSetting(k, v)
   transport.setLoopSeconds(defaults.defaultLoopSeconds)
@@ -105,7 +97,6 @@ function EditorRows() {
   return (
     <Sections sections={[
       ['Display', [
-        ['Theme', <ThemeChoice />],
         ['Mode', <ModeChoice />],
         ...style,
         ['Preview resolution', <Choice label="Preview resolution" options={PREVIEW_RES_OPTIONS} value={s.previewRes} onChange={(v) => setAppSetting('previewRes', v)} />],
@@ -139,9 +130,9 @@ export function useHubSections() {
   const s = useAppSettings()
   const gen = pack('generators')
   const style = useStyleRow()
+  const dots = useBindDots()
   return [
     ['Display', [
-      ['Theme', <ThemeChoice />],
       ['Mode', <ModeChoice />],
       ...style,
     ]],
@@ -149,7 +140,8 @@ export function useHubSections() {
       ['Default aspect', <Choice label="Default aspect" options={ASPECT_OPTIONS} value={s.defaultAspect} onChange={(v) => setAppSetting('defaultAspect', v)} />],
       ...(gen ? [['Loop theme', <Choice label="Loop theme" options={gen.THEME_OPTIONS} value={s.defaultTheme} onChange={(v) => setAppSetting('defaultTheme', v)} />]] : []),
       ['Clip to frame', <Switch label="Clip to frame" on={s.clipToFrame} onChange={(v) => setAppSetting('clipToFrame', v)} />],
-      ['Modulation dots', <Switch label="Modulation dots" on={s.labsModDots} onChange={(v) => setAppSetting('labsModDots', v)} />],
+      /* one switch with M (plan 77 W1): the row wrote `labsModDots`, which nothing read */
+      ['Modulation dots', <Switch label="Modulation dots" on={dots} onChange={(v) => { if (v !== dots) toggleDots() }} />],
     ]],
     ['Transport', [
       ['Autoplay', <Switch label="Autoplay" on={s.autoplay} onChange={(v) => setAppSetting('autoplay', v)} />],

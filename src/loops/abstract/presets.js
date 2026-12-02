@@ -177,7 +177,7 @@ const mstpLoop = {
 const MSTP_LOOP_PRESETS = MSTP_PRESETS.flatMap((sp) =>
   MSTP_COLORS.map((c) => ({
     id: `mstp-${sp.id}-${c.value}`,
-    label: `${sp.label} · ${c.label}`,
+    label: `${sp.label}, ${c.label}`,
     loop: 'abstract-mstp',
     sub: 'Turing',
     params: { scalePreset: sp.id, colors: c.value, relief: 3, speed: 1 },

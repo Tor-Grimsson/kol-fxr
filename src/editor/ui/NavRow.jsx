@@ -11,7 +11,7 @@ import Icon from './Icon.jsx'
    selected label in the heading weight), sm 28 (the 18 glyph 6 in, 10 to the label, muted at rest; Home's rail), md 30
    (16, 6 in, 8), lg 40 (20, 12 in, 12; 16 / 22 in the muted ink). Type 11 / 16 (text-row), radius 4. Hover fills when
    enabled (md, lg and links always).
-   `count`: the meta role at the right; `trailing`: nodes after it. `href`: the row is a link through `linkComponent` (a
+   `iconColor`: the glyph drawn in that colour (a folder's own, plan 77 2.3). `count`: the meta role at the right; `trailing`: nodes after it. `href`: the row is a link through `linkComponent` (a
    router's Link, given `to`; else an anchor). Other props land on the row (data-*, onDoubleClick, onContextMenu, title). */
 const SIZE = {
   xs: { row: 'h-6 gap-2 pl-2', icon: 16 },
@@ -24,7 +24,7 @@ const SIZE = {
 }
 const FOCUS = 'outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent'
 
-export default function NavRow({ size = 'sm', icon, label, selected = false, lit = false, disabled = false, onClick, count, trailing, href, linkComponent: Link = 'a', expanded, onToggle, className = '', ...rest }) {
+export default function NavRow({ size = 'sm', icon, iconColor, label, selected = false, lit = false, disabled = false, onClick, count, trailing, href, linkComponent: Link = 'a', expanded, onToggle, className = '', ...rest }) {
   const Tag = href != null ? Link : 'button'
   const own = href != null ? (Link === 'a' ? { href } : { to: href }) : { type: 'button', disabled }
   const v = SIZE[size] ?? SIZE.sm
@@ -35,7 +35,7 @@ export default function NavRow({ size = 'sm', icon, label, selected = false, lit
   return (
     <Tag {...own} aria-current={selected || undefined} onClick={onClick} data-nav-row
       className={`relative flex w-full min-h-(--kol-kolbox-ctl) min-w-0 shrink-0 items-center rounded-control pr-2 text-left ${v.row} ${type} ${ink} ${hover} ${FOCUS} disabled:opacity-40 ${lit ? 'bg-field' : ''} ${className}`.trim()} {...rest}>
-      {icon && <Icon name={icon} size={v.icon} />}
+      {icon && (iconColor ? <span className="flex" style={{ color: iconColor }}><Icon name={icon} size={v.icon} /></span> : <Icon name={icon} size={v.icon} />)}
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count != null && <span className="shrink-0 font-mono text-meta text-muted tabular-nums">{count}</span>}
       {trailing}

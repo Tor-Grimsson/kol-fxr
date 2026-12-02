@@ -21,3 +21,7 @@ Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from 
 **Remainder here:** bump kol-component to ≥0.330.0; ColorField renders `ColorPickerPopover` with its palette references and Theme / None in `footer`, its hand-built popover retires.
 
 **Adopted:** ColorField renders ColorPickerPopover with its palette swatches and Theme / None in the footer; the old one in `_tmp/2026-10-31-raw-triggers/`.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — done in plan 51 4.4: `src/editor/compose/inspectors/ColorField.jsx` renders `ColorPickerPopover` with the palette references and Theme / None in `footer`; the hand-built popover is gone. `src/editor/ui/PopoverPaint.jsx` renders it too.

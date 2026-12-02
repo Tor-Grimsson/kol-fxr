@@ -61,9 +61,9 @@ One clock for the Editor, Labs, Morph and the Randomiser: `transport` in `src/ed
 
 | Fact | Value |
 |---|---|
-| Loop length at start | 4 seconds |
+| Loop length at start | Settings, Loop length (4 seconds unless changed), in Labs and the Editor |
 | Loop on at start | Yes |
-| Loop length, set in Settings | Row Loop length: 2, 4, 8, 12 or 16 s. It sets the clock when you pick it, and Labs applies it again when it opens |
+| Loop length, set in Settings | Row Loop length: 2, 4, 8, 12 or 16 s. It sets the clock when you pick it, and Labs and the Editor apply it again when they open |
 | Loop length, typed in the bar | Any number above 0; a bad value goes back to what it was |
 | Changing the length | The head keeps its place inside the loop, not its seconds |
 | Position readout | Seconds with two decimals, as "0.00 s" |
@@ -98,7 +98,7 @@ Space is one key with two jobs. In the Editor a tap on Space (pressed and releas
 
 Checked in the running app: Editor with the timeline pinned, a dock 200 high with the bar above it; Labs, the bar and no dock; Morph, a dock 200 high with Play and Timeline; Type in Animate, the dock and the bar.
 
-The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a layer has a track, or the Morph rail is up, or the pin is on. The pin is the stored key `kol-editor-timeline-pinned` (`src/editor/params/timelinePinned.js`), written `1` when on. A saved workspace remembers both the pin and the bar. The dock's panel button unpins; with no pin (the dock is up because of a track) it does nothing.
+The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a layer has a track, or the Morph rail is up, or the pin is on. The pin is the stored key `kol-editor-timeline-pinned` (`src/editor/params/timelinePinned.js`), written `1` when on. A saved workspace remembers both the pin and the bar. The dock's panel button unpins and puts the dock away for the session, even when a track holds it up (`dismissTimeline`); Window, Timeline brings it back. The Morph rail's dock always stays up.
 
 ## The timeline dock
 
@@ -117,8 +117,8 @@ The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a laye
 | Expand the timeline | 200 to 480 high and back |
 | Timeline | The panel button at the right; closes the dock |
 | Ruler | Seconds ticks; press or drag to move the head |
-| Rows | One row per layer in reading order, with its type icon, name, an eye and a lock; a layer's further tracks sit under it, named by their parameter |
-| Clip | A bar the length of the loop in each lane, named after the layer and the parameter; lit with the row |
+| Rows | One row per layer in reading order, with its type icon, name, an eye and a lock; a layer's further tracks sit under it, named by their parameter. A track is a keyed value of the layer or a keyed setting of one of its effects or Layer Effects (`layerTracks` in `src/editor/params/resolve.js`); its keys are written back where it lives |
+| Clip | A bar the length of the loop in each lane, named after the layer and the parameter with a slash (`Rectangle / rotation`); lit with the row |
 | Keys | A diamond on the lane for each key of the track |
 | Playhead | The accent line and the head on the ruler |
 

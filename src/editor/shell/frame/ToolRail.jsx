@@ -40,7 +40,8 @@ function ToolRailKolbox({ tools = [], value, onChange, onVariants, variantsOpen,
   const rule = (key) => <span key={key} className="h-6 w-px shrink-0 bg-border" />
   return (
     <div data-kol-dock className={`kol-kolbox-surface inline-flex items-center gap-2 rounded-(--kol-radius-13) bg-panel p-2 max-md:max-w-full max-md:flex-wrap max-md:justify-center ${className}`.trim()}>
-      <div className="flex items-center gap-2">
+      {/* under 768 the tools wrap as the end group does (plan 77 W1: Monitor's dock ran 400 wide in a 374 dock at 390) */}
+      <div className="flex items-center gap-2 max-md:flex-wrap max-md:justify-center">
         {children ??
           tools.map((t, i) => {
             if (t.divider) return rule(`d${i}`)

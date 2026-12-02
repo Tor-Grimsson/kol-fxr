@@ -27,12 +27,12 @@
 - The 14 copies already in the live account: removing them is TALK (it writes to his real data); the proposal is a one-off delete of the 14 `imwzl6kso-*` rows after he says yes.
 - **Acceptance:** a fresh browser that seeds the 14 examples, then signs in: 0 example ids reach the live database (count of `imwzl…` rows written in that session = 0); his own saves still sync.
 
-### 2.2 — A sign-in in the kolbox look — TALK
+### 2.2 — A sign-in in the kolbox look — TALK — STALE heading 2026-11-29 (plan 77): built, `src/editor/app/WindowSignIn.jsx`
 - kolbox has no sign-in of its own; fxr's page is the old one. The look goes on a canvas first: a kolbox window over the editor (email, password, Sign in, "Don't have an account? Sign up"), built from the same parts the kolbox windows use. Built after his pick, as drawn.
 - The `/signin`, `/join` routes and the old page retire to `_tmp/` once the window works; invite links (`/join?invite=…`) open the same window on its sign-up side.
 - **Acceptance (after his pick):** Sign in from the account menu opens the window with 0 page loads; a correct login closes it and the menu shows his name; a wrong one shows the error in the window; 0 imports of the old AccountPages left.
 
-### 2.3 — The Files window in the kolbox look — TALK
+### 2.3 — The Files window in the kolbox look — TALK — STALE heading 2026-11-29 (plan 77): decided in plan 56, the Files window on KOL's MediaLibrary
 - The window in his screenshot (Files / LIBRARY / PRESET, Import, Save current) is the pre-kolbox one. Home and Library already browse files in the new look, so the proposal is to retire this window and have its doors (⌘O, "Show in Files") open Home or Library instead. If he wants a window, it goes on a canvas first like 2.2.
 - **Acceptance (after his ruling):** every door that opened the old Files window lands on the new-look surface; 0 renders of the old window in a walk of the File menu, ⌘O and "Show in Files".
 

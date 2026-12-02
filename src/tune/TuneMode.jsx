@@ -5,6 +5,7 @@ import Board from './Board.jsx'
 import LibraryPicker from './LibraryPicker.jsx'
 import RightRail from '../editor/ui/RightRail.jsx'
 import { TABS, engineSettings, imageOf, readFile, readoutOf, resultOf } from './tune.js'
+import { askConfirm } from '../editor/ui/ask.js'
 import { SYSTEM_START, SystemPanel, TUNER_START, TunerPanel, systemDragWrite, systemWrite } from './TunePanel.jsx'
 
 /* THE TUNE MODE (plan-2026-11-19 C6.2, his ruling 27.5b: "the way I thought about it was 'glyphs' where you are working
@@ -45,9 +46,11 @@ export function TuneBoard({ store, className = 'absolute inset-0 z-[6]' }) {
   if (!s) return null
   /* a dragged handle writes its own control (plan 73 4.1); a double click puts that one back to its start */
   const drag = (k, val) => store.set((t) => ({ gen: systemDragWrite(t.gen, k, val) }))
-  const load = (f) => readFile(f, (source) => imageOf(source, (img) => store.set({ source, img })))
+  /* a dropped file that is not a picture says so, as Open file… does (plan 77 W1: it went silently) */
+  const refuse = () => askConfirm({ title: 'Not an SVG or an image', action: 'OK', cancel: null })
+  const load = (f) => readFile(f, (source) => imageOf(source, (img) => store.set({ source, img }))) || refuse()
   /* the System's reference image (Show › upload): looked at, never written */
-  const loadRef = (f) => readFile(f, (src) => imageOf(src, (img) => { const t = store.get(); if (t) store.start({ ...t, reference: { src: src.src, w: img.naturalWidth, h: img.naturalHeight } }) }))
+  const loadRef = (f) => readFile(f, (src) => imageOf(src, (img) => { const t = store.get(); if (t) store.start({ ...t, reference: { src: src.src, w: img.naturalWidth, h: img.naturalHeight } }) })) || refuse()
   const pickRef = () => { const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); input.onchange = () => loadRef(input.files[0]); input.click() }
   return (
     <div data-tune-stage data-peek={s.peek ? '' : undefined} data-solid={solid ? '' : undefined} data-theme="dark" className={`${className} bg-canvas p-6`}>
@@ -73,7 +76,7 @@ export function TunePanels({ store, rolls = true }) {
   return (
     <div data-tune-rail>
       {s.tab === 'generate'
-        ? <SystemPanel values={s.gen} onChange={gen} onLibrary={() => setLibrary(true)} rolls={rolls} />
+        ? <SystemPanel values={s.gen} onChange={gen} onLibrary={() => setLibrary(true)} onReset={store.reset} rolls={rolls} />
         : <TunerPanel values={s.mod} onChange={mod} onReset={store.reset} advanced={advanced} onAdvanced={setAdvanced} />}
       <Readout s={s} />
       {library && <LibraryPicker onPick={pickRef} onClose={() => setLibrary(false)} />}

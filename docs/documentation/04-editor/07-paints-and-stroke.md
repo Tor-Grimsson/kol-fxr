@@ -109,7 +109,7 @@ The Stroke section's second line holds the position dropdown, the weight, the St
 
 ## Blend modes
 
-Appearance's drop button opens the layer's blend mode. 6 modes, `BLEND_MODES` in `src/editor/compose/LayerStackView.jsx`: Normal, Multiply, Screen, Overlay, Soft light, Difference. A separate verb, Vector, Blend, steps one shape into another (Illustrator's Object Blend): `src/editor/compose/blend.js`, checked by `blend.check.mjs`, which also holds a ring blended into a disc losing its hole step by step.
+Appearance's drop button opens the layer's blend mode. 6 modes, `BLEND_MODES` in `src/editor/compose/blendModes.js`: Normal, Multiply, Screen, Overlay, Soft light, Difference. A separate verb, Vector, Blend, steps one shape into another (Illustrator's Object Blend): `src/editor/compose/blend.js`, checked by `blend.check.mjs`, which also holds a ring blended into a disc losing its hole step by step.
 
 ## The stroke settings window
 

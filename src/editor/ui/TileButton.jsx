@@ -1,6 +1,6 @@
 import { forwardRef } from 'react'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import Tip from './Tip.jsx'
+import { Tooltip } from '@kolkrabbi/kol-component'
 
 /* TileButton: fxr's icon button at the ONE size (the user, 2026-11-28: "use this goddamn size everwhere ?! why are we
    all over the place"): the split button's main half (ui/SplitButton.jsx, Figma's own): 32 by 32, corners 5, no fill at
@@ -17,12 +17,12 @@ import Tip from './Tip.jsx'
 const CORNERS = { left: 'rounded-l-[5px]', right: 'rounded-r-[5px]' }
 const TileButton = forwardRef(function TileButton({ icon, label, onClick, join, glyph = 18, active = false, filled = false, className = '', ...rest }, ref) {
   return (
-    <Tip label={label}>
+    <Tooltip variant="kolbox" asChild label={label}>
       <button ref={ref} type="button" aria-label={label} onClick={onClick} data-tile-button
         className={`flex size-8 shrink-0 items-center justify-center outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${active ? 'bg-(--fxr-accent-selected) text-(--fxr-accent-on-selected)' : filled ? 'bg-field text-text hover:bg-(--kol-fg-12)' : 'text-text hover:bg-field'} ${CORNERS[join] ?? 'rounded-[5px]'} ${className}`.trim()} {...rest}>
         <IconLoader name={icon} size={glyph} className="kol-kolbox-icon" />
       </button>
-    </Tip>
+    </Tooltip>
   )
 })
 export default TileButton

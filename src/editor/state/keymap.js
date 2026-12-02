@@ -11,7 +11,7 @@
  * nothing had to be re-declared.
  *
  * It exists because this file was quietly LYING. `R` is the Rectangle tool in
- * the editor, but in labs `LabsParams.jsx`'s `useLabsKeys` binds `R` to reset
+ * the editor, but in labs `labs/useLabsKeys.js` binds `R` to reset
  * and `Shift+R` to reroll in its own window listener — and the cheat sheet,
  * reading only this file, showed the editor's answer in both chromes. That gap
  * is also why labs kept a second hand-maintained key list of its own: there was
@@ -79,7 +79,7 @@ export const SHORTCUTS = [
   { id: 'tool-hand',    combo: 'H', label: 'Hand tool',         section: 'Tools', views: ['editor'] },
   { id: 'insert-image', combo: 'Mod+Shift+K', label: 'Insert image', section: 'Tools', views: ['editor'] },
   { id: 'tool-zoom',    combo: 'Z', label: 'Zoom tool',         section: 'Tools', views: ['editor'] },
-  { id: 'tool-orbit',   combo: 'C', label: 'Grab / orbit (Settings › Canvas › Grab in Labs)', section: 'Tools', views: ['editor', 'labs'] },
+  { id: 'tool-orbit',   combo: 'C', label: 'Grab / orbit (Settings › Canvas › Grab)', section: 'Tools', views: ['editor', 'labs'] },
 
   /* View */
   { id: 'toggle-grid',  combo: 'G', label: 'Show/hide grid',    section: 'View' },
@@ -137,7 +137,7 @@ export const SHORTCUTS = [
   /* Affinity / InDesign's preview mode (the user's 2): the frame edge, its ratio label, rulers,
      guides and grid off — the composition alone */
   { id: 'view-preview',   combo: 'W',       label: 'Preview mode — hide frame edge, label, rulers, guides', section: 'View', views: ['editor'] },
-  { id: 'pan',            combo: 'Space', label: 'Play / pause · hold + drag to pan', section: 'View', passive: true },
+  { id: 'play-pause',     combo: 'Space', label: 'Play / pause, hold and drag to pan', section: 'View', passive: true },
   /* Handled inside the canvas viewport (window keydown, input-guarded) —
    * documented here for the cheat sheet only. */
   { id: 'fps',            combo: 'Shift+F', label: 'Toggle fps readout',      section: 'View', passive: true },
@@ -154,7 +154,7 @@ export const SHORTCUTS = [
   { id: 'zoom-200',       combo: 'Mod+2',       label: 'Zoom 200%',          section: 'View', views: ['editor'] },
   { id: 'zoom-400',       combo: 'Mod+3',       label: 'Zoom 400%',          section: 'View', views: ['editor'] },
   { id: 'zoom-800',       combo: 'Mod+4',       label: 'Zoom 800%',          section: 'View', views: ['editor'] },
-  /* Labs — bound by `useLabsKeys` in labs/LabsParams.jsx, NOT by the canvas
+  /* Labs — bound by labs/useLabsKeys.js, NOT by the canvas
      handler. Declared here so the cheat sheet stops showing the editor's
      answer for `R` while standing in labs. */
   { id: 'labs-reset',  combo: 'R',       label: 'Reset to defaults', section: 'Labs', views: ['labs', 'randomiser'] },

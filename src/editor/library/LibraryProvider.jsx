@@ -149,6 +149,11 @@ function validatePreset(spec) {
     ...(typeof spec.coverSvg === 'string' ? { coverSvg: spec.coverSvg } : {}),
     /* a SHIPPED file (shipped.js) — local only, listed by the Library under its group and category */
     ...(spec.shipped === true ? { shipped: true } : {}),
+    /* Home's example (home/samples.js), local only, and a file's tags and note (Home's FILE rail): dropped here, an example
+       lost its mark on reload and the next sign-in pushed it to the account, and tags and notes lasted a session (plan 77 1.3) */
+    ...(spec.sample === true ? { sample: true } : {}),
+    ...(Array.isArray(spec.tags) ? { tags: spec.tags.filter((t) => typeof t === 'string') } : {}),
+    ...(typeof spec.note === 'string' ? { note: spec.note } : {}),
     ...(typeof spec.group === 'string' ? { group: spec.group } : {}),
     ...(typeof spec.sub === 'string' ? { sub: spec.sub } : {}),
   }

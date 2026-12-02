@@ -10,10 +10,12 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
 import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
-import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, removeFolder, renameFolder, restoreFile, starredIds, toggleStar, trashedAt, trashFile, usePlaces } from '../files/places.js'
+import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, removeFolder, renameFolder, restoreFile, setFolderColor, starredIds, toggleStar, trashedAt, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
+import { openFile, whenStored } from '../files/openFile.js'
+import { takeCreate } from '../tabs/tabs.js'
 import { Button, ButtonGroup, Dropdown, Menu, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import SectionText from '../layout/SectionText.jsx'
 import Table from '../layout/Table.jsx'
@@ -21,19 +23,22 @@ import FileCard from '../ui/FileCard.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
 import CatalogGrid from '../layout/CatalogGrid.jsx'
 import CatalogPage from '../layout/CatalogPage.jsx'
+import { PopoverSolid } from '../ui/PopoverPaint.jsx'
+import { colord } from 'colord'
 
 /* Home (round 3 plan 5.1): HomeRail beside the file browser, grid or list, on the engine's own file library (the
-   Files window's). Recents and Drafts both list every file the library holds: it has no folders, no stars, no trash and
-   no shared spaces, so those rows and the controls that would act on them were drawn disabled (T3.1 below).
-   Opening a file hands its id to the package's `?open=` intent and goes to the file's own mode, #/morph for a morph
-   file and #/editor for the rest, which loads it on mount (round 4, W9).
+   Files window's). Recents lists every live file; Drafts, the folders, Starred and Trash are files/places.js (C8 and
+   T3.1 below).
+   Opening a file goes to the screen that made it (files/openFile.js): Labs, the Randomiser and Morph files by the
+   package's `?open=` intent, which the screen loads on mount, a patch, a document, a type project or a tuned form by its
+   address; an Editor file in the Editor (round 4, W9; plan 77 1.2).
    Round 4, W13, the real Home's verbs (editor-hub AppLayout `home`, on the library's own calls): each card and row
    has the cog (the FILE rail, home/RailFile.jsx), the trash ("Delete “…”?", Delete), the cover's download (the stored
-   file as `<name>.json`) and the right-click menu (Rename, Duplicate, Delete); the card shows its date, size and the
+   file as one portable `<name>.kol.json`, files/portable.js) and the right-click menu (Rename, Duplicate, Delete); the card shows its date, size and the
    chrome's mark. Rename, Duplicate, Delete and the cover are the library's renameItem, duplicateItem, removeItem and
-   setThumb, so they outlive a reload. Tags and the note: the library keeps no field for either (its preset validator
-   drops unknown keys on load), so, as the real hub does, they are held for the session (`extras`), and the Tags filter
-   and its count read them.
+   setThumb, so they outlive a reload. Tags and the note are the file's own (`tags`, `note`, kept by the preset
+   validator since plan 77 1.3, written by updateItem), so they outlive a reload and travel with the file; the Tags
+   filter and its count read them.
    Round 4, W12, the way out: the KOL mark before the breadcrumb opens the one menu (MenuMain with appRows: Home, the
    Chromes, Settings…, the one Settings through app/SettingsHost.jsx).
    C8 (plan-2026-11-19-kolbox-whats-left, W30.3 and 30.4): Drafts and the account's folders are real (files/places.js):
@@ -46,8 +51,9 @@ import CatalogPage from '../layout/CatalogPage.jsx'
    folder's top bar, and the rail's Starred group; All folders lists the folders; a folder's title menu holds Rename and
    Delete.
    W3.1 (plan-2026-11-20, his ruling: "we wont have community resources share or notifications. admin and adjust just
-   sounds like settings"): Community, Resources, Admin, Share, Adjust and the bell are off; Settings is RailSwitcher's
-   foot, and so is the mark (W1.1). Their code is in _tmp/2026-11-20-w3-w4/retired-home-rows.jsx.
+   sounds like settings"): Community, Resources, Admin and the bell are off; Settings is RailSwitcher's foot, and so is
+   the mark (W1.1). Their code is in _tmp/2026-11-20-w3-w4/retired-home-rows.jsx. Share (the address to the clipboard)
+   and View options (the grid or list, sort and type) came back on the top bar.
    W3.2, several files at once, as Figma's file browser: a press selects one, ⇧ press a range from the last pressed, ⌘
    press adds or takes one away, a drag over the empty ground selects what it crosses, a press on the ground clears.
    The menu's Move to, Duplicate, Delete, Star and, in Trash, Restore act on the whole selection; Delete and Backspace
@@ -63,7 +69,7 @@ const BY = {
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
 const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner' }
 /* the chrome's mark on the cover, the real hub's glyphs (editor-hub AppLayout CHROMES) */
-const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier' }
+export const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
@@ -74,41 +80,13 @@ const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.
 /* places that are views over the files, not folders a file lives in */
 const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'tuner', 'folders', 'trash']
 
-/* the session's tags and notes, by file id, and the session's sign-in: module state, so they outlive a trip to the
-   editor and back as the real AppLayout's state does, and go with a reload as the real ones do */
-const extras = new Map()
 
-/* the library writes its storage after React commits the new file, and the editor reads storage on mount: a file is
-   opened once it is there (up to a second), or the editor finds no file */
-const whenStored = (id) => new Promise((resolve) => {
-  const t0 = Date.now()
-  const look = () => {
-    let hit = false
-    try { hit = (JSON.parse(localStorage.getItem('kol.editor.library.v3') || '{}').preset ?? []).some((x) => x.id === id) } catch { /* unreadable: give up waiting */ }
-    if (hit || Date.now() - t0 > 1000) resolve(); else requestAnimationFrame(look)
-  }
-  look()
-})
 
-/* `hash`: the screen, when it is not the kind's own (a new motion file opens in Labs, plan 61 W3) */
-const open = (id, mode, hash) => {
-  const url = new URL(window.location.href)
-  /* a patch opens on Monitor, named in the address; every other kind carries `?open=` to its screen */
-  if (mode === 'monitor') url.hash = `#/monitor/${encodeURIComponent(id)}`
-  /* a document opens in the writer (plan 61) */
-  else if (mode === 'write') url.hash = `#/write/${encodeURIComponent(id)}`
-  /* a type project opens in the type lab (plan 68 3.1) */
-  else if (mode === 'type') url.hash = `#/type/${encodeURIComponent(id)}`
-  /* a tuned form opens in the Tuner (plan 72 2.2) */
-  else if (mode === 'tune') url.hash = `#/tune/${encodeURIComponent(id)}`
-  else { url.searchParams.set('open', id); url.hash = hash ?? (mode === 'morph' ? '#/morph' : '#/editor') }
-  /* a new entry carrying the intent, so Home's own entry stays clean for back (App routes on hashchange) */
-  window.history.pushState(null, '', url.pathname + url.search + url.hash)
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
-}
+/* a file opens in the screen that made it (files/openFile.js, plan 77 1.2) */
+const open = openFile
 
 function Screen() {
-  const { library, addItem, renameItem, duplicateItem, removeItem, setThumb } = useGeneratorLibrary()
+  const { library, addItem, updateItem, renameItem, duplicateItem, removeItem, setThumb } = useGeneratorLibrary()
   /* a library with no files of its own gets the sample files, once (home/samples.js) */
   useSampleFiles()
   usePlaces()
@@ -128,7 +106,17 @@ function Screen() {
   const [railHidden, setRailHidden] = useState(false)
   const phone = useMediaQuery('(max-width: 767px)')
   const [loginOpen, setLoginOpen] = useState(false)
+  /* the folder's colour picker, opened from the title row's glyph (plan 77 2.3) */
+  const glyphRef = useRef(null)
+  const [inkOpen, setInkOpen] = useState(false)
 
+  /* the tabs' + (plan 77 10.2) opens Create, on arrival or while Home is up */
+  useEffect(() => {
+    const on = () => { if (takeCreate()) setCreateOpen(true) }
+    on()
+    window.addEventListener('fxr:create', on)
+    return () => window.removeEventListener('fxr:create', on)
+  }, [])
   /* Home has no top rail, so it sends the search event on ⌘K itself, as TopRail does on the other screens */
   useEffect(() => {
     const on = (e) => {
@@ -160,7 +148,6 @@ function Screen() {
   const liveCovers = useLiveCovers(stored)
   const all = stored.map((p) => {
     const type = p.mode ?? 'editor'
-    const x = extras.get(p.id) ?? {}
     return {
       id: p.id,
       name: p.name || 'Untitled',
@@ -172,8 +159,8 @@ function Screen() {
       /* the real hub's: the stored file's JSON length, as formatSize prints it */
       size: formatSize(new Blob([JSON.stringify(p)]).size),
       mark: { icon: MARK_ICON[type] ?? 'desktop', label: TYPE_LABEL[type] ?? type },
-      tags: x.tags ?? [],
-      note: x.note ?? '',
+      tags: p.tags ?? [],
+      note: p.note ?? '',
       starred: isStarred(p.id),
       trashed: trashedAt(p.id),
     }
@@ -185,7 +172,7 @@ function Screen() {
   /* the account's folders as cards (All folders): last modified is their newest file's */
   const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
     const inside = live.filter((f) => placeOf(f.id) === d.id)
-    return { id: d.id, name: d.name, icon: 'folder', folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)) }
+    return { id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)) }
   })
   /* where the screen is: Recents holds every live file, Drafts and a folder the files that live there, Trash the
      trashed ones, All folders the folders */
@@ -211,8 +198,9 @@ function Screen() {
     const { patches } = await import('../../monitor/data/patches.js')
     make({ mode: 'monitor', intent: 'whole', aspect: '1:1', palette: null, layers: [], patch: { kind: 'patch', description: '', data: { name: 'Untitled', ...structuredClone(patches.empty) } } })
   }
-  /* a document: an empty Markdown file in the writer (its Format menu changes it) */
-  const createDocument = () => make({ mode: 'write', intent: 'whole', aspect: '1:1', palette: null, layers: [], write: { ext: 'md', source: '', title: 'Untitled' } })
+  /* a document: an empty Text file in the writer, as #/write and the library rail's plus make (plan 77 1.20; it was
+     Markdown here alone); its Format menu changes it */
+  const createDocument = () => make({ mode: 'write', intent: 'whole', aspect: '1:1', palette: null, layers: [], write: { ext: 'html', source: '', title: 'Untitled' } })
   /* a type project: the lab's new project, its cover drawn with its own letters (typelab/typeFiles.js, loaded here) */
   const createType = async () => {
     const [{ newProject }, { fileSpec }] = await Promise.all([import('../../typelab/project.js'), import('../../typelab/typeFiles.js')])
@@ -254,13 +242,13 @@ function Screen() {
 
   /* the verbs, each the library's own call (the real AppLayout `home` handlers, with the stored file in place of its
      session copy); the prompts and the confirm in the real words */
-  const putExtra = (id, patch) => { extras.set(id, { ...extras.get(id), ...patch }); setTick((n) => n + 1) }
+  /* a tag or the note is written into the stored file (plan 77 1.3) */
+  const putExtra = (id, patch) => { const p = stored.find((x) => x.id === id); if (p) updateItem('preset', id, { ...p, ...patch }) }
   const verbs = {
     rename: (f, name) => renameItem('preset', f.id, name),
     duplicate: (f) => {
       const id = duplicateItem('preset', f.id)
       if (id) moveFile(id, placeOf(f.id))
-      if (id && extras.has(f.id)) extras.set(id, { ...extras.get(f.id) })
     },
     /* Delete moves the file to Trash, as Figma's Move to trash: no confirm, Restore brings it back */
     remove: async (f) => { trashFile(f.id); return true },
@@ -418,7 +406,7 @@ function Screen() {
   /* the rail's Starred group: what is starred, in the order it was starred; a file opens, a folder is gone to */
   const starred = starredIds().map((id) => {
     const d = folders.find((x) => x.id === id)
-    if (d) return { id, icon: 'folder', label: d.name, selected: place === id, onClick: () => setPlace(id) }
+    if (d) return { id, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, label: d.name, selected: place === id, onClick: () => setPlace(id) }
     const f = live.find((x) => x.id === id)
     return f && { id, icon: 'file', label: f.name, onClick: () => open(f.id, f.type) }
   }).filter(Boolean)
@@ -530,6 +518,19 @@ function Screen() {
       />
       <SectionText variant="kolbox"
         headline={title}
+        /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
+           should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder (kol-icons 0.75.0, FolderSolidIcon) */
+        glyph={folder && (
+          <>
+            <button ref={glyphRef} type="button" aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
+              className="flex shrink-0 rounded-control text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
+              <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
+            </button>
+            <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
+              color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
+              onChange={({ value }) => setFolderColor(folder.id, value)} />
+          </>
+        )}
         menu={folder && <Button variant="kolbox" iconOnly="chevron-down" aria-label={`${title} menu`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ folder, anchor: at(r.left, r.bottom) }) }}/>}
         actions={(
           <>

@@ -207,12 +207,10 @@ export function SoftformsLayers({ layer }) {
       </div>
       {forms.length < MAX_FORMS && <Button variant="kolbox" tone="secondary" iconLeft="plus" className="w-full" onClick={addForm}>Add form</Button>}
       {!is3d && (
-        <Tooltip variant="kolbox" label={EDIT_FORMS_TIP}>
-          <Button variant="kolbox" tone="secondary" className="w-full" aria-label={EDIT_FORMS_TIP}
-            onClick={() => window.dispatchEvent(new CustomEvent('kol:softform-edit', { detail: { id: layer.id, index: Math.max(0, sel) } }))}>
-            Edit forms on canvas
-          </Button>
-        </Tooltip>
+        <Button variant="kolbox" tone="secondary" className="w-full" aria-label={EDIT_FORMS_TIP}
+          onClick={() => window.dispatchEvent(new CustomEvent('kol:softform-edit', { detail: { id: layer.id, index: Math.max(0, sel) } }))}>
+          Edit forms on canvas
+        </Button>
       )}
       {selForm && (
         <div className="flex flex-col gap-2 pt-1">
@@ -309,9 +307,7 @@ export function ParatypeFlatten({ layer }) {
   if (layer?.loopId !== 'paratype-glyph' || !flattenParatype) return null
   return (
     <LabeledControlSection variant="kolbox">
-      <Tooltip variant="kolbox" label={FLATTEN_TIP}>
-        <Button variant="kolbox" tone="secondary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
-      </Tooltip>
+      <Button variant="kolbox" tone="secondary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
     </LabeledControlSection>
   )
 }

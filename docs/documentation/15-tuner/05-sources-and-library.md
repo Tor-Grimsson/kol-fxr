@@ -43,7 +43,7 @@ Modify needs a form to read. The left rail's **Source** section names it. With n
 | The caller's own form | The Editor's Open in Tuner hands over a shape's outline as an SVG file; the Tune effect on a shape and on a letter read the shape's or the letter's outline | In the Tuner: the file above. In the Editor: the Tune row keeps `{ kind: 'layer' }`; in Type the letter keeps no source. Both read the outline again each time they open ([[07-the-tune-effect|the Tune effect]]) |
 | Nothing | A new form in Modify | Nothing; the built-in form is drawn |
 
-A file must be an SVG or an image. Open file… answers anything else with "Not an SVG or an image"; Replace… and a drop ignore it. An SVG is read from its shapes, an image is traced from its pixels ([[03-the-tuner|what tuning means]]). Two readers of an SVG exist ([[09-the-engine|the engine]]).
+A file must be an SVG or an image. Open file…, Replace… and a drop answer anything else with "Not an SVG or an image". An SVG is read from its shapes, an image is traced from its pixels ([[03-the-tuner|what tuning means]]). Two readers of an SVG exist ([[09-the-engine|the engine]]).
 
 ## From the library
 

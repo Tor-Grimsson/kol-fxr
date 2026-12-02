@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import { appRows } from '../ui/MenuMain.jsx'
 import { loadLibrary, pack, rowLabelForLayer, useComposeState, useTool } from '../shell/engine.js'
 import { keymap } from '../shell/windows/WindowShortcuts.jsx'
+import { openFile } from '../files/openFile.js'
+import { SPACES } from '../nav/spaces.js'
 import { insertImage } from '../shell/windows/InsertImage.jsx'
 import { eyedrop } from '../shell/windows/eyedrop.jsx'
-import { isSignedIn, openMedia, openSettings, signIn } from '../app/SettingsHost.jsx'
+import { isSignedIn, openSettings, signIn } from '../app/SettingsHost.jsx'
 import { allRows, groupsFor, remember, results, suggestions, TABS } from './rows.js'
 
 /* One search modal per screen (round 3, 9.1), mounted inside the screen's providers. It only listens: the top rail's ⌘K,
@@ -19,7 +21,8 @@ import { allRows, groupsFor, remember, results, suggestions, TABS } from './rows
    SHORTCUTS (the screen's keymap: the editor's on the Editor, Labs' on Labs and Morph, the keys that hold everywhere on
    a page with no chrome; a row presses its key). */
 const cmd = (id) => () => window.dispatchEvent(new CustomEvent('kol:command', { detail: { id } }))
-const VIEW = { editor: 'editor', labs: 'labs', morph: 'labs' }
+/* the keymap's word for a screen (plan 77 1.8: the Randomiser's own keys, not Home's) */
+const VIEW = { editor: 'editor', labs: 'labs', morph: 'labs', randomiser: 'randomiser' }
 
 /* The tools, as float lists them (FloatEditorShell's searchTools over FloatCompose's tools, moreTools and dockTools, once
    each by label, in that order). Insert image and Eyedropper run the editor's own (windows/InsertImage.jsx, eyedrop.jsx). */
@@ -57,36 +60,23 @@ function useEditorTools() {
 const go = (hash) => () => { window.location.hash = hash }
 
 /* a file opens as Home opens one (pages/Home.jsx): its id to the package's `?open=` intent, its own mode, a new entry */
-const openFile = (id, mode) => {
-  const url = new URL(window.location.href)
-  url.searchParams.set('open', id)
-  url.hash = mode === 'morph' ? '#/morph' : '#/editor'
-  window.history.pushState(null, '', url.pathname + url.search + url.hash)
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
-}
 /* a file's hint is when it was last edited (C5.1b: two "Untitled" files told apart) */
 const edited = (t) => (t ? `Edited ${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : undefined)
 const filesOf = () => (loadLibrary().preset ?? []).filter((p) => !p.shipped)
   .map((p) => ({ id: p.id, name: p.name || 'Untitled', hint: edited(p.updatedAt ?? p.savedAt), run: () => openFile(p.id, p.mode ?? 'editor') }))
 
-/* The pages: the open document (on the editor, float's row), then the real rail top to bottom, the mark's Home first,
-   its foot last, each with the real row's glyph; the Randomiser after Labs, as the real rail has it (#/randomiser).
-   Dev only on a dev server, as the real row. */
+/* The pages: the rail's spaces top to bottom (nav/spaces.js, the one list since plan 77 1.8: this copy had stopped at six
+   screens and called the File space Editor), Dev on a dev server, then the rail's foot, Sign in and Settings. */
 /* C5.1b: the open document's row ran nothing and was a file among pages; it is gone (decided for review) */
 const pagesFor = () => [
-  { id: '/home', icon: 'home-01', label: 'Home', run: go('#/home') },
-  { id: '/library', icon: 'nav-library', label: 'Library', run: go('#/library') },
-  { id: '/editor', icon: 'desktop', label: 'Editor', run: go('#/editor') },
-  { id: '/labs', icon: 'globe', label: 'Labs', run: go('#/labs') },
-  { id: '/randomiser', icon: 'refresh', label: 'Randomiser', run: go('#/randomiser') },
-  { id: '/morph', icon: 'swap', label: 'Morph', run: go('#/morph') },
+  ...SPACES.map((r) => ({ id: r.value, icon: r.icon, label: r.label, run: go(`#${r.value}`) })),
   ...(import.meta.env.DEV ? [{ id: '/dev', icon: 'code', label: 'Dev', run: go('#/dev/controls') }] : []),
-  { id: 'media', icon: 'image', label: 'Media', run: openMedia },
   { id: 'sign-in', icon: isSignedIn() ? 'cloud' : 'user', label: isSignedIn() ? 'Signed in' : 'Sign in', run: signIn },
   { id: 'settings', icon: 'nav-settings', label: 'Settings', run: () => openSettings() },
 ].map((p) => ({ hint: 'Page', ...p }))
 
-function Search({ mode, menus, tools = [], layers = [] }) {
+/* shortcuts: a screen's own keys in keymap's shape (the Type lab's and the Tuner's sheet), in place of the engine keymap */
+function Search({ mode, menus, tools = [], layers = [], shortcuts }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState(TABS[0].value)
@@ -99,7 +89,7 @@ function Search({ mode, menus, tools = [], layers = [] }) {
   useEffect(() => { if (!open) { setQuery(''); setTab(TABS[0].value) } }, [open])
 
   /* read while open only: the editor renders on every edit, and its menus hold every generator preset */
-  const rows = open ? allRows({ menus, tools, layers, pages: pagesFor(), files: filesOf(), shortcuts: keymap(VIEW[mode] ?? 'home') }) : []
+  const rows = open ? allRows({ menus, tools, layers, pages: pagesFor(), files: filesOf(), shortcuts: shortcuts ?? keymap(VIEW[mode] ?? 'home') }) : []
   const groups = open ? groupsFor(query ? results(rows, query) : suggestions(rows), tab) : []
   const flat = groups.flatMap((g) => g.rows)
   /* the lit row goes back to the first live row on every query, tab or open, and when the rows change under them */
@@ -134,7 +124,7 @@ function EditorSearch({ menus }) {
   return <Search mode="editor" menus={menus} tools={tools} layers={layers} />
 }
 
-export default function ModalSearchHost({ mode, menus }) {
+export default function ModalSearchHost({ mode, menus, shortcuts }) {
   if (mode === 'editor') return <EditorSearch menus={menus ?? []} />
-  return <Search mode={mode} menus={menus ?? [{ label: 'FXR', groups: [appRows({ mode })] }]} />
+  return <Search mode={mode} menus={menus ?? [{ label: 'FXR', groups: [appRows({ mode })] }]} shortcuts={shortcuts} />
 }

@@ -136,4 +136,3 @@ A formula typed straight into a slider's number box binds the same way ([[02-bin
 | `src/editor/params/sources.js` | The `expr` source, which feeds seconds in |
 | `src/editor/labs/Params.jsx` | `ModulationList`, `ModulationEditor`, `ExprPlot`, the example list |
 | `src/editor/labs/Generative.jsx` | Mounts the card on the Animation tab |
-| `src/editor/params/FunctionPlot.jsx` | An older plotter, not used by the live card |

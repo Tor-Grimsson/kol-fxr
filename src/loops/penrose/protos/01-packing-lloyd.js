@@ -13,7 +13,7 @@ import { clear, strokeOutline, wrapLoop, pc, repelPoints } from '../common.js'
 export const packingLloyd            = {
   id: '01-packing-lloyd',
   name: 'Packing + Lloyd',
-  repo: 'd3-delaunay · Bridson PDS',
+  repo: 'd3-delaunay, Bridson PDS',
   summary:
     'Variable-radius Poisson-disc pack (SDF-scaled radii) settled by Lloyd relaxation. Each frame: Voronoi → move each circle to its cell centroid. Blue-noise → centroidal Voronoi tessellation. Re-usable as the base "packed" layer.',
   helps:

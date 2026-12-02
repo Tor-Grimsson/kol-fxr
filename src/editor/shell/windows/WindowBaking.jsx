@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { downloadBlob, useComposeState } from '../engine.js'
 import { regionsOf, render, webmSink } from '../export/render.js'
-import { stamp } from '../../params/clock.js'
 import { ModalDialog, useModal } from '@kolkrabbi/kol-component'
 
 /* Baking loop… (round 3, 3.1): the real EditorFooter's bake overlay in kolbox's Modal. While the engine's
@@ -30,14 +29,15 @@ export const bakeLoop = (scale = 1) => host?.(scale)
 export function WindowBakingHost() {
   const state = useComposeState()
   const modal = useModal()
-  /* one loop of the frame, as the engine's bake wrote it (its file name kept) */
+  /* one loop of the frame, named by the frame as the Export window names it (plan 77 1.21; it was compose-loop-WxH-time),
+     the scale after it as a still's is */
   const exportWebm = useRef(null)
   exportWebm.current = async (scale, onProgress) => {
     const regions = regionsOf(state, 'frame')
     if (!regions.length) { modal.alert('Nothing to export: draw a frame or add a layer first.'); return }
     if (typeof VideoEncoder === 'undefined') return
     const k = [1, 2, 3].includes(scale) ? scale : 1
-    const name = `compose-loop-${regions[0].w * k}x${regions[0].h * k}-${stamp().toString(36)}`
+    const name = `${regions[0].name}${k > 1 ? `@${k}x` : ''}`
     const [file] = await render({ regions, fps: 30, seconds: 'loop', scale: k, palette: state.palette, aspect: state.aspect, names: [name], sink: webmSink(), onProgress })
     downloadBlob(file.blob, file.name)
   }

@@ -1,0 +1,10044 @@
+{
+ "source": "kol-branding/docs/documentation/05-logo-shapes/_files/canvas-organized/project",
+ "boards": {
+  "swell-02-blinds": {
+   "title": "Blinds line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 5,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "circle",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.61,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0.49,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 2,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 16,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.25,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.56,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "shape",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 27,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "round",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": -0.2,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "base",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Blinds"
+   }
+  },
+  "fx-01-warp": {
+   "title": "Warp line effect",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "none",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "source": {
+     "editor": "enum",
+     "options": [
+      "shape",
+      "image"
+     ],
+     "default": "shape",
+     "section": "Source"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Source"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split",
+      "letter"
+     ],
+     "default": "circle",
+     "section": "Shape source"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "R",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1.04,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.7,
+     "section": "Shape source"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.6,
+     "section": "Image source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "8",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 12,
+     "section": "Warp"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Warp"
+    },
+    "weight": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.46,
+     "section": "Warp"
+    },
+    "bend": {
+     "editor": "range",
+     "min": -4,
+     "max": 4,
+     "step": 0.05,
+     "default": 2,
+     "section": "Warp"
+    },
+    "softness": {
+     "editor": "int",
+     "min": 1,
+     "max": 10,
+     "default": 4,
+     "section": "Warp"
+    },
+    "swell": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.63,
+     "section": "Warp"
+    },
+    "wave": {
+     "editor": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.8,
+     "section": "Warp"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 40,
+     "max": 1200,
+     "step": 10,
+     "unit": "px",
+     "default": 590,
+     "section": "Warp"
+    },
+    "phase": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Warp"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "bend",
+      "phase",
+      "wave",
+      "wavelength",
+      "weight",
+      "swell",
+      "angle"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 1,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "warp"
+   }
+  },
+  "fx-02-radial": {
+   "title": "Radial line effect",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "none",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.7,
+     "section": "Randomise"
+    },
+    "source": {
+     "editor": "enum",
+     "options": [
+      "shape",
+      "image"
+     ],
+     "default": "shape",
+     "section": "Source"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Source"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split",
+      "letter"
+     ],
+     "default": "split",
+     "section": "Shape source"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "R",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1.18,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.8,
+     "section": "Image source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "smooth",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "mode": {
+     "editor": "enum",
+     "options": [
+      "rings",
+      "spokes"
+     ],
+     "default": "rings",
+     "section": "Radial"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 14,
+     "section": "Radial"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 360,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Radial"
+    },
+    "hole": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.9,
+     "step": 0.01,
+     "default": 0.16,
+     "section": "Radial"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.25,
+     "section": "Radial"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.7,
+     "section": "Radial"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 40,
+     "section": "Radial"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Radial"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "angle",
+      "thin",
+      "thick",
+      "transition",
+      "hole"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.3,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "paper on ink",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#ffffff",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#000000",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "radial"
+   }
+  },
+  "fx-03-moire": {
+   "title": "Moire line effect",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "none",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "source": {
+     "editor": "enum",
+     "options": [
+      "shape",
+      "image"
+     ],
+     "default": "shape",
+     "section": "Source"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Source"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split",
+      "letter"
+     ],
+     "default": "circle",
+     "section": "Shape source"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "R",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.8,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.4,
+     "section": "Image source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "smooth",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 48,
+     "section": "Moire"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Moire"
+    },
+    "weight": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.3,
+     "section": "Moire"
+    },
+    "spread": {
+     "editor": "range",
+     "min": -45,
+     "max": 45,
+     "step": 0.5,
+     "unit": "°",
+     "default": 0,
+     "section": "Moire"
+    },
+    "pitchRatio": {
+     "editor": "range",
+     "min": 0.7,
+     "max": 1.4,
+     "step": 0.01,
+     "default": 1.06,
+     "section": "Moire"
+    },
+    "push": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0.6,
+     "section": "Moire"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 60,
+     "section": "Moire"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Moire"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "push",
+      "spread",
+      "angle",
+      "pitchRatio",
+      "weight"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "white on blue",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#ffffff",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#0a1fff",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "moire"
+   }
+  },
+  "fx-04-pinch": {
+   "title": "Pinch line effect",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Pinch"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 17,
+     "section": "Pinch"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Pinch"
+    },
+    "weight": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Pinch"
+    },
+    "poles": {
+     "editor": "int",
+     "min": 1,
+     "max": 4,
+     "default": 4,
+     "section": "Poles"
+    },
+    "position": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": -0.3,
+     "section": "Poles"
+    },
+    "strength": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Poles"
+    },
+    "gather": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.18,
+     "section": "Poles"
+    },
+    "release": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.34,
+     "section": "Poles"
+    },
+    "fan": {
+     "editor": "range",
+     "min": 0,
+     "max": 4,
+     "step": 0.05,
+     "default": 3.4,
+     "section": "Poles"
+    },
+    "handles": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Poles"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "position",
+      "strength",
+      "fan",
+      "gather",
+      "release",
+      "weight",
+      "angle"
+     ],
+     "default": "position",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 62.36,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 5,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "paper on ink",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#ffffff",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#000000",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "pinch"
+   }
+  },
+  "fx-05-flow": {
+   "title": "Flow line effect",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "path": {
+     "editor": "enum",
+     "options": [
+      "wave",
+      "step",
+      "bulge",
+      "cross"
+     ],
+     "default": "wave",
+     "section": "Flow"
+    },
+    "bands": {
+     "editor": "int",
+     "min": 1,
+     "max": 8,
+     "default": 3,
+     "section": "Flow"
+    },
+    "weight": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.6,
+     "section": "Flow"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -2,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.35,
+     "section": "Flow"
+    },
+    "stretch": {
+     "editor": "range",
+     "min": 40,
+     "max": 1200,
+     "step": 10,
+     "unit": "px",
+     "default": 480,
+     "section": "Flow"
+    },
+    "drift": {
+     "editor": "range",
+     "min": -2,
+     "max": 2,
+     "step": 0.05,
+     "default": 0,
+     "section": "Flow"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Flow"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Flow"
+    },
+    "stagger": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Ends"
+    },
+    "seed": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Ends"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "slant",
+      "round"
+     ],
+     "default": "square",
+     "section": "Ends"
+    },
+    "phase": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Flow"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "phase",
+      "amplitude",
+      "stretch",
+      "drift",
+      "weight",
+      "stagger",
+      "angle"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 1,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "light on grey",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#35363a",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "flow"
+   }
+  },
+  "fx-06-rotor": {
+   "title": "Rotor effect",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "unit": {
+     "editor": "enum",
+     "options": [
+      "sector",
+      "petal",
+      "bar",
+      "dot"
+     ],
+     "default": "petal",
+     "section": "Rotor"
+    },
+    "count": {
+     "editor": "int",
+     "min": 1,
+     "max": 96,
+     "default": 8,
+     "section": "Rotor"
+    },
+    "width": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.6,
+     "section": "Rotor"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Rotor"
+    },
+    "twist": {
+     "editor": "range",
+     "min": -180,
+     "max": 180,
+     "step": 5,
+     "unit": "°",
+     "default": 40,
+     "section": "Rotor"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Rotor"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Rotor"
+    },
+    "inner": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.98,
+     "step": 0.01,
+     "default": 0.39,
+     "section": "Rings"
+    },
+    "outer": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.97,
+     "section": "Rings"
+    },
+    "rings": {
+     "editor": "int",
+     "min": 1,
+     "max": 6,
+     "default": 1,
+     "section": "Rings"
+    },
+    "gap": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.9,
+     "step": 0.01,
+     "default": 0.15,
+     "section": "Rings"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.05,
+     "default": 0,
+     "section": "Rings"
+    },
+    "count2": {
+     "editor": "int",
+     "min": 0,
+     "max": 96,
+     "default": 0,
+     "section": "Second layer"
+    },
+    "unit2": {
+     "editor": "enum",
+     "options": [
+      "sector",
+      "petal",
+      "bar",
+      "dot"
+     ],
+     "default": "petal",
+     "section": "Second layer"
+    },
+    "width2": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Second layer"
+    },
+    "twist2": {
+     "editor": "range",
+     "min": -180,
+     "max": 180,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Second layer"
+    },
+    "inner2": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.98,
+     "step": 0.01,
+     "default": 0.05,
+     "section": "Second layer"
+    },
+    "outer2": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.35,
+     "section": "Second layer"
+    },
+    "angle2": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Second layer"
+    },
+    "ring": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "plain",
+      "zigzag",
+      "wave"
+     ],
+     "default": "off",
+     "section": "Ring"
+    },
+    "ringRadius": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1.4,
+     "step": 0.01,
+     "default": 0.25,
+     "section": "Ring"
+    },
+    "ringWeight": {
+     "editor": "range",
+     "min": 0.01,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Ring"
+    },
+    "ringCount": {
+     "editor": "int",
+     "min": 2,
+     "max": 96,
+     "default": 12,
+     "section": "Ring"
+    },
+    "ringDepth": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.6,
+     "step": 0.01,
+     "default": 0.15,
+     "section": "Ring"
+    },
+    "ringColor": {
+     "editor": "enum",
+     "options": [
+      "ink",
+      "ground"
+     ],
+     "default": "ink",
+     "section": "Ring"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "angle",
+      "twist",
+      "width",
+      "taper",
+      "inner",
+      "gap",
+      "shift",
+      "twist2",
+      "angle2",
+      "ringRadius",
+      "ringDepth"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 40,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "light on grey",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#35363a",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "rotor"
+   }
+  },
+  "fx-07-vortex": {
+   "title": "Vortex line effect",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet tile"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet tile"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet tile"
+    },
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 80,
+     "default": 21,
+     "section": "Vortex"
+    },
+    "weight": {
+     "editor": "range",
+     "min": 0.02,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.19,
+     "section": "Vortex"
+    },
+    "well": {
+     "editor": "enum",
+     "options": [
+      "bowl",
+      "funnel"
+     ],
+     "default": "bowl",
+     "section": "Vortex"
+    },
+    "wellDepth": {
+     "editor": "range",
+     "min": -3,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.25,
+     "section": "Vortex"
+    },
+    "radius": {
+     "editor": "range",
+     "min": 0.03,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.65,
+     "section": "Vortex"
+    },
+    "hole": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.9,
+     "step": 0.01,
+     "default": 0.16,
+     "section": "Vortex"
+    },
+    "twist": {
+     "editor": "range",
+     "min": -720,
+     "max": 720,
+     "step": 5,
+     "unit": "°",
+     "default": 120,
+     "section": "Vortex"
+    },
+    "fade": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.6,
+     "section": "Vortex"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Vortex"
+    },
+    "planeShape": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "circle"
+     ],
+     "default": "square",
+     "section": "Sheet"
+    },
+    "tilt": {
+     "editor": "range",
+     "min": 0,
+     "max": 85,
+     "step": 1,
+     "unit": "°",
+     "default": 62,
+     "section": "Sheet"
+    },
+    "turn": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 80,
+     "section": "Sheet"
+    },
+    "planeX": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.14,
+     "section": "Sheet"
+    },
+    "planeY": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.45,
+     "section": "Sheet"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "twist",
+      "wellDepth",
+      "tilt",
+      "turn",
+      "radius",
+      "hole",
+      "planeX",
+      "planeY"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 99.21,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 5.5,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "paper on ink",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#ffffff",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#000000",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vortex"
+   }
+  },
+  "shape-03-band": {
+   "title": "Band: upright lines crossing a band",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 8,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.04,
+     "section": "Time"
+    },
+    "speed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Time"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.62,
+     "section": "Wave A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.2,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.2,
+     "section": "Wave A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.58,
+     "section": "Wave B"
+    },
+    "overlap": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0,
+     "section": "Wave B"
+    },
+    "band": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.6,
+     "step": 0.01,
+     "default": 0.3,
+     "section": "Body"
+    },
+    "bodyLength": {
+     "editor": "range",
+     "min": 200,
+     "max": 1100,
+     "step": 10,
+     "default": 750,
+     "section": "Body",
+     "unit": "px"
+    },
+    "lying": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Body"
+    },
+    "flip": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Body"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 30,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.42,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Lines"
+    },
+    "wedge": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.55,
+     "section": "Lines"
+    },
+    "ramp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0.22,
+     "section": "Lines"
+    },
+    "round": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Lines"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "mist on basalt",
+      "basalt on mist",
+      "sulphur on basalt",
+      "oxide on mist",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "body"
+   }
+  },
+  "shape-05-capsules": {
+   "title": "Capsules: heads from above and feet from below, meeting in a band",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 12,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.61,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.31,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.4,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.01,
+     "default": 0.9,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "lift": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": -0.05,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.48,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.5,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.01,
+     "default": 1.05,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "left",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": -0.15,
+     "section": "Oscillator B"
+    },
+    "lift2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.18,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "1:1",
+     "section": "Sync"
+    },
+    "bodyWidth": {
+     "editor": "range",
+     "min": 200,
+     "max": 1100,
+     "step": 10,
+     "default": 1100,
+     "section": "Body",
+     "unit": "px"
+    },
+    "height": {
+     "editor": "range",
+     "min": 100,
+     "max": 760,
+     "step": 10,
+     "default": 630,
+     "section": "Body",
+     "unit": "px"
+    },
+    "lying": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Body"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 40,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.44,
+     "section": "Lines"
+    },
+    "capsule": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Lines"
+    },
+    "hang": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "footSize": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.95,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.05,
+     "section": "Lines"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "mist on basalt",
+      "basalt on mist",
+      "sulphur on basalt",
+      "oxide on mist",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "needles"
+   }
+  },
+  "Main": {
+   "title": "Sun line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "circle",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.92,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 5,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 17,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.07,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.66,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "shape",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 28,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 90,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Sun"
+   }
+  },
+  "swell-03-steps": {
+   "title": "Steps line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "split",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1.02,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 1,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 4,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "frame",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 130,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": -1,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Steps"
+   }
+  },
+  "swell-04-keys": {
+   "title": "Keys line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "peak",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.9,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 1,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "outside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 26,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 90,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.12,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.55,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "frame",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Keys"
+   }
+  },
+  "swell-05-hex": {
+   "title": "Hex line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "hexagon",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1.17,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0.4,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 8,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 20,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 115,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.25,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.67,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "shape",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "round",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Hex"
+   }
+  },
+  "swell-06-ridge": {
+   "title": "Ridge line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "circle",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 7,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 10,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.08,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.8,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "frame",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 44,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "base",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Ridge"
+   }
+  },
+  "swell-07-glyph": {
+   "title": "Glyph line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split",
+      "letter"
+     ],
+     "default": "letter",
+     "section": "Shape"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "A",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.99,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 1,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 16,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.45,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.45,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "frame",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 26,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Glyph"
+   }
+  },
+  "swell-08-pulse": {
+   "title": "Pulse line mark",
+   "props": {
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "circle",
+      "hexagon",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "circle",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.85,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 1,
+     "max": 99,
+     "default": 1,
+     "section": "Shape"
+    },
+    "thickPart": {
+     "editor": "enum",
+     "options": [
+      "inside",
+      "outside"
+     ],
+     "default": "inside",
+     "section": "Shape"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 60,
+     "default": 18,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 90,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.64,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.33,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "frame",
+      "shape"
+     ],
+     "default": "frame",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Pulse"
+   }
+  },
+  "swell-09-telescope": {
+   "title": "Line Swell telescope",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Source"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "telescope"
+   }
+  },
+  "swell-10-taper": {
+   "title": "Line Swell taper",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Source"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -0.75,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "taper"
+   }
+  },
+  "swell-11-dash": {
+   "title": "Line Swell dash",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Source"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "dash"
+   }
+  },
+  "piano-01-shape-half": {
+   "title": "Line Swell half",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Source"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "solid": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Solid part"
+    },
+    "solidTurn": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "solidGap": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "handles": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Solid part"
+    },
+    "keys": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Piano keys"
+    },
+    "keysFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "start",
+      "end",
+      "alternate",
+      "middle"
+     ],
+     "default": "preset",
+     "section": "Piano keys"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "solid",
+      "solidTurn",
+      "solidGap",
+      "keys",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "half"
+   }
+  },
+  "piano-02-shape": {
+   "title": "Line Swell piano",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Source"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "solid": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Solid part"
+    },
+    "solidTurn": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "solidGap": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "handles": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Solid part"
+    },
+    "keys": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Piano keys"
+    },
+    "keysFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "start",
+      "end",
+      "alternate",
+      "middle"
+     ],
+     "default": "preset",
+     "section": "Piano keys"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "solid",
+      "solidTurn",
+      "solidGap",
+      "keys",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "piano"
+   }
+  },
+  "image-01-upload": {
+   "title": "Line mark from an image",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "ice-01",
+      "ice-03",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "none",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 1,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "saveButton": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "levels": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 4,
+     "section": "Image"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Image"
+    },
+    "scale": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 3,
+     "step": 0.01,
+     "default": 1,
+     "section": "Image"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Image"
+    },
+    "darkAreas": {
+     "editor": "enum",
+     "options": [
+      "thick",
+      "thin"
+     ],
+     "default": "thick",
+     "section": "Image"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.95,
+     "section": "Image"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 18,
+     "section": "Lines"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": 0,
+     "max": 12,
+     "step": 0.1,
+     "default": 0,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.72,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "round",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 38,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": -0.8,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Image"
+   }
+  },
+  "image-02-relief": {
+   "title": "Relief line mark from an image",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "ice-01",
+      "ice-03",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "ice-01",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 14,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "saveButton": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Image"
+    },
+    "scale": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 3,
+     "step": 0.01,
+     "default": 1.79,
+     "section": "Image"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Image"
+    },
+    "darkAreas": {
+     "editor": "enum",
+     "options": [
+      "thick",
+      "thin"
+     ],
+     "default": "thick",
+     "section": "Image"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 2.2,
+     "section": "Image"
+    },
+    "levels": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 7,
+     "section": "Image"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 30,
+     "section": "Lines"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": 0,
+     "max": 12,
+     "step": 0.1,
+     "default": 0,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 105,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.13,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "round",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 5,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "swell",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0.45,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "base",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Relief"
+   }
+  },
+  "image-03-inverted": {
+   "title": "Inverted line mark from an image",
+   "props": {
+    "library": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "ice-01",
+      "ice-03",
+      "flow-01",
+      "flow-02",
+      "flow-03",
+      "flow-04",
+      "flow-05",
+      "flow-06",
+      "flow-07",
+      "flow-08",
+      "flow-09",
+      "flow-10",
+      "flow-11",
+      "flow-12",
+      "flow-13",
+      "flow-14",
+      "flow-15",
+      "flow-16",
+      "flow-17",
+      "flow-18",
+      "flow-19",
+      "flow-20",
+      "flow-21",
+      "flow-22",
+      "flow-23",
+      "flow-24",
+      "flow-25",
+      "flow-26",
+      "flow-27",
+      "flow-28",
+      "flow-29",
+      "flow-30",
+      "flow-31",
+      "flow-32",
+      "flow-33",
+      "flow-34",
+      "flow-35",
+      "flow-36",
+      "flow-37",
+      "flow-38",
+      "flow-39",
+      "flow-40",
+      "flow-41",
+      "flow-42",
+      "flow-43",
+      "flow-44",
+      "flow-45",
+      "flow-46",
+      "flow-47",
+      "flow-48",
+      "piano-01",
+      "piano-02",
+      "piano-03",
+      "piano-04",
+      "piano-05",
+      "piano-06",
+      "piano-07",
+      "piano-08",
+      "piano-09",
+      "piano-10",
+      "piano-11",
+      "piano-12",
+      "piano-13",
+      "piano-14",
+      "piano-15",
+      "piano-16",
+      "piano-17",
+      "piano-18",
+      "piano-19",
+      "piano-20",
+      "piano-21",
+      "piano-22",
+      "piano-23",
+      "piano-24",
+      "piano-25",
+      "piano-26",
+      "piano-27",
+      "piano-28",
+      "piano-29",
+      "piano-30",
+      "piano-31",
+      "piano-32",
+      "piano-33",
+      "piano-34",
+      "piano-35",
+      "piano-36",
+      "piano-37",
+      "piano-38",
+      "piano-39",
+      "piano-40",
+      "piano-41",
+      "pshape-01",
+      "pshape-02",
+      "pshape-03",
+      "pshape-04",
+      "pshape-05",
+      "pshape-06",
+      "pshape-07",
+      "pshape-08",
+      "pshape-09",
+      "pshape-10",
+      "pshape-11",
+      "pshape-12",
+      "pshape-13",
+      "pshape-14",
+      "pshape-15",
+      "radial-01",
+      "radial-02",
+      "radial-03",
+      "radial-04",
+      "radial-05",
+      "radial-06",
+      "radial-07",
+      "radial-08",
+      "radial-09",
+      "radial-10",
+      "radial-11",
+      "radial-12",
+      "radial-13",
+      "radial-14",
+      "radial-15",
+      "radial-16",
+      "radial-17",
+      "radial-18",
+      "radial-19",
+      "radial-20",
+      "radial-21",
+      "radial-22",
+      "radial-23",
+      "radial-24",
+      "radial-25",
+      "radial-26",
+      "radial-27",
+      "radial-28",
+      "radial-29",
+      "radial-30",
+      "radial-31",
+      "radial-32",
+      "radial-33",
+      "radial-34",
+      "radial-35",
+      "radial-36",
+      "radial-37",
+      "radial-38",
+      "radial-39",
+      "radial-40",
+      "radial-41",
+      "radial-42",
+      "radial-43",
+      "radial-44",
+      "radial-45",
+      "radial-46",
+      "radial-47",
+      "ref-01",
+      "ref-02",
+      "ref-03",
+      "ref-04",
+      "ref-05",
+      "ref-06",
+      "ref-07",
+      "ref-08",
+      "ref-09",
+      "ref-10",
+      "ref-11",
+      "ref-12",
+      "ref-13",
+      "ref-14",
+      "ref-15",
+      "ref-16",
+      "ref-17",
+      "ref-18",
+      "ref-19",
+      "ref-20",
+      "ref-21",
+      "ref-22",
+      "ref-23",
+      "ref-24",
+      "ref-25",
+      "ref-26",
+      "ref-27",
+      "ref-28",
+      "ref-29",
+      "ref-30",
+      "ref-31",
+      "ref-32",
+      "ref-33",
+      "ref-34",
+      "ref-35",
+      "ref-36",
+      "ref-37",
+      "ref-38",
+      "ref-39",
+      "ref-40",
+      "ref-41",
+      "ref-42",
+      "ref-43",
+      "ref-44",
+      "ref-45",
+      "ref-46",
+      "ref-47",
+      "ref-48",
+      "ref-49",
+      "ref-50",
+      "ref-51",
+      "ref-52",
+      "ref-53",
+      "ref-54",
+      "ref-55",
+      "ref-56",
+      "ref-57",
+      "ref-58",
+      "ref-59",
+      "ref-60",
+      "ref-61",
+      "ref-62",
+      "ref-63",
+      "ref-64",
+      "ref-65",
+      "ref-66",
+      "ref-67",
+      "ref-68",
+      "ref-69",
+      "ref-70"
+     ],
+     "default": "flow-42",
+     "section": "Library"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 12,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "saveButton": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sheet"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Image"
+    },
+    "scale": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 3,
+     "step": 0.01,
+     "default": 1,
+     "section": "Image"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Image"
+    },
+    "darkAreas": {
+     "editor": "enum",
+     "options": [
+      "thick",
+      "thin"
+     ],
+     "default": "thick",
+     "section": "Image"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.2,
+     "section": "Image"
+    },
+    "levels": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 4,
+     "section": "Image"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 120,
+     "default": 24,
+     "section": "Lines"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": 0,
+     "max": 12,
+     "step": 0.1,
+     "default": 0,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 175,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.18,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.45,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": 0,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 26,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "bevel",
+      "swell"
+     ],
+     "default": "bevel",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "base"
+     ],
+     "default": "center",
+     "section": "Transition"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#111111"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "vals",
+    "name": "Inverted"
+   }
+  },
+  "gradient-master": {
+   "title": "Gradient master",
+   "props": {
+    "preset": {
+     "editor": "enum",
+     "options": [
+      "sun",
+      "blinds",
+      "steps",
+      "keys",
+      "hex",
+      "ridge",
+      "glyph",
+      "pulse",
+      "telescope",
+      "taper",
+      "dash",
+      "piano-shape-half",
+      "piano-shape"
+     ],
+     "default": "blinds",
+     "section": "Source"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 24,
+     "default": 4,
+     "section": "Source"
+    },
+    "slot": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Sheet"
+    },
+    "newSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "removeSlot": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sheet"
+    },
+    "gradientAngle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 45,
+     "section": "Gradient"
+    },
+    "start": {
+     "editor": "range",
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "unit": "%",
+     "default": 100,
+     "section": "Gradient"
+    },
+    "end": {
+     "editor": "range",
+     "min": 0,
+     "max": 100,
+     "step": 1,
+     "unit": "%",
+     "default": 66,
+     "section": "Gradient"
+    },
+    "handles": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Gradient"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 1,
+     "section": "Shape"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": 0,
+     "section": "Shape"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "default": 0,
+     "section": "Lines",
+     "unit": "°"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "default": 0,
+     "section": "Transition",
+     "unit": "px"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "gradient"
+   }
+  },
+  "swell-00-master": {
+   "title": "Line Swell master",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "source": {
+     "editor": "enum",
+     "options": [
+      "shape",
+      "image",
+      "wave"
+     ],
+     "default": "shape",
+     "section": "Source"
+    },
+    "preset": {
+     "editor": "enum",
+     "options": [
+      "sun",
+      "blinds",
+      "steps",
+      "keys",
+      "hex",
+      "ridge",
+      "glyph",
+      "pulse",
+      "lines",
+      "relief",
+      "inverted",
+      "telescope",
+      "taper",
+      "dash",
+      "half",
+      "piano"
+     ],
+     "default": "half",
+     "section": "Source"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 24,
+     "default": 1,
+     "section": "Source"
+    },
+    "view": {
+     "editor": "enum",
+     "options": [
+      "effect",
+      "original"
+     ],
+     "default": "effect",
+     "section": "Source"
+    },
+    "effect": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Source"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "circle",
+      "hexagon",
+      "diamond",
+      "triangle",
+      "ring",
+      "peak",
+      "split"
+     ],
+     "default": "preset",
+     "section": "Shape source"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 1.5,
+     "step": 0.01,
+     "default": 0.93,
+     "section": "Shape source"
+    },
+    "depth": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": -0.17,
+     "section": "Shape source"
+    },
+    "breakUp": {
+     "editor": "range",
+     "min": -0.8,
+     "max": 0.8,
+     "step": 0.01,
+     "default": -0.26,
+     "section": "Shape source"
+    },
+    "pattern": {
+     "editor": "int",
+     "min": 0,
+     "max": 99,
+     "default": 0,
+     "section": "Shape source"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "",
+     "section": "Letter"
+    },
+    "letterFont": {
+     "editor": "text",
+     "default": "",
+     "section": "Letter"
+    },
+    "letterWeight": {
+     "editor": "range",
+     "min": 100,
+     "max": 900,
+     "step": 100,
+     "default": 900,
+     "section": "Letter"
+    },
+    "letterStretch": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 1.6,
+     "step": 0.01,
+     "default": 1,
+     "section": "Letter"
+    },
+    "letterLean": {
+     "editor": "range",
+     "min": -30,
+     "max": 30,
+     "step": 1,
+     "unit": "°",
+     "default": 0,
+     "section": "Letter"
+    },
+    "letterX": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Letter"
+    },
+    "letterY": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Letter"
+    },
+    "contrast": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 3,
+     "step": 0.05,
+     "default": 1.4,
+     "section": "Image source"
+    },
+    "waveAmp": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Wave source: oscillator A"
+    },
+    "waveLength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Wave source: oscillator A"
+    },
+    "waveSpeed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Wave source: oscillator A"
+    },
+    "waveDir": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Wave source: oscillator A"
+    },
+    "waveFill": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Wave source: oscillator A"
+    },
+    "waveInvert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Wave source: oscillator A"
+    },
+    "waveAmp2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.25,
+     "section": "Wave source: oscillator B"
+    },
+    "waveLength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 0.9,
+     "section": "Wave source: oscillator B"
+    },
+    "waveSpeed2": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Wave source: oscillator B"
+    },
+    "waveDir2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Wave source: oscillator B"
+    },
+    "waveOffset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0,
+     "section": "Wave source: oscillator B"
+    },
+    "waveFill2": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Wave source: oscillator B"
+    },
+    "waveInvert2": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Wave source: oscillator B"
+    },
+    "waveSync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Wave source"
+    },
+    "waveHarmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "2:1",
+     "section": "Wave source"
+    },
+    "waveCombine": {
+     "editor": "enum",
+     "options": [
+      "between",
+      "union",
+      "intersect",
+      "subtract",
+      "exclude"
+     ],
+     "default": "between",
+     "section": "Wave source"
+    },
+    "waveBand": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.45,
+     "section": "Wave source"
+    },
+    "waveTurn": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Wave source"
+    },
+    "levels": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "smooth",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "8"
+     ],
+     "default": "preset",
+     "section": "Field"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Field"
+    },
+    "density": {
+     "editor": "range",
+     "min": 0.25,
+     "max": 3,
+     "step": 0.05,
+     "default": 1,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -90,
+     "max": 90,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "dash": {
+     "editor": "int",
+     "min": -60,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Lines"
+    },
+    "length": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "frame",
+      "shape"
+     ],
+     "default": "preset",
+     "section": "Lines"
+    },
+    "solid": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.02,
+     "section": "Solid part"
+    },
+    "solidTurn": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "solidGap": {
+     "editor": "int",
+     "min": 0,
+     "max": 120,
+     "unit": "px",
+     "default": 0,
+     "section": "Solid part"
+    },
+    "handles": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Solid part"
+    },
+    "keys": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Piano keys"
+    },
+    "keysFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "start",
+      "end",
+      "alternate",
+      "middle"
+     ],
+     "default": "middle",
+     "section": "Piano keys"
+    },
+    "overhang": {
+     "editor": "int",
+     "min": -120,
+     "max": 120,
+     "unit": "px",
+     "default": 12,
+     "section": "Lines"
+    },
+    "ends": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "square",
+      "round"
+     ],
+     "default": "square",
+     "section": "Lines"
+    },
+    "transition": {
+     "editor": "range",
+     "min": -240,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 0,
+     "section": "Transition"
+    },
+    "curve": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "bevel",
+      "swell"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "shift": {
+     "editor": "range",
+     "min": -1.5,
+     "max": 1.5,
+     "step": 0.05,
+     "default": 0,
+     "section": "Transition"
+    },
+    "growFrom": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "center",
+      "base"
+     ],
+     "default": "preset",
+     "section": "Transition"
+    },
+    "motion": {
+     "editor": "enum",
+     "options": [
+      "off",
+      "thin",
+      "thick",
+      "shift",
+      "transition",
+      "angle",
+      "taper",
+      "dash",
+      "solid",
+      "solidTurn",
+      "solidGap",
+      "keys",
+      "density",
+      "overhang"
+     ],
+     "default": "off",
+     "section": "Motion"
+    },
+    "motionKind": {
+     "editor": "enum",
+     "options": [
+      "swing",
+      "run"
+     ],
+     "default": "swing",
+     "section": "Motion"
+    },
+    "motionAmount": {
+     "editor": "range",
+     "min": -360,
+     "max": 360,
+     "step": 0.01,
+     "default": 0.2,
+     "section": "Motion"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 4,
+     "section": "Motion"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "preset",
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "preset",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "master",
+    "preset": "telescope"
+   }
+  },
+  "motion-01-wave": {
+   "title": "Wave loop",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 0,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.5,
+     "section": "Randomise"
+    },
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 3,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.13,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.55,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "fill": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Oscillator A"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.24,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": -0.37,
+     "section": "Oscillator B"
+    },
+    "fill2": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Oscillator B"
+    },
+    "invert2": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "2:1",
+     "section": "Sync"
+    },
+    "combine": {
+     "editor": "enum",
+     "options": [
+      "between",
+      "union",
+      "intersect",
+      "subtract",
+      "exclude"
+     ],
+     "default": "between",
+     "section": "Overlap"
+    },
+    "band": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.76,
+     "section": "Lines"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 40,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.62,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.33,
+     "section": "Lines"
+    },
+    "round": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "filter": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "piano",
+      "warp",
+      "dash"
+     ],
+     "default": "none",
+     "section": "Filter"
+    },
+    "filterAmount": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter"
+    },
+    "pianoWidth": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter: piano"
+    },
+    "dashLength": {
+     "editor": "range",
+     "min": 6,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 40,
+     "section": "Filter: dash"
+    },
+    "dashSpeed": {
+     "editor": "int",
+     "min": -8,
+     "max": 8,
+     "default": 2,
+     "section": "Filter: dash"
+    },
+    "warpScale": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "warpSpeed": {
+     "editor": "int",
+     "min": -6,
+     "max": 6,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "wave"
+   }
+  },
+  "motion-02-keys": {
+   "title": "Keys loop",
+   "props": {
+    "random": {
+     "editor": "int",
+     "min": 0,
+     "max": 999,
+     "default": 14,
+     "section": "Randomise"
+    },
+    "randomSpread": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.05,
+     "default": 0.9,
+     "section": "Randomise"
+    },
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 2,
+     "section": "Time"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Time"
+    },
+    "rows": {
+     "editor": "int",
+     "min": 1,
+     "max": 6,
+     "default": 6,
+     "section": "Bars"
+    },
+    "bars": {
+     "editor": "int",
+     "min": 1,
+     "max": 24,
+     "default": 6,
+     "section": "Bars"
+    },
+    "min": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.11,
+     "section": "Bars"
+    },
+    "max": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.55,
+     "section": "Bars"
+    },
+    "anchor": {
+     "editor": "enum",
+     "options": [
+      "left",
+      "center",
+      "right"
+     ],
+     "default": "left",
+     "section": "Bars"
+    },
+    "gap": {
+     "editor": "range",
+     "min": 0,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0.16,
+     "section": "Bars"
+    },
+    "angle": {
+     "editor": "range",
+     "min": -60,
+     "max": 60,
+     "step": 1,
+     "unit": "°",
+     "default": 0,
+     "section": "Bars"
+    },
+    "shape": {
+     "editor": "enum",
+     "options": [
+      "rectangle",
+      "circle",
+      "hexagon",
+      "triangle",
+      "diamond"
+     ],
+     "default": "hexagon",
+     "section": "Shape"
+    },
+    "size": {
+     "editor": "range",
+     "min": 0.3,
+     "max": 2,
+     "step": 0.01,
+     "default": 1.35,
+     "section": "Shape"
+    },
+    "letter": {
+     "editor": "text",
+     "default": "A",
+     "section": "Letter"
+    },
+    "letterFont": {
+     "editor": "text",
+     "default": "",
+     "section": "Letter"
+    },
+    "letterWeight": {
+     "editor": "range",
+     "min": 100,
+     "max": 900,
+     "step": 100,
+     "default": 900,
+     "section": "Letter"
+    },
+    "letterStretch": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 1.6,
+     "step": 0.01,
+     "default": 1,
+     "section": "Letter"
+    },
+    "letterLean": {
+     "editor": "range",
+     "min": -30,
+     "max": 30,
+     "step": 1,
+     "unit": "°",
+     "default": 0,
+     "section": "Letter"
+    },
+    "letterX": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Letter"
+    },
+    "letterY": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Letter"
+    },
+    "spread": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": -0.19,
+     "section": "Wave"
+    },
+    "rowPhase": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.06,
+     "section": "Wave"
+    },
+    "stagger": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.8,
+     "section": "Wave"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "paper on ink",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#ffffff",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#000000",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "keys"
+   }
+  },
+  "wave-ref-01-spikes": {
+   "title": "Spikes, after the first reference",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 6,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.96,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.4,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "fill": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "above",
+     "section": "Oscillator A"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": -0.39,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.15,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "left",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": -0.16,
+     "section": "Oscillator B"
+    },
+    "fill2": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "above",
+     "section": "Oscillator B"
+    },
+    "invert2": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "1:1",
+     "section": "Sync"
+    },
+    "combine": {
+     "editor": "enum",
+     "options": [
+      "between",
+      "union",
+      "intersect",
+      "subtract",
+      "exclude"
+     ],
+     "default": "exclude",
+     "section": "Overlap"
+    },
+    "band": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.01,
+     "default": 0.66,
+     "section": "Lines"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 46,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.28,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.9,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.55,
+     "section": "Lines"
+    },
+    "round": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "filter": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "piano",
+      "warp",
+      "dash"
+     ],
+     "default": "piano",
+     "section": "Filter"
+    },
+    "filterAmount": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.15,
+     "section": "Filter"
+    },
+    "pianoWidth": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 1,
+     "section": "Filter: piano"
+    },
+    "dashLength": {
+     "editor": "range",
+     "min": 6,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 40,
+     "section": "Filter: dash"
+    },
+    "dashSpeed": {
+     "editor": "int",
+     "min": -8,
+     "max": 8,
+     "default": 2,
+     "section": "Filter: dash"
+    },
+    "warpScale": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "warpSpeed": {
+     "editor": "int",
+     "min": -6,
+     "max": 6,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "wave"
+   }
+  },
+  "wave-ref-02-ribbon": {
+   "title": "Ribbon, after the second reference",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 6,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.85,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 0.78,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "fill": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Oscillator A"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "fill2": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "off",
+     "section": "Oscillator B"
+    },
+    "invert2": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "2:1",
+     "section": "Sync"
+    },
+    "combine": {
+     "editor": "enum",
+     "options": [
+      "between",
+      "union",
+      "intersect",
+      "subtract",
+      "exclude"
+     ],
+     "default": "union",
+     "section": "Overlap"
+    },
+    "band": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 44,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.46,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "round": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 90,
+     "section": "Lines"
+    },
+    "filter": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "piano",
+      "warp",
+      "dash"
+     ],
+     "default": "none",
+     "section": "Filter"
+    },
+    "filterAmount": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter"
+    },
+    "pianoWidth": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter: piano"
+    },
+    "dashLength": {
+     "editor": "range",
+     "min": 6,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 40,
+     "section": "Filter: dash"
+    },
+    "dashSpeed": {
+     "editor": "int",
+     "min": -8,
+     "max": 8,
+     "default": 2,
+     "section": "Filter: dash"
+    },
+    "warpScale": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "warpSpeed": {
+     "editor": "int",
+     "min": -6,
+     "max": 6,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "blue on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "wave"
+   }
+  },
+  "wave-ref-03-center": {
+   "title": "Center bars, after the third reference",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 20,
+     "step": 0.5,
+     "unit": "s",
+     "default": 6,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.7,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 1,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "fill": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "center",
+     "section": "Oscillator A"
+    },
+    "invert": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "int",
+     "min": 0,
+     "max": 8,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": 0,
+     "section": "Oscillator B"
+    },
+    "fill2": {
+     "editor": "enum",
+     "options": [
+      "center",
+      "above",
+      "below",
+      "off"
+     ],
+     "default": "off",
+     "section": "Oscillator B"
+    },
+    "invert2": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "2:1",
+     "section": "Sync"
+    },
+    "combine": {
+     "editor": "enum",
+     "options": [
+      "between",
+      "union",
+      "intersect",
+      "subtract",
+      "exclude"
+     ],
+     "default": "union",
+     "section": "Overlap"
+    },
+    "band": {
+     "editor": "range",
+     "min": 0,
+     "max": 2,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 34,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "taper": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0,
+     "section": "Lines"
+    },
+    "round": {
+     "editor": "boolean",
+     "default": true,
+     "section": "Lines"
+    },
+    "angle": {
+     "editor": "range",
+     "min": 0,
+     "max": 355,
+     "step": 5,
+     "unit": "°",
+     "default": 0,
+     "section": "Lines"
+    },
+    "filter": {
+     "editor": "enum",
+     "options": [
+      "none",
+      "piano",
+      "warp",
+      "dash"
+     ],
+     "default": "none",
+     "section": "Filter"
+    },
+    "filterAmount": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter"
+    },
+    "pianoWidth": {
+     "editor": "range",
+     "min": 0.05,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Filter: piano"
+    },
+    "dashLength": {
+     "editor": "range",
+     "min": 6,
+     "max": 240,
+     "step": 1,
+     "unit": "px",
+     "default": 40,
+     "section": "Filter: dash"
+    },
+    "dashSpeed": {
+     "editor": "int",
+     "min": -8,
+     "max": 8,
+     "default": 2,
+     "section": "Filter: dash"
+    },
+    "warpScale": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "warpSpeed": {
+     "editor": "int",
+     "min": -6,
+     "max": 6,
+     "default": 1,
+     "section": "Filter: warp"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "white on blue",
+      "blue on paper",
+      "red on ink",
+      "light on grey",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "options": [
+      "#111111",
+      "#ffffff",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "options": [
+      "#f4f4f4",
+      "#000000",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "wave"
+   }
+  },
+  "landing-01-wave": {
+   "title": "Manual home: the shape-05-capsules frame, as it is, on the home page",
+   "props": {
+    "play": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Time"
+    },
+    "loop": {
+     "editor": "range",
+     "min": 0.5,
+     "max": 30,
+     "step": 0.5,
+     "unit": "s",
+     "default": 12,
+     "section": "Time"
+    },
+    "frame": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.61,
+     "section": "Time"
+    },
+    "amplitude": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.31,
+     "section": "Oscillator A"
+    },
+    "wavelength": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.4,
+     "section": "Oscillator A"
+    },
+    "speed": {
+     "editor": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.01,
+     "default": 0.9,
+     "section": "Oscillator A"
+    },
+    "direction": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "right",
+     "section": "Oscillator A"
+    },
+    "lift": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": -0.05,
+     "section": "Oscillator A"
+    },
+    "amplitude2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.48,
+     "section": "Oscillator B"
+    },
+    "wavelength2": {
+     "editor": "range",
+     "min": 0.1,
+     "max": 4,
+     "step": 0.05,
+     "default": 1.5,
+     "section": "Oscillator B"
+    },
+    "speed2": {
+     "editor": "range",
+     "min": 0,
+     "max": 3,
+     "step": 0.01,
+     "default": 1.05,
+     "section": "Oscillator B"
+    },
+    "direction2": {
+     "editor": "enum",
+     "options": [
+      "right",
+      "left"
+     ],
+     "default": "left",
+     "section": "Oscillator B"
+    },
+    "offset": {
+     "editor": "range",
+     "min": -0.5,
+     "max": 0.5,
+     "step": 0.01,
+     "default": -0.15,
+     "section": "Oscillator B"
+    },
+    "lift2": {
+     "editor": "range",
+     "min": -1,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.18,
+     "section": "Oscillator B"
+    },
+    "sync": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Sync"
+    },
+    "harmonic": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "2:1",
+      "3:1",
+      "3:2",
+      "4:3",
+      "1:2"
+     ],
+     "default": "1:1",
+     "section": "Sync"
+    },
+    "width": {
+     "editor": "range",
+     "min": 200,
+     "max": 1100,
+     "step": 10,
+     "default": 1100,
+     "section": "Body",
+     "unit": "px"
+    },
+    "height": {
+     "editor": "range",
+     "min": 100,
+     "max": 760,
+     "step": 10,
+     "default": 630,
+     "section": "Body",
+     "unit": "px"
+    },
+    "lying": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Body"
+    },
+    "count": {
+     "editor": "int",
+     "min": 2,
+     "max": 160,
+     "default": 40,
+     "section": "Lines"
+    },
+    "thick": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.44,
+     "section": "Lines"
+    },
+    "capsule": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.1,
+     "section": "Lines"
+    },
+    "hang": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.5,
+     "section": "Lines"
+    },
+    "foot": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.95,
+     "section": "Lines"
+    },
+    "thin": {
+     "editor": "range",
+     "min": 0,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.05,
+     "section": "Lines"
+    },
+    "palette": {
+     "editor": "enum",
+     "options": [
+      "ink on paper",
+      "paper on ink",
+      "mist on basalt",
+      "basalt on mist",
+      "sulphur on basalt",
+      "oxide on mist",
+      "custom"
+     ],
+     "default": "ink on paper",
+     "section": "Color"
+    },
+    "ink": {
+     "editor": "color",
+     "default": "#111111",
+     "section": "Color"
+    },
+    "ground": {
+     "editor": "color",
+     "default": "#f4f4f4",
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1920,
+     "height": 1080
+    }
+   },
+   "call": {
+    "fn": "needles"
+   }
+  },
+  "export-frame": {
+   "title": "Export frame",
+   "props": {
+    "master": {
+     "editor": "enum",
+     "options": [
+      "swell-blinds",
+      "piano-shape-half",
+      "piano-shape",
+      "swell-sun",
+      "swell-steps",
+      "swell-keys",
+      "swell-hex",
+      "swell-ridge",
+      "swell-glyph",
+      "swell-pulse",
+      "swell-telescope",
+      "swell-taper",
+      "swell-dash",
+      "fx-01-warp",
+      "fx-02-radial",
+      "fx-03-moire",
+      "fx-04-pinch",
+      "fx-05-flow",
+      "fx-06-rotor",
+      "fx-07-vortex",
+      "shape-03-band",
+      "shape-05-capsules",
+      "gradient-master"
+     ],
+     "default": "swell-blinds",
+     "section": "Mark"
+    },
+    "variant": {
+     "editor": "int",
+     "min": 0,
+     "max": 24,
+     "default": 0,
+     "section": "Mark"
+    },
+    "ratio": {
+     "editor": "enum",
+     "options": [
+      "1:1",
+      "4:5",
+      "3:5",
+      "9:16",
+      "2:3",
+      "5:4",
+      "3:2",
+      "5:3",
+      "16:9"
+     ],
+     "default": "1:1",
+     "section": "Frame"
+    },
+    "fit": {
+     "editor": "range",
+     "min": 0.2,
+     "max": 1,
+     "step": 0.01,
+     "default": 0.7,
+     "section": "Frame"
+    },
+    "foreground": {
+     "editor": "color",
+     "default": "#1e1e1e",
+     "options": [
+      "#1e1e1e",
+      "#fafafa",
+      "#0a1fff",
+      "#e5303f"
+     ],
+     "section": "Color"
+    },
+    "surface": {
+     "editor": "color",
+     "default": "#fafafa",
+     "options": [
+      "#fafafa",
+      "#1e1e1e",
+      "#0a1fff",
+      "#35363a"
+     ],
+     "section": "Color"
+    },
+    "transparent": {
+     "editor": "boolean",
+     "default": false,
+     "section": "Color"
+    },
+    "$preview": {
+     "width": 1200,
+     "height": 800
+    }
+   },
+   "call": {
+    "fn": "exportMark"
+   }
+  }
+ }
+}

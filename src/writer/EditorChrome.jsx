@@ -112,7 +112,7 @@ export function LibraryTree({ current, onContext, header, onNew, reading = false
       {finding && (
         <div className="px-4 pt-1 pb-2">
           {/* the DS's md field is its search field: it is built to carry its glyph, which is what insets the text */}
-          <Input variant="kolbox" size="md" iconLeft="search" autoFocus aria-label="Filter the library" placeholder="Filter" value={q} onChange={(e) => setQ(e.target.value)}
+          <Input variant="kolbox" size="md" text iconLeft="search" autoFocus aria-label="Filter the library" placeholder="Filter" value={q} onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeFind() } }} className="w-full" />
         </div>
       )}
@@ -124,7 +124,7 @@ export function LibraryTree({ current, onContext, header, onNew, reading = false
             <nav className="-mx-1.5 flex flex-col">
               {list.map((d) => {
                 const path = pathOf(d)
-                return <TreeRow key={d.key} size="sm" label={d.title} aria-current={path === current ? 'page' : undefined} title={d.title} onClick={() => navigate(path)} onContextMenu={(e) => onContext?.(e, path, d.title)} />
+                return <TreeRow key={d.key} size="sm" label={d.title} aria-current={path === current ? 'page' : undefined} onClick={() => navigate(path)} onContextMenu={(e) => onContext?.(e, path, d.title)} />
               })}
             </nav>
           )}

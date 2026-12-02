@@ -16,7 +16,7 @@ import letterGap from '../loops/flow/letterGap.js'
 
 const fmtDate = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 const inert = { rename: () => {}, duplicate: () => {}, remove: () => {} }
-const detailOf = (f) => `${f.layers?.length ?? 0} layers · ${f.aspect ?? '1:1'} · ${fmtDate(f.updatedAt ?? f.savedAt ?? Date.now())}`
+const detailOf = (f) => `${f.layers?.length ?? 0} layers, ${f.aspect ?? '1:1'}, ${fmtDate(f.updatedAt ?? f.savedAt ?? Date.now())}`
 
 /* SAMPLE FILES WITH REAL OUTPUT (the user: *"how am I looking at this without a fucking image"*): three
    FXR generators drawn at one frame into a thumbnail, the way a save's `thumb` would look. */
@@ -63,7 +63,7 @@ export default function DevCards() {
   const files = [...samples(), { id: 'dev-d', name: 'No cover yet', layers: [{}], aspect: '4:5', savedAt: Date.now() - 3 * 864e5 }]
   return (
     <div className="flex flex-col gap-12 pb-24">
-      <Section eyebrow="Home" title="Grid — app" note="What Home renders today: cover · long name · no cover (placeholder until it opens, plan 39 § 3.1).">
+      <Section eyebrow="Home" title="Grid — app" note="What Home renders today: cover, long name, no cover (placeholder until it opens, plan 39 § 3.1).">
         <Grid>{files.map((f) => <ContentCard key={f.id} {...homeCard(f)} />)}</Grid>
       </Section>
 

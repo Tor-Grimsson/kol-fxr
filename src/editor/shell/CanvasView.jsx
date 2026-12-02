@@ -4,6 +4,7 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState }
 import { Tooltip } from '@kolkrabbi/kol-component'
 /* the zoom context is fxr's (plan 64 3.1), the one copy every reader on the canvas imports */
 import { CanvasZoomContext } from './frame/CanvasZoomContext.js'
+import { keepView, viewOf } from '../tabs/tabs.js'
 
 /**
  * Canvas — the editor's aspect-ratio stage.
@@ -71,7 +72,7 @@ function resolveAspect(aspect, customRatio, aspects) {
      on it; the named aspect is the fallback for a caller that passes no size. */
   const ratio = customRatio || found.ratio
   const label = aspect === 'custom' && customRatio
-    ? `Custom · ${Number(customRatio).toFixed(2)}`
+    ? `Custom, ${Number(customRatio).toFixed(2)}`
     : found.label
   return { ratio, label }
 }
@@ -502,7 +503,9 @@ export function PanZoomViewport({
    * Space press (set on pan mousedown), so keyup can tell them apart. */
   const spacePannedRef = useRef(false)
   const [dragging, setDragging]   = useState(false)
-  const [view, setView]           = useState({ zoom: 1, x: 0, y: 0 })
+  /* the lit tab's view comes back with its file (plan 77 10.1), and is kept as it moves */
+  const [view, setView]           = useState(() => viewOf()?.pan ?? { zoom: 1, x: 0, y: 0 })
+  useEffect(() => { keepView({ pan: view }) }, [view])
   const dragStart                 = useRef(null)
   const [pinching, setPinching]   = useState(false)
   const [showFps, setShowFps]     = useState(false)
@@ -837,13 +840,11 @@ export function PanZoomViewport({
           </button>
           </Tooltip>
           {showFps && (
-            <Tooltip label="Framerate — press F to hide" asChild>
             <span
               className="px-2 py-1 rounded border border-fg-08 bg-surface-secondary kol-mono-12 text-emphasis tabular-nums"
             >
               {fps} fps
             </span>
-            </Tooltip>
           )}
         </div>
       </div>

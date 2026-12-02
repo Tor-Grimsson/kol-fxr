@@ -3,7 +3,7 @@
      list()            → { [path]: source } every text file of the library (record: its data/ globs)
      list(bucket)      → Promise<[{ key, name, url }]> the images in a bucket (the editor's Image picker)
      read(name)        → an index by name: 'bucket' · 'originals' · 'vault-books' · 'duplicates' · 'timeline' · 'buckets' · 'signin'
-     save({ file, source, page }) · create({ name, ext, title, shelf, source, page }) · convert({ file, ext, source, page }) → Promise
+     save({ file, source, page, title }) → Promise<{ file }> ; create({ name, ext, title, shelf, source, page }) ; convert({ file, ext, source, page }) → Promise
                        (`page`: the page's own settings, { margins, paper, ink }, plan 66)
      meta()            → his edits (overrides) · meta({ key, ...fields }) → Promise, writes one
      upload({ bucket, name, source, type }) → Promise<{ url }>

@@ -80,7 +80,7 @@ The cover is the project's text set in its own letters: black ink (`#262922`) on
 | `⌘S` | Writes at once |
 | First save | A new project is not a file until its first change. That change makes it one, and the address changes from `#/type` to `#/type/<id>` |
 | Switching (New project…, Duplicate) | The project on screen is written first, the new one at once |
-| Versions | Each save keeps the file it replaces as a version, at most one every 5 minutes, the newest 30 per file, in this browser (`src/editor/files/versions.js`) |
+| Versions | Each save keeps the file it replaces as a version, at most one every 5 minutes, the newest 30 per file, in this browser (`src/editor/files/versions.js`). File, Version history… lists them; Restore puts one back |
 | Sync | Signed in, each save is pushed to the account as the file |
 
 ## Where the file shows
@@ -118,7 +118,7 @@ Type reads a Glyphs font and turns it into a project whose letters are the font'
 | Components | Followed up to 3 levels, so a base letter and its accent come as one outline |
 | Metrics | The master's ascender, cap height, x-height and descender become the project's; every other parameter is its default |
 
-Only glyphs that have a character and at least one outline are taken. A glyph with no outline (a space, or a placeholder) and a glyph with no character are left out, and nothing says which. On `Tears.glyphs` that is 26 of its 54 glyphs, counted by running `projectFromFont` on it (`scripts/docs-counts/w45-tears.mjs`).
+Only glyphs that have a character and at least one outline are taken. A glyph with no outline (a space, or a placeholder) and a glyph with no character are left out. The first time the project opens, a toast says how many: "26 of 54 glyphs left out: they have no character or no outline" (`source.skipped`, then `source.told`). On `Tears.glyphs` that is 26 of its 54 glyphs, counted by running `projectFromFont` on it (`scripts/docs-counts/w45-tears.mjs`).
 
 Each glyph taken is an outline override, so the parameters do not move it. The project is named after the font's family; its focus is the first of `h`, `n`, `H`, `a` that came in, else the first glyph; its string is the letters `h a m b u r g` that came in, else the focus. If nothing qualifies, or the file cannot be parsed, a message says "That file could not be read" and why: "no glyph in it has both a character and an outline", or "no fontinfo.plist in the folder".
 

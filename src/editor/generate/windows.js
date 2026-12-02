@@ -437,7 +437,7 @@ export const TYPE = {
   allSections: () => TYPE_SECTIONS,
 }
 const TYPE_SECTIONS = [
-  { key: 'glyph', label: 'Glyph', state: (p) => `“${p.glyph}” · ${p.engine}`, groups: [{ title: 'Glyph', note: 'The letter and its engine', controls: [
+  { key: 'glyph', label: 'Glyph', state: (p) => `“${p.glyph}”, ${p.engine}`, groups: [{ title: 'Glyph', note: 'The letter and its engine', controls: [
     select('Glyph', GLYPHS.map((g) => ({ value: g, label: g })), { def: 'o', bind: k('glyph') }),
     seg('Engine', ['Classic', 'Skeleton'], { bind: k('engine') }),
     seg('Layout', ['Single', 'Specimen'], { bind: k('layout') }),

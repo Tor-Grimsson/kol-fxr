@@ -56,8 +56,8 @@ Duplicate is the bridge: an example duplicated becomes a file of yours, named `<
 | Tab | Lists | Count | Where the examples are defined |
 |---|---|---|---|
 | EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 | `src/editor/library/shipped.js` (`editorFiles`) |
-| LABS | Every loops preset (564) and every kinetic type preset (90), one file each, in 24 groups | 654 | `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`) |
-| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 654 | the same |
+| LABS | Every loops preset (565) and every kinetic type preset (90), one file each, in 24 groups | 655 | `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`) |
+| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 655 | the same |
 | MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 | `src/editor/library/shipped.js` (`morphs`) |
 | MONITOR | Patches the standalone Monitor ships, one group "Patch" | 41 | `src/monitor/data/patches.js`, 43 entries less `ref` and `empty` |
 | TYPE | The type lab's samples, one group "Example" | 5 | `src/typelab/project.js` (`SAMPLES`), made into files in `src/typelab/typeFiles.js` |
@@ -81,14 +81,14 @@ The tab, chips, search, view and scroll position are kept for the session, so Ba
 
 ## A card
 
-Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date and size are not real (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes `<name>.json` with the name and the spec. The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session.
+Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes the portable file `<name>.kol.json`, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
 
 Rename and Delete act on this device only, stored as an override of the shipped list (`readShippedRaw`); they do not change the app. Delete asks `Delete "name"?`.
 
 | Detail | What it is |
 |---|---|
-| Date | The ship date minus one day per place in the list (modulo 60). Not a real file date |
-| Size | 640 bytes plus 97 a place, a made-up figure. Not a real size |
+| Date | The date the set shipped (`SHIP_DATE` in `src/editor/library/files.js`), the same on every card |
+| Size | The size of the example's spec as JSON, what Download writes before its media is inlined (plan 77 1.17) |
 | Cover | Editor, Labs, Randomiser, Morph, Monitor: one of 40 generated abstract pictures (a gradient wash, triangles, a bent line grid, neon strokes or concentric rings, picked by position), not a render of the file. Type and Tuner: the example drawn for real, in its own letters or as the form on its board |
 
 ## An example's page

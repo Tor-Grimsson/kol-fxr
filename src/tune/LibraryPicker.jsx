@@ -26,7 +26,7 @@ export default function LibraryPicker({ onPick, onClose }) {
           : (
             <div className="grid grid-cols-3 gap-2" data-library-tiles>
               {names.map((n) => (
-                <button key={n} type="button" title={n} data-library-mark={n} onClick={() => onPick(markOf(lib, n))}
+                <button key={n} type="button" data-library-mark={n} onClick={() => onPick(markOf(lib, n))}
                   className="flex flex-col gap-1 rounded-well p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
                   <span data-theme="light" data-theme-variant="kolbox" className="flex aspect-square w-full rounded-control bg-(--color-construction-ground) p-2">
                     <img src={tileSrc(lib.svg[n])} alt="" loading="lazy" className="block h-full w-full object-contain" />

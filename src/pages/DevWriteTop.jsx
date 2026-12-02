@@ -26,8 +26,8 @@ function Tools() {
 export default function DevWriteTop() {
   const c = window.location.hash.startsWith('#/dev/write-top/c')
   const left = (
-    <Rail side="left" aria-label="Library" header={<RailHeader size="sm" title={<Input variant="kolbox" size="md" iconLeft="file" aria-label="File name" value="a-first-page.html" readOnly className="-my-1.25 -ml-1 min-w-0 flex-1" />} subtitle="Saved just now" />}>
-      <div className="px-4 pt-1 pb-2"><Input variant="kolbox" size="md" iconLeft="search" aria-label="Filter the library" placeholder="Filter" className="w-full" /></div>
+    <Rail side="left" aria-label="Library" header={<RailHeader size="sm" title={<Input variant="kolbox" size="md" text iconLeft="file" aria-label="File name" value="a-first-page.html" readOnly className="-my-1.25 -ml-1 min-w-0 flex-1" />} subtitle="Saved just now" />}>
+      <div className="px-4 pt-1 pb-2"><Input variant="kolbox" size="md" text iconLeft="search" aria-label="Filter the library" placeholder="Filter" className="w-full" /></div>
     </Rail>
   )
   const right = (

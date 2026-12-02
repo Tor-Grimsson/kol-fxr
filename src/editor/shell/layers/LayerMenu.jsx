@@ -3,6 +3,7 @@ import { buildLayersSvg, canMask, findLayerDeep, getClip, hasImageFill, layerFam
 import { openRailTab } from '../Properties.jsx'
 import { askPrompt } from '../../ui/ask.js'
 import { Menu } from '@kolkrabbi/kol-component'
+import { stillToDataUrl } from '../../lib/stillUpload'
 
 /* The right-click menu of a layer, on its row and on the canvas (round 4, W1): the real CanvasArea's CanvasMenuItems,
    the same rows in the same order for the same layer types, each running the engine's own write; empty canvas gets
@@ -90,7 +91,8 @@ function useRows(layer, onReplace, at, onRow = false) {
   }
   if (t === 'shape' && CONVERTIBLE_KINDS.has(layer.kind)) top.push({ label: 'Convert to path', run: () => convertShapeToPath(layer.id) })
   if (layer.isMask) top.push({ label: 'Release mask', run: releaseMask })
-  if (t === 'photo') {
+  /* a picture is a photo layer, or (layer model 3) a shape or path whose fill is the image (plan 77 W1) */
+  if (t === 'photo' || hasImageFill(layer)) {
     top.push({ label: 'Crop image', run: send('kol:enter-crop', layer.id) })
     top.push({ label: 'Replace image', run: () => onReplace(layer.id) })
   }
@@ -178,9 +180,13 @@ export default function LayerMenuHost() {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (!f || !target.current) return
-    const reader = new FileReader()
-    reader.onload = () => updateLayer(target.current, { src: reader.result, srcType: 'image' })
-    reader.readAsDataURL(f)
+    /* a model 3 picture keeps its fill and takes the new image in it; an old photo layer its own src; downscaled to
+       2048 webp as a drop is (plan 77 1.14) */
+    const id = target.current
+    stillToDataUrl(f).then((src) => {
+      const l = findLayerDeep(layers, id)
+      updateLayer(id, l && hasImageFill(l) ? { fill: { ...l.fill, src, srcType: 'image' } } : { src, srcType: 'image' })
+    })
   }
 
   const layer = at?.id ? findLayerDeep(layers, at.id) : null

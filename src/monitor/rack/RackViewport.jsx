@@ -3,6 +3,7 @@
 
 import { useRef, useState, useEffect, useLayoutEffect, useCallback } from 'react'
 import usePersistedState from '../hooks/usePersistedState'
+import { keepView, keptView } from '../../editor/tabs/tabs.js'
 import { useModuleRegistry } from '../hooks/useModuleRegistry.jsx'
 import { usePatchRouting } from '../hooks/usePatchRouting.jsx'
 import { useCasePower } from '../hooks/useCasePower.jsx'
@@ -226,10 +227,17 @@ export default function RackViewport({ style, editMode: editModeOverride, viewLo
     return () => { window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp) }
   }, [zoom])
 
+  /* the lit tab's rack view (plan 77 10.1): kept as it moves, and put back in place of the snap when its patch's tab
+     comes back */
+  const keptRack = useRef(undefined)
+  if (keptRack.current === undefined) keptRack.current = keptView('monitor')
+  useEffect(() => { keepView({ monitor: { pan: panOffset, zoom } }) }, [panOffset, zoom])
+
   // Snap to position 7 (top-left) on mount
   const initialSnapRef = useRef(false)
   useEffect(() => {
     if (initialSnapRef.current) return
+    if (keptRack.current) { initialSnapRef.current = true; setPanOffset(keptRack.current.pan); setZoom(keptRack.current.zoom); return }
     const el = rackRef.current
     const outer = rackOuterRef.current
     if (!el || !outer) return

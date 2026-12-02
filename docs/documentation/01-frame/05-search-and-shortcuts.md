@@ -26,6 +26,7 @@ related:
   - "[[INDEX|frame]]"
   - "[[04-wave-mark-menus|the wave mark's menus]]"
   - "[[06-windows|windows]]"
+  - "[[08-tabs|tabs]]"
 ---
 
 # Search and shortcuts

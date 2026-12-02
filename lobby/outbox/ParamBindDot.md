@@ -21,3 +21,7 @@ Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from 
 **Remainder here:** bump kol-component to ≥0.330.0; BindDot renders `ParamBindDot` (its entries as `items`, `checked` on the current mode), 0 raw `<button>` in `params/`.
 
 **Adopted:** BindDot renders it; the old dot in `_tmp/2026-10-31-binddot/`.
+
+## Remainder answered — 2026-11-29 (plan 76 1.1)
+
+**Remainder here:** none — plan 64 drew the line between the DS and fxr (`src/ownership.check.mjs`) and this part is fxr's own now: `src/editor/params/ParamBindDot.jsx`, rendered by `src/editor/labs/Params.jsx`; its buttons are the part itself.

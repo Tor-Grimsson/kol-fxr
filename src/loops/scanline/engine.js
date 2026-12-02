@@ -418,7 +418,7 @@ export default {
     { key: 'bg', label: 'Background', type: 'color', role: 'bg', default: '#06070b', section: 'Color', collapsed: true },
     { key: 'fg', label: 'Ink', type: 'color', role: 'fg', default: '#f4f1ea', section: 'Color', collapsed: true },
     { key: 'flow', label: 'Flow', type: 'range', min: -8, max: 8, rMin: 0, rMax: 4, step: 1, default: 1, noRandom: true, tab: 'anim', section: 'Frame' },
-    { key: 'spin', label: 'Spin · turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0, noRandom: true, tab: 'anim', section: 'Frame', when: (l) => l.geometry === 'radial' || l.geometry === 'rings' || l.geometry === 'spiral' },
+    { key: 'spin', label: 'Spin, turns', type: 'range', min: -8, max: 8, rMin: -2, rMax: 2, step: 1, default: 0, noRandom: true, tab: 'anim', section: 'Frame', when: (l) => l.geometry === 'radial' || l.geometry === 'rings' || l.geometry === 'spiral' },
     { key: 'pulse', label: 'Pulse', type: 'range', min: 0, max: 1, step: 0.05, default: 0, noRandom: true, tab: 'anim', section: 'Form' },
     { key: 'sweep', label: 'Sweep', type: 'range', min: 0, max: 1, step: 0.05, default: 0, noRandom: true, tab: 'anim', section: 'Form', when: (l) => (l.mark ?? 'dots') !== 'lattice' },
   ],

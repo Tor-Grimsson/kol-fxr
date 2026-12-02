@@ -17,7 +17,7 @@ sources:
   - src/editor/ui/MenuMain.jsx
   - src/editor/ui/MenuZoom.jsx
   - src/editor/ui/SplitButton.jsx
-  - src/editor/ui/Tip.jsx
+  - src/tooltips.check.mjs
   - src/editor/shell/MenuBar.jsx
   - src/editor/app/chrome.js
   - src/editor/KolboxView.jsx
@@ -115,7 +115,19 @@ The base menu's own rule is under its anchor, 4 below, left edges together, flip
 
 ## Tooltips
 
-`Tip` (`src/editor/ui/Tip.jsx`) is the strip's, TileButton's and SplitButton's tooltip: shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it and kept 8 inside the window; over it when there is no room. The dock and the rails use the kit's `Tooltip` instead, which carries the key chip.
+The strip, TileButton and SplitButton use the kit's `Tooltip variant="kolbox"` (`asChild`, so no wrapper in the layout): shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it; over it when there is no room. fxr's own `Tip` retired when the kit's took Figma's measures (plan 76 2.2). The dock and the rails use the same `Tooltip`.
+
+Which controls carry one (plan 77 W9, his: "its consistently in the way of me reading ui names and titles"):
+
+| Control | Tip |
+|---|---|
+| Shows no name of its own (an icon alone, a swatch, a dot) | its name |
+| Its words are on it (a button or tab with text, a menu item, a field showing its value), or it stands in a labelled row | none; its `aria-label` stays |
+| Dimmed, and the tip says why it does nothing (Export, Use, Apply, a dimmed section) | the reason, only while dimmed |
+| Its menu is open (the wave mark, both halves of a split button, View options, the account chip, the bind dot, More tools) | none while open: the trigger's `Tooltip` gets `disabled={open}`, which also closes a tip already showing |
+| A native `title` | only on a control with neither words nor a `Tooltip`; never the same name twice |
+
+`node src/tooltips.check.mjs --list` reads every `Tooltip` and `title=` in `src/` and fails on one over words (it runs in `pnpm checks`). A tip on another control while a menu is open elsewhere is the kit's to stop (asked of kol-ds-ui as `TooltipUnderOpenLayer`).
 
 ## Code map
 
@@ -125,7 +137,6 @@ The base menu's own rule is under its anchor, 4 below, left edges together, flip
 | `src/editor/shell/MenuBar.jsx` | `useMenus` (the Editor's nine menus as data), `useFileRows` (the file name's menu) |
 | `src/editor/ui/MenuZoom.jsx` | the zoom menu |
 | `src/editor/ui/SplitButton.jsx` | the split button and its menu |
-| `src/editor/ui/Tip.jsx` | the tooltip |
 | `src/editor/app/chrome.js` | `useMainMenu`, the screen's published menu |
 | `src/editor/KolboxView.jsx` | the strip, the mark and the `MenuMain` mount (`Switcher`) |
 | `src/editor/pages/Editor.jsx` | the Editor's page menu, file menu and pill menu |
