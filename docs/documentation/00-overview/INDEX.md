@@ -2,7 +2,7 @@
 title: Overview
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What kol-fxr is today, its 11 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
@@ -48,7 +48,7 @@ Under 768 pixels wide the app swaps to screens made for a phone. It is one build
 
 ## The 11 screens
 
-One tile each, in the strip's order, read from `src/editor/KolboxView.jsx`. The address is what follows the `#` in the browser's address bar.
+One tile each, in the strip's order. The address is what follows the `#` in the browser's address bar.
 
 | Tile | Address | What it is | Section |
 |---|---|---|---|
@@ -76,55 +76,9 @@ The strip also has Settings at its foot and the wave mark at its head. [[../01-f
 | One construction style | The six marks the Tuner and Type draw every guide, joint and measure with | [[../16-construction/INDEX\|Construction]] |
 | A phone's own screens | Home, Settings, signing in and a design file, under 768 wide | [[../17-phone/INDEX\|Phone]] |
 
-## The stack
-
-Read from `package.json`. The scripts run with pnpm.
-
-| Part | Choice | Version |
-|---|---|---|
-| Framework | React | ^19.2.8 |
-| Router | react-router-dom, only to split `/output` from the app | ^7.18.2 |
-| Bundler | Vite with `@vitejs/plugin-react` and `vite-plugin-svgr` | ^8.2.1 |
-| Styling | Tailwind with `@tailwindcss/vite`, over the KOL theme and `src/editor/kolbox.css` | ^4.3.3 |
-| Package manager | pnpm | |
-| Worker | Cloudflare Worker and D1, with wrangler | ^4.148.0 |
-| Design system | The `@kolkrabbi/kol-*` packages, from npm, pinned exact | 10 packages |
-
-The 10 KOL packages with their pins, and the notable dependencies, are in [[01-repo-map|the repo map]].
-
-## How it ships
-
-One build, two services. `package.json` has one `build` script (`vite build`) and no library build.
-
-| | App | Worker |
-|---|---|---|
-| Where | Vercel, `fxr.kolkrabbi.io` | Cloudflare, `kol-fxr-api` at `fxr-api.kolkrabbi.io` |
-| Source | `src/main.jsx`, then `src/App.jsx` | `api/src/index.js` over D1 `kol-fxr` |
-| Build or deploy | `pnpm build` makes `dist/`; Vercel builds on a push to `main` | `pnpm api:deploy` |
-| Holds | The editor and every screen | Accounts, the synced library, versions |
-
-The Worker is reached only when `VITE_FXR_API` names it; without it the library stays in the browser and Sign in says accounts are not set up. The `/output` route is part of the same build. Media comes through a same-origin `/media` rewrite (`vercel.json`; `vite.config.js` in dev), because the bucket sends no cross-origin headers and a picture loaded from it directly would taint every filter and export.
-
-[[../../operations/01-services/INDEX|Services]] has the Worker's routes and tables.
-
-### Decisions that hold
-
-| Decision | What it means |
-|---|---|
-| One editor repo | New editor work lands here; older prototypes are sources, not codebases |
-| The editor is this repo's source | Copied in on 2026-11-27 from the design system's editor package (0.49.1) and changed here. Nothing is published from here |
-| The design system is consumed, not linked | KOL packages arrive by version bump, pinned |
-| A neutral editor with a brand layer | The Kolkrabbi colours feed palette mode and are a layer on top, not a fork |
-| Re-skin an engine, never swap the interface | Taking a feature from a prototype means porting its engine and restyling it |
-| Shape editing before effects | Effects and image fills are additive, never baked into the core |
-
-## Where things are in the repo, and the Dev pages
-
-[[01-repo-map|The repo map]] counts every folder of `src/` (16 folders, 901 files with the 8 loose ones), tables what is outside it, and lists the Dev pages under `#/dev`.
-
 ## The map of this vault
 
-The subject is `docs/documentation/`, 19 sections in the order the app is met. The machinery is `docs/operations/`, 5 entries: [[../../operations/INDEX|operations]]. Counts include INDEX files.
+The subject is these documentation pages, 19 sections in the order the app is met. The machinery is the operations pages, 5 entries: [[../../operations/INDEX|operations]]. Counts include INDEX files.
 
 | # | Section | What it holds | Docs |
 |---|---|---|---|
@@ -150,13 +104,71 @@ The subject is `docs/documentation/`, 19 sections in the order the app is met. T
 
 [[../INDEX|The documentation index]] has the same map with each section's status.
 
+## How it ships
+
+fxr is one build on Vercel, with a small Cloudflare Worker beside it that holds accounts and the synced library. Without the Worker the library stays in the browser and Sign in says accounts are not set up. Pictures and clips from the media buckets come through the app's own address, so filters and export can read them.
+
+[[../../operations/01-services/INDEX|Services]] has the Worker's routes and tables.
+
 ## How these docs are kept true
+
+A doc is corrected in the same change as the code it describes. A check reads the whole vault against the code and fails on a broken link, a missing key or a path that does not exist. It is one of the gates that closes a piece of work: [[../../operations/04-gates/INDEX|gates]].
+
+## Build notes
+
+### The stack
+
+Read from `package.json`. The scripts run with pnpm.
+
+| Part | Choice | Version |
+|---|---|---|
+| Framework | React | ^19.2.8 |
+| Router | react-router-dom, only to split `/output` from the app | ^7.18.2 |
+| Bundler | Vite with `@vitejs/plugin-react` and `vite-plugin-svgr` | ^8.2.1 |
+| Styling | Tailwind with `@tailwindcss/vite`, over the KOL theme and `src/editor/kolbox.css` | ^4.3.3 |
+| Package manager | pnpm | |
+| Worker | Cloudflare Worker and D1, with wrangler | ^4.148.0 |
+| Design system | The `@kolkrabbi/kol-*` packages, from npm, pinned exact | 10 packages |
+
+The 10 KOL packages with their pins, and the notable dependencies, are in [[01-repo-map|the repo map]].
+
+### Hosts and build
+
+One build, two services. `package.json` has one `build` script (`vite build`) and no library build.
+
+| | App | Worker |
+|---|---|---|
+| Where | Vercel, `fxr.kolkrabbi.io` | Cloudflare, `kol-fxr-api` at `fxr-api.kolkrabbi.io` |
+| Source | `src/main.jsx`, then `src/App.jsx` | `api/src/index.js` over D1 `kol-fxr` |
+| Build or deploy | `pnpm build` makes `dist/`; Vercel builds on a push to `main` | `pnpm api:deploy` |
+| Holds | The editor and every screen | Accounts, the synced library, versions |
+
+The Worker is reached only when `VITE_FXR_API` names it; without it the library stays in the browser and Sign in says accounts are not set up. The `/output` route is part of the same build. Media comes through a same-origin `/media` rewrite (`vercel.json`; `vite.config.js` in dev), because the bucket sends no cross-origin headers and a picture loaded from it directly would taint every filter and export.
+
+[[../../operations/01-services/INDEX|Services]] has the Worker's routes and tables.
+
+#### Decisions that hold
+
+| Decision | What it means |
+|---|---|
+| One editor repo | New editor work lands here; older prototypes are sources, not codebases |
+| The editor is this repo's source | Copied in on 2026-11-27 from the design system's editor package (0.49.1) and changed here. Nothing is published from here |
+| The design system is consumed, not linked | KOL packages arrive by version bump, pinned |
+| A neutral editor with a brand layer | The Kolkrabbi colours feed palette mode and are a layer on top, not a fork |
+| Re-skin an engine, never swap the interface | Taking a feature from a prototype means porting its engine and restyling it |
+| Shape editing before effects | Effects and image fills are additive, never baked into the core |
+
+### Where things are in the repo, and the Dev pages
+
+[[01-repo-map|The repo map]] counts every folder of `src/` (16 folders, 901 files with the 8 loose ones), tables what is outside it, and lists the Dev pages under `#/dev`.
+
+### The docs check
 
 `pnpm docs:check` reads the whole vault against the code. It finds a backticked path that does not exist, a link that does not resolve, a missing frontmatter key, a route, strip tile or storage key named nowhere, and the retired words. It exits 1 on any finding. It is one of the gates that closes a piece of work: [[../../operations/04-gates/INDEX|gates]].
 
 A doc is corrected in the same change as the code it describes. Every doc names the code it was read from in `sources:` and the day it was checked in `verified:`.
 
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|

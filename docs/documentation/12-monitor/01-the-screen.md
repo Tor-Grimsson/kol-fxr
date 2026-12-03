@@ -2,7 +2,7 @@
 title: The screen
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What is where on the Monitor screen: the left rail, the rack on its stage, the right rail, the dock, the keys, and the address that opens a patch.
 tags:
@@ -31,7 +31,7 @@ sources:
 
 # The screen
 
-The screen is the kolbox frame (app strip, rails, dock) round Monitor's rack. The rack, its modules, its cables and its stage keep Monitor's own look: a near-black ground with a dot grid, in the dark theme whatever the app's theme is. `src/monitor/rack/VideoModulo.jsx` lays it out.
+The screen is the kolbox frame (app strip, rails, dock) round Monitor's rack. The rack, its modules, its cables and its stage keep Monitor's own look: a near-black ground with a dot grid, in the dark theme whatever the app's theme is.
 
 ![[monitor-rack-init-patch.png]]
 *Left rail on its Library view, the rack, the right rail with the Patch table and Presets, the dock at the bottom.*
@@ -48,7 +48,7 @@ The screen is the kolbox frame (app strip, rails, dock) round Monitor's rack. Th
 
 ## The rack
 
-A rack is a case with rows. A row is 1U or 3U tall. Modules are placed in a row by width in HP; a new rack's case is 104HP wide (`TOTAL_HP` in `src/monitor/modules/utility/eurorack.js`), and the case width can be changed on the left rail's Edit view. A module that has no row of its height with room for it shows `No room` in the left rail and cannot be added.
+A rack is a case with rows. A row is 1U or 3U tall. Modules are placed in a row by width in HP; a new rack's case is 104HP wide, and the case width can be changed on the left rail's Edit view. A module that has no row of its height with room for it shows `No room` in the left rail and cannot be added.
 
 | Thing | Value |
 |---|---|
@@ -125,7 +125,14 @@ The address is read again on every hash change, so Home and the Library open a p
 
 The zoom, the pan, the cable lock and the cable visibility are held in session storage under `kol-monitor-state`, so a reload keeps them and a new tab does not. The patch's name and description are held in session storage as `caseName` and `caseDescription` so that Save and Export use them. The patch itself is kept only when you Save it, and then it is a library file ([[04-patches-as-files|patches as files]]).
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The screen is laid out by `src/monitor/rack/VideoModulo.jsx`.
+- A new rack's case width is `TOTAL_HP` in `src/monitor/modules/utility/eurorack.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

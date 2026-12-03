@@ -2,7 +2,7 @@
 title: The Tuner's files
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "A tuned form as a library file of kind tune: what is stored, its cover, how it saves, and where it lists (Home's Tuner place, the Library's Tuner tab with its 24 examples)."
 tags:
@@ -65,8 +65,6 @@ The settings of the tab not on screen are not kept: a form reopened on Generate 
 | Account | When signed in, each save is pushed to the account |
 | The cover | Drawn from the form on every save |
 
-Code: `saveForm` in `src/tune/tunerFiles.js`; the timing in `src/tune/TunerScreen.jsx`; the version rule in `src/editor/files/versions.js`.
-
 ## Where it lists
 
 | Place | What it shows | How you make one |
@@ -81,7 +79,7 @@ On Home, a form opens in the Tuner (`#/tune/<id>`). Open file with an SVG or an 
 
 The Library's TUNER tab lists 24 forms named `random 1` to `random 24`, each in Generate on its roll, group Example. They are the same 24 as the rolls in the left rail ([[02-system|System]]). Their ids are `ship:tune:<n>`; they are never in the library, so they never sync. A cover is drawn from each roll. Opening one opens the Tuner on it; its first change, or Duplicate, makes it your file.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -91,3 +89,7 @@ The Library's TUNER tab lists 24 forms named `random 1` to `random 24`, each in 
 | `src/editor/library/LibraryProvider.jsx` | Keeps `tune` whole when a file is built |
 | `src/editor/files/portable.js` | Open file: an SVG or an image becomes a tuned form |
 | `src/editor/files/versions.js` | Versions: the 5 minute gap and the 30 kept |
+
+### Saving
+
+`saveForm` in `src/tune/tunerFiles.js`; the timing in `src/tune/TunerScreen.jsx`; the version rule in `src/editor/files/versions.js`.

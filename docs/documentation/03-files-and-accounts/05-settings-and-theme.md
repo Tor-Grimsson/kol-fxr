@@ -2,7 +2,7 @@
 title: Settings and theme
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The Settings window's tabs and rows, the app settings store (kol-editor-settings, every field and default), and the theme keys (kol-theme for light and dark, kolbox-theme-variant for the four themes).
 tags:
@@ -44,67 +44,103 @@ Settings is one window, reached with ⌘, from every screen, from the wave mark'
 ![[settings-window-defaults.png]]
 *The Settings window opened on Home with ⌘, : the shorter row set, Display, Defaults, Transport and Write.*
 
-`src/editor/shell/windows/WindowSettings.jsx`. The title is Display settings on the Editor and Settings elsewhere. There are three tabs: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one button, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead (`SettingsHost.jsx`).
+The title is Display settings on the Editor and Settings elsewhere. There are three tabs: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one button, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
 
-Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|the account]]). Then the rows. The Editor shows the editor's rows (`Windows` with no view); every other screen, Labs and Morph included, shows the shorter set, plus Write.
+Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|the account]]). Then the rows. The Editor shows the editor's rows; every other screen, Labs and Morph included, shows the shorter set, plus Write.
 
-| Section | Row | Editor | Other screens | Stored as |
-|---|---|---|---|---|
-| Display | Theme | Yes | Yes | `kolbox-theme-variant` |
-| Display | Mode | Yes | Yes | `kol-theme` |
-| Display | Style (Default, Kolbox) | Yes | Yes | `style` in `kol-editor-settings` |
-| Display | Preview resolution (Full, Half) | Yes | No | `previewRes` |
-| Defaults | Default aspect | Yes | Yes | `defaultAspect` |
-| Defaults | Loop theme | When the generators are loaded | When the generators are loaded | `defaultTheme` |
-| Defaults | Clip to frame | Yes | Yes | `clipToFrame` |
-| Defaults | Modulation dots | Yes, the bind dots switch | Yes, the same switch | `kol-editor-show-dots`, the M key's |
-| Canvas | Grab (C) | Yes | No | `grab` |
-| Canvas | Interactions | Yes | No | `interactions` |
-| Canvas | Zoom lock (Z) | Yes | No | `zoomLock` |
-| Transport | Autoplay | Yes | Yes | `autoplay` |
-| Transport | Loop length (2, 4, 8, 12, 16 s) | Yes | Yes | `defaultLoopSeconds` |
-| Canvas | Show grid | Yes, the document's grid | No | The compose state, not a setting |
-| Write | Paper, Ink, Left, Right, Top, Bottom | No | Yes | `writePage` |
+| Section | Row | Editor | Other screens |
+|---|---|---|---|
+| Display | Theme | Yes | Yes |
+| Display | Mode | Yes | Yes |
+| Display | Style (Default, Kolbox) | Yes | Yes |
+| Display | Preview resolution (Full, Half) | Yes | No |
+| Defaults | Default aspect | Yes | Yes |
+| Defaults | Loop theme | When the generators are loaded | When the generators are loaded |
+| Defaults | Clip to frame | Yes | Yes |
+| Defaults | Modulation dots | Yes, the bind dots switch | Yes, the same switch |
+| Canvas | Grab (C) | Yes | No |
+| Canvas | Interactions | Yes | No |
+| Canvas | Zoom lock (Z) | Yes | No |
+| Transport | Autoplay | Yes | Yes |
+| Transport | Loop length (2, 4, 8, 12, 16 s) | Yes | Yes |
+| Canvas | Show grid | Yes, the document's grid | No |
+| Write | Paper, Ink, Left, Right, Top, Bottom | No | Yes |
 
-Default aspect offers every aspect but Custom: 1:1, 4:5, 3:5, 9:16, 5:4, 5:3, 16:9 (`shell/aspects.js`). Write's four margins take 0 to 400 and show 80 as the placeholder; Paper and Ink can be cleared to fall back to the app's ground and text. An existing document keeps its own page.
+Default aspect offers every aspect but Custom: 1:1, 4:5, 3:5, 9:16, 5:4, 5:3, 16:9. Write's four margins take 0 to 400 and show 80 as the placeholder; Paper and Ink can be cleared to fall back to the app's ground and text. An existing document keeps its own page.
 
-**Reset to defaults** writes `defaultAspect` 4:5, `defaultTheme` kol, `autoplay` false, `clipToFrame` true and `defaultLoopSeconds` 4 back (`DEFAULTS` in `WindowSettings.jsx`); on the shorter set it also resets `labsModDots` and `writePage`. It does not touch the theme, the mode or the other switches.
+**Reset to defaults** writes the default aspect 4:5, loop theme kol, autoplay off, clip to frame on and loop length 4 back; on the shorter set it also resets the modulation dots and the Write page. It does not touch the theme, the mode or the other switches.
 
 ## The settings store
 
-`src/editor/lib/appSettings.js`. One object under `kol-editor-settings`, read once at load and written on every change. A reactive hook (`useAppSettings`) and plain reads (`getAppSettings`, `setAppSetting`) share it.
+The settings are one object kept in the browser, read once at load and written on every change.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `version` | 1 | A stored object with a different version is dropped whole (`load`), never migrated |
+| `version` | 1 | A stored object with a different version is dropped whole, never migrated |
 | `defaultAspect` | `4:5` | Seeds the canvas frame at boot |
 | `defaultTheme` | `kol` | The loop palette new loop layers start with. Not the interface theme |
 | `autoplay` | false | The transport plays on load |
 | `clipToFrame` | true | New layers and exports crop to the aspect frame |
-| `labsModDots` | false | Read by nothing; the Modulation dots row writes `kol-editor-show-dots` on every screen |
+| `labsModDots` | false | Read by nothing; the Modulation dots row works on every screen |
 | `rollScopes` | `{}` | Randomize all: scope id to on or off; absent means the default (look on, motion off) |
 | `rollEffects` | true | Randomize all also rolls the effect chain. Both are set in the roll scopes dialog in Labs |
 | `defaultLoopSeconds` | 4 | The loop length seeded at Labs boot |
-| `previewRes` | `full` | `full` or `half`: the live canvas's backing ratio (`lib/previewScale.js`). Exports stay full |
+| `previewRes` | `full` | `full` or `half`: the live canvas's backing ratio. Exports stay full |
 | `grab` | false | Grab is C's state, as a switch |
 | `interactions` | true | Off: the pointer reaches no generator |
 | `zoomLock` | false | Freezes the stage zoom |
-| `style` | `default` | `default` or `kolbox`; the host reads it |
+| `style` | `default` | `default` or `kolbox` |
 | `writePage` | null | What a new document's page starts with: `{ paper, ink, margins: { l, r, t, b } }` |
 
-A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins when it arrives and every later write goes through to it. `src/App.jsx` attaches the account's `prefs.settings` while signed in (plan 77 1.5): at sign-in the account's copy lands and wins, an account with none takes this browser's, and every change goes up. Signed out, the browser's copy is the only copy.
+While signed in, the account keeps a copy (plan 77 1.5): at sign-in the account's copy lands and wins, an account with none takes this browser's, and every change goes up. Signed out, the browser's copy is the only copy.
 
 ## The theme
 
-One key, written by the Settings window and read before first paint so the page does not flash. The theme variant is always `kolbox`: `src/main.jsx` stamps `data-theme-variant` on `<html>` (the Theme row left with plan 77 1.19).
+One key, written by the Settings window and read before first paint so the page does not flash. The theme variant is always `kolbox` (the Theme row left with plan 77 1.19).
 
-| Key | Values | Set by | Read by |
-|---|---|---|---|
-| `kol-theme` | `dark`, `light`, `system` | Mode row; sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system | The boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`), and the line after it that drops `data-theme` for a saved `system` |
+| Key | Values | Set by |
+|---|---|---|
+| `kol-theme` | `dark`, `light`, `system` | The Mode row; `system` follows the operating system |
 
-`<html>` starts as `data-theme="dark"` (`index.html` line 2). Write's own palette, accent and reading size are Write's viewer state under `folio-demo-4`, not these keys ([[06-storage-map|the storage map]]).
+The page starts dark. Write's own palette, accent and reading size are Write's viewer state, not these keys ([[06-storage-map|the storage map]]).
 
-## Code map
+## Build notes
+
+### The window, in code
+
+`src/editor/shell/windows/WindowSettings.jsx`; the phone screen and the opening (⌘, and `#/settings`) are `SettingsHost.jsx`. The Editor's rows are `Windows` with no view. Default aspect comes from `shell/aspects.js`. `DEFAULTS` in `WindowSettings.jsx` is what Reset writes, plus `labsModDots` and `writePage` on the shorter set.
+
+Stored as:
+
+| Row | Stored as |
+|---|---|
+| Theme | `kolbox-theme-variant` |
+| Mode | `kol-theme` |
+| Style | `style` in `kol-editor-settings` |
+| Preview resolution | `previewRes` |
+| Default aspect | `defaultAspect` |
+| Loop theme | `defaultTheme` |
+| Clip to frame | `clipToFrame` |
+| Modulation dots | `kol-editor-show-dots`, the M key's |
+| Grab | `grab` |
+| Interactions | `interactions` |
+| Zoom lock | `zoomLock` |
+| Autoplay | `autoplay` |
+| Loop length | `defaultLoopSeconds` |
+| Show grid | The compose state, not a setting |
+| Write | `writePage` |
+
+### The store, in code
+
+`src/editor/lib/appSettings.js`, one object under `kol-editor-settings`. A reactive hook (`useAppSettings`) and plain reads (`getAppSettings`, `setAppSetting`) share it. A different `version` is dropped in `load`. `labsModDots` is read by nothing; the Modulation dots row writes `kol-editor-show-dots`. `previewRes` is `lib/previewScale.js`. `style` is read by the host.
+
+A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins when it arrives and every later write goes through to it. `src/App.jsx` attaches the account's `prefs.settings` while signed in.
+
+### The theme, in code
+
+`src/main.jsx` stamps `data-theme-variant` on `<html>`. Mode sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system. Read by the boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`), and the line after it that drops `data-theme` for a saved `system`. `<html>` starts as `data-theme="dark"` (`index.html` line 2). Write's viewer state is under `folio-demo-4`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

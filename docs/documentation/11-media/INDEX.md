@@ -2,7 +2,7 @@
 title: Media
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: Pictures, clips and the camera in the app: the Media screen, how they reach a layer, dropping files, the media picker, and the media library with its proxy.
 tags:
   - project/kol-fxr
@@ -32,11 +32,13 @@ Media is a picture, a clip or the camera. The **Media screen** (`#/media`, the t
 | [[01-the-media-screen\|The Media screen]] | The route, what it lists, search, grid and list, what a signed out visitor sees |
 | [[02-media-on-a-shape\|Media on a shape]] | Image and Video paints, modes, trim and clip knobs, crop, the camera, what is stored |
 | [[03-drop-and-the-picker\|Drop and the picker]] | Dropping a file on the stage, Insert image, the picker window and its call sites |
-| [[04-the-media-library\|The media library and its proxy]] | The 4 buckets, the list API, `mediaLibrary.js`, the `/media` rewrite |
+| [[04-the-media-library\|The media library and its proxy]] | The 4 buckets, the list API, the `/media` rewrite |
 
 What Write does with images is one line: it has its own image picker over the same buckets, in [[../13-write/INDEX|Write]]. The Media screen is drawn by the same page file as the Library, which is described in [[../02-home-and-library/INDEX|Home and Library]].
 
-## Where things are
+## Build notes
+
+### Where things are
 
 | Path | What it holds |
 |---|---|

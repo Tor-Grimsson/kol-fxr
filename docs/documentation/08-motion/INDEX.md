@@ -2,7 +2,7 @@
 title: Motion
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "How things move: the camera and the Orbit tool, the transport and the timeline dock, keyframes and per-layer duration."
 tags:
   - project/kol-fxr
@@ -44,7 +44,9 @@ The Type screen keeps its own clock in Animate. It uses the same two parts (the 
 | [[02-transport-and-timeline\|Transport and timeline]] | Every transport control and its key, the loop length, where the transport and the dock are mounted, what the dock shows, what an export does with the clock |
 | [[03-keyframes-and-duration\|Keyframes and duration]] | A track and its keys, adding, moving and deleting a key, the easings, per-layer duration |
 
-## Where things are
+## Build notes
+
+### Where things are
 
 | Folder or file | What it holds |
 |---|---|

@@ -2,7 +2,7 @@
 title: Adding and editing effects
 type: guide
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How an effect is added, ordered, switched and edited in the Editor today: the Effects section of the right rail, the Effects menu, the effect rows, the effect card, and the other two ways in (Live Filters and the Layer Effects window).
 tags:
@@ -37,7 +37,7 @@ related:
 
 # Adding and editing effects
 
-Effects are added and edited in the **Effects** section of the Editor's right rail. The section has a plus button (**Add effect**), a list of rows, and, when you click a row, a card that opens beside the rail with that effect's settings. There is no Effects tab and no separate Effects panel (the old `EffectsPanel.jsx`, which nothing mounted, left with plan 77 W1).
+Effects are added and edited in the **Effects** section of the Editor's right rail. The section has a plus button (**Add effect**), a list of rows, and, when you click a row, a card that opens beside the rail with that effect's settings. There is no Effects tab and no separate Effects panel.
 
 ![[effects-menu-shader-submenu.png]]
 *The Effects menu on a rectangle: the plus button of the Effects section, and its submenu of shader effects by category.*
@@ -52,11 +52,11 @@ Effects are added and edited in the **Effects** section of the Editor's right ra
 | Live Filters | Menu bar, Layer, Live Filters | One shader effect, from 13 groups ([[02-effects-catalog\|effects catalog]]) |
 | Layer Effects window | Menu bar, Layer, Layer Effects… | The ten Layer Effects ([[09-layer-and-vector-effects\|Layer Effects and Vector effects]]) |
 
-Window, Right rail, Effects brings the rail to the Effects section. Labs has its own Effect tab on its own screen (`src/editor/labs/Effect.jsx`), built from the same filter catalog. The submenu below is how a shader effect is chosen (the searchable picker with tiles that no row opened left with plan 77 W1).
+Window, Right rail, Effects brings the rail to the Effects section. Labs has its own Effect tab on its own screen, built from the same filter catalog. The submenu below is how a shader effect is chosen.
 
 ## The Effects menu
 
-`MenuEffects` is a menu 202 wide. On a single layer it has seven entries (`menuGroups` in `src/editor/shell/Properties.jsx`).
+On a single layer the menu has seven entries.
 
 | Entry | Opens or adds | Greyed when |
 |---|---|---|
@@ -69,6 +69,7 @@ Window, Right rail, Effects brings the rail to the Effects section. Labs has its
 | Line Swell | Opens the Line Swell picker: 30 tiles (made from 25 forms) in six groups (Swell 4, Half 3, Line effects 7, Gen 12, Image 3, Gradient 1). A pick adds a Line Swell row. See [[../05-generative/INDEX\|generative]] | Never |
 
 The Shader effects entry lists up to 73 effects (67 on a layer that cannot host a GL engine). Why a layer cannot host one, and the two messages the menu uses, are in [[01-filter-chain|filter chain]].
+
 
 ## The rows
 
@@ -92,9 +93,10 @@ A row has the effect's icon (a vector effect has none) and name, then two button
 
 With several layers selected the rows show only if every layer has the same rows in the same order; otherwise the section reads "Click + to replace mixed content".
 
+
 ## The effect card
 
-The card (`PopoverEffect`, `src/editor/ui/PopoverEffect.jsx`) holds one effect's settings. It is generic: it draws a row for each param by its type.
+The card holds one effect's settings. It is generic: it draws a row for each setting by its type.
 
 | Part | What it is |
 |---|---|
@@ -103,9 +105,9 @@ The card (`PopoverEffect`, `src/editor/ui/PopoverEffect.jsx`) holds one effect's
 | Preset | For the seven filters that carry one ([[02-effects-catalog\|effects catalog]]) |
 | Note | "Filters don't apply to cropped photos." on a cropped photo |
 | Camera drag | A switch on Rutt-Etra: on, the camera takes the pointer without the Orbit tool. See [[05-gl-engine-tier\|GL engine tier]] |
-| Tabs Effect and Animation | A shader effect's params are split by the `tab` each param declares. Params named `time`, `speed` and the motion ones sit on Animation |
-| Param rows | `range` is a slider with a number box; `select` and `segmented` are a dropdown; `toggle` is a switch; `color` is the colour row; an X and Y pair of ranges share one row. The card draws no bind dot. A shader effect's param can still be bound, from Labs' Effect tab, where its rows carry the dot ([[../07-parameters-and-binding/INDEX\|parameters and binding]]) |
-| Seed, Randomize all, Reset to defaults, scope buttons | The rolls. The Animation tab's button reads **Randomize motion**. Holding Alt on a button resets what it would roll. The seed box shows once there are enough params |
+| Tabs Effect and Animation | A shader effect's settings are split by tab. Settings named time, speed and the motion ones sit on Animation |
+| Setting rows | A range is a slider with a number box; a select or segmented setting is a dropdown; a toggle is a switch; a colour is the colour row; an X and Y pair of ranges share one row. The card draws no bind dot. A shader effect's setting can still be bound, from Labs' Effect tab, where its rows carry the dot ([[../07-parameters-and-binding/INDEX\|parameters and binding]]) |
+| Seed, Randomize all, Reset to defaults, scope buttons | The rolls. The Animation tab's button reads **Randomize motion**. Holding Alt on a button resets what it would roll. The seed box shows once there are enough settings |
 | Sweeps | On the Animation tab of a filter that takes them: add a preset or a custom sweep, then each sweep's controls ([[08-sweeps\|sweeps]]) |
 
 ## Order
@@ -119,11 +121,21 @@ The card (`PopoverEffect`, `src/editor/ui/PopoverEffect.jsx`) holds one effect's
 
 The renderer applies shader effects by tier whatever the list order says ([[01-filter-chain|filter chain]]).
 
-## What the writes do
+## Build notes
+
+### The menu, as built
+
+`MenuEffects` is a menu 202 wide; its entries come from `menuGroups` in `src/editor/shell/Properties.jsx`. The Labs Effect tab is `src/editor/labs/Effect.jsx`. The old panel `EffectsPanel.jsx`, which nothing mounted, left with plan 77 W1, and so did the searchable picker with tiles.
+
+### The card, as built
+
+The card is `PopoverEffect` in `src/editor/ui/PopoverEffect.jsx`. A shader effect's settings are split by the `tab` each param declares. Param kinds: `range`, `select`, `segmented`, `toggle`, `color`.
+
+### What the writes do
 
 Every add, switch, remove, move and param edit goes through the layer's edit path in the engine's store. Each shader stage keeps its own params under `layer.filters[i].params`, Layer Effects keep theirs under `layer.effects[i].params`, and a vector effect's settings are flat keys on the layer (`offsetOn`, `offsetDist`, and the rest).
 
-## Code map
+### Code map
 
 | File | Holds |
 |---|---|

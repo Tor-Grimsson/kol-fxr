@@ -2,7 +2,7 @@
 title: Signals and cables
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What travels on a Monitor cable, the four signal types and the scalar range, which modules are sources and which are outputs, and how a cable is made and listed.
 tags:
@@ -34,8 +34,6 @@ sources:
 A cable carries one signal from an output jack on one module to an input jack on another. Everything on a cable is one of four types.
 
 ## The four signal types
-
-`src/monitor/hooks/signals.js` defines them (`SIGNAL_TYPES`).
 
 | Type | Value it carries | Made by |
 |---|---|---|
@@ -97,7 +95,13 @@ A cable is stored as `{ fromModuleId, fromPort, toModuleId, toPort }`. It names 
 
 `Space` toggles the patch's clocks: the modules upstream of every `clk`, `trig` or `gate` input that have no input of their own ([[01-the-screen|the screen]]). The patch also keeps which modules are on.
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The four types are defined in `src/monitor/hooks/signals.js` (`SIGNAL_TYPES`).
+
+### Code map
 
 | File | What it holds |
 |---|---|

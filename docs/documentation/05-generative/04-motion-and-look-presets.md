@@ -2,7 +2,7 @@
 title: Motion and look presets
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The Look dropdown and the Motion Frame and Form dropdowns on a loop's rail, the tables behind them for every loop that has one, and the Custom state that shows when you move a covered slider by hand.
 tags:
@@ -86,15 +86,23 @@ Iridescent has no entry here: its definition already carries its own `look` para
 The pick is stored on the layer as `_framePreset`, `_formPreset` and `_lookPreset`. Each shows Custom, and only while it is active, in two cases:
 
 1. A new preset is picked from the Type, Category or Preset controls, or stepped with H, L, J, K: the patch resets all three to `custom`, since the new params match no motion preset.
-2. A slider the axis covers is edited by hand, or a roll moves one: `axisKeys(presets)` is the union of keys an axis's presets patch, and `setParam` in `Generative.jsx` flips the matching marker.
+2. A slider the axis covers is edited by hand, or a roll moves one: `axisKeys(presets)` is the union of keys an axis's presets patch, and the rail flips the matching marker.
 
 A roll that touches the Frame or Form scope flips the other markers the same way (see [[03-scoped-randomise|Scoped randomise]]).
 
 ## Stepping presets
 
-H or Left selects the previous preset of the category, L or Right the next; K or Up the previous category, J or Down the next. They wrap, and they work in Labs only, because the Editor uses those keys for visibility, lock and nudge. `stepPreset` in `src/editor/labs/presetStep.js` returns the layer patch.
+H or Left selects the previous preset of the category, L or Right the next; K or Up the previous category, J or Down the next. They wrap, and they work in Labs only, because the Editor uses those keys for visibility, lock and nudge. Each step writes one layer patch.
 
-## Code map
+## History
+
+- 2026-11-29: renamed from `03-motion-and-look-presets`; rewritten. The Parameters panel it described is replaced by the Labs rail.
+
+## Build notes
+
+`stepPreset` is in `src/editor/labs/presetStep.js`. `setParam` in `src/editor/labs/Generative.jsx` flips the Custom markers.
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -103,7 +111,3 @@ H or Left selects the previous preset of the category, L or Right the next; K or
 | `src/editor/labs/Generative.jsx` | the Look, Frame and Form dropdowns, the Custom hand-off |
 | `src/editor/labs/presetStep.js` | `presetPatch`, `stepPreset`, `STEP_KEYS` |
 | `src/editor/lib/viewport.js` | the `vp*` params the viewport table patches |
-
-## History
-
-- 2026-11-29: renamed from `03-motion-and-look-presets`; rewritten. The Parameters panel it described is replaced by the Labs rail.

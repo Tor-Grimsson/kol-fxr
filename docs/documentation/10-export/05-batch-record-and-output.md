@@ -2,7 +2,7 @@
 title: Batch, record and the output window
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The three other ways out of the Editor: Batch export (aspects by scales into one zip), live Record from the Output window, and the chromeless output page at /output for screen recording.
 tags:
@@ -58,7 +58,7 @@ The chevron's rows:
 | Row | What it does |
 |---|---|
 | Export PNG | `<frame>.png`, `<frame>@2x.png` at 2 and `@3x` at 3: the frame's name, as Export loop names its `.webm` |
-| Export loop (webm) | Renders one loop of the active frame at 30 fps through `render()` ([[02-pipeline#Steps for a video\|the pipeline]]), with the `Baking loop…` window (`done / total` and a bar), writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21). Not dismissible, and it has no cancel. The Export window's Video has Length, Rate, Warm up and Cancel; this row has none of them |
+| Export loop (webm) | Renders one loop of the active frame at 30 fps through the render ([[02-pipeline#Steps for a video\|the pipeline]]), with the `Baking loop…` window (`done / total` and a bar), writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale). Not dismissible, and it has no cancel. The Export window's Video has Length, Rate, Warm up and Cancel; this row has none of them |
 | Record, then Stop recording | Live record, below |
 | Batch export | Opens the Batch export window |
 
@@ -77,23 +77,23 @@ File menu, Batch export…, or the Output window's chevron. One window.
 
 The most it writes is 7 × 3 = 21 PNGs. While it runs the window cannot be closed.
 
-What it does (`runBatchExport`):
+What it does:
 
 1. Pauses the transport, so every size shows the same instant, and puts it back after.
-2. For each job calls `renderComposePngBlob(aspectId, scale)`. The aspect reframes the 1080-wide page space (layers keep their coordinates); the size comes from the aspect's table.
+2. Renders one PNG for each job. The aspect reframes the 1080-wide page space (layers keep their coordinates); the size comes from the aspect's table.
 3. Names each `compose-<aspect>@<n>x.png` with the colon written as `x` (`compose-9x16@2x.png`) and bundles all of them into `compose-batch-<time>.zip`.
 
-The zip is written by `lib/zipStore.js`: store only, no compression (a PNG is already compressed), a CRC32 per entry, no Zip64. The file has a `demo()` self-check that asserts known CRCs and the exact byte offsets of a fixed two-file zip.
+The zip is store only, with no compression (a PNG is already compressed).
 
 ## Record
 
-`onRecordStart(scale)` records what is happening on screen in real time: the transport running, a parameter being moved. It needs `MediaRecorder`. It is the other way to a video: a render calculates every frame on a stepped clock, Record captures whatever the live clock does ([[06-clocks|the clocks]]).
+Record records what is happening on screen in real time: the transport running, a parameter being moved. It needs a browser that can record. It is the other way to a video: a render calculates every frame on a stepped clock, Record captures whatever the live clock does ([[06-clocks|the clocks]]).
 
 | Part | What it does |
 |---|---|
-| Surface | A canvas at `canvasW × k` by `canvasH × k`. The aspect and size are frozen at the start; layers and palette stay live |
+| Surface | A canvas at the frame's size times the scale. The aspect and size are frozen at the start; layers and palette stay live |
 | Pump | Each animation frame the live layers are resolved at the live transport, written as an SVG and drawn on the canvas |
-| Capture | `canvas.captureStream(30)` into a `MediaRecorder`, `video/webm;codecs=vp9`, then vp8, then plain `video/webm`, whichever the browser supports first |
+| Capture | The canvas at 30 frames a second, recorded as VP9 WebM, then VP8, then plain WebM, whichever the browser supports first |
 | File | `compose-live-<w>x<h>-<time>.webm` on stop |
 
 It is wall-clock, not frame-locked: a heavy picture can drop below 30 fps because every frame goes through an SVG decode. For a clean capture use the output page.
@@ -109,20 +109,27 @@ It is wall-clock, not frame-locked: a heavy picture can drop below 30 fps becaus
 
 ## The output page
 
-`/output` is a page of its own (`OutputView.jsx`, a real path, not a hash address): the composition full screen on a black backdrop with no editor around it, the transport playing. It is for recording with the system's own capture.
+`/output` is a page of its own (a real address, not a hash address): the composition full screen on a black backdrop with no editor around it, the transport playing. It is for recording with the system's own capture.
 
 | Part | What it does |
 |---|---|
-| Open output window | Writes the document as one snapshot in `localStorage` under `kol:output-snapshot` (`{ page, version, spec }`, the same envelope as a saved settings file), then opens `?view=output` in a new tab |
-| `?view=output` | An older link. `App.jsx` redirects it to `/output` |
-| `?open=<id>` | Opens that saved library file instead of the snapshot. Meant for the cover generator: `OutputView.jsx` says so, but the script it names is not in `scripts/` |
+| Open output window | Saves the document as one snapshot in the browser, then opens the page in a new tab |
+| `?view=output` | An older link. It goes to `/output` |
+| `?open=<id>` | Opens that saved library file instead of the snapshot. Meant for the cover generator |
 | Draft | Autosave is off here, so the page never writes over the Editor's draft |
 
 The snapshot is taken when you press the button and does not follow later edits. Press it again after changing the file.
 
-On a phone (under 768) the page opens in place, not in a new tab, as `/output?back=<the screen's address>` (the phone file view's Device button the same, with `?open=`). A round close button at the top right goes back to that screen; a home-screen app has no tab to close (plan 79 3.1).
+On a phone (under 768) the page opens in place, not in a new tab, as `/output?back=<the screen's address>` (the phone file view's Device button the same, with `?open=`). A round close button at the top right goes back to that screen; a home-screen app has no tab to close.
 
-## Code map
+## Build notes
+
+- Batch is `runBatchExport` in `src/editor/compose/useComposeFile.js`, one `renderComposePngBlob(aspectId, scale)` for each job. The zip is `src/editor/lib/zipStore.js`: store only, a CRC32 per entry, no Zip64; it has a `demo()` self-check that asserts known CRCs and the exact byte offsets of a fixed two-file zip.
+- Record is `onRecordStart(scale)` and needs `MediaRecorder`. The surface is a canvas at `canvasW × k` by `canvasH × k`; capture is `canvas.captureStream(30)` into a `MediaRecorder` with `video/webm;codecs=vp9`, then vp8, then plain `video/webm`.
+- The output page is `OutputView.jsx`. Open output window writes `localStorage` key `kol:output-snapshot` (`{ page, version, spec }`, the same envelope as a saved settings file) and opens `?view=output`, which `App.jsx` redirects to `/output`. `?open=<id>` is for the cover generator: `OutputView.jsx` names a script that is not in `scripts/`. The phone behaviour is plan 79 3.1.
+- The Output window's loop row is `bakeLoop` (plan 77 1.21).
+
+### Code map
 
 | File | What it holds |
 |---|---|

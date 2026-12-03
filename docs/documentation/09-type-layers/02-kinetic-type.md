@@ -2,7 +2,7 @@
 title: Kinetic type
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "Kinetic type: compositions of animated text elements on paths, grids and rings. The presets, the elements, the knobs, the morph, and how it exports."
 tags:
   - project/kol-fxr
@@ -54,20 +54,19 @@ Kinetic type is a composition of animated text. You pick a preset, and it gives 
 | Add one as a layer | Tools, Type, Kinetic type, a category, a preset |
 | Add one to a layer | Add effect, Layer effects, Kinetic type; on a text layer it takes the layer's words |
 | Edit it | The right rail, tabs Generate, Style and Animation |
-| Engine | `src/kinetic/KineticType.js` |
 | The Type screen | A different thing: [[../14-type/INDEX\|Type]] |
 
-On the File screen a kinetic is not a layer type of its own: adding one makes a rectangle with a Kinetic type row, and the row holds the composition (layer model 3, `src/editor/compose/layerModel.js`). The code that draws it is the old kinetic layer, so the rest of this page speaks of the layer.
+On the File screen a kinetic is not a layer type of its own: adding one makes a rectangle with a Kinetic type row, and the row holds the composition. The rest of this page speaks of the layer.
 
 ## The composition
 
-A composition is `{ bg, instances[] }`, stored as one block on the layer (`comp`). An instance, shown to you as an element, has its own text, font, colour, arrangement, variable axes, OpenType features and motion. Picking a preset replaces the whole composition; Reset in the rail goes back to the preset's own.
+A composition is a background and a list of elements, saved as one block on the layer. An element has its own text, font, colour, arrangement, variable axes, OpenType features and motion. Picking a preset replaces the whole composition; Reset in the rail goes back to the preset's own.
 
-The engine draws each glyph as its own SVG text element, because canvas cannot set variable axes per glyph. It measures advances in the browser, puts each glyph on its place, and computes the motion from the loop number (`renderAt(u)`); nothing runs on its own clock.
+The engine draws each glyph as its own SVG text element, because canvas cannot set variable axes per glyph. It measures advances in the browser, puts each glyph on its place, and computes the motion from the loop number; nothing runs on its own clock.
 
 ## Presets
 
-90 presets, counted from `KINETIC_PRESETS` in `src/kinetic/presets.js`. The picker has three dropdowns: Type, Category, Preset.
+90 presets. The picker has three dropdowns: Type, Category, Preset.
 
 | Type | Categories (presets) | Presets |
 |---|---|---|
@@ -124,7 +123,7 @@ An element has a first motion and any number of extra ones. They stack: displace
 
 ## Edit on canvas
 
-With Edit on canvas on, the layer's own elements can be handled on the stage (`src/editor/compose/KineticElementOverlay.jsx`).
+With Edit on canvas on, the layer's own elements can be handled on the stage.
 
 | Gesture | Result |
 |---|---|
@@ -143,15 +142,24 @@ With Morph outlines on (not on Radial or Rings), glyphs are drawn as outlines an
 | Mode | Morph paths, Fade A and B, Random for each letter |
 | Curve | Flat, Linear, Reverse, Ease in-out, Expo in, Expo out, Logarithmic, Sine wave, Custom (a Bezier, set by P1 X, P1 Y, P2 X, P2 Y) |
 
-The blend can be driven by a bind dot: the Morph blend row on the Animation tab, shown while any element has morph on, sets one value for them all. The outline code is `src/editor/modes/type/morph.js`.
+The blend can be driven by a bind dot: the Morph blend row on the Animation tab, shown while any element has morph on, sets one value for them all.
 
-Any other knob can be modulated too. A knob lives inside the composition, where a bind dot cannot reach, so its binding is stored on the layer under a key of the form `kin:<element number>:<knob key>` and written back into the composition each frame without changing what is saved.
+Any other knob can be modulated too. A knob lives inside the composition, where a bind dot cannot reach, so its binding is kept on the layer, not in the composition, and applied each frame without changing what is saved.
 
 ## Export
 
-The live engine's SVG is serialised (`kineticLayerSvg` in `src/editor/compose/build.js`): the host's `<svg>` is cloned, placed at the layer's bounds, and given the fonts as inline base64 `@font-face` rules. It is vector at any scale. If the font cache is not warm yet the glyphs fall back to a system face in the file, not on screen.
+The live SVG is saved as it stands, placed at the layer's bounds, with the fonts inside the file. It is vector at any scale. If the font cache is not warm yet the glyphs fall back to a system face in the file, not on screen.
 
-## Code map
+## Build notes
+
+- Engine: `src/kinetic/KineticType.js`. On the File screen a kinetic is a rectangle with a Kinetic type row (layer model 3, `src/editor/compose/layerModel.js`); the code that draws it is the old kinetic layer.
+- A composition is `{ bg, instances[] }`, stored as one block on the layer (`comp`). The glyph draw and motion run in `renderAt(u)`.
+- The preset count is read from `KINETIC_PRESETS` in `src/kinetic/presets.js`.
+- Edit on canvas is `src/editor/compose/KineticElementOverlay.jsx`; morph outlines are `src/editor/modes/type/morph.js`.
+- A knob's binding is stored under a key of the form `kin:<element number>:<knob key>` and written back into the composition each frame.
+- Export is `kineticLayerSvg` in `src/editor/compose/build.js`: the host's `<svg>` is cloned, and the fonts go in as inline base64 `@font-face` rules.
+
+### Code map
 
 | File | What it holds |
 |---|---|

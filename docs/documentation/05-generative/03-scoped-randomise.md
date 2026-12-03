@@ -2,7 +2,7 @@
 title: Scoped randomise
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How a roll works on a loop layer, the buttons and keys that fire one in Labs and the Randomiser, what each scope and level changes, what Randomize all leaves alone, and how a seed makes a roll repeat.
 tags:
@@ -42,14 +42,14 @@ A roll changes some of a loop's parameters at random and writes the result as on
 
 ## What a roll does
 
-| Rule | Where |
-|---|---|
-| The random source is `mulberry32(seed)`: the same seed gives the same roll | `src/editor/lib/rng.js` |
-| `randomizeSchema(params, rng)` rolls every param that is not `noRandom`: a range inside `rMin` to `rMax`, or inside the middle half of its slider when none is set, snapped to `step`; a select picks an option; a toggle flips a coin; a param with its own `roll` rolls itself | `rng.js` |
-| Colors come from one palette rolled for the whole call: a param with a `role` takes that role, the others take the palette's colors in turn, so the colors relate | `rng.js`, `src/editor/color/palette.js` |
-| `mergeRoll(current, rolled)` never replaces a bound value: a param holding a binding object or keyframes keeps it | `rng.js` |
-| A range that sits outside its slider (typed input may) and is not rolled is pulled back inside | `computeRoll` in `rolls.jsx` |
-| The seed that made a roll is stored on the layer as `_rollSeed`, so it survives a save | `rolls.jsx` |
+| Rule |
+|---|
+| The random source is a seeded generator (`mulberry32`): the same seed gives the same roll |
+| `randomizeSchema(params, rng)` rolls every param that is not `noRandom`: a range inside `rMin` to `rMax`, or inside the middle half of its slider when none is set, snapped to `step`; a select picks an option; a toggle flips a coin; a param with its own roll rolls itself |
+| Colors come from one palette rolled for the whole call: a param with a `role` takes that role, the others take the palette's colors in turn, so the colors relate |
+| `mergeRoll(current, rolled)` never replaces a bound value: a param holding a binding object or keyframes keeps it |
+| A range that sits outside its slider (typed input may) and is not rolled is pulled back inside |
+| The seed that made a roll is stored on the layer as `_rollSeed`, so it survives a save |
 
 ## Scopes
 
@@ -78,7 +78,7 @@ Under the Palette row, Roll draws a new palette of the chosen relation (Analogou
 
 ## Randomize all
 
-Randomize all rolls every visible param in a scope that is switched on, plus the layer's effect chain. By default every section is on except the motion sections and `Camera`: the look rolls, the motion does not. The rule is `scopeDefaultOn` in `rolls.jsx`.
+Randomize all rolls every visible param in a scope that is switched on, plus the layer's effect chain. By default every section is on except the motion sections and `Camera`: the look rolls, the motion does not. The rule is `scopeDefaultOn`.
 
 The window Randomize all rolls (width 420, title "Randomize all rolls", button Done) has one switch per scope of the loop and one for Effects. They are the app settings `rollScopes` and `rollEffects`, shared by every Randomize all. A scope switched off still rolls from its own button.
 
@@ -90,16 +90,26 @@ The preset roll (`computePresetRoll`) moves to another preset of the family and 
 
 | Key | Does | Where |
 |---|---|---|
-| R | reset to the preset | Labs and the Randomiser (`useLabsKeys`) |
+| R | reset to the preset | Labs and the Randomiser  |
 | Shift R | Randomize all with the chain | Labs and the Randomiser |
 
 Every press mints a fresh seed (`randomSeed`), unless one was typed: `useRollSeed` holds a typed seed until the next press uses it once. `SeedField` is the editable seed row; Labs draws it on effect pages when the roll moves at least `SEED_MIN_PARAMS` (5) params. On a loop's Generate tab the seed is stored but not drawn, so a roll cannot be replayed from the rail there.
 
 ## Where else a roll fires
 
-The Randomiser screen has its own buttons (Preset, Generator, Randomize all, the scope strips, Re-trigger) on the same functions; see [[08-randomiser|The Randomiser]]. A Generate-style layer rolls through `rollGenerate` in `src/editor/generate/labsGenerate.js` and keeps its style's look.
+The Randomiser screen has its own buttons (Preset, Generator, Randomize all, the scope strips, Re-trigger) on the same functions; see [[08-randomiser|The Randomiser]]. A Generate-style layer rolls through its own generate roll and keeps its style's look.
 
-## Code map
+## History
+
+- 2026-11-29: renamed from `scoped-randomize`; rewritten. The panel it described is gone, and rolls now also pick presets, roll the effect chain and honour switchable scopes.
+
+## Build notes
+
+`scopeDefaultOn` is in `src/editor/params/rolls.jsx`.
+
+The rules table above, with where each rule lives: the seeded generator `mulberry32(seed)`, `randomizeSchema`, the palette colors and `mergeRoll` are in `src/editor/lib/rng.js` (palette in `src/editor/color/palette.js`); the pull-back of out-of-slider ranges is `computeRoll` and the stored `_rollSeed` is in `src/editor/params/rolls.jsx`. The keys are wired in `useLabsKeys.js`. A Generate-style layer rolls through `rollGenerate` in `src/editor/generate/labsGenerate.js`.
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -110,7 +120,3 @@ The Randomiser screen has its own buttons (Preset, Generator, Randomize all, the
 | `src/editor/labs/ModalRollScopes.jsx` | the Randomize all rolls window |
 | `src/editor/labs/useLabsKeys.js` | the R and Shift R keys |
 | `src/editor/params/rolls.check.mjs` | at most 12 rows per tab, at most 10 non-color values moved by Randomize all, over every preset |
-
-## History
-
-- 2026-11-29: renamed from `scoped-randomize`; rewritten. The panel it described is gone, and rolls now also pick presets, roll the effect chain and honour switchable scopes.

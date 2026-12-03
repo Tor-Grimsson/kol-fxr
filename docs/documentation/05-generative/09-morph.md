@@ -2,7 +2,7 @@
 title: Morph
 type: guide
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The Morph screen at #/morph, which builds steps between two or more looks of generators and plays them as one loop in three modes (Shape, Blend, Crossfade); its rails, its 21 built runs, how a morph is built and saved, and its file kind.
 tags:
@@ -43,11 +43,10 @@ Morph makes one loop that changes from one look to the next. You give it two or 
 | | |
 |---|---|
 | Route | `#/morph`, the sixth tile of the app strip (icon swap). Alt and 6 jumps to it |
-| Screen file | `src/editor/pages/Morph.jsx`, with `src/editor/morph/` (the store and the build) and `src/editor/morphScreen/` (the kolbox side) |
 | File kind | `morph`: a saved morph stores `mode: 'morph'` and a `morph` object |
 | Stored shape | `morph: { mode, loopId, steps, curve, cycle, resolution, syncLoop, seconds }` |
 | One generator | the first step fixes the generator (`loopId`) for Blend; Shape and Crossfade may mix drawn generators |
-| Draft | none (`persistDraft={false}`); the steps live in a module store, so they outlive a move to another screen within the session |
+| Draft | none; the steps are held in memory, so they outlive a move to another screen within the session |
 
 ## The screen
 
@@ -58,9 +57,9 @@ Morph makes one loop that changes from one look to the next. You give it two or 
 | Right rail, morph settings | tabs Shape, Blend, Crossfade (the mode), then Type, Category, Preset, Steps, Curve, Cycle, Sync loop, Resolution (Shape only), Save |
 | Right rail, a step | Step n with the generator's Generate, Style and Animation tabs, an arrow back to Morph |
 | Timeline dock | on, under the stage, on a desk; its own button hides it and a transport bar stands in |
-| Windows | the Editor's Output, File, Shortcuts, Settings and media windows, without Files (`LabsWindows files={false}`) |
+| Windows | the Editor's Output, File, Shortcuts, Settings and media windows, without Files |
 
-A mode tab is disabled when the steps cannot take it, and its tooltip says why. Blend needs one generator ("Blend tweens one generator"); Shape and Crossfade need drawn (canvas) generators, so a three.js engine step blocks them. When the steps no longer fit the mode, Morph moves to the first one that does.
+A mode tab is disabled when the steps cannot take it, and its tooltip says why. Blend needs one generator ("Blend tweens one generator"); Shape and Crossfade need drawn (canvas) generators, so a 3D engine step blocks them. When the steps no longer fit the mode, Morph moves to the first one that does.
 
 ## The three modes
 
@@ -98,9 +97,17 @@ A run is named by its steps (Circle morph to Star morph). `loadMorphPreset` puts
 
 ## Saving
 
-Save appears with two or more steps; the first time it asks "Name this morph:" and writes the stage's spec with `mode: 'morph'` and the `morph` object into the file library; a morph opened from a file saves over it. Home opens a morph file on `#/morph` with `?open=<id>`, and `UrlIntents.jsx` restores its steps. The Library's Morph tab lists the 10 morphs that ship (two presets of one generator each, in Blend mode); a user's own morphs are listed on Home.
+Save appears with two or more steps; the first time it asks "Name this morph:" and writes the stage's spec with `mode: 'morph'` and the `morph` object into the file library; a morph opened from a file saves over it. Home opens a morph file on `#/morph` with `?open=<id>`, and the app restores its steps. The Library's Morph tab lists the 10 morphs that ship (two presets of one generator each, in Blend mode); a user's own morphs are listed on Home.
 
-## Code map
+## History
+
+- 2026-11-29: new. The old doc closed with a short Morph section that told of New file, Morph, which is gone; Morph is its own screen and file kind.
+
+## Build notes
+
+Screen file `src/editor/pages/Morph.jsx`, with `src/editor/morph/` (the store and the build) and `src/editor/morphScreen/` (the kolbox side). No draft: `persistDraft={false}`; the steps live in a module store. The Windows row is `LabsWindows files={false}`. A morph file is restored on `?open=` by `src/editor/library/UrlIntents.jsx`. Engine steps are three.js scenes.
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -114,7 +121,3 @@ Save appears with two or more steps; the first time it asks "Name this morph:" a
 | `src/editor/morph/shape.js` | the Shape build: outline recording, pairing, resampling |
 | `src/editor/morph/buildMorph.check.mjs`, `shape.check.mjs` | the two checks |
 | `src/editor/library/UrlIntents.jsx` | restores a morph file on `?open=` |
-
-## History
-
-- 2026-11-29: new. The old doc closed with a short Morph section that told of New file, Morph, which is gone; Morph is its own screen and file kind.

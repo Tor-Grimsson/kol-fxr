@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing."
 tags:
@@ -64,18 +64,18 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 A file's kind is the screen that made it. The card's mark and the Type filter use these labels.
 
-| Kind label | Stored kind | Place | Opens in |
-|---|---|---|---|
-| Editor | `editor` | Designs | the Editor, `#/editor` |
-| Labs | `labs` | Motion | the Editor, `#/editor` (see the note below) |
-| Morph | `morph` | Motion | Morph, `#/morph` |
-| Randomiser | `randomiser` | Motion | the Editor, `#/editor` (see the note below) |
-| Monitor | `monitor` | Patches | Monitor, `#/monitor/<id>` |
-| Write | `write` | Documents | Write, `#/write/<id>` |
-| Type | `type` | Type | the type lab, `#/type/<id>` |
-| Tuner | `tune` | Tuner | the Tuner, `#/tune/<id>` |
+| Kind label | Place | Opens in |
+|---|---|---|
+| Editor | Designs | the Editor, `#/editor` |
+| Labs | Motion | the Editor, `#/editor` (see the note below) |
+| Morph | Motion | Morph, `#/morph` |
+| Randomiser | Motion | the Editor, `#/editor` (see the note below) |
+| Monitor | Patches | Monitor, `#/monitor/<id>` |
+| Write | Documents | Write, `#/write/<id>` |
+| Type | Type | the type lab, `#/type/<id>` |
+| Tuner | Tuner | the Tuner, `#/tune/<id>` |
 
-Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Tuner opens with `?open=<id>` in the address, which the screen reads once on mount.
+Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Tuner opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
 ## The top bar and the title row
 
@@ -105,12 +105,12 @@ The list's columns: Star, Name, Last modified, Created, Size, and the Settings a
 
 ## The card
 
-A card is a 16:9 cover over a foot (grid view). Home and the Library use the same card (`src/editor/ui/FileCard.jsx`).
+A card is a 16:9 cover over a foot (grid view). Home and the Library use the same card.
 
 | Part | Where | What it is |
 |---|---|---|
 | Kind mark | top left of the cover | The kind's icon; its tooltip is the kind label |
-| Download | top right | Saves the file as one `<name>.kol.json`, with its media inside it as data. Open file reads it back |
+| Download | top right | Saves the file as one portable file named after it, with its media inside it as data. Open file reads it back |
 | Star | top right | Stars the file |
 | Name | foot | The file's name, "Untitled" when empty |
 | Date and size | foot | Last modified as `YYYY-MM-DD`, and the stored file's size |
@@ -127,9 +127,9 @@ The cover is first found, in this order, and the card draws the first that exist
 
 | Order | Source | When |
 |---|---|---|
-| 1 | The stored vector cover (`coverSvg`) | A file saved by a screen that stores one: the Editor (captured by `src/editor/compose/useComposeFile.js`), the type lab, the Tuner (a Generate form), the 14 example files |
+| 1 | The stored vector cover | A file saved by a screen that stores one: the Editor, the type lab, the Tuner (a Generate form), the 14 example files |
 | 2 | A cover drawn on the spot | A file with no stored vector cover and with layers (none of them a frame), or a document: Home draws its layers as an SVG, text as outlines, and writes nothing back |
-| 3 | The stored raster (`thumb`) | Older files, files built of frames, files with an uploaded cover (Upload image in the file rail) |
+| 3 | The stored raster | Older files, files built of frames, files with an uploaded cover (Upload image in the file rail) |
 | 4 | Nothing | The cover stays empty (a new empty patch, a Modify form read from a file, until their first save) |
 
 By kind:
@@ -157,7 +157,11 @@ It is a looping row of cards, one per app, that you drag or step through. The ce
 
 Keys: left and right arrows step, Enter opens the centre card, Escape goes back to where you came from, or to Home when there is nowhere to go back to. On a desk the File card opens `#/editor`; on a phone it opens the Designs list. Media and Library have no card.
 
-## Code map
+## Build notes
+
+The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monitor`, `write`, `type` and `tune`. The stored vector cover is `coverSvg`, captured for the Editor by `src/editor/compose/useComposeFile.js`; the stored raster is `thumb`. The card is `src/editor/ui/FileCard.jsx`. The download is `<name>.kol.json`. `?open=<id>` is read once on mount. The screen is `src/editor/pages/Home.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

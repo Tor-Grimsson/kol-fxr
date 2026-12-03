@@ -2,7 +2,7 @@
 title: Construction
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The construction style, six SVG marks drawn from the Atlas lockup sheet: what each mark is, its numbers and colour roles in Light and Dark, how a screen draws a construction, and who does.
 tags:
@@ -39,11 +39,10 @@ related:
 ![[construction-atlas-lockup-dev-light.png]]
 *The Atlas lockup's own construction, drawn by the six marks on `#/dev/construction`, Light.*
 
-Construction is the picture of how a form is built: its box, its guides, the joints, the measures. fxr draws it in one style, six marks, in `src/construction/index.jsx`. The Tuner's board and the Type lab's canvas draw every construction line with these marks and nothing else.
+Construction is the picture of how a form is built: its box, its guides, the joints, the measures. fxr draws it in one style, six marks. The Tuner's board and the Type lab's canvas draw every construction line with these marks and nothing else.
 
 | | |
 |---|---|
-| Lives in | `src/construction/index.jsx` (the marks), `src/editor/kolbox.css` (the five colour roles) |
 | Proof page | `#/dev/construction` (dev server only): the Atlas lockup's construction at 50, 100 and 200 percent |
 | Drawn by | the Tuner ([[../15-tuner/INDEX\|Tuner]], its [[../15-tuner/04-the-board\|board]]), the Type lab ([[../14-type/INDEX\|Type]]) |
 | Marks | `Form`, `FrameLine`, `Guide`, `Anchor`, `Dimension`, `UnitBlock` |
@@ -107,7 +106,7 @@ How the marks hold their numbers:
 
 ## The roles
 
-The five roles are declared in `src/editor/kolbox.css` and are the only colours the marks read. Light is the Atlas sheet exactly. Values are the computed ones on `<html>`, a value written `#rrggbb at N%` is that colour at N percent over what is under it.
+The five roles are the only colours the marks read. Light is the Atlas sheet exactly. Values are the computed ones on `<html>`, a value written `#rrggbb at N%` is that colour at N percent over what is under it.
 
 | Role | Dark | Light | Dark is defined as |
 |---|---|---|---|
@@ -119,7 +118,28 @@ The five roles are declared in `src/editor/kolbox.css` and are the only colours 
 
 In Light every role is a literal from the sheet except the guide, which is the form's ink at 64 percent in both themes. The same table and the other roles are in [[../01-frame/07-themes-and-roles|themes and roles]]. System follows the OS as it does for every role.
 
-## How a screen draws a construction
+## Who uses it
+
+| Screen | Marks | How |
+|---|---|---|
+| Tuner, the board | all six | Form is the form (a line at Show's "outline only"); FrameLine the form's box and the grid and comb; Guide the circles, arcs, arms, keylines and the traced original; Anchor the joints and box corners; Dimension the measures; UnitBlock System's steps and the keylines' clear space. The board is always the style's Light roles. Show (five steps) keeps a subset of the marks and Construction (0 to 100 percent) is their opacity; both belong to [[../15-tuner/INDEX\|Tuner]] |
+| Type lab, the canvas | five (no UnitBlock) | Form the glyphs; FrameLine the letter's box and the metric lines (the grid is two patterned rectangles carrying `data-mark="frame"`); Guide the skeleton, the cross-sections and the nib's ellipse and axes; Anchor the knots (a square for a corner knot); Dimension the advance and the side bearings |
+| Type lab, the Editor view | three | FrameLine for the metric lines and bearings, Dimension for the advance and the left side bearing, Form for the outline |
+| The proof page | all six | the Atlas lockup: 55 marks, counted from its drawing |
+
+The Type lab's Construction setting (the "Construction" row in its right rail, 0 to 100, kept with the canvas's layers) is the opacity of every mark that is not a `form`; Space held hides them all but the letters.
+
+What the proof page draws: 5 unit blocks (4 clear spaces and 1 gap), 13 frame lines (4 box sides, 5 rows, 4 columns), 7 guides (6 horizontal, 1 vertical), 2 forms (the mark and the wordmark, traced from the sheet's picture, so they show the lockup and are not measured), 24 anchors and 4 dimensions. The zoom buttons read 50%, 100% and 200%, and the sheet is 1280 by 467 units.
+
+## Build notes
+
+### Detail moved from the text
+
+- Lives in `src/construction/index.jsx` (the marks) and `src/editor/kolbox.css` (the five colour roles); the roles are declared there.
+- The Tuner's board is `src/tune/Board.jsx`; the Type canvas `src/typelab/canvas/Canvas.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
+- The proof page is `src/pages/DevConstruction.jsx`; its counts are taken from that source.
+
+### How a screen draws a construction
 
 A screen draws the marks inside one `<svg>` and tells them its scale with `ConstructionScale`:
 
@@ -144,20 +164,7 @@ import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide } from '..
 | `data-mark` | every element carries its kind (`form`, `frame`, `guide`, `anchor`, `dimension`, `unit`), so a screen can count what it draws or restyle by kind |
 | What a screen adds | controls (the Tuner's handles are `data-mark="handle"`, filled in the app's accent, and a reference picture is `data-mark="reference"`) and its own labels; they are not marks of the style |
 
-## Who uses it
-
-| Screen | Marks | How |
-|---|---|---|
-| Tuner, the board (`src/tune/Board.jsx`) | all six | Form is the form (a line at Show's "outline only"); FrameLine the form's box and the grid and comb; Guide the circles, arcs, arms, keylines and the traced original; Anchor the joints and box corners; Dimension the measures; UnitBlock System's steps and the keylines' clear space. The board is always the style's Light roles. Show (five steps) keeps a subset of the marks and Construction (0 to 100 percent) is their opacity; both belong to [[../15-tuner/INDEX\|Tuner]] |
-| Type lab, the canvas (`src/typelab/canvas/Canvas.jsx`) | five (no UnitBlock) | Form the glyphs; FrameLine the letter's box and the metric lines (the grid is two patterned rectangles carrying `data-mark="frame"`); Guide the skeleton, the cross-sections and the nib's ellipse and axes; Anchor the knots (a square for a corner knot); Dimension the advance and the side bearings |
-| Type lab, the Editor view (`src/typelab/views/Editor.jsx`) | three | FrameLine for the metric lines and bearings, Dimension for the advance and the left side bearing, Form for the outline |
-| The proof page (`src/pages/DevConstruction.jsx`) | all six | the Atlas lockup: 55 marks, counted from its source below |
-
-The Type lab's Construction setting (the "Construction" row in its right rail, 0 to 100, kept with the canvas's layers in `localStorage` key `kol-typelab-layers`) is the opacity of every mark that is not a `form`; Space held hides them all but the letters.
-
-What the proof page draws, counted from `src/pages/DevConstruction.jsx`: 5 unit blocks (4 clear spaces and 1 gap), 13 frame lines (4 box sides, 5 rows, 4 columns), 7 guides (6 horizontal, 1 vertical), 2 forms (the mark and the wordmark, traced from the sheet's picture, so they show the lockup and are not measured), 24 anchors and 4 dimensions. The zoom buttons read 50%, 100% and 200%, and the sheet is 1280 by 467 units.
-
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|

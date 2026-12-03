@@ -2,7 +2,7 @@
 title: The Tuner's engine
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The engine behind System and the Tuner: this repo's own source in src/tune/engine/, where it was ported from, its two check files, the two readers of an SVG and the effect scale stamp."
 tags:
@@ -37,13 +37,38 @@ related:
 
 # The Tuner's engine
 
-The engine is the code that makes the forms. It is this repo's own source, in `src/tune/engine/`. Settings go in; SVG paths, labels and numbers come out. It has no React and no colour. System, and the built-in crescent, run anywhere, including in node. The Tuner reads an SVG (laid out in a page) or traces an image (on a canvas), so those need a browser.
+The engine is the code that makes the forms. Settings go in; SVG paths, labels and numbers come out. It has no screen of its own and no colour. System, and the built-in crescent, run anywhere, including outside a browser. The Tuner reads an SVG (laid out in a page) or traces an image (on a canvas), so those need a browser.
 
 ## Where it came from
 
-It was ported from the reorganized Line Swell canvas in kol-branding, the file `docs/documentation/05-logo-shapes/_files/canvas-organized/project/line-swell.js` (the canvas's file of 2026-11-21): each function as it stands there, split by tool, with no window global, geometry only. kol-branding was only read; nothing in fxr writes back to it. The 151 library marks come from the same canvas's `svg-library.js`, copied 2026-11-29 ([[05-sources-and-library|sources and the library]]). The settings in `specs.js` are that canvas's own panels, as they stood.
+It was ported from the reorganized Line Swell canvas in kol-branding (the canvas's file of 2026-11-21): each function as it stands there, split by tool, with no window global, geometry only. kol-branding was only read; nothing in fxr writes back to it. The 151 library marks come from the same canvas, copied 2026-11-29 ([[05-sources-and-library|sources and the library]]). The settings tables are that canvas's own panels, as they stood.
 
-## The files
+## Two readers of an SVG
+
+An SVG of several parts can be read two ways. The setting `svgByPart` says which.
+
+| Reader | Used when | Does |
+|---|---|---|
+| By part | `svgByPart: true`, every form made from 2026-11-29 on | Each part that starts with its own `M` is measured alone, and the 8000 points of the reading are shared between the parts |
+| The older reading | `svgByPart: false`, every form saved before then | Every part is measured on the whole path so far, as the package the engine replaced read it |
+
+A form saved before 2026-11-29 has no stamp, so on opening it gets `svgByPart: false` and keeps the older reading for good, so it looks as it did. Reset keeps whichever it is. A new form is stamped `true`.
+
+## The effect scale stamp
+
+`effect` was 0 to 100 in the old package and is 0 to 1 in the engine. Settings saved from now on carry `effectScale: 1`. Settings with no stamp were saved on the old scale: on opening they are divided by 100 (clamped to 0 to 100 first) and stamped. The panel shows the share as a percent ([[03-the-tuner|the Tuner]]). The same door takes in a form from a file, a Tune row, a letter, and a saved form chosen in the Tune rail's menu. It also renames `unit` to `ladderUnit` and `drift` to `curveDrift`.
+
+## History
+
+- 2026-11-19: the canvas's settings panels extracted into settings tables, which an earlier package carried and fxr consumed.
+- 2026-11-29: the engine ported into this repo; the package left. The parity check proves the port against the package's digests.
+- 2026-11-29: the Tuner became a screen of its own.
+
+## Build notes
+
+The engine is this repo's own source, in `src/tune/engine/`. It was ported from the file `docs/documentation/05-logo-shapes/_files/canvas-organized/project/line-swell.js`. The library marks come from that canvas's `svg-library.js`. The settings in `specs.js` are that canvas's own panels.
+
+### The files
 
 | File | Lines | Holds |
 |---|---|---|
@@ -62,7 +87,7 @@ It was ported from the reorganized Line Swell canvas in kol-branding, the file `
 
 The panels in the app use `tunerAdvancedSpec` as the one board; `tunerSpec` is not mounted.
 
-## The two check files
+### The two check files
 
 Run them in node. `pnpm checks` runs both with the rest of the repo's `*.check.mjs` files.
 
@@ -78,22 +103,11 @@ node src/tune/engine/canvas.check.mjs
 
 Both print their last line, `parity.check: green` and `canvas.check: all green`.
 
-## Two readers of an SVG
+### Readers and the stamp in code
 
-An SVG of several parts can be read two ways. The setting `svgByPart` says which.
+`tunerVectors` in `src/tune/engine/tuner.js` holds the two readers. The `svgByPart` stamp and the `effectScale` stamp are set in `engineSettings` in `src/tune/tune.js`, the one door every form passes through.
 
-| Reader | Used when | Does |
-|---|---|---|
-| By part | `svgByPart: true`, every form made from 2026-11-29 on | Each part that starts with its own `M` is measured alone, and the 8000 points of the reading are shared between the parts |
-| The older reading | `svgByPart: false`, every form saved before then | Every part is measured on the whole path so far, as the package the engine replaced read it |
-
-A form saved before 2026-11-29 has no stamp, so on opening it gets `svgByPart: false` and keeps the older reading for good, so it looks as it did. Reset keeps whichever it is. A new form is stamped `true`. Code: `tunerVectors` in `src/tune/engine/tuner.js`, the stamp in `engineSettings` in `src/tune/tune.js`.
-
-## The effect scale stamp
-
-`effect` was 0 to 100 in the package and is 0 to 1 in the engine. Settings saved from now on carry `effectScale: 1`. Settings with no stamp were saved on the old scale: on opening they are divided by 100 (clamped to 0 to 100 first) and stamped. The panel shows the share as a percent ([[03-the-tuner|the Tuner]]). The same door, `engineSettings` in `src/tune/tune.js`, takes in a form from a file, a Tune row, a letter, and a saved form chosen in the Tune rail's menu. It also renames `unit` to `ladderUnit` and `drift` to `curveDrift`.
-
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|
@@ -102,8 +116,7 @@ A form saved before 2026-11-29 has no stamp, so on opening it gets `svgByPart: f
 | `src/tune/TunePanel.jsx` | `TUNER_START` (stamps new forms with `effectScale: 1` and `svgByPart: true`), the effect percent |
 | `src/tune/inks.js` | The canvas's six palettes for the ink and ground of exports and rolls |
 
-## History
+### History in code
 
-- 2026-11-19: the canvas's settings panels extracted into the tables of `specs.js`, which the package `@kolkrabbi/kol-tuner` 0.1.0 carried and fxr consumed.
-- 2026-11-29: the engine ported into `src/tune/engine/`; the package left the repo. The parity check proves the port against the package's digests.
-- 2026-11-29: the Tuner became a screen of its own.
+- 2026-11-19: the panels extracted into the tables of `specs.js`, carried by the package `@kolkrabbi/kol-tuner` 0.1.0.
+- 2026-11-29: the engine ported into `src/tune/engine/`.

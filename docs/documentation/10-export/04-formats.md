@@ -2,7 +2,7 @@
 title: Formats
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What each export format holds: PNG, JPG, SVG, PDF and Video, with what stays vector, what is baked to pixels, what happens to motion and where alpha survives; in the Mac app Video also writes a PNG sequence, ProRes 4444 or H.264 to a folder.
 tags:
@@ -40,7 +40,7 @@ sources:
 
 # Formats
 
-The Export window writes 5 formats (`FORMATS` in `render.js`): 4 stills and one video. All of them start from the same SVG ([[02-pipeline|the pipeline]]).
+The Export window writes 5 formats: 4 stills and one video. All of them start from the same SVG ([[02-pipeline|the pipeline]]).
 
 | Format | File | Vector | Alpha | Motion | Scale |
 |---|---|---|---|---|---|
@@ -54,11 +54,11 @@ The Export window writes 5 formats (`FORMATS` in `render.js`): 4 stills and one 
 
 ## PNG
 
-The SVG is loaded into an image and drawn onto a canvas of the frame's size times the scale, then written as PNG (`svgToPngBlob`). With Frame fill off, the area outside the layers is transparent. Pictures that cannot be vectors (a loop, a video frame) are held at the scale first, so they are not soft: a loop's live canvas is read at that ratio when it is already there, otherwise it is redrawn.
+The SVG is loaded into an image and drawn onto a canvas of the frame's size times the scale, then written as PNG. With Frame fill off, the area outside the layers is transparent. Pictures that cannot be vectors (a loop, a video frame) are held at the scale first, so they are not soft: a loop's live canvas is read at that ratio when it is already there, otherwise it is redrawn.
 
 ## JPG
 
-The PNG is drawn on a white canvas and encoded at quality 0.92 (`jpgOf`). JPG has no transparency, so an unfilled frame comes out white.
+The PNG is drawn on a white canvas and encoded at quality 0.92. JPG has no transparency, so an unfilled frame comes out white.
 
 ## SVG
 
@@ -78,15 +78,15 @@ A real SVG at the frame's size. No scale applies. What stays vector and what doe
 | A video | One `<image>` of the clip's current frame |
 | Paint through glyphs (gradient, picture) | Carried, with the stroke over it |
 
-Because nothing is fetched when an SVG is drawn as an image, the export reads each picture once and writes it into the file (`inlineMedia`). A video is not written as a clip, only its current frame.
+Because nothing is fetched when an SVG is drawn as an image, the export reads each picture once and writes it into the file. A video is not written as a clip, only its current frame.
 
 ## PDF
 
-One page the frame's size in points (`w` by `h`), holding the frame's JPG as a DCT image that fills the page (`pdfOf`, a PDF 1.4 file written by hand: catalog, pages, page, image, one drawing line, cross-reference table). The scale sets the picture's resolution, not the page's size. Text in a PDF is pixels, not text.
+One page the frame's size in points, holding the frame's JPG as an image that fills the page. The scale sets the picture's resolution, not the page's size. Text in a PDF is pixels, not text.
 
 ## Video
 
-Offered only when something in the export moves and the browser has `VideoEncoder` (Chromium, and the Mac app's WebKit). "Moves" is `moves()` in `render.js`: a binding anywhere, a loop, a kinetic row, or a photo that is a video or a webcam. Without it the Video tab is not drawn.
+Offered only when something in the export moves and the browser can encode video (Chromium, and the Mac app's WebKit). "Moves" means a binding anywhere, a loop, a kinetic row, or a photo that is a video or a webcam. Without it the Video tab is not drawn.
 
 | Setting | What it holds |
 |---|---|
@@ -101,7 +101,7 @@ Every frame is calculated, none is captured from the screen: the clock is steppe
 |---|---|
 | Prepare | The transport is paused, and one silent lap runs for the `smooth` bindings |
 | Per frame | The clock steps by `1 / rate`, the layers draw and report, the region's SVG is drawn on a canvas at `w × scale` by `h × scale`, and the frame is encoded |
-| Encode | VP9 into a WebM through Mediabunny's `CanvasSource`, bitrate `w × h × rate × 0.1` |
+| Encode | VP9 into a WebM |
 | Finish | The transport's moment and play state are put back |
 | Progress | `Baking 12 / 120` in the window's foot, frames done over frames in all files. Cancel stops it within a frame |
 
@@ -110,7 +110,7 @@ Several frames export as several videos in one `.zip`, one after another.
 ![[export-window-video-length-rate.png]]
 *The Video tab in the browser: Length, Rate and Warm up under Scale.*
 
-The Output window's **Export loop (webm)** is the same `render()` for the active frame: one loop at 30 fps, no warm up, no cancel, with its own `Baking loop…` window, writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21). There is one bake now, so a clip moves in both.
+The Output window's **Export loop (webm)** is the same `render()` for the active frame: one loop at 30 fps, no warm up, no cancel, with its own `Baking loop…` window, writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale). There is one bake now, so a clip moves in both.
 
 ### In the Mac app
 
@@ -123,7 +123,14 @@ Video has a Codec row: PNG sequence, ProRes 4444, H.264 and WebM. WebM is the br
 | H.264 | `<name>.mp4`, even width and height | No: clear areas come out black | Yes |
 | WebM | `<name>.webm`, downloaded | No: the fill is always painted | No |
 
-## Code map
+## Build notes
+
+- Formats are `FORMATS` in `src/editor/shell/export/render.js`; PNG is `svgToPngBlob`, JPG is `jpgOf`, the picture read is `inlineMedia`.
+- The PDF is `pdfOf`, a PDF 1.4 file written by hand (catalog, pages, page, image, one drawing line, cross-reference table), the JPG as a DCT image.
+- "Moves" is `moves()` in `render.js`; the encoder gate is `VideoEncoder`. Video encodes with Mediabunny's `CanvasSource`, bitrate `w × h × rate × 0.1`.
+- The Output window's loop is `bakeLoop` (plan 77 1.21).
+
+### Code map
 
 | File | What it holds |
 |---|---|

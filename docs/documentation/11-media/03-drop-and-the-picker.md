@@ -2,7 +2,7 @@
 title: Drop and the picker
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: Dragging a file from the computer onto the stage, Insert image, and the Media picker window that places a library file as a layer, a fill or a paint.
 tags:
@@ -37,7 +37,7 @@ sources:
 
 ## Dropping a file
 
-Drop an image or a video from the computer onto the stage and it becomes a rectangle with that picture or clip as its paint, at the drop point (`addDroppedFile` in `CanvasArea.jsx`). The first image or video in the drop is taken; other files are ignored.
+Drop an image or a video from the computer onto the stage and it becomes a rectangle with that picture or clip as its paint, at the drop point. The first image or video in the drop is taken; other files are ignored.
 
 | Part | What happens |
 |---|---|
@@ -49,17 +49,17 @@ Drop an image or a video from the computer onto the stage and it becomes a recta
 | Dropped elsewhere | A file dropped anywhere in the editor outside the stage lands at the frame's centre. Without this the browser would open the file and the tab would leave the app |
 | Library drag | The app's own library items drag in with the type `application/x-kol-library` and take priority over a file |
 
-Tools, Insert image (`Shift+Cmd+K`) opens the computer's file picker for one image and places it contained to 720 px and centred (`InsertImage.jsx`). It stores the file as it is, without the 2048 limit.
+Tools, Insert image (`Shift+Cmd+K`) opens the computer's file picker for one image and places it contained to 720 px and centred. It stores the file as it is, without the 2048 limit.
 
 ## The media picker
 
-A window titled **Media** that reads the same client as the [[01-the-media-screen|Media screen]] and hands a library file to wherever asked. `pickMedia({ accept, layerId, fill, place })` opens it from anywhere on the screen and resolves with `{ url, contentType, kind }`, or null on cancel.
+A window titled **Media** that reads the same client as the [[01-the-media-screen|Media screen]] and hands a library file to wherever asked. Anywhere on the screen can open it; it gives back the file's URL, type and kind, or nothing on cancel.
 
 | Part | What it holds |
 |---|---|
 | Bucket | A dropdown of the buckets, as on the screen |
 | Crumbs | The bucket, then each folder |
-| Views | Columns (the default, one column per folder level then the pick's preview), Rows, Grid. Under 768 none of them: one level at a time (Back in the list and the path), each row 56 high with a 40 picture, the pick lit in the accent tint and shown in a preview over the footer, a second tap on it is Use; the window takes the display's height (plan 79 2.2) |
+| Views | Columns (the default, one column per folder level then the pick's preview), Rows, Grid. Under 768 none of them: one level at a time (Back in the list and the path), each row 56 high with a 40 picture, the pick lit in the accent tint and shown in a preview over the footer, a second tap on it is Use; the window takes the display's height |
 | Search | An icon opening a field, `Search this bucket`: finds by name in place |
 | Row size | A slider, 48 to 192 in steps of 8, the size of the tiles |
 | Filter, Display settings | Shown dimmed, each with a tooltip saying it lives in the Library |
@@ -69,16 +69,22 @@ A click picks (a folder opens). `Use`, Enter or a double click takes it; `Use` i
 
 | Where it is called | What the pick does |
 |---|---|
-| Fill picker, `Library…` (`PopoverPaint.jsx`) | Writes the Image or Video paint's source, and switches the kind to the file's |
-| Inspector, Fill (`Properties.jsx`) | `fill: true`: the pick becomes that layer's Image or Video paint |
-| Layer parameters, `Library` (`Parameters.jsx`) | Sets the layer's source |
-| Generator window (`GeneratorWindow.jsx`) | An image for the generator, `place: false` |
-| Labs source card, `From library`, and Labs' File window (`labs/Effect.jsx`, `LabsWindows.jsx`) | Sets the Labs layer's source |
+| Fill picker, `Library…` | Writes the Image or Video paint's source, and switches the kind to the file's |
+| Inspector, Fill | The pick becomes that layer's Image or Video paint |
+| Layer parameters, `Library` | Sets the layer's source |
+| Generator window | An image for the generator; nothing is placed |
+| Labs source card, `From library`, and Labs' File window | Sets the Labs layer's source |
 | No target | A new rectangle with the picture as its paint, contained to 720 px and centred |
 
-The URL is run through `proxied()` before it is stored, so a canvas that draws it is not tainted ([[04-the-media-library|the media library]]).
+The URL is run through the proxy rewrite before it is stored, so a canvas that draws it is not tainted ([[04-the-media-library|the media library]]).
 
-## Code map
+## Build notes
+
+- The drop is `addDroppedFile` in `src/editor/compose/CanvasArea.jsx`; Insert image is `src/editor/shell/windows/InsertImage.jsx`.
+- The picker is opened with `pickMedia({ accept, layerId, fill, place })`, resolving `{ url, contentType, kind }` or null. Mobile layout is plan 79 2.2.
+- Call sites: Fill picker `Library…` (`PopoverPaint.jsx`), inspector Fill (`Properties.jsx`, `fill: true`), layer parameters (`Parameters.jsx`), the generator window (`GeneratorWindow.jsx`, `place: false`), Labs (`labs/Effect.jsx`, `LabsWindows.jsx`). The URL goes through `proxied()` first.
+
+### Code map
 
 | File | What it holds |
 |---|---|

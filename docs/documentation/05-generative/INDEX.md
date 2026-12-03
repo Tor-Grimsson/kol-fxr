@@ -2,7 +2,7 @@
 title: Generative
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The generative half of fxr: the loops and generate styles that make pictures from parameters, the hierarchy that organises them, randomise and presets, and the three screens that drive them, Labs, the Randomiser and Morph.
 tags:
@@ -40,22 +40,22 @@ sources:
 
 # Generative
 
-Generative content is a picture made from parameters, with no source image. fxr has two makers. Loops (`src/loops/`) are functions of time that repeat; generate styles (`src/generate/`) draw still pictures from marks. Three screens put them on a stage: Labs, the Randomiser and Morph. In the Editor a loop is a paint on a shape and a generate style is an effect row.
+Generative content is a picture made from parameters, with no source image. fxr has two makers. Loops are functions of time that repeat; generate styles draw still pictures from marks. Three screens put them on a stage: Labs, the Randomiser and Morph. In the Editor a loop is a paint on a shape and a generate style is an effect row.
 
 ## What the code holds
 
 Counted on 2026-11-29.
 
-| Thing | Count | Where |
-|---|---|---|
-| Loop families (registry groups) | 23 | `src/loops/registry.js` |
-| Loop definitions | 147: 136 canvas 2D, 11 engines | `src/loops/` |
-| Loop presets | 565 | the registry |
-| Generative types in the pickers | 12 | `src/loops/taxonomy.js` |
-| Generate styles | 9 (60 presets), plus the Line Swell vehicle | `src/generate/` |
-| Line Swell | 25 forms, 8 boards, 33 loops with 57 presets | `src/generate/lineSwell/` |
-| Morph runs | 21 | `src/editor/morph/presets.js` |
-| Check files | 14 | `src/generate/` (7), `src/loops/` (3), `src/editor/morph/` (2), `src/editor/params/` (2) |
+| Thing | Count |
+|---|---|
+| Loop families (registry groups) | 23 |
+| Loop definitions | 147: 136 canvas 2D, 11 engines |
+| Loop presets | 565 |
+| Generative types in the pickers | 12 |
+| Generate styles | 9 (60 presets), plus the Line Swell vehicle |
+| Line Swell | 25 forms, 8 boards, 33 loops with 57 presets |
+| Morph runs | 21 |
+| Check files | 14 |
 
 ## The docs
 
@@ -63,7 +63,7 @@ Counted on 2026-11-29.
 |---|---|
 | [[05-hierarchy\|The content hierarchy]] | Method, type, category, preset: the 12 types with their categories and counts. Read this first |
 | [[01-loops-and-families\|Loops and families]] | The 23 families, the 147 loops, the contract, how a loop reaches the canvas today |
-| [[02-engines-and-schema\|Engines and schema]] | 2D draw versus the three.js engines, their lifecycle and duration, the param grammar, cameras |
+| [[02-engines-and-schema\|Engines and schema]] | 2D draw versus the 3D engines, their lifecycle and duration, the param grammar, cameras |
 | [[03-scoped-randomise\|Scoped randomise]] | The seeded roll, scopes, the four levels, Randomize all, the keys |
 | [[04-motion-and-look-presets\|Motion and look presets]] | The Frame, Form and Look dropdowns and the Custom state |
 | [[06-generate-styles\|Generate styles and Line Swell]] | The nine styles, their shared field kit, Line Swell, and how each reaches a layer |
@@ -83,7 +83,15 @@ Effects are in [[../06-effects/INDEX|Effects]], binding and expressions in [[../
 
 On a phone none of the three is the front screen: the app opens on the landing, whose carousel lists them as apps. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
 
-## Where things are
+## History
+
+- 2026-11-29: the section was rewritten and renumbered from `03-generative` and `01-hierarchy`. The Labs, Randomiser and Morph docs and the generate styles doc are new; `01-loop-layer`, `02-scoped-randomize`, `03-motion-and-look-presets` and `04-engines-and-schema` became docs 01 to 04 under new names.
+
+## Build notes
+
+Where the counts live: loop families, definitions and presets in `src/loops/registry.js`; generative types in `src/loops/taxonomy.js`; generate styles in `src/generate/` (Line Swell in `src/generate/lineSwell/`); Morph runs in `src/editor/morph/presets.js`. The 14 check files: `src/generate/` (7), `src/loops/` (3), `src/editor/morph/` (2), `src/editor/params/` (2). The screens are `src/editor/pages/Labs.jsx`, `Randomiser.jsx` and `Morph.jsx`. The engines are three.js scenes.
+
+### Where things are
 
 | Folder | Holds |
 |---|---|
@@ -95,7 +103,3 @@ On a phone none of the three is the front screen: the app opens on the landing, 
 | `src/editor/morph/`, `src/editor/morphScreen/` | Morph's store, builds and kolbox screen parts |
 | `src/editor/params/` | `rolls.jsx`, the preset tables, the schema grammar |
 | `src/editor/generate/` | the editor side of a generate layer and its windows |
-
-## History
-
-- 2026-11-29: the section was rewritten and renumbered from `03-generative` and `01-hierarchy`. The Labs, Randomiser and Morph docs and the generate styles doc are new; `01-loop-layer`, `02-scoped-randomize`, `03-motion-and-look-presets` and `04-engines-and-schema` became docs 01 to 04 under new names.

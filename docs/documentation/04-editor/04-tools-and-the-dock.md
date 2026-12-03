@@ -2,7 +2,7 @@
 title: Tools and the Dock
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: Every tool in the dock with its fold and its key, the two actions beside them, and the keys that act on the selection.
 tags:
@@ -32,7 +32,7 @@ The dock floats at the foot of the canvas. It has 8 cells: Select, Frame, Pen, R
 
 ## Every tool
 
-15 rows (14 tools and one one-shot row) in 6 folds, read from `useTools` in `src/editor/shell/tools/ToolDockEditor.jsx` and the keymap in `src/editor/state/keymap.js`. The comparison script is `scripts/docs-counts/w43-tools-keys.mjs`.
+15 rows (14 tools and one one-shot row) in 6 folds.
 
 <!-- tools-table:start -->
 | Tool | Fold | Key | Does |
@@ -61,7 +61,7 @@ The two cells after the second rule are actions, not tools.
 | Insert image | `Cmd+Shift+K` | Opens the computer's file picker (images) and places the pick centred in the frame, fitted within 720 px, as a rectangle with an Image fill |
 | Crop image | none | Crops the selected image fill. Greyed with a reason when nothing with an image is selected or the layer is locked |
 
-The tool list in `src/editor/state/tools.jsx` also holds `pattern`, which has no dock cell and no key in the keymap. Keys apply in the editor only (the keymap marks them `views: ['editor']`; Orbit is also in Labs).
+The tool list also holds `pattern`, which has no dock cell and no key. Keys apply in the editor only (Orbit is also in Labs).
 
 ## Keys beside the tools
 
@@ -88,7 +88,11 @@ The tool list in `src/editor/state/tools.jsx` also holds `pattern`, which has no
 | View | `M` | Show or hide modulation dots; with two or more shapes selected it opens the Shape builder instead |
 | View | `S` or `?` | Shortcuts |
 
-## Code map
+## Build notes
+
+The 15 rows are read from `useTools` in `src/editor/shell/tools/ToolDockEditor.jsx` and the keymap in `src/editor/state/keymap.js`. The comparison script is `scripts/docs-counts/w43-tools-keys.mjs`. The tool list in `src/editor/state/tools.jsx` holds `pattern`; the keymap marks the keys `views: ['editor']`, and Orbit is also in Labs.
+
+### Code map
 
 | File | What it holds |
 |---|---|

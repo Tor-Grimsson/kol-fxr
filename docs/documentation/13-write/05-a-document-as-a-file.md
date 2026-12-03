@@ -2,7 +2,7 @@
 title: A document as a file
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: A Write document is a library file of kind write. Its stored shape, how one is made and opened, autosave and versions, export, and the limits the code has today.
 tags:
@@ -35,11 +35,11 @@ sources:
 
 # A document as a file
 
-A document is a file in fxr's one library, of kind `write`. It lists on Home under Documents, sits in folders, is renamed, starred and trashed there, and syncs with the account like any other file. The writer has no store of its own: `src/writer/fxrClient.js` is the seam between the writer and the library.
+A document is a file in fxr's one library, of kind `write`. It lists on Home under Documents, sits in folders, is renamed, starred and trashed there, and syncs with the account like any other file. The writer has no store of its own: it reads and writes the library.
 
 ## The stored shape
 
-`src/writer/fxrClient.js` writes it in `put` (line 32) and states it in its header (lines 3 to 5). A document is one entry of the library's `preset` slot:
+A document is one entry of the library's `preset` slot:
 
 ```json
 {
@@ -61,9 +61,9 @@ A document is a file in fxr's one library, of kind `write`. It lists on Home und
 | `write.title` | The title. See below |
 | `write.page` | The page: `{ margins: { l, r, t, b }, paper, ink }`, each key only when set ([[04-the-page-and-zoom\|the page and zoom]]) |
 
-The library's validator keeps `write` whole (`src/editor/library/LibraryProvider.jsx`). Which folder the document is in is not in the file: it is held by file id (`src/editor/files/places.js`), as for every file.
+The library's validator keeps `write` whole. Which folder the document is in is not in the file: it is held by file id, as for every file.
 
-`ext` decides the format the writer opens: `md` is Markdown, `txt` plain text, `html` rich text, anything else Code (`formatOf` in `src/writer/fxrClient.js`). The writer's own name for the file is `write/<id>/<title as a slug>.<ext>`.
+`ext` decides the format the writer opens: `md` is Markdown, `txt` plain text, `html` rich text, anything else Code. The writer's own name for the file is `write/<id>/<title as a slug>.<ext>`.
 
 ### The title
 
@@ -108,15 +108,23 @@ Export in the right rail and File › Export `.ext` download the document as a f
 
 Each of these is read off the code and, where marked, seen in the app.
 
-| Limit | Where |
-|---|---|
-| Check in Code finds syntax errors only, from the language's parser; Markdown and shell have none | `parseProblems` in `src/writer/CodeEditor.jsx` |
-| `![[name.png]]` embeds resolve from the Media store only (by key or file name), once its list has loaded; Website and Vault are not searched | `embeds` in `src/writer/Media.jsx` |
-| Images are chosen from the stores, never uploaded | `upload` in `src/writer/fxrClient.js` downloads instead |
-| Two up has no pagination past two pages | `src/writer/Rich.jsx` |
-| Plain text has no zoom | `plain` in `src/writer/Writer.jsx` |
+| Limit |
+|---|
+| Check in Code finds syntax errors only, from the language's parser; Markdown and shell have none |
+| `![[name.png]]` embeds resolve from the Media store only (by key or file name), once its list has loaded; Website and Vault are not searched |
+| Images are chosen from the stores, never uploaded; Upload downloads instead |
+| Two up has no pagination past two pages |
+| Plain text has no zoom |
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- `src/writer/fxrClient.js` is the seam between the writer and the library; it writes the stored shape in `put` (line 32) and states it in its header (lines 3 to 5). `formatOf` decides the format from `ext`.
+- The validator keeps `write` whole in `src/editor/library/LibraryProvider.jsx`. The folder is held by file id in `src/editor/files/places.js`.
+- Known limits, by source: Check is `parseProblems` in `src/writer/CodeEditor.jsx`; embeds is `embeds` in `src/writer/Media.jsx`; Upload is `upload` in `src/writer/fxrClient.js`; Two up is in `src/writer/Rich.jsx`; no zoom for plain is `plain` in `src/writer/Writer.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

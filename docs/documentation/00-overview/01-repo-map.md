@@ -2,7 +2,7 @@
 title: Repo map
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The KOL packages with their pins, the notable dependencies, every folder of src/ counted, what is outside src/, and the Dev pages.
 tags:
@@ -25,9 +25,15 @@ related:
 
 # Repo map
 
-Where code lives and what it is built on. The first screen of the overview says what the app is; this page is the lookup for the files and the packages. All counts are from 2026-11-29.
+This page is for people building fxr, not for people using it. It says what the app is made of: the packages it takes from the Kolkrabbi design system, the other libraries it leans on, how the code is split by screen, and the Dev pages that exist only while building.
 
-## Folders of `src/`
+fxr is one web page. Each of its 11 screens has its own code, the frame they share has its own, and the library of files has its own. The Dev pages are not part of the app and appear only on a developer's machine.
+
+The lookup tables are under Build notes. Every count in them is from 2026-11-29.
+
+## Build notes
+
+### Folders of `src/`
 
 `src/` holds 16 folders and 8 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx`, `ownership.check.mjs` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
 
@@ -50,7 +56,7 @@ Where code lives and what it is built on. The first screen of the overview says 
 | `src/construction/` | 1 | The six construction marks, `index.jsx` |
 | `src/data/` | 1 | `typography-cuts.js` |
 
-### Inside `src/editor/`
+#### Inside `src/editor/`
 
 25 folders and 10 loose files (`KolboxView.jsx`, `EditorProviders.jsx`, `kolbox.css`, `OutputView.jsx` and six more). 415 files in all.
 
@@ -95,7 +101,7 @@ Outside `src/`:
 
 Each section's INDEX has its own code map of the folders it covers.
 
-## The KOL packages
+### The KOL packages
 
 Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr takes from the design system and what it owns is held by `src/ownership.check.mjs`. [[../../operations/05-sources/INDEX|Sources]] has the import counts.
 
@@ -110,7 +116,7 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | `@kolkrabbi/kol-brand` | 0.2.0 | Named only in `vite.config.js`'s optimizer exclusions; no import in `src/` |
 | `@kolkrabbi/kol-search` | 0.3.0 | The index behind Cmd+K |
 
-## Notable dependencies
+### Notable dependencies
 
 | Dependency | What it is for |
 |---|---|
@@ -126,7 +132,7 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | `@codemirror/*`, `react-markdown`, `remark-gfm`, `react-syntax-highlighter` | Write's Code format and its Markdown preview |
 | `use-context-selector` | Monitor's patch routing |
 
-## The Dev pages
+### The Dev pages
 
 `#/dev` exists only under a dev server (`import.meta.env.DEV` in `src/App.jsx`) and is not part of the app. It stays in the tree on purpose.
 
@@ -139,7 +145,7 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | `#/dev/type` | The type lab's engine and canvas, bare |
 | `#/dev/construction` | The six construction marks drawing the Atlas lockup's construction |
 
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|

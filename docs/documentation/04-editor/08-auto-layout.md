@@ -2,7 +2,7 @@
 title: Auto Layout
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: A frame or a group that lays its members out as a stack: direction, gap, padding, alignment, sizing, wrap, how it reflows after every write, and Shift+A.
 tags:
@@ -63,7 +63,7 @@ Hug is offered where it means something: a container's own size, a text (its aut
 
 ## What the reflow does
 
-`reflowAutoLayout(prev, next, { live })` in `src/editor/compose/autoLayout.js` runs after every layer write (the one place every write passes: `setLayersTracked` in `state.jsx`). `layoutStack` is the maths: a container box and its members in, the members' boxes and the container's size out.
+The stack is laid out again after every layer write, the one place every write passes. The maths takes a container box and its members in, and gives the members' boxes and the container's size out.
 
 | Case | Result |
 |---|---|
@@ -84,9 +84,14 @@ A container's flip is not read: a flipped auto layout frame lays out as if unfli
 
 ## What the check holds
 
-`src/editor/compose/autoLayout.check.mjs` asserts every row of the table above (the stacks, fill, wrap and line gap, vertical centring, the nine-dot grid, live drags, hand resizes, groups and nested groups, a frame turned 30 degrees, a member turned 90, Shift+A's `inferStack` reading direction and mean gap, and `sizingOptions` giving a rectangle Fixed and Fill, a text Fixed, Hug and Fill, a container Fixed and Hug). Run it with `node src/editor/compose/autoLayout.check.mjs`.
+A check asserts every row of the table above (the stacks, fill, wrap and line gap, vertical centring, the nine-dot grid, live drags, hand resizes, groups and nested groups, a frame turned 30 degrees, a member turned 90, Shift+A reading direction and mean gap, and the sizing options giving a rectangle Fixed and Fill, a text Fixed, Hug and Fill, a container Fixed and Hug).
 
-## Code map
+## Build notes
+
+- The reflow is `reflowAutoLayout(prev, next, { live })` in `src/editor/compose/autoLayout.js`, run from `setLayersTracked` in `state.jsx`. `layoutStack` is the maths. Shift+A reads the stack with `inferStack`; the sizing options are `sizingOptions`.
+- Run the check with `node src/editor/compose/autoLayout.check.mjs`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

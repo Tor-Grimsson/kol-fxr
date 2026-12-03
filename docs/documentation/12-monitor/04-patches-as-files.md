@@ -2,7 +2,7 @@
 title: Patches as files
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: A Monitor patch is a library file of kind monitor. What it stores, how one is made, saved, exported, imported and opened, and where the 41 shipped examples are listed.
 tags:
@@ -44,7 +44,7 @@ A patch is a file in fxr's one library, of kind `monitor`. It lists on Home unde
 
 ## The stored shape
 
-`src/monitor/hooks/useLibraryStore.js` writes and reads it (`toFile`, `toItem`). A patch is one entry of the library's `preset` slot with `mode: 'monitor'`:
+A patch is one entry of the library's `preset` slot with `mode: 'monitor'`:
 
 ```json
 {
@@ -67,7 +67,7 @@ A patch is a file in fxr's one library, of kind `monitor`. It lists on Home unde
 | `patch.description` | Text kept with the patch |
 | `patch.data` | The patch itself, below |
 
-`patch.data` is what `snapshotPatch` in `src/monitor/hooks/usePatchFile.js` returns, the same object Export writes:
+`patch.data` is what `snapshotPatch` returns, the same object Export writes:
 
 | Key | What it holds |
 |---|---|
@@ -78,13 +78,13 @@ A patch is a file in fxr's one library, of kind `monitor`. It lists on Home unde
 | `on` | The ids of the modules that are on |
 | `description` | Only when set |
 
-The library's validator keeps `patch` whole (`src/editor/library/LibraryProvider.jsx`).
+The library's validator keeps `patch` whole.
 
 ## Making one
 
 | How | What happens |
 |---|---|
-| Home, Create, New patch | A file with Monitor's empty patch: a 1U row of Power, Perf and Patch, and two empty 3U rows, named Untitled (`createPatch` in `src/editor/pages/Home.jsx`). It opens on the rack |
+| Home, Create, New patch | A file with Monitor's empty patch: a 1U row of Power, Perf and Patch, and two empty 3U rows, named Untitled. It opens on the rack |
 | Save, on the Patch module | Writes the rack as a patch named after the case. The first Save makes a new file and puts its id in the address; later Saves write the same file |
 | Duplicate, on a Library card | A copy named `<name> copy`, yours, listed on Home |
 | Open file, with a Monitor export | A file from disk becomes a patch (see below) |
@@ -102,7 +102,7 @@ Import loads onto the rack and does not make a file. To keep it, Save.
 
 ## Autosave and versions
 
-A saved patch (an address of `#/monitor/<id>`) autosaves and keeps versions as an Editor file does. `src/monitor/rack/PatchAutosave.jsx` listens to the rack's one changed signal (`src/monitor/hooks/rackChanged.js`).
+A saved patch (an address of `#/monitor/<id>`) autosaves and keeps versions as an Editor file does. It listens to the rack's one changed signal.
 
 | Rule | Value |
 |---|---|
@@ -112,34 +112,34 @@ A saved patch (an address of `#/monitor/<id>`) autosaves and keeps versions as a
 | Version | The stored copy that is about to be replaced is kept first, at most one every 5 minutes, the newest 30 per file, in this browser's IndexedDB |
 | Version history | File menu under the wave mark, `Version history…`, disabled until the patch is saved. Restore puts a version on the rack, and autosave writes it |
 
-The mechanism is shared with every file: see [[../03-files-and-accounts/INDEX|files and accounts]]. The changed signal has a check, `src/monitor/hooks/rackChanged.check.mjs`, run with `node src/monitor/hooks/rackChanged.check.mjs`: a re-render with the same values makes no change, a knob write is one change, a new array is one, power on is one.
+The mechanism is shared with every file: see [[../03-files-and-accounts/INDEX|files and accounts]].The changed signal has a check: a re-render with the same values makes no change, a knob write is one change, a new array is one, power on is one.
 
 ## Home: Patches
 
-Home lists a patch under the place Patches: every file whose kind is `monitor` (`KIND.patches` in `src/editor/pages/Home.jsx`), as well as under Recents and in any folder. Its card shows the Monitor mark. Opening it goes to `#/monitor/<id>`. Create has the row New patch, and Open file… reads a patch from disk.
+Home lists a patch under the place Patches: every file whose kind is `monitor`, as well as under Recents and in any folder. Its card shows the Monitor mark. Opening it goes to `#/monitor/<id>`. Create has the row New patch, and Open file… reads a patch from disk.
 
 ## The Library: MONITOR
 
-The Library page has seven tabs, EDITOR, LABS, RANDOMISER, MORPH, MONITOR, TYPE and TUNER (`VIEWS` in `src/editor/library/files.js`). MONITOR lists the patches fxr ships: 41 cards, one for each named patch in `src/monitor/data/patches.js` except the two the rack uses itself, `ref` (a bare list of cables) and `empty` (the blank rack). 43 named patches less those two is 41.
+The Library page has seven tabs, EDITOR, LABS, RANDOMISER, MORPH, MONITOR, TYPE and TUNER. MONITOR lists the patches fxr ships: 41 cards, one for each named patch except the two the rack uses itself, `ref` (a bare list of cables) and `empty` (the blank rack). 43 named patches less those two is 41.
 
 ![[library-monitor-tab-examples.png]]
 *The MONITOR tab, grid view: each card is a shipped patch with its cover.*
 
 | Thing | What it is |
 |---|---|
-| The list | Built by `monitorList` in `src/editor/library/files.js` from `patches.js`; loaded when the Library is first opened (`loadMonitorPatches`), so the tab is empty until then |
+| The list | Built from the named patches; loaded when the Library is first opened, so the tab is empty until then |
 | A card | Name, and in the file rail its Modules and Cables counts |
 | Open | `#/monitor/<name>`, the patch by its name, not a file |
 | Duplicate | Makes your own file, `<name> copy` |
-| Download | Writes the portable file `<name>.kol.json` (`files/portable.js`), which Open file reads back as a patch |
+| Download | Writes a portable file named for the patch, which Open file reads back as a patch |
 
 The examples are, in the order the Library lists them: `init`, `morph`, `trail-spin`, `morph-wave`, `melody`, `breathing`, `pendulum`, `kraftwerk`, `seq-geo`, `color-cycle`, `color-steps`, `sh-color`, `matrix`, `rhythm`, `vca-pulse`, `metallic`, `echo-trail`, `wash`, `solarize`, `staircase`, `wire-color`, `system`, `70s`, `radial`, `modulator`, `magneto`, `genLofi`, `genHifi`, `consoleMixer`, `rutt-etra`, `slit-echo`, `raster`, `wireframe`, `dither`, `filter`, `life`, `lineGen`, `smx3`, `filmstrip`, `kaleidoscope`, `qvcaSynth`.
 
 ## Open file for a Monitor export
 
-Home's Open file… takes a `.json` that Monitor's Export wrote. `readPortable` in `src/editor/files/portable.js` calls a JSON a Monitor patch when it has no `page` key and has a `rows` or a `connections` array. The file is made into a patch named by its `name`, or by the file's name without `.json`, with the file's `description` and the whole export as `patch.data`; it goes into the folder on screen and opens on the rack.
+Home's Open file… takes a `.json` that Monitor's Export wrote. A JSON counts as a Monitor patch when it has no `page` key and has a `rows` or a `connections` array. The file is made into a patch named by its `name`, or by the file's name without `.json`, with the file's `description` and the whole export as `patch.data`; it goes into the folder on screen and opens on the rack.
 
-A card downloaded from the Library reads back too: since plan 77 1.4 the Library's download is the same portable `.kol.json` Home's download writes.
+A card downloaded from the Library reads back too: since plan 77 1.4 the Library's download is the same portable file Home's download writes.
 
 ## The sub-address
 
@@ -147,9 +147,21 @@ A card downloaded from the Library reads back too: since plan 77 1.4 the Library
 
 ## Where the rack came from
 
-The rack is kol-monitor's, copied into `src/monitor/` on 2026-11-28: the modules, the rack, the stage and the render loop. The kol-monitor repo and its site were not touched and fxr never writes to them. Left behind in kol-monitor: its own Home, Library, Settings and account sync, its module pages, and the starter patches it seeds as files. What was set aside from the copy is under `_local/retired/063-monitor-copy-left-out/`. The list of what was copied from where is in [[../../operations/05-sources/INDEX|sources]].
+The rack is kol-monitor's, copied in on 2026-11-28: the modules, the rack, the stage and the render loop. The kol-monitor repo and its site were not touched and fxr never writes to them. Left behind in kol-monitor: its own Home, Library, Settings and account sync, its module pages, and the starter patches it seeds as files. The list of what was copied from where is in [[../../operations/05-sources/INDEX|sources]].
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- `src/monitor/hooks/useLibraryStore.js` writes and reads a patch file (`toFile`, `toItem`).
+- `snapshotPatch` is in `src/monitor/hooks/usePatchFile.js`. The library validator keeps `patch` whole in `src/editor/library/LibraryProvider.jsx`.
+- The New patch file is made by `createPatch` in `src/editor/pages/Home.jsx`. The Patches place is `KIND.patches` there.
+- Autosave is `src/monitor/rack/PatchAutosave.jsx`, listening to `src/monitor/hooks/rackChanged.js`. Its check is `src/monitor/hooks/rackChanged.check.mjs`, run with `node src/monitor/hooks/rackChanged.check.mjs`.
+- The tabs are `VIEWS` in `src/editor/library/files.js`. The shipped patches are in `src/monitor/data/patches.js`; the list is `monitorList`, loaded by `loadMonitorPatches`.
+- The portable file is `<name>.kol.json`; Download writes it (`files/portable.js`). `readPortable` in `src/editor/files/portable.js` calls a JSON a Monitor patch when it has no `page` key and has a `rows` or a `connections` array.
+- The rack was copied into `src/monitor/`. What was set aside from the copy is under `_local/retired/063-monitor-copy-left-out/`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

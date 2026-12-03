@@ -2,7 +2,7 @@
 title: Response and expression
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What happens to a source's signal before it moves a slider (invert, smooth, curve, range, in that order), the Modulation card that sets them, and the expression language with its full prelude, plot and examples.
 tags:
@@ -38,7 +38,7 @@ A source gives a number from 0 to 1. Before that number moves a slider it is sha
 
 ## The response, in order
 
-`resolveMod` in `src/editor/params/resolve.js` runs the same four steps on every `mod` binding. Each step does nothing at its default, so a binding with no transform keys is the raw source mapped onto the range.
+`resolveMod` runs the same four steps on every `mod` binding. Each step does nothing at its default, so a binding with no transform keys is the raw source mapped onto the range.
 
 | Step | Key | Default | What it does |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Smoothing remembers the last value per binding, keyed on the binding object itse
 ![[modulation-card-flow-line-count.png]]
 *The Animation tab of Labs, Flow, with Line count bound to LFO, sine: the Inputs row, the Modulation card (Range 12 to 120, the row's own range, then Invert, Smooth, Curve, Rate, Phase), and the Modulate list, which reads the same binding as Breathe.*
 
-The Animation tab lists every row bound to a source in a **Modulation** section (`ModulationList` in `src/editor/labs/Params.jsx`, mounted by `src/editor/labs/Generative.jsx` for a generative layer's Animation tab). Keyframe bindings are not listed here; they live in the timeline ([[../08-motion/INDEX|motion]]). Each bound row is its name, its source, and:
+The Animation tab lists every row bound to a source in a **Modulation** section (on a generative layer's Animation tab). Keyframe bindings are not listed here; they live in the timeline ([[../08-motion/INDEX|motion]]). Each bound row is its name, its source, and:
 
 | Control | Key | Range | Shown for |
 |---|---|---|---|
@@ -75,7 +75,7 @@ The Editor's effect card has no Modulation card, because it draws no bind dot ([
 
 ## Expressions
 
-An Expression binding holds a formula in `transform.expr`. It is compiled once per distinct string (`compileExpr` in `src/editor/params/expr.js`) with `new Function`, no parser, and cached.
+An Expression binding holds a formula in `transform.expr`. It is compiled once per distinct string (`compileExpr`) with `new Function`, no parser, and cached.
 
 ```
 wave(t*2)         a sine, two cycles a second
@@ -107,7 +107,7 @@ bass*2 + 0.1      driven by the microphone
 | The text does not compile, or does not evaluate to a number | `ok: false`; the binding reads 0. A half-typed formula does no harm |
 | A runtime fault, or a result that is not a finite number | The last good value for that formula, or 0 before one exists |
 | A formula uses `level`, `bass`, `mid`, `high` or `rand` | Flagged `usesLive`: it is sampled every frame, even while paused |
-| Browser globals (`window`, `document`, `fetch`, `localStorage`, `navigator` and 14 others) | Shadowed, so a formula in a shared file cannot reach them (`src/editor/lib/sandbox.js`). This hides the names; it is not a real sandbox, and the file says so |
+| Browser globals (`window`, `document`, `fetch`, `localStorage`, `navigator` and 14 others) | Shadowed, so a formula in a shared file cannot reach them. This hides the names; it is not a real sandbox, and the code says so |
 
 ### The plot and the examples
 
@@ -126,7 +126,11 @@ Under the Expression box the card draws the formula across one loop (`ExprPlot`)
 
 A formula typed straight into a slider's number box binds the same way ([[02-binding-and-sources#Direct input on the value|binding and sources]]).
 
-## Code map
+## Build notes
+
+`resolveMod` and `makeSmoothingState` are in `src/editor/params/resolve.js`. The card, `ModulationList`, is in `src/editor/labs/Params.jsx` and mounted by `src/editor/labs/Generative.jsx`. `compileExpr` is in `src/editor/params/expr.js`. The shadowed globals are in `src/editor/lib/sandbox.js`.
+
+### Code map
 
 | File | Holds |
 |---|---|

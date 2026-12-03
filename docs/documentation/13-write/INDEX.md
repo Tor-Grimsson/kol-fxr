@@ -2,7 +2,7 @@
 title: Write
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: The Write screen: a text and code writer with a page, a zoom and a ruler, where a document is a library file.
 tags:
   - project/kol-fxr
@@ -33,7 +33,6 @@ Write is a document editor with two formats: Text, a word processor page saved a
 | | |
 |---|---|
 | Route | `#/write`, `#/write/<id>` (`#/write/new?d=<n>` is a new document before its first save) |
-| Entry | `src/editor/pages/Write.jsx` mounts `src/writer/Writer.jsx`, set up with the library as its client (`src/writer/fxrClient.js`) |
 | Formats | Text (stored as `html` or `txt`) and Code (stored as `md`, `js`, `jsx`, `ts`, `json`, `css`, `py`, `sh` or `yaml`) |
 | Page | Wrap, One up, Two up, with Paper, Ink and margins saved in the document |
 | A document | `write: { ext, source, title, page }` inside a library file with `mode: 'write'` |
@@ -49,7 +48,17 @@ Write is a document editor with two formats: Text, a word processor page saved a
 | [[04-the-page-and-zoom\|the page and zoom]] | Paper, Ink, margins, Wrap, One up, Two up, the ruler, the zoom and its menu, Settings defaults |
 | [[05-a-document-as-a-file\|a document as a file]] | The stored shape, creating, autosave and versions, Open file, export, the known limits |
 
-## Where things are
+## History
+
+- 2026-11-28: the writer was copied in from Folio (the kol-ds-ui app of that name) and laid out again on fxr's frame. Its own frame, masthead and search were cut; its shelves and documents became fxr's folders and files.
+
+## Build notes
+
+### Detail moved from the text
+
+- Entry: `src/editor/pages/Write.jsx` mounts `src/writer/Writer.jsx`, set up with the library as its client (`src/writer/fxrClient.js`).
+
+### Where things are
 
 | Path | What it holds |
 |---|---|
@@ -63,7 +72,3 @@ Write is a document editor with two formats: Text, a word processor page saved a
 | `src/writer/settings.js` | Per viewer settings in this browser |
 | `src/writer/route.jsx` | The writer's routes on fxr's hash |
 | `src/writer/writer.css` | The one styleset Text's page and Markdown's preview share |
-
-## History
-
-- 2026-11-28: the writer was copied in from Folio (the kol-ds-ui app of that name) and laid out again on fxr's frame. Its own frame, masthead and search were cut; its shelves and documents became fxr's folders and files.

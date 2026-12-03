@@ -2,7 +2,7 @@
 title: The File Screen
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The File screen at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
 tags:
@@ -85,7 +85,7 @@ Parameters, binding dots, bind sources and the timeline of a layer are [[../07-p
 
 ## The ten menus
 
-The wave mark in the app strip opens them: FXR, File, Edit, Layer, Text, Vector, Tools, View, Window, Help. They are data in `src/editor/shell/MenuBar.jsx`; each row that has a key shows it from the keymap.
+The wave mark in the app strip opens them: FXR, File, Edit, Layer, Text, Vector, Tools, View, Window, Help. Each row that has a key shows it.
 
 | Menu | Holds |
 |---|---|
@@ -104,11 +104,17 @@ The File menu's file rows and the autosave are [[../03-files-and-accounts/INDEX|
 
 ## How the screen is put together
 
-`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. They turn on layer model 3 and frames as objects, which are what the rest of this section describes. Inside, `EditorShell` lays out the left rail, the canvas, the right rail, the dock and the timeline. Under 768 px wide the canvas goes on top and takes what is left, the dock in the column under it, the timeline under that and both rails stack below, up to half the display height. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap.
+Two switches are on: layer model 3 and frames as objects, which are what the rest of this section describes. The left rail, the canvas, the right rail, the dock and the timeline are laid out as one frame. Under 768 px wide the canvas goes on top and takes what is left, the dock in the column under it, the timeline under that and both rails stack below, up to half the display height. The canvas routes the pointer and runs every key from the keymap.
 
-The state is one store, `ComposeStateProvider` in `src/editor/compose/state.jsx`: the pages, the layers, the selection, the undo history. Every write goes through it, and one gesture is one undo step.
+The state is one store: the pages, the layers, the selection, the undo history. Every write goes through it, and one gesture is one undo step.
 
-## Code map
+## Build notes
+
+### Screen and store
+
+`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. Inside, `EditorShell` lays out the left rail, the canvas, the right rail, the dock and the timeline. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap. The state is `ComposeStateProvider` in `src/editor/compose/state.jsx`. The ten menus are data in `src/editor/shell/MenuBar.jsx`; each row that has a key shows it from the keymap.
+
+### Code map
 
 | File | What it holds |
 |---|---|

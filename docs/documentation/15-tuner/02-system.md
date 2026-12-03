@@ -2,7 +2,7 @@
 title: System (Generate)
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "System, the Tuner's Generate tool: a mark built from a few measures, its 29 settings, the 24 rolls and the six handles."
 tags:
@@ -85,7 +85,7 @@ The right rail in Generate has 32 rows: 28 of the 29 settings of the table below
 
 ## System's 29 settings
 
-Read from `systemSpec` in `src/tune/engine/specs.js`. The Step column is the slider's step; blank where the control has none.
+Read from the engine's system settings table. The Step column is the slider's step; blank where the control has none.
 
 | Section | Setting | Control | Range or options | Step | Default |
 |---|---|---|---|---|---|
@@ -121,7 +121,7 @@ Read from `systemSpec` in `src/tune/engine/specs.js`. The Step column is the sli
 
 The board draws the form in the construction style's own colours, so `palette`, `ink` and `ground` do not recolour it. They colour the form's cover picture, the Preview and the 24 rolls; `custom` takes `ink` and `ground`. The export frame has its own colours ([[06-export|export]]). `size` scales the mark. `math` switches the numbers on and off, `construction` the circles and arms, `keylines` the 24-unit keylines. `fill` is carried from the canvas the engine came from; only that canvas's seed tiles read it, so its row is left out of the panel.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -131,3 +131,7 @@ The board draws the form in the construction style's own colours, so `palette`, 
 | `src/tune/engine/specs.js` | `systemSpec`, the 29 settings; `systemHelp` |
 | `src/tune/TunePanel.jsx` | `SYSTEM_START` (the starts), `SystemPanel`, `SystemRolls`, `systemDragWrite`, `systemWrite` |
 | `src/tune/Board.jsx` | The six handles and their drag |
+
+### Where the table is
+
+The 29 settings are read from `systemSpec` in `src/tune/engine/specs.js`.

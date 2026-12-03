@@ -2,7 +2,7 @@
 title: Selection and the Layer Menu
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How layers are selected, moved and nudged on the canvas, snapping, and every row of the right-click menu on a layer, on a Layers row and on empty canvas.
 tags:
@@ -60,7 +60,7 @@ The nudge coalesces: arrow presses that follow within 600 ms are one undo entry.
 
 ## The layer menu
 
-Right-click a layer on the canvas or a row in Layers. A layer outside the selection is selected first. One host (`LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`) answers both; the row's menu adds Rename.
+Right-click a layer on the canvas or a row in Layers. A layer outside the selection is selected first. One menu answers both; the row's menu adds Rename.
 
 Read from the running app on a rectangle in a frame, 22 rows in 6 groups:
 
@@ -93,7 +93,11 @@ Rules the menu keeps:
 - Copy properties keeps the look only: colour, opacity, blend and every key that starts with `fill` or `stroke`. Paste properties writes those and clears the look keys the source lacks. One set is held per session.
 - Copy as SVG appears for a shape or path without an image fill and puts the layer alone, at the origin, as SVG text on the system clipboard.
 
-## Code map
+## Build notes
+
+The one menu host is `LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`. The 22 rows were read from the running app on a rectangle in a frame.
+
+### Code map
 
 | File | What it holds |
 |---|---|

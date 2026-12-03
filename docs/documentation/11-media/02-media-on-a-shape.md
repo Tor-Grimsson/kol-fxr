@@ -2,7 +2,7 @@
 title: Media on a shape
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How a picture, a clip or the camera reaches a layer under layer model 3: as an Image or Video paint on a rectangle, with the modes, the trim and clip knobs, crop, and what is stored for each.
 tags:
@@ -45,7 +45,7 @@ sources:
 
 # Media on a shape
 
-Under layer model 3 there is no photo layer to make in the Editor. A picture or a clip is a paint: the rectangle the Rectangle tool draws, with an **Image** or **Video** paint in its Fill. Every door that used to make a photo layer (Insert image, a dropped or pasted file, the Media picker, a file or draft from before) now makes that rectangle (`layerModel.js`, `FILL_TYPES`). The paint holds what the photo layer held: `{ type: 'image' | 'video', src, srcType, mode, fit, imgX, imgY, imgW, imgH }`. The paint kinds in the Fill picker are Solid, Gradient, Pattern, Image and Video ([[../04-editor/07-paints-and-stroke|paints and stroke]]).
+Under layer model 3 there is no photo layer to make in the Editor. A picture or a clip is a paint: the rectangle the Rectangle tool draws, with an **Image** or **Video** paint in its Fill. Every door that used to make a photo layer (Insert image, a dropped or pasted file, the Media picker, a file or draft from before) now makes that rectangle. The paint holds what the photo layer held: its source, mode, fit and crop rectangle. The paint kinds in the Fill picker are Solid, Gradient, Pattern, Image and Video ([[../04-editor/07-paints-and-stroke|paints and stroke]]).
 
 ## How each source reaches a layer
 
@@ -56,7 +56,7 @@ Under layer model 3 there is no photo layer to make in the Editor. A picture or 
 | Picture or clip from the library | Fill picker, `Library…`; the media picker | The bucket's URL through the proxy, `/media/<key>` for R2 ([[04-the-media-library\|the library]]) |
 | Camera | None in the Editor | `srcType: 'webcam'` and no `src` |
 
-The camera is set in Labs and in the Randomiser, on their one layer (`Camera` on the source card, `Webcam` in the File window). The renderers draw a webcam paint wherever it sits (`paintSlot.js`, `paintDraws`), but the Editor's Fill picker has no Camera kind.
+The camera is set in Labs and in the Randomiser, on their one layer (`Camera` on the source card, `Webcam` in the File window). The renderers draw a webcam paint wherever it sits, but the Editor's Fill picker has no Camera kind.
 
 ## The modes
 
@@ -65,13 +65,13 @@ The camera is set in Labs and in the Randomiser, on their one layer (`Camera` on
 | Image | `Fill`, `Fit`, `Crop`, `Tile`. Crop is offered where the canvas can crop the paint; Tile adds a size slider, 2 to 100 percent |
 | Video | `Fill`, `Fit` |
 
-Fill covers the box (the schema's `cover`), Fit shows all of it (`contain`). Where the picture sits is worked out in one place, `mediaBox` in `build.js`: the crop window when there is one, else the fit centred, or the box when the fit is `fill`. The canvas and the export both use it.
+Fill covers the box (the schema's `cover`), Fit shows all of it (`contain`). Where the picture sits is worked out in one place: the crop window when there is one, else the fit centred, or the box when the fit is `fill`. The canvas and the export both use it.
 
-**Crop** draws on the canvas: pressing Crop sends `kol:enter-crop` and `CanvasArea` opens `CropOverlay`, with a faint ghost of what lies outside the crop. It writes the picture's draw rectangle, `imgX`, `imgY`, `imgW`, `imgH`, in the box's own pixels, and the box clips it. A cropped picture ignores filters: the filter paths need an uncropped source (`imgW == null`).
+**Crop** draws on the canvas: pressing Crop opens the crop overlay, with a faint ghost of what lies outside the crop. It writes the picture's draw rectangle, `imgX`, `imgY`, `imgW`, `imgH`, in the box's own pixels, and the box clips it. A cropped picture ignores filters: the filter paths need an uncropped source (`imgW == null`).
 
 ## Clips
 
-A clip is not a movie file played on its own. It plays with the transport: play and pause follow the clock, and stop or rewind snaps it back to its trim-in. The knobs live in the photo schema (`params/schemas/photo.js`):
+A clip is not a movie file played on its own. It plays with the transport: play and pause follow the clock, and stop or rewind snaps it back to its trim-in. The knobs are:
 
 | Knob | Range | Default | Notes |
 |---|---|---|---|
@@ -83,7 +83,7 @@ A clip is not a movie file played on its own. It plays with the transport: play 
 | Muted | on or off | on | Video only |
 | Mirror | on or off | on | Camera only: the selfie flip, applied before filters |
 
-Those rows are shown in Labs (`labs/Effect.jsx` lists `PHOTO_SCHEMA`). The Editor's Video paint offers Fill and Fit only, and writes no trim, so a clip made there plays whole, looped and muted.
+Those rows are shown in Labs. The Editor's Video paint offers Fill and Fit only, and writes no trim, so a clip made there plays whole, looped and muted.
 
 | Trim state | What plays |
 |---|---|
@@ -93,27 +93,36 @@ Those rows are shown in Labs (`labs/Effect.jsx` lists `PHOTO_SCHEMA`). The Edito
 
 Under Muted: React drops the `muted` attribute, and Chrome refuses a script's `play()` without it, so the element re-asserts it.
 
-Pictures and clips go through one of three drawing paths: plain (an `<img>` or `<video>`, no canvas cost), canvas-filtered (`FilteredPhotoLayer`, the source drawn to a canvas and run through the filter chain) and GL-filtered (`EngineFilterLayer`, a terminal engine). The filter paths, and why a video's source is rebuilt every tick, are in [[../06-effects/INDEX|effects]].
+Pictures and clips go through one of three drawing paths: plain (a picture or video element, no canvas cost), canvas-filtered (the source drawn to a canvas and run through the filter chain) and GL-filtered (a terminal engine). The filter paths, and why a video's source is rebuilt every tick, are in [[../06-effects/INDEX|effects]].
 
 ## The camera
 
-A camera needs a `MediaStream`, which cannot be saved in a file or a history step. The layer carries only `srcType: 'webcam'`; `lib/webcam.js` keeps the stream by layer id. `ensureWebcam(id)` asks once (a second call joins the first request, so there is one prompt), `getWebcamStream(id)` reads it, `stopWebcam(id)` stops the tracks and the camera light. `LayerRenderer` starts and stops it above the drawing path, so changing the layer's filters does not drop it. The camera is always live: it does not follow play and pause.
+A camera needs a `MediaStream`, which cannot be saved in a file or a history step. The layer carries only `srcType: 'webcam'`; the app keeps the stream by layer id. It asks once (a second request joins the first, so there is one prompt), and stopping it stops the tracks and the camera light. Changing the layer's filters does not drop it. The camera is always live: it does not follow play and pause.
 
 ## What is stored, and where
 
 | What | Where | Survives reload |
 |---|---|---|
-| A picture from a drop, the File window or Labs | A data URL in the file, long side 2048 at most, webp at 0.85 (`stillUpload.js`). GIF and SVG are kept as they came | Yes, and in a synced file |
+| A picture from a drop, the File window or Labs | A data URL in the file, long side 2048 at most, webp at 0.85. GIF and SVG are kept as they came | Yes, and in a synced file |
 | A picture from `Choose image…` or Insert image | A data URL of the file as it was, not resized | Yes |
-| A clip from the computer | `blob:` URL plus the bytes in IndexedDB `kol-editor-clips`, store `clips`, keyed by the layer's id (`<id>:<slot>` for a stroke or a fill row) | Yes: on restore a fresh URL is made from the stored bytes |
+| A clip from the computer | `blob:` URL plus the bytes kept in the browser, keyed by the layer's id | Yes: on restore a fresh URL is made from the stored bytes |
 | A clip or picture from the library | The proxied URL | Yes, it is a URL |
 | The camera | Nothing | The layer stays; the stream is asked for again |
 
-`clipStore.js` functions: `saveClip`, `loadClip`, `deleteClip` (when a layer is deleted), `gcClips` (on load, drops every clip no restored layer owns) and `hydrateVideoClips`. Only `blob:` sources are stored. Storage failing (private mode, quota) is silent: the clip just does not survive.
+The saved bytes go when a layer is deleted, and on load any clip no restored layer owns is dropped. Only `blob:` sources are stored. Storage failing (private mode, quota) is silent: the clip just does not survive.
 
 In a still export a picture is written into the file as data, and a clip is written as its current frame ([[../10-export/04-formats|export formats]]).
 
-## Code map
+## Build notes
+
+- The photo is a rectangle with an Image or Video paint (`FILL_TYPES`, `layerModel.js`): `{ type: 'image' | 'video', src, srcType, mode, fit, imgX, imgY, imgW, imgH }`. The webcam paint is drawn by `paintSlot.js` (`paintDraws`).
+- `mediaBox` in `build.js` places the picture. Crop sends `kol:enter-crop`; `CanvasArea` opens `CropOverlay`.
+- Clip knobs are in `params/schemas/photo.js`; Labs lists `PHOTO_SCHEMA` in `labs/Effect.jsx`.
+- Drawing paths: `FilteredPhotoLayer` and `EngineFilterLayer` in `LayerRenderer.jsx`.
+- The camera stream is `lib/webcam.js`: `ensureWebcam(id)`, `getWebcamStream(id)`, `stopWebcam(id)`; `LayerRenderer` starts and stops it above the drawing path.
+- A dropped picture is resized by `stillUpload.js`. A clip's bytes are in IndexedDB `kol-editor-clips`, store `clips`, keyed by the layer id (`<id>:<slot>` for a stroke or a fill row). `clipStore.js`: `saveClip`, `loadClip`, `deleteClip`, `gcClips`, `hydrateVideoClips`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

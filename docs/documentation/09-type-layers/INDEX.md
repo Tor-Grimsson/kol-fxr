@@ -2,7 +2,7 @@
 title: Type layers
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "Type as layers in the Editor: the text layer, kinetic type and Para Type. Not the Type screen."
 tags:
   - project/kol-fxr
@@ -51,7 +51,9 @@ Three kinds of layer set type in the Editor. (Their layer rows are in [[../04-ed
 | Edited in | Typography and Type settings | Generate, Style, Animation tabs | Generate, Style, Animation tabs |
 | Leaves as | Glyph outlines (Inter, Malromur), else HTML in a `foreignObject` | The live SVG, fonts inline | Flatten to vector: shapes |
 
-## Where things are
+## Build notes
+
+### Where things are
 
 | Folder | What it holds |
 |---|---|

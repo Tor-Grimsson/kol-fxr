@@ -2,7 +2,7 @@
 title: Labs
 type: guide
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The Labs screen at #/labs, one generator or effect on a stage with a left rail that picks it and a right rail that tunes it; what is on screen, the keys, what it saves and how a file of it opens.
 tags:
@@ -54,22 +54,21 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 | | |
 |---|---|
 | Route | `#/labs`, the fifth tile of the app strip (icon globe). Alt and 4 jumps to it |
-| Screen file | `src/editor/pages/Labs.jsx`, with its parts in `src/editor/labs/` |
 | File kind | `labs`: a saved Labs file stores `mode: 'labs'` |
 | One layer | the stage holds one layer; a pick swaps it, it never stacks |
-| Draft | its own slot, `kol.editor.labs-draft`, never the Editor's |
+| Draft | its own slot, never the Editor's |
 | On a phone | opens on a start picker card instead of a rail; see Phone below |
 
 ## The screen
 
-| Part | What it is | File |
-|---|---|---|
-| Left rail | the picker: Color, Effects, Generative, Vector, Composition, then a Randomiser row | `labs/catalog.js`, `labs/useCatalog.js` |
-| Stage | the output of the one layer, with its on-canvas editors | `labs/Stage.jsx` |
-| Right rail | the open lab's title (type, then family), the preset name, tabs and settings | `pages/Labs.jsx` |
-| Transport bar | play and pause, rewind, stop, time, loop switch and length, Undo, Redo, Output, File, hide the rails | `labs/Transport.jsx` |
-| Top of right rail | Preview and Export | `labs/LabsWindows.jsx` |
-| Windows | Output, File, Shortcuts, Settings, Media, the bake, Files | `labs/LabsWindows.jsx` |
+| Part | What it is |
+|---|---|
+| Left rail | the picker: Color, Effects, Generative, Vector, Composition, then a Randomiser row |
+| Stage | the output of the one layer, with its on-canvas editors |
+| Right rail | the open lab's title (type, then family), the preset name, tabs and settings |
+| Transport bar | play and pause, rewind, stop, time, loop switch and length, Undo, Redo, Output, File, hide the rails |
+| Top of right rail | Preview and Export |
+| Windows | Output, File, Shortcuts, Settings, Media, the bake, Files |
 
 ### Left rail
 
@@ -101,7 +100,7 @@ On a loop, Generate holds Type, Category and Preset, each a stepper with the pre
 
 ## Keys
 
-Space plays and pauses. In Labs only (`useLabsKeys`, `Labs.jsx`):
+Space plays and pauses. In Labs only:
 
 | Key | Does |
 |---|---|
@@ -120,7 +119,7 @@ Space plays and pauses. In Labs only (`useLabsKeys`, `Labs.jsx`):
 
 ## What it saves
 
-Labs has its own draft slot, `kol.editor.labs-draft` (`LABS_DRAFT_KEY`). A file saved from Labs is written to the file library with `mode: 'labs'` (`buildSpec` in `src/editor/compose/useComposeFile.js`); the Randomiser writes the same kind. The Library lists a Labs tab: 655 files, one per loop preset (565) and per kinetic preset (90), the pool built in `src/editor/library/files.js`. A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick with `replaceState` (`app/labsAddress.js`), so Back leaves Labs instead of walking presets.
+Labs has its own draft slot. A file saved from Labs is written to the file library as a Labs file; the Randomiser writes the same kind. The Library lists a Labs tab: 655 files, one per loop preset (565) and per kinetic preset (90). A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick in the address without adding a history step, so Back leaves Labs instead of walking presets.
 
 New motion on Home makes an empty Labs file and opens `#/labs`.
 
@@ -128,7 +127,25 @@ New motion on Home makes an empty Labs file and opens `#/labs`.
 
 Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is not the phone's Generate screen: on a phone the app opens on the landing (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
 
-## Code map
+## History
+
+- 2026-11-29: new. Labs had no doc; its parts were described under the retired Parameters panel.
+
+## Build notes
+
+Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key `kol.editor.labs-draft` (`LABS_DRAFT_KEY`, in `useLabsBoot.js`). Saved file kind `mode: 'labs'`, written by `buildSpec` in `src/editor/compose/useComposeFile.js`. The 655-file pool is built in `src/editor/library/files.js`. The deep link is written with `replaceState` in `src/editor/app/labsAddress.js`. Keys are wired in `useLabsKeys.js` and `Labs.jsx`.
+
+### Screen parts
+
+| Part | File |
+|---|---|
+| Left rail | `labs/catalog.js`, `labs/useCatalog.js` |
+| Stage | `labs/Stage.jsx` |
+| Right rail | `pages/Labs.jsx` |
+| Transport bar | `labs/Transport.jsx` |
+| Preview, Export, Windows | `labs/LabsWindows.jsx` |
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -150,7 +167,3 @@ Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose ro
 | `src/editor/labs/presetStep.js` | step and random levels |
 | `src/editor/app/labsAddress.js` | the `?preset=` deep link |
 | `src/editor/app/LabsStartPicker.jsx` | the phone's start picker |
-
-## History
-
-- 2026-11-29: new. Labs had no doc; its parts were described under the retired Parameters panel.

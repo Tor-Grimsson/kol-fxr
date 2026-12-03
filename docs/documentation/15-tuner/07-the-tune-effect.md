@@ -2,7 +2,7 @@
 title: The Tune effect
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Tuner's board in place on a shape in the Editor (Effects, Tune) and on a letter in Type: how it opens, what Done writes, Open in Tuner."
 tags:
@@ -39,11 +39,11 @@ related:
 
 The Tuner's board and panels, used in place on one form that belongs to another screen. Two screens feed it: the Editor feeds it a shape, Type feeds it a letter. The Tuner screen is the third place it opens ([[01-the-screen|the screen]]). The Effects menu the Editor adds it from is described in [[../06-effects/INDEX|Effects]]; the lab a letter comes from is [[../14-type/INDEX|Type]].
 
-| Place | Opens from | Feeds in | Done writes | Code |
-|---|---|---|---|---|
-| The Tuner screen | The Tuner tile, `#/tune` | A new form, a file, a handed form | Nothing to hand out: it saves as it goes | `src/tune/TunerScreen.jsx` |
-| A shape in the Editor | Effects, Tune | The shape's outline | The shape's Tune row | `src/editor/shell/tune/TuneMode.jsx` |
-| A letter in Type | Tune in the letter section | The letter's outline | The letter's drawn outline | `src/typelab/tuneLetter.js`, `src/typelab/TypeScreen.jsx` |
+| Place | Opens from | Feeds in | Done writes |
+|---|---|---|---|
+| The Tuner screen | The Tuner tile, `#/tune` | A new form, a file, a handed form | Nothing to hand out: it saves as it goes |
+| A shape in the Editor | Effects, Tune | The shape's outline | The shape's Tune row |
+| A letter in Type | Tune in the letter section | The letter's outline | The letter's drawn outline |
 
 In both feeds the mode is the same: the board over the canvas, and the right rail swapped for the Tune rail. That rail has the title Tune (with a chevron), Cancel and Done, the Generate and Modify tabs and the panels ([[02-system|System]], [[03-the-tuner|the Tuner]]), with the 24 rolls under System's panel. Escape cancels, H shows the form alone, Cmd+Z undoes a change of settings. While it is up, the screen's own keys stand down except inside the rail.
 
@@ -80,7 +80,7 @@ In the Tune rail, click the title Tune. The menu lists the library's tuned forms
 
 The result is fitted to the letter's own ink box, so the letter keeps its place and metrics. A tuned letter is a drawn outline: the parameters stop moving it ([[../14-type/INDEX|Type]]).
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -92,3 +92,11 @@ The result is fitted to the letter's own ink box, so the letter keeps its place 
 | `src/typelab/tuneLetter.js` | Type's feed: `letterForm` (the letter in), `tunedContours` (the result out) |
 | `src/typelab/TypeScreen.jsx` | `openTune` and `tuneDone`, the letter's override |
 | `src/typelab/RailSections.jsx` | The Tune row and the Reset buttons in the letter section |
+
+### Which file feeds which place
+
+| Place | Code |
+|---|---|
+| The Tuner screen | `src/tune/TunerScreen.jsx` |
+| A shape in the Editor | `src/editor/shell/tune/TuneMode.jsx` |
+| A letter in Type | `src/typelab/tuneLetter.js`, `src/typelab/TypeScreen.jsx` |

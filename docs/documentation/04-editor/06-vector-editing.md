@@ -2,7 +2,7 @@
 title: Vector Editing
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: Editing inside a path: how to enter and leave, the eight tools of the vector strip, points, handles and handle modes, painting areas, variable width, the Vector section, and the shape builder.
 tags:
@@ -34,7 +34,7 @@ sources:
 
 # Vector Editing
 
-Vector editing is working on the nodes of one path: its anchors, its handles, its segments. It happens on the File screen, over the canvas, with a floating tool strip above the dock and a Vector section in the right rail. A path is a layer of type `path` with `nodes`, each `{ x, y, in, out }` in layer-local units (`in` and `out` are the handle ends, absolute, or null for none), plus optional `holes`, `closed`, `widths` and `regions`.
+A path is a layer of type `path` with `nodes`, each `{ x, y, in, out }` in layer-local units (`in` and `out` are the handle ends, absolute, or null for none), plus optional `holes`, `closed`, `widths` and `regions`.
 
 ![[editor-vector-edit-path-nodes-strip.png]]
 *A path in edit. The middle anchor is selected (filled). The strip above the dock: Move, Lasso, Paint, Bend, Cut, Erase, More and the close button. The right rail shows Vector in place of Position and Layout.*
@@ -73,9 +73,9 @@ Keys inside edit, all captured before the editor's own: `Escape` leaves; arrows 
 | Handle end | The node's `in` or `out`. Drawn as a 7 px diamond |
 | Handle mode | Per node, `mode`: `none` (the two handles are independent), `angle` (the other keeps its length and turns to stay opposite), `mirror` (the other mirrors angle and length; the default) |
 | Break for one drag | Alt while dragging a handle treats the mode as `none` for that drag |
-| Corner radius | Per node, `radius`; the rounding is drawn by `pathD`, the node count never changes |
+| Corner radius | Per node, `radius`; the rounding is drawn along the path, the node count never changes |
 | After every change | The path is re-origined so its box starts at 0,0 and the layer's x, y, w, h match the drawn curve; a live drag skips this so the origin does not jitter |
-| Undo | One drag is one undo entry (`beginTransaction`, `commitTransaction`) |
+| Undo | One drag is one undo entry |
 
 ## The Vector section
 
@@ -92,7 +92,7 @@ While at least one node is selected, the right rail shows Vector where Position 
 
 | Feature | Stored as | Rule |
 |---|---|---|
-| Paint | `layer.regions = [{ x, y, color }]` | A region is a seed point inside an area plus a colour. The area is found again from the path each time it draws, so it follows the nodes; a seed outside every area draws nothing. A press fills with the path's fill colour (light grey `#D9D9D9` if the path has none). The areas come from paper.js, through `src/editor/compose/boolean-ops.js` |
+| Paint | `layer.regions = [{ x, y, color }]` | A region is a seed point inside an area plus a colour. The area is found again from the path each time it draws, so it follows the nodes; a seed outside every area draws nothing. A press fills with the path's fill colour (light grey `#D9D9D9` if the path has none) |
 | Variable width | `layer.widths = [{ at, w }]` | `at` is the segment index plus the position inside it, `w` the full width there. A width point shows a dot on the line and one on each edge: drag an edge dot to change the width, the middle dot to slide it along, Alt-click to remove it. The ends keep the stroke's weight unless a point sits on one. A path with widths is drawn and exported as the outline of the stroke, filled |
 | Width profile | the same `widths` | The stroke settings window writes the Uniform, Taper and Lens profiles into it ([[07-paints-and-stroke\|paints and stroke]]) |
 
@@ -110,9 +110,15 @@ Every gesture rewrites the selected layers as plain paths, one per area left, in
 
 ## What the maths is checked by
 
-`src/editor/compose/vector/pathMath.check.mjs` asserts: the box of a path is the drawn curve's (20 random paths, open and closed, within 0.05); a bent segment's grabbed point moves by exactly the drag; a cut of a closed 4-node ring is one open path and of an open path two, and an erased segment opens a ring; a width point of 40 on a 400-long weight-2 stroke is 40 in the middle and 2 at the ends; a corner radius of 20 on a 100 square draws an arc of radius 20 and keeps 4 nodes; a taper profile is full width at the start and 0 at the end, and flipped it reverses; a rounded node between a straight side and a curved one meets both at a tangent. Run it with `node src/editor/compose/vector/pathMath.check.mjs`.
+A check asserts: the box of a path is the drawn curve's (20 random paths, open and closed, within 0.05); a bent segment's grabbed point moves by exactly the drag; a cut of a closed 4-node ring is one open path and of an open path two, and an erased segment opens a ring; a width point of 40 on a 400-long weight-2 stroke is 40 in the middle and 2 at the ends; a corner radius of 20 on a 100 square draws an arc of radius 20 and keeps 4 nodes; a taper profile is full width at the start and 0 at the end, and flipped it reverses; a rounded node between a straight side and a curved one meets both at a tangent.
 
-## Code map
+## Build notes
+
+- Undo is `beginTransaction` and `commitTransaction`; the rounding is drawn by `pathD`.
+- The paint areas come from paper.js, through `src/editor/compose/boolean-ops.js`.
+- Run the check with `node src/editor/compose/vector/pathMath.check.mjs`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

@@ -2,7 +2,7 @@
 title: Parameters and binding
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How a parameter is declared and drawn (the schema and its controls), how any slider is bound to keyframes or a live source through the bind dot, how the signal is shaped, and where each of these sits on screen.
 tags:
@@ -51,7 +51,7 @@ Every adjustable thing in a generator or an effect is a **parameter**: a name, a
 | Labs (`#/labs`) | Generate and Style tabs, and the Effect tab | Animation tab |
 | Layer Effects window | Controls, with the dot | none |
 
-The rail's rows, the dot and the Modulation card are all one set of components in `src/editor/labs/Params.jsx`, used by the Editor and by Labs.
+The rail's rows, the dot and the Modulation card are all one set of components, used by the Editor and by Labs.
 
 ## The docs
 
@@ -63,7 +63,11 @@ The rail's rows, the dot and the Modulation card are all one set of components i
 
 The transport (play, loop length, rewind) and the keyframe timeline are in [[../08-motion/INDEX|motion]]; a keyframe is one of the three shapes a value can take, but editing keys is there.
 
-## Where things are
+## Build notes
+
+The shared components are in `src/editor/labs/Params.jsx`.
+
+### Where things are
 
 | Folder | Holds |
 |---|---|
@@ -72,6 +76,6 @@ The transport (play, loop length, rewind) and the keyframe timeline are in [[../
 | `src/editor/labs/Params.jsx` | The live controls: `ParamList`, `BindDot`, `ModulateList`, `InputList`, `ModulationList`, `ExprPlot` |
 | `src/editor/shell/properties/Parameters.jsx` | The Editor's Parameters body, which hands a layer's schema to the above |
 
-## Not mounted
+### Not mounted
 
 The older controls (`params/AutoControls.jsx`, `ModulationEditor.jsx`, `FunctionPlot.jsx`, `BindDot.jsx`) and the panels that drew them (`EffectsPanel.jsx`, `LoopFields.jsx`, `TextPanel.jsx`), which no screen drew, left the tree with plan 77 W1 for `_local/retired/080-w1-dead-code/`. `src/editor/labs/Params.jsx` is what the screens draw.

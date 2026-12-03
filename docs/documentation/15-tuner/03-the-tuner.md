@@ -2,7 +2,7 @@
 title: The Tuner (Modify)
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Tuner, the Modify tool: what tuning a form means, its presets, the simple and the advanced panel, effect as a percent, and its 32 settings."
 tags:
@@ -77,7 +77,7 @@ The settings in the sections Follow the form, Ladder, Curves and Corners start u
 
 ## The Tuner's 32 settings
 
-Read from `tunerAdvancedSpec` in `src/tune/engine/specs.js`. The Step column is the slider's step; blank where the control has none. The Default column is the engine's own: `effect` is 1 here and 100% on the panel, `preset` is `faithful` here and `golden` on the panel, and the four tuning sections show the preset's value until moved.
+Read from the engine's advanced settings table. The Step column is the slider's step; blank where the control has none. The Default column is the engine's own: `effect` is 1 here and 100% on the panel, `preset` is `faithful` here and `golden` on the panel, and the four tuning sections show the preset's value until moved.
 
 | Section | Setting | Control | Range or options | Step | Default |
 |---|---|---|---|---|---|
@@ -132,7 +132,7 @@ At the foot of the right rail, in both tabs. The board never writes a sentence o
 
 Those are the rows for the library mark flow-01 on the golden preset. If a combination cannot be drawn, a row says so and the last form that worked stays on the board. In Generate the Readout carries the harmony's name when it is a sentence.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -141,3 +141,7 @@ Those are the rows for the library mark flow-01 on the golden preset. If a combi
 | `src/tune/TunePanel.jsx` | `TUNER_START`, `TunerPanel`, `SIMPLE`, the effect percent (`shownBoard`, `keptBoard`) |
 | `src/tune/tune.js` | `engineSettings` (the stamps and renames on open), `boardView`, `readoutOf` |
 | `src/tune/TuneMode.jsx` | The panels and the Readout |
+
+### Where the table is
+
+The 32 settings are read from `tunerAdvancedSpec` in `src/tune/engine/specs.js`.

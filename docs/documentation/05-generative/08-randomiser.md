@@ -2,7 +2,7 @@
 title: The Randomiser
 type: guide
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The Randomiser screen at #/randomiser, a short flow that puts a random generator or an effect on a stage and rolls it; its three cards, its live panel with four tabs, what it keeps and what a phone gets.
 tags:
@@ -45,9 +45,8 @@ The Randomiser is a simplified Labs. You pick a generator, or an image or video 
 | | |
 |---|---|
 | Route | `#/randomiser`, the seventh tile of the app strip (icon refresh). Alt and 5 jumps to it |
-| Screen file | `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/` |
 | File kind | `randomiser` is a Library tab and a mark on Home; a file saved from this screen is stored with `mode: 'labs'` |
-| Session | ephemeral: `persistDraft={false}`, no draft, nothing autosaved, a reload starts over |
+| Session | ephemeral: no draft, nothing autosaved, a reload starts over |
 | Stage | 4:5 at first, letterboxed in the room the panel leaves |
 | Way in | the app strip, the Randomiser row at the foot of Labs' rail, Command K, the narrow-window card of the Editor, the carousel on the landing |
 
@@ -81,15 +80,23 @@ R resets and Shift R rolls everything with the effect chain, the same keys as La
 
 ## What it keeps
 
-Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both (`buildSpec`, `src/editor/compose/useComposeFile.js`). The Library has a Randomiser tab listing the same 655 preset pool as Labs (565 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
+Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 655 preset pool as Labs (565 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
 
 ## A phone
 
-A phone does not open on the Randomiser. The app opens on the landing (`#/home/start`) on every width, and the landing's app carousel lists Labs, Morph and Randomiser as three apps (`AppCarousel.jsx`). What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (`PhoneNav` leaves out `/randomiser`), and a small mark in the stage's top left opens the main menu because the app strip steps aside.
+A phone does not open on the Randomiser. The app opens on the landing (`#/home/start`) on every width, and the landing's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the app strip steps aside.
 
 The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", with the line "Labs and the randomiser work at this size." and two doors, Labs and Randomiser.
 
-## Code map
+## History
+
+- 2026-11-29: new. The code header of the Kolbox view still says a phone opens on the Randomiser; the code opens the landing.
+
+## Build notes
+
+Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. The session is ephemeral through `persistDraft={false}`. The save names Labs through `buildSpec` in `src/editor/compose/useComposeFile.js`. The carousel is `src/editor/mobile/screens/AppCarousel.jsx`; `PhoneNav` (`src/editor/app/PhoneNav.jsx`) leaves out `/randomiser`. The stale header is in `src/editor/KolboxView.jsx`.
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -101,7 +108,3 @@ The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", 
 | `src/editor/generate/labsGenerate.js` | `randomGenerate`, `rollGenerate`, `generatePatch` |
 | `src/editor/params/rolls.jsx` | the roll functions the buttons call |
 | `src/editor/app/GateNarrow.jsx` | the Editor's narrow-window card with the Randomiser door |
-
-## History
-
-- 2026-11-29: new. The `KolboxView.jsx` header still says a phone opens on the Randomiser; the code opens the landing.

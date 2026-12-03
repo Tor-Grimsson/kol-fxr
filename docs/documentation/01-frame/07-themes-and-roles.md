@@ -2,7 +2,7 @@
 title: Themes and roles
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The two themes and the system setting, where each is chosen and kept, and the colour roles, type roles, sizes and radii defined in kolbox.css, with their values in Dark and Light.
 tags:
@@ -29,30 +29,111 @@ related:
 
 # Themes and roles
 
-fxr has two themes, Dark and Light, and a third setting, System, that follows the operating system. Every colour and every size the frame draws is a role: a name defined once in `src/editor/kolbox.css` and read by Tailwind utilities (`bg-panel`, `text-muted`, `text-row`). The tables below are that file's roles, with the value each one has in Dark and in Light, read from the running app.
+fxr has two themes, Dark and Light, and a third setting, System, that follows the operating system. Every colour and every size the frame draws is a role: a name defined once and used everywhere. The tables below are those roles, with the value each one has in Dark and in Light, read from the running app.
 
 ## Choosing a theme
 
-| Setting | Where | Values | Kept in |
-|---|---|---|---|
-| Mode | Settings › Display › Mode | `dark`, `light`, `system` | `localStorage` key `kol-theme`; it writes `data-theme` on `<html>`; `system` removes the attribute |
-| Style | Settings › Display › Style | `default`, `kolbox` | the app setting `style` |
+| Setting | Where | Values |
+|---|---|---|
+| Mode | Settings › Display › Mode | Dark, Light, System |
+| Style | Settings › Display › Style | Default, Kolbox |
 
-The roles on this page are `kolbox`'s, the only theme fxr draws: `src/main.jsx` stamps `data-theme-variant="kolbox"` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only).
+The roles on this page are Kolbox's, the only theme fxr draws.
 
 | Case | What happens |
 |---|---|
-| First visit, nothing saved | Dark: `index.html` carries `data-theme="dark"` |
-| A saved `light` or `dark` | `THEME_BOOT_SCRIPT` stamps it on `<html>` before first paint |
-| `system` chosen | follows the OS live, with no reload: `data-theme` is removed and the theme's `prefers-color-scheme` rules answer (62 properties read with the OS scheme light equalled Light, with it dark equalled Dark) |
-| A reload with `system` saved | a line in `index.html` after the boot script removes `data-theme`, so the page follows the OS from the first paint and Settings reads System (plan 77 1.6) |
-| A part that names its own theme | Write's stage (View › Light canvas, Dark canvas) puts `data-theme-variant="kolbox"` and `data-theme` on one element; `kolbox.css` redeclares the roles on that element so they resolve there. The Tuner's board is always Light (its `<svg>` carries `data-theme="light"`). The Editor draws its canvas in the engine's dark tokens (`data-theme="dark"` on `.kol-design-editor`) |
+| First visit, nothing saved | Dark |
+| A saved Light or Dark | it is applied before the first paint |
+| System chosen | follows the OS live, with no reload (62 properties read with the OS scheme light equalled Light, with it dark equalled Dark) |
+| A reload with System saved | the page follows the OS from the first paint and Settings reads System |
+| A part that names its own theme | Write's stage (View › Light canvas, Dark canvas) takes its own theme. The Tuner's board is always Light. The Editor draws its canvas in the engine's dark colours |
 
-Fonts: Inter (variable, 100 to 900) and JetBrains Mono (variable, 100 to 800), both from `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace` in both themes. Interface text is Inter; values, numbers and the construction marks' numbers are mono.
+Interface text is Inter; values, numbers and the construction marks' numbers are mono.
 
 ## Colour roles
 
-Each role is declared once, on `:root`, as a variable from the design system (KOL). Dark and Light differ only in what those variables resolve to. A value written `#rrggbb at N%` is that colour at N percent over whatever is under it. Values are the computed ones on `<html>`.
+Every colour the frame draws is a role: a name defined once and used everywhere. Dark and Light differ only in the value each role has. A value written `#rrggbb at N%` is that colour at N percent over whatever is under it. Values are from the running app.
+
+| Role | Dark | Light | Used for |
+|---|---|---|---|
+| Ground | `#1d2021` | `#f7f6f0` | the page under everything, and the shell |
+| Panel | `#282828` | `#f6f4ea` | a rail, the dock, a pill, a window |
+| Canvas | `#393939` | `#eeebe2` | the stage a canvas sits on |
+| Field | `#ffffff at 6%` | `#3c3836 at 8%` | the fill of a control at hover or held; the fill of an input |
+| Border | `#444444` | `#e6e6e6` | the one edge: every 1 px line |
+| Text | `#ffffff` | `#3c3836` | the ink |
+| Muted text | `#b2b2b2` | `#7c6f64` | the quiet ink |
+| Accent | `#0c8ce9` | `#0d99ff` | the blue (Figma's own) |
+| Ink on accent | `#ffffff` | `#ffffff` | the ink on the blue |
+| Second accent | `#fabd2f` | `#9c4a1e` | the yellow in Dark, the brown in Light (stars, what should read warm) |
+| Ink on second accent | `#1d2021` | `#f9f5d7` | the ink on it |
+| Info | `#83a598` | `#076678` | status ink |
+| Success | `#b8bb26` | `#79740e` | status ink |
+| Error | `#fb4934` | `#9d0006` | status ink |
+| Menu | `#1d2021` | `#f7f6f0` | the menu's surface; the same as ground today |
+| Accent tint | `#0c8ce9 at 16%` | `#0d99ff at 25%` | the lit tint |
+| Soft accent tint | `#0c8ce9 at 15%` | `#0d99ff at 15%` | the selected-tile tint |
+| Hover | `#ffffff at 4%` | `#3c3836 at 4%` | the hover fill of a row (the text at 4 percent) |
+| Dim | `#000000 at 24%` | `#ffffff at 24%` | the dim behind a window |
+| Selected tile | `#394360` | `#e5f4ff` | the selected tile, Figma's own value; the app strip's lit tile and the tile and split buttons |
+| Ink on selected tile | `#7cc4f8` | `#007be5` | the glyph on it |
+
+The five construction colours are tabled with the style they belong to in [[../16-construction/INDEX|construction]].
+
+## Type roles
+
+A type role sets a size and a line height, and where the table says so a letter spacing and a weight. Interface text is Inter; values, numbers and the construction marks' numbers are mono.
+
+| Role | Size | Line | Letter spacing | Weight, Dark | Weight, Light | Used for |
+|---|---|---|---|---|---|---|
+| Title | 16px | 22px | none | 550 | 500 | a window's title |
+| Section | 11px | 16px | 0.005em | 550 | 500 | a rail section's title |
+| Label | 11px | 16px | 0.005em | 450 | 500 | a control's label |
+| Help | 11px | 15px | none | inherits | inherits | quiet help |
+| Meta | 10px | 14px | none | inherits | inherits | the 10 mono meta line |
+| Value | 12px | 16px | none | inherits | inherits | a mono value |
+| Document | 13px | 22px | none | 550 | 500 | the file name in the Editor's rail |
+| Row | 11px | 16px | 0.005em | 450 | 400 | a list row |
+| Rail title | 14px | 20px | none | 550 | 500 | the selection's name in the right rail |
+| Brand | 15px | 21px | none | 600 | 600 | the brand line; read by Write only |
+
+The fonts are Inter (variable, 100 to 900) and JetBrains Mono (variable, 100 to 800).
+
+## Sizes and radii
+
+These do not change between Dark and Light.
+
+| What | Value |
+|---|---|
+| A control's height | 24; 44 on a touch screen outside the Editor |
+| A menu row | 24 |
+| A dock slot | 32 |
+| A rail's width | 240 |
+| The app strip and a collapsed rail | 49 |
+| A bar's height | 56 |
+| A pane window | 320 |
+| The timeline | 200, 480 expanded |
+| A window, the wide window, a popover beside a rail | 480, 820, 240 |
+| The generator window | 880 by 656 |
+| The search window | 576 |
+| Corners | 2 small; 4 for controls, tab tracks and wells; 12 for the search window, a window and a menu |
+| Menu and dock shadow | two drops and two inset hairlines |
+
+## The house rules, as the colours do them
+
+| Rule | In the colours |
+|---|---|
+| One ground colour | Ground is the page; Panel is its one step for what floats or docks; Canvas is the stage; Field is a tint, never a ground |
+| Edges are lines | one colour, Border, for every line; a rail's edge, a section's rule and the timeline's cells all read it |
+| No fill at rest | the only fills a control takes are Field and Hover on hover, and the selected pair on the lit tile |
+
+## Build notes
+
+The roles are defined in `src/editor/kolbox.css` and read by Tailwind utilities (`bg-panel`, `text-muted`, `text-row`). Mode is kept in the `localStorage` key `kol-theme`, which writes `data-theme` on `<html>` (`system` removes the attribute); Style is the app setting `style` (`default`, `kolbox`). `src/main.jsx` stamps `data-theme-variant="kolbox"` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only). `index.html` carries `data-theme="dark"`; `THEME_BOOT_SCRIPT` stamps a saved `light` or `dark` before first paint; for `system` the theme's `prefers-color-scheme` rules answer, and a line in `index.html` after the boot script removes `data-theme` on reload (plan 77 1.6). Write's stage puts `data-theme-variant="kolbox"` and `data-theme` on one element and `kolbox.css` redeclares the roles there; the Tuner's `<svg>` carries `data-theme="light"`; the Editor's canvas is `data-theme="dark"` on `.kol-design-editor`. Fonts are in `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace`. The construction roles are `--color-construction-*`. The selected pair `--fxr-accent-selected` and `--fxr-accent-on-selected` is used by the strip's lit tile, `TileButton` and `SplitButton`. `text-brand` is declared in `kolbox.css` (`@theme`) and emitted only where a screen uses it. Dark weights come from `--kol-kolbox-title-weight` 550, `--kol-kolbox-label-weight` 450, `--kol-kolbox-row-weight` 450; Light sets none, so each role takes the fallback in the sheet (500, 500, 400). Size and line of the section, label and row roles come from `--kol-kolbox-text`, `--kol-kolbox-text-lh` and `--kol-kolbox-text-ls`.
+
+Each colour role is declared once on `:root` as a variable from the design system; values are the computed ones on `<html>`.
+
+### Colour roles
 
 | Role | Defined as | Dark | Light |
 |---|---|---|---|
@@ -78,28 +159,7 @@ Each role is declared once, on `:root`, as a variable from the design system (KO
 | `--fxr-accent-selected` | set in kolbox.css | `#394360` | `#e5f4ff` |
 | `--fxr-accent-on-selected` | set in kolbox.css | `#7cc4f8` | `#007be5` |
 
-Notes:
-
-| Role | What it is for |
-|---|---|
-| `--color-ground` | the page under everything; `body` and the shell |
-| `--color-panel` | a rail, the dock, a pill, a window |
-| `--color-canvas` | the stage a canvas sits on |
-| `--color-field` | the fill of a control at hover or held; the fill of an input |
-| `--color-border` | the one edge: every 1 px line |
-| `--color-text`, `--color-muted` | the ink and the quiet ink |
-| `--color-accent`, `--color-on-accent` | the blue (Figma's own: `#0c8ce9` in Dark, `#0d99ff` in Light) and the ink on it |
-| `--color-accent-secondary`, `--color-on-accent-secondary` | the yellow in Dark, the brown in Light (stars, what should read warm) |
-| `--color-info`, `--color-success`, `--color-error` | status inks |
-| `--color-menu` | the menu's surface; the same as ground today |
-| `--color-accent-tint`, `--color-accent-tint-soft` | the lit tint and the selected-tile tint |
-| `--color-hover` | the hover fill of a row (the text at 4 percent) |
-| `--color-dim` | the dim behind a window |
-| `--fxr-accent-selected`, `--fxr-accent-on-selected` | the selected tile and the glyph on it, Figma's own two values; used by the app strip's lit tile, `TileButton` and `SplitButton` |
-
-The five construction roles (`--color-construction-*`) are tabled with the style they belong to in [[../16-construction/INDEX|construction]].
-
-## Type roles
+### Type roles
 
 Type steps are Tailwind `text-*` utilities (`text-row`, `text-meta`). A role sets a size and a line height, and where the table says so a letter spacing and a weight.
 
@@ -139,7 +199,7 @@ Weights in Dark come from the theme (`--kol-kolbox-title-weight` 550, `--kol-kol
 | `--font-sans` | `'Inter', system-ui, sans-serif` |
 | `--font-mono` | `'JetBrains Mono', ui-monospace, monospace` |
 
-## Sizes and radii
+### Sizes and radii
 
 From the same file. These do not change between Dark and Light.
 
@@ -162,15 +222,7 @@ From the same file. These do not change between Dark and Light.
 | `--shadow-menu` | two drops (2 and 10 down) and two inset hairlines | a menu |
 | `--shadow-dock` | two drops and two inset hairlines | the dock |
 
-## The house rules, as the colours do them
-
-| Rule | In the roles |
-|---|---|
-| One ground colour | `--color-ground` is the page; `--color-panel` is its one step for what floats or docks; `--color-canvas` is the stage; `--color-field` is a tint, never a ground |
-| Edges are lines | one role, `--color-border`, for every line; a rail's edge, a section's rule and the timeline's cells all read it |
-| No fill at rest | the only fills a control takes are `--color-field` and `--color-hover` on hover, and the selected pair on the lit tile |
-
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|

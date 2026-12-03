@@ -2,7 +2,7 @@
 title: The three clocks
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: A render steps one clock, so transport time, free-running sims, engines and video clips are all worked out frame by frame and the same file gives the same frames; what that clock is, what a render resets, how a clip is read and what Record is still for.
 tags:
@@ -55,21 +55,13 @@ The name is the doc's old one. Today a **render has one clock**. A file can stil
 
 ## The one clock
 
-`src/editor/params/clock.js` is the time source for everything that draws: `now()`, `dt()`, `frame(fn)` in place of `performance.now`, `requestAnimationFrame` and `Date.now`. Live it is the wall clock and the browser's frame callback. In a render it is stepped.
+One clock is the time source for everything that draws. Live it is the wall clock and the browser's frame callback. In a render it is stepped: it stops, moves by exactly one frame each step, and runs every waiting frame callback once. When the render ends the clock goes back to the wall, continuing from where the render stopped, never backward.
 
-| Part | What it does |
-|---|---|
-| `beginRender({ fps })` | Stops the clock. Callbacks waiting on the browser move to the render's queue |
-| `step()` | Moves time by exactly `1 / fps` and runs every queued frame callback once |
-| `endRender()` | Hands the clock back to the wall, continuing from the render's last time, never backward |
-| `stamp()` | The wall date, always. For file names, ids and UI timing, never for drawing |
-| `wallFrame()` | The browser's real next frame, for waits outside a render. A zero timer while the page is hidden |
-
-A render's time is a whole origin plus `n` steps on a 1/1024 ms grid, so the gap between two steps is bit for bit the same in every render. `clockReads.check.mjs` counts 0 direct reads of the browser's clocks in `src/loops`, `src/filters`, `src/kinetic` and `src/editor/compose`.
+A render's time is a whole origin plus `n` steps on a 1/1024 ms grid, so the gap between two steps is bit for bit the same in every render. Nothing that draws reads the browser's own clocks.
 
 ## What a render does to the transport
 
-The transport (`src/editor/params/transport.js`) is the master clock live: a phase `t` from 0 to 1 that wraps every `loopSeconds` (set in Settings: 2, 4, 8, 12 or 16 s; 4 by default). A render is `renderSteps({ fps, frames, from, warm, signal })`:
+The transport is the master clock live: a phase `t` from 0 to 1 that wraps every `loopSeconds` (set in Settings: 2, 4, 8, 12 or 16 s; 4 by default). A render goes like this:
 
 | Step | What happens |
 |---|---|
@@ -84,7 +76,7 @@ Warm up runs the sims for the seconds you set before frame 0. Those frames are s
 
 ## Clips
 
-`trimIn`, `trimOut`, `playbackRate`, `videoLoop` and `videoMuted` are not animatable: they shape the clip's own playback window. In a render the clip's element is paused and its frame is worked out as `trimIn + (s × speed) mod (trimOut − trimIn)`, with `s` the render's seconds. That frame is **decoded from the file** (`clipFrameAt` in `src/editor/compose/clipFrame.js`, Mediabunny over WebCodecs, one decoder per file) and drawn by every host that shows a clip: the plain clip, the filtered clip and the GL filter on a clip. A hidden window cannot stall it. Live, the element plays as it always did. Both bakes behave alike: the Export window's Video and the Output window's Export loop are the same `render()`.
+`trimIn`, `trimOut`, `playbackRate`, `videoLoop` and `videoMuted` are not animatable: they shape the clip's own playback window. In a render the clip's element is paused and its frame is worked out as `trimIn + (s × speed) mod (trimOut − trimIn)`, with `s` the render's seconds. That frame is **decoded from the file** (one decoder per file) and drawn by every host that shows a clip: the plain clip, the filtered clip and the GL filter on a clip. A hidden window cannot stall it. Live, the element plays as it always did. Both bakes behave alike: the Export window's Video and the Output window's Export loop are the same `render()`.
 
 A decoder and the element can pick different colour matrices. On the one untagged SD clip tried, a flat area read 239, 238, 127 from the element and 241, 232, 122 from the decoder, measured 2026-11-29.
 
@@ -100,7 +92,23 @@ A decoder and the element can pick different colour matrices. On the one untagge
 
 - 2026-11-29: a render was one clock of three. It paused the transport, so `dt` was 0 and a free-running sim showed one frame `N` times; a clip held one frame in the Export window and moved only in the Output window's loop. Record was the only way to capture a running sim. Plan 75 moved the bake onto one stepped clock.
 
-## Code map
+## Build notes
+
+- The clock is `src/editor/params/clock.js`: `now()`, `dt()` and `frame(fn)` stand in for `performance.now`, `requestAnimationFrame` and `Date.now`.
+
+| Part | What it does |
+|---|---|
+| `beginRender({ fps })` | Stops the clock. Callbacks waiting on the browser move to the render's queue |
+| `step()` | Moves time by exactly `1 / fps` and runs every queued frame callback once |
+| `endRender()` | Hands the clock back to the wall, continuing from the render's last time, never backward |
+| `stamp()` | The wall date, always. For file names, ids and UI timing, never for drawing |
+| `wallFrame()` | The browser's real next frame, for waits outside a render. A zero timer while the page is hidden |
+
+- `clockReads.check.mjs` counts 0 direct reads of the browser's clocks in `src/loops`, `src/filters`, `src/kinetic` and `src/editor/compose`.
+- The transport is `src/editor/params/transport.js`; a render is `renderSteps({ fps, frames, from, warm, signal })`.
+- A clip's frame is `clipFrameAt` in `src/editor/compose/clipFrame.js` (Mediabunny over WebCodecs).
+
+### Code map
 
 | File | What it holds |
 |---|---|

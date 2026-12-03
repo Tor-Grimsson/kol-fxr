@@ -2,7 +2,7 @@
 title: Frame
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: What every screen shares: the tabs, the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
@@ -33,7 +33,7 @@ related:
 
 # Frame
 
-The frame is what every screen shares. fxr is one page with 11 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. It lives in `src/editor/` (the frame's parts are fxr's own copies of the design system's) and is drawn by `src/editor/KolboxView.jsx`, mounted from `src/App.jsx`.
+The frame is what every screen shares. fxr is one page with 11 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. Every screen is drawn inside it, so a rail, a menu or a shortcut works the same wherever you are.
 
 ![[frame-editor-strip-rails-dock.png]]
 *The Editor: the app strip (49 wide), the left rail, the canvas and the tool dock, the right rail with the account, Preview and Export.*
@@ -48,10 +48,10 @@ The frame is what every screen shares. fxr is one page with 11 screens; the fram
 | [[04-wave-mark-menus\|The wave mark's menus]] | the main menu on each screen, the Editor's nine menus, the zoom, preview, file and page menus, where a menu opens, tooltips | reference |
 | [[05-search-and-shortcuts\|Search and shortcuts]] | Cmd+K, what it lists and how it ranks; the S sheet, its sections and counts; the keys the frame binds | reference |
 | [[06-windows\|Windows]] | the 13 registered windows, the hosts beside them, the shell's four doors, sizes | reference |
-| [[07-themes-and-roles\|Themes and roles]] | Dark, Light and System; the colour roles, type roles, sizes and radii of `kolbox.css` with their values | reference |
+| [[07-themes-and-roles\|Themes and roles]] | Dark, Light and System; the colour roles, type roles, sizes and radii, with their values | reference |
 | [[08-tabs\|Tabs]] | the open files along the top, the Home tab, closing and reopening, the keys, the search panel, the Mac app's title bar | reference |
 
-The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined in the same `kolbox.css`.
+The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined with the other colour roles, see [[07-themes-and-roles|themes and roles]].
 
 ## The 11 screens
 
@@ -76,7 +76,11 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 | No fill at rest in a rail: a row has one state, hover; the place on screen is `aria-current` | [[02-rails#Rows in a rail\|rails]] |
 | A menu opens under its button, 4 below, left edges together; the Editor's zoom menu opens over its field | [[04-wave-mark-menus#Where a menu opens\|the wave mark's menus]] |
 
-## Where things are
+## Build notes
+
+The frame lives in `src/editor/` (its parts are fxr's own copies of the design system's) and is drawn by `src/editor/KolboxView.jsx`, mounted from `src/App.jsx`. The colour roles are defined in `src/editor/kolbox.css`.
+
+### Where things are
 
 | Folder | What it holds |
 |---|---|

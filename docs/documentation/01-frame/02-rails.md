@@ -2,7 +2,7 @@
 title: Rails
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The shell every working screen sits in, the left and right rails on it, what a rail header and a rail section hold, how a rail is resized, and which screen mounts which rail.
 tags:
@@ -37,28 +37,28 @@ related:
 
 # Rails
 
-A rail is an edge surface: a column (or, on a phone, a bottom card) with a header that stays put, a body that scrolls and an optional footer. The floating one is an overlay, not a rail. Every rail is one component, `Rail`, on one fill, `--color-panel`.
+A rail is an edge surface: a column (or, on a phone, a bottom card) with a header that stays put, a body that scrolls and an optional footer. The floating one is an overlay, not a rail. Every rail is one component on one fill, the panel colour.
 
 ## The shell
 
-Seven screens sit in `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`): the Editor, Labs, Morph, Monitor, Write, Type and the Tuner. Home, Library and the Randomiser draw their own layouts from the same parts.
+Seven screens sit in one shell: the Editor, Labs, Morph, Monitor, Write, Type and the Tuner. Home, Library and the Randomiser draw their own layouts from the same parts.
 
 | Region | Prop | What it is |
 |---|---|---|
-| Top | `topbar` | a bar above everything; no screen passes one today |
-| Left | `left` | the left rail |
-| Middle | `children` | the canvas (`<main data-canvas>`), on `--color-canvas`, `overflow-hidden` |
-| Right | `right` | the right rail |
-| Dock | `toolbar` | floats at the canvas's bottom centre, 12 above its foot, out of the layout flow |
-| Foot | `canvasFooter` | the timeline; floats over the canvas's foot, the canvas's width; an open footer covers the dock |
+| Top | the top bar | a bar above everything; no screen passes one today |
+| Left | the left rail | the left rail |
+| Middle | the canvas | the canvas, on the canvas colour, clipped at its edge |
+| Right | the right rail | the right rail |
+| Dock | the tool dock | floats at the canvas's bottom centre, 12 above its foot, out of the layout flow |
+| Foot | the footer | the timeline; floats over the canvas's foot, the canvas's width; an open footer covers the dock |
 
-The shell itself is `--color-ground`, in the label type (Inter 11 on 16, see [[07-themes-and-roles|themes and roles]]). There are no gutters: each region draws its own edge line.
+The shell itself is the ground colour, in the label type (Inter 11 on 16, see [[07-themes-and-roles|themes and roles]]). There are no gutters: each region draws its own edge line.
 
 Under 768 the canvas is on top, the footer under it (kept 768 wide, sliding sideways), then both rails in one column at half the display height, the right rail first.
 
 ## What each screen mounts
 
-`aria-label` is the rail's name for assistive tech and for the code; it is what the app calls the rail internally.
+The name in quotes is the rail's name for assistive tech; it is what the app calls the rail.
 
 | Screen | Left rail | Right rail | Dock | Footer |
 |---|---|---|---|---|
@@ -75,20 +75,18 @@ Under 768 the canvas is on top, the footer under it (kept 768 wide, sliding side
 
 ## Rail
 
-`src/editor/nav/Rail.jsx`.
-
 | Part | Value |
 |---|---|
-| Width | 240 (`--kol-kolbox-rail-w`); collapsed 49 (`--kol-kolbox-rail-w-collapsed`) |
-| Fill | `--color-panel` |
-| Edge | one 1 px line in `--kol-kolbox-line`, over the rail's inner edge (a left rail's right edge, a right or bottom rail's left edge), so the content keeps the full width |
-| Sides | `left`, `right`, `bottom` (`data-rail` carries it) |
-| Slots | `header` and `footer` stay put; the body scrolls (`data-rail-body`) |
+| Width | 240; collapsed 49 |
+| Fill | the panel colour |
+| Edge | one 1 px line, over the rail's inner edge (a left rail's right edge, a right or bottom rail's left edge), so the content keeps the full width |
+| Sides | left, right, bottom |
+| Slots | the header and footer stay put; the body scrolls |
 | Under 768 | full width, as tall as its content, the edge line along its top |
 
 ## What a rail header holds
 
-`RailHeader` (`src/editor/nav/RailHeader.jsx`) is the plain title line: a `leading` slot, the title, a subtitle, the `actions`, 16 in from the edge.
+The rail header is the plain title line: a leading slot, the title, a subtitle, the actions, 16 in from the edge.
 
 | Size | Used by | Shape |
 |---|---|---|
@@ -97,58 +95,66 @@ Under 768 the canvas is on top, the footer under it (kept 768 wide, sliding side
 
 The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Not saved" until the file is saved, then its folder), and a Minimize UI button (`panel-left`). With the strip hidden, the wave mark stands before the file name.
 
-The Editor's right rail has its own head, `RightRailTop` (`src/editor/ui/RightRail.jsx`), which the screen hands to the rail through the `RailTop` context so every inspector carries it:
+The Editor's right rail has its own head, which every inspector carries:
 
 | Row | Holds |
 |---|---|
 | One (48 high) | the account chip at the left (a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options") and Export (the primary button) |
 | Two (32 high) | Design and Prototype (Prototype greyed, not pressable) at the left, the zoom field at the right, which opens the zoom menu |
 
-Write, Type and the Tuner pass their own second row (`row`) in place of Design and Prototype. Under the head, a selection's name shows in Inter Medium 14 (`text-rail-title`), as a dropdown when the title has a menu (Frame).
+Write, Type and the Tuner pass their own second row in place of Design and Prototype. Under the head, a selection's name shows in Inter Medium 14, as a dropdown when the title has a menu (Frame).
 
 ## What a rail section holds
 
-`LabeledControlSection` (`src/editor/nav/LabeledControlSection.jsx`) is the one section every rail uses.
+One section component is used by every rail.
 
 | Part | Value |
 |---|---|
 | Rule | a 1 px line at the top |
-| Head | 40 high, the label 16 in, the `end` actions at the right (24 boxes, 4 apart); a section with no head has 16 above its rows, as under them |
+| Head | 40 high, the label 16 in, the actions at the right (24 boxes, 4 apart); a section with no head has 16 above its rows, as under them |
 | Rows | inset 16 each side, 8 apart, 16 under the last |
-| Marker | `data-rail-section="<label>"`, which the Window menu and the tests find it by |
+| Marker | the section's label, which the Window menu finds it by |
 
 Pages and Layers in the Editor's left rail are two of these: Pages opens closed (its title and a plus) until the file has a second page, then lists the pages with a search and a plus; Layers lists the tree and has a collapse-all button.
 
 ## Rows in a rail
 
-A rail has one row state: hover. `NavRow` (`src/editor/ui/NavRow.jsx`) fills with `--color-hover` (the text at 4 percent) on hover and nothing else; the place on screen carries `aria-current` and no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. `lit` (files dragged over it) takes the field fill. The trees (Layers, the lab picker) draw `TreeRow` (`src/editor/ui/TreeRow.jsx`), a separate row.
+A rail has one row state: hover. A rail row fills with the hover colour (the text at 4 percent) on hover and nothing else; the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
 
-Buttons in a rail follow the same law: `TileButton` (32 square, corners 5) and `SplitButton` (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu or a picked tile wears the selected pair.
+Buttons in a rail follow the same law: the tile button (32 square, corners 5) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu or a picked tile wears the selected pair.
 
 ## Resizing and hiding
 
 | What | How | Kept |
 |---|---|---|
-| A rail's width | drag its inner edge (`RailResize`, `src/editor/app/RailResize.jsx`); no line is drawn, the pointer turns to the two arrows; a double press resets | in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the two are shared by every screen, so a width set on one holds on the others |
-| Limits | floor 240 (`--kol-kolbox-rail-left-snap`), ceiling three times the default (the hook's own), keyboard step 16 | |
-| The Pages list's height | drag the line under it; default 165, floor 96 | `kol-kolbox-pages-h` |
-| The code rail (Type) | default 448 (`--kol-kolbox-rail-code-w`) | |
-| Left rail, Editor | Window › Show / hide rail (Shift + `\`) collapses it; a pill over the canvas brings it back | the layout store |
-| Strip | `\` or View › Minimize left navigation bar | `kolbox.chrome` |
-| Editor UI | § hides all; Shift + Cmd + § undocks | `kolbox.chrome` |
+| A rail's width | drag its inner edge; no line is drawn, the pointer turns to the two arrows; a double press resets | in the browser; the two widths are shared by every screen, so a width set on one holds on the others |
+| Limits | floor 240, ceiling three times the default, keyboard step 16 | |
+| The Pages list's height | drag the line under it; default 165, floor 96 | in the browser |
+| The code rail (Type) | default 448 | in the browser | |
+| Left rail, Editor | Window › Show / hide rail (Shift + `\`) collapses it; a pill over the canvas brings it back | in the browser |
+| Strip | `\` or View › Minimize left navigation bar | in the browser |
+| Editor UI | § hides all; Shift + Cmd + § undocks | in the browser |
 
-Undocked, the two rails become two pills at the canvas's top corners on the one floating surface (`kol-kolbox-surface`): the left holds the wave mark, the file name and a button that docks again; the right holds the account, the zoom and Preview. The sections you chose (`chrome.floats`: Pages, Layers, and the right rail's sections) float as pieces under the pills. Docking shows everything again; undocking again brings back the same choice.
+Undocked, the two rails become two pills at the canvas's top corners on the one floating surface: the left holds the wave mark, the file name and a button that docks again; the right holds the account, the zoom and Preview. The sections you chose (Pages, Layers, and the right rail's sections) float as pieces under the pills. Docking shows everything again; undocking again brings back the same choice.
 
 ## The house rules, as the code does them
 
 | Rule | What the code does |
 |---|---|
-| One ground colour | every screen's page is `--color-ground` (`body`, `EditorShell`); rails, dock and pills are `--color-panel`; the stage is `--color-canvas`; a control's fill is `--color-field`, a tint, never a fourth ground. The one screen that names its own ground is Write's page, which may set `--color-ground` to its paper (`src/writer/Rich.jsx`) |
-| Edges are lines | a docked surface is separated by a 1 px line in `--color-border`: the rail's edge, a section's top rule, the strip's right edge, every cell border of the timeline. Only floating surfaces (dock, pills, menus) carry a shadow (`--shadow-dock`, `--shadow-menu`) |
-| No fill at rest in a rail | rows and tiles are bare until hovered (above); the place on screen is `aria-current`. The strip's lit tile is the one filled mark of place |
+| One ground colour | every screen's page is the ground colour; rails, dock and pills are the panel colour; the stage is the canvas colour; a control's fill is the field colour, a tint, never a fourth ground. The one screen that names its own ground is Write's page, which may set the ground to its paper |
+| Edges are lines | a docked surface is separated by a 1 px border line: the rail's edge, a section's top rule, the strip's right edge, every cell border of the timeline. Only floating surfaces (dock, pills, menus) carry a shadow |
+| No fill at rest in a rail | rows and tiles are bare until hovered (above); the place on screen is not filled. The strip's lit tile is the one filled mark of place |
 | A menu opens under its button | see [[04-wave-mark-menus\|the wave mark's menus]]: 4 below its anchor, left edges together, flipped above or inward only when there is no room; the Editor's zoom menu is the one that opens over its field |
 
-## Code map
+## Build notes
+
+The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is `text-rail-title`. `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `data-rail-section="<label>"`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw `TreeRow` (`src/editor/ui/TreeRow.jsx`); buttons are `TileButton` and `SplitButton`.
+
+Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; the left rail's collapse is in the layout store; the strip and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
+
+House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails, dock and pills `--color-panel`, the stage `--color-canvas`, a control `--color-field`; Write's page may set `--color-ground` to its paper (`src/writer/Rich.jsx`); edges are `--color-border`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

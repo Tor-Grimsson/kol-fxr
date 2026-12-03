@@ -2,7 +2,7 @@
 title: The screen
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What is where on the Write screen: the library rail, the tool row and More tools, the find row, the footer, the right rail with Document and Page, the menus and the keys.
 tags:
@@ -139,7 +139,9 @@ The command list (`⇧⌘P` or `F1`) is every menu row by name in a search overl
 
 The bare letter works outside a field; `⌥` and the letter works while writing. The page also has its own right-click menu in place of the browser's: Undo, Redo, the Edit rows, the Format rows and Find & replace. Right-click outside the page gives New document…, Back to library and the same on and off rows.
 
-## Code map
+## Build notes
+
+### Code map
 
 | File | What it holds |
 |---|---|

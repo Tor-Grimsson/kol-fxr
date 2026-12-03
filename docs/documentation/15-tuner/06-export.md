@@ -2,7 +2,7 @@
 title: Export frame
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Tuner's export window: the form in a frame of one of 9 ratios, its fit, colours and format, written as SVG or PNG."
 tags:
@@ -87,7 +87,7 @@ The short side is 1080 for all of them.
 
 The play button in the right rail opens the form's SVG in a new browser tab: the 1200 by 800 board frame, the form in the settings' ink on their ground, with no frame choice.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|

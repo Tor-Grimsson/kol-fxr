@@ -2,7 +2,7 @@
 title: Effects
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The three effect systems a layer carries (shader effects in the filter chain, Layer Effects, Vector effects), every effect the menu offers, how they are added and edited, and how they render and export.
 tags:
@@ -41,11 +41,11 @@ related:
 
 An effect changes how a layer looks without being the layer. In the Editor they live in the **Effects** section of the right rail, under the layer's Appearance, Fill and Stroke. A layer can carry three kinds of effect at once, and each is its own system with its own limits.
 
-| System | Where its rows sit | Count | What it does | Doc |
-|---|---|---|---|---|
-| Shader effects | `layer.filters`, the filter chain | 73 registered, 8 per layer | Image filters over the layer's pixels, in three tiers | [[01-filter-chain\|filter chain]] |
-| Layer Effects | `layer.effects` | 10 | Shadows, glows, overlays, bevel, outline, 3D, blur, as one SVG filter | [[09-layer-and-vector-effects\|Layer Effects and Vector effects]] |
-| Vector effects | flat keys on the layer | 7 | Geometry changes to a shape's or path's outline | [[09-layer-and-vector-effects\|Layer Effects and Vector effects]] |
+| System | Count | What it does | Doc |
+|---|---|---|---|
+| Shader effects | 73 registered, 8 per layer | Image filters over the layer's pixels, in three tiers | [[01-filter-chain\|filter chain]] |
+| Layer Effects | 10 | Shadows, glows, overlays, bevel, outline, 3D, blur, as one SVG filter | [[09-layer-and-vector-effects\|Layer Effects and Vector effects]] |
+| Vector effects | 7 | Geometry changes to a shape's or path's outline | [[09-layer-and-vector-effects\|Layer Effects and Vector effects]] |
 
 The Effects menu also adds rows that are not filters: Pattern, Kinetic type, Motion, Generate, Repeat, Morph, Tune and Line Swell. They draw in the layer or change how it draws. Their rows are tabled in [[../04-editor/03-layers|layers]]. Two of them have their homes in other sections:
 
@@ -60,17 +60,23 @@ How all of them are added, ordered and edited is in [[06-adding-and-editing-effe
 
 | Doc | What it holds |
 |---|---|
-| [[01-filter-chain\|01 filter chain]] | The stage shape, the cap of 8, the one-engine rule, tier order, the normalizer |
+| [[01-filter-chain\|01 filter chain]] | The stage shape, the cap of 8, the one-engine rule, tier order, old chains |
 | [[02-effects-catalog\|02 effects catalog]] | All 73 shader effects by menu category, with tier, label and id |
-| [[03-canvas-tier\|03 canvas tier]] | The 32 Canvas-2D filters: contract, `runChain`, Amount, still stages |
-| [[04-pixi-tier\|04 Pixi tier]] | The 35 GPU filters: data and adapter split, one persistent app, async compositing |
-| [[05-gl-engine-tier\|05 GL engine tier]] | The 6 three.js engines: terminal, one per layer, camera drag |
+| [[03-canvas-tier\|03 canvas tier]] | The 32 Canvas-2D filters: Amount, still stages, filters worth knowing |
+| [[04-pixi-tier\|04 Pixi tier]] | The 35 GPU filters, by group, and how they composite |
+| [[05-gl-engine-tier\|05 GL engine tier]] | The 6 3D engines: one per layer, last in the chain, camera drag |
 | [[06-adding-and-editing-effects\|06 adding and editing effects]] | The Effects menu, the rows, the effect card, ordering, the other ways in |
-| [[07-render-export\|07 render and export]] | Which host draws a chain, preview resolution, how export reads the canvas |
+| [[07-render-export\|07 render and export]] | Which layers get a chain, preview resolution, how export reads the canvas |
 | [[08-sweeps\|08 sweeps]] | Stacked moving wavefronts on four filters |
 | [[09-layer-and-vector-effects\|09 Layer Effects and Vector effects]] | The ten and the seven, their parameters, their window and rows |
 
-## Where things are
+## Counts
+
+73 shader effects (32 Canvas-2D, 35 Pixi, 6 GL engine); 10 Layer Effects; 7 Vector effects; 5 sweep presets; 5 sweep shapes; 3 sweep targets. Read from the code on 2026-11-29.
+
+## Build notes
+
+### Where things are
 
 | Folder | Holds |
 |---|---|
@@ -83,6 +89,12 @@ How all of them are added, ordered and edited is in [[06-adding-and-editing-effe
 | `src/editor/ui/` | `MenuEffects.jsx`, `PopoverEffect.jsx` |
 | `src/packs/effects.js` | The effects pack: registers the catalog and the two lazy loaders |
 
-## Counts
+### Where each system is stored
 
-Read from the code on 2026-11-29: 73 filters in `FILTERS` (32 Canvas-2D, 35 Pixi, 6 GL engine); 10 Layer Effects; 7 Vector effects; 5 sweep presets; 5 sweep shapes; 3 sweep targets.
+| System | Stored at |
+|---|---|
+| Shader effects | `layer.filters`, the filter chain |
+| Layer Effects | `layer.effects` |
+| Vector effects | Flat keys on the layer |
+
+`FILTERS` has 73 entries (32 Canvas-2D, 35 Pixi, 6 GL engine).

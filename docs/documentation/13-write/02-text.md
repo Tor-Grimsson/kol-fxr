@@ -2,7 +2,7 @@
 title: Text
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: Write's Text format: every tool on its tool row with its key, headings, lists, spacing, images, fonts and the Fonts window, links, placeholder text, and plain text.
 tags:
@@ -40,7 +40,7 @@ The page is a contenteditable box, and formatting goes through the browser's edi
 
 ## The tool row
 
-Left to right, as `toolbar` in `src/writer/Rich.jsx` lays them out. 16 controls, then Undo and Redo.
+Left to right, as the tool row lays them out. 16 controls, then Undo and Redo.
 
 | Tool | Kind | Values | Key |
 |---|---|---|---|
@@ -86,7 +86,7 @@ Rows that are not on the tool row, or that wrap out of it, are in the Format and
 
 ## Headings and body
 
-A paragraph style is the block's tag, so it survives a save and an export. Body, Heading 1 to 4 are drawn by the one styleset `.write-type` in `src/writer/writer.css`, which Markdown's preview shares.
+A paragraph style is the block's tag, so it survives a save and an export. Body, Heading 1 to 4 are drawn by the one styleset `.write-type`, which Markdown's preview shares.
 
 | Style | Tag | Size | Weight |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Font › More fonts…, the `Fonts…` button and Format › Fonts… open the F
 
 The window has one edge, 16 in from each side, where its title stands: on the left the title, the search field, the Family head, the rows' names, the preview and its line; on the right the search field, the Style rows and Done. The Style head stands over its rows' names, and the line between the lists is in the middle of the gap between them. The Paragraph spacing window keeps the same 16 on both sides.
 
-A Google family is loaded into the page when it is used. A document that uses Google families saves one stylesheet link for them at the head of its HTML, and strips it again when the document is opened, so the page's text stays clean and an exported file loads the same fonts. The list comes from `src/writer/google-fonts.json`.
+A Google family is loaded into the page when it is used. A document that uses Google families saves one stylesheet link for them at the head of its HTML, and strips it again when the document is opened, so the page's text stays clean and an exported file loads the same fonts.
 
 ## Links and placeholder text
 
@@ -178,7 +178,15 @@ Insert › Placeholder text fills with Lorem ipsum at the caret, or over the sel
 
 Format › Make Plain Text (`⇧⌘T`) turns a Text document into plain text, and Make Rich Text turns it back. Plain text is a textarea with no formatting; the tool row has one button, Make Rich Text, and a line saying it is plain text with nothing to preview. The stored extension changes in place, from `html` to `txt`. Making plain text drops the formatting; making rich text puts each line in its own paragraph.
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The tool row is `toolbar` in `src/writer/Rich.jsx`.
+- The paragraph styleset `.write-type` is in `src/writer/writer.css`.
+- The Google family list is `src/writer/google-fonts.json`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

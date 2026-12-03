@@ -2,7 +2,7 @@
 title: Editor
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: The File screen: pages, frames, layers (layer model 3), the tools and the dock, vector editing, paints and stroke, auto layout, booleans, groups and masks.
 tags:
   - project/kol-fxr
@@ -23,7 +23,7 @@ related:
 
 # Editor
 
-The File screen is the design editor, at `#/editor`, in `src/editor/pages/Editor.jsx`. It has a left rail (Pages and Layers), a canvas of frames, a right rail of sections for the selection and a dock of tools. A file is pages; a page is frames and layers; a layer is a shape, a path, a boolean, text, a group or a frame, and a picture, a clip, a pattern or a generator is a paint on a shape, not a layer. Effects, binding, motion, type layers and export are other sections and are linked, not described, here.
+The File screen is the design editor, at `#/editor`. It has a left rail (Pages and Layers), a canvas of frames, a right rail of sections for the selection and a dock of tools. A file is pages; a page is frames and layers; a layer is a shape, a path, a boolean, text, a group or a frame, and a picture, a clip, a pattern or a generator is a paint on a shape, not a layer. Effects, binding, motion, type layers and export are other sections and are linked, not described, here.
 
 | Doc | What it holds |
 |---|---|
@@ -39,7 +39,11 @@ The File screen is the design editor, at `#/editor`, in `src/editor/pages/Editor
 
 Elsewhere: [[../06-effects/INDEX|effects]], [[../07-parameters-and-binding/INDEX|parameters and binding]], [[../08-motion/INDEX|motion]], [[../09-type-layers/INDEX|type layers]], [[../10-export/INDEX|export]], [[../11-media/INDEX|media]], and [[../01-frame/INDEX|the frame]] every screen shares, whose [[../01-frame/02-rails|rails]] and [[../01-frame/03-dock-and-timeline|dock, transport and timeline]] this screen is built from.
 
-## Where things are
+## Build notes
+
+The screen is `src/editor/pages/Editor.jsx`.
+
+### Where things are
 
 | Folder | What it holds |
 |---|---|
@@ -50,7 +54,7 @@ Elsewhere: [[../06-effects/INDEX|effects]], [[../07-parameters-and-binding/INDEX
 | `src/editor/state/` | The keymap and the active tool |
 | `src/editor/ui/` | The pickers and menus the sections open (`PopoverPaint.jsx`, `PopoverStroke.jsx`, `MenuBoolean.jsx`, `MenuVector.jsx`) |
 
-## The checks beside the code
+### The checks beside the code
 
 7 check files state the model's rules; each runs with `node <path>`.
 

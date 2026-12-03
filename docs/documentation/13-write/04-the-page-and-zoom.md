@@ -2,7 +2,7 @@
 title: The page and zoom
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The page a document sits on: Paper, Ink and margins, the three page views, the ruler, the zoom field and its menu, the canvas rows, and Settings' defaults for a new document.
 tags:
@@ -132,7 +132,7 @@ They are kept as `writePage` in the app settings (`kol-editor-settings`). A docu
 
 ## What is kept per browser
 
-Not in the document, but in this browser (`folio-demo-4` in local storage, read by `src/writer/settings.js`):
+Not in the document, but in this browser (held in local storage):
 
 | Setting | What it is |
 |---|---|
@@ -142,7 +142,13 @@ Not in the document, but in this browser (`folio-demo-4` in local storage, read 
 | `codeZoom` | Code's zoom, 50 to 200 |
 | `codeMap` | Code's minimap |
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The settings are kept under `folio-demo-4` in local storage, read by `src/writer/settings.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

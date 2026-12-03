@@ -2,7 +2,7 @@
 title: The Tuner screen
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Tuner's place in the app: its route, its two rails, the board, the form's menu, the keys, and how a form is saved."
 tags:
@@ -38,10 +38,10 @@ The Tuner is one of the app's eleven screens: the tile named Tuner in the app st
 
 ## Where it opens
 
-| Address | Opens | Code |
-|---|---|---|
-| `#/tune` | a new form, not a file yet | `src/App.jsx` (`PAGES`), `src/editor/pages/Tuner.jsx` |
-| `#/tune/<id>` | the form with that id: one of your files, one of the 24 examples (`ship:tune:<n>`), or a form the Editor just handed over (Open in Tuner) | `openForm()` in `src/tune/TunerScreen.jsx` |
+| Address | Opens |
+|---|---|
+| `#/tune` | a new form, not a file yet |
+| `#/tune/<id>` | the form with that id: one of your files, one of the 24 examples, or a form the Editor just handed over (Open in Tuner) |
 
 An unknown id opens a new form. A new form becomes a file on its first change, and the address then names it.
 
@@ -93,14 +93,14 @@ There is no Done and no Cancel on this screen. A form is a library file of kind 
 
 ## Undo and Reset
 
-| What | Rule | Code |
-|---|---|---|
-| Cmd+Z | Steps back through the settings of both tabs. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. There is no redo | `createTuneStore` in `src/tune/tune.js` |
-| Reset | A button in Modify's first section (Start here) and at the foot of Generate's Randomise section. Puts every setting of the tab on screen back to its start, as one undo step | `reset` in `src/tune/tune.js`, `TunerPanel` and `SystemPanel` in `src/tune/TunePanel.jsx` |
+| What | Rule |
+|---|---|
+| Cmd+Z | Steps back through the settings of both tabs. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. There is no redo |
+| Reset | A button in Modify's first section (Start here) and at the foot of Generate's Randomise section. Puts every setting of the tab on screen back to its start, as one undo step |
 
 What is a setting: everything in the panels. The form's name, its source file and the reference image are not undone.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -110,3 +110,12 @@ What is a setting: everything in the panels. The form's name, its source file an
 | `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result of a visit, the effect scale stamp |
 | `src/tune/TunePanel.jsx` | System's and the Tuner's panels, the starts, the 24 rolls |
 | `src/editor/KolboxView.jsx` | The app strip's Tuner tile |
+
+### Where the pieces are
+
+| Part | Where |
+|---|---|
+| Route `#/tune` | `PAGES` in `src/App.jsx`, `src/editor/pages/Tuner.jsx` |
+| Route `#/tune/<id>`, example ids `ship:tune:<n>` | `openForm()` in `src/tune/TunerScreen.jsx` |
+| Cmd+Z | `createTuneStore` in `src/tune/tune.js` |
+| Reset | `reset` in `src/tune/tune.js`, `TunerPanel` and `SystemPanel` in `src/tune/TunePanel.jsx` |

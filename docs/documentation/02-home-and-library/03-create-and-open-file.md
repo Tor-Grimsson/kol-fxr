@@ -2,7 +2,7 @@
 title: Create and Open file
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "Every row of Home's Create menu with what it makes and where it lands, and every file type Open file accepts with what each becomes."
 tags:
@@ -34,7 +34,7 @@ The **Create** button (top right of Home) opens a menu of 9 rows in two groups. 
 | 1 | New file | An empty Editor file: no layers, in today's frame and layer models, so it opens as an empty page. Takes the aspect set in Settings as the default unless that is "custom" | `#/editor`, kind Editor |
 | 2 | New motion | An empty Labs file (intent whole, no palette, the same default aspect) | `#/labs`, kind Labs |
 | 3 | New patch | A Monitor patch named "Untitled" built from Monitor's empty patch, 1:1 | `#/monitor/<id>`, kind Monitor |
-| 4 | New document | A Write file: Text (`html`), empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
+| 4 | New document | A Write file: Text, empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
 | 5 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
 | 6 | New tuned form | A Tuner form in Generate named "Untitled N", N counted the same way | `#/tune/<id>`, kind Tuner |
 | 7 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
@@ -51,7 +51,7 @@ Create waits up to one second for the library to write the new file before openi
 
 Row 8 opens the browser's file picker and reads the file you pick into a **new** file of yours: the original on disk is never touched, and opening it twice makes two files. The picker offers these types:
 
-`.kol.json`, `.json`, `application/json`, `.md`, `.txt`, `.html`, `text/markdown`, `text/plain`, `text/html`, `.glyphs`, `.svg`, `image/*`.
+The portable file, JSON, Markdown, plain text, HTML, Glyphs fonts, SVG and any image.
 
 The file is read in this order, the first test that matches decides:
 
@@ -59,30 +59,34 @@ The file is read in this order, the first test that matches decides:
 |---|---|---|---|
 | 1 | A Glyphs font | name ends `.glyphs` | A type project (kind Type) from the master's metrics and every glyph that has a character, 1000 units. Fails with "That file could not be read: no glyph in it has both a character and an outline" when none does |
 | 2 | An SVG or an image | type `image/*` or name ends `.svg` | A tuned form in Modify (kind Tuner, 3:2), reading that file as its source. Its name is the file's name without the extension. Its cover waits for the form's first save |
-| 3 | A document | name ends `.md`, `.txt` or `.html` | A Write file (kind Write, 1:1) with that extension, text kept as written (Markdown frontmatter too). An `.html` page keeps only what is inside its `<body>`. The name is the file's name |
-| 4 | A Monitor patch | JSON with no `page` field and a `rows` or `connections` list | A Monitor patch (kind Monitor) named by its `name`, or the file's name. This is the file the standalone Monitor's Export writes |
-| 5 | A KOL file | JSON with `page` equal to `kol-design-editor`, `version` 1, and `spec.layers` a list | The file the envelope holds, keeping its own kind (Editor, Labs, Morph and so on), named by `spec.name` or the file's name minus `.kol.json` |
+| 3 | A document | name ends `.md`, `.txt` or `.html` | A Write file (kind Write, 1:1) with that extension, text kept as written (Markdown frontmatter too). An HTML page keeps only what is inside its `<body>`. The name is the file's name |
+| 4 | A Monitor patch | JSON that is not a KOL design file and has a list of rows or connections | A Monitor patch (kind Monitor) named by its own name, or the file's name. This is the file the standalone Monitor's Export writes |
+| 5 | A KOL file | A JSON file that is a KOL design file of version 1 with a list of layers | The file it holds, keeping its own kind (Editor, Labs, Morph and so on), named by its own name or the file's name minus its ending |
 
 The errors, each shown in a dialog with an OK button:
 
 | Message | Cause |
 |---|---|
 | Not a JSON file | The text did not parse |
-| Not a KOL file | JSON that is neither a patch nor a KOL envelope |
-| Unsupported file version (N) | A KOL envelope with a version other than 1 |
-| No document in file | A KOL envelope with no `spec`, or a `spec` with no layers list |
+| Not a KOL file | JSON that is neither a patch nor a KOL file |
+| Unsupported file version (N) | A KOL file with a version other than 1 |
+| No document in file | A KOL file with no document, or a document with no layers list |
 | That file could not be read: ... | A Glyphs file the type lab could not read |
-| no fontinfo.plist in the folder | Row 9: the chosen folder has no `fontinfo.plist` |
+| No font info in the folder | Row 9: the chosen folder has no font info file |
 
-Row 9 uses the folder picker, reads `fontinfo.plist` and every `.glyph` file in the folder, and makes the same type project as a `.glyphs` file. The Editor's File menu has its own Open that takes KOL files only (`.kol.json` and `.json`); the document, Glyphs, SVG and image types are Home's.
+Row 9 uses the folder picker, reads the font info and every glyph file in the folder, and makes the same type project as a `.glyphs` file. The Editor's File menu has its own Open that takes KOL and JSON files only; the document, Glyphs, SVG and image types are Home's.
 
 ### The portable file
 
-A card's Download button and the file rail's Download write the **portable file** `<name>.kol.json`: the engine's settings envelope (`page` `kol-design-editor`, `version` 1, `spec`), every photo or clip inside it as data. It is what row 5 reads back. How a file is stored is in [[../03-files-and-accounts/INDEX|files and accounts]].
+A card's Download button and the file rail's Download write the **portable file**: the file's settings, every photo or clip inside it as data. It is what row 5 reads back. How a file is stored is in [[../03-files-and-accounts/INDEX|files and accounts]].
 
 The Library's Download writes the same portable file (plan 77 1.4), so a Library example downloaded opens again here. See [[04-library|the Library]].
 
-## Code map
+## Build notes
+
+The Create menu, the make functions and the open function are in `src/editor/pages/Home.jsx`. The picker types and read order are in `src/editor/files/portable.js`: `.kol.json`, `.json`, `application/json`, `.md`, `.txt`, `.html`, `text/markdown`, `text/plain`, `text/html`, `.glyphs`, `.svg`, `image/*`. A KOL file is JSON with `page` equal to `kol-design-editor`, `version` 1 and `spec.layers` a list; its name is `spec.name` or the file's name minus `.kol.json`. A Monitor patch is JSON with no `page` field and a `rows` or `connections` list. The portable file is `<name>.kol.json` (the engine's settings envelope: `page`, `version`, `spec`). The messages "no fontinfo.plist in the folder" and the folder read use `fontinfo.plist` and every `.glyph` file. New Write documents are Text (`html`; plan 77 1.20). A new file is stamped with the models in `src/editor/home/engine.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

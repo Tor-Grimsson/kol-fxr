@@ -2,7 +2,7 @@
 title: Folders, Trash and search
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "Home's folders (make, rename, move, delete), starred files, Trash and restore, and the search, filter and sort controls."
 tags:
@@ -26,7 +26,7 @@ sources:
 
 How Home organises files: one folder per file, Trash, stars, and how you find a file. All of it acts on [[01-home|Home]]'s files; the Library has none of it (see [[04-library|the Library]]).
 
-Where it is kept: folders, each file's folder, Trash and stars live in this browser under the key `kolbox.places.v1`, written by `src/editor/files/places.js`. The library's sync code (`src/editor/library/libraryApi.js`, `src/editor/library/mergeRemote.js`) never reads it, so folders, Trash and stars are not sent to the account. How the files themselves sync is in [[../03-files-and-accounts/INDEX|files and accounts]].
+Where it is kept: folders, each file's folder, Trash and stars live in this browser only. The library's sync never reads them, so folders, Trash and stars are not sent to the account. How the files themselves sync is in [[../03-files-and-accounts/INDEX|files and accounts]].
 
 ## Folders
 
@@ -41,9 +41,9 @@ A file is in exactly one folder. **Drafts** is the built-in one and cannot be re
 | Move a file | Right click, Move to, a folder (the current one is ticked), or New folder... | The file's folder changes. Acts on the whole selection |
 | Move by drag | Drag a file or the selection onto Drafts or Trash in the rail, or onto a folder card in All folders | The card is lit while it is over the target. Your own folders are not rows in the rail, so only Drafts takes a drag there |
 | Duplicate | Right click, Duplicate | The copy stays in the original's folder |
-| Colour | The folder glyph beside the folder's title (Folder colour) | Opens the colour picker (Custom, the hex field and the swatches). The picked colour is the folder's: its glyph on the title row, its row in Starred, its card and its list row in All folders are drawn in it, as the solid folder (`folder-solid`). Unpicked, the glyph is the outline folder in the rail's ink |
+| Colour | The folder glyph beside the folder's title (Folder colour) | Opens the colour picker (Custom, the hex field and the swatches). The picked colour is the folder's: its glyph on the title row, its row in Starred, its card and its list row in All folders are drawn in it, as the solid folder. Unpicked, the glyph is the outline folder in the rail's ink |
 
-The colour is kept on the folder in `kolbox.places.v1` (`setFolderColor`). A folder card in All folders and a list row still draw the plain folder icon. Your icons have no solid folder, so the glyph is the outline one. A folder has no nesting.
+The colour is kept on the folder. A folder card in All folders and a list row still draw the plain folder icon. Your icons have no solid folder, so the glyph is the outline one. A folder has no nesting.
 
 A new file (Create, or Open file) lands in the folder on screen. From Recents or a kind's place it lands in Drafts; from All folders or Trash it lands in Drafts too, because those are not folders a file can live in. See [[03-create-and-open-file|Create and Open file]].
 
@@ -60,7 +60,7 @@ A star marks a file or a folder. The star button is on a card, a list row, and t
 | Restore | Right click a file in Trash, Restore | Back to its folder (Drafts when that folder is gone). Acts on the selection |
 | Delete for good | The card's trash button in Trash, or right click, Permanently delete | Asks `Permanently delete "name"?` (or "N files" for a selection), button Delete. The file, its folder entry, its star and its Trash entry are removed from the library |
 
-Nothing in the code empties Trash by itself.
+Nothing empties Trash by itself.
 
 Trash and All folders have no Delete key action, and their cards cannot be dragged.
 
@@ -69,7 +69,7 @@ Trash and All folders have no Delete key action, and their cards cannot be dragg
 | Where | What it does |
 |---|---|
 | The rail's search field | Filters the list on screen by name, as you type (case ignored, substring) |
-| The search panel (a press on the field opens it over the rail's top) | Its own field, three filters, and a Recent list. Enter keeps the search; up to 5 recent searches are kept in this browser under `kol.editor.home.searches`, newest first |
+| The search panel (a press on the field opens it over the rail's top) | Its own field, three filters, and a Recent list. Enter keeps the search; up to 5 recent searches are kept in this browser, newest first |
 | Type: | Sets Home's Type filter, kind by kind, or All types |
 | By: | Lists the signed-in account only; "Not signed in" when signed out |
 | In: | Sets the place: Recents, Drafts or one of your folders |
@@ -87,7 +87,11 @@ Trash and All folders have no Delete key action, and their cards cannot be dragg
 
 Last modified and Created sort newest first; Name sorts A to Z. The view, the sort and the filters reset when you leave Home.
 
-## Code map
+## Build notes
+
+Folders, each file's folder, Trash and stars live in the browser under the key `kolbox.places.v1`, written by `src/editor/files/places.js`; the folder colour is set by `setFolderColor` and drawn as `folder-solid`. The sync code (`src/editor/library/libraryApi.js`, `src/editor/library/mergeRemote.js`) never reads that key. Recent searches are kept under `kol.editor.home.searches`. The verbs, selection and drag and drop are in `src/editor/pages/Home.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

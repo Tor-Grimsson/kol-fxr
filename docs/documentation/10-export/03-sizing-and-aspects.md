@@ -2,7 +2,7 @@
 title: Sizing and aspects
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How output pixels are decided: a frame's own size, the 7 fixed aspects plus Custom (short side 1080), the scale (0.5 to 4 in the Export window, 1 to 3 for browser video and in the Output and Batch windows, 1 to 8 for the Mac app's video) and where each one is offered.
 tags:
@@ -43,7 +43,7 @@ Output pixels are a size times a scale. The size is the frame's own (what you dr
 
 ## The aspects
 
-`src/editor/shell/aspects.js` holds `ASPECTS` (8 entries) and `PRESET_SIZES` (7 sizes). The short side is 1080 in every one. Custom has no size: its size is whatever the frame is.
+There are 8 aspects, and 7 of them have a size. The short side is 1080 in every one. Custom has no size: its size is whatever the frame is.
 
 | Aspect | Width × height (px) | Shape |
 |---|---|---|
@@ -62,7 +62,7 @@ Where an aspect is offered:
 |---|---|---|
 | File menu, Aspect | All 8, the current one checked | Sets the frame's aspect |
 | Frame inspector, the title's menu | The 7 sizes, `1:1` with `1080×1080` as a tag, the one matching the frame checked | Sets the frame's size |
-| Settings, Default aspect | The 7 (Custom is filtered out) | The aspect a new file starts at; the value is `4:5` out of the box (`appSettings.js`) |
+| Settings, Default aspect | The 7 (Custom is filtered out) | The aspect a new file starts at; the value is `4:5` out of the box |
 | Output window | The 7, and Custom only while it is the frame's | Sets the aspect, then exports at it |
 | Batch export window | The 7 as ticks, each with its size | Each ticked aspect is one picture |
 
@@ -70,9 +70,9 @@ The [[01-the-export-window|Export window]] has no aspect row. It writes the fram
 
 ## A frame's size
 
-A frame drawn on the page has a width and a height in page units and a `density`, pixels per page unit (1 unless set). Its export size is `round(w × density)` by `round(h × density)` (`frameRegion` in `render.js`). The frame inspector's W and H show those export pixels. Loose layers written as a selection, a layer or a page take the bounds they fill, rounded, at density 1. In a file with no frames the one built-in stage has the aspect's size.
+A frame drawn on the page has a width and a height in page units and a `density`, pixels per page unit (1 unless set). Its export size is `round(w × density)` by `round(h × density)`. The frame inspector's W and H show those export pixels. Loose layers written as a selection, a layer or a page take the bounds they fill, rounded, at density 1. In a file with no frames the one built-in stage has the aspect's size.
 
-The SVG always lays out in a page space 1080 wide (`CANVAS_W`), or the frame's own width when it has one (`viewW`). The height keeps the exact ratio, never a rounded one, so the picture has no 1 px gap (see [[07-parity|parity]]).
+The SVG always lays out in a page space 1080 wide, or the frame's own width when it has one. The height keeps the exact ratio, never a rounded one, so the picture has no 1 px gap (see [[07-parity|parity]]).
 
 ## The scale
 
@@ -85,11 +85,13 @@ The SVG always lays out in a page space 1080 wide (`CANVAS_W`), or the frame's o
 | Output window | 1, 2, 3 | `@2x / 2160 × 2700` |
 | Batch export window | 1, 2, 3, each a tick | `@1x`, `@2x`, `@3x` |
 
-The scale multiplies the frame's pixels: a 1080 × 1350 frame at `@2x` is 2160 × 2700. SVG has no scale. In the compose hook only 1, 2 and 3 count, and any other value is read as 1. Pictures baked inside the SVG (a loop, a video frame) are held at the scale so they stay sharp: `snapScale = min(4, max(2, (outW / vw) × rasterScale))` (`snapScaleOf` in `build.js`). A still redraws a loop at that ratio; a render lifts the loop's live canvas to it and reads that canvas.
+The scale multiplies the frame's pixels: a 1080 × 1350 frame at `@2x` is 2160 × 2700. SVG has no scale. In the compose hook only 1, 2 and 3 count, and any other value is read as 1. Pictures baked inside the SVG (a loop, a video frame) are held at the scale so they stay sharp. A still redraws a loop at that ratio; a render lifts the loop's live canvas to it and reads that canvas.
 
 A file name gets `@2x` after the name when the scale is not 1 and the format is a picture. A 0.5 scale gives `@0.5x`. The Mac app's memory at the large scales is in [[../../operations/06-the-mac-app/INDEX|the Mac app]].
 
-## Counts
+## Build notes
+
+### Counts
 
 | What | Count | Read from |
 |---|---|---|
@@ -101,7 +103,11 @@ A file name gets `@2x` after the name when the scale is not 1 and the format is 
 | Scales in the Output and Batch windows | 3 | `[1, 2, 3]` |
 | Batch matrix | 7 × 3 = 21 files at most | the two windows |
 
-## Code map
+- The aspects are `ASPECTS` (8) and `PRESET_SIZES` (7) in `src/editor/shell/aspects.js`. The default aspect `4:5` is in `appSettings.js`.
+- A frame's export size is `round(w × density)` by `round(h × density)`, from `frameRegion` in `render.js`. The page space is `CANVAS_W` (1080), or `viewW` for a frame.
+- Baked pictures use `snapScale = min(4, max(2, (outW / vw) × rasterScale))` (`snapScaleOf` in `build.js`).
+
+### Code map
 
 | File | What it holds |
 |---|---|

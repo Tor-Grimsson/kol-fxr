@@ -2,7 +2,7 @@
 title: The content hierarchy
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The four levels (method, type, category, preset) that every generative family sits in, the 12 Generative types with their categories and preset counts, and where each level is drawn in the app.
 tags:
@@ -43,7 +43,7 @@ Every preset sits four steps deep: a method, a type of that method, a category o
 METHOD  >  TYPE  >  CATEGORY  >  PRESET
 ```
 
-The data is `GENERATIVE_TREE` in `src/loops/taxonomy.js` (types, as registry family ids), the registry's `presetsInGroup` and each preset's `sub` field (categories), and the presets themselves. The registry stayed a flat list of families; the taxonomy puts the types back over it.
+The data is the generative tree (types, as registry family ids), the registry's `presetsInGroup` and each preset's `sub` field (categories), and the presets themselves. The registry stayed a flat list of families; the taxonomy puts the types back over it.
 
 ## The four levels
 
@@ -96,7 +96,15 @@ Two types span several families. Pattern holds the field loops and the pattern l
 
 Morph has the same ladder but its own screen. Its types are the three modes Shape, Blend and Crossfade, its categories the generators a run starts from, its presets the 21 runs; see [[09-morph|Morph]]. The Labs catalog builds a Morph section too, but `useCatalog` leaves it out of Labs' rail because Morph is on the app strip.
 
-## Code map
+## History
+
+- 2026-11-29: rewritten. The doc counted 11 types and omitted Line Swell; the code has 12. It named an effects menu and a loop picker that no longer mount.
+
+## Build notes
+
+The tree is `GENERATIVE_TREE` in `src/loops/taxonomy.js`. `useCatalog` is `src/editor/labs/useCatalog.js`.
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -107,7 +115,3 @@ Morph has the same ladder but its own screen. Its types are the three modes Shap
 | `src/editor/labs/Generative.jsx` | the Type, Category and Preset controls (`Picker`) |
 | `src/editor/shell/MenuBar.jsx` | the Tools, Generative submenu in the Editor |
 | `src/editor/morph/presets.js` | `MORPH_TYPES` and the 21 runs |
-
-## History
-
-- 2026-11-29: rewritten. The doc counted 11 types and omitted Line Swell; the code has 12. It named an effects menu and a loop picker that no longer mount.

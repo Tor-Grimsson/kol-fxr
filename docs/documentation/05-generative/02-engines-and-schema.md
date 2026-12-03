@@ -2,9 +2,9 @@
 title: Engines and schema
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
-description: How a 2D loop draws and how a three.js engine is built, driven and torn down, how a layer's duration maps to the one transport loop, and the schema grammar every loop declares its controls in.
+description: How a 2D loop draws and how a 3D engine is built, driven and torn down, how a layer's duration maps to the one transport loop, and the schema grammar every loop declares its controls in.
 tags:
   - project/kol-fxr
   - domain/generative
@@ -40,7 +40,7 @@ covers:
 
 # Engines and schema
 
-Two kinds of loop exist. A 2D loop is a function that paints a canvas. An engine loop is a three.js or shader scene that a host builds, steps and destroys. Both declare their controls as a schema, and one rail draws them.
+Two kinds of loop exist. A 2D loop is a function that paints a canvas. An engine loop is a 3D or shader scene that a host builds, steps and destroys. Both declare their controls as a schema, and one rail draws them.
 
 ## 2D loops and engine loops
 
@@ -50,13 +50,13 @@ Two kinds of loop exist. A 2D loop is a function that paints a canvas. An engine
 | How it paints | `draw(ctx, u, w, h, params)`, run after every render | an engine object on its own canvas, driven by the host |
 | Time | `u` from 0 to 1, from the transport | `u` or `dt` depending on its drive mode |
 | Camera | folded `vp*` params, or the field camera | its own, with Orbit |
-| Loaded | with the registry | lazily, with `import('../loops/gl/host.js')` the first time one mounts |
+| Loaded | with the registry | lazily, the first time one mounts |
 
-The registry holds only data for engines (`src/loops/gl/catalog.js`: groups, definitions, presets, schemas). The heavy module `src/loops/gl/host.js` is the only file that imports the three.js engines, so three stays out of the first load.
+The registry holds only data for engines: groups, definitions, presets and schemas. The heavy host module is the only one that loads the 3D engines, so they stay out of the first load.
 
 ## The engine host
 
-The host adapts each engine to one contract. `LayerRenderer.jsx` calls it from `EngineLoopLayer`.
+The host adapts each engine to one contract. The layer renderer calls it for each engine layer.
 
 | Call | What it does |
 |---|---|
@@ -79,7 +79,7 @@ A chain of canvas effects can sit on an engine layer: the engine's canvas is cop
 
 ## Per-layer duration
 
-The transport has one loop length. An engine layer may carry a `duration` param (default 8 s, Ribbon 12 s). The layer then runs a whole number of its own cycles per transport loop: `layerCycles(duration, loopSeconds)` is `max(1, round(loopSeconds / duration))`, and `layerPhase(u, cycles)` is `(u * cycles) mod 1`. A duration longer than the loop clamps to one cycle, so the loop point always closes. Both functions are in `src/loops/gl/phase.js`, free of three.js so the rail can import them. Only the `seek` engines apply it in `driveEngine`.
+The transport has one loop length. An engine layer may carry a `duration` param (default 8 s, Ribbon 12 s). The layer then runs a whole number of its own cycles per transport loop: `layerCycles(duration, loopSeconds)` is `max(1, round(loopSeconds / duration))`, and `layerPhase(u, cycles)` is `(u * cycles) mod 1`. A duration longer than the loop clamps to one cycle, so the loop point always closes. Both functions are free of the 3D engines, so the rail can use them. Only the `seek` engines apply it in `driveEngine`.
 
 ## The schema grammar
 
@@ -103,7 +103,7 @@ Each loop lists `params`; the rail draws them and `loopDefaults` reads their def
 Three rules shape what a person sees:
 
 - The three tabs of a loop's rail are Generate, Style and Animation. A loop with fewer than 3 Generate params gets its form params moved there: what makes the picture (form, field, geometry, count) goes to Generate, what colours it stays in Style.
-- No tab shows more than 12 rows, a closed section counting as one. `src/editor/params/rolls.check.mjs` walks every preset to hold this.
+- No tab shows more than 12 rows, a closed section counting as one. A check walks every preset to hold this.
 - A param that is a binding object (a source, an expression or a track of keys) is never overwritten by a roll; see [[03-scoped-randomise|Scoped randomise]].
 
 ## Camera
@@ -116,9 +116,15 @@ Three rules shape what a person sees:
 
 The Orbit tool (key C, named Grab in Settings) drags the camera and the wheel zooms. A loop with a drag rig carries its own `orbit` toggle; Settings, Grab stays the master. On the Animation tab, a 2D loop shows Drag (C) under Interaction and a 3D loop shows Orbit (C) and its 3D zoom under 3D.
 
-Camera poses are three numbered slots under the camera params (`_camSlots` on the layer). A press recalls a saved slot or saves an empty one, Shift press overwrites, Reset returns the camera params to their defaults and asks a live engine to reset its rig. They live in `src/editor/labs/Parts.jsx`.
+Camera poses are three numbered slots under the camera params (`_camSlots` on the layer). A press recalls a saved slot or saves an empty one, Shift press overwrites, Reset returns the camera params to their defaults and asks a live engine to reset its rig.
 
-## Code map
+## History
+
+- 2026-11-29: rewritten from `04-engines-and-schema`; the panel it described is replaced by the Labs rail.
+
+## Build notes
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -133,6 +139,5 @@ Camera poses are three numbered slots under the camera params (`_camSlots` on th
 | `src/editor/labs/Parts.jsx` | `CameraPoseSlots` and the per-loop extras on the Labs rail |
 | `src/editor/params/rolls.check.mjs` | the 12-row rule over every preset |
 
-## History
 
-- 2026-11-29: rewritten from `04-engines-and-schema`; the panel it described is replaced by the Labs rail.
+The 12-row check is `src/editor/params/rolls.check.mjs`. The engine host is lazily loaded with `import('../loops/gl/host.js')` and is the only file that imports three.js. The engine catalog is `src/loops/gl/catalog.js`; the phase maths is in `src/loops/gl/phase.js`. The renderer is `src/editor/compose/LayerRenderer.jsx` (`EngineLoopLayer`). The camera pose slots are in `src/editor/labs/Parts.jsx`.

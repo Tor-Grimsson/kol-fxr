@@ -2,7 +2,7 @@
 title: Code and Markdown
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: Write's Code format: Markdown with Write, Split and Preview, the eight programming languages in CodeMirror, every tool on their tool rows with its key, and how a format is switched.
 tags:
@@ -42,16 +42,16 @@ There are two formats, Text and Code (the tabs at the top of the right rail). Ma
 | Language | Stored `ext` | Surface | A new, empty file starts with |
 |---|---|---|---|
 | Markdown | `md` | A source field with line numbers and the preview | `# Untitled`, a blank line, `A first line.` |
-| JavaScript | `js` | CodeMirror 6 | `// untitled.js` |
+| JavaScript | `js` | CodeMirror 6 | a first line naming the file `untitled` |
 | JSX | `jsx` | CodeMirror 6 | a component `Untitled` returning `<div />` |
 | TypeScript | `ts` | CodeMirror 6 | `// untitled.ts` |
 | JSON | `json` | CodeMirror 6 | `{`, an indented blank line, `}` |
-| CSS | `css` | CodeMirror 6 | `/* untitled.css */` |
+| CSS | `css` | CodeMirror 6 | a first line naming the file `untitled` |
 | Python | `py` | CodeMirror 6 | `# untitled.py` |
 | Shell | `sh` | CodeMirror 6 | `#!/usr/bin/env bash` |
 | YAML | `yaml` | CodeMirror 6 | `# untitled.yaml` |
 
-The list is the footer's Language picker and Format's rows, Markdown first, then `CODE_LANGS` in `src/writer/Fence.jsx`. A starter replaces an empty document or another format's starter; text you have written is kept.
+The list is the footer's Language picker and Format's rows, Markdown first, in that order. A starter replaces an empty document or another format's starter; text you have written is kept.
 
 ## Switching format
 
@@ -106,7 +106,7 @@ The preview is `react-markdown` with `remark-gfm` (GitHub flavoured Markdown, ta
 
 ## Code
 
-The eight programming languages (JavaScript, JSX, TypeScript, JSON, CSS, Python, Shell, YAML) are written in CodeMirror 6 (`src/writer/CodeEditor.jsx`). It has line numbers, folding with a gutter, a lint gutter, the active line marked, bracket matching, auto-closing of brackets and quotes, indent on typing, a tab of 2 spaces, and its own history. Colours follow the page: a dark paper uses the dark syntax colours, a light paper the light ones.
+The eight programming languages (JavaScript, JSX, TypeScript, JSON, CSS, Python, Shell, YAML) are written in CodeMirror 6. It has line numbers, folding with a gutter, a lint gutter, the active line marked, bracket matching, auto-closing of brackets and quotes, indent on typing, a tab of 2 spaces, and its own history. Colours follow the page: a dark paper uses the dark syntax colours, a light paper the light ones.
 
 ![[write-code-javascript.png]]
 *A JavaScript document: the Code tool row, line numbers and fold gutter, the footer with the language, problem counts, `UTF-8` and `LF`.*
@@ -138,9 +138,17 @@ The keys the shortcuts sheet (`S`) lists for Code:
 | Selection | `⇧⌘\` matching bracket; `⌘I` the enclosing block; `⌘U` undo the last selection |
 | Problems | `F8` next problem; `⇧⌘M` list of problems |
 
-Check is the language's own parser: every syntax error it finds is a problem, marked in the gutter and counted in the footer (`parseProblems` in `src/writer/CodeEditor.jsx`; fxr's client has no check of its own). Markdown and shell have no parser, so they show none.
+Check is the language's own parser: every syntax error it finds is a problem, marked in the gutter and counted in the footer. Markdown and shell have no parser, so they show none.
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The starters begin `// untitled.js` and `/* untitled.css */`.
+- The language list is `CODE_LANGS` in `src/writer/Fence.jsx`.
+- The CodeMirror editor is `src/writer/CodeEditor.jsx`; Check is `parseProblems` there. fxr's client has no check of its own.
+
+### Code map
 
 | File | What it holds |
 |---|---|

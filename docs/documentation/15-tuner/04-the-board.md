@@ -2,7 +2,7 @@
 title: The board
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "What the Tuner's board draws and in which construction mark, Show's five steps, the Construction slider, H and Space, and why numbers stay off the form."
 tags:
@@ -92,7 +92,7 @@ Every number is placed outside the form. When the engine sets a number (a corner
 
 The board is a drop target. In Modify, a dropped SVG or image is the form's source, and a click on the board opens the file chooser ([[05-sources-and-library|sources]]). In Generate, a dropped picture is the reference image ([[02-system|System]]).
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|

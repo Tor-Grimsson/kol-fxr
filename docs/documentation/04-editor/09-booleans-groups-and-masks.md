@@ -2,7 +2,7 @@
 title: Booleans, Groups and Masks
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The four boolean operations, the live boolean layer and flatten, groups and ungroup, masks, and the shape builder, each with its key, its menu row and what it stores.
 tags:
@@ -46,7 +46,7 @@ Select two or more closed shapes or closed paths and pick an operation. The oper
 | intersect | Where all overlap | Intersect |
 | exclude | Everything that is not an overlap (a ring) | Exclude |
 
-4 operations, `BOOLEAN_OPS` in `src/editor/compose/boolean-ops.js`.
+4 operations.
 
 | Where | How |
 |---|---|
@@ -56,10 +56,10 @@ Select two or more closed shapes or closed paths and pick an operation. The oper
 
 | Rule | Detail |
 |---|---|
-| Who can join | `isBooleanable`: a closed path of 3 or more nodes; a rect, ellipse, triangle, polygon or star; another boolean with a child. Locked layers are left out of a new boolean but a locked child inside one still counts |
+| Who can join | A closed path of 3 or more nodes; a rect, ellipse, triangle, polygon or star; another boolean with a child. Locked layers are left out of a new boolean but a locked child inside one still counts |
 | Order | Operands are the layer z-order, bottom first |
 | Where it lands | At the topmost operand's place in the stack, adopting the bottom operand's paint |
-| Geometry | Curve-true, through paper.js: real bezier paths, no flattening. A result with a hole (subtract, exclude) holds the largest ring as `nodes` and the rest as `holes`, drawn even-odd |
+| Geometry | Curve-true: real bezier paths, no flattening. A result with a hole (subtract, exclude) holds the largest ring as `nodes` and the rest as `holes`, drawn even-odd |
 | An empty result | A disjoint intersect still wraps, boxed to the operands' joint box, so the boolean stays selectable |
 | Children | Stored in group-relative coordinates; a boolean's children do not draw alone |
 
@@ -103,7 +103,13 @@ A shape, a path or a frame set as a mask clips the layer directly below it in th
 
 Two or more overlapping shapes selected, `M` (or the vector strip's More, Shape builder): the areas they cut each other into show over the canvas. Drag across areas to merge them, Alt-click one to remove it. The selected layers become plain paths, one per area left, as one undo entry. Details in [[06-vector-editing|vector editing]].
 
-## Code map
+## Build notes
+
+- The operations are `BOOLEAN_OPS` in `src/editor/compose/boolean-ops.js`; the join rule is `isBooleanable`. Geometry runs through paper.js.
+- A mask is set with `isMask: true` on the layer, and `maskedBy` its id on the layer below. The mask rule is `canMask`; the clip is `resolveMasks` (in `src/editor/compose/masks.js`).
+- A boolean wraps its operands in a `bool` layer; a group is a `group` layer.
+
+### Code map
 
 | File | What it holds |
 |---|---|

@@ -2,7 +2,7 @@
 title: Tuner
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Tuner: System (Generate) and the Tuner (Modify) on one board, its library and export frame, the Tune effect on a shape and a letter, and the engine."
 tags:
@@ -52,7 +52,7 @@ The same board and panels open in two other places, as the Tune effect: on a sha
 
 The six construction marks the board is drawn with are in [[../16-construction/INDEX|construction]]. A letter in the [[../14-type/INDEX|Type]] lab can be tuned the same way, through the Tune effect.
 
-## Where things are
+## Build notes
 
 | Folder or file | Holds |
 |---|---|

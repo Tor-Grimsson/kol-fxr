@@ -2,7 +2,7 @@
 title: Pages and Frames
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: A file holds pages, a page holds frames and loose layers, a layer sits in the frame under its centre; what each is, how to make, rename, move and size them.
 tags:
@@ -40,15 +40,15 @@ A file holds one or more **pages**. A page is an unbounded board with a colour a
 | Duplicate | Row menu | A copy named `<name> copy` with new ids, right after the page, opened |
 | Move up, Move down | Row menu | One place in the list; greyed on the first or last page |
 | Delete | Row menu | Removes the page and its layers; greyed while it is the only page. The undo entry names it |
-| Copy link to page | Row menu | A link that opens this file on this page (`?open=<file>&page=<id>#/editor`) |
+| Copy link to page | Row menu | A link that opens this file on this page |
 | Find | Pages' search button, `Cmd+F` | Searches every page's layers; Enter opens the layer's page and selects it |
 | Page colour | Right rail with nothing selected | The colour (or a paint) around the frames; its eye hides it |
 
-A page is `{ id, name, color, layers }` in the editor and is stamped onto each layer as `pageId` in the saved file. An older file with no pages opens as one page holding everything. Pages are part of undo and of the draft.
+A page holds its name, its colour and its layers. An older file with no pages opens as one page holding everything. Pages are part of undo and of the draft.
 
 ## Frames
 
-A frame is a top-level layer of type `frame`: `{ x, y, w, h, color, fillOpacity, name, density }`. Every layer drawn over a frame carries `frameId`; it stays a top-level layer in the page's flat list, so the canvas edits it as any other.
+A frame is a top-level layer of type `frame`, with a place, a size, a colour, a fill opacity, a name and a density. Every layer drawn over a frame belongs to it; it stays a top-level layer in the page's flat list, so the canvas edits it as any other.
 
 | Thing | How | Rule |
 |---|---|---|
@@ -77,8 +77,6 @@ The frame's title in the right rail opens a menu: Section and Group greyed, Fram
 | 5:3 | 1800 | 1080 |
 | 16:9 | 1920 | 1080 |
 
-(7 presets, read from `PRESET_SIZES` in `src/editor/shell/aspects.js`.)
-
 ### The frame's right rail
 
 Header: the word Frame, no actions. Then Position (the aligns work against the page's other frames and are off when the frame is alone), Layout (W, H, Constrain proportions, a sizing row when auto layout applies, Clip content, on unless turned off), Auto layout, Appearance (hide, blend, opacity, corner radius, corners), Fill (the frame's own colour with fill rows above it; the picker offers Solid, Gradient and Image), Stroke (rows, position, weight, sides), Effects, Export.
@@ -87,12 +85,21 @@ Header: the word Frame, no actions. Then Position (the aligns work against the p
 
 | Model | What it is | On load |
 |---|---|---|
-| `FRAME_MODEL` 3 | The file holds pages, each with frames | A file saved as model 2 has its frames and opens as one page |
+| Frame model 3 | The file holds pages, each with frames | A file saved as model 2 has its frames and opens as one page |
 | Older (no frames) | One built-in frame | The layers are wrapped in one frame at the page's origin with the old stage's size, its fill, opacity and name; the layers keep their coordinates |
 
-The saved file carries `frameModel: 3`, and is never converted twice.
+The saved file carries a mark for model 3, and is never converted twice.
 
-## Code map
+## Build notes
+
+- The link in Copy link to page is `?open=<file>&page=<id>#/editor`.
+- A page is `{ id, name, color, layers }` in the editor and is stamped onto each layer as `pageId` in the saved file.
+- A frame is `{ x, y, w, h, color, fillOpacity, name, density }`; every layer drawn over it carries `frameId`.
+- W and H are export pixels: the page size times `density`.
+- The 7 presets are read from `PRESET_SIZES` in `src/editor/shell/aspects.js`.
+- The frame model is `FRAME_MODEL` 3; the saved file carries `frameModel: 3`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

@@ -2,7 +2,7 @@
 title: Para Type
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "Para Type: letters drawn from anatomy numbers instead of a font file. The glyphs, the two engines, the 15 anatomy knobs, the specimen grid, and Flatten to vector."
 tags:
   - project/kol-fxr
@@ -49,16 +49,15 @@ Para Type draws lowercase letters from numbers: x-height, stem width, how open a
 | What | Where |
 |---|---|
 | Add one | Tools, Type, Para Type, then Glyphs or Styles, then a preset |
-| Layer type | `misc`, filling the frame when added |
+| Layer type | Fills the frame when added |
 | Edit it | The right rail, tabs Generate, Style and Animation |
-| Engine | `src/loops/paratype/` |
-| Not this | Tools, Paratype letter... is a window of the generator tools (`src/editor/shell/generate/GeneratorWindow.jsx`) and is not described here; the Type screen is [[../14-type/INDEX\|Type]] |
+| Not this | Tools, Paratype letter... is a window of the generator tools and is not described here; the Type screen is [[../14-type/INDEX\|Type]] |
 
-Para Type is the one entry of the misc layer (`MISC_TREE` in `src/loops/taxonomy.js`). The File screen's layer model 3 turns pattern, loop, kinetic and generate into fills and rows; misc is not converted, so Para Type stays a layer.
+On the File screen, pattern, loop, kinetic and generate become fills and rows. Para Type is not converted, so it stays a layer.
 
 ## The glyphs
 
-13 lowercase letters, in order: o l i d b p q c e n h m t (`GLYPH_ORDER`). The glyph is drawn by one of two engines, picked with the Engine row.
+13 lowercase letters, in order: o l i d b p q c e n h m t. The glyph is drawn by one of two engines, picked with the Engine row.
 
 | Engine | What it is |
 |---|---|
@@ -69,7 +68,7 @@ The drawing is static: the loop number is not used, so the letter is the same at
 
 ## Parameters
 
-24 parameters in `src/loops/paratype/glyph.js`. A knob appears only for the glyphs and the engine that read it (the letter l has no x-height).
+24 parameters. A knob appears only for the glyphs and the engine that read it (the letter l has no x-height).
 
 | Section | Parameter | Range | Default |
 |---|---|---|---|
@@ -100,11 +99,11 @@ The 7 View rows and Segments are never rolled by a randomise; the 14 other numbe
 
 ## The specimen grid
 
-Layout, Specimen draws a big focus glyph over the top of the frame and a grid of the glyph set below it. Glyph set picks which letters (All is 13, Rounds is o c e, Stems l i t, Bowls d b p q, Arches n m h, Ascenders l d b h t, Descenders p q), and Visible cuts the list to 6, 8 or 10. Guides draws the baseline, the x-height, the ascender and the descender on the focus glyph. Anatomy labels them. The canvas and Flatten share one placement function (`glyphPlacements` in `src/loops/paratype/specimen.js`), so what you flatten lands where the picture was.
+Layout, Specimen draws a big focus glyph over the top of the frame and a grid of the glyph set below it. Glyph set picks which letters (All is 13, Rounds is o c e, Stems l i t, Bowls d b p q, Arches n m h, Ascenders l d b h t, Descenders p q), and Visible cuts the list to 6, 8 or 10. Guides draws the baseline, the x-height, the ascender and the descender on the focus glyph. Anatomy labels them. What you flatten lands where the picture was.
 
 ## Presets
 
-22: the 13 letters under Glyphs, and 9 under Styles, each a set of the numbers above set at once (`src/loops/paratype/presets.js`).
+22: the 13 letters under Glyphs, and 9 under Styles, each a set of the numbers above set at once.
 
 | Style | What it changes |
 |---|---|
@@ -125,9 +124,17 @@ Layout, Specimen draws a big focus glyph over the top of the frame and a grid of
 | Flatten to vector | Generate tab | One way. Replaces the layer with a group of editable shapes, one for each drawn glyph, each holding the engine's real outline. The grid lines, labels, guides and anatomy are not flattened. The background becomes a rectangle unless it is off. Undo restores the layer |
 | Explore | Style tab | Two dropdowns, X axis and Y axis, over the layer's range parameters, and a square pad: drag one puck to change both at once. The pair defaults to Stem width and Round width. A parameter that carries a binding is left alone |
 
-The two axis choices are kept on the layer, as `_xyX` and `_xyY`. The pad is KOL's `XYPad`.
+The two axis choices are kept on the layer.
 
-## Code map
+## Build notes
+
+- Engines live in `src/loops/paratype/`. The layer type is `misc`; Para Type is the one entry of `MISC_TREE` in `src/loops/taxonomy.js`. Layer model 3 does not convert misc.
+- The glyph order is `GLYPH_ORDER`. The 24 parameters are in `src/loops/paratype/glyph.js`.
+- The canvas and Flatten share `glyphPlacements` in `src/loops/paratype/specimen.js`.
+- Presets are in `src/loops/paratype/presets.js`. The Explore axes are kept as `_xyX` and `_xyY`; the pad is KOL's `XYPad`.
+- Tools, Paratype letter... is `src/editor/shell/generate/GeneratorWindow.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

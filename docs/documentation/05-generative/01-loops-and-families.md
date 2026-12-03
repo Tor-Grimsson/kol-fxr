@@ -2,7 +2,7 @@
 title: Loops and families
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The 23 loop families the registry holds, the 147 loop definitions in them, the 565 presets, the contract a loop follows and how a loop reaches the canvas today.
 tags:
@@ -42,7 +42,7 @@ covers:
 
 # Loops and families
 
-A loop is a picture made from parameters that repeats seamlessly. A family (the registry calls it a group) is a set of loops that share a way of drawing. A preset is one loop with its parameters set. The registry lists them all in `src/loops/registry.js`; this page counts what it holds.
+A loop is a picture made from parameters that repeats seamlessly. A family (the registry calls it a group) is a set of loops that share a way of drawing. A preset is one loop with its parameters set. The registry lists them all; this page counts what it holds.
 
 ## The counts
 
@@ -51,7 +51,7 @@ Read from the registry on 2026-11-29 by loading it and counting.
 | What | Count |
 |---|---|
 | Families (registry groups, `GROUPS`) | 23 |
-| Loop definitions | 147 (136 draw on a 2D canvas, 11 are three.js or shader engines) |
+| Loop definitions | 147 (136 draw on a 2D canvas, 11 are 3D or shader engines) |
 | Presets (`PRESETS`) | 565 |
 | Generative types shown in the pickers (`GENERATIVE_TREE`) | 12 |
 | Shape loops in the Simple family (`SHAPE_LOOPS`) | 26 |
@@ -95,12 +95,12 @@ Notes on the table:
 - Pattern, Pattern Loops and Field share the type Pattern, with Rules for `pattern`. Pattern Loops has no loop of its own: its presets drive the same `pattern-rules` loop.
 - The 3D Scene type holds six families: Primitive (`scene`), Ribbon, Forms, Environment, Abstract and Soft forms (`softforms3d`).
 - Optic, Para-type, Modulator and Distressor are not Generative types. Optic is listed under Effects, Pattern in Labs; Para-type belongs to `MISC_TREE`; Modulator and Distressor are the two entries of Labs' Vector section.
-- Simple holds two loops on the Atlas cube mechanism, both under Grids. Cube lattice (`cube-lattice`) is the boards' full control set on a clock that always closes. Cube pattern (`cube-pattern`) is Atlas Pattern 06 with its 13 controls: its clocks run free at the board's rates on fxr's clock, and Loop snaps them to whole cycles of the transport's loop length (at margin 0 with whole cubes it also tiles side to side). It draws with the Cube lattice's drawing, and `cubePattern.check.mjs` holds it to the board pixel for pixel.
+- Simple holds two loops on the Atlas cube mechanism, both under Grids. Cube lattice (`cube-lattice`) is the boards' full control set on a clock that always closes. Cube pattern (`cube-pattern`) is Atlas Pattern 06 with its 13 controls: its clocks run free at the board's rates on fxr's clock, and Loop snaps them to whole cycles of the transport's loop length (at margin 0 with whole cubes it also tiles side to side). It draws with the Cube lattice's drawing, and a check holds it to the board pixel for pixel.
 - Line Swell holds 33 loops: 25 forms (Swell, Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex; the Gen page's Sun, Steps, Keys, Hex, Ridge, Glyph, Pulse, Telescope, Taper, Dash, Piano shape half and Piano shape; the Image page's Upload, Relief and Inverted; Gradient) and 8 moving or still boards (Wave loop, Keys loop, Spikes, Ribbon, Center bars, Capsules, Band, Manual home). See [[06-generate-styles|Generate styles and Line Swell]].
 
 ## The 11 engines
 
-An engine loop (`kind: 'engine'`) is a three.js or shader scene. It has no `draw` function; the engine host builds it. How they run is in [[02-engines-and-schema|Engines and schema]].
+An engine loop (`kind: 'engine'`) is a 3D or shader scene. It has no `draw` function; the engine host builds it. How they run is in [[02-engines-and-schema|Engines and schema]].
 
 | Loop id | Family | Engine | Drive | Loop length (s) |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ An engine loop (`kind: 'engine'`) is a three.js or shader scene. It has no `draw
 
 ## What a loop is
 
-A 2D loop is a plain object in a `presets.js` file next to its draw code.
+A 2D loop is a plain object kept next to its draw code.
 
 | Field | Meaning |
 |---|---|
@@ -152,11 +152,18 @@ A preset lands on a layer as one flat patch: `loopGroup`, `presetId`, `presetLab
 | Editor, Fill | In a fill's picker choose Pattern, then the source Generator; its parameters appear inside the paint. | the same fill |
 | Editor, Effects | Effects, Generate, Motion opens the Motion window of Line Swell loops; Apply adds a loop layer. | the same fill |
 
-So in the Editor a loop is a paint on a shape, clipped to the shape's outline and live. `FILL_TYPES` is `photo`, `pattern`, `loop`; `FILL_SOURCES` is `pattern` and `loop`. Labs, the Randomiser and Morph never convert: they draw the `loop` layer directly. The renderer, `LayerRenderer.jsx`, draws a `loop` layer with `drawLoopFrame` for a 2D loop and mounts an engine canvas for an engine loop.
+So in the Editor a loop is a paint on a shape, clipped to the shape's outline and live. `FILL_TYPES` is `photo`, `pattern`, `loop`; `FILL_SOURCES` is `pattern` and `loop`. Labs, the Randomiser and Morph never convert: they draw the `loop` layer directly. The renderer draws a `loop` layer with `drawLoopFrame` for a 2D loop and mounts an engine canvas for an engine loop.
 
 The loop picker, the Generative submenu of Tools and Labs' left rail all read `GENERATIVE_TREE`. Pick a preset, and the same patch is written.
 
-## Code map
+## History
+
+- 2026-11-29: the Cube pattern joins Simple, Grids (plan 76 W5): one loop and one preset.
+- 2026-11-29: rewritten from `01-loop-layer`. The old loop pickers were not the mounted ones; they left the tree with plan 77 W1.
+
+## Build notes
+
+### Code map
 
 | File | Holds |
 |---|---|
@@ -177,7 +184,5 @@ The loop picker, the Generative submenu of Tools and Labs' left rail all read `G
 | `src/editor/ui/PopoverPaint.jsx` | the Fill picker's Pattern body with the Generator source |
 | `src/editor/shell/MenuBar.jsx` | the Tools, Generative submenu and `addGenerative` |
 
-## History
 
-- 2026-11-29: the Cube pattern joins Simple, Grids (plan 76 W5): one loop and one preset.
-- 2026-11-29: rewritten from `01-loop-layer`. The old picker files `LoopPicker.jsx` and `LoopFields.jsx` were not the mounted pickers (Labs' `Generative.jsx` is); they left the tree with plan 77 W1.
+The renderer is `src/editor/compose/LayerRenderer.jsx`. The Cube pattern is held to the board by `src/loops/shape/cubePattern.check.mjs`. The old pickers were `LoopPicker.jsx` and `LoopFields.jsx`; the mounted one is Labs' `Generative.jsx`. The registry is `src/loops/registry.js`.

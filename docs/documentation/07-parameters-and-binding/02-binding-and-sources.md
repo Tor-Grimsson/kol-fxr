@@ -2,7 +2,7 @@
 title: Binding and sources
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: How a slider is bound: the three shapes a value takes, the bind dot and its 17-row menu, the 33 registered sources (30 offered), typing a number or a formula into the value box, the Modulate and Inputs rows, and the audio, MIDI and gamepad backends.
 tags:
@@ -67,7 +67,7 @@ The dot is a ring at the right end of a slider row.
 | Constant | Hollow ring | Only while modulation dots are on |
 | Bound | Filled in the accent | Always, so a moving value is never silent |
 
-Modulation dots are off until you turn them on, and the choice is kept (`kol-editor-show-dots` in `localStorage`).
+Modulation dots are off until you turn them on, and the choice is kept.
 
 | Switch | Where |
 |---|---|
@@ -92,7 +92,7 @@ Clicking the dot opens a menu 220 wide of 17 rows. It only picks; shaping is on 
 
 ## The sources
 
-`src/editor/params/sources.js` registers every source. A source is a function from the frame's context to a number from 0 to 1; `sampleSource` clamps its result to that range (anything not finite is 0). The resolver then maps it onto the row's range. **33 are registered, 3 of them hidden, so 30 are offered.** The rows below are in registry and menu order.
+The source registry holds every source. A source is a function from the frame's context to a number from 0 to 1; `sampleSource` clamps its result to that range (anything not finite is 0). The resolver then maps it onto the row's range. **33 are registered, 3 of them hidden, so 30 are offered.** The rows below are in registry and menu order.
 
 | Id | Menu label | Signal | Live |
 |---|---|---|---|
@@ -144,7 +144,7 @@ The number box at a slider's end takes a number or a formula, no dot needed.
 | A formula that compiles, such as `wave(t*2)` | Binds the `expr` source, keeping the row's range |
 | Anything else | Ignored; the box keeps what it showed |
 
-While a row is bound the slider is replaced by a text box: it shows the formula for an Expression binding, or the live value for any other source, and re-reads each frame (`useTransportCtx`).
+While a row is bound the slider is replaced by a text box: it shows the formula for an Expression binding, or the live value for any other source, and re-reads each frame.
 
 ## The Modulate and Inputs rows
 
@@ -159,15 +159,19 @@ Two sections on the Animation tab bind several rows at once, without opening a d
 
 The live sources read three browser inputs. None connects until something is bound to it and the bind click asks, and each reads 0 if it is not available, so a bound row simply holds still.
 
-| Input | File | How it is turned on | Notes |
-|---|---|---|---|
-| Audio | `src/editor/params/audioBands.js` | Binding an Audio source asks for the mic. Or the **File** window (Window, Left rail, File), the **Audio** row: Off, Mic or File | Needs `https` or localhost for the mic (the File window says "Mic needs https or localhost"). A file is played aloud on a loop through the analyser |
-| MIDI | `src/editor/params/midi.js` | Binding MIDI CC | Web MIDI, control change messages only, any channel, hot-plug aware. `learnCC()` waits for the next knob, or gives up after 10 seconds |
-| Gamepad | `src/editor/params/gamepad.js` | None needed | The browser lists a pad only after its first input. `learnGamepad()` waits for a button press or an axis moving half its range, or gives up after 10 seconds |
+| Input | How it is turned on | Notes |
+|---|---|---|
+| Audio | Binding an Audio source asks for the mic. Or the **File** window (Window, Left rail, File), the **Audio** row: Off, Mic or File | Needs `https` or localhost for the mic (the File window says "Mic needs https or localhost"). A file is played aloud on a loop through the analyser |
+| MIDI | Binding MIDI CC | Web MIDI, control change messages only, any channel, hot-plug aware. `learnCC()` waits for the next knob, or gives up after 10 seconds |
+| Gamepad | None needed | The browser lists a pad only after its first input. `learnGamepad()` waits for a button press or an axis moving half its range, or gives up after 10 seconds |
 
-Audio details: 512-point FFT. Level is the loudness of the waveform; bass, mid and high are the average of three frequency ranges. Values rise at 0.5 per frame and fall at 0.12, so a bound slider reacts to a hit and does not strobe. The audio file input is on screen as the File window's Audio row, described in `src/editor/shell/windows/WindowFile.jsx`.
+Audio details: 512-point FFT. Level is the loudness of the waveform; bass, mid and high are the average of three frequency ranges. Values rise at 0.5 per frame and fall at 0.12, so a bound slider reacts to a hit and does not strobe. The audio file input is on screen as the File window's Audio row.
 
-## Code map
+## Build notes
+
+The dots choice is stored in `localStorage` as `kol-editor-show-dots`. Source registry: `src/editor/params/sources.js`. Backends: `src/editor/params/audioBands.js`, `midi.js`, `gamepad.js`. The Audio row is in `src/editor/shell/windows/WindowFile.jsx`. The bound box re-reads each frame through `useTransportCtx`.
+
+### Code map
 
 | File | Holds |
 |---|---|

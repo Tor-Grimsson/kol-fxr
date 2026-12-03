@@ -2,7 +2,7 @@
 title: Export
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: Everything the Editor writes out as a file: the Export window, the pipeline behind it, sizing and aspects, the formats, batch, record and the output page, the clocks and parity.
 tags:
   - project/kol-fxr
@@ -31,7 +31,7 @@ related:
 
 # Export
 
-The Editor writes out a picture, a PDF, a vector file or a video. The front door is the **Export** window: the blue Export button at the top of the right rail (in the Editor, Labs and Morph), or Export… in the File menu. Behind it, one SVG is built from the file's layers (`src/editor/compose/build.js`) and turned into each format by `src/editor/shell/export/render.js`. Batch, Record and the output page at `/output` are older doors that still work. The Export, Batch export and Output windows are windows of the frame, listed in [[../01-frame/06-windows|windows]].
+The Editor writes out a picture, a PDF, a vector file or a video. The front door is the **Export** window: the blue Export button at the top of the right rail (in the Editor, Labs and Morph), or Export… in the File menu. Behind it, one SVG is built from the file's layers and turned into each format. Batch, Record and the output page at `/output` are older doors that still work. The Export, Batch export and Output windows are windows of the frame, listed in [[../01-frame/06-windows|windows]].
 
 | Doc | What it covers |
 |---|---|
@@ -45,9 +45,13 @@ The Editor writes out a picture, a PDF, a vector file or a video. The front door
 
 The Mac app, the same Editor in its own window, writes video to a folder and keeps rendering when its window is hidden: [[../../operations/06-the-mac-app/INDEX|the Mac app]].
 
-Two other screens write files of their own and have their own docs: [[../14-type/08-files-glyphs-and-export|Type's SVG and Glyphs export]] and [[../15-tuner/06-export|the Tuner's export frame]]. The document itself as a file (`.kol.json`) is in [[../03-files-and-accounts/03-the-portable-file|the portable file]].
+Two other screens write files of their own and have their own docs: [[../14-type/08-files-glyphs-and-export|Type's SVG and Glyphs export]] and [[../15-tuner/06-export|the Tuner's export frame]]. The document itself as a file is in [[../03-files-and-accounts/03-the-portable-file|the portable file]].
 
-## Where things are
+## Build notes
+
+Behind the window, one SVG is built from the file's layers (`src/editor/compose/build.js`) and turned into each format by `src/editor/shell/export/render.js`. The document as a file is `.kol.json`.
+
+### Where things are
 
 | Path | What it holds |
 |---|---|

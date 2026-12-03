@@ -2,7 +2,7 @@
 title: Files and accounts
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: What a file is, how it is saved, kept in versions and written out, how an account syncs it, the settings and theme, and the one map of every browser storage key.
 tags:
@@ -40,31 +40,35 @@ sources:
 
 Everything you make in fxr is a file in one library. The library is kept in this browser; signed in, it is also kept on an account so a second browser sees it. This section says what a file is, how the screens save it, what leaves the browser and what does not, and where every setting lives.
 
-The library is `kol.editor.library.v3` in `localStorage`. The server is one Cloudflare worker with one D1 database (`api/`). Home and the Library, which show the files, are in [[../02-home-and-library/INDEX|Home and the Library]]; deploying the worker is in `docs/operations/` (`01-services`, `03-accounts-rollout`). Each screen with a file of its own has a doc on it: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]] and [[../15-tuner/08-files|the Tuner]]. The theme keys are shown in [[../01-frame/07-themes-and-roles|themes and roles]].
+The library is kept in the browser's own storage. The server is one Cloudflare worker with one database. Home and the Library, which show the files, are in [[../02-home-and-library/INDEX|Home and the Library]]; deploying the worker is in the operations docs (services and accounts rollout). Each screen with a file of its own has a doc on it: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]] and [[../15-tuner/08-files|the Tuner]]. The theme keys are shown in [[../01-frame/07-themes-and-roles|themes and roles]].
 
 | Doc | What it answers |
 |---|---|
 | [[01-a-file\|A file]] | What a file is; the 8 kinds with screen, body and cover; the four slots; examples, samples and shipped files |
 | [[02-saving-and-versions\|Saving and versions]] | The draft and each screen's autosave with its timing; versions (one every 5 minutes, 30 a file); every restore prompt |
-| [[03-the-portable-file\|The portable file]] | The `.kol.json` envelope and its tag, file names, what Open file reads back and refuses |
+| [[03-the-portable-file\|The portable file]] | The portable envelope and its tag, file names, what Open file reads back and refuses |
 | [[04-the-account\|The account]] | Signing in and joining by invite; what syncs and when; the merge rule; what never syncs; signed out; the worker's routes and tables |
 | [[05-settings-and-theme\|Settings and theme]] | The Settings window, every app setting and default, the two theme keys |
-| [[06-storage-map\|Storage map]] | All 35 `localStorage` keys, 5 `sessionStorage` keys and 2 IndexedDB databases with their owner and status |
+| [[06-storage-map\|Storage map]] | All 35 `localStorage` keys, 5 `sessionStorage` keys and 2 IndexedDB databases with their status |
 
 ## Quick facts
 
-| Fact | Value | Where |
+| Fact | Value | Read in |
 |---|---|---|
 | File kinds | 8: editor, labs, morph, randomiser, monitor, write, type, tune | [[01-a-file\|A file]] |
 | Editor draft | 500 ms after a change | [[02-saving-and-versions\|Saving and versions]] |
 | Editor autosave | 3,000 ms after the last edit, once saved | same |
 | Write, Type, Tuner autosave | 1,000 ms | same |
 | Versions | 1 every 5 minutes, newest 30 a file | same |
-| Portable file | `.kol.json`, tag `kol-design-editor`, version 1 | [[03-the-portable-file\|The portable file]] |
+| Portable file | the portable file, tag `kol-design-editor`, version 1 | [[03-the-portable-file\|The portable file]] |
 | Session | 90 days | [[04-the-account\|The account]] |
 | Invite link | 7 days, one use | same |
 
-## Where things are
+## Build notes
+
+The library is `kol.editor.library.v3` in `localStorage`. The server is `api/`. Deploying the worker is in `docs/operations/` (`01-services`, `03-accounts-rollout`). The portable file is `.kol.json`.
+
+### Where things are
 
 | Path | Holds |
 |---|---|

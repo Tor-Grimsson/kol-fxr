@@ -2,7 +2,7 @@
 title: The Export window
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The one window that writes a file out of the Editor: what to export, the format, the scale, the frame fill, the name and a preview, plus the Export section of the right rail that keeps per-layer settings.
 tags:
@@ -45,7 +45,7 @@ sources:
 ![[export-window-editor.png]]
 *The Export window over the Editor, opened with nothing drawn: the page, PNG at 1x, and a preview that says there is nothing to export.*
 
-The window that writes a picture, a PDF or a video out of the Editor. It is the same window for a frame, a selection, or every frame, and it writes one file or one `.zip` of several. Opening it: the blue **Export** button at the top of the right rail (in the Editor, and in Labs and Morph, where it opens this window on the built-in stage; the wave mark's menu rows Export PNG and Export loop (webm) are unchanged), or **Export…** in the File menu (`MenuBar.jsx`, the `export` window). It is a window on the shared frame, so it drags and closes like the others ([[../01-frame/06-windows|windows]]). What it remembers while the app is open: the content, the format, the scale, the fill, the pages scope, and for Video the length, rate, warm up and codec. The name is never kept. In the browser Video is a WebM. The Mac app adds a codec and a folder, see [[../../operations/06-the-mac-app/INDEX|the Mac app]].
+The window that writes a picture, a PDF or a video out of the Editor. It is the same window for a frame, a selection, or every frame, and it writes one file or one `.zip` of several. Opening it: the blue **Export** button at the top of the right rail (in the Editor, and in Labs and Morph, where it opens this window on the built-in stage; the wave mark's menu rows Export PNG and Export loop (webm) are unchanged), or **Export…** in the File menu. It is a window on the shared frame, so it drags and closes like the others ([[../01-frame/06-windows|windows]]). What it remembers while the app is open: the content, the format, the scale, the fill, the pages scope, and for Video the length, rate, warm up and codec. The name is never kept. In the browser Video is a WebM. The Mac app adds a codec and a folder, see [[../../operations/06-the-mac-app/INDEX|the Mac app]].
 
 ## The controls
 
@@ -74,11 +74,11 @@ The preview column holds the first file as the SVG the export will write, on a c
 | `Every frame (n)` | The file has more than one frame | One file per frame, on this page or on all pages |
 | `Mark: <effect>` | A Line Swell is on the selection (an effect row, or a Labs loop of a form); with nothing selected, any layer's | The mark alone in a frame: PNG or SVG only, and a Frame group in place of Scale and Frame fill (below) |
 
-When several files are written they go into one `.zip` named by the Name field. Inside, each file is called `<name> 01 <frame name>`, `<name> 02 …`. With all pages and more than one page, a frame's name leads with its page's name so two `Frame 1` stay two files. The names are cleaned for a file system: `\ / : * ? " < > |` become `-`, runs of spaces collapse and the name is cut at 80 characters (`safeName` in `render.js`). A scale other than 1 on a picture adds `@2x` to the file name; Video never does.
+When several files are written they go into one `.zip` named by the Name field. Inside, each file is called `<name> 01 <frame name>`, `<name> 02 …`. With all pages and more than one page, a frame's name leads with its page's name so two `Frame 1` stay two files. The names are cleaned for a file system: `\ / : * ? " < > |` become `-`, runs of spaces collapse and the name is cut at 80 characters. A scale other than 1 on a picture adds `@2x` to the file name; Video never does.
 
 ### A Line Swell mark at a ratio
 
-The reorganized Line Swell canvas's export frame (plan 76 W4.4), as a Content row. The mark is drawn as the effect draws it, held still, and framed by the canvas's own `exportMark`.
+The reorganized Line Swell canvas's export frame, as a Content row. The mark is drawn as the effect draws it, held still, and framed by the canvas's own export.
 
 | Control | Values | What it does |
 |---|---|---|
@@ -88,7 +88,7 @@ The reorganized Line Swell canvas's export frame (plan 76 W4.4), as a Content ro
 | Surface | a colour, the mark's ground to start | The frame; hidden while Transparent is on |
 | Transparent | on or off | Leaves the surface out |
 
-An effect row's mark is the canvas's own drawing: the same `rowDrawing` (`src/generate/lineSwell/index.js`) with the source the canvas resolved for that layer (its outline, letter or photo, from `ringCache` and `imageSamplers` in `src/editor/generate/generateCore.js`). A Labs loop's letter is the editor's outline font, a library mark the library's. `src/generate/lineSwell.export.check.mjs` holds the 9 ratios to 1080 on the short side and the SVG to his canvas's, string for string.
+An effect row's mark is the canvas's own drawing, with the source the canvas resolved for that layer (its outline, letter or photo). A Labs loop's letter is the editor's outline font, a library mark the library's.
 
 ## What each format does with the controls
 
@@ -118,7 +118,7 @@ Select a layer or a frame, or select nothing for the page, and the right rail ha
 | Minus | Removes the setting |
 | Export `<name>` | Writes the item once per setting; several files go in one `.zip` |
 
-On a layer or a frame the settings are saved in the file (`layer.exports`, one `{ format, scale, suffix }` per row) and undone like any edit. A frame exports with its own fill; a layer in its own bounds, on nothing. On the page (nothing selected) one picture per setting is written of the whole page, every frame and loose layer in their bounds, with the page's paint under them. The page's settings last only for the session (a `Map` in `Export.jsx`). Two settings that would write the same name get ` 2`, ` 3` added.
+On a layer or a frame the settings are saved in the file and undone like any edit. A frame exports with its own fill; a layer in its own bounds, on nothing. On the page (nothing selected) one picture per setting is written of the whole page, every frame and loose layer in their bounds, with the page's paint under them. The page's settings last only for the session. Two settings that would write the same name get ` 2`, ` 3` added.
 
 ## Other doors to a file
 
@@ -127,11 +127,17 @@ On a layer or a frame the settings are saved in the file (`layer.exports`, one `
 | Output window | Window menu, Left rail, Output: Aspect, scale and a split button for PNG, loop, Record and Batch | [[05-batch-record-and-output\|batch, record and the output window]] |
 | Batch export… | File menu | the same |
 | Open output window | File menu, and the Preview button (play icon) at the top of the right rail | the same |
-| Export as file… | File menu: the document itself, `.kol.json` | [[../03-files-and-accounts/03-the-portable-file\|the portable file]] |
+| Export as file… | File menu: the document itself | [[../03-files-and-accounts/03-the-portable-file\|the portable file]] |
 | Type's SVG and Glyphs export | The Type screen | [[../14-type/08-files-glyphs-and-export\|Type's files]] |
 | The Tuner's export frame | The Tuner screen | [[../15-tuner/06-export\|the Tuner's export frame]] |
 
-## Code map
+## Build notes
+
+- The Export… menu row opens the `export` window (`src/editor/shell/MenuBar.jsx`). File names are cleaned by `safeName` in `render.js`.
+- Line Swell marks (plan 76 W4.4): the canvas's frame is `exportMark`. An effect row's mark is `rowDrawing` (`src/generate/lineSwell/index.js`) with the source the canvas resolved for that layer, from `ringCache` and `imageSamplers` in `src/editor/generate/generateCore.js`. `src/generate/lineSwell.export.check.mjs` holds the 9 ratios to 1080 on the short side and the SVG to the canvas's, string for string.
+- Right rail settings are saved as `layer.exports`, one `{ format, scale, suffix }` per row. The page's settings are a `Map` in `Export.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

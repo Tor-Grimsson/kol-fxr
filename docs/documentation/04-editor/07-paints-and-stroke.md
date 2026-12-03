@@ -2,7 +2,7 @@
 title: Paints and Stroke
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The five paint kinds on a fill or a stroke, the one picker, gradient kinds, fill and stroke rows, stroke position and sides, ends, joins, corner radius, blend modes and the stroke settings window with its three modes.
 tags:
@@ -44,20 +44,20 @@ A fill and a stroke are each a **paint**. A paint is a plain colour or one of fo
 
 The picker's paint row has 5 kinds. It has two tabs, Custom (edits the paint) and Libraries (colours to pick from). The kinds are the same on a fill and on a stroke; a frame's and the page's fill take 3 (Solid, Gradient, Image).
 
-| Kind | Stored as | What the picker offers |
-|---|---|---|
-| Solid | `color` (or `stroke`), with `fillOpacity`, `fillHidden` | Saturation and brightness square, hue, alpha, hex, an eyedropper, swatches |
-| Gradient | `fill: { type: 'gradient', kind, stops, handles }` | A kind dropdown, a bar of stops, the selected stop's colour; the direction handles are on the canvas |
-| Pattern | `fill: { type: 'pattern', source: 'pattern', params }` | The pattern's own parameters, live |
-| Pattern with source Generator | `fill: { type: 'pattern', source: 'loop', params }` | The generator's parameters, live; offered only while the generators pack is loaded |
-| Image | `fill: { type: 'image', src, mode, ... }` | Choose (an upload) or Library (the Media picker); mode Fill, Fit, Crop or Tile; Tile has a size in percent |
-| Video | `fill: { type: 'video', src, mode, ... }` | A clip that plays with the transport; mode Fill or Fit |
+| Kind | What the picker offers |
+|---|---|
+| Solid | Saturation and brightness square, hue, alpha, hex, an eyedropper, swatches |
+| Gradient | A kind dropdown, a bar of stops, the selected stop's colour; the direction handles are on the canvas |
+| Pattern | The pattern's own parameters, live |
+| Pattern with source Generator | The generator's parameters, live; offered only while the generators pack is loaded |
+| Image | Choose (an upload) or Library (the Media picker); mode Fill, Fit, Crop or Tile; Tile has a size in percent |
+| Video | A clip that plays with the transport; mode Fill or Fit |
 
 The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]]). The picker lists 5 rows; Pattern covers both the pattern and the generator through its source dropdown (Pattern, Generator).
 
 ### Gradients
 
-4 kinds, from `GRADIENT_KINDS` in `src/editor/compose/gradient.js`: Linear, Radial, Angular, Diamond. Three handles in the layer's unit box define the frame, so the paint follows a resize: handle 0 is the start (the centre for radial, angular, diamond), handle 1 ends the first axis, handle 2 ends the second axis (linear ignores it). Linear and radial are SVG gradients; diamond is four quadrant gradients; angular is 360 one-degree wedges. A file with the old fields (`from`, `to`, `angle`, kinds elliptical and conical) reads as two stops and default handles.
+4 kinds: Linear, Radial, Angular, Diamond. Three handles in the layer's unit box define the frame, so the paint follows a resize: handle 0 is the start (the centre for radial, angular, diamond), handle 1 ends the first axis, handle 2 ends the second axis (linear ignores it). Linear and radial are SVG gradients; diamond is four quadrant gradients; angular is 360 one-degree wedges. A file with the old fields (`from`, `to`, `angle`, kinds elliptical and conical) reads as two stops and default handles.
 
 | Gesture on the stop bar | Result |
 |---|---|
@@ -68,7 +68,7 @@ The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]])
 
 ### Where a paint can sit
 
-`src/editor/compose/paintSlot.js` names 4 places on a layer: `fill`, `stroke` (`strokePaint`), `fills:i` and `strokes:i` (the paint of a row). A picker opened on any of them writes there, for every selected layer at once.
+A layer has 4 places a paint can sit: the own fill, the own stroke, a fill row and a stroke row. A picker opened on any of them writes there, for every selected layer at once.
 
 ## Fill and stroke rows
 
@@ -94,7 +94,7 @@ The Stroke section's second line holds the position dropdown, the weight, the St
 | Individual sides (`strokeSides`) | Top, Right, Bottom, Left | A rectangle and a frame; folds back to one weight |
 | Inside or outside on a closed path | twice the weight, clipped or masked | A path draws these by clipping to the shape or masking it out |
 
-`src/editor/compose/stroke.js` is the one geometry for the canvas and the export, so the two cannot disagree.
+One stroke geometry serves the canvas and the export, so the two cannot disagree.
 
 ## Corner radius
 
@@ -102,14 +102,14 @@ The Stroke section's second line holds the position dropdown, the weight, the St
 |---|---|---|
 | Corner radius | Appearance | One value for a rectangle, frame, polygon and the shapes the engine rounds |
 | Independent corners | Appearance | One field per corner (top left, top right, bottom left, bottom right), stored as `radii` |
-| A node's radius | Vector section | Per node on a path; the rounding is drawn by `pathD`, the node count does not change |
+| A node's radius | Vector section | Per node on a path; the rounding is drawn along the path, the node count does not change |
 | Star | Appearance | Count (3 to 12) and Ratio (10 to 95 percent) |
 | Polygon | Appearance | Count (3 to 12) |
 | Ellipse | Appearance | Arc start, Arc sweep, Arc ratio: a pie, an arc or a ring |
 
 ## Blend modes
 
-Appearance's drop button opens the layer's blend mode. 6 modes, `BLEND_MODES` in `src/editor/compose/blendModes.js`: Normal, Multiply, Screen, Overlay, Soft light, Difference. A separate verb, Vector, Blend, steps one shape into another (Illustrator's Object Blend): `src/editor/compose/blend.js`, checked by `blend.check.mjs`, which also holds a ring blended into a disc losing its hole step by step.
+Appearance's drop button opens the layer's blend mode. 6 modes: Normal, Multiply, Screen, Overlay, Soft light, Difference. A separate verb, Vector, Blend, steps one shape into another (Illustrator's Object Blend); a ring blended into a disc loses its hole step by step.
 
 ## The stroke settings window
 
@@ -133,18 +133,40 @@ A Brush stroke hides Style, End points and Join, which it does not draw. A path'
 | Dynamic | Frequency, Wiggle, Smoothen (each 0 to 100; defaults 20, 20, 50) | Redraws the centre line by hand. A stored seed makes the same path and values draw the same line. Dash, ends, join and the width profile draw on the moved line |
 | Brush | Brush, Direction (Forward, Reverse); for scatter brushes Gap (default 20) and Wiggle (default 0) | Draws a brush along the centre line, its width the stroke weight. Dash, ends and join do not apply |
 
-8 brushes, `BRUSHES` in `stroke.js`: stretch brushes Taper, Blob, Ribbon, Chisel pull one shape along the whole path; scatter brushes Dot, Dash, Cross, Leaf drop a mark every Gap px, each moved off the line by up to the Wiggle. Neither mode changes the nodes.
+8 brushes: stretch brushes Taper, Blob, Ribbon, Chisel pull one shape along the whole path; scatter brushes Dot, Dash, Cross, Leaf drop a mark every Gap px, each moved off the line by up to the Wiggle. Neither mode changes the nodes.
 
 ## What the checks hold
 
 | Check | Holds |
 |---|---|
-| `src/editor/compose/stroke.check.mjs` | A 100 square of weight 10 reaches 110 across at Center, 100 at Inside, 120 at Outside, by its outset and by its ring; join on a variable-width stroke at a corner |
-| `src/editor/compose/gradient.check.mjs` | A black to white linear fill reads under 20 at the left and over 235 at the right; radial is 0 at the centre and 1 on the edge; old fields read as two stops; angular wedges are within one 8-bit level; each kind writes a frame |
-| `src/editor/compose/shapeMath.check.mjs` | An ellipse's arc: the whole ellipse, a 270 degree sweep and a ring have the areas the fields say |
-| `src/editor/compose/blend.check.mjs` | Blending a ring to a disc in 5 steps loses the hole step by step; the other way it grows from nothing |
+| Stroke | A 100 square of weight 10 reaches 110 across at Center, 100 at Inside, 120 at Outside, by its outset and by its ring; join on a variable-width stroke at a corner |
+| Gradient | A black to white linear fill reads under 20 at the left and over 235 at the right; radial is 0 at the centre and 1 on the edge; old fields read as two stops; angular wedges are within one 8-bit level; each kind writes a frame |
+| Shape maths | An ellipse's arc: the whole ellipse, a 270 degree sweep and a ring have the areas the fields say |
+| Blend | Blending a ring to a disc in 5 steps loses the hole step by step; the other way it grows from nothing |
 
-## Code map
+## Build notes
+
+### Stored as
+
+| Kind | Stored as |
+|---|---|
+| Solid | `color` (or `stroke`), with `fillOpacity`, `fillHidden` |
+| Gradient | `fill: { type: 'gradient', kind, stops, handles }` |
+| Pattern | `fill: { type: 'pattern', source: 'pattern', params }` |
+| Pattern with source Generator | `fill: { type: 'pattern', source: 'loop', params }` |
+| Image | `fill: { type: 'image', src, mode, ... }` |
+| Video | `fill: { type: 'video', src, mode, ... }` |
+
+### In code
+
+- Gradient kinds are `GRADIENT_KINDS` in `src/editor/compose/gradient.js`.
+- The 4 places are named in `src/editor/compose/paintSlot.js`: `fill`, `stroke` (`strokePaint`), `fills:i` and `strokes:i`. Rows are `fills` and `strokes`, bottom first, each `{ color, opacity, hidden, paint }`.
+- Stroke settings: `strokeAlign`, `strokeWidth`, `strokeSides`, `strokeMode`. `src/editor/compose/stroke.js` is the one geometry for the canvas and the export; `BRUSHES` is there too.
+- Independent corners are stored as `radii`; a node's radius is drawn by `pathD`.
+- `BLEND_MODES` is in `src/editor/compose/blendModes.js`. Object blend is `src/editor/compose/blend.js`, checked by `blend.check.mjs`.
+- The checks are `src/editor/compose/stroke.check.mjs`, `gradient.check.mjs`, `shapeMath.check.mjs` and `blend.check.mjs`, in the same folder.
+
+### Code map
 
 | File | What it holds |
 |---|---|

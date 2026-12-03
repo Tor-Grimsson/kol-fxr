@@ -2,7 +2,7 @@
 title: Keyframes and duration
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "A track and its keys: how one is made, moved and deleted on the timeline, how a value is read between keys, and the duration a 3D layer runs at."
 tags:
   - project/kol-fxr
@@ -42,19 +42,9 @@ A keyframe track makes one parameter of one layer change over the loop. Duration
 
 ## A track and its keys
 
-A track is a parameter whose value is a binding of kind `track`. It lives on the layer, beside the parameter's own value.
+A track is a parameter that holds a list of keys instead of one value. It lives on the layer, beside the parameter's own value. Each key has a place in the loop (0 to 1, shown on the dock in seconds as that times the loop length), a value, and the curve of the segment that leaves it.
 
-```js
-{ bind: 'track', keys: [{ t: 0, v: 0, easing: 'linear' }, { t: 1, v: 90, easing: 'linear' }] }
-```
-
-| Field | Meaning |
-|---|---|
-| `t` | Where the key sits in the loop, 0 to 1. The dock shows it in seconds, `t` times the loop length |
-| `v` | The value at that key |
-| `easing` | The curve of the segment that leaves this key |
-
-The value between two keys is read by `resolveTrack` in `src/editor/params/resolve.js`: before the first key it is the first key's value, after the last it is the last key's. Numbers blend. Hex colours of the form `#rrggbb` blend channel by channel. Anything else (a palette name, a choice from a list) holds the earlier key's value until the next key.
+Before the first key the value is the first key's; after the last it is the last key's. Numbers blend. Hex colours of the form `#rrggbb` blend channel by channel. Anything else (a palette name, a choice from a list) holds the earlier key's value until the next key.
 
 | Easing | Curve |
 |---|---|
@@ -65,22 +55,22 @@ The value between two keys is read by `resolveTrack` in `src/editor/params/resol
 | `in-out` | Slow start and end |
 | `hold` | The value stays until the next key, then jumps |
 
-A key can also carry a four-number curve in place of a name. The six names are `src/editor/params/easing.js`. The dock writes every key it makes as `linear` and has no easing control; a key's easing is what the file holds.
+A key can also carry a four-number curve in place of a name. The dock writes every key it makes as `linear` and has no easing control; a key's easing is what the file holds.
 
 ## How a track begins
 
 | From | What is written |
 |---|---|
-| A parameter's bind dot, Keyframes | A track of two keys, at 0 and at 1, both holding the parameter's present value (`src/editor/labs/Params.jsx`) |
+| A parameter's bind dot, Keyframes | A track of two keys, at 0 and at 1, both holding the parameter's present value |
 | The dock's Add a key at the head, on a layer with no track | A track on Rotation, one key at the head, holding the layer's rotation |
 | Add motion on a layer's menu | Selects the layer and pins the timeline, so Add a key can start one |
-| Morph | Its own track, `morphT`, one key for each step (see [[../05-generative/INDEX\|Generative]]) |
+| Morph | Its own track, one key for each step (see [[../05-generative/INDEX\|Generative]]) |
 
 A parameter shows its dot only when dots are on (M, or Settings), or when it is already bound.
 
 ## On the dock
 
-The Editor feeds the dock one row per layer, and under it one row for each further track (`EditorTimeline` in `src/editor/pages/Editor.jsx`).
+The Editor feeds the dock one row per layer, and under it one row for each further track.
 
 | Gesture | Result |
 |---|---|
@@ -100,10 +90,10 @@ Some 3D engines have a Duration parameter: how long, in seconds, their own anima
 
 | Loop | Parameter | Range | Default |
 |---|---|---|---|
-| 3D scene (`scene3d`) | Duration (s) | 2 to 30, step 0.5 | 8 |
-| Ribbon (`ribbon`) | Duration (s) | 4 to 30, step 0.5 | 12 |
+| 3D scene | Duration (s) | 2 to 30, step 0.5 | 8 |
+| Ribbon | Duration (s) | 4 to 30, step 0.5 | 12 |
 
-The cycles are `max(1, round(loop length / duration))` (`layerCycles` in `src/loops/gl/phase.js`):
+The cycles are the loop length divided by the duration, rounded, and never less than 1:
 
 | Loop length | Duration | Cycles per loop |
 |---|---|---|
@@ -112,9 +102,39 @@ The cycles are `max(1, round(loop length / duration))` (`layerCycles` in `src/lo
 | 16 s | 8 s | 2 |
 | 12 s | 5 s | 2 (2.4 rounds down) |
 
-The layer's phase is then `(u times cycles) mod 1`, so the pose at the end equals the pose at the start. It is applied by `driveEngine` in `src/loops/gl/host.js` to engines driven by seeking (the 3D scene, Forms, Environment and Ribbon). Only the 3D scene and Ribbon read a Duration, so Forms and Environment run one cycle per loop; the engines that run free or by phase read no cycle count.
+The layer's phase is then the loop position times the cycles, wrapped to 0 to 1, so the pose at the end equals the pose at the start. It applies to engines driven by seeking (the 3D scene, Forms, Environment and Ribbon). Only the 3D scene and Ribbon read a Duration, so Forms and Environment run one cycle per loop; the engines that run free or by phase read no cycle count.
 
-## Code map
+## Build notes
+
+### A track, as stored
+
+A track is a parameter whose value is a binding of kind `track`.
+
+```js
+{ bind: 'track', keys: [{ t: 0, v: 0, easing: 'linear' }, { t: 1, v: 90, easing: 'linear' }] }
+```
+
+| Field | Meaning |
+|---|---|
+| `t` | Where the key sits in the loop, 0 to 1 |
+| `v` | The value at that key |
+| `easing` | The curve of the segment that leaves this key |
+
+The value between two keys is read by `resolveTrack` in `src/editor/params/resolve.js`. The six easing names are in `src/editor/params/easing.js`.
+
+### How a track begins, as built
+
+The bind dot's Keyframes row is in `src/editor/labs/Params.jsx`. Morph's own track is `morphT`.
+
+### On the dock, as built
+
+The rows are built by `EditorTimeline` in `src/editor/pages/Editor.jsx`.
+
+### Duration, as built
+
+The 3D scene is `scene3d`, Ribbon is `ribbon`. The cycles are `max(1, round(loop length / duration))` (`layerCycles` in `src/loops/gl/phase.js`). The phase is `(u times cycles) mod 1`, applied by `driveEngine` in `src/loops/gl/host.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

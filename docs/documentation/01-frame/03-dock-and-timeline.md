@@ -2,7 +2,7 @@
 title: Dock, transport and timeline
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The three bars that float at the foot of a canvas, the tool dock, the transport and the timeline, what each holds, and which screen mounts which.
 tags:
@@ -34,44 +34,42 @@ related:
 
 # Dock, transport and timeline
 
-The dock is a small rounded bar that floats at the bottom centre of the canvas, 12 above its foot. Three kinds of bar use that place or the strip under it. They are three parts, all fxr's own copies of the shared ones (`src/editor/shell/frame/` and `src/editor/nav/`).
+The dock is a small rounded bar that floats at the bottom centre of the canvas, 12 above its foot. Three kinds of bar use that place or the strip under it. They are three separate bars.
 
-| Bar | Part | Where it sits | What it is for |
-|---|---|---|---|
-| Tool dock | `ToolRail`, `ToolRailSlot` | `toolbar` slot, bottom centre of the canvas | pick a tool |
-| Transport | `AppFloatNav` (`src/editor/nav/Transport.jsx`) | the same slot; in the Editor, above the timeline's top left | play, pause, rewind, stop, loop |
-| Timeline | `TimelineDock` | `canvasFooter` slot, full width of the canvas, over the dock | tracks, keys, the playhead |
+| Bar | Where it sits | What it is for |
+|---|---|---|
+| Tool dock | bottom centre of the canvas | pick a tool |
+| Transport | the same place; in the Editor, above the timeline's top left | play, pause, rewind, stop, loop |
+| Timeline | the canvas's foot, full width of the canvas, over the dock | tracks, keys, the playhead |
 
-The Editor's tool dock is drawn in the picture on [[01-app-strip-and-addresses|the strip's page]]. A screen never draws both a tool dock and a transport in the `toolbar` slot at once.
+The Editor's tool dock is drawn in the picture on [[01-app-strip-and-addresses|the strip's page]]. A screen never draws both a tool dock and a transport in the dock's place at once.
 
 ## The tool dock
 
-`src/editor/shell/frame/ToolRail.jsx`.
-
 | Part | Value |
 |---|---|
-| Bar | the panel fill (`--color-panel`), corners `--kol-radius-13`, 8 padding, 8 between tools, on the one floating surface (`kol-kolbox-surface`, which carries `--shadow-dock`) |
-| Slot (`ToolRailSlot`) | 32 square (never under `--kol-kolbox-ctl`, 24, nor 44 on a touch screen), corners 4, the glyph 22 with the 1 px kolbox line |
-| Slot states | at rest bare; hover the field fill; `lit` the field fill held; `active` (the armed tool) the solid accent with its ink |
-| Tooltip | the label and the key as `KbdKeys` |
-| Divider | a rule 1 by 24 in the line ink between groups; `end` is a second group after one |
+| Bar | the panel fill, rounded corners, 8 padding, 8 between tools, on the one floating surface, which carries a shadow |
+| Slot | 32 square (never under 24, nor 44 on a touch screen), corners 4, the glyph 22 with a 1 px line |
+| Slot states | at rest bare; hover the field fill; a lit slot holds the field fill; the armed tool the solid accent with its ink |
+| Tooltip | the label and the key |
+| Divider | a rule 1 by 24 in the line ink between groups; a second group can follow one |
 | A tool with variants | a split button: the tool, and a chevron that opens a menu "Tool variants" with its members; the tool shows its current member's glyph |
-| A one-shot | `{ id, icon, label, kbd, onClick }`; greyed when `disabled` |
+| A one-shot | a button with an icon, a label and a key; greyed when disabled |
 | Under 768 | the dock sits in the column under the canvas, not over it, and its end wraps to a second row; Labs' transport leaves out Output (plan 79 1.1) |
 
 What each screen puts in it:
 
-| Screen | Dock | Built by |
+| Screen | Dock | Notes |
 |---|---|---|
-| Editor | Select (with Node select), Frame, Pen (with Line), Rectangle (with Ellipse, Triangle, Polygon, Star), Text (with Kinetic type when the motion pack is on), a rule, Hand (with Zoom and Orbit), a rule, Insert image, Crop image (greyed with "Crop image: select an image first" until an image is selected) | `src/editor/shell/tools/ToolDockEditor.jsx`; the tools and their keys are [[../04-editor/INDEX\|the Editor's]] |
-| Monitor | one-shot slots for the rack's keys (Show, Lock, the cables, Modules, "Search modules…") with a rule between groups | `src/editor/shell/tools/ToolDockMonitor.jsx` |
-| Type | Select, Type, a fold of Knot, Node, Pen and Add point, a fold of Rectangle and Ellipse; hidden while Animate is on | `src/typelab/TypeScreen.jsx` |
-| Labs, Morph | the transport, below | `src/editor/labs/Transport.jsx`, `src/editor/pages/Morph.jsx` |
+| Editor | Select (with Node select), Frame, Pen (with Line), Rectangle (with Ellipse, Triangle, Polygon, Star), Text (with Kinetic type when the motion pack is on), a rule, Hand (with Zoom and Orbit), a rule, Insert image, Crop image (greyed with "Crop image: select an image first" until an image is selected) | the tools and their keys are [[../04-editor/INDEX\|the Editor's]] |
+| Monitor | one-shot slots for the rack's keys (Show, Lock, the cables, Modules, "Search modules…") with a rule between groups | |
+| Type | Select, Type, a fold of Knot, Node, Pen and Add point, a fold of Rectangle and Ellipse; hidden while Animate is on | |
+| Labs, Morph | the transport, below | |
 | Write, Tuner | none | |
 
 ## The transport
 
-`AppFloatNav` is the transport: slots on the same bar and the same slot size as the tool dock.
+The transport has slots on the same bar and the same slot size as the tool dock.
 
 | Order | Control | Label |
 |---|---|---|
@@ -90,7 +88,7 @@ The Editor shows its transport above the timeline's left edge (not in the dock s
 
 ## The timeline
 
-`TimelineDock` (`src/editor/shell/frame/TimelineDock.jsx`) is the strip at the canvas's foot. It is the full width of its container, 200 high (`--kol-kolbox-timeline-h`), 480 expanded (`--kol-kolbox-timeline-h-expanded`), on the panel fill, every line the line ink.
+The timeline is the strip at the canvas's foot. It is the full width of its container, 200 high, 480 expanded, on the panel fill.
 
 Header, left to right:
 
@@ -98,7 +96,7 @@ Header, left to right:
 |---|---|---|
 | Play or Pause | "Play" or "Pause" | |
 | Key | "Add a key at the head" | adds a key at the playhead on the selected track; greyed with "Select a layer to key" |
-| Time | "Seconds", "Milliseconds" | two fields, `s` and `ms`; type a number and Enter to move the playhead |
+| Time | "Seconds", "Milliseconds" | two fields, seconds and milliseconds; type a number and Enter to move the playhead |
 | Loop | "Loop on" or "Loop off" | |
 | the document | its title and the layer count ("3 layers") | |
 | the word "Keyframes" | | |
@@ -115,7 +113,13 @@ Under the header a ruler 24 high ("Layers" over the names column, the seconds ov
 | Morph | when its Timeline slot is pressed |
 | Type | while the Animate tab is on |
 
-## Code map
+## Build notes
+
+The three bars are fxr's own copies of the shared ones, in `src/editor/shell/frame/` and `src/editor/nav/`. The tool dock is `ToolRail` and `ToolRailSlot` (`src/editor/shell/frame/ToolRail.jsx`) in the shell's `toolbar` slot, on `--color-panel` with corners `--kol-radius-13`, on `kol-kolbox-surface` (`--shadow-dock`); the slot floor is `--kol-kolbox-ctl`; states are `lit` and `active`; tooltips are `KbdKeys`; `end` starts a second group; a one-shot is `{ id, icon, label, kbd, onClick }`. Labs' transport leaves out Output under 768 (plan 79 1.1). The transport is `AppFloatNav` (`src/editor/nav/Transport.jsx`). The timeline is `TimelineDock` (`src/editor/shell/frame/TimelineDock.jsx`) in the `canvasFooter` slot, with `--kol-kolbox-timeline-h` and `--kol-kolbox-timeline-h-expanded`; its time fields are `s` and `ms`.
+
+Who builds each dock: the Editor's is `src/editor/shell/tools/ToolDockEditor.jsx`, Monitor's is `src/editor/shell/tools/ToolDockMonitor.jsx`, Type's is in `src/typelab/TypeScreen.jsx`, Labs' transport is `src/editor/labs/Transport.jsx`, Morph's is in `src/editor/pages/Morph.jsx`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

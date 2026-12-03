@@ -2,7 +2,7 @@
 title: Schema and controls
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The descriptor each parameter is declared with, the 6 types and what control each one gets in the rail, how rows are grouped into sections and tabs, and the live component that draws them.
 tags:
@@ -38,7 +38,7 @@ related:
 
 # Schema and controls
 
-A parameter is declared once, as data. The rail reads the list and draws one row per parameter, so there is no hand-written control per layer type, per generator or per effect. A generator's `params`, a filter's `params` and a layer type's schema all use the same grammar (`src/editor/params/schema.js`).
+A parameter is declared once, as data. The rail reads the list and draws one row per parameter, so there is no hand-written control per layer type, per generator or per effect. A generator's `params`, a filter's `params` and a layer type's schema all use the same grammar.
 
 ## The descriptor
 
@@ -65,30 +65,30 @@ Keys read by other code:
 
 | Key | Read by | Meaning |
 |---|---|---|
-| `collapsed` | `ParamList` | On any row of a section: the whole section is drawn shut under its heading, with an expand chevron |
-| `noRandom` | The rolls (`src/editor/params/rolls.jsx`) | Left out of a seeded Randomize. Used for counts, seeds and Amount |
+| `collapsed` | The param list | On any row of a section: the whole section is drawn shut under its heading, with an expand chevron |
+| `noRandom` | The rolls | Left out of a seeded Randomize. Used for counts, seeds and Amount |
 | `rMin`, `rMax` | The rolls | The span a roll lands in. Without them, the middle half of the range |
-| `role` | `src/loops/theme.js` | On a `color` row: `bg`, `fg`, `accent`, `dim` or `warm`, the theme slot it takes when the theme changes |
-| `labels` | `ParamRow` | On a `toggle`: `[off, on]` words, drawn as a two-way toggle instead of a switch |
-| `numeric` | `ParamRow` | On a `select`: the picked value is written as a number |
-| `rows`, `placeholder` | `ParamRow` | On a `text`: the textarea's height and hint |
+| `role` | The theme | On a `color` row: `bg`, `fg`, `accent`, `dim` or `warm`, the theme slot it takes when the theme changes |
+| `labels` | The param row | On a `toggle`: `[off, on]` words, drawn as a two-way toggle instead of a switch |
+| `numeric` | The param row | On a `select`: the picked value is written as a number |
+| `rows`, `placeholder` | The param row | On a `text`: the textarea's height and hint |
 
-`schemaDefaults`, `visibleParams(schema, layer)`, `isAnimatable`, `paramTab` and `paramSection` are the five helpers in `schema.js`.
+`schemaDefaults`, `visibleParams(schema, layer)`, `isAnimatable`, `paramTab` and `paramSection` are the five helpers.
 
 ### An example
 
-From `src/editor/params/schemas/shape.js`: the sides row shows only for polygons, and it is not bindable, since a count that changes mid-loop would jump.
+From the shape schema: the sides row shows only for polygons, and it is not bindable, since a count that changes mid-loop would jump.
 
 ```js
 { key: 'sides', label: 'Sides', type: 'range', min: 3, max: 12, step: 1, default: 5,
   when: isKind('polygon'), animatable: false, section: 'Geometry' }
 ```
 
-Only the knobs particular to a type live in a schema. Position, size, fill, stroke and opacity are the rail's own sections. Per-type schemas are in `src/editor/params/schemas/`: `shape.js`, `text.js`, `pattern.js`, `photo.js` (4). A generator's and a filter's schemas come with their own defs.
+Only the knobs particular to a type live in a schema. Position, size, fill, stroke and opacity are the rail's own sections. Four layer types have a schema: shape, text, pattern and photo. A generator's and a filter's schemas come with their own defs.
 
 ## The control each type gets
 
-`ParamRow` in `src/editor/labs/Params.jsx` draws a row as a labelled line with the control at its right.
+`ParamRow` draws a row as a labelled line with the control at its right.
 
 | Type | Control | Writes |
 |---|---|---|
@@ -101,7 +101,7 @@ Only the knobs particular to a type live in a schema. Position, size, fill, stro
 
 A row whose value differs across the layers a card was opened on reads "Mixed" beside its label.
 
-A `range` row with `animatable: false` has no bind dot and takes numbers only, no expression (`RangeRow` in `src/editor/labs/Params.jsx`). The effect card draws the same dot on its range rows. `isAnimatable` is used by the Modulate and Inputs lists, which skip a range with `animatable: false`, a missing `min` or `max`, or a key containing "seed" ([[02-binding-and-sources|binding and sources]]).
+A `range` row with `animatable: false` has no bind dot and takes numbers only, no expression. The effect card draws the same dot on its range rows. `isAnimatable` is used by the Modulate and Inputs lists, which skip a range with `animatable: false`, a missing `min` or `max`, or a key containing "seed" ([[02-binding-and-sources|binding and sources]]).
 
 ## `ParamList`
 
@@ -128,15 +128,19 @@ It filters by `when`, then by `tab`, groups consecutive rows by section, and dra
 
 | Place | Tab or use |
 |---|---|
-| Right rail, a generative layer | `GenerativeBody` (`src/editor/labs/Generative.jsx`) draws Generate, Style and Animation, each a `ParamList` over the loop's schema |
-| Right rail, a text or pattern layer | `src/editor/shell/properties/Parameters.jsx` and `Pattern.jsx` pass the type's schema |
+| Right rail, a generative layer | `GenerativeBody` draws Generate, Style and Animation, each a `ParamList` over the loop's schema |
+| Right rail, a text or pattern layer | The type's own panel passes its schema |
 | Layer Effects window | `flat` and `wide`, over an effect's params |
 | A sweep's card | `flat`, over the sweep's own schema |
 | Labs | The same components on its own screen |
 
 The Editor's effect card for a shader effect (`PopoverEffect`) is a different drawer: it reads the same descriptors but draws its own rows, without a bind dot ([[../06-effects/06-adding-and-editing-effects|adding and editing effects]]).
 
-## Code map
+## Build notes
+
+Helpers and grammar: `src/editor/params/schema.js`. Theme roles: `src/loops/theme.js`. Rolls that read `noRandom`, `rMin`, `rMax`: `src/editor/params/rolls.jsx`. Example row: `src/editor/params/schemas/shape.js`; the four per-type schemas are `shape.js`, `text.js`, `pattern.js`, `photo.js` in `src/editor/params/schemas/`. `ParamList`, `ParamRow` and `RangeRow` are in `src/editor/labs/Params.jsx`. `GenerativeBody` is in `src/editor/labs/Generative.jsx`; text and pattern layers go through `src/editor/shell/properties/Parameters.jsx` and `Pattern.jsx`.
+
+### Code map
 
 | File | Holds |
 |---|---|

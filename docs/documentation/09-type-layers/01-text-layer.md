@@ -2,7 +2,7 @@
 title: Text layer
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: "A text layer as the Editor has it: every control in its Typography section and Type settings, the families and how they load, and how text leaves as outlines."
 tags:
   - project/kol-fxr
@@ -49,27 +49,26 @@ A text layer is a box of text on the canvas. It has a family, a weight and an it
 | Make one | Text tool (T), click on the canvas, then type |
 | Edit it | The right rail: Position, Layout, a resizing row, Typography, Appearance, Fill, Stroke, Flatten, Effects, Export |
 | Menu | Text, in the main menu: Alignment, Vertical alignment, Case, Italic, Convert to path |
-| Code | `src/editor/shell/properties/Typography.jsx`, `src/editor/modes/type/` |
 
 ![[type-layers-text-layer-typography-rail.png]]
 *A text layer selected: Typography holds the family, the weight, the size, line height, letter spacing, the two alignments and the Type settings button. Fill, Stroke and Flatten follow.*
 
 ## What a new layer holds
 
-The Text tool places a box 600 by 120 (`src/editor/compose/state.jsx`, `TEXT_DEFAULTS` and `addLayer`).
+The Text tool places a box 600 by 120 .
 
 | Field | New layer | Note |
 |---|---|---|
 | Family | Inter | |
 | Weight | 600, Semi Bold | |
 | Italic | off | |
-| Size | 12 | The defaults table says 96, which a saved type spec and the outline fallback use |
+| Size | 12 | |
 | Line height | 1.05, shown as 105 % | |
 | Letter spacing | -0.01 em, shown as -1 % | |
 | Horizontal align | left | Absent on an older layer, it reads as centre |
 | Vertical align | top | Absent on an older layer, it reads as middle |
 | Resizing | Fixed size | |
-| Fill | `palette:dark`, which reads white in the default palette | |
+| Fill | The dark palette colour, which reads white in the default palette | |
 | Text | empty; only the caret shows | |
 
 ## The rail's text rows
@@ -88,7 +87,7 @@ The Text tool places a box 600 by 120 (`src/editor/compose/state.jsx`, `TEXT_DEF
 | Vertical | Align top, Align middle, Align bottom | |
 | Type settings | Type settings | Opens the overlay below |
 
-A size, line height or letter spacing that carries a binding shows "animated" in place of its field. Any edit to a type value on a layer with a style detaches the style and keeps the values; the keys a style holds are `TEXT_STYLE_KEYS` in `src/editor/compose/styles.js`.
+A size, line height or letter spacing that carries a binding shows "animated" in place of its field. Any edit to a type value on a layer with a style detaches the style and keeps the values.
 
 ### Type settings
 
@@ -144,7 +143,7 @@ Kerning, ligatures, contextual alternates and clig are on unless set off.
 | Apply saved spec | Appears when the library holds a type spec; it sets text, width, weight, italic, size, tracking, line height, case and align |
 | Morph | An effect row that morphs a text layer's weight between two values ([[../04-editor/03-layers|Layers]]) |
 
-The Text menu's Case offers the rail's five (As typed, Upper case, Lower case, Title case, Small caps, dimmed the same way): one list, `caseTabs` in `src/editor/shell/properties/Typography.jsx`.
+The Text menu's Case offers the rail's five (As typed, Upper case, Lower case, Title case, Small caps, dimmed the same way): one list.
 
 ## Fonts
 
@@ -152,30 +151,45 @@ A layer's font is a family, a weight and an italic switch.
 
 | Family | Kind | Weights | How it loads |
 |---|---|---|---|
-| Inter | Outline family, one variable file with a slant axis | 100 to 900, any value; italic is the slant axis at -10 | A `FontFace` from `/fonts/inter/Inter-VariableFont_slnt,wght.ttf`, registered when the family is picked |
-| Malromur | Outline family, a roman and an italic variable file | 300 to 900, any value | `FontFace` from `/fonts/TG/TGMalromurRomanVF.ttf` and `TGMalromurItalicVF.ttf` |
-| JetBrains Mono | Render family | Regular, Medium, Semi Bold (400, 500, 600), and italic | The `@font-face` in `src/editor/kolbox.css`, files in `public/fonts/jetbrains-mono/` |
-| 44 Google families | Render families | Each family's own list, 1 to 7 weights | A stylesheet link to Google Fonts, added once for a family, asking for all its weights and italics |
+| Inter | Outline family, one variable file with a slant axis | 100 to 900, any value; italic is the slant axis at -10 | Loaded when the family is picked |
+| Malromur | Outline family, a roman and an italic variable file | 300 to 900, any value | Loaded when the family is picked |
+| JetBrains Mono | Render family | Regular, Medium, Semi Bold (400, 500, 600), and italic | Ships with the app |
+| 44 Google families | Render families | Each family's own list, 1 to 7 weights | Fetched from Google Fonts the first time a family is used, with all its weights and italics |
 
-The picker has 47 rows: Inter, Malromur, JetBrains Mono and 44 Google families. The curated list holds 45; Inter is among them and is shown only as the Inter row. It is a fixed list (`GOOGLE_FAMILIES` in `src/editor/modes/type/families.js`), not the full Google catalogue.
+The picker has 47 rows: Inter, Malromur, JetBrains Mono and 44 Google families. The curated list holds 45; Inter is among them and is shown only as the Inter row. It is a fixed list, not the full Google catalogue.
 
-An outline family has real glyph outlines, because its file is parsed (`opentype.js`, in `src/editor/modes/type/fontLoader.js`) and fixed at the layer's weight. A render family draws live with CSS only. Morph, Flatten and vector export need the outline.
+An outline family has real glyph outlines, because its font file is read and fixed at the layer's weight. A render family draws live with CSS only. Morph, Flatten and vector export need the outline.
 
 A layer saved before 2026-11-18 stored a Right Grotesk width cut. It is read as Inter at its weight, clamped into Inter's range; the old Mono cut reads as JetBrains Mono. Nothing is rewritten in the file.
 
 ## Export
 
-Export builds one SVG (`textLayerSvg` in `src/editor/compose/build.js`).
+Export builds one SVG.
 
 | Font | Result |
 |---|---|
-| Inter, Malromur | Real outlines: one path for each line, one for each underline, laid out by `src/editor/modes/type/textOutline.js` to match the canvas (wrap, align, case, tracking, list markers, hanging punctuation, balanced wrap, truncation) |
+| Inter, Malromur | Real outlines: one path for each line, one for each underline, laid out to match the canvas (wrap, align, case, tracking, list markers, hanging punctuation, balanced wrap, truncation) |
 | JetBrains Mono, a Google family | A `foreignObject` holding styled HTML. It draws in a browser and not in a vector tool |
 | Any family, before its font has loaded | The same fallback |
 
-Before a build, export waits for the layers' fonts (`warmTextFonts`). A fill that is a gradient or an image is cut by the glyphs as a mask, and the stroke goes on top of it.
+Before a build, export waits for the layers' fonts. A fill that is a gradient or an image is cut by the glyphs as a mask, and the stroke goes on top of it.
 
-## Code map
+## History
+
+- 2026-11-18: Right Grotesk's width cuts left the code; the layer became family, weight, italic with variable fonts.
+
+## Build notes
+
+- The size default in the new-layer table is 12; the defaults table (`TEXT_DEFAULTS` in `src/editor/compose/state.jsx`) says 96, which a saved type spec and the outline fallback use. The box is placed by `addLayer` in the same file.
+- Fill on a new layer is the token `palette:dark`.
+- A style holds the keys in `TEXT_STYLE_KEYS` (`src/editor/compose/styles.js`).
+- The Text menu's Case and the rail's Case read one list, `caseTabs` in `src/editor/shell/properties/Typography.jsx`.
+- Inter loads as a `FontFace` from `/fonts/inter/Inter-VariableFont_slnt,wght.ttf`. Malromur loads from `/fonts/TG/TGMalromurRomanVF.ttf` and `TGMalromurItalicVF.ttf`. JetBrains Mono is the `@font-face` in `src/editor/kolbox.css`, files in `public/fonts/jetbrains-mono/`. The 44 Google families get one stylesheet link each, added once.
+- The list is `GOOGLE_FAMILIES` in `src/editor/modes/type/families.js`. An outline family is parsed with `opentype.js` in `src/editor/modes/type/fontLoader.js`.
+- Export is `textLayerSvg` in `src/editor/compose/build.js`; outlines are laid out by `src/editor/modes/type/textOutline.js`; export waits on `warmTextFonts`.
+- Code: `src/editor/shell/properties/Typography.jsx`, `src/editor/modes/type/`.
+
+### Code map
 
 | File | What it holds |
 |---|---|
@@ -189,7 +203,3 @@ Before a build, export waits for the layers' fonts (`warmTextFonts`). A fill tha
 | `src/editor/modes/type/textOutline.js` | Outline layout, wrapping, `warmTextFonts` |
 | `src/editor/compose/build.js` | `textLayerSvg`, the fallback |
 | `src/editor/compose/state.jsx` | The new-layer defaults, `flattenText` |
-
-## History
-
-- 2026-11-18: Right Grotesk's width cuts left the code; the layer became family, weight, italic with variable fonts.

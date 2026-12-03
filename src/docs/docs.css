@@ -1,5 +1,108 @@
-/* the docs reader's sheets (plan 84 3.1), loaded with its page only: KOL's type and the workshop's parts as kol-theme
-   ships them. Its Tailwind utilities come from the @source lines in src/editor/kolbox.css */
+/* The docs' type (plan 85 1.1): one rule per block, scoped to the reading column (.docs-prose) and the page head. Taken
+ * from kol-atlas's docs reader (apps/website/src/site/docs/docs.css, 2026-12-03, its sizes kept) and set in fxr's own:
+ * KOL's fonts (Right Grotesk Compact for titles, Inter for text, JetBrains Mono for code and labels) and the kolbox
+ * roles. The blocks are drawn from parsed markdown, so descendant selectors are the right tool; the rails are Tailwind. */
 @import "@kolkrabbi/kol-theme/kol-typography.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-type-roles.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-components-workshop.css" layer(components);
+
+.docs {
+  --d-ink: var(--kol-surface-on-primary);
+  --d-lede: var(--kol-oq-80);
+  --d-meta: var(--kol-oq-64);
+  --d-line: var(--kol-kolbox-line);
+  --d-fill: var(--kol-fg-04);
+  --d-fill-2: var(--kol-fg-08);
+  --d-accent: var(--kol-accent-primary);
+  --d-warm: var(--kol-accent-secondary);
+  --d-sans: var(--font-sans);
+  --d-mono: var(--font-mono);
+  --d-display: var(--kol-font-family-sans-compact, 'Right Grotesk Compact', 'Right Grotesk', sans-serif);
+  /* code: the field ground, the ink ladder, the accent for keywords, the warm accent for strings and numbers */
+  --dc-ground: var(--kol-kolbox-field);
+  --dc-plain: var(--kol-oq-88);
+  --dc-quiet: var(--kol-oq-64);
+}
+.docs-display { font-family: var(--d-display); font-weight: 500; }
+
+/* page head: h1 32/40, lede 17/26 */
+.docs-head h1 { margin: 0; font: 500 32px/40px var(--d-display); color: var(--d-ink); text-wrap: balance; }
+.docs-head .docs-lede { margin: 8px 0 0; font: 400 17px/26px var(--d-sans); color: var(--d-lede); }
+
+/* prose: body 15/24, list items 4 apart */
+.docs-prose { font: 400 15px/24px var(--d-sans); color: var(--d-lede); }
+.docs-prose > :first-child { margin-top: 0; }
+.docs-prose p { margin: 0 0 16px; }
+.docs-prose strong { font-weight: 600; color: var(--d-ink); }
+.docs-prose a { color: var(--d-ink); text-decoration: underline; text-decoration-color: var(--d-accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.docs-prose a:hover { text-decoration-thickness: 2px; }
+.docs-prose ul, .docs-prose ol { margin: 0 0 16px; padding-left: 20px; }
+.docs-prose ul { list-style: disc; }
+.docs-prose ol { list-style: decimal; }
+.docs-prose li { margin: 4px 0; }
+.docs-prose li > ul, .docs-prose li > ol { margin: 4px 0 0; }
+.docs-prose ul > li::marker { color: var(--d-meta); }
+.docs-prose ol > li::marker { color: var(--d-meta); font: 400 13px var(--d-mono); }
+
+/* headings: h2 22/28 top 40, h3 17/24 top 32, h4 15/22 top 24, each with its anchor */
+.docs-prose .docs-h { position: relative; color: var(--d-ink); scroll-margin-top: 96px; text-wrap: balance; }
+.docs-prose h2.docs-h { margin: 40px 0 12px; font: 500 22px/28px var(--d-display); }
+.docs-prose h3.docs-h { margin: 32px 0 8px; font: 500 17px/24px var(--d-display); }
+.docs-prose h4.docs-h { margin: 24px 0 6px; font: 600 15px/22px var(--d-sans); }
+.docs-prose .docs-h code { font-size: 0.85em; }
+.docs-anchor { display: inline-flex; margin-left: 8px; vertical-align: middle; color: var(--d-meta) !important; text-decoration: none !important; opacity: 0; transition: opacity 150ms; }
+.docs-h:hover .docs-anchor, .docs-anchor:focus-visible { opacity: 1; }
+@media (max-width: 1279px) { .docs-prose .docs-h { scroll-margin-top: 136px; } }
+
+/* inline code and keys: mono 13 */
+.docs-prose :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: var(--d-fill-2); font: 400 13px/20px var(--d-mono); color: var(--d-ink); overflow-wrap: anywhere; }
+.docs-prose kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--d-line); border-bottom-width: 2px; border-radius: 4px;
+  font: 400 12px/18px var(--d-mono); color: var(--d-ink); text-align: center; }
+
+/* quote, rule, figure */
+.docs-prose blockquote { margin: 20px 0; padding-left: 16px; border-left: 2px solid var(--d-line); color: var(--d-lede); }
+.docs-prose blockquote p:last-child { margin-bottom: 0; }
+.docs-prose hr { margin: 32px 0; border: 0; border-top: 1px solid var(--d-line); }
+.docs-figure-img { margin: 24px 0; }
+.docs-figure-img img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.docs-figure-img figcaption { margin-top: 8px; font: 400 13px/18px var(--d-sans); color: var(--d-meta); }
+
+/* callouts: note, tip, warning with an icon */
+.docs-callout { display: flex; gap: 12px; margin: 20px 0; padding: 12px 16px; border-radius: 8px; background: var(--d-fill); color: var(--d-ink); }
+.docs-callout-icon { flex-shrink: 0; margin-top: 3px; color: var(--d-meta); }
+.docs-callout > div { min-width: 0; }
+.docs-callout p:last-child, .docs-callout ul:last-child { margin-bottom: 0; }
+.docs-callout .docs-callout-title { margin: 0 0 2px; font: 600 14px/24px var(--d-sans); }
+.docs-callout[data-kind="tip"] .docs-callout-icon { color: var(--d-warm); }
+.docs-callout[data-kind="warning"] .docs-callout-icon { color: var(--d-accent); }
+
+/* code: mono 13/20, bar 36 with its language and copy, radius 8, 1 px line */
+.docs-code { margin: 20px 0; border: 1px solid var(--d-line); border-radius: 8px; background: var(--dc-ground); overflow: hidden; }
+.docs-code-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--d-line); }
+.docs-code-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--d-mono); color: var(--dc-quiet); }
+.docs-code-body { margin: 0; padding: 14px 0; overflow-x: auto; font: 400 13px/20px var(--d-mono); color: var(--dc-plain); tab-size: 2; }
+.docs-code-body code { display: block; min-width: max-content; font: inherit; }
+.docs-code-line { display: block; padding: 0 16px; white-space: pre; }
+.docs-code-line[data-prompt]::before { content: "$ "; color: var(--dc-quiet); user-select: none; }
+.docs-code-body [data-t="c"] { color: var(--dc-quiet); font-style: italic; }
+.docs-code-body [data-t="s"], .docs-code-body [data-t="n"], .docs-code-body [data-t="a"] { color: var(--d-warm); }
+.docs-code-body [data-t="k"] { color: var(--d-accent); }
+.docs-code-body [data-t="f"] { color: var(--d-ink); }
+
+/* tables: 14/20, head mono 12 uppercase, rows ruled */
+.docs-table { margin: 20px 0; overflow-x: auto; }
+.docs-table table { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--d-sans); }
+.docs-table thead th { padding: 8px 12px; border-bottom: 1px solid var(--d-line); text-align: left; white-space: nowrap;
+  font: 400 12px/16px var(--d-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--d-meta); }
+.docs-table td, .docs-table tbody th { padding: 10px 12px; border-bottom: 1px solid var(--d-fill-2); vertical-align: top; text-align: left; }
+.docs-table td { color: var(--d-lede); font-variant-numeric: tabular-nums; }
+.docs-table[data-kind="code"] td:first-child code { white-space: nowrap; }
+.docs-table[data-kind="kv"] tbody th { width: 32%; font: 400 12px/20px var(--d-mono); color: var(--d-meta); }
+.docs-table[data-kind="kv"] tr:first-child > * { border-top: 1px solid var(--d-line); }
+
+/* the front page's cards */
+.docs-prose .docs-cards { display: grid; gap: 12px; margin: 20px 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.docs-cards > li { margin: 0; }
+.docs-prose .docs-cards a { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 16px; border-radius: 8px; background: var(--d-fill); text-decoration: none; transition: background-color 150ms; }
+.docs-prose .docs-cards a:hover { background: var(--d-fill-2); }
+.docs-card-icon { margin-bottom: 12px; color: var(--d-accent); }
+.docs-card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 500 17px/22px var(--d-display); color: var(--d-ink); }
+.docs-card-line { font: 400 14px/20px var(--d-sans); color: var(--d-meta); }

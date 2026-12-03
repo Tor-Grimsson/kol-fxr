@@ -2,7 +2,7 @@
 title: Modules
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: All 59 modules the rack offers, by category, with each one's label, registry key, size and what it does.
 tags:
@@ -25,7 +25,7 @@ sources:
 
 # Modules
 
-The rack offers 59 modules. They are listed in one table in the code, `MODULE_DEFS` in `src/monitor/modules/registry.js`: each entry has a component, a width in HP, a height in U, a category, the label printed on the module and a description. This doc is that table read out.
+The rack offers 59 modules. Each one has a width in HP, a height in U, a category, the label printed on the module and a description. This doc reads them out.
 
 | Category | Modules | What the category is for |
 |---|---|---|
@@ -38,7 +38,6 @@ The rack offers 59 modules. They are listed in one table in the code, `MODULE_DE
 The sizes are the rack's: a module is `hp` wide (1HP is 16 px at 100 percent) and `1U` or `3U` tall. 25 modules are 1U and 34 are 3U; the narrowest are 4HP and the widest is Console at 48HP.
 
 The label is what the module and the left rail show. The key is what a saved patch stores as the module's `type` (see [[04-patches-as-files|patches as files]]). The last column is the first sentence or two of the registry's own description.
-
 
 ### Control (12)
 
@@ -128,7 +127,13 @@ The label is what the module and the left rail show. The key is what a saved pat
 
 Every module is drawn on one frame: a header with its name, knobs, faders, toggles and jacks. Jacks are where cables go ([[03-signals-and-cables|signals and cables]]). A module can be turned on or off on its own, and `M` or the Power module turns the whole case off. A module's knob values, switch positions and sequencer steps are its state, and the patch keeps the state that differs from the default.
 
-## Code map
+## Build notes
+
+### Detail moved from the text
+
+- The modules are one table in the code, `MODULE_DEFS` in `src/monitor/modules/registry.js`: each entry has a component, a width in HP, a height in U, a category, a label and a description.
+
+### Code map
 
 | File | What it holds |
 |---|---|

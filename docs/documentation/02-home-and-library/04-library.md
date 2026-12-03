@@ -2,7 +2,7 @@
 title: The Library
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "The Library: the examples that ship with the app, its 7 tabs with their counts, how a card and an example's page behave, and what opening an example does."
 tags:
@@ -30,7 +30,7 @@ sources:
 
 # The Library
 
-The Library is what the app ships with: examples to look at, open and copy. Route `#/library`, fourth tile of the app strip. Its headline reads "Library" and "Everything the app ships with, by chrome." (the app's word for a screen kind is chrome).
+The Library is what the app ships with: examples to look at, open and copy. Route `#/library`, fourth tile of the app strip. Its headline reads "Library" and "Everything the app ships with, by chrome.".
 
 ![[library-labs-grid.png]]
 *The Library on its Labs tab, grid view. The 7 tabs top right, the filter, search and view buttons under the headline.*
@@ -47,21 +47,21 @@ The Library is what the app ships with: examples to look at, open and copy. Rout
 | Card | Download, Star, cog, Delete (Trash) | Download, cog, Delete (hides it on this device) |
 | Opening a card | The file in its screen | The example's own page, whose Open loads it in its screen |
 
-Duplicate is the bridge: an example duplicated becomes a file of yours, named `<name> copy`, and lists on Home. Duplicating happens in the example's page or the right-click menu.
+Duplicate is the bridge: an example duplicated becomes a file of yours, named after it with "copy" added, and lists on Home. Duplicating happens in the example's page or the right-click menu.
 
 ## The tabs
 
 7 tabs, in this order, each a kind of file. Write has no tab and Media is its own screen (`#/media`, see [[../11-media/INDEX|media]]); an old `#/library/media` address is sent there. The first visit of a session opens Labs, and the tab last seen is kept for the session.
 
-| Tab | Lists | Count | Where the examples are defined |
-|---|---|---|---|
-| EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 | `src/editor/library/shipped.js` (`editorFiles`) |
-| LABS | Every loops preset (565) and every kinetic type preset (90), one file each, in 24 groups | 655 | `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`) |
-| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 655 | the same |
-| MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 | `src/editor/library/shipped.js` (`morphs`) |
-| MONITOR | Patches the standalone Monitor ships, one group "Patch" | 41 | `src/monitor/data/patches.js`, 43 entries less `ref` and `empty` |
-| TYPE | The type lab's samples, one group "Example" | 5 | `src/typelab/project.js` (`SAMPLES`), made into files in `src/typelab/typeFiles.js` |
-| TUNER | The Tuner's rolls, one group "Example" | 24 | `src/tune/tunerFiles.js` (`SEEDS`) |
+| Tab | Lists | Count |
+|---|---|---|
+| EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 |
+| LABS | Every loops preset (565) and every kinetic type preset (90), one file each, in 24 groups | 655 |
+| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 655 |
+| MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 |
+| MONITOR | Patches the standalone Monitor ships, one group "Patch" | 41 |
+| TYPE | The type lab's samples, one group "Example" | 5 |
+| TUNER | The Tuner's rolls, one group "Example" | 24 |
 
 The counts total 1,398 cards. They were read in the running app on 2026-11-29 (cards on each tab), and the Labs split from the Kinetic type group (90 cards), the Monitor count from the patches file (43 entries). Monitor, Type and Tuner load when the Library is first opened, so those tabs are empty for a moment.
 
@@ -71,7 +71,7 @@ The Labs tab's group chips are Simple, Pattern, Pattern Loops, Penrose, Field, S
 
 | Control | What it does |
 |---|---|
-| Tabs | Switch kind. Writes `#/library/<tab>`, replacing the entry so Back does not walk tabs; clears the chips and the search |
+| Tabs | Switch kind. Changes the address to the tab, replacing the entry so Back does not walk tabs; clears the chips and the search |
 | "All <Kind>" | The title of the list |
 | Filter (the funnel) | Shows the Group chips and a count "N of M". A chip toggles; several chips add |
 | Search | Matches the name, the group and the category (substring, case ignored) |
@@ -81,13 +81,13 @@ The tab, chips, search, view and scroll position are kept for the session, so Ba
 
 ## A card
 
-Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes the portable file `<name>.kol.json`, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
+Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes the portable file, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
 
-Rename and Delete act on this device only, stored as an override of the shipped list (`readShippedRaw`); they do not change the app. Delete asks `Delete "name"?`.
+Rename and Delete act on this device only, stored as an override of the shipped list; they do not change the app. Delete asks `Delete "name"?`.
 
 | Detail | What it is |
 |---|---|
-| Date | The date the set shipped (`SHIP_DATE` in `src/editor/library/files.js`), the same on every card |
+| Date | The date the set shipped, the same on every card |
 | Size | The size of the example's spec as JSON, what Download writes before its media is inlined (plan 77 1.17) |
 | Cover | Editor, Labs, Randomiser, Morph, Monitor: one of 40 generated abstract pictures (a gradient wash, triangles, a bent line grid, neon strokes or concentric rings, picked by position), not a render of the file. Type and Tuner: the example drawn for real, in its own letters or as the form on its board |
 
@@ -124,7 +124,11 @@ It is a new history entry, so Back returns to the Library. To keep an example, D
 
 On the landing, a row held on one of the Library's lists (Editor, Labs, Randomiser, Morph) shows these same examples; see [[01-home|home]].
 
-## Code map
+## Build notes
+
+Where each tab's examples are defined: Editor in `src/editor/library/shipped.js` (`editorFiles`); Labs and Randomiser from `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`); Morph in `src/editor/library/shipped.js` (`morphs`); Monitor in `src/monitor/data/patches.js` (43 entries less `ref` and `empty`); Type from `SAMPLES` in `src/typelab/project.js`, made into files in `src/typelab/typeFiles.js`; Tuner from `SEEDS` in `src/tune/tunerFiles.js`. Rename and Delete are overrides read by `readShippedRaw`. The ship date is `SHIP_DATE` in `src/editor/library/files.js`. Download writes `<name>.kol.json`. A duplicate is named `<name> copy`. The tab is written as `#/library/<tab>`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

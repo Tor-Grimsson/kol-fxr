@@ -2,7 +2,7 @@
 title: Sources and the library
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "Where Modify reads its form from: a file, a dropped SVG or image, one of the 151 library marks, or the caller's own form."
 tags:
@@ -54,16 +54,16 @@ A window named Library with a Search field and the marks as tiles, three to a ro
 
 | What | Value |
 |---|---|
-| Marks | 151 (counted from `public/tune/svg-library.json`) |
+| Marks | 151 |
 | Families | `flow` 48, `radial` 47, `piano` 41, `pshape` 15 |
 | Drawn at | 1024 by 1024 each |
-| File | `public/tune/svg-library.json`, about 1.5 MB |
+| Size | about 1.5 MB |
 | Loaded | The first time the picker opens, never with the screen; if it cannot be read the window says "The library could not be read." |
 | Origin | The reorganized Line Swell canvas's svg-library, copied 2026-11-29 ([[09-the-engine|the engine]]) |
 
 The same picker is System's reference image: in Generate, From the library… (the first row of the panel) puts the mark behind the form to look at, and writes nothing.
 
-## Code map
+## Build notes
 
 | File | What it holds |
 |---|---|
@@ -73,3 +73,7 @@ The same picker is System's reference image: in Generate, From the library… (t
 | `src/tune/tune.js` | `readFile`, `imageOf`, `libraryImage`: a source read back into the picture the engine reads |
 | `src/tune/TunerScreen.jsx` | The Source section, Replace…, Open file…, `fromLibrary` |
 | `src/editor/files/portable.js` | Home's Open file: an SVG or an image becomes a new tuned form |
+
+### The library file
+
+The 151 marks are counted from `public/tune/svg-library.json`, about 1.5 MB.

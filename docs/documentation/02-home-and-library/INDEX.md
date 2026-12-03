@@ -2,7 +2,7 @@
 title: Home and Library
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: "Home is the screen of your own files; the Library is the examples that ship with the app. Places, folders, Create, Open file, tabs, cards and covers."
 tags:
@@ -47,7 +47,9 @@ How a file is stored, its eight kinds, versions and the account are in [[../03-f
 | [[03-create-and-open-file\|Create and Open file]] | Every Create row and what it makes; every file type Open file accepts and what each becomes |
 | [[04-library\|The Library]] | The Library against Home, its seven tabs with counts, the file page, what opening an example does |
 
-## Where things are
+## Build notes
+
+### Where things are
 
 | Path | Holds |
 |---|---|

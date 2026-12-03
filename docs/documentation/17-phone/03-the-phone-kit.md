@@ -2,7 +2,7 @@
 title: The phone kit
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 verified: 2026-11-29
 description: The 36 parts in src/editor/mobile/, one line each, and the sizes a finger gets.
 tags:
@@ -22,7 +22,7 @@ related:
 
 # The phone kit
 
-`src/editor/mobile/` holds 36 `.jsx` parts beside the `screens/` folder. They are drawn at the phone's own sizes from Figma frames, not the desk's controls made bigger. You can see them all at `#/dev/mobile` on the dev server.
+The phone kit is 36 parts, beside the phone's screens. They are drawn at the phone's own sizes from Figma frames, not the desk's controls made bigger. You can see them all at `#/dev/mobile` on the dev server.
 
 ## The parts (36)
 
@@ -71,7 +71,7 @@ Count read: 36 files in the folder, 36 rows.
 
 | What | Size | Where |
 |---|---|---|
-| Every kolbox control on a narrow or coarse window | 44 high (`--kol-ctl-44`) | `src/editor/kolbox.css:399`, any window under 768 or any touch device |
+| Every kolbox control on a narrow or coarse window | 44 high | any window under 768 or any touch device |
 | Exempt from that stretch | The Editor and any phone screen | the rule's `:not(:has(...))` |
 | The Settings window | 44 even over the Editor | `[data-window="settings"]` |
 | Buttons, menu rows, field, nav bar | 44 | the parts above |
@@ -79,10 +79,15 @@ Count read: 36 files in the folder, 36 rows.
 | File row | 64 | `MobileFileRow` |
 | Switch | 51 by 31, on a 44 band | `MobileSwitch` |
 
-## Code map
+## Build notes
 
 | File | Holds |
 |---|---|
 | `src/editor/mobile/*.jsx` | The 36 parts |
 | `src/editor/mobile/screens/DevMobile.jsx` | The page that draws them (`#/dev/mobile`) |
 | `src/editor/kolbox.css` | The 44 stretch |
+
+### Details moved from above
+
+- The kit is `src/editor/mobile/`, 36 `.jsx` parts beside the `screens/` folder; the page that shows them is `src/editor/mobile/screens/DevMobile.jsx`.
+- The 44 stretch is `--kol-ctl-44` in `src/editor/kolbox.css:399`.
