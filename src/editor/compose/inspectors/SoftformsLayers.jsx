@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Dropdown, LabeledControl, Slider } from '@kolkrabbi/kol-component'
-import StepList from './StepList'
+import { Button, Dropdown, LabeledControl, Slider, StepList } from '@kolkrabbi/kol-component'
 import { useComposeState } from '../state'
 import { useLayerEdit } from '../useLayerEdit'
 import { mulberry32, randomSeed } from '../../lib/rng'

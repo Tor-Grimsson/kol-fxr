@@ -4,7 +4,7 @@ import {
   mediaSrc, useComposeState,
 } from '../engine.js'
 import WindowPane from './WindowPane.jsx'
-import { ButtonGroup } from '@kolkrabbi/kol-component'
+import { ButtonGroup, MediaTile } from '@kolkrabbi/kol-component'
 import NavRow from '../../ui/NavRow.jsx'
 
 /* Assets, as the real AssetsBody (compose/AssetsBody.jsx), in his words "its own window" (Figma plan W7): Logos with
@@ -38,11 +38,8 @@ function ImageThumbs() {
       {state.status === 'loading' ? <p className="text-help text-muted">Loading…</p> : (
         <div className="grid grid-cols-3 gap-2">
           {state.items.map((o) => (
-            <button key={o.key} type="button" onClick={() => addLayer('photo', { src: mediaSrc(o.key, state.bucket), fit: 'cover' })}
-              className="flex flex-col gap-1 rounded-well p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-              <img src={mediaSrc(o.key, state.bucket)} alt="" loading="lazy" className="aspect-square w-full rounded-control object-cover" />
-              <span className="truncate px-1 text-help text-text">{o.key.split('/').pop()}</span>
-            </button>
+            <MediaTile variant="pick" key={o.key} onClick={() => addLayer('photo', { src: mediaSrc(o.key, state.bucket), fit: 'cover' })}
+              preview={<img src={mediaSrc(o.key, state.bucket)} alt="" loading="lazy" />} name={o.key.split('/').pop()} />
           ))}
         </div>
       )}
@@ -65,11 +62,8 @@ export default function WindowAssets({ onClose }) {
         {view === 'grid' ? (
           <div className="grid grid-cols-2 gap-2">
             {KOL_LOGO_VARIANTS.map((v) => (
-              <button key={v} type="button" onClick={() => insertLogo(v)} data-logo={v}
-                className="flex flex-col gap-1 rounded-well p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-                <span className="flex aspect-square w-full rounded-control bg-field p-3">{logo(v, 'h-full w-full')}</span>
-                <span className="truncate px-1 text-help text-text">{v}</span>
-              </button>
+              <MediaTile variant="pick" key={v} onClick={() => insertLogo(v)}
+                preview={<span className="flex size-full bg-field p-3">{logo(v, 'h-full w-full')}</span>} name={v} />
             ))}
           </div>
         ) : (

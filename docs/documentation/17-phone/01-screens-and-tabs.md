@@ -148,7 +148,7 @@ The avatar on Recents is the way in. Signed out it shows a person glyph and open
 | Fact or screen | Where |
 |---|---|
 | Fact | Where |
-| The phone is | `src/editor/pages/Home.jsx:129`, `src/editor/app/PhoneNav.jsx:13`, `src/editor/KolboxView.jsx:78` |
+| The phone is | `src/editor/pages/Home.jsx:129`, `src/editor/app/PhoneNav.jsx:13`, `src/editor/KolboxView.jsx:101` |
 | Settings becomes a full screen | `src/editor/app/SettingsHost.jsx:51` |
 | A design opens in the view-only file | `src/editor/app/GateNarrow.jsx:24` |
 | The Editor stands down under | `src/editor/app/GateNarrow.jsx:11` |

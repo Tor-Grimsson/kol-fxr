@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { Button } from '@kolkrabbi/kol-component'
 
 /**
  * EditorErrorBoundary — last line of defense around the editor tree. A render
@@ -38,25 +39,19 @@ export default class EditorErrorBoundary extends Component {
           {String(this.state.error?.message ?? this.state.error)}
         </span>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="kol-helper-12 px-3 py-2 rounded border border-oq-08 text-emphasis"
-            style={{ background: 'var(--kol-surface-secondary)', cursor: 'pointer' }}
-            onClick={() => window.location.reload()}
-          >
+          <Button tone="secondary" size="sm" onClick={() => window.location.reload()}>
             Reload (keep canvas)
-          </button>
-          <button
-            type="button"
-            className="kol-helper-12 px-3 py-2 rounded border border-oq-08 text-emphasis"
-            style={{ background: 'var(--kol-surface-secondary)', cursor: 'pointer' }}
+          </Button>
+          <Button
+            tone="secondary"
+            size="sm"
             onClick={() => {
               try { localStorage.removeItem('kol.editor.draft') } catch { /* ignore */ }
               window.location.reload()
             }}
           >
             Reset canvas and reload
-          </button>
+          </Button>
         </div>
       </div>
     )

@@ -2,7 +2,7 @@
  * docs.css. Taken from kol-atlas's docs reader (apps/website/src/site/docs/blocks/Blocks.jsx and Code.jsx, 2026-12-03),
  * cut to the blocks fxr's docs use, in fxr's type and colours. A link to another doc is its route on the site; one to a
  * doc outside the site (the repo's operations vault) is drawn as its text. */
-import { useState } from 'react'
+import { CopyButton } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { featureOf, resolve } from './content.js'
 
@@ -32,22 +32,12 @@ function tint(line, lang) {
   return out
 }
 
-export function Copy({ text, label = 'Copy' }) {
-  const [done, setDone] = useState(false)
-  return (
-    <button type="button" aria-label={label} onClick={() => { navigator.clipboard?.writeText(text); setDone(true); setTimeout(() => setDone(false), 1200) }}
-      className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted transition-colors hover:bg-hover hover:text-text">
-      <IconLoader name={done ? 'check' : 'copy'} size={16} />
-    </button>
-  )
-}
-
 function Code({ b }) {
   const shell = /^(sh|bash|shell)$/.test(b.lang)
   const lines = b.code.replace(/\n$/, '').split('\n')
   return (
     <figure className="docs-code">
-      <figcaption className="docs-code-bar"><span className="docs-code-title">{b.lang || 'text'}</span><Copy text={b.code} /></figcaption>
+      <figcaption className="docs-code-bar"><span className="docs-code-title">{b.lang || 'text'}</span><CopyButton text={b.code} label="Copy" confirmLabel="Copy" /></figcaption>
       <pre className="docs-code-body"><code>{lines.map((l, i) => <span key={i} className="docs-code-line" data-prompt={(shell && l.trim() && !l.trim().startsWith('#')) || undefined}>{tint(l, b.lang)}{'\n'}</span>)}</code></pre>
     </figure>
   )

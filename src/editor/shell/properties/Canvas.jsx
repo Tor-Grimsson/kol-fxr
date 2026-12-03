@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ColorInputRow, FieldPair, ToggleCheckbox } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, FieldPair, ToggleCheckbox } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
 import { BLEND_MODES, effectDef, LAYER_EFFECTS, layerEffectsOf, makeEffect, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import RightRail from '../../ui/RightRail.jsx'
@@ -262,11 +262,10 @@ function FrameProperties({ frame }) {
                       <Act icon="minus" label="Remove effect" onClick={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />
                     </>
                   )} first={(
-                    <button type="button" onClick={() => toggle(`fx:${e.key}`)} aria-pressed={open === `fx:${e.key}`}
-                      className={`flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field pr-2 pl-1.5 text-left text-help outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent ${open === `fx:${e.key}` ? 'outline-1 -outline-offset-1 outline-accent' : ''} ${on ? 'text-text' : 'text-muted'}`}>
-                      <Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-muted" />
-                      <span className="min-w-0 flex-1 truncate">{effectDef(e.id)?.label ?? e.id}</span>
-                    </button>
+                    <Button variant="field" onClick={() => toggle(`fx:${e.key}`)} pressed={open === `fx:${e.key}`} muted={!on}
+                      iconComponent={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-muted" />}>
+                      {effectDef(e.id)?.label ?? e.id}
+                    </Button>
                   )} />
                 </div>
               )

@@ -1,18 +1,16 @@
-import { Button, DEFAULT_KINDS, Dropdown, Input, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
-import { IconLoader } from '@kolkrabbi/kol-icons'
+import { Button, DEFAULT_KINDS, Dropdown, Input, LabeledControl } from '@kolkrabbi/kol-component'
 
 /* The generator window's own parts (plan 64 5.2; his ruling 2026-11-28: "generator also will be here"): what
    Generate's, Repeat's and Type's window (`ModalSettings.jsx`) draws that is more than one base control. Copied from
-   kol-component's molecules/SettingsControls.jsx and organisms/SettingsPanel.jsx (SettingsDisclosure), class for class:
+   kol-component's molecules/SettingsControls.jsx, class for class:
    their look was utilities already, on KOL's float type. The fields inside (Input, Dropdown, Button, LabeledControl,
-   LabeledControlSection) stay KOL's base parts. One file: the parts are small and share the label and ink types.
+   LabeledControlSection) stay KOL's base parts, and the closed group is KOL's `SettingsDisclosure` (plan 90 2.1). One file: the parts are small and share the label and ink types.
      SettingsGrid        the two-up grid a group lays its rows in (12 across, 7 down)
      SettingsPoint       an X / Y pair of Inputs (the prefix names the axis)
      SettingsRamp        an A to B row, `LabeledControl horizontal`: value A, curve, value B; `SettingsRampHead` the
                          VALUE A, CURVE, VALUE B row over them
      SettingsLights      a list of points (X, Y, radius, intensity Inputs, delete) and Add light
      SettingsFieldMap    the field's gradient strip: FIELD MAP over a 26 strip (`background`) and two captions
-     SettingsDisclosure  a group that starts closed: its label is the toggle (the 12 chevron, the title, its note right)
    `disabled` on a part dims it to 40% and takes it out of the tab order (a control whose engine param does not exist).
    SETTINGS_BASE, the files window's settings model, is here too: the media library's defaults, as kol-component's
    organisms/MediaLibraryPages.jsx has them, the kinds read from KOL's own list. */
@@ -110,23 +108,6 @@ export function SettingsFieldMap({ background, left, right, label = 'Field map' 
         <span className={`${LABEL} !text-(--kol-fg-64)`}>{right}</span>
       </div>
     </div>
-  )
-}
-
-export function SettingsDisclosure({ label, note, open, onToggle, children }) {
-  const head = (
-    <button type="button" aria-expanded={!!open} onClick={() => onToggle?.(!open)}
-      className="flex flex-1 items-center gap-[11px] h-[19px] text-left rounded focus-visible:outline-none focus-visible:shadow-[var(--kol-float-focus)]">
-      {/* the chevron is the 12 token, never a typed › */}
-      <IconLoader name="chevron-right" size="var(--kol-float-chev-sm)" className={`shrink-0 text-oq-64 transition-transform ${open ? 'rotate-90' : ''}`} />
-      <span className={`text-[11px] leading-[13px] text-fg-96 font-(family-name:--kol-font-family-float) font-medium`}>{label}</span>
-      {note && <span className={`text-[10px] leading-[12px] text-oq-64 font-(family-name:--kol-font-family-float) ml-auto`}>{note}</span>}
-    </button>
-  )
-  return (
-    <LabeledControlSection variant="settings" label={head} gap={4} rowGap="settings">
-      {open ? children : null}
-    </LabeledControlSection>
   )
 }
 

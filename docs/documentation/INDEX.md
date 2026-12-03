@@ -21,7 +21,7 @@ What the app is and how each part works, in 20 numbered sections. Start at [[00-
 | # | Section | What it holds | Status |
 |---|---|---|---|
 | 00 | [[00-overview/INDEX\|Overview]] | What fxr is: the screens, the one library, the stack, how it ships, the map of the vault, each feature's names and icons | written, 3 docs |
-| 01 | [[01-frame/INDEX\|Frame]] | What every screen shares: the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes and the colour and type roles | written, 8 docs |
+| 01 | [[01-frame/INDEX\|Frame]] | What every screen shares: the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes and the colour and type roles | written, 8 docs |
 | 02 | [[02-home-and-library/INDEX\|Home and Library]] | Home's places, folders, Create, Open file; the Library and its tabs; cards and covers | written, 5 docs |
 | 03 | [[03-files-and-accounts/INDEX\|Files and accounts]] | A file and its kinds; autosave, versions, the project file; the account and sync; settings; the one map of every storage key | written, 7 docs |
 | 04 | [[04-editor/INDEX\|Editor]] | The File screen: pages and frames, layers, the tools and the dock, vector editing, paints and stroke, auto layout, booleans, the right rail | written, 10 docs |

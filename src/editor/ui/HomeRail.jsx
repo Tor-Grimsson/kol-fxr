@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
-import { Button, Input, Menu, PopoverLayer, Tooltip } from '@kolkrabbi/kol-component'
+import { AccountMenu, Avatar, IconFrame, Input, Menu, MenuHead, MenuTrigger, OptionRow, PopoverLayer, Tag, Tooltip } from '@kolkrabbi/kol-component'
+import { kindTile } from '../files/kindIcon.js'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
-import AccountMenu from '../nav/AccountMenu.jsx'
 import Icon from './Icon.jsx'
 import NavRow from './NavRow.jsx'
 
@@ -74,7 +74,6 @@ const ago = (t) => {
 function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filters = [] }) {
   const [menu, setMenu] = useState(null)
   const chips = useRef({})
-  const rowCls = 'flex h-10 w-full items-center gap-4 rounded-control px-[13px] text-left text-[11px] leading-4 font-normal text-text outline-none hover:bg-hover focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent'
   const input = useRef(null)
   const searches = open ? readSearches() : []
   const run = (q) => { if (q.trim()) keepSearch(q.trim()) }
@@ -83,37 +82,26 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
       {/* 380 wide, as Figma's panel measures (no KOL width covers it); the rows' type is Figma's UI 11 / 16, the
           file's second line too (measured 2026-11-24), set here */}
       <section role="dialog" aria-label="Search" data-home-search className="kol-kolbox-surface flex w-[380px] max-w-[calc(100vw-var(--kol-spacing-2))] flex-col rounded-menu bg-panel p-2">
-        <Input variant="kolbox" ref={input} size="md" iconLeft="search" className="gap-2.5! pl-2!" placeholder="Search" aria-label="Search" autoFocus value={search}
+        <Input variant="kolbox" ref={input} size="md" preset="rail" iconLeft="search" placeholder="Search" aria-label="Search" autoFocus value={search}
           onChange={(e) => onSearch?.(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { run(search); onClose() } }} />
         <div className="flex flex-col pt-2">
           {filters.map((f) => (
-            <button key={f.id} type="button" data-search-filter={f.id} onClick={() => setMenu(f.id)}
-              className="flex h-10 items-center justify-between gap-3 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-              <span ref={(el) => { chips.current[f.id] = el }} className="flex h-6 items-center gap-1 rounded-control bg-field px-2 text-[11px] leading-4 font-normal text-text">
-                {f.label}{f.value && <span className="text-muted">{f.value}</span>}
-              </span>
-              <span className="truncate text-[11px] leading-4 font-normal text-muted">{f.hint}</span>
-            </button>
+            <OptionRow key={f.id} as="button" size="lg" data-search-filter={f.id} onClick={() => setMenu(f.id)} hint={f.hint}
+              label={<Tag ref={(el) => { chips.current[f.id] = el }} variant="tertiary" hash={false}>{f.label}{f.value && <span className="text-muted">{f.value}</span>}</Tag>} />
           ))}
         </div>
         {(searches.length > 0 || files.length > 0) && <div className="px-3 pt-3 pb-2 text-help text-muted">Recent</div>}
         <div className="flex flex-col">
-          {/* Figma's rows: a 16 glyph 21 in, the text 53 in (13 / 16, the ink), 40 high; a file 48 with its folder and age under */}
+          {/* KOL's OptionRow (plan 90 4.4): a recent search with the clock, a file with its kind's mark and its folder and
+              age as the second line */}
           {searches.map((q) => (
-            <button key={`q:${q}`} type="button" onClick={() => { onSearch?.(q); keepSearch(q) }} className={rowCls}>
-              <span className="flex size-4 shrink-0 items-center justify-center"><Icon name="clock" size={18} /></span>
-              <span className="truncate">{q}</span>
-            </button>
+            <OptionRow key={`q:${q}`} as="button" size="lg" icon="clock" label={q} onClick={() => { onSearch?.(q); keepSearch(q) }} />
           ))}
           {files.map((f) => (
-            <button key={f.id} type="button" onClick={() => { run(search); onClose(); f.onOpen?.() }} className={`${rowCls} h-12`}>
-              <span className="flex size-4 shrink-0 items-center justify-center rounded-xs bg-accent text-on-accent"><Icon name={f.icon} size={14} /></span>
-              <span className="flex min-w-0 flex-col">
-                <span className="truncate">{f.name}</span>
-                <span className="flex gap-1.5 truncate text-[11px] leading-4 text-muted"><span>{f.folder}</span><span>Edited {ago(f.modified)}</span></span>
-              </span>
-            </button>
+            <OptionRow key={f.id} as="button" size="lg" onClick={() => { run(search); onClose(); f.onOpen?.() }} label={f.name}
+              leading={<IconFrame {...kindTile(f.kind)} />}
+              description={<span className="inline-flex gap-1.5"><span>{f.folder}</span><span>Edited {ago(f.modified)}</span></span>} />
           ))}
         </div>
       </section>
@@ -125,18 +113,18 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
 }
 
 /* HOME'S HEAD (plan 88 1.2, Figma's workspace name): the title "Home" is a menu holding what is not a file, the screens
-   without files, Docs, the landing and Settings (`homeMenu`, its Menu groups); the account stays at the foot (1.4) */
+   without files, Docs, the landing and Settings (`homeMenu`, its Menu groups); the account stays at the foot (1.4).
+   Plan 90 4.2 (Figma's header, measured): KOL's MenuTrigger at lg (32) with fxr's mark in a 24 ringed Avatar and the
+   chevron; its Menu 232 wide right under it, headed by the mark at 40 and the name (MenuHead). */
 function HomeHead({ groups }) {
-  const at = useRef(null)
-  const [open, setOpen] = useState(false)
   if (!groups?.length) return <RailHeader variant="kolbox" title="Home" />
   return (
     <div className="flex h-12 items-center px-2" data-rail-header data-home-head>
-      <span ref={at} className="flex">
-        <Button variant="kolbox" tone="ghost" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-          className="gap-1.5! px-2! text-section! text-text!" data-home-menu>Home<Icon name="chevron-down" /></Button>
-      </span>
-      <Menu variant="kolbox" aria-label="Home" anchor={at} open={open} onClose={() => setOpen(false)} onSelect={(r) => r.run?.()} groups={groups} />
+      <Menu aria-label="Home" minWidth={232} offset={0} onSelect={(r) => r.run?.()} groups={groups}
+        head={<MenuHead avatar={<Avatar size="md" initial={<Icon name="fxr" size={24} />} />} label="Home" />}
+        trigger={({ open, props }) => (
+          <MenuTrigger open={open} size="lg" chevron leading={<Avatar size="24" ring initial={<Icon name="fxr" size={16} />} />} {...props} data-home-menu>Home</MenuTrigger>
+        )} />
     </div>
   )
 }
@@ -152,6 +140,8 @@ export default function HomeRail({ account, accountMenu = [], homeMenu, search =
   }), [])
   const [menu, setMenu] = useState(false)
   const chip = useRef(null)
+  /* signed out the circle holds the person glyph, never empty */
+  const initial = account?.initial?.toUpperCase() ?? <Icon name="user" size={14} />
   return (
     <Rail variant="kolbox"
       side="left"
@@ -159,19 +149,19 @@ export default function HomeRail({ account, accountMenu = [], homeMenu, search =
       header={<HomeHead groups={homeMenu} />}
       footer={(
         <div className="relative flex h-12 items-center gap-2 px-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border" data-rail-account>
+          {/* KOL's AccountMenu chip with the name in the one trigger (plan 90 4.4) */}
           <Tooltip variant="kolbox" asChild label="Account">
-          <span ref={chip} className="flex">
-            <AccountMenu initial={account?.initial} src={account?.picture} name="Account" aria-expanded={menu} onClick={() => setMenu((o) => !o)} />
+          <span ref={chip} className="flex min-w-0 flex-1">
+            <AccountMenu compact showName initial={initial} src={account?.picture} name={account?.name} aria-expanded={menu} onClick={() => setMenu((o) => !o)} data-account />
           </span>
           </Tooltip>
-          <button type="button" onClick={() => setMenu((o) => !o)} data-account className="min-w-0 flex-1 truncate rounded-control text-left text-row text-text outline-none hover:text-accent focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">{account?.name}</button>
           <Menu variant="kolbox" aria-label="Account" anchor={chip} open={menu} onClose={() => setMenu(false)} onSelect={(r) => r.run?.()} groups={accountMenu} />
         </div>
       )}
     >
       <div className="flex flex-col gap-1 px-2 pb-3">
         <div ref={field} onFocus={() => recent && setPanel(true)}>
-          <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search" aria-label="Search" type="search" value={search} onChange={(e) => onSearch?.(e.target.value)} className="mb-1.5 gap-2.5! pl-2!"/>
+          <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search" aria-label="Search" type="search" value={search} onChange={(e) => onSearch?.(e.target.value)} preset="rail" className="mb-1.5"/>
         </div>
         {recent && <SearchPanel anchor={over} open={panel} onClose={() => setPanel(false)} search={search} onSearch={onSearch} files={recent.files} filters={recent.filters} />}
         {items.map((i) => (i.disabled ? <Hint key={i.id} label={i.hint}>{row(i)}</Hint> : row(i)))}

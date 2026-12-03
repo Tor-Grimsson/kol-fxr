@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { findLayerDeep, pathD, rowLabelForLayer, setHoverLayer, shapeOutlineD, useComposeState, useHoverLayer } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { openLayerMenu } from './LayerMenu.jsx'
-import { Button, Tooltip } from '@kolkrabbi/kol-component'
-import TreeRow from '../../ui/TreeRow.jsx'
+import { Button, IconToggle, Input, TreeRow } from '@kolkrabbi/kol-component'
 
 /* The Layers list (round 4, W1), the real LayerStack's behaviour (design-editor compose/LayerStackView.jsx) on kolbox's
    ListRow: the Canvas root row with its chevron, every layer one step inside it, a container's children one more, top
@@ -36,21 +35,9 @@ function OutlineGlyph({ layer, d, className = '' }) {
   )
 }
 
-/* the eye and the lock: 20 square in the 24 row, 12 glyphs as the real toggles */
+/* the eye and the lock: KOL's IconToggle at 20 in the 24 row, 12 glyphs as the real toggles */
 function Toggle({ icon, label, pinned, on, onClick }) {
-  return (
-    <Tooltip variant="kolbox" label={label}>
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={on}
-        onClick={onClick}
-        className={`flex size-5 items-center justify-center rounded-control outline-none hover:bg-field hover:text-text focus-visible:opacity-100 ${on ? 'text-accent' : 'text-muted'} ${pinned ? '' : 'opacity-0 group-hover/row:opacity-100'}`}
-      >
-        <Icon name={icon} size={12} />
-      </button>
-    </Tooltip>
-  )
+  return <IconToggle size="2xs" tone="accent" icon={icon} label={label} pressed={!!on} onClick={onClick} className={pinned ? 'focus-visible:opacity-100' : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'} />
 }
 
 function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, drag, drop }) {
@@ -85,7 +72,8 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
            canvas verb sees them) */
         <div className="flex h-6 items-center gap-2 rounded-control bg-field pr-2" style={{ paddingLeft: `calc(var(--kol-spacing-1-5) + ${depth} * var(--spacing-6))` }}>
           <span className="relative h-4 w-8 shrink-0">{outline ? <OutlineGlyph layer={layer} d={outline} className="absolute top-0 right-0" /> : <Icon name={iconFor(layer)} className="absolute top-0 right-0" />}</span>
-          <input
+          <Input
+            variant="bare"
             autoFocus
             aria-label="Layer name"
             defaultValue={layer.name ?? ''}
@@ -97,11 +85,13 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
               if (e.key === 'Enter') e.currentTarget.blur()
               else if (e.key === 'Escape') { cancel.current = true; e.currentTarget.blur() }
             }}
-            className="-ml-1 h-5 min-w-0 flex-1 rounded-control bg-transparent px-1 text-section text-text outline-1 outline-accent outline-solid placeholder:text-muted"
+            className="min-w-0 flex-1 text-section text-text"
+            inputClassName="placeholder:text-muted"
           />
         </div>
       ) : (
         <TreeRow
+          list
           tree
           icon={outline ? undefined : iconFor(layer)}
           label={rowLabelForLayer(layer)}

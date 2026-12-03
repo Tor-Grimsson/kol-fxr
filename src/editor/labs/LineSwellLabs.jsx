@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { MediaTile } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import { loopById, presetLayerPatch, presetParams, presetsInGroup, transport, useComposeState, useLayerEdit } from './engine.js'
 import { boardValues, keyOf, spanOf } from '../../generate/lineSwell/labs.js'
@@ -51,12 +52,9 @@ export default function LineSwellLabs({ layer }) {
       <LabeledControlSection variant="kolbox" label={sub}>
         <div className="grid grid-cols-2 gap-2" data-line-swell-tiles={sub}>
           {presets.filter((p) => p.sub === sub).map((p) => (
-            <button key={p.id} type="button" data-tile={p.id} aria-pressed={p.id === layer.presetId}
+            <MediaTile variant="pick" key={p.id} aspect="3/2" nameWrap data-tile={p.id} selected={p.id === layer.presetId}
               onClick={() => p.id !== layer.presetId && updateLayer(layer.id, presetLayerPatch(p, GROUP))}
-              className={`flex flex-col gap-1 rounded-well p-1 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${p.id === layer.presetId ? 'bg-accent-tint-soft' : 'hover:bg-field'}`}>
-              <Tile preset={p} />
-              <span className="line-clamp-2 px-1 text-help text-text">{p.label}</span>
-            </button>
+              preview={<Tile preset={p} />} name={p.label} />
           ))}
         </div>
       </LabeledControlSection>

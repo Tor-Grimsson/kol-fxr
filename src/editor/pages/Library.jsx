@@ -157,6 +157,7 @@ function Screen() {
       /* FileCard's and FileListRow's fields */
       thumb: x.cover ?? f.cover, modified: f.date, created: f.date, size: formatSize(f.bytes),
       mark: { icon: CHROMES[f.chrome].icon, label: CHROMES[f.chrome].label },
+      kind: f.chrome,
     }
   })
   const groups = [...new Set(all.map((f) => f.group).filter(Boolean))]
@@ -281,6 +282,8 @@ function Screen() {
         onSelect={(row) => row.run?.()}
         groups={menu ? [[
           { label: 'Rename', icon: 'edit', run: () => askRename(menu.file) },
+          /* the file's FILE rail, the cog's (plan 90 3.3: the cog left the rows and cards on a fine pointer) */
+          { label: 'Settings', icon: 'settings-01', run: () => setRailId(menu.file.id) },
           { label: 'Duplicate', icon: 'copy', run: () => verbs.duplicate(menu.file) },
           { label: 'Delete', icon: 'trash', run: () => verbs.remove(menu.file) },
         ]] : []}
@@ -295,10 +298,7 @@ export function Media() {
   const [prefix, setPrefix] = useState('')
   /* the breadcrumb: Media, then each folder down to the one on screen; each but the last walks back to it */
   const parts = prefix.split('/').filter(Boolean)
-  const crumb = (label, to, last) => (last
-    ? <span className="text-text">{label}</span>
-    : <button type="button" className="cursor-pointer hover:text-text" onClick={() => setPrefix(to)}>{label}</button>)
-  const crumbs = [crumb('Media', '', !parts.length), ...parts.map((p, i) => crumb(p, `${parts.slice(0, i + 1).join('/')}/`, i === parts.length - 1))]
+  const crumbs = [{ label: 'Media', onPress: () => setPrefix('') }, ...parts.map((p, i) => ({ label: p, onPress: () => setPrefix(`${parts.slice(0, i + 1).join('/')}/`) }))]
   return (
     <CatalogPage variant="kolbox">
       <BrowserTopBar crumbs={crumbs} />

@@ -30,17 +30,17 @@ const TITLE_IS_HEADING = new Set([
   'MobileEmptyState', 'MobileNavBar', 'MobileAnnouncementCard', 'ScreenCard', 'SourceCard', 'ProfileGlyph',
 ])
 /* parts whose `title` becomes a kolbox Tooltip on an icon of their own (kol-hardware's IconButton and JackSocket, KOL's
-   ColorSwatch, RackView's ChevronButton): judged as a Tooltip on the part */
-const TITLE_IS_TOOLTIP = new Set(['IconButton', 'CtlJackSocket', 'ColorSwatch', 'ChevronButton', 'ToggleChip'])
+   ColorSwatch and IconToggle, RackView's ChevronButton): judged as a Tooltip on the part */
+const TITLE_IS_TOOLTIP = new Set(['IconButton', 'CtlJackSocket', 'ColorSwatch', 'IconToggle', 'ChevronButton', 'ToggleChip'])
 /* DOM elements whose `title` is an accessible name, not a hover tip */
 const TITLE_NOT_A_TIP = new Set(['iframe', 'svg'])
 /* props that put words on a part */
 const NAME_PROPS = ['label', 'name', 'text', 'children', 'placeholder']
 /* parts that show their value as words (a Dropdown its choice, a field its text) */
 const SHOWS_VALUE = new Set(['Dropdown', 'Input', 'SearchInput', 'Textarea'])
-/* parts that do not draw a prop that would otherwise be words: an icon's label, the account chip's name (a screen
-   reader's), a Tooltip's own label */
-const NOT_DRAWN = { Icon: ['label', 'name'], IconLoader: ['label', 'name'], VectorLoader: ['label', 'name'], KolboxGlyph: ['label', 'name'], AccountMenu: ['name'], Tooltip: ['label'] }
+/* parts that do not draw a prop that would otherwise be words: an icon's label, the account chip's name and IconToggle's
+   label (a screen reader's), a Tooltip's own label */
+const NOT_DRAWN = { Icon: ['label', 'name'], IconLoader: ['label', 'name'], VectorLoader: ['label', 'name'], KolboxGlyph: ['label', 'name'], AccountMenu: ['name'], IconToggle: ['label'], Tooltip: ['label'] }
 /* rows that draw their `label` beside or over their control: a tip on the control repeats the row's name */
 const NAMED_ROWS = new Set(['LabeledControl', 'SettingsRow', 'FieldPair'])
 /* wrappers named for a dimmed control's reason (Dim and Act in shell/properties/parts.jsx, Why in WindowMediaPicker,

@@ -37,7 +37,6 @@ sources:
   - src/editor/library/mergeRemote.check.mjs
   - src/editor/library/LibraryProvider.jsx
   - src/editor/shell/windows/Profile.jsx
-  - src/editor/nav/AccountMenu.jsx
   - src/editor/ui/HomeRail.jsx
   - src/editor/pages/Home.jsx
   - src/editor/files/versions.js
@@ -177,7 +176,7 @@ The app calls `setLibraryApi(import.meta.env.VITE_FXR_API)` once (`src/App.jsx` 
 
 | Way in | Code |
 |---|---|
-| The account chip | `pages/Home.jsx`, `accountMenu`; the chip is `nav/AccountMenu.jsx` on `ui/HomeRail.jsx` |
+| The account chip | `pages/Home.jsx`, `accountMenu`; the button is KOL's `AccountMenu showName` (one button, the name beside the circle, the menu its own) on `ui/HomeRail.jsx` |
 | The `kolbox:sign-in` event | `app/SettingsHost.jsx` |
 
 `src/App.jsx` (lines 22 to 30) rewrites the old addresses; `SettingsHost` turns `?signin` and `?invite` into the window. Closing the window calls `clearLink`.
@@ -242,5 +241,5 @@ Push is `push` in `LibraryProvider.jsx`; pull is the effect on `session` there, 
 | `src/editor/library/mergeRemote.js` | The merge rule and `mergeVersions`; check beside it |
 | `src/editor/library/LibraryProvider.jsx` | Push on each verb, pull on a session |
 | `src/editor/shell/windows/Profile.jsx` | Profile and Invites |
-| `src/editor/nav/AccountMenu.jsx`, `src/editor/ui/HomeRail.jsx` | The account chip and its menu |
+| `src/editor/ui/HomeRail.jsx` | The account chip (KOL's `AccountMenu`) and its menu |
 | `api/src/index.js`, `api/schema.sql`, `api/wrangler.toml` | The worker, its tables, its binding |

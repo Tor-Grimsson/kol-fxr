@@ -1,7 +1,6 @@
-import { IconLoader } from '@kolkrabbi/kol-icons'
 import { Button, ButtonGroup, Dropdown, LabeledControl, SettingsRow, Slider, Textarea } from '../../controls'
 import { Fragment, useEffect, useState } from 'react'
-import { ToggleCheckbox, usePopover, PopoverPanel, MenuDropdownItem, Tooltip } from '@kolkrabbi/kol-component'
+import { Menu, ToggleCheckbox, Tooltip } from '@kolkrabbi/kol-component'
 import BezierPathEditor from './BezierPathEditor'
 import { ColorField } from './ColorField'
 import { TreePicker } from './TreePicker'
@@ -555,46 +554,29 @@ function MotionStack({ motions, mIdx, onSelect, onAdd, onRemove }) {
 }
 
 /* OpenTypeMenu — multi-select stay-open popover over OPENTYPE_FEATURES (the
- * labs OpenTypeMenu, ported onto the editor's kol-component Popover). One row
+ * labs OpenTypeMenu, on KOL's Menu). One row
  * per feature with a check when on; clicking toggles and keeps the menu open
  * (no single-pick close); the trigger shows the active count. */
 function OpenTypeMenu({ value = {}, onToggle }) {
   const cs = useControlSize()
-  const [open, setOpen] = useState(false)
-  const popover = usePopover({
-    open, onOpenChange: setOpen,
-    placement: 'bottom-start', offset: -1, flip: false, matchReferenceWidth: true, role: 'listbox',
-  })
   const count = OPENTYPE_FEATURES.filter((f) => value[f.tag]).length
 
+  /* KOL's Menu, fused to its trigger, open while rows toggle (plan 90 2.1) */
   return (
     <div className="relative w-full">
-      <Button
-        ref={popover.refs.setReference}
-        {...popover.getReferenceProps()}
-        tone="primary" size={cs} className="w-full justify-between" iconRight="chevron-down"
-        aria-haspopup="listbox" aria-expanded={open}
-      >
-        {count ? `${count} feature${count > 1 ? 's' : ''}` : 'None'}
-      </Button>
-      <PopoverPanel
-        popover={popover}
-        panel={false}
-        focus={false}
-        style={{ backgroundColor: 'var(--kol-surface-secondary)', color: 'var(--kol-surface-on-primary)', borderRadius: '0 0 4px 4px', zIndex: 'var(--kol-z-dropdown)' }}
-      >
-        <div className="flex max-h-[300px] flex-col items-stretch overflow-y-auto" role="listbox">
-          {OPENTYPE_FEATURES.map((f) => (
-            <MenuDropdownItem
-              key={f.tag}
-              onClick={() => onToggle(f.tag, !value[f.tag])}
-              shortcut={value[f.tag] ? <IconLoader name="check" size={11} /> : undefined}
-            >
-              {f.label}
-            </MenuDropdownItem>
-          ))}
-        </div>
-      </PopoverPanel>
+      <Menu
+        fused closeOnSelect={false} role="listbox" className="w-full" panelClassName="max-h-[300px] overflow-y-auto"
+        items={OPENTYPE_FEATURES.map((f) => ({ key: f.tag, label: f.label, checked: !!value[f.tag], onClick: () => onToggle(f.tag, !value[f.tag]) }))}
+        trigger={({ open, props }) => (
+          <Button
+            {...props}
+            tone="primary" size={cs} className="w-full justify-between" iconRight="chevron-down"
+            aria-haspopup="listbox" aria-expanded={open}
+          >
+            {count ? `${count} feature${count > 1 ? 's' : ''}` : 'None'}
+          </Button>
+        )}
+      />
     </div>
   )
 }

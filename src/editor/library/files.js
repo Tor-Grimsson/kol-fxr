@@ -1,3 +1,4 @@
+import { KIND_ICON } from '../files/kindIcon.js'
 import { cover } from './covers.js'
 import {
   CANVAS_H, CANVAS_W, GROUPS, KINETIC_PRESETS, PRESETS, getAppSettings, groupOfPreset, listShipped, presetById,
@@ -19,14 +20,15 @@ import {
  * a shipped file are the package's own
  * override store (shipped.js `renameShipped` / `removeShipped`), applied to every shipped item here by its id. */
 const SHIP_DATE = Date.parse('2026-10-19T12:00:00Z')
+/* a shipped file's mark: its kind's icon, the one list (plan 90 3.9) */
 export const CHROMES = {
-  editor: { icon: 'desktop', label: 'Editor' },
-  labs: { icon: 'globe', label: 'Labs' },
-  randomiser: { icon: 'refresh', label: 'Randomiser' },
-  morph: { icon: 'swap', label: 'Morph' },
-  monitor: { icon: 'rack-h', label: 'Monitor' },
-  type: { icon: 'type', label: 'Type' },
-  tune: { icon: 'bezier', label: 'Tuner' },
+  editor: { icon: KIND_ICON.editor, label: 'Editor' },
+  labs: { icon: KIND_ICON.labs, label: 'Labs' },
+  randomiser: { icon: KIND_ICON.randomiser, label: 'Randomiser' },
+  morph: { icon: KIND_ICON.morph, label: 'Morph' },
+  monitor: { icon: KIND_ICON.monitor, label: 'Monitor' },
+  type: { icon: KIND_ICON.type, label: 'Type' },
+  tune: { icon: KIND_ICON.tune, label: 'Tuner' },
 }
 export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'TUNER' }]
 const ASPECTS = ['1:1', '4:5', '16:9']

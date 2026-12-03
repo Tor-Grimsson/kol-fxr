@@ -31,7 +31,7 @@ sources:
 
 # The screen
 
-The screen is the kolbox frame (app strip, rails, dock) round Monitor's rack. The rack, its modules, its cables and its stage keep Monitor's own look: a near-black ground with a dot grid, in the dark theme whatever the app's theme is.
+The screen is the kolbox frame (switcher, rails, dock) round Monitor's rack. The rack, its modules, its cables and its stage keep Monitor's own look: a near-black ground with a dot grid, in the dark theme whatever the app's theme is.
 
 ![[monitor-rack-init-patch.png]]
 *Left rail on its Library view, the rack, the right rail with the Patch table and Presets, the dock at the bottom.*

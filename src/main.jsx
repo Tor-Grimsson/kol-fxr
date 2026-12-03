@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { opensOnLanding, tidyOldAddress } from './landing/boot.js'
 import { hideLoaderApp } from '@kolkrabbi/kol-framework/src/loaderApp.js'
+import { pressAway } from './editor/lib/pressAway.js'
 
 /* ONE SHEET (plans 55, 56): `kolbox.lib.css`, Tailwind + kolbox's sheet; `core.jsx` adds the engine's `index.lib.css`.
    The account pages and their KOL-theme sheet (index.css) retired with plan 56 2.2: signing in is kolbox's window. */
@@ -10,6 +11,9 @@ import { hideLoaderApp } from '@kolkrabbi/kol-framework/src/loaderApp.js'
    the default theme's values draw. Stamped before the sheet lands, always kolbox: fxr's roles are kolbox's only, and the
    Settings row that picked another left with plan 77 1.19 (a pick it left in storage is not read) */
 document.documentElement.dataset.themeVariant = 'kolbox'
+
+/* a press away from a field lets go of it, on every screen (plan 90 3.7) */
+pressAway()
 
 /* THE DOOR (plan 86 1.0): signed out on the website, the landing and no app; else the app. Each is loaded only when it
    is drawn, so the landing does not carry the editor and the demo's sandbox is in place before the app's code runs */

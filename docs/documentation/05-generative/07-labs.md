@@ -53,7 +53,7 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 
 | | |
 |---|---|
-| Route | `#/labs`, the fifth tile of the app strip (icon globe). Alt and 4 jumps to it |
+| Route | `#/labs`, opened from the main menu's Chromes row (icon globe). Alt and 4 jumps to it |
 | File kind | `labs`: a saved Labs file stores `mode: 'labs'` |
 | One layer | the stage holds one layer; a pick swaps it, it never stacks |
 | Draft | its own slot, never the Editor's |

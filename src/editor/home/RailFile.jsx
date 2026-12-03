@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import Icon from '../ui/Icon.jsx'
-import { Button, Input, LabeledControl, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Input, LabeledControl, Tag, Textarea, Tooltip } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
@@ -16,12 +15,6 @@ import RailHeader from '../nav/RailHeader.jsx'
    file: { id, name, tags, note, details: [{ label, value }] }; onRename(name), onTags(tags), onNote(text),
    onCover(), onDownload(), onDuplicate(), onRemove() → true when it happened; onClose(). */
 const Value = ({ children }) => <span className="min-w-0 flex-1 truncate text-right font-mono text-value text-text">{children}</span>
-const Chip = ({ children, onRemove }) => (
-  <span className="inline-flex h-6 items-center gap-1 rounded-control bg-field px-2 font-mono text-meta text-text" data-file-tag>
-    {children}
-    {onRemove && <button type="button" aria-label={`Remove ${children}`} onClick={onRemove} className="-mr-1 inline-flex text-muted outline-none hover:text-text focus-visible:text-accent"><Icon name="x" size={12} /></button>}
-  </span>
-)
 
 export default function RailFile({ file, onClose, onRename, onTags, onNote, onCover, onDownload, onDuplicate, onRemove }) {
   const [editing, setEditing] = useState(false)
@@ -77,16 +70,16 @@ export default function RailFile({ file, onClose, onRename, onTags, onNote, onCo
               <LabeledControl variant="kolbox" horizontal={!(editing)} label="Tags">
                 {editing ? (
                   <div className="flex w-full flex-col gap-2">
-                    {tags.length > 0 && <div className="flex flex-wrap gap-1">{tags.map((t) => <Chip key={t} onRemove={() => putTags(tags.filter((x) => x !== t))}>{t}</Chip>)}</div>}
+                    {tags.length > 0 && <div className="flex flex-wrap gap-1">{tags.map((t) => <Tag key={t} variant="tertiary" hash={false} onRemove={() => putTags(tags.filter((x) => x !== t))} data-file-tag>{t}</Tag>)}</div>}
                     <Input variant="kolbox" aria-label="Add a tag" placeholder="Add a tag" value={tag} onChange={(e) => setTag(e.target.value)} onBlur={addTag} onKeyDown={(e) => e.key === 'Enter' && addTag()} />
                   </div>
-                ) : <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-1">{tags.map((t) => <Chip key={t}>{t}</Chip>)}</span>}
+                ) : <span className="flex min-w-0 flex-1 flex-wrap justify-end gap-1">{tags.map((t) => <Tag key={t} variant="tertiary" hash={false} data-file-tag>{t}</Tag>)}</span>}
               </LabeledControl>
             )}
             {(editing || note.trim()) && (
               <LabeledControl variant="kolbox" horizontal={!(editing)} label="Note">
                 {editing
-                  ? <textarea aria-label="Note" rows={3} placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onBlur={commitNote} className="w-full resize-y rounded-control border border-border bg-field px-2 py-1 font-mono text-value text-text outline-none placeholder:text-muted focus:border-accent" />
+                  ? <Textarea aria-label="Note" rows={3} placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onBlur={commitNote} />
                   : <span className="min-w-0 flex-1 text-right font-mono text-value whitespace-pre-wrap text-text">{note.trim()}</span>}
               </LabeledControl>
             )}

@@ -44,7 +44,7 @@ import WindowLineSwell from './lineSwell/WindowLineSwell.jsx'
 import LineSwellSettings from './lineSwell/LineSwellSettings.jsx'
 import LineSwellHandles from '../labs/LineSwellHandles.jsx'
 import { lineSwellLabel, valuesOn, SPEC as LINE_SWELL } from '../../generate/lineSwell/index.js'
-import { ButtonGroup, DividerLabel, FieldPair, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 
 /* RightRail editor (his design 149:26890, W19.1): with a layer selected, the header (its name; Use
@@ -93,7 +93,7 @@ const VFX_PARAMS = Object.fromEntries(VECTOR_EFFECTS.map((e) => {
    minus; the accent line while its settings are open. A vector effect has no glyph: its place is kept. On the rail's
    grid (FieldPair kolbox, R3.1): the row over both field columns, eye and minus on the icon columns. */
 /* exported for Type's letter section (plan 72 3.2): its Tune row is this row with no eye or minus (trailing only when given) */
-export function EffectRow({ rowRef, icon, label, note, on, lit, onOpen, onEye, onRemove, onMenu }) {
+export function EffectRow({ rowRef, icon, label, on, lit, onOpen, onEye, onRemove, onMenu }) {
   return (
     /* `onMenu`: the row's own menu on a right click (a Tune row's Open in Tuner, plan 72 3.1) */
     <div ref={rowRef} data-effect-row={label} onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e) } : undefined}>
@@ -103,17 +103,10 @@ export function EffectRow({ rowRef, icon, label, note, on, lit, onOpen, onEye, o
           <Act icon="minus" label="Remove effect" onClick={onRemove} />
         </>
       )} first={(
-      <button
-        type="button"
-        onClick={onOpen}
-        disabled={!onOpen}
-        aria-pressed={lit}
-        className={`flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field pr-2 pl-1.5 text-left text-help outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent ${lit ? 'outline-1 -outline-offset-1 outline-accent' : ''} ${on ? 'text-text' : 'text-muted'}`}
-      >
-        {icon ? <Icon name={icon} className="text-muted" /> : <span className="size-4 shrink-0" />}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        {note && <span className="shrink-0 text-muted">{note}</span>}
-      </button>
+      <Button variant="field" onClick={onOpen} disabled={!onOpen} pressed={lit} muted={!on}
+        iconComponent={icon ? <Icon name={icon} className="text-muted" /> : <span className="size-4 shrink-0" />}>
+        {label}
+      </Button>
       )} />
     </div>
   )
@@ -1044,11 +1037,10 @@ function LayerProperties({ layer }) {
                 <Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} />
               </>
             )} first={(
-              <button type="button" onClick={() => toggle('color-fill')} aria-label="Edit fill" aria-expanded={open === 'color-fill'}
-                className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field pr-2 pl-1.5 text-left text-help text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent">
-                <span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={layer.fill.type === 'gradient' || (layer.fill.type === 'image' && layer.fill.src && layer.fill.srcType !== 'video') ? paintBackground({ ...layer.fill, mode: 'fill' }, palette, layer) : undefined} />
-                <span className="min-w-0 flex-1 truncate">{paintRowLabel(layer.fill)}</span>
-              </button>
+              <Button variant="field" onClick={() => toggle('color-fill')} aria-label="Edit fill" aria-expanded={open === 'color-fill'}
+                iconComponent={<span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={layer.fill.type === 'gradient' || (layer.fill.type === 'image' && layer.fill.src && layer.fill.srcType !== 'video') ? paintBackground({ ...layer.fill, mode: 'fill' }, palette, layer) : undefined} />}>
+                {paintRowLabel(layer.fill)}
+              </Button>
             )} />
             </div>
           )}

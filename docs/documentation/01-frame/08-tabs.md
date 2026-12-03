@@ -31,7 +31,7 @@ sources:
   - src-tauri/tauri.conf.json
 related:
   - "[[INDEX|frame]]"
-  - "[[01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[01-app-strip-and-addresses|switcher and addresses]]"
   - "[[05-search-and-shortcuts|search and shortcuts]]"
   - "[[../../operations/06-the-mac-app/INDEX|the Mac app]]"
 ---
@@ -44,8 +44,8 @@ The open files, one row along the top of every screen on a desk, as Figma's desk
 |---|---|
 | The strip | 40 high, the full width, on the ground colour; every screen sits under it unchanged in width |
 | Home tab | The house alone, 40 square, tooltip "Home". Lit on Home, the Library, Media, and any screen reached with no file |
-| A file tab | The kind's glyph (Home's: desktop for a design, globe for motion, swap for a morph, rack for a patch, pen for a document, type, bezier) and the file's name, cut with an ellipsis; at most 240 wide, shrinking to fit. 12 tabs fit at 1440 |
-| The lit tab | On the panel colour, the colour of the rails under it, with its × |
+| A file tab | The kind's glyph (Home's: desktop for a design, globe for motion, swap for a morph, rack for a patch, pen for a document, type, bezier) and the file's name, cut with an ellipsis (the name at most 220 wide); the tabs shrink to 64 each before the strip scrolls |
+| The lit tab | On KOL's active wash, with its × |
 | Other tabs | Muted name; the × shows on hover or focus. A middle click closes |
 | + | Opens Home's Create menu (on Home). Tooltip "Create" |
 | Tabs button | At the far right, a chevron; opens the search panel. Tooltip "Search tabs" |
@@ -100,4 +100,4 @@ The window has an overlay title bar (the title hidden, traffic lights at 14, 20)
 
 ## Build notes
 
-Tabs are kept in `src/editor/tabs/tabs.js` and drawn by `TabsDocument.jsx` (`src/editor/tabs/TabsDocument.jsx`); the keys are bound there, not in the keymap. The strip is on `--color-ground`, the lit tab on `--color-panel`. State is in `sessionStorage` under `fxr.tabs`; unsaved screen state is `fxr.tabs.doc.<id>` (`keepDoc`). Every routed address goes to `syncAddress`; `fileOfAddress` in `files/openFile.js` reads the file out of it; File › Open file… goes through `openFile`. Type and the Tuner write a new file's address with `replaceState` and `adoptAddress` adds or lights the tab. `KolboxView` keys the screen on `screen`; `useSaveOnLeave` in `tabs.js` waits on `fxr:tab-leave`. `node src/editor/tabs/tabs.check.mjs` runs the moves. In the Mac app, `src-tauri/tauri.conf.json` sets `titleBarStyle: Overlay` with traffic lights at 14, 20, the empty parts carry `data-tauri-drag-region`, and `src-tauri/capabilities/default.json` needs `core:window:allow-start-dragging`.
+Tabs are kept in `src/editor/tabs/tabs.js` and drawn by `TabsDocument.jsx` (`src/editor/tabs/TabsDocument.jsx`); the keys are bound there, not in the keymap. The strip is KOL's `TabsDocument` (the Home tab `pinned`, `closeLabel="Close tab"`, `shrink`, the tabs button in `trailing`); its look is kol-theme's `--kol-doctabs-*`. State is in `sessionStorage` under `fxr.tabs`; unsaved screen state is `fxr.tabs.doc.<id>` (`keepDoc`). Every routed address goes to `syncAddress`; `fileOfAddress` in `files/openFile.js` reads the file out of it; File › Open file… goes through `openFile`. Type and the Tuner write a new file's address with `replaceState` and `adoptAddress` adds or lights the tab. `KolboxView` keys the screen on `screen`; `useSaveOnLeave` in `tabs.js` waits on `fxr:tab-leave`. `node src/editor/tabs/tabs.check.mjs` runs the moves. In the Mac app, `src-tauri/tauri.conf.json` sets `titleBarStyle: Overlay` with traffic lights at 14, 20, the empty parts carry `data-tauri-drag-region`, and `src-tauri/capabilities/default.json` needs `core:window:allow-start-dragging`.

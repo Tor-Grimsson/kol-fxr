@@ -801,7 +801,7 @@ function FolioWrite({ routeKey }) {
           </span>
         )}
         subtitle={<span role="status" className="flex items-center gap-1">{state || (saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet')}</span>}
-        actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the library" onClick={() => flipBand('tree')} className="size-8! text-text!" />} />
+        actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the library" onClick={() => flipBand('tree')} size="lg" iconSize={16} />} />
     )
     /* the rail's second row, as the Editor's Design and Prototype and its zoom: Write's two formats, and the zoom
        of the format that has one (Text's page, Code's type) */
@@ -957,7 +957,7 @@ function FolioWrite({ routeKey }) {
                   </div>
                 ))}
               </div>
-              <textarea ref={area} value={source} onChange={(e) => edit(e.target.value)} onKeyDown={onKey} onPaste={onPaste} spellCheck={format !== 'code'} aria-label="Source"
+              <textarea ref={area} data-source value={source} onChange={(e) => edit(e.target.value)} onKeyDown={onKey} onPaste={onPaste} spellCheck={format !== 'code'} aria-label="Source"
                 className="absolute inset-y-0 right-0 left-12 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent p-0 text-transparent caret-text outline-none selection:bg-accent-tint selection:text-transparent" />
             </div>
           </section>

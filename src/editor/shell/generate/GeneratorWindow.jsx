@@ -3,11 +3,10 @@ import { CANVAS_H, CANVAS_W, contentOf, CURVES, familyOf, findLayerDeep, proxied
 import { valueOf } from '../../generate/windows.js'
 import { stillToDataUrl } from '../../lib/stillUpload'
 import { CommitInput } from '../../labs/Params.jsx'
-import Icon from '../../ui/Icon.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import WindowFrame from '../windows/WindowFrame.jsx'
 import { mixedLabel } from './ContentScopeAll.jsx'
-import { Button, ColorInputRow, Dropdown, LabeledControl, Slider, TabsRow, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, Dropdown, LabeledControl, SettingsDisclosure, Slider, TabsRow, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The generator window (round 3, 1.1): float's ModalSettings (packages/design-editor/src/editor/generate/ModalSettings.jsx,
@@ -443,13 +442,9 @@ export default function GeneratorWindow({ id, onClose }) {
       <div>{simple.map((g, i) => <Group key={`${current.key}-${i}`} g={g} t={tm} />)}</div>
       {advCount > 0 && (
         <section className={`flex flex-col gap-4 ${simple.length ? 'mt-5 border-t border-border pt-5' : ''}`} data-group="Advanced">
-          <button type="button" aria-expanded={advOpen} data-control="Advanced" onClick={() => { ADVANCED.set(`${id}:${step}`, !advOpen); redraw((n) => n + 1) }}
-            className="flex items-center gap-3 rounded-control text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-            <Icon name="chevron-right" size={12} className={`text-muted transition-transform ${advOpen ? 'rotate-90' : ''}`} />
-            <span className="text-section text-text">Advanced</span>
-            <span className="ml-auto text-help text-muted">{advCount} more</span>
-          </button>
-          {advOpen && <div className="flex flex-col">{advanced.map((g, i) => <Group key={`${current.key}-adv-${i}`} g={g} t={tm} />)}</div>}
+          <SettingsDisclosure label="Advanced" note={`${advCount} more`} open={advOpen} onToggle={(v) => { ADVANCED.set(`${id}:${step}`, v); redraw((n) => n + 1) }}>
+            <div className="flex flex-col">{advanced.map((g, i) => <Group key={`${current.key}-adv-${i}`} g={g} t={tm} />)}</div>
+          </SettingsDisclosure>
         </section>
       )}
     </WindowFrame>

@@ -24,7 +24,7 @@ related:
 
 # Monitor
 
-Monitor is a rack of modules that you patch together with cables, in the manner of a modular synth, to make moving image and signal. It lives at `#/monitor` and has a tile on the app strip. It is for building a patch (clocks, oscillators, generators, processors) and watching it run on display modules such as Output and Raster.
+Monitor is a rack of modules that you patch together with cables, in the manner of a modular synth, to make moving image and signal. It lives at `#/monitor` and opens from the main menu's Chromes row (and from Home, for a patch file). It is for building a patch (clocks, oscillators, generators, processors) and watching it run on display modules such as Output and Raster.
 
 ![[monitor-rack-init-patch.png]]
 *The `init` patch on the rack: the Library rail at left, the rack on its dark stage, the Rack rail at right, the dock along the bottom.*

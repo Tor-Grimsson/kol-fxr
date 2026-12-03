@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import Icon from './Icon.jsx'
-import { Button, Dropdown, Input, LabeledControl, Menu, PopoverPanel, Slider, TabsRow, ToggleSwitch, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, Input, LabeledControl, Menu, MenuTrigger, PopoverPanel, Slider, TabsRow, ToggleSwitch, ColorInputRow } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from './PopoverPaint.jsx'
 
 /* W13 state 9: an effect's settings beside the rail: icon, name and chevron, more and close; then one labelled row
@@ -55,12 +55,11 @@ export default function PopoverEffect({ anchor, open, onClose, name = 'Effect', 
   const typeRef = useRef(null), moreRef = useRef(null)
   const [menu, setMenu] = useState(null)
   const canType = !!(types && onType), canMore = !!(moreRows && onMore)
+  /* the effect's type: KOL's MenuTrigger, its icon, the name and the chevron (plan 90 4.2) */
   const type = (
-    <button ref={typeRef} type="button" onClick={() => setMenu(menu === 'type' ? null : 'type')} disabled={!canType} aria-haspopup="menu" aria-expanded={menu === 'type'} aria-label={`${name}, change effect`} className="flex h-control min-w-0 items-center gap-2 rounded-control text-section text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent disabled:cursor-default">
-      <Icon name={icon} className="text-muted" />
-      <span className="min-w-0 truncate">{name}</span>
-      <Icon name="chevron-down" size={12} className="text-muted" />
-    </button>
+    <span ref={typeRef} className="inline-flex min-w-0">
+      <MenuTrigger open={menu === 'type'} icon={icon} chevron onClick={() => setMenu(menu === 'type' ? null : 'type')} disabled={!canType} aria-haspopup="menu" aria-expanded={menu === 'type'} aria-label={`${name}, change effect`}>{name}</MenuTrigger>
+    </span>
   )
   const more = <span ref={moreRef} className="inline-flex"><Button variant="kolbox" iconOnly="more" aria-label="More" pressed={menu === 'more'} onClick={() => setMenu(menu === 'more' ? null : 'more')} disabled={!canMore}/></span>
   return (

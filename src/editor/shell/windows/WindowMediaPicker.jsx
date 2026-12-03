@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANVAS_H, CANVAS_W, formatSize, getMediaClient, findLayerDeep, proxied, useComposeState } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { SAMPLE_LINE } from '../../app/sampleMedia.js'
-import { Button, ButtonGroup, Dropdown, Input, ModalDialog, Slider, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Breadcrumb, Button, ButtonGroup, Dropdown, Input, MediaTile, ModalDialog, OptionRow, Slider, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import NavRow from '../../ui/NavRow.jsx'
 
 /* The media picker (round 3, 3.1): the real MediaPickerDialog (library/MediaPickerDialog.jsx, MediaLibrary
@@ -97,12 +97,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
     if (phone) {
       const up = crumbs.length ? `${crumbs.slice(0, -1).join('/')}${crumbs.length > 1 ? '/' : ''}` : null
       const row = (key, onClick, picked, lead, label, trail) => (
-        <button key={key} type="button" onClick={onClick}
-          className={`flex h-14 w-full shrink-0 items-center gap-3 rounded-control px-2 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${picked ? 'bg-accent-tint' : 'active:bg-field'}`}>
-          {lead}
-          <span className={`min-w-0 flex-1 truncate text-label ${picked ? 'text-accent' : 'text-text'}`}>{label}</span>
-          {trail}
-        </button>
+        <OptionRow as="button" type="button" key={key} onClick={onClick} height={56} selected={picked} className="w-full shrink-0" leading={lead} label={label} trailing={trail} />
       )
       return (
         <div className="flex flex-col gap-1 p-2" data-media-column={prefix}>
@@ -121,18 +116,14 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       return (
         <div className="grid gap-2 p-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
           {here.folders.map((f) => (
-            <button key={f} type="button" onClick={() => { setPrefix(f); setFile(null) }} data-media-folder={f}
-              className="flex flex-col gap-1 rounded-control p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-              <span className="flex aspect-square w-full items-center justify-center rounded-control bg-field text-muted"><Icon name="folder" /></span>
-              <span className="truncate text-label text-text">{nameOf(f)}</span>
-            </button>
+            <MediaTile variant="pick" key={f} onClick={() => { setPrefix(f); setFile(null) }}
+              preview={<span className="flex size-full items-center justify-center bg-field text-muted"><Icon name="folder" /></span>} name={nameOf(f)} />
           ))}
           {here.files.map((o) => (
-            <button key={o.key} type="button" onClick={() => setFile(o)} onDoubleClick={() => (typeof accept === 'function' ? accept(o) : accept.includes(kindOf(o))) && use(o)} data-media-file={o.key}
-              className={`flex flex-col gap-1 rounded-control p-1 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${file?.key === o.key ? 'bg-accent-tint' : 'hover:bg-field'}`}>
-              {thumb(o, 'aspect-square w-full rounded-control')}
-              <span className={`truncate text-label ${file?.key === o.key ? 'text-accent' : 'text-text'}`}>{nameOf(o.key)}</span>
-            </button>
+            /* a double press uses the file: MediaTile's pick has no second-press open, so the cell that places it hears it */
+            <div key={o.key} className="min-w-0" onDoubleClick={() => (typeof accept === 'function' ? accept(o) : accept.includes(kindOf(o))) && use(o)} data-media-file={o.key}>
+              <MediaTile variant="pick" className="w-full" selected={file?.key === o.key} onClick={() => setFile(o)} preview={thumb(o, 'size-full')} name={nameOf(o.key)} />
+            </div>
           ))}
         </div>
       )
@@ -182,17 +173,9 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-4" data-window="media-picker">
         {client.sample && <p className="shrink-0 text-help text-muted" data-media-sample>{SAMPLE_LINE}</p>}
         <div className="flex h-control shrink-0 items-center gap-2">
-          <nav className="flex min-w-0 flex-1 items-center gap-1 truncate text-label" data-media-crumbs>
-            {[['Media', null], [bucketLabel, ''], ...crumbs.map((c, i) => [c, `${crumbs.slice(0, i + 1).join('/')}/`])].map(([c, p], i, all) => (
-              <span key={i} className="flex items-center gap-1">
-                {i > 0 && <span className="text-muted">/</span>}
-                {p === null ? <span className="truncate text-muted">{c}</span> : (
-                  <button type="button" onClick={() => { setPrefix(p); setFile(null) }}
-                    className={`truncate outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${i === all.length - 1 ? 'text-text' : 'text-muted hover:text-text'}`}>{c}</button>
-                )}
-              </span>
-            ))}
-          </nav>
+          <div className="flex min-w-0 flex-1" data-media-crumbs>
+            <Breadcrumb size="lg" items={[{ label: 'Media' }, ...[[bucketLabel, ''], ...crumbs.map((c, i) => [c, `${crumbs.slice(0, i + 1).join('/')}/`])].map(([label, p]) => ({ label, onPress: () => { setPrefix(p); setFile(null) } }))]} />
+          </div>
           {searching && <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search this bucket" aria-label="Search this bucket" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus className="w-56"/>}
           <Why label="Filters are in the Library; Search finds by name here"><Button variant="kolbox" iconOnly="filter" aria-label="Filter" disabled/></Why>
           <Button variant="kolbox" iconOnly="search" aria-label="Search" pressed={searching} onClick={() => { setSearching((s) => !s); setQuery('') }}/>

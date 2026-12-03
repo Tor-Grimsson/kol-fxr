@@ -2,7 +2,7 @@
 title: Operations
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-03
 description: The repo's machinery, beside the subject docs: services, cloud sessions, accounts, the gates that close a piece of work, and where copied code came from.
 tags:
   - project/kol-fxr
@@ -18,13 +18,14 @@ related:
   - "[[04-gates/INDEX|gates]]"
   - "[[05-sources/INDEX|sources]]"
   - "[[06-the-mac-app/INDEX|the Mac app]]"
+  - "[[07-archive/INDEX|archive]]"
 ---
 
 # Operations
 
 How kol-fxr is run, built, checked and shipped. The subject docs (what the app is) are in [[../documentation/00-overview/INDEX|the overview]]; this folder is the machinery around it. The stack is React 19, Vite 8, Tailwind 4 and pnpm, with the KOL packages taken from npm as an ordinary consumer (`package.json`).
 
-## The six entries
+## The seven entries
 
 | # | Entry | What it holds |
 |---|---|---|
@@ -34,6 +35,7 @@ How kol-fxr is run, built, checked and shipped. The subject docs (what the app i
 | 04 | [[04-gates/INDEX\|Gates]] | What closes a piece of work: the build, the 34 checks, the docs check, the walk of the built app, where pictures and scratch go |
 | 05 | [[05-sources/INDEX\|Sources]] | What was copied in from other repos, what fxr never writes back to, the KOL packages and their pins |
 | 06 | [[06-the-mac-app/INDEX\|The Mac app]] | Running and building fxr as a Mac app, placing ffmpeg, rendering video to a folder as a PNG sequence, ProRes 4444 or H.264, the queue, what differs from the browser |
+| 07 | [[07-archive/INDEX\|Archive]] | Every archive taken off this machine, what each holds, and where files that are not in git live |
 
 ## How do I
 

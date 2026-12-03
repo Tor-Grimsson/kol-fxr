@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Menu, SearchInput, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
-import Icon from '../ui/Icon.jsx'
-import TileButton from '../ui/TileButton.jsx'
+import { Button, Menu, SearchInput, TabsDocument, useMediaQuery } from '@kolkrabbi/kol-component'
 import { loadLibrary, readLibraryRaw, subscribeLibrary } from '../library/LibraryProvider.jsx'
 import { listShipped } from '../library/shipped.js'
 import { matchCombo } from '../state/keymap.js'
-import { MARK_ICON } from '../pages/Home.jsx'
+import { kindIcon } from '../files/kindIcon.js'
 import { activateTab, askCreate, closeTabId, HOME, reopenClosed, stepTabs, useTabs } from './tabs.js'
 
 /* TabsDocument: the open files along the top of the window (plan 77 10.2), Figma's strip as his shot of its desktop app
@@ -20,7 +18,6 @@ import { activateTab, askCreate, closeTabId, HOME, reopenClosed, stepTabs, useTa
 const TAURI = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__
 /* the drag region is the element pressed itself, never its children (Tauri's rule), so each empty part carries it */
 const drag = TAURI ? { 'data-tauri-drag-region': '' } : {}
-const focus = 'outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent'
 
 /* the open files' names and kinds, read from the library as it changes (Home reads it the same way, with no provider) */
 function useFiles() {
@@ -34,25 +31,7 @@ function useFiles() {
 }
 const nameOf = (f) => f?.name || 'Untitled'
 /* the kind's glyph, Home's; a file not stored yet (a new document) takes its screen's */
-const iconOf = (f, t) => MARK_ICON[f?.mode ?? t.path.split('/')[1]] ?? 'desktop'
-
-function FileTab({ tab, file, lit }) {
-  return (
-    <div role="presentation" data-tab={tab.id} data-lit={lit || undefined}
-      className={`group relative flex h-10 min-w-0 max-w-60 flex-[0_1_240px] items-center ${lit ? 'bg-panel' : 'hover:bg-hover'}`}>
-      <button type="button" role="tab" aria-selected={lit} onClick={() => activateTab(tab.id)}
-        onAuxClick={(e) => { if (e.button === 1) closeTabId(tab.id) }}
-        className={`flex h-full min-w-0 flex-1 items-center gap-2 pr-1 pl-3 text-left ${lit ? 'text-text' : 'text-muted'} ${focus}`}>
-        <Icon name={iconOf(file, tab)} size={16} />
-        <span className="min-w-0 flex-1 truncate">{nameOf(file)}</span>
-      </button>
-      <button type="button" aria-label="Close tab" onClick={() => closeTabId(tab.id)} data-tab-close
-        className={`mr-2 flex size-5 shrink-0 items-center justify-center rounded-[4px] text-text hover:bg-hover ${lit ? '' : 'invisible group-hover:visible group-focus-within:visible'} ${focus}`}>
-        <Icon name="x" size={12} />
-      </button>
-    </div>
-  )
-}
+const iconOf = (f, t) => kindIcon(f?.mode ?? t.path.split('/')[1])
 
 /* MenuTabs: the tabs button's panel (plan 77 10.3), his shot's: the search field (⇧⌘Y), Tabs in this window, Recently
    closed with ⇧⌘T on its first row. Typing filters both; Enter opens the first that is left; Escape closes it. */
@@ -93,7 +72,7 @@ function MenuTabs({ anchor, open, onClose, tabs, closed, active, files }) {
   )
 }
 
-export default function TabsDocument() {
+export default function TabsDocumentFxr() {
   const narrow = useMediaQuery('(max-width: 767px)')
   const { tabs, active, closed } = useTabs()
   const files = useFiles()
@@ -113,26 +92,16 @@ export default function TabsDocument() {
   }, [narrow])
 
   if (narrow) return null
+  /* KOL's strip (kol-component 0.403.0): the Home tab pinned, a tab per open file, the + as Create, the tabs button in its
+     trailing slot */
+  const strip = [{ value: HOME, label: 'Home', icon: 'home-01', pinned: true },
+    ...tabs.map((t) => ({ value: t.id, label: nameOf(files.get(t.id)), icon: iconOf(files.get(t.id), t) }))]
   return (
-    <div role="tablist" aria-label="Open files" data-tabs-strip {...drag}
-      className={`flex h-10 shrink-0 items-stretch bg-ground [font-family:var(--kol-font-family-sans)] text-label font-medium text-text ${TAURI ? 'pl-20' : ''}`}>
-      <Tooltip variant="kolbox" asChild label="Home">
-        <button type="button" role="tab" aria-label="Home" aria-selected={active === HOME} onClick={() => activateTab(HOME)} data-tab="home"
-          className={`flex h-10 w-10 shrink-0 items-center justify-center text-text ${active === HOME ? 'bg-panel' : 'hover:bg-hover'} ${focus}`}>
-          <Icon name="home-01" size={16} />
-        </button>
-      </Tooltip>
-      <div className="flex min-w-0 items-stretch" {...drag}>
-        {tabs.map((t) => <FileTab key={t.id} tab={t} file={files.get(t.id)} lit={t.id === active} />)}
-      </div>
-      <div className="flex shrink-0 items-center px-1" {...drag}>
-        <TileButton icon="plus" label="Create" glyph={16} onClick={askCreate} />
-      </div>
-      <div className="min-w-0 flex-1" {...drag} />
-      <div className="flex shrink-0 items-center px-1" {...drag}>
-        <TileButton ref={more} icon="chevron-down" label="Search tabs" glyph={16} active={open} aria-haspopup="menu" aria-expanded={open}
-          onClick={() => setOpen((o) => !o)} data-tabs-more />
-      </div>
+    <div className="contents" data-tabs-strip>
+      <TabsDocument ariaLabel="Open files" tabs={strip} value={active} onChange={activateTab} onClose={closeTabId} closeLabel="Close tab" shrink
+        onNew={askCreate} newLabel="Create" dragRegion={drag} inset={TAURI ? 80 : undefined}
+        trailing={<Button ref={more} size="lg" iconOnly="chevron-down" iconSize={16} aria-label="Search tabs" pressed={open} aria-haspopup="menu" aria-expanded={open}
+          onClick={() => setOpen((o) => !o)} data-tabs-more />} />
       <MenuTabs anchor={more} open={open} onClose={() => setOpen(false)} tabs={tabs} closed={closed} active={active} files={files} />
     </div>
   )

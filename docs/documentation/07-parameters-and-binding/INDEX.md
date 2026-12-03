@@ -71,7 +71,7 @@ The shared components are in `src/editor/labs/Params.jsx`.
 
 | Folder | Holds |
 |---|---|
-| `src/editor/params/` | `schema.js`, `resolve.js`, `sources.js`, `expr.js`, `transport.js`, the input backends (`audioBands.js`, `midi.js`, `gamepad.js`), `ParamBindDot.jsx`, `dotVisibility.js` |
+| `src/editor/params/` | `schema.js`, `resolve.js`, `sources.js`, `expr.js`, `transport.js`, the input backends (`audioBands.js`, `midi.js`, `gamepad.js`), `dotVisibility.js` (the bind dot is KOL's `ParamBindDot`) |
 | `src/editor/params/schemas/` | Per-type schemas: `shape.js`, `text.js`, `pattern.js`, `photo.js` |
 | `src/editor/labs/Params.jsx` | The live controls: `ParamList`, `BindDot`, `ModulateList`, `InputList`, `ModulationList`, `ExprPlot` |
 | `src/editor/shell/properties/Parameters.jsx` | The Editor's Parameters body, which hands a layer's schema to the above |

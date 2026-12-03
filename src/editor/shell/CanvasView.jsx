@@ -1,7 +1,7 @@
 /* THE EDITOR'S OWN (plan 37 § 8.10, 2026-10-22): kol-component 0.287.0's `organisms/Canvas.jsx`, taken
    in — the canvas, viewport, rulers and guides are the editor's, edited here, no DS round trip (plan 06). */
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Tooltip } from '@kolkrabbi/kol-component'
 /* the zoom context is fxr's (plan 64 3.1), the one copy every reader on the canvas imports */
 import { CanvasZoomContext } from './frame/CanvasZoomContext.js'
 import { keepView, viewOf } from '../tabs/tabs.js'
@@ -830,14 +830,14 @@ export function PanZoomViewport({
             centered) first, fps to its right, shown while Shift+F toggles it. */}
         <div className="absolute bottom-3 right-3 z-[3] flex items-center gap-2">
           <Tooltip label="Reset zoom (⌘0)" asChild>
-          <button
-            type="button"
+          <Button
+            tone="secondary"
+            size="xs"
             onClick={() => setView({ zoom: 1, x: 0, y: 0 })}
-            className="px-2 py-1 rounded border border-fg-08 bg-surface-secondary kol-mono-12 text-emphasis tabular-nums"
             style={{ opacity: atRest && !showFps ? 0.55 : 1 }}
           >
             {Math.round(view.zoom * 100)}%
-          </button>
+          </Button>
           </Tooltip>
           {showFps && (
             <span

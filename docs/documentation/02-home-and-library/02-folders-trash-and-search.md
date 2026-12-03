@@ -49,16 +49,16 @@ A new file (Create, or Open file) lands in the folder on screen. From Recents or
 
 ## Starred
 
-A star marks a file or a folder. The star button is on a card, a list row, and the top bar (folders only); the right-click menu says Star or Unstar. Starred items are listed in the rail's Starred group in the order starred. Trashing a file removes its star. Deleting a folder removes its star.
+A star marks a file or a folder. The star button is on a card, a list row, and the top bar (folders only); on a card or row it shows only when the file is starred, or on hover. The right-click menu says Star or Unstar. Starred items are listed in the rail's Starred group in the order starred. Trashing a file removes its star. Deleting a folder removes its star.
 
 ## Trash
 
 | Do | How | What happens |
 |---|---|---|
-| Delete a file | The card's trash button, the Delete key or Backspace, or Delete in the menu | Moves it to Trash. No confirm. It keeps its folder and loses its star |
+| Delete a file | The Delete key or Backspace, Delete in the menu, or (touch screens) the card's trash button | Moves it to Trash. No confirm. It keeps its folder and loses its star |
 | See Trash | Rail, Trash | Lists trashed files, ordered by the sort control |
 | Restore | Right click a file in Trash, Restore | Back to its folder (Drafts when that folder is gone). Acts on the selection |
-| Delete for good | The card's trash button in Trash, or right click, Permanently delete | Asks `Permanently delete "name"?` (or "N files" for a selection), button Delete. The file, its folder entry, its star and its Trash entry are removed from the library |
+| Delete for good | Right click, Permanently delete, or (touch screens) the card's trash button in Trash | Asks `Permanently delete "name"?` (or "N files" for a selection), button Delete. The file, its folder entry, its star and its Trash entry are removed from the library |
 
 Nothing empties Trash by itself.
 

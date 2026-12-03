@@ -180,7 +180,7 @@ The prompt is skipped for `?open=`, `?new=` and `?preset=` in the first branch o
 | Action | What happens |
 |---|---|
 | File › New | Asks "Discard the current canvas? Unsaved changes will be lost." unless the canvas is empty or an opened file has no edits; then removes `kol.editor.draft` and reloads (`MenuBar.jsx`, `onNew`, line 176) |
-| Crash screen, Reset canvas and reload | Removes the draft and reloads (`EditorErrorBoundary.jsx` line 54). Reload (keep canvas) keeps it |
+| Crash screen, Reset canvas and reload | Removes the draft and reloads (`EditorErrorBoundary.jsx` line 49). Reload (keep canvas) keeps it |
 | First ever visit | A sample document seeds once, marked by `kolbox.editor.seeded` (`src/editor/app/draft.js`, `firstVisit`); it is skipped when a draft, `?open` or `?new` exists |
 
 ### Save, in code

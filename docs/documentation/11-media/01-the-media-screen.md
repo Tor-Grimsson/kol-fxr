@@ -16,10 +16,10 @@ related:
   - "[[INDEX|Media]]"
   - "[[04-the-media-library|the media library and its proxy]]"
   - "[[03-drop-and-the-picker|drop and the picker]]"
-  - "[[../01-frame/01-app-strip-and-addresses|the app strip and addresses]]"
+  - "[[../01-frame/01-app-strip-and-addresses|the switcher and addresses]]"
   - "[[../02-home-and-library/04-library|the Library]]"
 covers:
-  - the route and the strip tile
+  - the route
   - what the screen lists
   - what a signed out visitor sees
 sources:
@@ -35,7 +35,7 @@ sources:
 ![[media-screen-r2-buckets.png]]
 *The Media screen on its first bucket, R2 media: eight folders at the top level, no files loose at the root.*
 
-The third tile in the app strip (an image icon, labelled Media). Route `#/media`. It shows what is in the media buckets, the pictures and clips the Editor can place, so you can look through them without opening a file. An older `#/library/media` address lands here too.
+Route `#/media` (an image icon, labelled Media). It opens from the main menu's Chromes row, not from a tile on the switcher. It shows what is in the media buckets, the pictures and clips the Editor can place, so you can look through them without opening a file. An older `#/library/media` address lands here too.
 
 ## What is on it
 
@@ -70,7 +70,7 @@ When the app is given no media client it shows a sample library instead (one buc
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Library.jsx` | `Media` (the page, the breadcrumb) and `MediaView` (bucket, search, cards, table) |
-| `src/editor/KolboxView.jsx` | The strip tile (`/media`, image icon) and the page table |
+| `src/editor/KolboxView.jsx` | The `/media` route (image icon) and the page table |
 | `src/editor/library/mediaLibrary.js` | The client the screen reads |
 | `src/editor/app/sampleMedia.js` | The sample client and `SAMPLE_LINE` |
 | `src/App.jsx` | Builds the client and passes it to the editor |

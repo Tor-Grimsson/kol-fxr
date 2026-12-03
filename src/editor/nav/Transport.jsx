@@ -1,5 +1,6 @@
 import { Input } from '@kolkrabbi/kol-component'
-import { ToolRail, ToolRailSlot } from '../shell/frame/ToolRail.jsx'
+import { ToolRailSlot } from '@kolkrabbi/kol-component'
+import { ToolRail } from '../shell/frame/ToolRail.jsx'
 
 /* AppFloatNav: fxr's own transport (plan 64 1.4), on Labs, Morph and the Editor. Copied from KOL's AppFloatNav (kol-shell
    AppFloatNav.jsx, its kolbox transport, `TransportKolbox`; the phone nav and the other looks are KOL's), its time's type

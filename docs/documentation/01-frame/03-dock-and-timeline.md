@@ -42,7 +42,7 @@ The dock is a small rounded bar that floats at the bottom centre of the canvas, 
 | Transport | the same place; in the Editor, above the timeline's top left | play, pause, rewind, stop, loop |
 | Timeline | the canvas's foot, full width of the canvas, over the dock | tracks, keys, the playhead |
 
-The Editor's tool dock is drawn in the picture on [[01-app-strip-and-addresses|the strip's page]]. A screen never draws both a tool dock and a transport in the dock's place at once.
+The Editor's tool dock is drawn in the picture on [[01-app-strip-and-addresses|the switcher's page]]. A screen never draws both a tool dock and a transport in the dock's place at once.
 
 ## The tool dock
 

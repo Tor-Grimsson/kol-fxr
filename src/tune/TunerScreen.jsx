@@ -195,10 +195,10 @@ export default function TunerScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} className="size-8! text-text!" />} />
+      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} size="lg" iconSize={16} />} />
   )
   /* the section actions are bare 16 glyphs, as LeftRail's are */
-  const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4! text-text!" />
+  const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!" />
   const source = s?.source?.kind === 'file' || s?.source?.kind === 'library' ? s.source : null
 
   return (

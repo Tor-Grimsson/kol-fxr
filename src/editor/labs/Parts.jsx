@@ -4,39 +4,27 @@ import {
   SWEEP_TARGET_OPTIONS, SWEEP_TRAVEL_OPTIONS, useComposeState, useLayerEdit, useRolesVersion, visibleParams,
 } from './engine.js'
 import { ParamList, ParamSelect } from './Params.jsx'
-import { Button, ButtonGroup, Dropdown, FieldPair, LabeledControl, Slider, ToggleSwitch, Tooltip, XYPad } from '@kolkrabbi/kol-component'
+import { Button, ButtonGrip, ButtonGroup, Dropdown, FieldPair, LabeledControl, Slider, ToggleSwitch, Tooltip, usePointerSort, XYPad } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
-import Icon from '../ui/Icon.jsx'
 
 /* The labs' own parts (round 4 W7, 7.2), each the package's inspector of the same name carried row for row in
    kolbox's kit: SoftformsLayers, PenroseLayers, CameraPoseSlots, ParatypeTools and the effects' SweepStack. Their
    rows, words, limits and writes are the package's; only the drawing is kolbox's. */
 
-/* a list row with the real StepList's parts: the grab handle ("Reorder step N", drag it onto another row), the step's
-   number, its swatch, its label, its actions; selected rows take the field fill. Drag uses the platform's own drag and
-   drop. */
+/* a list row with the real StepList's parts: the grab handle (KOL's ButtonGrip, "Reorder step N", drag it onto another
+   row), the step's number, its swatch, its label, its actions; selected rows take the field fill. The drag is KOL's
+   usePointerSort over the row and its siblings (plan 90 4.3), so a finger works too. */
 function StepRow({ index, label, swatch, number = true, selected, onSelect, onMove, reorder = false, actions, shown, onToggleShown, children }) {
+  const { startDrag } = usePointerSort(reorder ? onMove : undefined)
   return (
     <div
       className={`flex flex-col gap-1 rounded-control ${selected ? 'bg-field' : ''}`}
-      onDragOver={reorder ? (e) => e.preventDefault() : undefined}
-      onDrop={reorder ? (e) => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/kolbox-step')); if (Number.isFinite(from) && from !== index) onMove(from, index) } : undefined}
       data-step-row={index}
     >
       <div className={`flex h-control items-center gap-1 pr-1 text-label ${onSelect ? 'cursor-pointer' : ''} ${selected ? 'text-text' : 'text-muted hover:text-text'}`} onClick={onSelect}>
         {reorder && (
-          <span
-            draggable
-            role="button"
-            tabIndex={0}
-            aria-label={`Reorder step ${index + 1}`}
-            className="inline-flex h-control w-5 shrink-0 cursor-grab items-center justify-center text-muted outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent"
-            onClick={(e) => e.stopPropagation()}
-            onDragStart={(e) => { e.dataTransfer.setData('text/kolbox-step', String(index)); e.dataTransfer.effectAllowed = 'move' }}
-            onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0; if (d) { e.preventDefault(); onMove(index, index + d) } }}
-          >
-            <Icon name="grip-vertical" size={12} />
-          </span>
+          <ButtonGrip label={`Reorder step ${index + 1}`} onMove={(d) => onMove(index, index + d)}
+            onPointerDown={(e) => { const row = e.currentTarget.closest('[data-step-row]'); startDrag(e, index, row.parentElement.querySelectorAll(':scope > [data-step-row]')) }} />
         )}
         {number && <span className="w-4 shrink-0 font-mono text-meta text-muted">{index + 1}</span>}
         {swatch && <span className="size-3 shrink-0 rounded-sm" style={{ background: swatch }} />}

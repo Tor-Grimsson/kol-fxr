@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ModalDialog } from '@kolkrabbi/kol-component'
+import { ModalDialog, TabsRow } from '@kolkrabbi/kol-component'
 
 /* THE ONE WINDOW FRAME (plan-2026-11-18-kolbox-system W23.0, W25.1; plan-2026-11-19 C5): the generator window's frame, lifted
    out of GeneratorWindow so the color window and the Motion window are the same window. ModalDialog kolbox, movable by its
@@ -12,28 +12,8 @@ function Steps({ steps, step, onStep, params }) {
   return (
     <nav aria-label="Steps" className={`overflow-y-auto bg-ground px-2 pt-5 pb-4 ${THIN_SCROLL}`}>
       <p className="pb-3 pl-3 text-help text-muted uppercase">Steps</p>
-      <div role="tablist" aria-orientation="vertical" className="flex flex-col gap-1.5"
-        onKeyDown={(e) => {
-          const dir = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-          if (!dir) return
-          e.preventDefault()
-          const at = steps.findIndex((s) => s.key === step)
-          const next = steps[(at + dir + steps.length) % steps.length]
-          onStep(next.key)
-          e.currentTarget.querySelector(`[data-section="${next.key}"]`)?.focus()
-        }}>
-        {steps.map((s) => {
-          const lit = s.key === step
-          return (
-            <button key={s.key} type="button" role="tab" aria-selected={lit} data-section={s.key} tabIndex={lit ? 0 : -1} onClick={() => onStep(s.key)}
-              className={`relative flex shrink-0 flex-col items-start gap-1 rounded-control px-3 py-2 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${lit ? 'bg-field' : 'hover:bg-hover'}`}>
-              {lit && <span aria-hidden className="absolute top-1/2 left-0 h-4.5 w-0.5 -translate-y-1/2 rounded-full bg-accent" />}
-              <span className="text-label text-text">{s.label}</span>
-              {s.state && <span className="text-help text-muted">{s.state(params)}</span>}
-            </button>
-          )
-        })}
-      </div>
+      <TabsRow orientation="vertical" value={step} onChange={onStep}
+        tabs={steps.map((s) => ({ id: s.key, label: s.label, note: s.state?.(params) }))} />
     </nav>
   )
 }

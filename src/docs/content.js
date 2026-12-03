@@ -13,7 +13,7 @@ const RAW = import.meta.glob('/docs/documentation/**/*.md', { eager: true, query
 export const PICTURES = Object.fromEntries(Object.entries(import.meta.glob('/docs/documentation/**/_assets/*.{png,jpg,jpeg,webp,gif,svg}', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop(), v]))
 
 /* the sections of the top rail and the left rail, by feature (his word 2026-12-03: "not by feature? editor, writer,
- * typelab, labs, randomiser, morph etc?"): the app strip's screens, the File screen's parts, and what every screen shares.
+ * typelab, labs, randomiser, morph etc?"): the switcher's screens, the File screen's parts, and what every screen shares.
  * A group is [slug, title, icon (kol-icons), docs]; a doc is its path under docs/documentation without .md, a path
  * ending in "/" is the whole folder. The doc files stay in their folders; only the rail groups them */
 export const SECTIONS = [

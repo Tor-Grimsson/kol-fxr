@@ -27,7 +27,7 @@ related:
 
 # Decks
 
-Decks is one screen (`#/deck` for a new deck, `#/deck/<id>` for one of your files, the Deck tile in the app strip). A deck is a list of slides; a slide is a 1920 by 1080 stage with a background and text, image and rule layers. A new deck starts with one blank slide.
+Decks is one screen (`#/deck` for a new deck, `#/deck/<id>` for one of your files, opened from the main menu's Chromes row). A deck is a list of slides; a slide is a 1920 by 1080 stage with a background and text, image and rule layers. A new deck starts with one blank slide.
 
 The screen: the slides down the left rail, the slide on the canvas with the dock at its foot, presenter notes under it, and the right rail with Present, Export and the slide's settings.
 

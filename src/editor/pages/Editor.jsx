@@ -1,4 +1,4 @@
-import { ButtonSplit, Menu } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, Menu } from '@kolkrabbi/kol-component'
 import EditorShell from '../shell/frame/EditorShell.jsx'
 import TimelineDock from '../shell/frame/TimelineDock.jsx'
 import AppFloatNav from '../nav/Transport.jsx'
@@ -17,7 +17,6 @@ import Properties from '../shell/Properties.jsx'
 import LeftRail, { RailPill } from '../ui/LeftRail.jsx'
 import { RailPillRight, RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import MenuMain from '../ui/MenuMain.jsx'
-import Icon from '../ui/Icon.jsx'
 import RailResize from '../app/RailResize.jsx'
 import { toggleFloat, toggleHidden, toggleMinimize, toggleSwitcher, useChrome, useMainMenu } from '../app/chrome.js'
 import { comboLabel, shortcutById } from '../state/keymap.js'
@@ -355,10 +354,7 @@ function Screen() {
         /* with RailSwitcher minimized (W1.3) its mark stands before the file name, as Figma's logo does, opening the main menu */
         <span className="-my-px flex min-w-0 items-center gap-2">
         {!chrome.switcher && !float && (
-          <button ref={pillMark} type="button" aria-label="Main menu" aria-haspopup="menu" onClick={() => setPillMenu((o) => !o)} data-mark
-            className="inline-flex size-(--kol-kolbox-ctl) shrink-0 items-center justify-center rounded-track bg-accent text-on-accent outline-none hover:brightness-110 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-            <Icon name="wave" size={16} />
-          </button>
+          <Button ref={pillMark} variant="accent" iconOnly="wave" aria-label="Main menu" aria-haspopup="menu" onClick={() => setPillMenu((o) => !o)} data-mark />
         )}
         <span ref={fileRef} className="-ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
           <ButtonSplit variant="kolbox" tone="ghost" menuLabel="File menu" aria-expanded={fileOpen}

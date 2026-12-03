@@ -3,7 +3,7 @@ title: Frame
 type: index
 status: active
 updated: 2026-12-03
-description: What every screen shares: the tabs, the app strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
+description: What every screen shares: the tabs, the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -12,7 +12,7 @@ aliases:
   - frame
   - chrome
 related:
-  - "[[01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[01-app-strip-and-addresses|switcher and addresses]]"
   - "[[02-rails|rails]]"
   - "[[03-dock-and-timeline|dock, transport and timeline]]"
   - "[[04-wave-mark-menus|the wave mark's menus]]"
@@ -33,16 +33,16 @@ related:
 
 # Frame
 
-The frame is what every screen shares. fxr is one page with 12 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. Every screen is drawn inside it, so a rail, a menu or a shortcut works the same wherever you are.
+The frame is what every screen shares. fxr is one page with 12 screens; the frame is the switcher at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. Every screen is drawn inside it, so a rail, a menu or a shortcut works the same wherever you are.
 
 ![[frame-editor-strip-rails-dock.png]]
-*The Editor: the app strip (49 wide), the left rail, the canvas and the tool dock, the right rail with the account, Preview and Export.*
+*The Editor: the switcher (49 wide), the left rail, the canvas and the tool dock, the right rail with the account, Preview and Export.*
 
 ## The docs
 
 | Doc | What it holds | Type |
 |---|---|---|
-| [[01-app-strip-and-addresses\|App strip and addresses]] | the strip and its 12 tiles, every hash address and sub-address, the old paths that redirect, the keys that move you | reference |
+| [[01-app-strip-and-addresses\|Switcher and addresses]] | the switcher and its tiles, every hash address and sub-address, the old paths that redirect, the keys that move you | reference |
 | [[02-rails\|Rails]] | the shell, the left and right rails, what a rail header and section hold, resizing, undocking, the house rules as the code keeps them | reference |
 | [[03-dock-and-timeline\|Dock, transport and timeline]] | the tool dock, the transport and the timeline, and which screen mounts which | reference |
 | [[04-wave-mark-menus\|The wave mark's menus]] | the main menu on each screen, the Editor's nine menus, the zoom, preview, file and page menus, where a menu opens, tooltips | reference |
@@ -86,13 +86,14 @@ The frame lives in `src/editor/` (its parts are fxr's own copies of the design s
 | Folder | What it holds |
 |---|---|
 | `src/App.jsx` | the router split, redirects, the pages handed to the frame |
-| `src/editor/KolboxView.jsx` | the frame: the hash, the strip, the screens |
-| `src/editor/nav/` | `RailSwitcher` (the strip), `Rail`, `RailHeader`, `LabeledControlSection`, `AccountMenu`, `Transport`, `MenuBar` |
+| `src/editor/KolboxView.jsx` | the frame: the hash, the switcher, the screens |
+| `src/editor/nav/` | `RailSwitcher` (the switcher), `Rail`, `RailHeader`, `LabeledControlSection`, `Transport`, `MenuBar` |
 | `src/editor/shell/frame/` | `EditorShell`, `ToolRail`, `TimelineDock` |
-| `src/editor/ui/` | `LeftRail`, `RightRail`, `HomeRail`, `MenuMain`, `MenuZoom`, `NavRow`, `TileButton`, `SplitButton`, `Tip` |
+| `src/editor/ui/` | `LeftRail`, `RightRail`, `HomeRail`, `MenuMain`, `MenuZoom`, `NavRow`, `Tip` |
 | `src/editor/search/` | the Cmd+K window and its rows |
 | `src/editor/shell/Windows.jsx`, `src/editor/shell/windows/` | the window registry and the windows |
 | `src/editor/tabs/` | `tabs.js` (the open files), `TabsDocument` (the strip and its search panel) |
 | `src/editor/app/` | `SettingsHost` (the doors), `chrome.js` (the shell's state), `RailResize`, `PhoneNav`, `GateNarrow` |
 | `src/editor/state/keymap.js` | the keymap the sheet and the search read |
+| `src/editor/lib/pressAway.js` | a press away from a field lets go of it, on every screen: mounted once in `src/main.jsx`; a document's own text (Write's source, the type lab's recipe, a slide's text) keeps its caret |
 | `src/editor/kolbox.css`, `src/editor/variant.js` | the roles, the style context |

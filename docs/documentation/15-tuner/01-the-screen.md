@@ -31,7 +31,7 @@ related:
 
 # The Tuner screen
 
-The Tuner is one of the app's eleven screens: the tile named Tuner in the app strip (the bezier icon). It holds one form at a time and has two tools on one board: **Generate** (System) and **Modify** (the Tuner). The screen is loaded when you first open it, not with the app.
+The Tuner is one of the app's twelve screens: the screen named Tuner in the main menu's Chromes row (the bezier icon). It holds one form at a time and has two tools on one board: **Generate** (System) and **Modify** (the Tuner). The screen is loaded when you first open it, not with the app.
 
 ![[tuner-generate-screen.png]]
 *The Tuner in Generate: the 24 rolls in the left rail, the board, the System panel in the right rail.*
@@ -109,7 +109,7 @@ What is a setting: everything in the panels. The form's name, its source file an
 | `src/tune/TuneMode.jsx` | `TuneBoard` (the stage), `TunePanels` (the panels and the Readout), and the Editor's `TuneStage` and `TuneRail` |
 | `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result of a visit, the effect scale stamp |
 | `src/tune/TunePanel.jsx` | System's and the Tuner's panels, the starts, the 24 rolls |
-| `src/editor/KolboxView.jsx` | The app strip's Tuner tile |
+| `src/editor/KolboxView.jsx` | The Tuner entry in `SPACES` and the page table |
 
 ### Where the pieces are
 

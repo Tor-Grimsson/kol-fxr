@@ -17,7 +17,7 @@ related:
   - "[[07-labs|Labs]]"
   - "[[03-scoped-randomise|Scoped randomise]]"
   - "[[06-generate-styles|Generate styles and Line Swell]]"
-  - "[[../01-frame/01-app-strip-and-addresses|The app strip and addresses]]"
+  - "[[../01-frame/01-app-strip-and-addresses|The switcher and addresses]]"
   - "[[../17-phone/INDEX|The phone]]"
   - "[[09-morph|Morph]]"
   - "[[INDEX|Generative]]"
@@ -44,11 +44,11 @@ The Randomiser is a simplified Labs. You pick a generator, or an image or video 
 
 | | |
 |---|---|
-| Route | `#/randomiser`, the seventh tile of the app strip (icon refresh). Alt and 5 jumps to it |
+| Route | `#/randomiser`, opened from the main menu's Chromes row (icon refresh). Alt and 5 jumps to it |
 | File kind | `randomiser` is a Library tab and a mark on Home; a file saved from this screen is stored with `mode: 'labs'` |
 | Session | ephemeral: no draft, nothing autosaved, a reload starts over |
 | Stage | 4:5 at first, letterboxed in the room the panel leaves |
-| Way in | the app strip, the Randomiser row at the foot of Labs' rail, Command K, the narrow-window card of the Editor, the carousel on the landing |
+| Way in | the main menu's Chromes row, the Randomiser row at the foot of Labs' rail, Command K, the narrow-window card of the Editor, the carousel on the landing |
 
 ## The flow
 
@@ -84,7 +84,7 @@ Nothing by default. Save (Output tab) opens the Files window on the name field, 
 
 ## A phone
 
-A phone does not open on the Randomiser. A phone opens on the carousel (`#/home/start`) on its first visit and on Recents after, and the carousel's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the app strip steps aside.
+A phone does not open on the Randomiser. A phone opens on the carousel (`#/home/start`) on its first visit and on Recents after, and the carousel's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the switcher steps aside.
 
 The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", with the line "Labs and the randomiser work at this size." and two doors, Labs and Randomiser.
 

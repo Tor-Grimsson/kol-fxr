@@ -42,7 +42,7 @@ A menu row opens a window only if it is one of these 13; any other row is greyed
 | Batch export | File › Batch export…; the Output pane's Batch export row |
 | Color Modes | Edit › Color Modes, Tools › Color Modes, Window › Left rail › Color Modes; Labs' "Edit in Color Modes" |
 | The shortcuts sheet | S, Help › Show / hide shortcuts; toggles. See [[05-search-and-shortcuts\|search and shortcuts]] |
-| Display settings (Editor), Settings (elsewhere) | Cmd+,, Window › Show / hide settings, the main menu's Settings…, the strip's Settings tile, `#/settings`; toggles |
+| Display settings (Editor), Settings (elsewhere) | Cmd+,, Window › Show / hide settings, the main menu's Settings…, the switcher's Settings tile, `#/settings`; toggles |
 | Layer Effects | Layer › Layer Effects… (greyed with no editable layer) |
 | Assets | Window › Left rail › Assets |
 | History | Window › Left rail › History |
@@ -96,7 +96,7 @@ Two more windows live elsewhere: Version history (in the Editor, opened by File 
 | a dialog | 480 wide |
 | Layer Effects | 820 wide (its list 280 beside the controls) |
 | the generator window | 880 by 656 |
-| the search window | 576 wide |
+| the search window | 586 wide (KOL's `CommandOverlay` at `md`) |
 | a pane | 320 wide |
 | every dialog's corners | 12 |
 
@@ -113,7 +113,7 @@ The registry is `src/editor/shell/Windows.jsx`: `WINDOWS` is `Object.keys(WINDOW
 | `batch-export` | Batch export | `kol:open-batch-export` | File › Batch export…; the Output pane's Batch export row |
 | `color-modes` | Color Modes | `kol:open-color-modes` | Edit › Color Modes, Tools › Color Modes, Window › Left rail › Color Modes; Labs' "Edit in Color Modes". Hosted once for each screen by `ColorModesHost` in `src/editor/app/Providers.jsx` |
 | `shortcuts` | the shortcuts sheet | `kol:show-shortcuts` | S, Help › Show / hide shortcuts; toggles. See [[05-search-and-shortcuts\|search and shortcuts]] |
-| `settings` | Display settings (Editor), Settings (elsewhere) | `kol:open-settings` | Cmd+,, Window › Show / hide settings, the main menu's Settings…, the strip's Settings tile, `#/settings`; toggles |
+| `settings` | Display settings (Editor), Settings (elsewhere) | `kol:open-settings` | Cmd+,, Window › Show / hide settings, the main menu's Settings…, the switcher's Settings tile, `#/settings`; toggles |
 | `layer-effects` | Layer Effects | `kol:open-layer-effects` | Layer › Layer Effects… (greyed with no editable layer) |
 | `assets` | Assets | none | Window › Left rail › Assets |
 | `history` | History | none | Window › Left rail › History |
@@ -159,7 +159,7 @@ From `src/editor/kolbox.css`:
 | `--spacing-modal` | 480 | a dialog |
 | `--spacing-modal-wide` | 820 | Layer Effects (its list 280 beside the controls) |
 | `--spacing-modal-generator`, `-height` | 880 by 656 | the generator window |
-| `--spacing-modal-search` | 576 | the search window |
+| `--spacing-modal-search` | 576 | nothing now: the search window takes its 586 from KOL's `CommandOverlay` |
 | `--spacing-pane` | 320 | a pane |
 | `--radius-modal` | 12 | every dialog's corners |
 

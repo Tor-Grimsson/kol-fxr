@@ -28,7 +28,6 @@ sources:
   - src/editor/params/audioBands.js
   - src/editor/params/midi.js
   - src/editor/params/gamepad.js
-  - src/editor/params/ParamBindDot.jsx
   - src/editor/params/dotVisibility.js
   - src/editor/labs/Params.jsx
   - src/editor/shell/windows/WindowFile.jsx
@@ -179,7 +178,6 @@ The dots choice is stored in `localStorage` as `kol-editor-show-dots`. Source re
 | `src/editor/params/sources.js` | The registry: `registerSource`, `getSources`, `sampleSource`, `anyLiveSourceActive` |
 | `src/editor/params/transport.js` | `transport.getCtx()` and the clock the sources read |
 | `src/editor/params/audioBands.js`, `midi.js`, `gamepad.js` | The three input backends and the two learn functions |
-| `src/editor/params/ParamBindDot.jsx` | The dot and its menu, drawn on KOL's `Menu` |
 | `src/editor/params/dotVisibility.js` | The Modulation dots switch (`toggleDots`, `useBindDots`) |
-| `src/editor/labs/Params.jsx` | `BindDot` (the picker), `RangeRow` (direct input), `ModulateList`, `InputList` |
+| `src/editor/labs/Params.jsx` | `BindDot` (the picker, on KOL's `ParamBindDot` since plan 90 2.1), `RangeRow` (direct input), `ModulateList`, `InputList` |
 | `src/editor/shell/windows/WindowFile.jsx` | The Audio row |

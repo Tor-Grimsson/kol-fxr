@@ -6,7 +6,7 @@
    font's, inside it its points and Tune); Transform; inside a letter History; the Font button. In Animate: Tracks and
    Clip, then the parameters (a keyed one's slider writes a key at the playhead). `lab` is the screen's state.
    The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/. */
-import { Button, ButtonGroup, Dropdown, Input, LabeledControl, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControl, OptionRow, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
@@ -129,13 +129,17 @@ function LayersSection({ ch, ops }) {
     <LabeledControlSection label={`Layers of ${ch}`} end={<Act icon="copy" label={`Duplicate ${ch}'s layer`} onClick={ops.duplicate} data-layer-duplicate />}>
       <div className="-mx-1.5 flex flex-col" data-layers={ch}>
         {ops.list.map((l) => (
-          <div key={l.id} className={`group flex h-7 items-center gap-1 rounded-sm px-1.5 ${l.active ? 'bg-(--fxr-accent-selected) text-(--fxr-accent-on-selected)' : 'text-text hover:bg-hover'}`} data-layer={l.name} data-layer-active={l.active || undefined}>
-            <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-label" onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)}>
-              <Mark state={l.state} /><span className="truncate">{l.name}</span>
-            </button>
-            {!l.active && <Act icon={l.ghost ? 'eye-on' : 'eye-off'} label={l.ghost ? `Hide ${l.name}` : `Show ${l.name} behind`} lit={l.ghost} onClick={() => ops.ghost(l.id)} data-layer-ghost={l.name} />}
-            {ops.list.length > 1 && <Act icon="trash" label={`Remove ${l.name}`} className="opacity-0 group-hover:opacity-100" onClick={() => ops.remove(l.id)} data-layer-remove={l.name} />}
-          </div>
+          <OptionRow key={l.id} height={28} role="button" tabIndex={0} selected={l.active} className="group"
+            onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)}
+            onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ops.activate(l.id) } }}
+            data-layer={l.name} data-layer-active={l.active || undefined}
+            leadingLabelled leading={<Mark state={l.state} />} label={l.name}
+            trailing={(
+              <span className="flex items-center" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+                {!l.active && <Act icon={l.ghost ? 'eye-on' : 'eye-off'} label={l.ghost ? `Hide ${l.name}` : `Show ${l.name} behind`} lit={l.ghost} onClick={() => ops.ghost(l.id)} data-layer-ghost={l.name} />}
+                {ops.list.length > 1 && <Act icon="trash" label={`Remove ${l.name}`} className="opacity-0 group-hover:opacity-100" onClick={() => ops.remove(l.id)} data-layer-remove={l.name} />}
+              </span>
+            )} />
         ))}
       </div>
     </LabeledControlSection>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
 import { FRAME_MODEL, GeneratorLibraryProvider, LAYER_MODEL, downloadBlob, formatSize, getAppSettings, pickImage, useGeneratorLibrary } from '../home/engine.js'
 import HomeRail, { FILES_TYPE } from '../ui/HomeRail.jsx'
 import Icon from '../ui/Icon.jsx'
@@ -17,7 +18,7 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ButtonGroup, Dropdown, Menu, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, IconFrame, Menu, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import SectionText from '../layout/SectionText.jsx'
 import Table from '../layout/Table.jsx'
 import FileCard from '../ui/FileCard.jsx'
@@ -69,8 +70,6 @@ const BY = {
 }
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
 const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck' }
-/* the chrome's mark on the cover, the real hub's glyphs (editor-hub AppLayout CHROMES) */
-export const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier', deck: 'presentation' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
@@ -159,9 +158,11 @@ function Screen() {
       created: p.savedAt,
       /* the real hub's: the stored file's JSON length, as formatSize prints it */
       size: formatSize(new Blob([JSON.stringify(p)]).size),
-      mark: { icon: MARK_ICON[type] ?? 'desktop', label: TYPE_LABEL[type] ?? type },
+      mark: { icon: kindIcon(type), label: TYPE_LABEL[type] ?? type },
       /* the row's and card's glyph is its kind's (the rail's place icon), not one file icon for every kind */
-      icon: MARK_ICON[type] ?? 'desktop',
+      icon: kindIcon(type),
+      /* its kind, for the colour tile the row, card and search row draw (plan 90 3.8) */
+      kind: type,
       tags: p.tags ?? [],
       note: p.note ?? '',
       starred: isStarred(p.id),
@@ -386,13 +387,13 @@ function Screen() {
 
   const PLACES = [
     { id: 'recents', icon: 'clock', label: 'Recents' },
-    { id: 'designs', icon: MARK_ICON.editor, label: 'Designs' },
-    { id: 'motion', icon: MARK_ICON.labs, label: 'Motion' },
-    { id: 'patches', icon: MARK_ICON.monitor, label: 'Patches' },
-    { id: 'documents', icon: MARK_ICON.write, label: 'Documents' },
-    { id: 'type', icon: MARK_ICON.type, label: 'Type' },
-    { id: 'tuner', icon: MARK_ICON.tune, label: 'Tuner' },
-    { id: 'decks', icon: MARK_ICON.deck, label: 'Decks' },
+    { id: 'designs', icon: KIND_ICON.editor, label: 'Designs' },
+    { id: 'motion', icon: KIND_ICON.labs, label: 'Motion' },
+    { id: 'patches', icon: KIND_ICON.monitor, label: 'Patches' },
+    { id: 'documents', icon: KIND_ICON.write, label: 'Documents' },
+    { id: 'type', icon: KIND_ICON.type, label: 'Type' },
+    { id: 'tuner', icon: KIND_ICON.tune, label: 'Tuner' },
+    { id: 'decks', icon: KIND_ICON.deck, label: 'Decks' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
@@ -439,7 +440,7 @@ function Screen() {
     files: live
       .filter((f) => (type === 'all' || f.type === type) && (VIEWS.includes(place) ? (KIND[place]?.(f) ?? true) : placeOf(f.id) === place) && (!q || f.name.toLowerCase().includes(q)))
       .sort(BY.modified).slice(0, 5)
-      .map((f) => ({ id: f.id, name: f.name, icon: f.mark.icon, folder: folderOf(placeOf(f.id)).name, modified: f.modified, onOpen: () => open(f.id, f.type) })),
+      .map((f) => ({ id: f.id, name: f.name, icon: f.mark.icon, kind: f.type, folder: folderOf(placeOf(f.id)).name, modified: f.modified, onOpen: () => open(f.id, f.type) })),
     filters: [
       { id: 'type', label: 'Type:', hint: 'Filter by resource type', value: type !== 'all' && (TYPE_LABEL[type] ?? type),
         groups: [[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))].map((o) => ({ label: o.label, check: type === o.value, run: () => setType(o.value) }))] },
@@ -474,7 +475,7 @@ function Screen() {
         /* the phone makes what it can work on (plan 80 1.3): a motion file, in Labs; a design, patch, document, type
            project or tuned form is made on a desk, where its tools are */
         createRows={[[
-          { label: 'New motion', icon: MARK_ICON.labs, run: createMotion },
+          { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
         ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
       />
     )
@@ -507,28 +508,28 @@ function Screen() {
         actions={(
           <>
             <span ref={createRef} className="flex">
-              <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} className="h-8!">Create<Icon name="chevron-down" size={12} /></Button>
+              <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>
             </span>
             <Menu variant="kolbox" aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
               /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
               groups={[[
-                { label: 'New file', icon: MARK_ICON.editor, run: create },
-                { label: 'New motion', icon: MARK_ICON.labs, run: createMotion },
-                { label: 'New patch', icon: MARK_ICON.monitor, run: createPatch },
-                { label: 'New document', icon: MARK_ICON.write, run: createDocument },
-                { label: 'New type project', icon: MARK_ICON.type, run: createType },
-                { label: 'New tuned form', icon: MARK_ICON.tune, run: createTune },
-                { label: 'New deck', icon: MARK_ICON.deck, run: createDeck },
+                { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create },
+                { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
+                { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
+                { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument },
+                { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType },
+                { label: 'New tuned form', icon: <IconFrame {...kindTile('tune')} />, run: createTune },
+                { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck },
               ],
                 /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
                 [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
-            <Button variant="kolbox" tone="outline" className="h-8!" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>
+            <Button variant="kolbox" tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>
             <span ref={adjustRef} className="flex">
-              <Tooltip variant="kolbox" label="View options"><Button variant="kolbox" tone="outline" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)} className="size-8! px-0!"><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
+              <Tooltip variant="kolbox" label="View options"><Button variant="kolbox" tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
             </span>
             <Menu variant="kolbox" aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
               groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
-            <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)} className="size-8! px-0!"><Icon name="star-solid" size={20} className="text-accent-secondary" /></Button></Tooltip>
+            <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-accent-secondary" /></Button></Tooltip>
           </>
         )}
       />
@@ -538,10 +539,10 @@ function Screen() {
            should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder (kol-icons 0.75.0, FolderSolidIcon) */
         glyph={folder && (
           <>
-            <button ref={glyphRef} type="button" aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
-              className="flex shrink-0 rounded-control text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
+            <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
+              className="flex shrink-0 rounded-control text-text">
               <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
-            </button>
+            </Button>
             <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
               color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
               onChange={({ value }) => setFolderColor(folder.id, value)} />
@@ -593,6 +594,8 @@ function Screen() {
           { label: 'Permanently delete', icon: 'trash', run: () => purgeAll(menu.files) },
         ]] : menu ? [[
           ...(menu.files.length === 1 ? [{ label: 'Rename', icon: 'edit', run: () => askRename(menu.file) }] : []),
+          /* the file's FILE rail, the cog's (plan 90 3.3: the cog left the rows and cards on a fine pointer) */
+          ...(menu.files.length === 1 ? [{ label: 'Settings', icon: 'settings-01', run: () => setRailId(menu.file.id) }] : []),
           { label: 'Duplicate', icon: 'copy', run: () => menu.files.forEach(verbs.duplicate) },
           { label: 'Move to', icon: 'folder', submenu: [
             listFolders().map((d) => ({ label: d.name, check: menu.files.every((f) => placeOf(f.id) === d.id), run: () => moveAll(menu.files.map((f) => f.id), d.id) })),

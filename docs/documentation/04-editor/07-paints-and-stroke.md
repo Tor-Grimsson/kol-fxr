@@ -65,6 +65,9 @@ The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]])
 | Drag a stop along | Moves it, one undo entry |
 | Drag a stop more than 32 px off the bar | Removes it (a gradient keeps at least 2) |
 | `Delete` or `Backspace` on a focused stop | Removes it |
+| Left or Right on a focused stop | Moves it 1 % (Shift 10 %); a run of presses is one undo entry |
+
+The bar is KOL's `SliderStops`; fxr keeps the stops and answers its callbacks.
 
 ### Where a paint can sit
 

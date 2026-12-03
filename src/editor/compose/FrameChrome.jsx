@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Input } from '@kolkrabbi/kol-component'
 import { useZoom } from '../shell/zoomStore'
 import SelectionOverlay from './SelectionOverlay.jsx'
 import { useVariant as useChrome } from '../variant.js'
@@ -97,12 +98,12 @@ export default function FrameChrome({ stageRef, selected, hover, name, onRename,
         }}
       >
         {renaming ? (
-          <input
+          <Input
+            variant="bare"
             autoFocus
             aria-label="Frame name"
             defaultValue={name ?? ''}
             placeholder={box ? 'Frame' : 'Canvas'}
-            size={Math.max(6, label.length + 2)}
             onFocus={(e) => e.target.select()}
             onMouseDown={(e) => e.stopPropagation()}
             onBlur={(e) => commit(e.target.value)}
@@ -111,8 +112,7 @@ export default function FrameChrome({ stageRef, selected, hover, name, onRename,
               if (e.key === 'Enter') e.currentTarget.blur()
               else if (e.key === 'Escape') { cancel.current = true; e.currentTarget.blur() }
             }}
-            className="bg-transparent outline-none p-0 m-0 border-0"
-            style={{ font: 'inherit', color: 'inherit', width: 'auto', userSelect: 'text' }}
+            style={{ font: 'inherit', color: 'inherit', userSelect: 'text' }}
           />
         ) : label}
       </div>

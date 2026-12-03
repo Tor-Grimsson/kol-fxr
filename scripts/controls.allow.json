@@ -1,0 +1,134 @@
+[
+ {
+  "file": "src/deck/DeckStage.jsx",
+  "reason": "layout: fxr's (his ruling), the document's own surface"
+ },
+ {
+  "file": "src/typelab/views/CodeEditor.jsx",
+  "reason": "layout: fxr's (his ruling), the document's own surface"
+ },
+ {
+  "file": "src/writer/Writer.jsx",
+  "match": "<textarea",
+  "reason": "layout: fxr's (his ruling), the document's own surface"
+ },
+ {
+  "file": "src/editor/labs/LineSwellHandles.jsx",
+  "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
+ },
+ {
+  "file": "src/writer/Rich.jsx",
+  "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
+ },
+ {
+  "file": "src/editor/nav/RailSwitcher.jsx",
+  "reason": "layout: fxr's (his ruling), navigation in a rail (plan 64)"
+ },
+ {
+  "file": "src/editor/params/Timeline.jsx",
+  "match": "data-name",
+  "reason": "layout: fxr's (his ruling), labels placed on the drawing"
+ },
+ {
+  "file": "src/editor/shell/frame/TimelineDock.jsx",
+  "match": "data-keyframe-label",
+  "reason": "layout: fxr's (his ruling), labels placed on the drawing"
+ },
+ {
+  "file": "src/editor/randomiser/RailRandomiser.jsx",
+  "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
+ },
+ {
+  "file": "src/editor/ui/HomeRail.jsx",
+  "match": "onClick={onToggle}",
+  "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
+ },
+ {
+  "file": "src/editor/shell/windows/WindowLayerEffects.jsx",
+  "match": "role=\"listbox\"",
+  "reason": "layout: fxr's (his ruling), the group that holds KOL controls"
+ },
+ {
+  "file": "src/deck/DeckScreen.jsx",
+  "match": "type=\"file\"",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/labs/Effect.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/library/FilesDialog.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/randomiser/Screens.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/layers/LayerMenu.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/properties/Parameters.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/windows/InsertImage.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/windows/Profile.jsx",
+  "match": "type=\"file\"",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/windows/WindowFile.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/ui/PopoverPaint.jsx",
+  "match": "type=\"file\"",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/monitor/modules/generators/SVGModule.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/tune/Board.jsx",
+  "reason": "native: a hidden file input behind a KOL button"
+ },
+ {
+  "file": "src/editor/shell/windows/WindowSaveAs.jsx",
+  "reason": "native: a hidden submit, so Enter submits the form"
+ },
+ {
+  "file": "src/editor/state/keymap.js",
+  "reason": "false hit: the tag is in a comment"
+ },
+ {
+  "file": "src/monitor/modules/utility/PatchModule.jsx",
+  "reason": "false hit: the tag is in a comment"
+ },
+ {
+  "file": "src/deck/DeckScreen.jsx",
+  "match": "pl-1!",
+  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+ },
+ {
+  "file": "src/typelab/TypeScreen.jsx",
+  "match": "pl-1!",
+  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+ },
+ {
+  "file": "src/writer/Writer.jsx",
+  "match": "pl-1!",
+  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+ },
+ {
+  "file": "src/editor/shell/frame/TimelineDock.jsx",
+  "match": "size-5!",
+  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the morph twisty's 20 box"
+ }
+]

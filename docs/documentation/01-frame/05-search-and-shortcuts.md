@@ -104,8 +104,8 @@ The keymap also holds a Randomiser view (11 rows) that no sheet asks for: the Ra
 | S | the shortcuts sheet | above |
 | Cmd+, | Settings, on every screen and in a field | the shell (rebinds the engine's bare `,`) |
 | Cmd+O | Files | the shell |
-| Option + 1 to 7 | Home, Library, Editor, Labs, Randomiser, Morph, Settings | [[01-app-strip-and-addresses\|app strip and addresses]] |
-| `\` | hide or show the strip | the frame |
+| Option + 1 to 7 | Home, Library, Editor, Labs, Randomiser, Morph, Settings | [[01-app-strip-and-addresses\|switcher and addresses]] |
+| `\` | hide or show the switcher | the frame |
 | Shift+`\` | Show / hide rail | the Editor's keymap |
 | § and Shift+Cmd+§ | the Editor's Show/Hide UI and Minimize UI | the frame |
 

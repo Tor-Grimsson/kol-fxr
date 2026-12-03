@@ -1,6 +1,6 @@
 import { transport, useComposeState, useTransport } from './engine.js'
 import { labsAction } from '../ui/MenuMain.jsx'
-import { ToolRailSlot } from '../shell/frame/ToolRail.jsx'
+import { ToolRailSlot } from '@kolkrabbi/kol-component'
 import AppFloatNav from '../nav/Transport.jsx'
 import { useMediaQuery } from '@kolkrabbi/kol-component'
 

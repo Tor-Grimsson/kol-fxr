@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, IconToggle, Input, Tooltip } from '@kolkrabbi/kol-component'
 import KolboxGlyph from '../../ui/Icon.jsx'
 
 /* TimelineDock: fxr's own timeline, the Editor's and Morph's (plan 64 3.1, 2026-11-28). Copied from kol-component
@@ -24,42 +24,20 @@ const MONO = '[font-family:var(--kol-font-family-mono)]'
 /* the small meta voice: 10 / 14 in the muted ink */
 const META = 'text-meta text-muted'
 
-/* a segment of the joined time field: the value mono 12 in the ink, its unit muted, 2 apart, padding 8; commits on
-   Enter or blur */
+/* a segment of the joined time field: KOL's bare Input, one character wide at least, the value mono 12 in the ink, its
+   unit muted 2 after it (`unitQuiet`), padding 8; commits on Enter or blur, a value that is no number is dropped */
 function TimeCell({ value, unit, label, onCommit }) {
   return (
-    <label className={`flex shrink-0 items-center gap-0.5 px-2 ${MONO} text-value`} data-time-segment={unit}>
-      <input
-        key={value}
-        aria-label={label}
-        defaultValue={value}
-        className="field-sizing-content min-w-0 bg-transparent text-text outline-none"
-        onBlur={(e) => {
-          const n = parseFloat(e.target.value)
-          if (Number.isFinite(n)) onCommit(n)
-          else e.target.value = value
-        }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      />
-      <span className="text-muted">{unit}</span>
-    </label>
+    <span className={`flex shrink-0 items-center px-2 ${MONO} text-value`} data-time-segment={unit}>
+      <Input variant="bare" minChars={1} aria-label={label} value={value} unit={unit} unitQuiet
+        onCommit={(t) => { const n = parseFloat(t); if (Number.isFinite(n)) onCommit(n) }} />
+    </span>
   )
 }
 
-/* a row's eye or lock: 20 square, radius 4, a 12 glyph, muted (on: the accent); hover the field fill and the ink;
-   always drawn, as the real ones */
+/* a row's eye or lock: KOL's IconToggle at 20 with a 12 glyph, muted (on: the accent); always drawn, as the real ones */
 function RowToggle({ icon, label, on, onClick }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={on}
-      onClick={(e) => { e.stopPropagation(); onClick?.() }}
-      className={`flex size-5 shrink-0 items-center justify-center rounded-control outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${on ? 'text-accent' : 'text-muted'} [&:hover]:bg-field [&:hover]:text-text`}
-    >
-      <KolboxGlyph name={icon} size={12} />
-    </button>
-  )
+  return <IconToggle size="2xs" tone="accent" icon={icon} label={label} pressed={!!on} onClick={(e) => { e.stopPropagation(); onClick?.() }} />
 }
 
 export default function TimelineDock({
@@ -121,14 +99,14 @@ export default function TimelineDock({
           <span className="ml-auto text-label text-muted">Keyframes</span>
           {zoom !== 1 ? <Button variant="kolbox" iconOnly="cap-round" aria-label="Fit the loop" onClick={() => setZoom(1)} />
             : <Tooltip variant="kolbox" label="The whole loop is in view"><Button variant="kolbox" iconOnly="cap-round" aria-label="Fit the loop" disabled /></Tooltip>}
-          <button
-            type="button"
+          <Button
+            tone="ghost"
             aria-label="Zoom the lanes"
             onClick={() => setZoom(ZOOMS[(ZOOMS.indexOf(zoom) + 1) % ZOOMS.length])}
-            className={`h-(--kol-kolbox-ctl) shrink-0 rounded-control px-1 ${MONO} text-value text-text tabular-nums outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent [&:hover]:bg-field`}
+            className="shrink-0"
           >
             {zoom * 100}%
-          </button>
+          </Button>
           <Button variant="kolbox" iconOnly="nav-create" aria-label={expanded ? 'Fit the timeline to its lanes' : 'Expand the timeline'} pressed={expanded} onClick={() => setExpanded(!expanded)} />
         </div>
         <div className="flex w-11 shrink-0 items-center justify-center border-l border-border">

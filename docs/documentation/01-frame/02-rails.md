@@ -18,18 +18,15 @@ sources:
   - src/editor/nav/Rail.jsx
   - src/editor/nav/RailHeader.jsx
   - src/editor/nav/LabeledControlSection.jsx
-  - src/editor/nav/AccountMenu.jsx
   - src/editor/ui/LeftRail.jsx
   - src/editor/ui/RightRail.jsx
   - src/editor/ui/HomeRail.jsx
   - src/editor/ui/NavRow.jsx
-  - src/editor/ui/TileButton.jsx
-  - src/editor/ui/SplitButton.jsx
   - src/editor/app/RailResize.jsx
   - src/editor/app/chrome.js
 related:
   - "[[INDEX|frame]]"
-  - "[[01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[01-app-strip-and-addresses|switcher and addresses]]"
   - "[[03-dock-and-timeline|dock, transport and timeline]]"
   - "[[07-themes-and-roles|themes and roles]]"
   - "[[../04-editor/INDEX|Editor]]"
@@ -93,13 +90,13 @@ The rail header is the plain title line: a leading slot, the title, a subtitle, 
 | `md` | Home ("Home"), the File rail, Monitor ("Rack", and the module view's name) | 48 high; the title in the section type, a quiet mono 10 on 14 subtitle at the right |
 | `sm` | the Editor ("Untitled" with a split button and the folder under it), Write, Type, Tuner | the document header, 240 by 65: the title row 22 high at 13 down, the subtitle a line 5 under it (12 on 16, muted), the actions at the right |
 
-The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Not saved" until the file is saved, then its folder), and a Minimize UI button (`panel-left`). With the strip hidden, the wave mark stands before the file name.
+The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Not saved" until the file is saved, then its folder), and a Minimize UI button (`panel-left`). With the switcher hidden, the wave mark stands before the file name.
 
 The Editor's right rail has its own head, which every inspector carries:
 
 | Row | Holds |
 |---|---|
-| One (48 high) | the account chip at the left (a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button) |
+| One (48 high) | the account chip at the left (KOL's `AccountMenu compact`, a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button at `size="lg"`, 32 high) |
 | Two (32 high) | Design and Prototype (Prototype greyed, not pressable) at the left, the zoom field at the right, which opens the zoom menu |
 
 Write, Type and the Tuner pass their own second row in place of Design and Prototype. Under the head, a selection's name shows in Inter Medium 14, as a dropdown when the title has a menu (Frame).
@@ -121,7 +118,7 @@ Pages and Layers in the Editor's left rail are two of these: Pages opens closed 
 
 A rail has one row state: hover. A rail row fills with the hover colour (the text at 4 percent) on hover and nothing else; the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
 
-Buttons in a rail follow the same law: the tile button (32 square, corners 5) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu or a picked tile wears the selected pair.
+Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`, 32 square, corners 4) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu wears KOL's pressed look on the tile and the selected pair on the split's arrow.
 
 ## Resizing and hiding
 
@@ -132,7 +129,7 @@ Buttons in a rail follow the same law: the tile button (32 square, corners 5) an
 | The Pages list's height | drag the line under it; default 165, floor 96 | in the browser |
 | The code rail (Type) | default 448 | in the browser | |
 | Left rail, Editor | Window › Show / hide rail (Shift + `\`) collapses it; a pill over the canvas brings it back | in the browser |
-| Strip | `\` or View › Minimize left navigation bar | in the browser |
+| Switcher | `\` or View › Minimize left navigation bar | in the browser |
 | Editor UI | § hides all; Shift + Cmd + § undocks | in the browser |
 
 Undocked, the two rails become two pills at the canvas's top corners on the one floating surface: the left holds the wave mark, the file name and a button that docks again; the right holds the account, the zoom and Preview. The sections you chose (Pages, Layers, and the right rail's sections) float as pieces under the pills. Docking shows everything again; undocking again brings back the same choice.
@@ -142,15 +139,15 @@ Undocked, the two rails become two pills at the canvas's top corners on the one 
 | Rule | What the code does |
 |---|---|
 | One ground colour | every screen's page is the ground colour; rails, dock and pills are the panel colour; the stage is the canvas colour; a control's fill is the field colour, a tint, never a fourth ground. The one screen that names its own ground is Write's page, which may set the ground to its paper |
-| Edges are lines | a docked surface is separated by a 1 px border line: the rail's edge, a section's top rule, the strip's right edge, every cell border of the timeline. Only floating surfaces (dock, pills, menus) carry a shadow |
-| No fill at rest in a rail | rows and tiles are bare until hovered (above); the place on screen is not filled. The strip's lit tile is the one filled mark of place |
+| Edges are lines | a docked surface is separated by a 1 px border line: the rail's edge, a section's top rule, the switcher's right edge, every cell border of the timeline. Only floating surfaces (dock, pills, menus) carry a shadow |
+| No fill at rest in a rail | rows and tiles are bare until hovered (above); the place on screen is not filled. The switcher's lit tile is the one filled mark of place |
 | A menu opens under its button | see [[04-wave-mark-menus\|the wave mark's menus]]: 4 below its anchor, left edges together, flipped above or inward only when there is no room; the Editor's zoom menu is the one that opens over its field |
 
 ## Build notes
 
-The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is `text-rail-title`. `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `data-rail-section="<label>"`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw `TreeRow` (`src/editor/ui/TreeRow.jsx`); buttons are `TileButton` and `SplitButton`.
+The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is `text-rail-title`. `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `data-rail-section="<label>"`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
 
-Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (a rail under the canvas, dragged by its top edge, side `bottom`); the left rail's collapse is in the layout store; the strip and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
+Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (a rail under the canvas, dragged by its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
 
 House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails, dock and pills `--color-panel`, the stage `--color-canvas`, a control `--color-field`; Write's page may set `--color-ground` to its paper (`src/writer/Rich.jsx`); edges are `--color-border`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
 
@@ -162,13 +159,11 @@ House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails
 | `src/editor/nav/Rail.jsx` | the rail: sides, slots, width, edge line |
 | `src/editor/nav/RailHeader.jsx` | the header: `md` and `sm` |
 | `src/editor/nav/LabeledControlSection.jsx` | a rail section |
-| `src/editor/nav/AccountMenu.jsx` | the account chip (51 by 24) |
 | `src/editor/ui/LeftRail.jsx` | the Editor's left rail (file header, Pages, Layers), the lab picker, `RailPill` |
 | `src/editor/ui/RightRail.jsx` | the right rail, `RightRailTop`, `ZoomField`, `RailPillRight` |
 | `src/editor/ui/HomeRail.jsx` | Home's rail |
 | `src/editor/home/RailFile.jsx` | the File rail over Home and Library |
-| `src/editor/ui/NavRow.jsx`, `TreeRow.jsx` | the rows |
-| `src/editor/ui/TileButton.jsx`, `SplitButton.jsx` | the two buttons |
+| `src/editor/ui/NavRow.jsx` | the navigation rows (the trees draw KOL's `TreeRow list`) |
 | `src/editor/app/RailResize.jsx` | the width drag |
 | `src/editor/app/chrome.js` | docked, undocked, hidden; the floats |
 | `src/editor/kolbox.css` | rail widths and their drag defaults (`--kol-kolbox-rail-*`) |

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { findLayerDeep, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import WindowPane from './WindowPane.jsx'
 import { eyedrop } from './eyedrop.jsx'
-import { Button, Dropdown, Input, LabeledControl, Slider, WheelTriangle, SBSquare, HueStrip, hexToHsva, hsvaToHex } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, Input, LabeledControl, Slider, SwatchStack, WheelTriangle, SBSquare, HueStrip, hexToHsva, hsvaToHex } from '@kolkrabbi/kol-component'
 
 /* the window's own hsv (h 0..360, s and v 0..1) on KOL's color math (W31.2 batch 5: kolbox's ColorField helpers moved) */
 const hexToHsv = (hex) => { const c = hexToHsva(hex) ?? { hue: 0, sat: 0, val: 0 }; return { h: c.hue, s: c.sat / 100, v: c.val / 100 } }
@@ -29,24 +29,6 @@ function hexOfHsl({ h, s, l }) {
   const S = s / 100, L = l / 100, k = (n) => (n + h / 30) % 12, a = S * Math.min(L, 1 - L)
   const f = (n) => L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))
   return hexOfRgb({ r: f(0) * 255, g: f(8) * 255, b: f(4) * 255 })
-}
-
-/* the paint pair: the focused paint in front; a press on the back one brings it forward, swap trades them, None clears
-   the focused one */
-function SwatchStack({ target }) {
-  const { activePaint, fillHex, strokeHex, swap, setActivePaint } = target
-  const chip = (paint, hex) => (
-    <button type="button" aria-label={paint === 'fill' ? 'Fill' : 'Stroke'} aria-pressed={activePaint === paint} onClick={() => setActivePaint(paint)}
-      className={`absolute size-5 rounded-xs outline-none ring-1 ring-border focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${paint === 'fill' ? 'top-0 left-0' : 'right-0 bottom-0'} ${activePaint === paint ? 'z-10' : ''} ${hex ? '' : 'kol-kolbox-checker'}`}
-      style={hex ? (paint === 'fill' ? { background: hex } : { boxShadow: `inset 0 0 0 4px ${hex}` }) : undefined} />
-  )
-  return (
-    <div className="flex items-center gap-1" data-swatch-stack>
-      <span className="relative size-7 shrink-0">{chip('fill', fillHex)}{chip('stroke', strokeHex)}</span>
-      <Button variant="kolbox" iconOnly="swap" aria-label="Swap fill and stroke" onClick={swap}/>
-      <Button variant="kolbox" iconOnly="x" aria-label="None" onClick={() => target.onChange(null)}/>
-    </div>
-  )
 }
 
 /* Opacity at the top row's right: the selected layer's opacity, the canvas fill's, else held here, as the real one */
@@ -83,7 +65,8 @@ export default function WindowColor({ onClose }) {
   return (
     <WindowPane title="Color" name="color" onClose={onClose}>
       <div className="flex items-center gap-1">
-        <SwatchStack target={target} />
+        <SwatchStack variant="square" fillColor={target.fillHex} strokeColor={target.strokeHex} activePaint={target.activePaint} onPick={target.setActivePaint}
+          onSwap={target.swap} onClear={() => target.onChange(null)} fillLabel="Fill" strokeLabel="Stroke" swapLabel="Swap fill and stroke" clearLabel="None" />
         <Button variant="kolbox" iconOnly="eyedropper" aria-label="Eyedropper" onClick={eyedrop}/>
         <OpacityField />
       </div>

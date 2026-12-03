@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import Find, { openFind, useFind, useFindKey } from './Find.jsx'
 import { useLayerKeys, useTouchHold } from './listMoves.js'
-import { Button, Input } from '@kolkrabbi/kol-component'
+import { Button, Input, TreeRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import NavRow from './NavRow.jsx'
-import TreeRow from './TreeRow.jsx'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
 import { useComposeState } from '../shell/engine.js'
@@ -41,7 +40,7 @@ export default function LeftRail({ variant = 'editor', ...props }) {
 
 /* the header's collapse and the section actions are bare glyphs: the collapse a 16 glyph in a 32 box, the section actions
    16 glyphs in 24 boxes 4 apart (the section sets the 24, kol-theme), as Figma's rails measure (W3) */
-const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4! text-text!"/>
+const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!"/>
 
 function Document({ file, onCollapse, collapsed = false, float, pages = [], onAddPage, layers = [], findRows, list, onCollapseAll }) {
   /* the list keys, a touch drag on a row and ⌘F (W10, W12) answer wherever the rail or its pieces are on screen */
@@ -60,7 +59,7 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
   )
   const layersSection = (
     <LabeledControlSection variant="kolbox" label="Layers" end={onCollapseAll && action('fold-vertical', 'Collapse all', onCollapseAll)}>
-      {list ?? layers.map((l) => <TreeRow key={l.id} tree icon={l.icon} label={l.label} depth={l.depth} expanded={l.open} active={l.selected} onClick={l.onClick} />)}
+      {list ?? layers.map((l) => <TreeRow list key={l.id} tree icon={l.icon} label={l.label} depth={l.depth} expanded={l.open} active={l.selected} onClick={l.onClick} />)}
     </LabeledControlSection>
   )
   /* UNDOCKED (W2.2): each chosen section a floating piece on the one floating surface, stacked under the pill */
@@ -74,7 +73,7 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
     <Rail variant="kolbox"
       side="left"
       aria-label="Layers"
-      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} className="size-8! text-text!"/>} />}
+      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} size="lg" iconSize={16}/>} />}
     >
       {/* PAGES OPENS CLOSED (his ruling, said five times, last 2026-11-19: "PAGES should open CLOSED like this but just
           Pages"): with the one page a file starts with, the section is its title and a plus and nothing else, as a
@@ -181,9 +180,9 @@ export function RailPill({ name, onExpand, onMark, markRef, children }) {
   return (
     <div className="pointer-events-none absolute top-3 bottom-3 left-3 z-10 flex flex-col items-start gap-2 *:pointer-events-auto" data-rail-pill-stack>
     <div className="kol-kolbox-surface flex h-8 max-w-60 shrink-0 items-center gap-2 rounded-[var(--kol-radius-12)] bg-panel pr-2 pl-1" data-rail-pill>
-      {onMark ? <button ref={markRef} type="button" aria-label="Main menu" aria-haspopup="menu" onClick={onMark} data-mark className="flex rounded-track outline-none hover:brightness-110 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">{mark}</button> : <span className="flex" data-mark>{mark}</span>}
+      {onMark ? <Button ref={markRef} variant="accent" iconOnly="wave" aria-label="Main menu" aria-haspopup="menu" onClick={onMark} data-mark /> : <span className="flex" data-mark>{mark}</span>}
       <span className="min-w-0 truncate text-row text-text">{name}</span>
-      <Button variant="kolbox" iconOnly="panel-left" aria-label="Expand" onClick={onExpand} className="size-4! shrink-0 text-text!"/>
+      <Button variant="kolbox" iconOnly="panel-left" aria-label="Expand" onClick={onExpand} className="size-4! shrink-0"/>
     </div>
     {children}
     </div>
@@ -204,8 +203,8 @@ function LabsPicker({ rows = [], onPick }) {
           const open = r.sub ? expanded.has(r.key) : undefined
           return (
             <div key={r.key} className="flex flex-col gap-2">
-              <TreeRow tree icon={r.icon} label={r.label} expanded={open} active={!r.sub && !!r.active} onClick={() => (r.sub ? toggle(r.key) : onPick?.(r))} />
-              {open && r.sub.map((s) => <TreeRow key={s.key} tree depth={1} icon={s.icon} label={s.label} active={!!s.active} onClick={() => onPick?.(s)} />)}
+              <TreeRow list tree icon={r.icon} label={r.label} expanded={open} active={!r.sub && !!r.active} onClick={() => (r.sub ? toggle(r.key) : onPick?.(r))} />
+              {open && r.sub.map((s) => <TreeRow list key={s.key} tree depth={1} icon={s.icon} label={s.label} active={!!s.active} onClick={() => onPick?.(s)} />)}
             </div>
           )
         })}

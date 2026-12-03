@@ -75,11 +75,11 @@ Effects are in [[../06-effects/INDEX|Effects]], binding and expressions in [[../
 
 ## The three screens
 
-| Screen | Route | App strip | File kind | Doc |
+| Screen | Route | Opens from | File kind | Doc |
 |---|---|---|---|---|
-| Labs | `#/labs` | 5th, Labs | `labs` | [[07-labs\|Labs]] |
-| Morph | `#/morph` | 6th, Morph | `morph` | [[09-morph\|Morph]] |
-| Randomiser | `#/randomiser` | 7th, Randomiser | saves as `labs`; a Library tab and a Home mark of its own | [[08-randomiser\|The Randomiser]] |
+| Labs | `#/labs` | main menu, Chromes | `labs` | [[07-labs\|Labs]] |
+| Morph | `#/morph` | main menu, Chromes | `morph` | [[09-morph\|Morph]] |
+| Randomiser | `#/randomiser` | main menu, Chromes | saves as `labs`; a Library tab and a Home mark of its own | [[08-randomiser\|The Randomiser]] |
 
 On a phone none of the three is the front screen: the app opens on Recents (the carousel on a first visit), and the carousel lists them as apps. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
 

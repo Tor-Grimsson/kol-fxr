@@ -38,18 +38,18 @@ related:
 
 # Overview
 
-fxr is Kolkrabbi's own tool for making images, motion, type and documents in the browser, at `fxr.kolkrabbi.io`. It is one web page with 11 screens, each a place for one kind of work, all drawn on one frame: the same strip at the left, rails, dock and menus.
+fxr is Kolkrabbi's own tool for making images, motion, type and documents in the browser, at `fxr.kolkrabbi.io`. It is one web page with 12 screens, each a place for one kind of work, all drawn on one frame: the same switcher at the left, rails, dock and menus.
 
 Everything you make is a file in one library, kept in the browser and, signed in, on an account. A file has one of 8 kinds, and each kind belongs to one screen. The editor that draws a file as layers is one screen of the 11, the File tile.
 
 Under 768 pixels wide the app swaps to screens made for a phone. It is one build on Vercel, with a small Cloudflare Worker beside it for accounts and sync.
 
 ![[overview-the-app-strip-on-the-editor.png]]
-*The Editor on a desk: the strip of 11 tiles at the far left, then the left rail, the canvas with its dock, and the right rail.*
+*The Editor on a desk: the switcher at the far left (the wave mark, Home, File and Settings), then the left rail, the canvas with its dock, and the right rail.*
 
-## The 11 screens
+## The 12 screens
 
-One tile each, in the strip's order. The address is what follows the `#` in the browser's address bar.
+One row each, in the order of the app's list of screens. Only Home and File have a tile on the switcher; the others open from the wave mark's main menu (its Chromes row) and from Home. The address is what follows the `#` in the browser's address bar.
 
 | Tile | Address | What it is | Section |
 |---|---|---|---|
@@ -66,13 +66,13 @@ One tile each, in the strip's order. The address is what follows the `#` in the 
 | Tuner | `#/tune` | Rebuilds a form from circles and straight lines | [[../15-tuner/INDEX\|Tuner]] |
 | Deck | `#/deck` | Slides: a deck of 1920 by 1080 slides | [[../19-decks/INDEX\|Decks]] |
 
-The strip also has Settings at its foot and the wave mark at its head. [[../01-frame/01-app-strip-and-addresses|App strip and addresses]] lists every address and sub-address.
+The switcher holds the wave mark at its head, the Home and File tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
 
 ## What every screen shares
 
 | Shared | What it is | Where it is written |
 |---|---|---|
-| The frame | The strip, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts, windows, Dark, Light and System | [[../01-frame/INDEX\|Frame]] |
+| The frame | The switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts, windows, Dark, Light and System | [[../01-frame/INDEX\|Frame]] |
 | One library | Every file of every screen, with folders, Trash, stars and versions; Home lists yours, the Library the shipped examples | [[../02-home-and-library/INDEX\|Home and Library]], [[../03-files-and-accounts/INDEX\|Files and accounts]] |
 | One account | Optional. Signed in, the library syncs through the Worker; signed out, it stays in this browser | [[../03-files-and-accounts/04-the-account\|The account]] |
 | One construction style | The six marks the Tuner and Type draw every guide, joint and measure with | [[../16-construction/INDEX\|Construction]] |
@@ -167,7 +167,7 @@ The Worker is reached only when `VITE_FXR_API` names it; without it the library 
 
 ### The docs check
 
-`pnpm docs:check` reads the whole vault against the code. It finds a backticked path that does not exist, a link that does not resolve, a missing frontmatter key, a route, strip tile or storage key named nowhere, and the retired words. It exits 1 on any finding. It is one of the gates that closes a piece of work: [[../../operations/04-gates/INDEX|gates]].
+`pnpm docs:check` reads the whole vault against the code. It finds a backticked path that does not exist, a link that does not resolve, a missing frontmatter key, a route, switcher tile or storage key named nowhere, and the retired words. It exits 1 on any finding. It is one of the gates that closes a piece of work: [[../../operations/04-gates/INDEX|gates]].
 
 A doc is corrected in the same change as the code it describes. Every doc names the code it was read from in `sources:` and the day it was checked in `verified:`.
 
@@ -177,7 +177,7 @@ A doc is corrected in the same change as the code it describes. Every doc names 
 |---|---|
 | `src/main.jsx` | The entry that mounts the app |
 | `src/App.jsx` | The router, the old paths, the host's pages, the account |
-| `src/editor/KolboxView.jsx` | The strip's 11 tiles (`SPACES`), the hash routing, the Option and digit keys |
+| `src/editor/KolboxView.jsx` | The list of screens (`SPACES`, whose `switcher` entries the switcher draws), the hash routing, the Option and digit keys |
 | `package.json` | Scripts and pinned dependencies |
 | `vite.config.js`, `vercel.json` | Plugins and the `/media` proxy; the rewrites on the live host |
 | `scripts/docs.check.mjs` | The docs gate |

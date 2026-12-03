@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, ColorInputRow, Dropdown, FieldPair, Input, PopoverPanel } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, Dropdown, FieldPair, Input, OptionRow, PopoverPanel } from '@kolkrabbi/kol-component'
 import { FAMILY_OPTIONS, familyCssFor, useComposeState } from '../engine.js'
 import { colorPatch, detachPatch, styleAt, textPatch, textValueOf } from '../../compose/styles.js'
 import { Act, Field, shown, useBeside } from './parts.jsx'
@@ -14,18 +14,15 @@ import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 const swatch = (s, palette) => <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-border" style={{ background: shown(s.color, palette) ?? s.color, opacity: s.opacity ?? 1 }} />
 const textMeta = (v) => `${Math.round(v.size ?? 0)}/${Math.round((v.lineHeight ?? 1) * 100)}%`
 
-/* one style row: the press applies, the edit button opens it */
+/* one style row: the press applies (KOL's OptionRow, the one in use selected), the edit button opens it */
 function StyleRow({ kind, style, palette, on, onApply, onEdit }) {
   return (
     <div className="flex items-center gap-1 pr-2" data-style-row={style.name}>
-      <button type="button" onClick={onApply} aria-pressed={on}
-        className={`flex h-(--kol-kolbox-ctl) min-w-0 flex-1 items-center gap-2 rounded-control pl-4 text-left text-help outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent ${on ? 'text-accent' : 'text-text'}`}>
-        {kind === 'text'
-          ? <span aria-hidden className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(style.value), fontWeight: style.value.weight }}>Ag</span>
+      <OptionRow as="button" size="xs" onClick={onApply} aria-pressed={on} selected={on} className="min-w-0 flex-1"
+        leading={kind === 'text'
+          ? <span className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(style.value), fontWeight: style.value.weight }}>Ag</span>
           : swatch(style, palette)}
-        <span className="min-w-0 flex-1 truncate">{style.name}</span>
-        {kind === 'text' && <span className="shrink-0 text-muted">{textMeta(style.value)}</span>}
-      </button>
+        label={style.name} hint={kind === 'text' ? textMeta(style.value) : undefined} />
       <Act icon="sliders-rows" label={`Edit ${style.name}`} onClick={onEdit} />
     </div>
   )
@@ -104,11 +101,8 @@ export function StyledPaintRow({ style, palette, hidden, onOpen, onDetach, actio
         {actions}
       </>
     )} first={(
-      <button type="button" onClick={onOpen} aria-label={`Style ${style.name}`}
-        className={`flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field pr-2 pl-1.5 text-left text-help outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent ${hidden ? 'text-muted' : 'text-text'}`}>
-        {swatch(style, palette)}
-        <span className="min-w-0 flex-1 truncate">{style.name}</span>
-      </button>
+      /* KOL's field-looking button (plan 90 4.3, ButtonFieldVariant): the swatch its leading node, muted when hidden */
+      <Button variant="field" iconComponent={swatch(style, palette)} muted={hidden} onClick={onOpen} aria-label={`Style ${style.name}`}>{style.name}</Button>
     )} />
   )
 }
@@ -198,11 +192,8 @@ export function usePageStyles(pageColor) {
     <div className="flex flex-col" data-styles-group={kind}>
       <span className="pb-1 text-help text-muted">{title}</span>
       {list.map((s) => (
-        <button key={s.id} type="button" onClick={() => setEdit({ kind, id: s.id })} data-style-row={s.name}
-          className="flex h-(--kol-kolbox-ctl) min-w-0 items-center gap-2 rounded-control text-left text-help text-text outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-          {kind === 'text' ? <span aria-hidden className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(s.value), fontWeight: s.value.weight }}>Ag</span> : swatch(s, palette)}
-          <span className="min-w-0 flex-1 truncate">{s.name}</span>
-        </button>
+        <OptionRow key={s.id} as="button" size="xs" onClick={() => setEdit({ kind, id: s.id })} data-style-row={s.name} label={s.name}
+          leading={kind === 'text' ? <span className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(s.value), fontWeight: s.value.weight }}>Ag</span> : swatch(s, palette)} />
       ))}
     </div>
   )

@@ -30,7 +30,7 @@ sources:
 
 # The Library
 
-The Library is what the app ships with: examples to look at, open and copy. Route `#/library`, fourth tile of the app strip. Its headline reads "Library" and "Everything the app ships with, by chrome.".
+The Library is what the app ships with: examples to look at, open and copy. Route `#/library`, opened from the main menu's Chromes row. Its headline reads "Library" and "Everything the app ships with, by chrome.".
 
 ![[library-labs-grid.png]]
 *The Library on its Labs tab, grid view. The 7 tabs top right, the filter, search and view buttons under the headline.*
@@ -44,7 +44,7 @@ The Library is what the app ships with: examples to look at, open and copy. Rout
 | Syncs to the account | Yes, as files do (see [[../03-files-and-accounts/INDEX\|files and accounts]]), except the 14 seeded examples | Never |
 | Folders, Trash, stars | Yes | None |
 | Create, Open file | Yes | None |
-| Card | Download, Star, cog, Delete (Trash) | Download, cog, Delete (hides it on this device) |
+| Card | Download, Star, cog and Delete (Trash); the cog and Delete on touch screens, in the right-click menu otherwise | Download, cog and Delete (hides it on this device); the cog and Delete on touch screens only |
 | Opening a card | The file in its screen | The example's own page, whose Open loads it in its screen |
 
 Duplicate is the bridge: an example duplicated becomes a file of yours, named after it with "copy" added, and lists on Home. Duplicating happens in the example's page or the right-click menu.
@@ -81,7 +81,7 @@ The tab, chips, search, view and scroll position are kept for the session, so Ba
 
 ## A card
 
-Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Duplicate, Delete. Download writes the portable file, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
+Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Settings (the file rail, as the cog), Duplicate, Delete. Download writes the portable file, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
 
 Rename and Delete act on this device only, stored as an override of the shipped list; they do not change the app. Delete asks `Delete "name"?`.
 
@@ -133,7 +133,7 @@ Where each tab's examples are defined: Editor in `src/editor/library/shipped.js`
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Library.jsx` | The screen: tabs, filters, search, verbs, the address |
-| `src/editor/library/files.js` | What each tab lists, the tab labels and icons, how Open goes to a screen |
+| `src/editor/library/files.js` | What each tab lists, the tab labels, the marks (a file kind's icon comes from `src/editor/files/kindIcon.js`), how Open goes to a screen |
 | `src/editor/library/shipped.js` | The Editor and Morph examples; the rename and remove overrides |
 | `src/editor/library/covers.js` | The generated cover pictures |
 | `src/editor/library/LibraryFile.jsx` | An example's own page |

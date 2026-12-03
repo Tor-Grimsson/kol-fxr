@@ -31,7 +31,12 @@ export function signedIn() {
 }
 
 const ownPage = () => /^\/(docs|output)(\/|$)/.test(location.pathname) || new URLSearchParams(location.search).get('view') === 'output'
-export const opensOnLanding = () => !!API && !window.__TAURI_INTERNALS__ && !ownPage() && !signedIn()
+/* ON THE DEV SERVER the plain address opens the app, signed in or not, and the landing stands at /home (his 2026-12-03:
+   "on dev you can skip home, or put it on /home since I wont really need it") */
+export const LANDING_PATH = import.meta.env.DEV ? '/home' : '/'
+export const opensOnLanding = () => (import.meta.env.DEV
+  ? location.pathname.replace(/\/+$/, '') === LANDING_PATH
+  : !!API && !window.__TAURI_INTERNALS__ && !ownPage() && !signedIn())
 
 /* THE DEMO'S SANDBOX (plan 86 1.0b, his 2026-12-03: "a sandboxed version"): the whole app on storage that lives in this
    page only. Before the app's code is loaded, the browser's localStorage and sessionStorage are swapped for two kept in

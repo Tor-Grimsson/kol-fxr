@@ -5,7 +5,7 @@ import LayerRenderer from './compose/LayerRenderer'
 import { resolveColor, useComposeState } from './compose/state'
 import { transport } from './params/transport'
 import { useTheme } from '@kolkrabbi/kol-framework'
-import { IconLoader } from '@kolkrabbi/kol-icons'
+import { CloseButton } from '@kolkrabbi/kol-component'
 import { OUTPUT_SNAPSHOT_KEY } from './compose/useComposeFile'
 import { findFile } from './library/shipped'
 
@@ -132,11 +132,9 @@ function OutputBody() {
       <OutputStage />
       {back != null && (
         /* the way out on a phone (plan 79 3.1): back to the screen it was opened from */
-        <button type="button" aria-label="Close preview" data-output-close
+        <CloseButton variant="media" label="Close preview" data-output-close
           onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.replace(`/${back}`) }}
-          className="fixed top-[max(12px,env(safe-area-inset-top))] right-3 z-10 flex size-11 items-center justify-center rounded-full bg-black/60 text-white outline-none">
-          <IconLoader name="close" size={20} />
-        </button>
+          className="fixed top-[max(12px,env(safe-area-inset-top))] right-3 z-10" />
       )}
     </>
   )

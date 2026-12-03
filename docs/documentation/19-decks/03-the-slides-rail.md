@@ -25,7 +25,7 @@ related:
 | The deck's name | The project menu: New deck, Rename, Duplicate, the Export rows, Version history, Back to library. Under it the saved line |
 | **New slide** | A menu of the starter layouts (Cover, Section, Text, Two columns, Image, Quote, End, Blank); the slide lands after the one on screen |
 | The plus | A blank slide after the one on screen |
-| A thumbnail | Numbered at its left; a press puts the slide on screen, which is ringed. A drag moves it, and the numbers follow the order |
+| A thumbnail | Numbered at its left; a press puts the slide on screen, which is lit in the accent tint (KOL's `MediaTile` pick tile). A drag moves it, and the numbers follow the order |
 | A right press on a thumbnail | Duplicate slide, Delete slide (not the last one), Add section or Remove section |
 | A section's head | Starts at a slide and holds every slide after it up to the next section. A press folds or unfolds it, a double press renames it |
 

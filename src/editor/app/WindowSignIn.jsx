@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Input, ModalDialog } from '@kolkrabbi/kol-component'
+import { Button, Input, Link, ModalDialog } from '@kolkrabbi/kol-component'
 import { getLibraryApi, signInLibrary, signUpLibrary, requestInvite, UnauthorizedError } from '../library/libraryApi'
 
 /* SIGN IN, in the kolbox look (plan 56 2.2, 2026-11-27): the window over the screen replaces fxr's old /signin and /join
@@ -95,8 +95,8 @@ export default function WindowSignIn({ onClose: close, start }) {
       )}>
       <form id="kolbox-sign-in" onSubmit={submit} className="flex flex-col gap-2 px-4 pb-4" data-window="sign-in" data-side={side}>
         {s.fields.map((f, i) => (
-          /* md is the text field (sans; sm is the mono number field); its 4 px side is for a leading icon, so 8 here */
-          <Input variant="kolbox" size="md" className="px-2!" key={`${side}-${f.id}`} aria-label={f.placeholder} placeholder={f.placeholder} type={f.type ?? 'text'}
+          /* md is the text field (sans; sm is the mono number field); the rail preset gives the 8 at the sides */
+          <Input variant="kolbox" size="md" preset="rail" key={`${side}-${f.id}`} aria-label={f.placeholder} placeholder={f.placeholder} type={f.type ?? 'text'}
             autoComplete={f.autoComplete} autoFocus={i === 0} value={vals[f.id] ?? ''}
             onChange={(e) => setVals((o) => ({ ...o, [f.id]: e.target.value }))} />
         ))}
@@ -104,7 +104,7 @@ export default function WindowSignIn({ onClose: close, start }) {
         {done && <p className="text-help text-muted">{done}</p>}
         <p className="text-help text-muted">
           {s.foot.text}{' '}
-          <button type="button" className="text-text underline" onClick={() => go(s.foot.to(invite))}>{s.foot.link}</button>
+          <Link onClick={() => go(s.foot.to(invite))}>{s.foot.link}</Link>
         </p>
       </form>
     </ModalDialog>

@@ -1,16 +1,16 @@
 ---
-title: App strip and addresses
+title: Switcher and addresses
 type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-12-03
-description: The narrow strip at the left of every screen but Home, its 12 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
+description: The switcher, the narrow column at the left of every screen but Home, with its wave mark, Home, File and Settings, how the other screens open, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
   - project/kol-fxr
   - editor/screen
   - domain/architecture
 aliases:
-  - app-strip
+  - switcher
   - addresses
   - routes
 sources:
@@ -20,11 +20,13 @@ sources:
   - src/landing/Landing.jsx
   - src/editor/KolboxView.jsx
   - src/editor/nav/RailSwitcher.jsx
+  - src/editor/nav/spaces.js
+  - src/editor/files/kindIcon.js
   - src/editor/app/chrome.js
   - src/editor/app/PhoneNav.jsx
   - src/editor/app/GateNarrow.jsx
 covers:
-  - the app strip
+  - the switcher
   - hash addresses
   - redirects
 related:
@@ -43,40 +45,47 @@ related:
   - "[[08-tabs|tabs]]"
 ---
 
-# App strip and addresses
+# Switcher and addresses
 
 ![[frame-editor-strip-rails-dock.png]]
-*The Editor on `#/editor`: the app strip at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
+*The Editor on `#/editor`: the switcher at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
 
-The strip is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, then one tile for each of the 12 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it.
+The switcher is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, a rule, the Home and File tiles, and a Settings tile at the foot (plan 90 3.10). The address of the screen shown is the hash after `#`; the switcher's lit tile follows it. The other ten screens have no tile: they open from the main menu under the wave mark (its Chromes row), and from Home, where a file opens in the screen that made it.
 
-## The 12 tiles
+## What the switcher draws
 
-Top to bottom. A tile is 48 by 40 with a 32 square hover tile in it; the glyph is 18. The current screen's tile is filled in the selected colour pair (see [[07-themes-and-roles|themes and roles]]), and carries `aria-current="page"`.
+Measured at 1440. A tile is 48 by 40 with a 32 square hover tile in it; the glyph is 18. The lit tile is filled in the selected colour pair (see [[07-themes-and-roles|themes and roles]]) and carries `aria-current="page"`.
 
-| # | Label | Address | Opens | Section |
-|---|---|---|---|---|
-| 1 | Home | the plain address | the places, folders and recent files | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/01-home\|Home]] |
-| 2 | File | `#/editor` | the Editor, the file you are designing | [[../04-editor/INDEX\|Editor]] |
-| 3 | Media | `#/media` | the media library as a page (a Library page on its own address) | [[../11-media/INDEX\|Media]] |
-| 4 | Library | `#/library` | every saved file, on tabs by kind | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/04-library\|the Library]] |
-| 5 | Labs | `#/labs` | the generative lab | [[../05-generative/INDEX\|Generative]], [[../05-generative/07-labs\|Labs]] |
-| 6 | Morph | `#/morph` | morphing between two looks | [[../05-generative/INDEX\|Generative]], [[../05-generative/09-morph\|Morph]] |
-| 7 | Randomiser | `#/randomiser` | the randomiser | [[../05-generative/INDEX\|Generative]], [[../05-generative/08-randomiser\|The Randomiser]] |
-| 8 | Monitor | `#/monitor` | the rack | [[../12-monitor/INDEX\|Monitor]] |
-| 9 | Write | `#/write` | the writer | [[../13-write/INDEX\|Write]] |
-| 10 | Type | `#/type` | the type lab | [[../14-type/INDEX\|Type]], [[../14-type/01-the-screen\|the Type screen]] |
-| 11 | Tuner | `#/tune` | System and the Tuner | [[../15-tuner/INDEX\|Tuner]], [[../15-tuner/01-the-screen\|the Tuner screen]] |
-| 12 | Deck | `#/deck` | slides | [[../19-decks/INDEX\|Decks]] |
+| Part | Where | What it does |
+|---|---|---|
+| Wave mark (`aria-label` "Main menu") | 32 square at 8, 8 | opens the screen's main menu, see [[04-wave-mark-menus\|the wave mark's menus]]; lit while its menu is open |
+| Rule | under the mark | a 16 by 1 line |
+| Home | 48 by 40 at y 56 | goes to the plain address, [[../02-home-and-library/01-home\|Home]] |
+| File | 48 by 40 at y 96 | the open file, in the Editor (`#/editor`), [[../04-editor/INDEX\|Editor]] |
+| Settings | 48 by 40 at the foot | opens the Settings window, it is not an address; never lit |
 
-Two things on the strip are not tiles of the 12:
+The File tile is the open editor whatever kind of file is in it. It is lit on every screen that holds a file: Editor, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner and Deck. On Library, Media and Dev no tile is lit. Pressing the lit File tile does nothing; from Library or Media it opens the Editor. Home draws no switcher.
 
-| Part | What it does |
-|---|---|
-| Wave mark (top, `aria-label` "Main menu") | opens the screen's main menu, see [[04-wave-mark-menus\|the wave mark's menus]]; lit while its menu is open |
-| Settings (foot) | opens the Settings window, it is not an address; its tile is never lit |
+`src/editor/nav/spaces.js` is the one list of screens, read by the switcher, Cmd+K's Pages and the main menu's Chromes row; an entry with `switcher: true` is drawn on the switcher (today Home and File). The label File opens the screen the code calls the Editor; Cmd+K and the Chromes menu still call it "Editor".
 
-The tile "File" opens the screen the code calls the Editor; Cmd+K and the Chromes menu still call it "Editor". The "Tuner" tile is `#/tune`.
+## The 12 screens
+
+| # | Label | Address | Opens | On the switcher | Section |
+|---|---|---|---|---|---|
+| 1 | Home | the plain address | the places, folders and recent files | tile | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/01-home\|Home]] |
+| 2 | File | `#/editor` | the Editor, the file you are designing | tile | [[../04-editor/INDEX\|Editor]] |
+| 3 | Media | `#/media` | the media library as a page (a Library page on its own address) | main menu | [[../11-media/INDEX\|Media]] |
+| 4 | Library | `#/library` | every saved file, on tabs by kind | main menu | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/04-library\|the Library]] |
+| 5 | Labs | `#/labs` | the generative lab | main menu | [[../05-generative/INDEX\|Generative]], [[../05-generative/07-labs\|Labs]] |
+| 6 | Morph | `#/morph` | morphing between two looks | main menu | [[../05-generative/INDEX\|Generative]], [[../05-generative/09-morph\|Morph]] |
+| 7 | Randomiser | `#/randomiser` | the randomiser | main menu | [[../05-generative/INDEX\|Generative]], [[../05-generative/08-randomiser\|The Randomiser]] |
+| 8 | Monitor | `#/monitor` | the rack | main menu | [[../12-monitor/INDEX\|Monitor]] |
+| 9 | Write | `#/write` | the writer | main menu | [[../13-write/INDEX\|Write]] |
+| 10 | Type | `#/type` | the type lab | main menu | [[../14-type/INDEX\|Type]], [[../14-type/01-the-screen\|the Type screen]] |
+| 11 | Tuner | `#/tune` | System and the Tuner | main menu | [[../15-tuner/INDEX\|Tuner]], [[../15-tuner/01-the-screen\|the Tuner screen]] |
+| 12 | Deck | `#/deck` | slides | main menu | [[../19-decks/INDEX\|Decks]] |
+
+A screen's icon, on the switcher and in the main menu, comes from `spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A file's icon is its kind's and comes from `src/editor/files/kindIcon.js`, see [[../02-home-and-library/01-home|Home]].
 
 ## Keys that move you
 
@@ -89,26 +98,27 @@ The tile "File" opens the screen the code calls the Editor; Cmd+K and the Chrome
 | Option + 5 | Randomiser | |
 | Option + 6 | Morph | |
 | Option + 7 | Settings window | |
-| `\` | hide or show the strip | every screen, not while typing |
+| `\` | hide or show the switcher | every screen, not while typing |
 | § | Show or hide the whole UI | the Editor only |
 | Shift + Cmd + § | undock the rails into two pills | the Editor only |
 
-Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is matched on the key's place (`e.code`) because Option rewrites `e.key` on a Mac. The strip's hidden state, and the Editor's docked, undocked and hidden states, are remembered in the browser.
+Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is matched on the key's place (`e.code`) because Option rewrites `e.key` on a Mac. The switcher's hidden state, and the Editor's docked, undocked and hidden states, are remembered in the browser.
 
-## When the strip is not there
+## When the switcher is not there
 
 | Case | What happens |
 |---|---|
-| Window under 768 wide | the strip is not drawn; on a phone the bottom bar takes over (Recents, Search, Activity, Mirror, on `#/home`, `#/home/search`, `#/home/activity`, `#/home/mirror`; no bar on the Editor, Labs, Morph, Randomiser, the output window or the landing) |
-| Hidden with `\` | the strip is gone on every screen; on the Editor the wave mark moves into the left rail's header |
-| Editor undocked or UI hidden | the strip is gone; the pills carry the wave mark, see [[02-rails\|rails]] |
+| Window under 768 wide | the switcher is not drawn; on a phone the bottom bar takes over (Recents, Search, Activity, Mirror, on `#/home`, `#/home/search`, `#/home/activity`, `#/home/mirror`; no bar on the Editor, Labs, Morph, Randomiser, the output window or the landing) |
+| Hidden with `\` | the switcher is gone on every screen; on the Editor the wave mark moves into the left rail's header |
+| Editor undocked or UI hidden | the switcher is gone; the pills carry the wave mark, see [[02-rails\|rails]] |
 | Editor under 1024 wide | a card says "Needs a window at least 1024 wide" with Labs, Randomiser and "Open the editor anyway" ; under 768 a design opens in the phone's file view |
 
 ## What a load of the plain address opens
 
 | Who | Desk | Phone |
 |---|---|---|
-| Signed out, on the website | the landing page: what fxr is, Sign in and Try the demo; no app | the same |
+| Signed out, on the website | the landing page: what fxr is, Sign in and Try the demo, on one screen with no scroll; no app | the same |
+| On the dev server | the app, signed in or not; the landing page stands at `/home` | the same |
 | Signed in | Home on Recents | the carousel on the first visit, Home on Recents after |
 | In the Mac app, or a build with no account server | Home on Recents, as signed in | the same |
 
@@ -171,7 +181,7 @@ A path that is not in the first row (for example `/library/media`) is not rewrit
 
 ## Build notes
 
-The strip and the hash both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The strip's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`; its controls are the app's (plan 88): KOL's Input, Button, TabsRow and Kbd, and fxr's NavRow and LabeledControlSection, in `src/docs/Rails.jsx`, while `src/docs/docs.css` styles only the markdown body, the page head and the front page's cards. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
+The switcher and the hash both live in `src/editor/KolboxView.jsx`; the switcher itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The switcher's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`; its controls are the app's (plan 88): KOL's Input, Button, TabsRow and Kbd, and fxr's NavRow and LabeledControlSection, in `src/docs/Rails.jsx`, while `src/docs/docs.css` styles only the markdown body, the page head and the front page's cards. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
 
 ### The landing and the demo (plan 86)
 
@@ -189,9 +199,11 @@ The document tab bar is drawn only when `window.__TAURI_INTERNALS__` exists (pla
 | `src/landing/boot.js` | `opensOnLanding()`, `signedIn()`, the old-path redirects, the demo's sandbox |
 | `src/landing/Landing.jsx` | the landing page, its Sign in window, the demo and its bar |
 | `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
-| `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 12 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
-| `src/editor/nav/RailSwitcher.jsx` | the strip: mark, divider, rows, foot |
-| `src/editor/app/chrome.js` | strip and Editor chrome state, `\` and § keys, the screen's published main menu |
+| `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the `SPACES` list of screens, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
+| `src/editor/nav/RailSwitcher.jsx` | the switcher: mark, rule, the `switcher` rows, foot |
+| `src/editor/nav/spaces.js` | the one list of screens (`SPACES`; `switcher: true` draws a tile), the phone's places |
+| `src/editor/files/kindIcon.js` | the one list of file kind icons |
+| `src/editor/app/chrome.js` | switcher and Editor chrome state, `\` and § keys, the screen's published main menu |
 | `src/editor/app/PhoneNav.jsx` | the phone's bottom bar |
 | `src/editor/app/GateNarrow.jsx` | the Editor's 1024 gate |
 | `src/editor/app/SettingsHost.jsx` | the `#/settings` address and the sign-in link handling |

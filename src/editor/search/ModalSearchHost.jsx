@@ -102,7 +102,7 @@ function Search({ mode, menus, tools = [], layers = [], shortcuts }) {
     row.run?.()
   }
   return (
-    <CommandOverlay variant="kolbox"
+    <CommandOverlay variant="kolbox" size="md"
       open={open}
       onClose={() => setOpen(false)}
       query={query}

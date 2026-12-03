@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LabeledControl, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { LabeledControl, MediaTile, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { inksOf } from './inks.js'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { systemHelp, systemMeasures, systemSeeds, systemSpec, tunerAdvancedSpec, tunerDefaults, tunerPresets } from './engine/index.js'
@@ -109,12 +109,10 @@ export function SystemRolls({ values, onPick }) {
     <LabeledControlSection variant="kolbox" label="Systems, 24 rolls">
       <div className="grid grid-cols-2 gap-2" data-system-rolls>
         {items.map((it, i) => (
-          <button key={it.label} type="button" aria-label={it.label} aria-pressed={value === i + 1} onClick={() => onPick(i + 1)}
-            className="block overflow-hidden rounded-control outline-none hover:opacity-80 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-            <svg viewBox="0 0 1200 800" className="block h-auto w-full" style={{ background: inks.ground }} aria-hidden="true">
+          <MediaTile variant="pick" key={it.label} aspect="3/2" aria-label={it.label} selected={value === i + 1} onClick={() => onPick(i + 1)}
+            preview={<svg viewBox="0 0 1200 800" className="block h-auto w-full" style={{ background: inks.ground }} aria-hidden="true">
               <path d={it.d} transform="translate(600 400)" fill={inks.ink} />
-            </svg>
-          </button>
+            </svg>} />
         ))}
       </div>
     </LabeledControlSection>

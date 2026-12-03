@@ -6,7 +6,7 @@ import Icon from './Icon.jsx'
    hover that was stuck. His ruling (2026-11-28, "remove the fucking STATE on RECENTS"): the row has ONE state, the
    hover's light fill (fg-04). The place on screen carries no fill, no accent, no bar and no other mark: at rest it reads
    as every other row (`selected` only sets aria-current). `lit`: files are being dragged over it (the field fill).
-   Every list you go somewhere from draws it (plan 64 1.1); the trees draw TreeRow (ui/TreeRow.jsx).
+   Every list you go somewhere from draws it (plan 64 1.1); the trees draw KOL's TreeRow `list`.
    size: the box of the TreeRow size the list drew (kolbox's ListRow): xs 24 (the 16 glyph 8 in, 8 to the label; the
    selected label in the heading weight), sm 28 (the 18 glyph 6 in, 10 to the label, muted at rest; Home's rail), md 30
    (16, 6 in, 8), lg 40 (20, 12 in, 12; 16 / 22 in the muted ink). Type 11 / 16 (text-row), radius 4. Hover fills when

@@ -75,7 +75,7 @@ Every colour the frame draws is a role: a name defined once and used everywhere.
 | Soft accent tint | `#0c8ce9 at 15%` | `#0d99ff at 15%` | the selected-tile tint |
 | Hover | `#ffffff at 4%` | `#3c3836 at 4%` | the hover fill of a row (the text at 4 percent) |
 | Dim | `#000000 at 24%` | `#ffffff at 24%` | the dim behind a window |
-| Selected tile | `#394360` | `#e5f4ff` | the selected tile, Figma's own value; the app strip's lit tile and the tile and split buttons |
+| Selected tile | `#394360` | `#e5f4ff` | the selected tile, Figma's own value; the switcher's lit tile and the tile and split buttons |
 | Ink on selected tile | `#7cc4f8` | `#007be5` | the glyph on it |
 
 The five construction colours are tabled with the style they belong to in [[../16-construction/INDEX|construction]].
@@ -109,14 +109,14 @@ These do not change between Dark and Light.
 | A menu row | 24 |
 | A dock slot | 32 |
 | A rail's width | 240 |
-| The app strip and a collapsed rail | 49 |
+| The switcher and a collapsed rail | 49 |
 | A bar's height | 56 |
 | A pane window | 320 |
 | The timeline | 200, 480 expanded |
 | A window, the wide window, a popover beside a rail | 480, 820, 240 |
 | The generator window | 880 by 656 |
-| The search window | 576 |
-| Corners | 2 small; 4 for controls, tab tracks and wells; 12 for the search window, a window and a menu |
+| The search window | 586 |
+| Corners | 2 small; 4 for controls, tab tracks and wells; 12 for a window and a menu; 13 for the search window |
 | Menu and dock shadow | two drops and two inset hairlines |
 
 ## The house rules, as the colours do them
@@ -129,7 +129,7 @@ These do not change between Dark and Light.
 
 ## Build notes
 
-The roles are defined in `src/editor/kolbox.css` and read by Tailwind utilities (`bg-panel`, `text-muted`, `text-row`). Mode is kept in the `localStorage` key `kol-theme`, which writes `data-theme` on `<html>` (`system` removes the attribute); Style is the app setting `style` (`default`, `kolbox`). `src/main.jsx` stamps `data-theme-variant="kolbox"` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only). `index.html` carries `data-theme="dark"`; `THEME_BOOT_SCRIPT` stamps a saved `light` or `dark` before first paint; for `system` the theme's `prefers-color-scheme` rules answer, and a line in `index.html` after the boot script removes `data-theme` on reload (plan 77 1.6). Write's stage puts `data-theme-variant="kolbox"` and `data-theme` on one element and `kolbox.css` redeclares the roles there; the Tuner's `<svg>` carries `data-theme="light"`; the Editor's canvas is `data-theme="dark"` on `.kol-design-editor`. Fonts are in `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace`. The construction roles are `--color-construction-*`. The selected pair `--fxr-accent-selected` and `--fxr-accent-on-selected` is used by the strip's lit tile, `TileButton` and `SplitButton`. `text-brand` is declared in `kolbox.css` (`@theme`) and emitted only where a screen uses it. Dark weights come from `--kol-kolbox-title-weight` 550, `--kol-kolbox-label-weight` 450, `--kol-kolbox-row-weight` 450; Light sets none, so each role takes the fallback in the sheet (500, 500, 400). Size and line of the section, label and row roles come from `--kol-kolbox-text`, `--kol-kolbox-text-lh` and `--kol-kolbox-text-ls`.
+The roles are defined in `src/editor/kolbox.css` and read by Tailwind utilities (`bg-panel`, `text-muted`, `text-row`). Mode is kept in the `localStorage` key `kol-theme`, which writes `data-theme` on `<html>` (`system` removes the attribute); Style is the app setting `style` (`default`, `kolbox`). `src/main.jsx` stamps `data-theme-variant="kolbox"` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only). `index.html` carries `data-theme="dark"`; `THEME_BOOT_SCRIPT` stamps a saved `light` or `dark` before first paint; for `system` the theme's `prefers-color-scheme` rules answer, and a line in `index.html` after the boot script removes `data-theme` on reload (plan 77 1.6). Write's stage puts `data-theme-variant="kolbox"` and `data-theme` on one element and `kolbox.css` redeclares the roles there; the Tuner's `<svg>` carries `data-theme="light"`; the Editor's canvas is `data-theme="dark"` on `.kol-design-editor`. Fonts are in `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace`. The construction roles are `--color-construction-*`. The selected pair `--fxr-accent-selected` and `--fxr-accent-on-selected` is used by the switcher's lit tile and `SplitButton`. `text-brand` is declared in `kolbox.css` (`@theme`) and emitted only where a screen uses it. Dark weights come from `--kol-kolbox-title-weight` 550, `--kol-kolbox-label-weight` 450, `--kol-kolbox-row-weight` 450; Light sets none, so each role takes the fallback in the sheet (500, 500, 400). Size and line of the section, label and row roles come from `--kol-kolbox-text`, `--kol-kolbox-text-lh` and `--kol-kolbox-text-ls`.
 
 Each colour role is declared once on `:root` as a variable from the design system; values are the computed ones on `<html>`.
 
@@ -209,13 +209,13 @@ From the same file. These do not change between Dark and Light.
 | `--spacing-row` | 24 | a menu row |
 | `--spacing-cell` | 32 | a dock slot |
 | `--spacing-rail` | 240 | a rail's width |
-| `--spacing-rail-collapsed` | 49 | the app strip and a collapsed rail |
+| `--spacing-rail-collapsed` | 49 | the switcher and a collapsed rail |
 | `--spacing-top-rail` | 56 | a bar's height |
 | `--spacing-pane` | 320 | a pane window |
 | `--spacing-timeline`, `--spacing-timeline-expanded` | 200, 480 | the timeline |
 | `--spacing-modal`, `--spacing-modal-wide`, `--spacing-popover` | 480, 820, 240 | a window, the wide window, a popover beside a rail |
 | `--spacing-modal-generator`, `-height` | 880 by 656 | the generator window |
-| `--spacing-modal-search` | 576 | the search window |
+| `--spacing-modal-search` | 576 | nothing now: the search window takes its 586 from KOL's `CommandOverlay` |
 | `--radius-xs` | 2 | |
 | `--radius-sm`, `--radius-control`, `--radius-track`, `--radius-well` | 4 | controls, tab tracks, wells |
 | `--radius-search`, `--radius-modal`, `--radius-menu` | 12 | the search window, a window, a menu |

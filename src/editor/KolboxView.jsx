@@ -65,6 +65,8 @@ function tidy(pages) {
 }
 
 const TAURI = !!window.__TAURI_INTERNALS__
+/* the screens that hold no file: on them the switcher's File tile is not lit (plan 90 3.10) */
+const NO_FILE = new Set(['/home', '/library', '/media', '/dev'])
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
@@ -97,13 +99,16 @@ function Switcher({ shown, available }) {
   }, [shown])
   const published = useMainMenuOf()
   if (narrow) return null
+  /* THREE TILES (plan 90 3.10): Home, File and Settings. File is the open editor whatever the kind of file in it (his
+     ruling), so it is lit on every screen that holds a file; Library and Media hold none, and light nothing */
+  const lit = NO_FILE.has(base) ? null : '/editor'
   const menu = published ?? { app: appRows({ mode: spaceWord(base) }) }
   return (
     <>
       {!minimized && !editorAway && !onHome && (
         <RailSwitcher variant="kolbox" ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
-          items={SPACES.filter((r) => available[r.value])} foot={FOOT} value={base}
-          onSelect={(r) => { window.location.hash = `#${r.to ?? r.value}` }} />
+          items={SPACES.filter((r) => r.switcher && available[r.value])} foot={FOOT} value={lit}
+          onSelect={(r) => { if (r.value !== lit) window.location.hash = `#${r.to ?? r.value}` }} />
       )}
       <MenuMain anchor={mark} open={open && !minimized && !editorAway && !onHome} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
     </>

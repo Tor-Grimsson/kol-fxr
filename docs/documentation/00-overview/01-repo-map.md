@@ -18,6 +18,9 @@ sources:
   - src/pages/DevPage.jsx
   - src/editor/kolbox.css
   - src/ownership.check.mjs
+  - src/controls.check.mjs
+  - scripts/controls.audit.mjs
+  - scripts/controls.allow.json
 related:
   - "[[INDEX|overview]]"
   - "[[../../operations/05-sources/INDEX|sources]]"
@@ -27,7 +30,7 @@ related:
 
 This page is for people building fxr, not for people using it. It says what the app is made of: the packages it takes from the Kolkrabbi design system, the other libraries it leans on, how the code is split by screen, and the Dev pages that exist only while building.
 
-fxr is one web page. Each of its 11 screens has its own code, the frame they share has its own, and the library of files has its own. The Dev pages are not part of the app and appear only on a developer's machine.
+fxr is one web page. Each of its 12 screens has its own code, the frame they share has its own, and the library of files has its own. The Dev pages are not part of the app and appear only on a developer's machine.
 
 The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
@@ -96,7 +99,7 @@ Outside `src/`:
 | `api/` | The Worker, its schema and migrations |
 | `docs/` | This vault |
 | `public/` | Fonts, icons, the share image, the Tuner's library of 151 marks |
-| `scripts/` | `dev.mjs`, `invite.mjs`, `icons.mjs`, `docs.check.mjs` and five generator tools |
+| `scripts/` | `dev.mjs`, `invite.mjs`, `icons.mjs`, `docs.check.mjs`, `controls.audit.mjs` with its allow list, and five generator tools |
 | `.kol/` | Agent state: context, plans, the doc framework. Not part of the vault |
 | `_local/` | Everything kept out of the repo, gitignored: `retired/` (taken out of the tree, kept), `tmp/` (scratch), `screenshots/` (pictures for him, numbered), `trash/` (filled only on his word) |
 
@@ -153,5 +156,8 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 |---|---|
 | `package.json` | The pins and the dependencies |
 | `src/ownership.check.mjs` | The line between what fxr takes from the design system and what it owns |
+| `src/controls.check.mjs` | Every control is KOL's (plan 90): fails on a hand-made control or a look-changing forced style outside the phone code that `scripts/controls.allow.json` does not allow |
+| `scripts/controls.audit.mjs` | The sweep behind it (`pnpm controls`): each hit as swap, gap (its number), allowed or frozen phone code |
+| `scripts/controls.allow.json` | The allow list: file, a piece of the tag, the reason, the gap number for those waiting on a KOL ticket |
 | `src/App.jsx` | The Dev page mount, `PAGES`, behind `import.meta.env.DEV` |
 | `src/pages/DevPage.jsx` | The Dev page and its sub-addresses |

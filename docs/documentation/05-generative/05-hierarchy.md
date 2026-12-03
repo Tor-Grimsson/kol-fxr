@@ -94,7 +94,7 @@ Two types span several families. Pattern holds the field loops and the pattern l
 | Generate | the generate styles (10 entries of `STYLES`), each a page; see [[06-generate-styles|Generate styles and Line Swell]] |
 | Color | opens Color Modes; not a section |
 
-Morph has the same ladder but its own screen. Its types are the three modes Shape, Blend and Crossfade, its categories the generators a run starts from, its presets the 21 runs; see [[09-morph|Morph]]. The Labs catalog builds a Morph section too, but `useCatalog` leaves it out of Labs' rail because Morph is on the app strip.
+Morph has the same ladder but its own screen. Its types are the three modes Shape, Blend and Crossfade, its categories the generators a run starts from, its presets the 21 runs; see [[09-morph|Morph]]. The Labs catalog builds a Morph section too, but `useCatalog` leaves it out of Labs' rail because Morph has its own screen.
 
 ## History
 

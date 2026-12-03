@@ -82,7 +82,7 @@ In Animate, a parameter that has a track writes a key at the playhead instead of
 
 ## Build notes
 
-The parameters are `PARAMS` in `src/typelab/params.js` (16 entries). The layout asks `paramsFor(ch, params, locks, own)` for each character (`src/typelab/layout.js`). Randomise is `randomParams` in `params.js`, Reset `resetParams` in `TypeScreen.jsx`; `src/typelab/typelab.check.mjs` holds the nib numbers still on 50 rolls with the switch off, and the default `hello` within 5% of Dylgjur's (1733 units, measured with `_local/tmp/008-dylgjur.mjs`; the font is not read by the check).
+The parameters are `PARAMS` in `src/typelab/params.js` (16 entries). The layout asks `paramsFor(ch, params, locks, own)` for each character (`src/typelab/layout.js`). Randomise is `randomParams` in `params.js`, Reset `resetParams` in `TypeScreen.jsx`; `src/typelab/typelab.check.mjs` holds the nib numbers still on 50 rolls with the switch off, and the default `hello` within 5% of Dylgjur's (1733 units, measured with `_local/retired/014-dylgjur/dylgjur.mjs`; the font is not read by the check).
 
 ### Code map
 

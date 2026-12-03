@@ -1,7 +1,7 @@
 /* plan 77 W1, Type: the nib's numbers roll only with the nib on; a removed named nib leaves its knots their numbers;
    a font read in counts what it left out; the recipe writes a knot's own nib, end and join.
    plan 87: all 26 lowercase letters draw ink, the 13 added there answer weight, width, x-height, contrast and slant; the new file's
-   hello sits within 5% of TG Dylgjur's (1733 units at 1000 to the em, measured with _local/tmp/008-dylgjur.mjs).
+   hello sits within 5% of TG Dylgjur's (1733 units at 1000 to the em, measured with _local/retired/014-dylgjur/dylgjur.mjs).
    node src/typelab/typelab.check.mjs */
 import { defaults, randomParams } from './params.js'
 import { buildGlyph, DRAWABLE } from './engine/index.js'

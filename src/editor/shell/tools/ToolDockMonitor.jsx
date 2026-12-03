@@ -1,4 +1,5 @@
-import { ToolRail, ToolRailSlot } from '../frame/ToolRail.jsx'
+import { ToolRailSlot } from '@kolkrabbi/kol-component'
+import { ToolRail } from '../frame/ToolRail.jsx'
 
 /* Monitor's dock (plan 61 W6, picture 08): the rack's keys and its loose buttons ([Show], [Lock], the Cables pair,
    [Modules]) as kolbox's tool dock, the Editor's (ToolDockEditor). Every tool is a one-shot `{ id, icon, label, kbd,

@@ -4,8 +4,10 @@
    new screen lands once (the copies had stopped at six screens). A space's word (`home`, `editor`, `tune` …) is its path
    without the slash, the word the main menu checks. */
 export const SPACES = [
-  { value: '/home', icon: 'home-01', label: 'Home' },
-  { value: '/editor', icon: 'file', label: 'File' },
+  /* `switcher`: the two the switcher draws (plan 90 3.10, his word 2026-12-03, Figma's own: Home, File and Settings;
+     "others can be accessed from the logo"). Every other screen opens from the main menu's Chromes and from Home */
+  { value: '/home', icon: 'home-01', label: 'Home', switcher: true },
+  { value: '/editor', icon: 'file', label: 'File', switcher: true },
   { value: '/media', icon: 'image', label: 'Media' },
   { value: '/library', icon: 'library', label: 'Library' },
   { value: '/labs', icon: 'globe', label: 'Labs' },

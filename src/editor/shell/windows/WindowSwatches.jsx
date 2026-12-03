@@ -1,7 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { resolveCssVar, useColorTarget } from '../engine.js'
 import WindowPane from './WindowPane.jsx'
-import { Button, Dropdown, Input, SwatchGrid, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ColorSwatch, Dropdown, Input, SwatchGrid } from '@kolkrabbi/kol-component'
 
 /* Swatches, as the real SwatchesBody (color/SwatchesPanel.jsx) bound to the engine's colour target as the real
    SwatchesTab binds it: Recent (this session's last eight picks), the palette picker (AC, Standard, Custom) with Add
@@ -39,13 +39,9 @@ const addCustom = (hex) => {
 }
 const useSwatchStore = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => recent + '|' + custom)
 
-/* a 16 chip: a color, or None on the checker */
+/* a 16 chip: KOL's ColorSwatch, a color, or None as KOL's unset mark */
 const Chip = ({ hex, name, onClick }) => (
-  <Tooltip variant="kolbox" label={name}>
-    <button type="button" aria-label={name} onClick={onClick} data-swatch-fixed={name}
-      className={`size-4 shrink-0 rounded-xs outline-none ring-1 ring-border ring-inset focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${hex ? '' : 'kol-kolbox-checker'}`}
-      style={hex ? { background: hex } : undefined} />
-  </Tooltip>
+  <ColorSwatch size={16} hex={hex ?? undefined} showTransparent={!hex} title={name} aria-label={name} onClick={onClick} data-swatch-fixed={name} />
 )
 
 export default function WindowSwatches({ onClose }) {

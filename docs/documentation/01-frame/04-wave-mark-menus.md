@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-11-29
-description: The menu under the wave mark at the top of the app strip, what it holds on each screen, the other menus the frame draws (zoom, preview, file name, page, tool variants), and where a menu opens.
+description: The menu under the wave mark at the top of the switcher, what it holds on each screen, the other menus the frame draws (zoom, preview, file name, page, tool variants), and where a menu opens.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -16,7 +16,6 @@ aliases:
 sources:
   - src/editor/ui/MenuMain.jsx
   - src/editor/ui/MenuZoom.jsx
-  - src/editor/ui/SplitButton.jsx
   - src/tooltips.check.mjs
   - src/editor/shell/MenuBar.jsx
   - src/editor/app/chrome.js
@@ -25,7 +24,7 @@ sources:
   - src/editor/pages/Morph.jsx
 related:
   - "[[INDEX|frame]]"
-  - "[[01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[01-app-strip-and-addresses|switcher and addresses]]"
   - "[[05-search-and-shortcuts|search and shortcuts]]"
   - "[[06-windows|windows]]"
 ---
@@ -35,7 +34,7 @@ related:
 ![[frame-wave-mark-main-menu.png]]
 *The wave mark's menu on the Editor: Home, Actions, the nine editor menus, then the app's own rows. Each menu opens a child menu beside it.*
 
-The wave mark is the top tile of the app strip, a 32 square button at 8 in and 8 down. It opens one menu, the main menu (196 wide at least), on every screen. There is no menu bar: what a bar would hold is a row here that opens its rows as a child menu. With the strip hidden the mark moves to the left rail's header on the Editor (and to the pill when undocked).
+The wave mark is the top tile of the switcher, a 32 square button at 8 in and 8 down. It opens one menu, the main menu (196 wide at least), on every screen. There is no menu bar: what a bar would hold is a row here that opens its rows as a child menu. With the switcher hidden the mark moves to the left rail's header on the Editor (and to the pill when undocked).
 
 The menu is the same shape everywhere, in four groups:
 
@@ -49,7 +48,7 @@ The menu is the same shape everywhere, in four groups:
 | App row | Does |
 |---|---|
 | Landing | `#/home/start`, the app carousel |
-| Chromes | a child menu: every place of the strip, the current one checked; under 768 only the phone's places, Home, File, Labs, Morph, Randomiser, and no Media row in the group (plan 80 1.3) |
+| Chromes | a child menu: every screen (the screens of `SPACES`), the current one checked; under 768 only the phone's places, Home, File, Labs, Morph, Randomiser, and no Media row in the group (plan 80 1.3) |
 | Dev | `#/dev/controls` |
 | Media | the media picker window |
 | Sign in or Signed in | the Sign in window, or "Sign out? Your files stay on this device." |
@@ -115,7 +114,7 @@ The base menu's own rule is under its anchor, 4 below, left edges together, flip
 
 ## Tooltips
 
-The strip, the tile button and the split button use the kit's tooltip, with no wrapper in the layout: shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it; over it when there is no room. The dock and the rails use the same tooltip.
+The switcher, the tile button and the split button use the kit's tooltip, with no wrapper in the layout: shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it; over it when there is no room. The dock and the rails use the same tooltip.
 
 Which controls carry one:
 
@@ -142,7 +141,7 @@ Tooltips are the kit's `Tooltip variant="kolbox"` (`asChild`). fxr's own `Tip` r
 | `src/editor/ui/MenuMain.jsx` | the main menu, `appRows`, `openSearch`, Labs' two menus (`LABS_MENUS`) |
 | `src/editor/shell/MenuBar.jsx` | `useMenus` (the Editor's nine menus as data), `useFileRows` (the file name's menu) |
 | `src/editor/ui/MenuZoom.jsx` | the zoom menu |
-| `src/editor/ui/SplitButton.jsx` | the split button and its menu |
+| `ButtonSplit` (KOL), `variant="action"` | the split button and its menu |
 | `src/editor/app/chrome.js` | `useMainMenu`, the screen's published menu |
-| `src/editor/KolboxView.jsx` | the strip, the mark and the `MenuMain` mount (`Switcher`) |
+| `src/editor/KolboxView.jsx` | the switcher, the mark and the `MenuMain` mount (`Switcher`) |
 | `src/editor/pages/Editor.jsx` | the Editor's page menu, file menu and pill menu |

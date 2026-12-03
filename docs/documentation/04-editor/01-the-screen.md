@@ -31,7 +31,7 @@ sources:
 
 # The File Screen
 
-The File screen is the design editor: a canvas of frames with a Layers list on the left, a Design rail on the right and a tool dock at the foot. It lives at `#/editor` and is the tile named File in the app strip. It is one screen of eleven; the frame every screen shares (the app strip, the menus under the wave mark, Cmd+K, windows) is in [[../01-frame/INDEX|the frame]].
+The File screen is the design editor: a canvas of frames with a Layers list on the left, a Design rail on the right and a tool dock at the foot. It lives at `#/editor` and is the tile named File in the switcher, lit on every screen that holds a file. It is one screen of eleven; the frame every screen shares (the switcher, the menus under the wave mark, Cmd+K, windows) is in [[../01-frame/INDEX|the frame]].
 
 ![[editor-file-screen-rails-canvas-dock.png]]
 *The File screen with a frame, a rectangle, an ellipse and a path. Left: the file name, Pages, Layers. Right: Position, Layout and the other sections of the selected layer. Foot: the dock.*
@@ -50,7 +50,7 @@ The File screen is the design editor: a canvas of frames with a Layers list on t
 | Rail top | top of the right rail | The account, Preview (a split button), Export, and the zoom field |
 | Timeline | over the canvas foot | Off until Window, Timeline pins it or a layer carries a track. See [[../08-motion/INDEX\|motion]] |
 
-The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the two rails become pills over the canvas and their sections float under them. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the app strip. View, Panels chooses which sections float while undocked: Pages, Layers and the right rail's Position, Layout, Appearance, Fill, Stroke, Effects, Typography, Export, Page and Styles (12 entries).
+The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the two rails become pills over the canvas and their sections float under them. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which sections float while undocked: Pages, Layers and the right rail's Position, Layout, Appearance, Fill, Stroke, Effects, Typography, Export, Page and Styles (12 entries).
 
 ## The right rail by selection
 
@@ -85,7 +85,7 @@ Parameters, binding dots, bind sources and the timeline of a layer are [[../07-p
 
 ## The ten menus
 
-The wave mark in the app strip opens them: FXR, File, Edit, Layer, Text, Vector, Tools, View, Window, Help. Each row that has a key shows it.
+The wave mark in the switcher opens them: FXR, File, Edit, Layer, Text, Vector, Tools, View, Window, Help. Each row that has a key shows it.
 
 | Menu | Holds |
 |---|---|

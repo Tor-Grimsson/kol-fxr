@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DividerLabel, Input, PopoverPanel } from '@kolkrabbi/kol-component'
+import { DividerLabel, Input, MediaTile, PopoverPanel } from '@kolkrabbi/kol-component'
 import { SPEC } from '../../../generate/lineSwell/index.js'
 import LineSwellPicture from './LineSwellPicture.jsx'
 
@@ -23,16 +23,8 @@ export default function WindowLineSwell({ anchor, onPick, onClose }) {
             <DividerLabel>{g.group}</DividerLabel>
             <div className="grid grid-cols-2 gap-2">
               {g.items.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  data-tile={t.id}
-                  onClick={() => onPick(t)}
-                  className="flex flex-col gap-1 rounded-well p-1 text-left outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent"
-                >
-                  <LineSwellPicture form={t.form} values={t.values} />
-                  <span className="truncate px-1 text-help text-text">{t.label}</span>
-                </button>
+                <MediaTile variant="pick" key={t.id} aspect="3/2" data-tile={t.id} onClick={() => onPick(t)}
+                  preview={<LineSwellPicture form={t.form} values={t.values} />} name={t.label} />
               ))}
             </div>
           </section>

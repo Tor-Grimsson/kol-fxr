@@ -1,14 +1,12 @@
 import { createContext, useContext } from 'react'
-import { TabsRow, Tooltip, Button, Dropdown, useMediaQuery } from '@kolkrabbi/kol-component'
+import { AccountMenu, TabsRow, Tooltip, Button, ButtonSplit, Dropdown, MenuTrigger, useMediaQuery } from '@kolkrabbi/kol-component'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
-import AccountMenu from '../nav/AccountMenu.jsx'
 import { sessionUser } from '../files/account.js'
 import { signIn } from '../app/SettingsHost.jsx'
 import MenuZoom from './MenuZoom.jsx'
 import { useZoom } from '../shell/zoomStore.js'
 import Icon from './Icon.jsx'
-import SplitButton from './SplitButton.jsx'
 
 /* The right rail (Figma RightRail 147:21543): the Rail shell with content in its slots.
    variant editor (his design 149:26890, W19.1): with a selection, the header, 50 high: padding 14, 16, 12, 16 round a
@@ -30,13 +28,12 @@ export default function RightRail({ variant = 'editor', title, titleMenu, meta, 
   const editorHead = variant === 'editor' && (title || actions) && (
     <div className="px-4 pt-3.5 pb-3 font-normal" data-rail-header>
       <div className="flex h-(--kol-kolbox-ctl) items-center">
-        {/* `titleMenu`: the title is a dropdown (his reference 2026-11-19, "Frame is missing dropdown"): the kit's ghost
-            button at the control height, the title and a chevron, the field fill on hover; -ml-2 keeps the title's text
-            on the rail's 16 line (the sections' titles), its hover box in the padding. `true` draws it with no function
-            yet; a function is its click. */}
+        {/* `titleMenu`: the title is a dropdown (his reference 2026-11-19, "Frame is missing dropdown"): KOL's MenuTrigger
+            with its chevron (plan 90 4.2) at the control height; -ml-2 keeps the title's text on the rail's 16 line (the
+            sections' titles), its box in the padding. `true` draws it with no function yet; a function is its click. */}
         {title && (titleMenu
-          ? <Button variant="kolbox" tone="ghost" aria-haspopup="menu" onClick={typeof titleMenu === 'function' ? titleMenu : undefined}
-              className="-ml-2 gap-1.5! px-2! text-rail-title! text-text!" data-rail-title>{title}<Icon name="chevron-down" /></Button>
+          ? <MenuTrigger chevron aria-haspopup="menu" onClick={typeof titleMenu === 'function' ? titleMenu : undefined}
+              className="-ml-2" data-rail-title>{title}</MenuTrigger>
           : <span className="min-w-0 truncate text-rail-title text-text" data-rail-title>{title}</span>)}
         {actions && <span className="ml-auto flex shrink-0 items-center gap-2">{actions}</span>}
       </div>
@@ -94,13 +91,15 @@ export function RightRailTop({ zoom = false, row, onPreview, onExport, preview =
   return (
     <div className={zoom || row ? 'pb-2' : ''} data-rail-top>
       <div className="flex h-12 items-center gap-1 pr-2 pl-3">
-        <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu initial={(user?.name || user?.email)?.[0]} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
+        <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu compact initial={(user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
         <span className="ml-auto flex items-center gap-1">
           {/* Preview is fxr's split button (his, 2026-11-28: "we just made this button, lets insert it here"), as Figma's
               Present beside its Share: the play opens the preview, the arrow its menu */}
-          <SplitButton icon="play" glyph={32} shift={1} label={preview} onClick={onPreview} menuLabel={`${preview} options`}
-            groups={[[{ label: preview, icon: 'play', check: true, run: onPreview }]]} data-rail-preview />
-          <Button variant="kolbox" tone="primary" className="h-8! px-2!" onClick={onExport}>Export</Button>
+          <span className="contents" data-rail-preview>
+            <ButtonSplit variant="action" iconOnly="play" iconSize={32} aria-label={preview} tooltip={preview} onClick={onPreview} menuLabel={`${preview} options`}
+              onSelect={(r) => r.run?.()} groups={[[{ label: preview, icon: 'play', check: true, run: onPreview }]]} />
+          </span>
+          <Button variant="kolbox" tone="primary" size="lg" narrow onClick={onExport}>Export</Button>
         </span>
       </div>
       {zoom && <div className="flex h-8 items-center pr-2 pl-1"><TabsRow variant="kolbox" size="md" tabs={RAIL_MODES} value="design" className="bg-transparent!" /><span className="flex-1" /><ZoomField className={RAIL_ZOOM} /></div>}
@@ -117,9 +116,9 @@ export function RailPillRight({ onPreview, children }) {
   return (
     <div className="pointer-events-none absolute top-3 right-3 bottom-3 z-10 flex flex-col items-end gap-2 *:pointer-events-auto" data-rail-pill-stack="right">
       <div className="kol-kolbox-surface flex h-8 shrink-0 items-center gap-2 rounded-[var(--kol-radius-12)] bg-panel pr-1 pl-2" data-rail-pill="right">
-        <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu initial={(user?.name || user?.email)?.[0]} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
+        <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu compact initial={(user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
         <ZoomField />
-        <Button variant="kolbox" tone="ghost" className="border-0! text-text!" onClick={onPreview}>Preview</Button>
+        <Button variant="kolbox" tone="ghost" onClick={onPreview}>Preview</Button>
       </div>
       {children}
     </div>

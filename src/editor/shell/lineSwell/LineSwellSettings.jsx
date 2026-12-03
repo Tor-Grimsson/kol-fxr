@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button, LabeledControl, PopoverPanel } from '@kolkrabbi/kol-component'
+import { Button, LabeledControl, MediaTile, PopoverPanel } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
 import { formOf, presetsOf } from '../../../generate/lineSwell/index.js'
 import LineSwellPicture from './LineSwellPicture.jsx'
@@ -108,11 +108,8 @@ export default function LineSwellSettings({ form, spec: given, values, label, on
           <PopoverPanel variant="kolbox" anchor={presetAnchor} open={picking} onClose={() => setPicking(false)} title="Preset" aria-label="Preset" className="max-h-120">
             <div className="grid grid-cols-2 gap-2 px-4 pb-4" data-line-swell-presets>
               {presets.map((p) => (
-                <button key={p.id} type="button" data-preset={p.id} aria-pressed={p === current} onClick={() => { onValues(p.values); setPicking(false) }}
-                  className={`flex flex-col gap-1 rounded-well p-1 text-left outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${p === current ? 'bg-accent-tint-soft' : 'hover:bg-field'}`}>
-                  <LineSwellPicture form={form} values={p.values} />
-                  <span className="line-clamp-2 px-1 text-help text-text">{p.label}</span>
-                </button>
+                <MediaTile variant="pick" key={p.id} aspect="3/2" nameWrap data-preset={p.id} selected={p === current} onClick={() => { onValues(p.values); setPicking(false) }}
+                  preview={<LineSwellPicture form={form} values={p.values} />} name={p.label} />
               ))}
             </div>
           </PopoverPanel>

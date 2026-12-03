@@ -1,5 +1,4 @@
-import { LabeledControlSection, Slider } from '@kolkrabbi/kol-component'
-import StepList from './StepList'
+import { LabeledControlSection, Slider, StepList } from '@kolkrabbi/kol-component'
 import { useControlSize } from '../../params/controlSize'
 import { rolesOf, useRolesVersion } from '../../../loops/penrose/roles'
 

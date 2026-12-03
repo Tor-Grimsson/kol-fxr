@@ -4,11 +4,10 @@
    only the writing surface and its toolbar change. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { navigate } from './route'
-import { Button, ButtonGroup, Input, Menu, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Input, Menu, Tooltip, TreeRow } from '@kolkrabbi/kol-component'
 import { CommandOverlay } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import NavRow from '../editor/ui/NavRow.jsx'
-import TreeRow from '../editor/ui/TreeRow.jsx'
 import Rail from '../editor/nav/Rail.jsx'
 import { Icon } from './parts'
 import { SHELVES, DOCS } from './fxrClient'
@@ -105,7 +104,7 @@ export function LibraryTree({ current, onContext, header, onNew, reading = false
     return DOCS.filter((d) => !d.hidden && (!n || d.title.toLowerCase().includes(n)))
   }, [q, lib, places])
   /* the section actions are bare 16 glyphs, as LeftRail's are */
-  const action = (icon, label, onClick, pressed) => <Button variant="kolbox" iconOnly={icon} aria-label={label} pressed={pressed} onClick={onClick} className="size-4! text-text!" />
+  const action = (icon, label, onClick, pressed) => <Button variant="kolbox" iconOnly={icon} aria-label={label} pressed={pressed} onClick={onClick} className="size-4!" />
   const shelves = SHELVES.map((s) => [s, docs.filter((d) => d.shelf === s.id)]).filter(([, list], i) => list.length || (i === 0 && !SHELVES.some((x) => docs.some((d) => d.shelf === x.id))))
   return (
     <Rail side="left" aria-label="Library" header={header}>
@@ -124,7 +123,7 @@ export function LibraryTree({ current, onContext, header, onNew, reading = false
             <nav className="-mx-1.5 flex flex-col">
               {list.map((d) => {
                 const path = pathOf(d)
-                return <TreeRow key={d.key} size="sm" label={d.title} aria-current={path === current ? 'page' : undefined} onClick={() => navigate(path)} onContextMenu={(e) => onContext?.(e, path, d.title)} />
+                return <TreeRow list key={d.key} size="sm" label={d.title} aria-current={path === current ? 'page' : undefined} onClick={() => navigate(path)} onContextMenu={(e) => onContext?.(e, path, d.title)} />
               })}
             </nav>
           )}

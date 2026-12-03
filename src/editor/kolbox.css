@@ -422,8 +422,8 @@ textarea,
     height: auto;
     min-height: calc(var(--kol-kolbox-ctl) + 8px);
   }
-  body:not(:has([data-kolbox-screen="/editor"], [data-mobile-screen])) :is(.kol-tool-slot--kolbox, .kol-icon-btn--kolbox),
-  [data-kolbox-popover]:has([data-window="settings"]) :is(.kol-tool-slot--kolbox, .kol-icon-btn--kolbox) {
+  body:not(:has([data-kolbox-screen="/editor"], [data-mobile-screen])) :is(.kol-tool-slot, .kol-icon-btn--kolbox),
+  [data-kolbox-popover]:has([data-window="settings"]) :is(.kol-tool-slot, .kol-icon-btn--kolbox) {
     min-width: var(--kol-kolbox-ctl);
     min-height: var(--kol-kolbox-ctl);
   }

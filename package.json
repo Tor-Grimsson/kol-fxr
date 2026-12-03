@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:app": "vite --force",
+    "doc": "vite --open /docs/",
     "build": "vite build",
     "preview": "vite preview",
     "mac": "tauri dev",
@@ -25,7 +26,8 @@
     "icons": "node scripts/icons.mjs",
     "stills": "npx -y -p playwright-core@1.64.1 node scripts/stills.mjs",
     "docs:check": "node scripts/docs.check.mjs",
-    "checks": "for f in $(find src -name '*.check.mjs' | sort); do node $f > /dev/null || { echo FAIL $f; exit 1; }; done; echo all checks green"
+    "checks": "for f in $(find src -name '*.check.mjs' | sort); do node $f > /dev/null || { echo FAIL $f; exit 1; }; done; echo all checks green",
+    "controls": "node scripts/controls.audit.mjs _local/tmp/020-controls/controls.md"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",
@@ -68,12 +70,12 @@
   },
   "devDependencies": {
     "@kolkrabbi/kol-brand": "0.2.0",
-    "@kolkrabbi/kol-component": "0.395.0",
+    "@kolkrabbi/kol-component": "0.404.0",
     "@kolkrabbi/kol-framework": "0.74.1",
     "@kolkrabbi/kol-hardware": "0.11.1",
-    "@kolkrabbi/kol-icons": "0.75.0",
+    "@kolkrabbi/kol-icons": "0.76.0",
     "@kolkrabbi/kol-media-client": "0.7.0",
-    "@kolkrabbi/kol-theme": "0.240.0",
+    "@kolkrabbi/kol-theme": "0.248.0",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/cli": "2.12.6",
     "@vitejs/plugin-react": "^6.0.5",

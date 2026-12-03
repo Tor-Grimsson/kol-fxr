@@ -42,7 +42,7 @@ Morph makes one loop that changes from one look to the next. You give it two or 
 
 | | |
 |---|---|
-| Route | `#/morph`, the sixth tile of the app strip (icon swap). Alt and 6 jumps to it |
+| Route | `#/morph`, opened from the main menu's Chromes row (icon swap). Alt and 6 jumps to it |
 | File kind | `morph`: a saved morph stores `mode: 'morph'` and a `morph` object |
 | Stored shape | `morph: { mode, loopId, steps, curve, cycle, resolution, syncLoop, seconds }` |
 | One generator | the first step fixes the generator (`loopId`) for Blend; Shape and Crossfade may mix drawn generators |

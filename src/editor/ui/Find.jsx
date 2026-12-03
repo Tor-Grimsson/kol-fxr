@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Button, ButtonGroup, Dropdown, Input, Menu } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, Link, Menu, TreeRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import NavRow from './NavRow.jsx'
-import TreeRow from './TreeRow.jsx'
 import { matchCombo, rowLabelForLayer, useComposeState } from '../shell/engine.js'
 import { setLayout } from '../shell/windows/workspace.js'
 
@@ -139,8 +138,8 @@ export default function Find({ iconFor }) {
         <div className="flex items-center gap-2">
           <Input variant="kolbox" size="md" iconLeft="search" autoFocus aria-label="Find" placeholder="Find" className="min-w-0 flex-1"
             value={query} onChange={(e) => setFind({ query: e.target.value, cursor: 0 })} onKeyDown={onKeyDown} />
-          <span ref={optsRef} className="flex"><Button variant="kolbox" iconOnly="sliders-rows" aria-label="Find options" aria-expanded={menu} onClick={() => setMenu((o) => !o)} className="size-4! text-text!"/></span>
-          <Button variant="kolbox" iconOnly="x" aria-label="Close find" onClick={closeFind} className="size-4! text-text!"/>
+          <span ref={optsRef} className="flex"><Button variant="kolbox" iconOnly="sliders-rows" aria-label="Find options" aria-expanded={menu} onClick={() => setMenu((o) => !o)} className="size-4!"/></span>
+          <Button variant="kolbox" iconOnly="x" aria-label="Close find" onClick={closeFind} className="size-4!"/>
         </div>
         {replacing && (
           <>
@@ -160,17 +159,17 @@ export default function Find({ iconFor }) {
             <span className="shrink-0">{hits.length} result{hits.length === 1 ? '' : 's'},</span>
             <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Find in" options={['This page', 'All pages']} value={all ? 'All pages' : 'This page'} onChange={(v) => { setFind({ all: v === 'All pages', cursor: 0 }); setShut(new Set()) }} />
             <span className="ml-auto flex items-center gap-2">
-              <Button variant="kolbox" iconOnly="chevron-up" aria-label="Previous result" disabled={!hits.length} onClick={() => step(-1)} className="size-4! text-text!"/>
-              <Button variant="kolbox" iconOnly="chevron-down" aria-label="Next result" disabled={!hits.length} onClick={next} className="size-4! text-text!"/>
+              <Button variant="kolbox" iconOnly="chevron-up" aria-label="Previous result" disabled={!hits.length} onClick={() => step(-1)} className="size-4!"/>
+              <Button variant="kolbox" iconOnly="chevron-down" aria-label="Next result" disabled={!hits.length} onClick={next} className="size-4!"/>
             </span>
           </div>
           {groups
             ? groups.map(({ p, rows }) => [
-              <TreeRow key={p.id} tree label={p.name} count={rows.length} expanded={open(p.id)} onClick={() => toggle(p.id)} onToggle={() => toggle(p.id)} data-find-page />,
+              <TreeRow list key={p.id} tree label={p.name} count={rows.length} expanded={open(p.id)} onClick={() => toggle(p.id)} onToggle={() => toggle(p.id)} data-find-page />,
               ...(open(p.id) ? rows.map(row) : []),
             ])
             : hits.map(row)}
-          {!all && <button type="button" className="self-start px-1.5 text-row text-accent hover:underline" onClick={() => setFind({ all: true, cursor: 0 })}>See results on other pages</button>}
+          {!all && <Link className="self-start px-1.5" onClick={() => setFind({ all: true, cursor: 0 })}>See results on other pages</Link>}
         </LabeledControlSection>
       )}
     </>

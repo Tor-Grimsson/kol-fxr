@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-12-03
-description: Each feature's identity on one page, a block per screen of the app strip and per part of the File screen, with its name, icon and address read from the app, its main features, the words used for it and the words not used.
+description: Each feature's identity on one page, a block per screen of the switcher and per part of the File screen, with its name, icon and address read from the app, its main features, the words used for it and the words not used.
 tags:
   - project/kol-fxr
   - domain/architecture
@@ -20,12 +20,12 @@ sources:
   - src/docs/names.check.mjs
 related:
   - "[[INDEX|overview]]"
-  - "[[../01-frame/01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[../01-frame/01-app-strip-and-addresses|switcher and addresses]]"
 ---
 
 # Names and icons
 
-One block per screen of the app strip, in the strip's order, then one per part of the File screen. On the docs site the line under each heading (the glyph, the name, the address and the icon's name) is drawn from the app's own list of screens, so it cannot drift from what the strip draws; a part of the File screen takes its glyph from the docs' left rail. Each block then says what the feature does, the words used for it, and the words not used.
+One block per screen of the switcher, in the order of the list of screens, then one per part of the File screen. On the docs site the line under each heading (the glyph, the name, the address and the icon's name) is drawn from the app's own list of screens, so it cannot drift from what the app lists; a part of the File screen takes its glyph from the docs' left rail. Each block then says what the feature does, the words used for it, and the words not used.
 
 ## Words never used
 
@@ -33,6 +33,7 @@ These hold on every screen, in the app, in code and in these docs.
 
 | Say | Never | Why |
 |---|---|---|
+| Switcher | app strip, strip | the column at the far left that moves between screens has one name |
 | Rail | sheet, shelf, panel, drawer | every edge surface, at the side, at the bottom or nested in another, is a rail |
 | Overlay | floating rail, popup panel | the one surface that floats over the screen |
 | KOL | `DS` | the design system fxr is built on is named KOL |

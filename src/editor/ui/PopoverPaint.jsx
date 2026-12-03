@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import {
-  AlphaStrip, Button, Dropdown, HueStrip, Input, PopoverPanel, SBSquare, Slider, SwatchGrid, TabsRow, Tooltip, hexToHsva, hsvaToHex,
+  AlphaStrip, Button, Dropdown, HueStrip, Input, OptionRow, PopoverPanel, SBSquare, Slider, SliderStops, SwatchGrid, TabsRow, Tooltip, hexToHsva, hsvaToHex,
 } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { layerDefaults, resolveColor, useComposeState } from '../compose/state'
@@ -206,11 +206,9 @@ function LibraryBody({ value, onPick }) {
           {styles.map((st) => {
             const hex = resolveColor(st.color, file.palette) ?? st.color
             return (
-              <button key={st.id} type="button" data-library-style={st.name} aria-pressed={String(hex).toUpperCase() === value?.toUpperCase()} onClick={() => onPick(String(hex).toUpperCase(), Math.round((st.opacity ?? 1) * 100))}
-                className="flex h-(--kol-kolbox-ctl) min-w-0 items-center gap-2 rounded-control px-2 text-left text-help text-text outline-none hover:bg-field focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent">
-                <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-border" style={{ background: hex, opacity: st.opacity ?? 1 }} />
-                <span className="min-w-0 flex-1 truncate">{st.name}</span>
-              </button>
+              <OptionRow as="button" size="xs" key={st.id} type="button" data-library-style={st.name} selected={String(hex).toUpperCase() === value?.toUpperCase()} aria-pressed={String(hex).toUpperCase() === value?.toUpperCase()} onClick={() => onPick(String(hex).toUpperCase(), Math.round((st.opacity ?? 1) * 100))}
+                leading={<span className="size-4 shrink-0 rounded-xs ring-1 ring-border" style={{ background: hex, opacity: st.opacity ?? 1 }} />}
+                label={st.name} />
             )
           })}
         </div>
@@ -284,44 +282,28 @@ function GradientBody({ head, fill, sel, onSel, write, beginTransaction, commitT
   const stops = Array.isArray(fill?.stops) && fill.stops.length >= 2 ? fill.stops : g.stops
   const live = useRef(fill)
   live.current = fill
-  const barRef = useRef(null)
-  const [drag, setDrag] = useState(null)
   const i = Math.min(sel, stops.length - 1)
   const fillWith = (patch) => {
     const f = live.current, cur = gradientOf(f), kept = Array.isArray(f?.stops) && f.stops.length >= 2 ? f.stops : cur.stops
     return { ...f, type: 'gradient', kind: cur.kind, stops: kept, handles: cur.handles, ...patch }
   }
   const writeStops = (next, mode = 'live') => write(fillWith({ stops: next }), mode)
-  const posOf = (e) => { const r = barRef.current.getBoundingClientRect(); return round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))) }
-
-  const onBar = (e) => {
-    if (e.button !== 0 || e.target !== e.currentTarget) return
-    const pos = posOf(e), c = colorAt(g.stops, pos)
-    writeStops([...stops, { pos, color: c.hex, ...(c.opacity < 1 ? { opacity: round(c.opacity) } : {}) }], 'once')
+  /* a drag or a key run is one undo entry: opened on its first move, closed on its end (SliderStops holds no state) */
+  const run = useRef(false)
+  const onMove = (next) => {
+    if (!run.current) { beginTransaction(); run.current = true }
+    writeStops(next.map((s) => ({ ...s, pos: round(s.pos) })))
+  }
+  const onCommit = () => { if (run.current) { run.current = false; commitTransaction() } }
+  const onAdd = (pos) => {
+    const p = round(pos), c = colorAt(g.stops, p)
+    writeStops([...stops, { pos: p, color: c.hex, ...(c.opacity < 1 ? { opacity: round(c.opacity) } : {}) }], 'once')
     onSel(stops.length)
   }
-  const onStopDown = (j) => (e) => {
-    if (e.button !== 0) return
-    e.stopPropagation(); e.preventDefault()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    onSel(j); beginTransaction()
-    setDrag({ j, y: e.clientY, off: false, base: stops })
-  }
-  const onStopMove = (e) => {
-    if (!drag) return
-    const off = Math.abs(e.clientY - drag.y) > 32 && drag.base.length > 2
-    setDrag({ ...drag, off })
-    writeStops(drag.base.map((s, k) => (k === drag.j ? { ...s, pos: posOf(e) } : s)))
-  }
-  const onStopUp = () => {
-    if (!drag) return
-    if (drag.off) { writeStops(live.current.stops.filter((_, k) => k !== drag.j)); onSel(0) }
-    commitTransaction(); setDrag(null)
-  }
-  const onStopKey = (j) => (e) => {
-    if ((e.key !== 'Delete' && e.key !== 'Backspace') || stops.length <= 2) return
-    e.preventDefault(); e.stopPropagation()
-    writeStops(stops.filter((_, k) => k !== j), 'once'); onSel(0)
+  const onRemove = (j) => {
+    const next = live.current.stops.filter((_, k) => k !== j)
+    if (run.current) { writeStops(next); onCommit() } else writeStops(next, 'once')
+    onSel(0)
   }
 
   const rows = (
@@ -329,18 +311,8 @@ function GradientBody({ head, fill, sel, onSel, write, beginTransaction, commitT
       {head}
       <Dropdown variant="kolbox" value={g.kind} options={GRADIENT_KINDS} data-gradient-kind={g.kind} className="w-full"
         onChange={(k) => write(fillWith({ kind: k, handles: defaultHandles(k) }))} />
-      <div ref={barRef} data-gradient-bar="" onPointerDown={onBar} className="relative h-4 rounded-full touch-none" style={{ background: stopsCss(stops) }}>
-        {stops.map((s, j) => (
-          <span key={j} role="slider" tabIndex={0} aria-label={`Stop ${j + 1}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.pos * 100)}
-            data-gradient-stop={j} data-selected={j === i ? '' : undefined}
-            onPointerDown={onStopDown(j)} onPointerMove={onStopMove} onPointerUp={onStopUp} onKeyDown={onStopKey(j)} onFocus={() => onSel(j)}
-            className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-sm outline-none"
-            style={{
-              left: `${s.pos * 100}%`, background: s.color, opacity: drag?.j === j && drag.off ? 0.3 : 1,
-              boxShadow: `0 0 0 2px #fff, 0 0 0 3px ${j === i ? 'var(--kol-accent-primary)' : 'rgba(0,0,0,0.35)'}`,
-            }} />
-        ))}
-      </div>
+      <SliderStops stops={stops} background={stopsCss(stops)} selected={i} onSelect={onSel}
+        onChange={onMove} onCommit={onCommit} onAdd={onAdd} onRemove={onRemove} />
     </>
   )
   return (

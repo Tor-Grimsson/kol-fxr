@@ -31,7 +31,7 @@ related:
 
 # Tuner
 
-The Tuner is one screen (`#/tune`, the Tuner tile in the app strip) with two tools on one board. **System** (the Generate tab) builds a mark from a few measures: handles to drag on the board, and 24 rolls to start from. **The Tuner** (the Modify tab) reads a form from an SVG or an image and rebuilds it from circles and straight lines, with every radius moved onto one ladder. To tune a form is to make its curves out of circles whose sizes are all in proportion.
+The Tuner is one screen (`#/tune`, opened from the main menu's Chromes row) with two tools on one board. **System** (the Generate tab) builds a mark from a few measures: handles to drag on the board, and 24 rolls to start from. **The Tuner** (the Modify tab) reads a form from an SVG or an image and rebuilds it from circles and straight lines, with every radius moved onto one ladder. To tune a form is to make its curves out of circles whose sizes are all in proportion.
 
 ![[tuner-generate-screen.png]]
 *System in Generate: the 24 rolls at the left, the board, the panel at the right.*

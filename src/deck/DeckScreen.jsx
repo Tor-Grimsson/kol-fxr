@@ -10,10 +10,10 @@
    autosaved a second after the last change; a new deck is not a file until its first change, and the address then
    names it. Present (./Present.jsx) and the exports (./exportRows.js) are plan 89 W3's. */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, ButtonSplit, Dropdown, Menu, Textarea, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, Dropdown, MediaTile, Menu, Textarea, TabsRow, ToolRailSlot } from '@kolkrabbi/kol-component'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
 import EditorShell from '../editor/shell/frame/EditorShell.jsx'
-import { ToolRail, ToolRailSlot } from '../editor/shell/frame/ToolRail.jsx'
+import { ToolRail } from '../editor/shell/frame/ToolRail.jsx'
 import Rail from '../editor/nav/Rail.jsx'
 import RailHeader from '../editor/nav/RailHeader.jsx'
 import RailResize, { useRailResize } from '../editor/app/RailResize.jsx'
@@ -306,7 +306,7 @@ export default function DeckScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} className="size-8! text-text!" />} />
+      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} size="lg" iconSize={16} />} />
   )
 
   /* THE SLIDES: a section's head (a press folds it, a double press renames it), then its slides, numbered */
@@ -321,11 +321,9 @@ export default function DeckScreen() {
             draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; setDrag(r.at) }} onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => { e.preventDefault(); if (drag != null) moveAt(drag, r.at); setDrag(null) }} onDragEnd={() => setDrag(null)}>
             <span className="w-5 shrink-0 pt-0.5 text-right font-mono text-meta text-muted tabular-nums" data-slide-number>{r.at + 1}</span>
-            <button type="button" aria-label={`Slide ${r.at + 1}`} aria-current={r.at === active || undefined} onClick={() => go(r.at)}
+            <MediaTile variant="pick" aspect="16/9" aria-label={`Slide ${r.at + 1}`} aria-current={r.at === active || undefined} selected={r.at === active} onClick={() => go(r.at)}
               onContextMenu={(e) => { e.preventDefault(); setCtx({ i: r.at, x: e.clientX, y: e.clientY }) }}
-              className={`block min-w-0 flex-1 overflow-hidden rounded-sm ${r.at === active ? 'outline-2 outline-offset-1 outline-accent outline-solid' : ''}`} data-slide-thumb={r.at}>
-              <SlideThumb doc={deck.slides[r.at].doc} />
-            </button>
+              className="flex-1" data-slide-thumb={r.at} preview={<SlideThumb doc={deck.slides[r.at].doc} />} />
           </div>
         )))}
     </div>
@@ -417,10 +415,8 @@ export default function DeckScreen() {
               <div className="absolute inset-0 overflow-auto p-12 pb-28" data-deck-grid>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6">
                   {deck.slides.map((s, i) => (
-                    <button key={s.id} type="button" aria-label={`Slide ${i + 1}`} onClick={() => { go(i); setView('slide') }} data-grid-tile={i} className="flex flex-col gap-1.5 text-left">
-                      <span className={`block w-full overflow-hidden rounded-sm ${i === active ? 'outline-2 outline-offset-1 outline-accent outline-solid' : ''}`}><SlideThumb doc={s.doc} /></span>
-                      <span className="font-mono text-meta text-muted tabular-nums">{i + 1}</span>
-                    </button>
+                    <MediaTile variant="pick" key={s.id} aspect="16/9" aria-label={`Slide ${i + 1}`} selected={i === active} onClick={() => { go(i); setView('slide') }} data-grid-tile={i}
+                      preview={<SlideThumb doc={s.doc} />} name={i + 1} />
                   ))}
                 </div>
               </div>

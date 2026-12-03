@@ -15,3 +15,9 @@ The library is KOL's; fxr's file takes its base parts as instances and never red
 The library's missing hardware colours, util's unpublished doc colours, and the unstyled Avatar and Cover text.
 
 **Remainder here:** when it returns: relink fxr--kol's local `ctl` (13) and `doc` (2) collections to the libraries and remove them (plan 82 2.1, 2.2).
+
+## ✅ RETURNED — 2026-12-03 · library published 2026-12-03
+
+Closed on the user's ruling: the library no longer has kolbox masters. Since 2026-12-02 there is one component set and kolbox is theme values only, so the rows about kolbox masters no longer apply. The kolbox accent variables carry the code's blue with the yellow as accent/secondary, folder-solid has its master, and the library is published. Values that differ only in the kolbox theme as geometry or type are not in the library.
+
+**Remainder here:** none

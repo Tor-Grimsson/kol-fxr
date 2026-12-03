@@ -3,7 +3,7 @@ import ExportSection from './Export.jsx'
 import { Act, Dim, Field, shown, useBeside } from './parts.jsx'
 import { useComposeState } from '../engine.js'
 import { StyledSlot } from './Styles.jsx'
-import { ButtonGroup, ColorInputRow, Dropdown, FieldPair } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
 import AlignmentGrid from './AlignmentGrid.jsx'
 import PopoverPaint, { paintKindOf } from '../../ui/PopoverPaint.jsx'
@@ -133,11 +133,10 @@ export function PaintField({ paint, palette, box, kind, lit, onOpen, actions }) 
   const swatch = paint.type === 'gradient' || (paint.type === 'image' && paint.src && paint.srcType !== 'video') ? paintBackground({ ...paint, mode: 'fill' }, palette, box) : undefined
   return (
     <FieldPair variant="kolbox" span data-fill-row={paintKindOf(paint).toLowerCase()} data-paint-field={kind} trailing={actions} first={(
-      <button type="button" onClick={onOpen} aria-label={`Edit ${kind.toLowerCase()}`} aria-expanded={lit}
-        className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field pr-2 pl-1.5 text-left text-help text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-accent">
-        <span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={swatch} />
-        <span className="min-w-0 flex-1 truncate">{paintRowLabel(paint)}</span>
-      </button>
+      <Button variant="field" onClick={onOpen} aria-label={`Edit ${kind.toLowerCase()}`} aria-expanded={lit}
+        iconComponent={<span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={swatch} />}>
+        {paintRowLabel(paint)}
+      </Button>
     )} />
   )
 }

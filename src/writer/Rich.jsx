@@ -4,12 +4,11 @@
    history. Fonts come from Google Fonts (google-fonts.json, scripts/google-fonts.mjs); the families a document uses are
    saved with it as one <link>, so the reader loads them too. */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Button, Dropdown, Input, LabeledControl, ModalShell, QuantityInput } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, Input, LabeledControl, ModalShell, QuantityInput, TreeRow } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { ImagePicker } from './Media'
 
 import { urlOf } from './fxrClient'
-import TreeRow from '../editor/ui/TreeRow.jsx'
 import { keepView, keptView, useKeptScroll } from '../editor/tabs/tabs.js'
 import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
 import { CanvasRuler } from '../editor/shell/CanvasView.jsx'
@@ -184,14 +183,14 @@ function FontChooser({ family, variant, size, onDone, onClose }) {
           <div aria-label="Family" className="min-h-0 flex-1 overflow-y-auto px-2.5">
             {/* fxr's own picked row (TreeRow, plan 65 1.2): the DS's Menu rows have no inline kolbox list (MenuList draws the
                 default look, mono and with no chosen fill), so a chosen row here is a tree row's */}
-            {list.map(([name, cat]) => <TreeRow key={name} size="sm" label={name} active={name === f} trailing={!SYSTEM_NAMES.has(name) && <span className="shrink-0 text-help text-muted">{cat}</span>} onClick={() => pick(name)} className="w-full" />)}
+            {list.map(([name, cat]) => <TreeRow list key={name} size="sm" label={name} active={name === f} trailing={!SYSTEM_NAMES.has(name) && <span className="shrink-0 text-help text-muted">{cat}</span>} onClick={() => pick(name)} className="w-full" />)}
             {!list.length && <p className="px-3 py-2 text-help text-muted">No family matches “{q}”.</p>}
           </div>
         </div>
         <div className="flex min-h-0 flex-col">
           <p className="px-4 pb-2.5 text-help text-muted">Style</p>
           <div aria-label="Style" className="min-h-0 flex-1 overflow-y-auto pr-4 pl-2.5">
-            {styles.map((s) => <TreeRow key={s} size="sm" active={s === v} onClick={() => setV(s)} className="w-full"
+            {styles.map((s) => <TreeRow list key={s} size="sm" active={s === v} onClick={() => setV(s)} className="w-full"
               label={<span style={{ fontFamily: `"${f}"`, fontWeight: parseInt(s, 10), fontStyle: s.endsWith('i') ? 'italic' : 'normal' }}>{styleName(s)}</span>} />)}
           </div>
         </div>

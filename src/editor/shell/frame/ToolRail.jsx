@@ -1,7 +1,6 @@
-import { ButtonSplit, KbdKeys, Tooltip } from '@kolkrabbi/kol-component'
-import { IconLoader } from '@kolkrabbi/kol-icons'
+import { ButtonSplit, KbdKeys, ToolRailSlot } from '@kolkrabbi/kol-component'
 
-/* ToolRail and ToolRailSlot: fxr's own tool dock and its slot (plan 64 3.1, 2026-11-28; the user: "WHY THE FUCK wouldnt
+/* ToolRail: fxr's own tool dock; its slot is KOL's ToolRailSlot (plan 90 4.9, 2026-12-03). The dock (plan 64 3.1, 2026-11-28; the user: "WHY THE FUCK wouldnt
    we OWN OUR OWN"). Copied from kol-shell 0.132.0's `ToolRail.jsx`, the kolbox variant fxr draws (the dock on
    the Editor, Labs, Morph and Monitor), the float default dropped. The look that lived in
    kol-theme's `.kol-tool-rail--kolbox` and `.kol-tool-slot--kolbox` rules is written here as
@@ -14,27 +13,6 @@ import { IconLoader } from '@kolkrabbi/kol-icons'
    `{ id, icon, label, kbd, disabled, onClick }`. A tool with `more` is `ButtonSplit variant="kolbox"` icon-only,
    `onVariants(tool, element)` its chevron's press, `variantsOpen` the id whose menu is open. `children` replace the
    tools. Under 768 the dock and its end wrap onto a second row. */
-
-/* a slot: 32 square, radius 4, the 22 glyph in the ink; hover the field fill; `lit` the field fill held; `active` (the
-   armed tool) the solid accent on the accent's ink. The min size is the phone stretch kolbox.css gave the DS slot by its
-   class (at least `--kol-kolbox-ctl`, 44 on a touch screen outside the Editor, 24 elsewhere, so under the 32 it is moot) */
-export function ToolRailSlot({ icon, label, kbd, active = false, lit = false, className = '', ...rest }) {
-  const look = active ? 'bg-accent text-on-accent' : lit ? 'bg-field text-text' : 'text-text [&:enabled:hover]:bg-field'
-  return (
-    <Tooltip variant="kolbox" label={kbd ? <>{label}<KbdKeys variant="kolbox" size="sm" keys={kbd} className="ml-2" /></> : label}>
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={active || lit}
-        data-dock-cell
-        className={`inline-flex size-8 min-h-(--kol-kolbox-ctl) min-w-(--kol-kolbox-ctl) shrink-0 items-center justify-center rounded-control outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${look} ${active || lit ? '' : 'disabled:opacity-40'} ${className}`.trim()}
-        {...rest}
-      >
-        <IconLoader name={icon} size={22} className="kol-kolbox-icon shrink-0" />
-      </button>
-    </Tooltip>
-  )
-}
 
 function ToolRailKolbox({ tools = [], value, onChange, onVariants, variantsOpen, end, children, className = '' }) {
   const rule = (key) => <span key={key} className="h-6 w-px shrink-0 bg-border" />

@@ -48,7 +48,7 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 
 Where the bar is drawn, every screen but Home's ends 104 above the window's foot, the bar's strip; Home's own screens scroll under the pill.
 
-The left strip of tiles is never drawn under 768. The ways between screens on a phone are the landing, the bottom bar's tabs (which only reach Home's four addresses), a file you open, and the main menu where a screen draws its wave mark.
+The switcher is never drawn under 768. The ways between screens on a phone are the landing, the bottom bar's tabs (which only reach Home's four addresses), a file you open, and the main menu where a screen draws its wave mark.
 
 ## How the stacked layout works
 
@@ -74,7 +74,7 @@ From the code and the 390 run:
 | Save from the file view | The draft is off there |
 | Leave a comment | The rail opens empty; nothing stores comments |
 | See Activity or Mirror content | Both are empty states, nothing is behind them |
-| Use the left strip of tiles | Not drawn under 768 |
+| Use the switcher | Not drawn under 768 |
 | Reach Library, Media, Monitor, Write, Type or Tuner from the tabs | The four tabs lead to Home's addresses; reach them from the landing's cards (Library and Media have none), a file you open, or the address |
 
 Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They draw, and have no phone layout of their own.
@@ -95,7 +95,7 @@ Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They dr
 
 - The desk-only card is `src/editor/app/GatePhone.jsx`; the phone's places are `PHONE_SPACES` in `src/editor/nav/spaces.js` (plan 80 1.2, his word 2026-12-02). In the table, the card rows are drawn by `GatePhone`.
 - "Draws" meant `scrollWidth` 390 in the 390 by 844 run.
-- The bar's strip: `src/editor/kolbox.css`, `body:has([data-mobile-tab-bar])`. The left strip: `Switcher` returns null, `src/editor/KolboxView.jsx:78`.
+- The bar's strip: `src/editor/kolbox.css`, `body:has([data-mobile-tab-bar])`. The switcher: `Switcher` returns null, `src/editor/KolboxView.jsx:101`.
 - Stacked frame: `src/editor/shell/frame/EditorShell.jsx:16`, rails up to `max-h-[50dvh]` (plan 79 1.1). Touch size: `--kol-kolbox-ctl` set on body, UI text `--kol-ui-text` set on the root where kol-theme resolves it, both in `src/editor/kolbox.css` (plan 79 1.2). One card over the canvas (plan 79 1.3).
 - Randomiser layout: `src/editor/randomiser/Screens.jsx:24`, `(max-width: 767px), (pointer: coarse)`.
 - The 768 to 1023 card: `GateNarrow.jsx`. The view-only file is `ScreenFile`.

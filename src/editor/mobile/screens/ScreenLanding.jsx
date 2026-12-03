@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import SplitButton from '../../ui/SplitButton.jsx'
-import TileButton from '../../ui/TileButton.jsx'
+import { ButtonSplit, ToolRailSlot } from '@kolkrabbi/kol-component'
 import MenuMain, { appRows } from '../../ui/MenuMain.jsx'
 import MobileScreen from '../MobileScreen.jsx'
 import AppCarousel from './AppCarousel.jsx'
@@ -16,8 +15,8 @@ import { CHROMES, libraryList } from '../../library/files.js'
    or one of the Library's lists (Editor, Labs, Randomiser, Morph); a list with groups gets a second picker for the
    group. A library card is the file's own cover and name, and opens it as the Library does.
    All three controls are one size, the split button's (his, 2026-11-28: "use this goddamn size everwhere"): 32 high
-   tiles with 24 glyphs. Home and the two arrows are TileButton (ui/TileButton.jsx), the arrows two tiles 1 apart, as
-   the split button's halves stand. Top right is fxr's own SplitButton (ui/SplitButton.jsx, the kind he
+   tiles with 24 glyphs. Home and the two arrows are KOL's ToolRailSlot (variant action, filled), the arrows two tiles 1 apart, as
+   the split button's halves stand. Top right is KOL's ButtonSplit, variant action (fxr's SplitButton until plan 90 4.9; the kind he
    asked for, on Figma's Present button): its main half opens the centre card (Enter does too), its arrow opens the
    menu of what the row holds, the pick ticked; a list with groups has them as its submenu.
    Escape always works: back to where he came from, or Home when there is nowhere to go back to. The arrow keys step. */
@@ -67,12 +66,12 @@ export default function ScreenLanding({ desk = false }) {
       {/* the mark, as on every screen (his, 2026-11-28: "home should just open same as [the main menu] and use wave
           logo"): the wave opens the main menu, whose first row is Home */}
       <div className="absolute top-5 left-5 z-20" data-landing-mark>
-        <TileButton ref={mark} filled icon="wave" label="Main menu" active={menuOpen} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} />
+        <ToolRailSlot ref={mark} variant="action" filled iconSize={18} icon="wave" label="Main menu" active={menuOpen} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} />
         <MenuMain anchor={mark} open={menuOpen} onClose={() => setMenuOpen(false)} app={appRows({ mode: 'home' })} />
       </div>
       <div className="absolute bottom-5 left-5 z-20 flex gap-px" data-landing-arrows>
-        <TileButton filled icon="chevron-left" glyph={12} label="Previous" join="left" onClick={() => api.current?.step(-1)} />
-        <TileButton filled icon="chevron-right" glyph={12} label="Next" join="right" onClick={() => api.current?.step(1)} />
+        <ToolRailSlot variant="action" filled icon="chevron-left" iconSize={12} label="Previous" join="right" onClick={() => api.current?.step(-1)} />
+        <ToolRailSlot variant="action" filled icon="chevron-right" iconSize={12} label="Next" join="left" onClick={() => api.current?.step(1)} />
       </div>
       {/* where the row is (his, 2026-11-28: "can we get a breadcrumb bottom right? in mono?"): what it holds, the group,
           and the card in the centre, the last in the ink */}
@@ -85,7 +84,7 @@ export default function ScreenLanding({ desk = false }) {
         ))}
       </div>
       <div className="absolute top-5 right-5 z-20" data-landing-pick>
-        <SplitButton filled icon="play" glyph={32} shift={1} label="Open" onClick={() => api.current?.open()} menuLabel="Show" groups={menu} />
+        <ButtonSplit variant="action" filled iconOnly="play" iconSize={32} aria-label="Open" tooltip="Open" onClick={() => api.current?.open()} menuLabel="Show" onSelect={(r) => r.run?.()} groups={menu} />
       </div>
     </>
   )

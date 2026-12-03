@@ -1,6 +1,5 @@
-import { ButtonGroup, Dropdown, FieldPair } from '@kolkrabbi/kol-component'
+import { ButtonGroup, Dropdown, FieldPair, OriginPicker } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
-import OriginPicker from './OriginPicker.jsx'
 import { autoLayoutOf } from '../../compose/autoLayout.js'
 import { Act, Field } from './parts.jsx'
 

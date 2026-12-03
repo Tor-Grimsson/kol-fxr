@@ -68,13 +68,47 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 Tickets this ledger does **not** govern — each row names the destination ledger
 that does. The **Remainder** is this repo's to do; the state is theirs to report.
-Fifty-six went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
+Seventy-three went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
 last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/INDEX.md`).
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🔵 | [CommandOverlayKolboxSizes](outbox/CommandOverlayKolboxSizes.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [TabsDocumentCloseLabelAndMiddlePress](outbox/TabsDocumentCloseLabelAndMiddlePress.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [SwatchStackLabelsAndSquareChips](outbox/SwatchStackLabelsAndSquareChips.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [MediaTilePickAspectAndName](outbox/MediaTilePickAspectAndName.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [ButtonIconOnlyOutlineKolbox](outbox/ButtonIconOnlyOutlineKolbox.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [ButtonSplitMenuGroups](outbox/ButtonSplitMenuGroups.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [InputBareNarrowAndUnit](outbox/InputBareNarrowAndUnit.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [OptionRowLeadingReachable](outbox/OptionRowLeadingReachable.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [AccountMenuCompactShowNameCaret](outbox/AccountMenuCompactShowNameCaret.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [BreadcrumbTopBarSize](outbox/BreadcrumbTopBarSize.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [ToolRailSlotToComponent](outbox/ToolRailSlotToComponent.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
+| 🔵 | [TabsDocumentTrailingSlot](outbox/TabsDocumentTrailingSlot.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [MediaTileNameInsideColumn](outbox/MediaTileNameInsideColumn.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [OptionRowFitsControl24](outbox/OptionRowFitsControl24.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [InputBareUnitQuiet](outbox/InputBareUnitQuiet.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [ToolRailSlotFilledAndGlyphSize](outbox/ToolRailSlotFilledAndGlyphSize.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [IconFramePaletteColorAnd16](outbox/IconFramePaletteColorAnd16.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90); none |
+| 🔵 | [TagDismissNamedAndReachable](outbox/TagDismissNamedAndReachable.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [AvatarSize24RingRemove](outbox/AvatarSize24RingRemove.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [ButtonControlSize32](outbox/ButtonControlSize32.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [MenuTriggerLeadingAndMenuHead](outbox/MenuTriggerLeadingAndMenuHead.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [OptionRowKolboxSelectedAndDescription](outbox/OptionRowKolboxSelectedAndDescription.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [IconToggle2xsAccentTone](outbox/IconToggle2xsAccentTone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [InputIconGapAndBareVariant](outbox/InputIconGapAndBareVariant.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [AccountMenuShowsName](outbox/AccountMenuShowsName.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [MediaTilePickVariant](outbox/MediaTilePickVariant.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [ButtonFieldVariant](outbox/ButtonFieldVariant.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [TabsDocumentPinnedTabAndDragRegion](outbox/TabsDocumentPinnedTabAndDragRegion.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [TabsRowVerticalWithNote](outbox/TabsRowVerticalWithNote.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [BreadcrumbPart](outbox/BreadcrumbPart.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [SwatchStackPickPerChip](outbox/SwatchStackPickPerChip.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9, by its follow-up ticket); none |
+| 🔵 | [SliderStopsGradient](outbox/SliderStopsGradient.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [ButtonGripPart](outbox/ButtonGripPart.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
+| 🔵 | [CloseButtonOverMedia](outbox/CloseButtonOverMedia.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 W4); none |
 | 🔵 | [FigmaFileSetupFxrKol](outbox/FigmaFileSetupFxrKol.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none |
-| 🔵 | [LibraryKolboxBehindCode](outbox/LibraryKolboxBehindCode.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | when it returns: the transport field, icon sizes, the dock shadow in `fxr--kol` |
+| 🔵 | [LibraryKolboxBehindCode](outbox/LibraryKolboxBehindCode.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — returned 2026-12-03, closed on his ruling (the library has no kolbox masters) |
 | 🔵 | [TooltipUnderOpenLayer](outbox/TooltipUnderOpenLayer.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
 | 🔵 | [KolboxPromptFieldText](outbox/KolboxPromptFieldText.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
 | 🔵 | [FolderSolidIcon](outbox/FolderSolidIcon.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
@@ -85,25 +119,15 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 🔵 | [KolboxInputPlainTextField](outbox/KolboxInputPlainTextField.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🔵 | [KolboxTooltipDelayAndSize](outbox/KolboxTooltipDelayAndSize.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🔵 | [KolboxAccentBlueAndSecondary](outbox/KolboxAccentBlueAndSecondary.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🟢 | [FloatFoldBothSidesGrey](outbox/FloatFoldBothSidesGrey.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-03 — kol-component 0.333.0 · kol-shell 0.100.0 | none — adopted, both floats fold either way on the grey tab |
-| ⚫ | [FloatsRailOverlaysShadow](outbox/FloatsRailOverlaysShadow.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | ⚫ `withdrawn` 2026-11-03 — done in fxr | none |
-| 🟢 | [FloatsOverlayNoBands](outbox/FloatsOverlayNoBands.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-03 — kol-shell 0.99.3 | none — bumped; Labs at 390: stage top 0, floats over it. Phone check is the user's |
-| 🟢 | [HubHomeSignedOutPinned](outbox/HubHomeSignedOutPinned.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-03 — kol-shell 0.99.2 | none — bumped (now 0.99.3); Home at 390: box fixed, 844, no scroll. Home-screen check is the user's |
 | 🟢 | [LoaderIsTheLine](outbox/LoaderIsTheLine.md) | **kol-atlas** — `~/dev/projects/kol-atlas/lobby/INDEX.md` | 🟢 `closed` 2026-11-02 | none |
 | 🟢 | [LoaderAppIntro](outbox/LoaderAppIntro.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-11-01 — kol-component 0.331.0 · kol-framework 0.69.0 · kol-shell 0.99.0 | none — Atlas's swap filed as LoaderIsTheLine |
-| 🟢 | [RailDragHoldsWidth](outbox/RailDragHoldsWidth.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.327.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [OriginPicker](outbox/OriginPicker.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.329.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [BezierPathEditor](outbox/BezierPathEditor.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.330.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [ParamBindDot](outbox/ParamBindDot.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.330.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [FunctionPlot](outbox/FunctionPlot.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.330.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [ItemList](outbox/ItemList.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.330.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🟢 | [ColorPickerPopoverExtras](outbox/ColorPickerPopoverExtras.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-component 0.330.0 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🟢 | [FloatsOwnItems](outbox/FloatsOwnItems.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-shell 0.98.0 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🟢 | [PhoneTwoFloatLayout](outbox/PhoneTwoFloatLayout.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-shell 0.97.0 · kol-theme 0.207.0 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🟢 | [HomeDockRound4](outbox/HomeDockRound4.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-shell 0.95.0 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🔵 | [GrowthLineIntro](outbox/GrowthLineIntro.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-10-31 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🔵 | [HubHomeFloatSurface](outbox/HubHomeFloatSurface.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-10-31 | none — answered 2026-11-29, plan 76 (see the stub) |
-| 🟢 | [HomeDockShadow](outbox/HomeDockShadow.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-31 — kol-shell 0.91.3 | none — adopted 2026-10-31 |
 | 🔵 | [SignedOutStageStill](outbox/SignedOutStageStill.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-10-30 | none — fxr's own HomeStage already holds both fixes |
 | 🟠 | [FloatingStyleAndSignInDemos](outbox/FloatingStyleAndSignInDemos.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟠 `addressed` 2026-10-31 — kol-shell 0.92.0 | none — adopted 2026-10-31 |
 | 🟢 | [HubSignedOutGutterAndSeams](outbox/HubSignedOutGutterAndSeams.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-10-29 — kol-shell 0.90.0 | none — adopted 2026-10-29 |
@@ -201,6 +225,13 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | Date | Event |
 |---|---|
+| 2026-12-03 | **6 returns adopted** (kol-component 0.404.0, kol-theme 0.248.0): the last 7 gap hits swapped (`pnpm controls` gap 0) and the kind colour tile drawn (plan 90 3.8) |
+| 2026-12-03 | **1 ticket filed to kol-ds-ui** (plan 90 § 3.8): IconFramePaletteColorAnd16 |
+| 2026-12-03 | **11 returns adopted** (plan 90 4.9, kol-component 0.402.0, kol-theme 0.246.0): gap hits 23 to 7. **5 tickets filed to kol-ds-ui** for what still did not fit: TabsDocumentTrailingSlot, MediaTileNameInsideColumn, OptionRowFitsControl24, InputBareUnitQuiet, ToolRailSlotFilledAndGlyphSize |
+| 2026-12-03 | **11 tickets filed to kol-ds-ui** (plan 90 § 4.9, what the returns did not fit, and 3.5's overlay sizes measured in Figma): CommandOverlayKolboxSizes, TabsDocumentCloseLabelAndMiddlePress, SwatchStackLabelsAndSquareChips, MediaTilePickAspectAndName, ButtonIconOnlyOutlineKolbox, ButtonSplitMenuGroups, InputBareNarrowAndUnit, OptionRowLeadingReachable, AccountMenuCompactShowNameCaret, BreadcrumbTopBarSize, ToolRailSlotToComponent |
+| 2026-12-03 | **The 17 returns adopted** (plan 90 W4, kol-component 0.399.0, kol-theme 0.243.0): 9 whole, 6 in part, 2 not (`TabsDocumentPinnedTabAndDragRegion`, `SwatchStackPickPerChip`: KOL's names differ from fxr's); what is left waits on his word, plan 90 4.9 |
+| 2026-12-03 | **`TagDismissNamedAndReachable` filed to kol-ds-ui** (plan 90 gap 22); `ButtonControlSize32`, `OptionRowKolboxSelectedAndDescription` and `AccountMenuShowsName` amended (gaps 25, 23, the chip's size); gaps 21 and 24 struck as covered |
+| 2026-12-03 | **16 tickets filed to kol-ds-ui** — plan 90 § 1.3, the controls review's 20 gaps: `AvatarSize24RingRemove`, `ButtonControlSize32`, `MenuTriggerLeadingAndMenuHead`, `OptionRowKolboxSelectedAndDescription`, `IconToggle2xsAccentTone`, `InputIconGapAndBareVariant`, `AccountMenuShowsName`, `MediaTilePickVariant`, `ButtonFieldVariant`, `TabsDocumentPinnedTabAndDragRegion`, `TabsRowVerticalWithNote`, `BreadcrumbPart`, `SwatchStackPickPerChip`, `SliderStopsGradient`, `ButtonGripPart`, `CloseButtonOverMedia`; gap 4's dock slot struck (kol-shell `ToolRailSlot`) |
 | 2026-11-29 | **`FigmaFileSetupFxrKol` filed to kol-ds-ui** — a row for `fxr--kol` in the Figma file table (plan 78 W0) |
 | 2026-11-29 | **`LibraryKolboxBehindCode` filed to kol-ds-ui** — the library's kolbox masters behind the code (plan 78 W1.1) |
 | 2026-11-29 | **`TooltipUnderOpenLayer` filed to kol-ds-ui** — tips open beside a menu already open, 23 of 26 menus (plan 77 W9) |

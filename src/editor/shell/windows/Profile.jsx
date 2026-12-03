@@ -42,12 +42,7 @@ export default function Profile() {
       <LabeledControl variant="kolbox" horizontal label="Picture" labelWidth={160}>
         <div className="flex min-w-0 flex-1 items-center gap-2" data-profile-picture>
           {account.avatar
-            ? (
-              <button type="button" aria-label="Remove picture" className="group relative cursor-pointer rounded-full" onClick={() => run(() => updateAccount({ avatar: null }))}>
-                <Avatar size="sm" initial="" src={account.avatar} alt={account.name} />
-                <span className="absolute inset-0 flex items-center justify-center rounded-full bg-dim text-text opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"><Icon name="x" /></span>
-              </button>
-            )
+            ? <Avatar size="sm" initial="" src={account.avatar} alt={account.name} removeLabel="Remove picture" onRemove={() => run(() => updateAccount({ avatar: null }))} />
             : <Icon name="user" />}
           <Button variant="kolbox" onClick={() => fileRef.current?.click()}>Upload</Button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={pickAvatar} />

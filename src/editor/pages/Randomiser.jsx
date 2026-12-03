@@ -14,9 +14,8 @@ import { randomGenerate } from '../generate/labsGenerate'
 import { randomSeed } from '../labs/engine.js'
 import Providers from '../app/Providers.jsx'
 import MenuMain, { appRows } from '../ui/MenuMain.jsx'
-import Icon from '../ui/Icon.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
-import { Tooltip } from '@kolkrabbi/kol-component'
+import { Button } from '@kolkrabbi/kol-component'
 
 /* The Randomiser (round 4, W11): the real MobileView (packages/design-editor/src/editor/mobile/MobileView.jsx), its
    flow and rules, in kolbox's kit, on the engine through this screen's own providers. His ruling: a simplified Labs,
@@ -219,20 +218,17 @@ function Body() {
       {pickerOpen && <SourceScreen layer={active} onBack={restart} />}
       {/* the phone's way to the main menu: on a wide screen RailSwitcher's mark is (plan-2026-11-20 W1.1), under 768
           the switcher steps aside and this mark, the retired top rail's, stays over the stage's corner */}
-      <Tooltip variant="kolbox" asChild label="Main menu">
-      <button
+      <Button
         ref={markRef}
-        type="button"
+        variant="accent"
+        iconOnly="wave"
         aria-label="Main menu"
         aria-haspopup="menu"
         aria-expanded={mainOpen}
         onClick={() => setMainOpen((o) => !o)}
         data-mark
-        className="fixed top-3 left-3 z-[60] inline-flex size-(--kol-kolbox-ctl) shrink-0 items-center justify-center rounded-control bg-accent text-on-accent outline-none hover:brightness-110 focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-accent md:hidden"
-      >
-        <Icon name="wave" />
-      </button>
-      </Tooltip>
+        className="fixed top-3 left-3 z-[60] md:hidden"
+      />
       <MenuMain anchor={markRef} open={mainOpen} onClose={() => setMainOpen(false)} app={appRows({ mode: 'randomiser' })} />
       <ModalSearchHost mode="randomiser" />
       <WindowMediaPickerHost />

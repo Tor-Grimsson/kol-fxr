@@ -21,6 +21,14 @@ const BASE = [
   /* the search window and the full-screen shell are standard, so the DS's (his, 2026-11-28: "this is pretty standard.
      we shouldnt have to have the window even"); fxr's copies of 5.1 are retired */
   'CommandOverlay', 'ShellSearchOverlay', 'FullscreenOverlay', 'MediaLibrary',
+  /* plan 90 2.1 (his ruling 2026-12-03: every control is KOL's): plan 64's four copies went back, and the swaps' parts */
+  'IconToggle', 'Link', 'MenuTrigger', 'AccountMenu', 'OriginPicker', 'ParamBindDot', 'SettingsDisclosure', 'StepList',
+  /* gaps 21 and 24, struck by the ticket pass: the docs' copy, and plan 64's TreeRow copy back to KOL's */
+  'CopyButton', 'TreeRow',
+  /* plan 90 W4: the parts the 17 tickets shipped (kol-component 0.396.0 to 0.399.0) */
+  'Breadcrumb', 'ButtonGrip', 'IconFrame', 'ToolRailSlot', 'MediaTile', 'MenuHead', 'OptionRow', 'SliderStops', 'Tag',
+  /* plan 90 4.9: the second return (kol-component 0.402.0) */
+  'SwatchStack', 'TabsDocument',
 ]
 /* kol-controls is not a dependency (kol-hardware replaced it); it stays listed because a comment in
    monitor/modules/parametric/Fader.jsx quotes its old import, which this scan reads as one (plan 77) */

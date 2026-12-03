@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { findLayerDeep, LAYER_EFFECTS, layerEffectsOf, makeEffect, useComposeState, useLayerEdit } from '../engine.js'
 import { ParamList } from '../../labs/Params.jsx'
-import { Button, Input, ModalDialog, ToggleCheckbox, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Input, ModalDialog, OptionRow, ToggleCheckbox, Tooltip } from '@kolkrabbi/kol-component'
 
 /* Layer Effects, as the real ModalLayerEffects: the ten effects always listed, each with its on/off; add and remove on
    the five that stack; the selected row's controls on the right (the kit's AutoControls, ParamList); Move up and Move
@@ -94,19 +94,19 @@ function Window({ layer, palette, onClose }) {
               const on = !!r.e && r.e.enabled !== false
               const active = row === r
               return (
-                <div key={id} role="option" aria-selected={active} onClick={() => setSel(id)} data-effect-row={r.def.id}
-                  className={`flex h-control shrink-0 cursor-pointer items-center gap-1 rounded-control pr-1 text-label ${active ? 'bg-field text-text' : 'text-muted hover:bg-field hover:text-text'}`}>
-                  <span onClick={(ev) => ev.stopPropagation()} className="inline-flex">
-                    <ToggleCheckbox variant="kolbox" aria-label={`${r.def.label} on`} checked={on} onChange={() => toggle(r)} />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate">{r.def.label}</span>
-                  {r.def.stack && (
+                <OptionRow key={id} size="xs" height={24} role="option" aria-selected={active} active={active} onClick={() => setSel(id)} data-effect-row={r.def.id} className="shrink-0"
+                  leadingLabelled leading={(
+                    <span onClick={(ev) => ev.stopPropagation()} className="inline-flex">
+                      <ToggleCheckbox variant="kolbox" aria-label={`${r.def.label} on`} checked={on} onChange={() => toggle(r)} />
+                    </span>
+                  )}
+                  label={r.def.label}
+                  trailing={r.def.stack && (
                     <span className="flex items-center" onClick={(ev) => ev.stopPropagation()}>
                       <Tooltip variant="kolbox" label={`Add ${r.def.label}`}><Button variant="kolbox" iconOnly="plus" aria-label={`Add ${r.def.label}`} onClick={() => add(r)}/></Tooltip>
                       <Tooltip variant="kolbox" label={`Remove ${r.def.label}`}><Button variant="kolbox" iconOnly="x" aria-label={`Remove ${r.def.label}`} disabled={!r.e} onClick={() => remove(r)}/></Tooltip>
                     </span>
-                  )}
-                </div>
+                  )} />
               )
             })}
           </div>

@@ -29,7 +29,7 @@ related:
   - "[[../15-tuner/08-files|Tuner files]]"
   - "[[../19-decks/01-a-deck-as-a-file|a deck]]"
   - "[[../01-frame/07-themes-and-roles|themes and roles]]"
-  - "[[../01-frame/01-app-strip-and-addresses|app strip and addresses]]"
+  - "[[../01-frame/01-app-strip-and-addresses|switcher and addresses]]"
 sources:
   - src/editor/library/
   - src/editor/files/

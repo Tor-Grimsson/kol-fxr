@@ -132,7 +132,7 @@ Run on the whole vault it prints findings as `file:line  rule  what`, then a cou
 | `links` | A wikilink or embed that resolves to nothing (`broken-link`), has no display text (`bare-link`), or a sibling in `related:` that does not list the doc back (`one-way-related`) |
 | `frontmatter` | A missing `title`, `type`, `status`, `updated` or `tags`; an unknown type or status; a tag outside the closed set or without `project/kol-fxr`; an H1 that is not the title; a playbook without `## N.` sections |
 | `structure` | A folder with docs and no `INDEX.md`; numbering with a gap or a repeat; a folder mixing subfolders and loose docs; a name that is not kebab-case with a number prefix |
-| `coverage` | A route, an app strip tile or a storage key named nowhere in the vault; a storage-map key that is in no file under `src/` (whole vault only) |
+| `coverage` | A route, a switcher tile or a storage key named nowhere in the vault; a storage-map key that is in no file under `src/` (whole vault only) |
 | `retired-word` | A middot, an emoji, an em or en dash as punctuation, "DS" for the design system, or a retired name from the script's own list, outside a research folder and a History section. Skipped entirely for a record kept as written (see below) |
 
 A record kept as written is a doc with `status: archived` whose filename starts with an ISO date (the three 2026-07 records in `18-research`). `dead-path` and `retired-word` skip it, because it describes the code of its day. Every other rule still reads it.
@@ -170,7 +170,7 @@ On each: the screen draws, one real action works (open a file, change a paramete
 |---|---|---|
 | A picture for him to look at | `_local/screenshots/` | numbered, kebab-case, in order (`144-tuner-effect-percent.png`); gitignored, because a picture can show an account's face |
 | A picture a doc needs | `docs/documentation/<section>/_assets/` | a copy, never a move; a descriptive name unique across the vault |
-| Scratch of a task: briefs, notes, verification output, working pictures | `_local/tmp/NNN-<what>/` | gitignored; may be emptied without looking; never the repo root |
+| Scratch of a task: briefs, notes, verification output, working pictures | `_local/tmp/NNN-<what>/` | gitignored; nothing is emptied from here, what can go moves to `_local/trash/` first on his word; never the repo root |
 | Code, assets and docs taken out of the tree | `_local/retired/NNN-<what>/` | gitignored; kept |
 
 ## 6. Nothing is deleted

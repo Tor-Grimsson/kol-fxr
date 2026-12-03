@@ -28,7 +28,7 @@ sources:
 
 # The screen
 
-Write is the kolbox frame (app strip, two rails) round one document. The left rail is the library, the right rail is Document and Page, the middle is a tool row over the page, and a footer sits under it. The same frame is worn by all formats; only the tool row and the writing surface change.
+Write is the kolbox frame (switcher, two rails) round one document. The left rail is the library, the right rail is Document and Page, the middle is a tool row over the page, and a footer sits under it. The same frame is worn by all formats; only the tool row and the writing surface change.
 
 ![[write-text-document.png]]
 *A new Text document on a dark theme.*

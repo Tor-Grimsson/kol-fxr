@@ -41,7 +41,7 @@ The Tuner's board and panels, used in place on one form that belongs to another 
 
 | Place | Opens from | Feeds in | Done writes |
 |---|---|---|---|
-| The Tuner screen | The Tuner tile, `#/tune` | A new form, a file, a handed form | Nothing to hand out: it saves as it goes |
+| The Tuner screen | The Tuner (main menu, Chromes), `#/tune` | A new form, a file, a handed form | Nothing to hand out: it saves as it goes |
 | A shape in the Editor | Effects, Tune | The shape's outline | The shape's Tune row |
 | A letter in Type | Tune in the letter section | The letter's outline | The letter's drawn outline |
 

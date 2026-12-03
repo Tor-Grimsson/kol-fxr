@@ -13,7 +13,7 @@
    versions, on Home and in the account as any file. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { Button, ButtonSplit, Dropdown, Menu, TabsRow, toast } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, Dropdown, MediaTile, Menu, TabsRow, toast } from '@kolkrabbi/kol-component'
 import EditorShell from '../editor/shell/frame/EditorShell.jsx'
 import { ToolRail } from '../editor/shell/frame/ToolRail.jsx'
 import Rail from '../editor/nav/Rail.jsx'
@@ -796,10 +796,10 @@ export default function TypeScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} className="size-8! text-text!" />} />
+      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} size="lg" iconSize={16} />} />
   )
   /* the section actions are bare 16 glyphs, as LeftRail's are */
-  const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4! text-text!" />
+  const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!" />
   const letters = [...new Set([...text].filter((c) => c.trim()))]
   /* the letter in work: inside it, it; on the string, the one picked there */
   const lit = depth === 'letter' ? focus : writeCh
@@ -830,11 +830,9 @@ export default function TypeScreen() {
                 {/* the set as tiles, each letter drawn as it stands, the one in work lit (plan 83, Glyphs' font view) */}
                 <nav className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-1" data-glyph-tiles>
                   {tiles.map(({ c, d, vb, state }) => (
-                    <button key={c} type="button" data-glyph-row={c} aria-pressed={c === lit} onClick={() => pickGlyph(c)}
-                      className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-sm p-1 text-text hover:bg-field aria-pressed:bg-(--fxr-accent-selected) aria-pressed:text-(--fxr-accent-on-selected)">
-                      <svg viewBox={vb} className="h-6 w-full" aria-hidden><path d={d} transform="scale(1 -1)" fill="currentColor" /></svg>
-                      <span className="flex items-center gap-0.5 font-mono text-[10px] leading-3">{c}<Mark state={state} /></span>
-                    </button>
+                    <MediaTile variant="pick" key={c} nameInside data-glyph-row={c} selected={c === lit} onClick={() => pickGlyph(c)}
+                      preview={<svg viewBox={vb} className="h-6 w-full" aria-hidden><path d={d} transform="scale(1 -1)" fill="currentColor" /></svg>}
+                      name={<span className="flex items-center gap-0.5">{c}<Mark state={state} /></span>} />
                   ))}
                 </nav>
               </LabeledControlSection>

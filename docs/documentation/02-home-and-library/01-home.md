@@ -19,6 +19,7 @@ related:
   - "[[../17-phone/INDEX|phone]]"
 sources:
   - src/editor/pages/Home.jsx
+  - src/editor/files/kindIcon.js
   - src/editor/ui/HomeRail.jsx
   - src/editor/ui/FileCard.jsx
   - src/editor/home/liveCovers.js
@@ -33,11 +34,11 @@ sources:
 
 # Home
 
-Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the app strip. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Home is a file system, as Figma's home is: on a desk it has no app strip, and the rail starts at the window's left edge.
+Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the switcher. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Home is a file system, as Figma's home is: on a desk it has no switcher, and the rail starts at the window's left edge.
 
 ## The Home menu
 
-The rail's title, Home, is a menu. It holds what is not a file:
+The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name and a chevron (KOL's `MenuTrigger` with an `Avatar`). Its menu is 232 wide, right under the button, headed by the mark at 40 with the name under it (KOL's `Menu` with `MenuHead`). It holds what is not a file:
 
 | Group | Rows |
 |---|---|
@@ -45,7 +46,7 @@ The rail's title, Home, is a menu. It holds what is not a file:
 | Elsewhere | Docs (`/docs`), Landing (the app carousel, `#/home/start`) |
 | Settings | Settings…, `⌘,` |
 
-A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
 
 ![[home-recents-grid.png]]
 *Home, Recents, grid view, on a fresh browser. The rail lists 10 places and the Starred group; the account chip is at its foot.*
@@ -76,19 +77,21 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 ## The kinds a file can be
 
-A file's kind is the screen that made it. The card's mark and the Type filter use these labels.
+A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A design file draws a pen nib, never a monitor.
 
-| Kind label | Place | Opens in |
-|---|---|---|
-| Editor | Designs | the Editor, `#/editor` |
-| Labs | Motion | the Editor, `#/editor` (see the note below) |
-| Morph | Motion | Morph, `#/morph` |
-| Randomiser | Motion | the Editor, `#/editor` (see the note below) |
-| Monitor | Patches | Monitor, `#/monitor/<id>` |
-| Write | Documents | Write, `#/write/<id>` |
-| Type | Type | the type lab, `#/type/<id>` |
-| Tuner | Tuner | the Tuner, `#/tune/<id>` |
-| Deck | Decks | Decks, `#/deck/<id>` |
+A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: design blue, motion and randomiser purple, morph teal, patch green, document neutral, type project red, tuned form orange, deck yellow. A folder keeps its own glyph and colour.
+
+| Kind label | Icon | Place | Opens in |
+|---|---|---|---|
+| Editor | `pen-nib` | Designs | the Editor, `#/editor` |
+| Labs | `keyframe` | Motion | the Editor, `#/editor` (see the note below) |
+| Morph | `swap` | Motion | Morph, `#/morph` |
+| Randomiser | `refresh` | Motion | the Editor, `#/editor` (see the note below) |
+| Monitor | `rack-h` | Patches | Monitor, `#/monitor/<id>` |
+| Write | `file-text` | Documents | Write, `#/write/<id>` |
+| Type | `type` | Type | the type lab, `#/type/<id>` |
+| Tuner | `drafting-compass` | Tuner | the Tuner, `#/tune/<id>` |
+| Deck | `presentation` | Decks | Decks, `#/deck/<id>` |
 
 Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type, Tuner and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
@@ -114,7 +117,11 @@ Tags and notes are held for the session only: the stored file has no field for t
 
 ## A file in the list
 
-The list's columns: Star, Name, Last modified, Created, Size, and the Settings and Delete buttons. Under 768 px Created gives way.
+The list's columns: Star, Name, Last modified, Created, Size; on a touch screen also the Settings and Delete buttons (with a mouse or trackpad they are in the right-click menu, as in Figma). Under 768 px Created gives way.
+
+**The star.** A starred file shows a solid star in the row's left column. An unstarred file shows none; hovering the row (or focusing it) shows the outline star there, and pressing it stars the file. Pressing a solid star unstars it.
+
+**Hover.** The row's hover fill has rounded corners and sits inside the list, 8 px in from its left edge and 32 px from its right.
 
 **Selecting.** A press selects one file. Shift + press selects a range from the last pressed. Cmd or Ctrl + press adds or takes one away. A drag over empty ground draws a band that selects what it crosses. A press on the ground clears. Delete or Backspace moves the selection to Trash.
 
@@ -126,15 +133,15 @@ A card is a 16:9 cover over a foot (grid view). Home and the Library use the sam
 |---|---|---|
 | Kind mark | top left of the cover | The kind's icon; its tooltip is the kind label |
 | Download | top right | Saves the file as one portable file named after it, with its media inside it as data. Open file reads it back |
-| Star | top right | Stars the file |
+| Star | top right | Solid on a starred file. An unstarred file shows none; hovering the card shows the outline star, and pressing it stars the file |
 | Name | foot | The file's name, "Untitled" when empty |
 | Date and size | foot | Last modified as `YYYY-MM-DD`, and the stored file's size |
-| Settings (cog) | foot, right | Opens the file rail |
-| Delete (trash) | foot, right | Moves the file to Trash, no confirm |
+| Settings (cog) | foot, right, touch screens only | Opens the file rail |
+| Delete (trash) | foot, right, touch screens only | Moves the file to Trash, no confirm |
 
-A double click or Enter opens the file. A right click opens the file menu: Rename, Duplicate, Move to, Star or Unstar, Delete.
+A double click or Enter opens the file. A right click opens the file menu: Rename, Settings, Duplicate, Move to, Star or Unstar, Delete (Rename and Settings for one file only). With a mouse or trackpad the menu is where Settings and Delete are; the Delete key works too.
 
-The **file rail** is the edge surface the cog opens, at the right. Read mode shows Name, Tags and Note when set, then Details: Date, Size, Chrome (the kind label), Layers, Aspect, Location (the folder). Its foot has Edit (Done editing), Download, Duplicate and Delete. Edit mode makes Name, Tags, Note and Cover (Upload image) editable. Escape closes it.
+The **file rail** is the edge surface Settings (the menu row or the cog) opens, at the right. Read mode shows Name, Tags and Note when set, then Details: Date, Size, Chrome (the kind label), Layers, Aspect, Location (the folder). Its foot has Edit (Done editing), Download, Duplicate and Delete. Edit mode makes Name, Tags, Note and Cover (Upload image) editable. Escape closes it.
 
 ### Where a cover comes from
 
@@ -183,7 +190,7 @@ Keys: left and right arrows step, Enter opens the centre card, Escape goes back 
 
 ## Build notes
 
-The landing page is `src/landing/Landing.jsx` and the door before it `src/landing/boot.js`, loaded by `src/main.jsx`; see [[../01-frame/01-app-strip-and-addresses|app strip and addresses]] for the rule and the demo's sandbox. Home at the plain address: `KolboxView.jsx` routes an empty hash to `/home` and `tidy()` writes `#/home` back as the plain address.
+The landing page is `src/landing/Landing.jsx` and the door before it `src/landing/boot.js`, loaded by `src/main.jsx`; see [[../01-frame/01-app-strip-and-addresses|switcher and addresses]] for the rule and the demo's sandbox. Home at the plain address: `KolboxView.jsx` routes an empty hash to `/home` and `tidy()` writes `#/home` back as the plain address.
 
 The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monitor`, `write`, `type` and `tune`. The stored vector cover is `coverSvg`, captured for the Editor by `src/editor/compose/useComposeFile.js`; the stored raster is `thumb`. The card is `src/editor/ui/FileCard.jsx`. The download is `<name>.kol.json`. `?open=<id>` is read once on mount. The screen is `src/editor/pages/Home.jsx`.
 
@@ -192,10 +199,11 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
+| `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
 | `src/editor/ui/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
 | `src/editor/ui/FileCard.jsx` | The card |
 | `src/editor/layout/Table.jsx` | The list view |
-| `src/editor/home/RailFile.jsx` | The file rail the cog opens |
+| `src/editor/home/RailFile.jsx` | The file rail Settings opens |
 | `src/editor/home/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions |
 | `src/editor/home/samples.js` | The 14 example files seeded once |
 | `src/editor/home/liveCovers.js` | Covers drawn on the spot |

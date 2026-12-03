@@ -22,7 +22,7 @@ const VIRTUAL_LABELS = { stagecv: 'Stage CV', monitor: 'Monitor' }
 const portOptions = (ports) => Object.entries(ports || {}).map(([port, meta]) => ({ value: port, label: `${port}, ${meta?.type || '?'}` }))
 const placeholder = (label) => [{ value: '', label }]
 /* the section's quiet glyph actions, as the Editor's left rail draws them (ui/LeftRail.jsx `action`) */
-const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4! text-text!" />
+const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!" />
 
 function PatchTable({ rows, adding }) {
   const { modulesRef } = useModuleRegistry()

@@ -3,9 +3,8 @@ import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { Button, ButtonGroup, Dropdown, FieldPair, Input, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, Menu, OptionRow, ParamBindDot, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
-import ParamBindDot from '../params/ParamBindDot'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 
@@ -70,7 +69,7 @@ export function BindDot({ param, layer, setProp }) {
     ...srcs.filter((s) => !isGamepadSource(s.id)).map((s) => ({ value: s.id, label: s.label.replace(/ \u00b7 /g, ', ') })),
     ...(firstPad ? [{ value: firstPad.id, label: 'Joystick' }] : []),
   ]
-  /* the dot and its menu are ParamBindDot's kolbox look (W31.2 batch 5); the binding stays here */
+  /* the dot and its menu are KOL's ParamBindDot (plan 90 2.1); the binding stays here */
   return (
     <ParamBindDot variant="kolbox" bound={bound} label={param.label ?? param.key} minWidth={220}
       tooltip={bound ? `Modulated (${mode}) — shape it in the Animation tab` : 'Modulate'}
@@ -371,12 +370,9 @@ function ModulationEditor({ layer, param, setProp }) {
           </LabeledControl>
           <ExprPlot expr={exprStr} />
           <div className="flex flex-col">
+            {/* KOL's OptionRow (plan 90 4.4): the code its label, its words the hint */}
             {EXPR_EXAMPLES.map((ex) => (
-              <button key={ex.code} type="button" onClick={() => patchTransform({ expr: ex.code })}
-                className="flex h-6 items-center gap-2 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent">
-                <span className="min-w-0 flex-1 truncate font-mono text-value text-text">{ex.code}</span>
-                <span className="shrink-0 text-help text-muted">{ex.desc}</span>
-              </button>
+              <OptionRow key={ex.code} as="button" size="xs" label={ex.code} hint={ex.desc} onClick={() => patchTransform({ expr: ex.code })} />
             ))}
           </div>
         </>

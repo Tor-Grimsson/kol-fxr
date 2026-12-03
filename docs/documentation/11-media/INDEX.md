@@ -25,7 +25,7 @@ related:
 
 # Media
 
-Media is a picture, a clip or the camera. The **Media screen** (`#/media`, the third tile in the app strip) lists the media buckets and does nothing else. In the Editor a picture or clip is a paint on a rectangle, put there by the Fill picker, by Insert image, by dropping a file, or by the media picker window. The files come from Kolkrabbi's buckets through one client package and a same-origin `/media` rewrite.
+Media is a picture, a clip or the camera. The **Media screen** (`#/media`, opened from the main menu's Chromes row) lists the media buckets and does nothing else. In the Editor a picture or clip is a paint on a rectangle, put there by the Fill picker, by Insert image, by dropping a file, or by the media picker window. The files come from Kolkrabbi's buckets through one client package and a same-origin `/media` rewrite.
 
 | Doc | What it covers |
 |---|---|

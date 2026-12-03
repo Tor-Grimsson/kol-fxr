@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Dropdown, Input, Tooltip, useGrabEdge, floatSurfaceClass } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, IconToggle, Input, Tooltip, useGrabEdge, floatSurfaceClass } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { useComposeState } from '../compose/state'
 import { rowLabelForLayer as labelForLayer } from '../compose/labels'   /* the LayerStack's row name — a named layer by its name */
@@ -93,21 +93,6 @@ const iconFor = (type) => TYPE_ICONS[type] ?? 'rectangle'
 const secs = (frac, len) => `${(frac * len).toFixed(2)}`
 /* the marker's readout: seconds and hundredths in the loop, `04:12` */
 const timecode = (sec) => `${String(Math.floor(sec)).padStart(2, '0')}:${String(Math.floor((sec % 1) * 100)).padStart(2, '0')}`
-
-/* a float control: an icon on oq ink, the float focus ring, lit when `on`; a `toggle` reports its state */
-function IconButton({ name, label, on = true, toggle = false, size = 14, onClick, disabled, className = '' }) {
-  return (
-    <Tooltip label={label} asChild>
-      <button
-        type="button" aria-label={label} aria-pressed={toggle ? on : undefined} disabled={disabled}
-        onClick={onClick}
-        className={`flex items-center justify-center shrink-0 rounded cursor-pointer outline-none focus-visible:shadow-[var(--kol-float-focus)] disabled:opacity-40 disabled:cursor-default ${on ? 'text-oq-96' : 'text-oq-48'} ${className}`.trim()}
-      >
-        <IconLoader name={name} size={size} />
-      </button>
-    </Tooltip>
-  )
-}
 
 /* ── the lane: what a layer carries, on the loop's window ── */
 function KeyLane({ track, view, selected, setSelected, writeKeys, lit }) {
@@ -244,12 +229,12 @@ function LayerLabel({ layer, name, sub, lit, select, toggleLayer, toggleLayerLoc
       {!sub && <span className="flex shrink-0 text-oq-64" aria-hidden="true"><IconLoader name={layer ? layer.icon ?? iconFor(layer.type) : 'layers'} size={14} /></span>}
       <span className={`kol-float-label truncate flex-1 min-w-0 ${sub ? 'text-fg-64' : 'text-emphasis'}`}>{name}</span>
       {fold && (
-        <IconButton name="chevron-down" size={12} label={fold.folded ? 'Show the morph’s tracks' : 'Hide the morph’s tracks'} onClick={(e) => { e.stopPropagation(); fold.toggle() }} className={fold.folded ? '-rotate-90' : ''} />
+        <Button tone="ghost" quiet size="xs" iconOnly="chevron-down" aria-label={fold.folded ? 'Show the morph’s tracks' : 'Hide the morph’s tracks'} onClick={(e) => { e.stopPropagation(); fold.toggle() }} className={fold.folded ? '-rotate-90' : ''} />
       )}
       {layer && !sub && (
         <>
-          <IconButton name={layer.visible === false ? 'eye-off' : 'eye-on'} size={12} label={layer.visible === false ? 'Show layer' : 'Hide layer'} toggle on={layer.visible !== false} onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id) }} />
-          <IconButton name={layer.locked ? 'lock' : 'unlock'} size={12} label={layer.locked ? 'Unlock layer' : 'Lock layer'} toggle on={!!layer.locked} onClick={(e) => { e.stopPropagation(); toggleLayerLock(layer.id) }} />
+          <IconToggle size="xs" icon={layer.visible === false ? 'eye-off' : 'eye-on'} label={layer.visible === false ? 'Show layer' : 'Hide layer'} pressed={layer.visible !== false} onClick={(e) => { e.stopPropagation(); toggleLayer(layer.id) }} />
+          <IconToggle size="xs" icon={layer.locked ? 'lock' : 'unlock'} label={layer.locked ? 'Unlock layer' : 'Lock layer'} pressed={!!layer.locked} onClick={(e) => { e.stopPropagation(); toggleLayerLock(layer.id) }} />
         </>
       )}
     </div>
@@ -643,16 +628,16 @@ export function TimelineRail({ surface = 'solid', title, count = 0, onAdd, mode 
           <span className="flex text-oq-96" aria-hidden="true"><IconLoader name="layers" size={14} /></span>
           <span className="kol-float-panel text-emphasis whitespace-nowrap">{title}</span>
           <span className="kol-float-label text-meta whitespace-nowrap">{count} {count === 1 ? 'layer' : 'layers'}</span>
-          <IconButton name="plus" label="Add a key at the head" disabled={!onAdd} onClick={onAdd} />
+          <Button tone="ghost" quiet size="xs" iconOnly="plus" aria-label="Add a key at the head" disabled={!onAdd} onClick={onAdd} />
         </div>
         <div className="flex items-center gap-[18px]">
           <span className="kol-float-label text-fg-64">{mode}</span>
-          <IconButton name="overlap" label={looping ? 'Loop off' : 'Loop on'} toggle on={looping} onClick={onLoop} />
-          <IconButton name="cap-round" label="Fit the loop" on={zoom !== 1} onClick={onFit} />
+          <IconToggle size="xs" icon="overlap" label={looping ? 'Loop off' : 'Loop on'} pressed={looping} onClick={onLoop} />
+          <Button tone="ghost" quiet size="xs" iconOnly="cap-round" aria-label="Fit the loop" onClick={onFit} />
           <Tooltip label="Zoom the lanes" asChild>
-            <button type="button" onClick={onZoom} className="kol-float-timecode text-emphasis leading-none cursor-pointer rounded outline-none focus-visible:shadow-[var(--kol-float-focus)]">{zoom * 100}%</button>
+            <Button tone="ghost" size="xs" onClick={onZoom}>{zoom * 100}%</Button>
           </Tooltip>
-          <IconButton name="nav-create" label={expanded ? 'Fit the timeline to its lanes' : 'Expand the timeline'} on={expanded} onClick={onExpand} />
+          <Button tone="ghost" quiet size="xs" iconOnly="nav-create" aria-label={expanded ? 'Fit the timeline to its lanes' : 'Expand the timeline'} onClick={onExpand} />
         </div>
       </div>
       {/* the ruler and the tracks share the head */}

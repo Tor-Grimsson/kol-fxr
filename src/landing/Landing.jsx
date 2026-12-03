@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { Button, useMediaQuery } from '@kolkrabbi/kol-component'
 import Icon from '../editor/ui/Icon.jsx'
 import ButtonMobile from '../editor/mobile/ButtonMobile.jsx'
-import { leaveToSignIn, signedIn, startDemo } from './boot.js'
+import { LANDING_PATH, leaveToSignIn, signedIn, startDemo } from './boot.js'
 
 /* THE LANDING (plan 86 1.0, his 2026-12-03: "we should have a landing page, saying, blablab this is fxr. and \"do you
    want a demo\""): what the plain address draws for someone signed out, with no app mounted. What fxr is, the apps'
@@ -60,7 +60,7 @@ export default function Landing() {
   useEffect(() => {
     const keep = new URLSearchParams()
     for (const k of ['signin', 'invite']) if (q.has(k)) keep.set(k, q.get(k))
-    const to = `/${keep.toString() ? `?${keep}` : ''}`
+    const to = `${LANDING_PATH}${keep.toString() ? `?${keep}` : ''}`
     if (window.location.pathname + window.location.search + window.location.hash !== to) window.history.replaceState(null, '', to)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -81,14 +81,14 @@ export default function Landing() {
   )
 
   return (
-    <div className="h-full overflow-y-auto bg-ground font-sans text-text antialiased" data-screen="landing-signed-out">
-      <header className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-5">
+    <div className="flex h-dvh flex-col overflow-hidden bg-ground font-sans text-text antialiased" data-screen="landing-signed-out">
+      <header className="mx-auto flex h-16 w-full max-w-[1200px] shrink-0 items-center gap-3 px-5">
         {mark}
         <span className="flex-1 text-title">fxr</span>
         <Act phone={phone} onClick={() => setSigningIn(true)}>Sign in</Act>
       </header>
-      <main className="mx-auto max-w-[1200px] px-5">
-        <section className="flex flex-col items-start gap-5 pt-12 pb-12 md:pt-20 md:pb-16">
+      <main className="mx-auto flex min-h-0 w-full max-w-[1200px] flex-1 flex-col px-5">
+        <section className="flex shrink-0 flex-col items-start gap-5 pt-4 pb-6 md:pt-10 md:pb-10">
           <h1 className="max-w-[16ch] text-[36px] leading-[40px] font-medium tracking-[-0.02em] md:text-[56px] md:leading-[60px]">Images, motion and type, made in the browser.</h1>
           <p className="max-w-[56ch] text-[16px] leading-6 text-muted">fxr is Kolkrabbi&rsquo;s own tool. A design editor, a bench for generative work and effects, a type lab, a rack of video modules and a writer, all on one library of files.</p>
           <div className="flex flex-wrap items-center gap-2 pt-2">
@@ -97,19 +97,19 @@ export default function Landing() {
           </div>
           <p className="text-help text-muted">The demo opens with 14 example files. Nothing you make in it is kept.</p>
         </section>
-        <section className="grid grid-cols-1 gap-x-4 gap-y-8 pb-16 sm:grid-cols-2 lg:grid-cols-3" aria-label="What is in it">
+        <section className="grid min-h-0 flex-1 grid-cols-3 grid-rows-2 gap-x-4 gap-y-4 pb-6 lg:grid-cols-6 lg:grid-rows-1" aria-label="What is in it">
           {STILLS.map((s) => (
-            <figure key={s.label} className="flex flex-col gap-3">
-              <img src={s.still} alt={`${s.label} in fxr`} loading="lazy" className="aspect-square w-full rounded-modal bg-panel object-cover" />
-              <figcaption className="flex flex-col gap-1">
+            <figure key={s.label} className="flex min-h-0 flex-col gap-3">
+              <img src={s.still} alt={`${s.label} in fxr`} loading="lazy" className="min-h-0 w-full flex-1 rounded-modal bg-panel object-cover" />
+              <figcaption className="flex shrink-0 flex-col gap-1">
                 <span className="font-mono text-[11px] leading-4 text-text uppercase">{s.label}</span>
-                <span className="text-label text-muted">{s.text}</span>
+                <span className="text-label text-muted max-md:hidden">{s.text}</span>
               </figcaption>
             </figure>
           ))}
         </section>
       </main>
-      <footer className="mx-auto max-w-[1200px] px-5 pb-10 text-help text-muted">Made by Kolkrabbi. Accounts are by invite.</footer>
+      <footer className="mx-auto w-full max-w-[1200px] shrink-0 px-5 pb-6 text-help text-muted">Made by Kolkrabbi. Accounts are by invite.</footer>
       {signingIn && <Suspense fallback={null}><SignIn onClose={closeSignIn} /></Suspense>}
     </div>
   )
