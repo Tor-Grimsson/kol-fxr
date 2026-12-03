@@ -218,6 +218,8 @@ Seven filters carry one setting that the effect card shows as **Preset**, above 
 | Dither (`dither`) | `palette` |
 | Lens | `type` |
 
+ASCII's character sets (`charset`, the Density algorithm) are `CHARSETS` in `src/filters/fxAscii.js`, the one list the looping ASCII field and the generate ASCII style also read: Classic, Extended, Blocks, Blocks fine, Minimal, Binary, Hex, Katakana, Strokes, Dots, Data, Glyphs. Since plan 88 (2026-12-03) it holds the generate style's old sets too.
+
 ## The second menu: Live Filters
 
 The menu bar's **Layer** menu has **Live Filters**, a submenu over the selected layer that adds the same filters in 13 groups of its own. A filter is listed once, with "…" after its label, and a check marks the ones already in the chain. **None** at the top clears the chain. One label differs from the Effects menu: `fx-blur` reads Gaussian Blur.

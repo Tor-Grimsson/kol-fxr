@@ -15,7 +15,8 @@
  */
 import { paramsFor, presetsOf, schemaFor, styleById } from '../../generate/index.js'
 import { REPEAT_DEFAULTS } from '../../generate/repeat.js'
-import { RAMPS, ASCII_FONTS, asciiFamily } from '../../generate/styles/ascii.js'
+import { ASCII_FONTS, asciiFamily, charsetOf, rampFor } from '../../generate/styles/ascii.js'
+import { CHARSETS } from '../../filters/fxAscii.js'
 import { letterFamily, OUTLINE_FAMILY_OPTIONS, FIELD_SCHEMA, MASK_SCHEMA, WARP_SCHEMA } from '../../generate/field.js'
 
 const opts = (...xs) => xs.map((x) => (typeof x === 'string' ? { value: x.toLowerCase(), label: x } : x))
@@ -234,8 +235,9 @@ const STYLE_SECTIONS = {
       slider('Glyph scale', 0.2, 2, { def: 1, bind: k('scale') }),
     ] },
     { title: 'Ramp', note: 'Dark to light', controls: [
-      text('Ramp', { def: ' .:-=+*#%@', id: 'ramp-text', bind: { get: (p) => (p.rampPreset ? RAMPS[p.rampPreset] : p.ramp), set: (v) => ({ ramp: v, rampPreset: '' }) } }),
-      select('Ramp presets', ['Standard', 'Blocks', 'Dense', 'Minimal'], { bind: kmap('rampPreset', [['standard', 'classic'], ['blocks', 'blocks'], ['dense', 'data'], ['minimal', 'dots']]) }),
+      text('Ramp', { def: ' .:-=+*#%@', id: 'ramp-text', bind: { get: (p) => (charsetOf(p) ? rampFor(p) : p.ramp), set: (v) => ({ ramp: v, charset: '' }) } }),
+      /* the ASCII effect's one list of character sets (plan 88 § 2.1) */
+      select('Ramp presets', CHARSETS.map(({ value, label }) => ({ value, label })), { bind: { get: charsetOf, set: (v) => ({ charset: v }) } }),
       toggle('Reverse ramp', { bind: k('reverse') }),
     ] },
   ] },

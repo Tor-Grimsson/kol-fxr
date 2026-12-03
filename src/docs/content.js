@@ -6,6 +6,7 @@
  * Routes: docs/documentation/14-type/01-the-screen.md is /docs/type/the-screen, a folder's INDEX is /docs/type, the
  * vault's own INDEX is /docs/index. The sections and each group's icon are SECTIONS below (plan 85 1.2, for his word). */
 import { processInlineMarkdown, splitFrontmatter } from '@kolkrabbi/kol-markdown'
+import { SPACES } from '../editor/nav/spaces.js'
 
 const RAW = import.meta.glob('/docs/documentation/**/*.md', { eager: true, query: '?raw', import: 'default' })
 /* the docs' pictures (each section's _assets), by file name, for `![[file|caption]]` */
@@ -71,6 +72,14 @@ export const GROUPS = SECTIONS.flatMap(([section, gs]) => gs.map(([slug, title, 
   return { slug, section, icon, title, description: pages[0]?.description || '', pages }
 })).filter((g) => g.pages.length)
 export const RAIL = GROUPS.flatMap((g) => g.pages)
+/* a doc's ```feature fence (plan 88 4.1, Names and icons): a screen by its address in the app's list of screens (SPACES,
+ * the strip's own list), or a part of the File screen by its rail group here; name, icon and address read from there */
+export function featureOf(id) {
+  const s = SPACES.find((x) => x.value === id)
+  if (s) return { label: s.label, icon: s.icon, address: `#${s.value}` }
+  const g = GROUPS.find((x) => x.slug === id && x.section === 'File')
+  return g ? { label: g.title, icon: g.icon, address: '#/editor' } : null
+}
 export const pageAt = (path) => ALL.find((p) => p.route === path.replace(/\/$/, ''))
 export const groupOf = (page) => GROUPS.find((g) => g.pages.includes(page))
 

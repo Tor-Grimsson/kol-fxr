@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Input, Menu, PopoverLayer, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, Input, Menu, PopoverLayer, Tooltip } from '@kolkrabbi/kol-component'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
 import AccountMenu from '../nav/AccountMenu.jsx'
@@ -124,7 +124,24 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
   )
 }
 
-export default function HomeRail({ account, accountMenu = [], search = '', onSearch, items = [], starred = [], recent }) {
+/* HOME'S HEAD (plan 88 1.2, Figma's workspace name): the title "Home" is a menu holding what is not a file, the screens
+   without files, Docs, the landing and Settings (`homeMenu`, its Menu groups); the account stays at the foot (1.4) */
+function HomeHead({ groups }) {
+  const at = useRef(null)
+  const [open, setOpen] = useState(false)
+  if (!groups?.length) return <RailHeader variant="kolbox" title="Home" />
+  return (
+    <div className="flex h-12 items-center px-2" data-rail-header data-home-head>
+      <span ref={at} className="flex">
+        <Button variant="kolbox" tone="ghost" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+          className="gap-1.5! px-2! text-section! text-text!" data-home-menu>Home<Icon name="chevron-down" /></Button>
+      </span>
+      <Menu variant="kolbox" aria-label="Home" anchor={at} open={open} onClose={() => setOpen(false)} onSelect={(r) => r.run?.()} groups={groups} />
+    </div>
+  )
+}
+
+export default function HomeRail({ account, accountMenu = [], homeMenu, search = '', onSearch, items = [], starred = [], recent }) {
   const [open, setOpen] = useState(true)
   const [panel, setPanel] = useState(false)
   const field = useRef(null)
@@ -139,7 +156,7 @@ export default function HomeRail({ account, accountMenu = [], search = '', onSea
     <Rail variant="kolbox"
       side="left"
       aria-label="Home"
-      header={<RailHeader variant="kolbox" title="Home" />}
+      header={<HomeHead groups={homeMenu} />}
       footer={(
         <div className="relative flex h-12 items-center gap-2 px-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border" data-rail-account>
           <Tooltip variant="kolbox" asChild label="Account">

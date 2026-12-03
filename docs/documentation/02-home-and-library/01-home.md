@@ -33,7 +33,19 @@ sources:
 
 # Home
 
-Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the app strip. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the app strip. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Home is a file system, as Figma's home is: on a desk it has no app strip, and the rail starts at the window's left edge.
+
+## The Home menu
+
+The rail's title, Home, is a menu. It holds what is not a file:
+
+| Group | Rows |
+|---|---|
+| Screens | Media, Library, Labs, Morph, Randomiser, Monitor: the screens with no file kind of their own, read from the one list of screens |
+| Elsewhere | Docs (`/docs`), Landing (the app carousel, `#/home/start`) |
+| Settings | Settings…, `⌘,` |
+
+A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
 
 ![[home-recents-grid.png]]
 *Home, Recents, grid view, on a fresh browser. The rail lists 10 places and the Starred group; the account chip is at its foot.*
@@ -177,7 +189,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
-| `src/editor/ui/HomeRail.jsx` | The rail: search field and panel, the place rows, Starred, the account chip |
+| `src/editor/ui/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
 | `src/editor/ui/FileCard.jsx` | The card |
 | `src/editor/layout/Table.jsx` | The list view |
 | `src/editor/home/RailFile.jsx` | The file rail the cog opens |

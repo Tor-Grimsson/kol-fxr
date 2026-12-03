@@ -4,7 +4,7 @@
  * doc outside the site (the repo's operations vault) is drawn as its text. */
 import { useState } from 'react'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import { resolve } from './content.js'
+import { featureOf, resolve } from './content.js'
 
 const KW = 'import|from|export|default|const|let|var|new|return|await|async|function|if|else|for|in|of|while|class|true|false|null|try|catch|with|as|yield|type|interface'
 const RULES = (lang) => new RegExp([
@@ -71,6 +71,17 @@ export function Inline({ tokens = [], from }) {
   })
 }
 
+/* a feature's identity line (Names and icons): the glyph as the strip draws it, the name, the address, the icon's name */
+function Feature({ id }) {
+  const f = featureOf(id)
+  if (!f) return null
+  return (
+    <p data-docs-feature={id} data-label={f.label} data-icon={f.icon} className="flex flex-wrap items-center gap-3">
+      <IconLoader name={f.icon} size={18} className="text-text" /><strong>{f.label}</strong><code>{f.address}</code><code>{f.icon}</code>
+    </p>
+  )
+}
+
 const CALLOUT = { NOTE: ['info', 'Note'], TIP: ['sparkle', 'Tip'], WARNING: ['alert-triangle', 'Warning'] }
 
 export function Block({ b, from }) {
@@ -85,7 +96,7 @@ export function Block({ b, from }) {
       const L = b.ordered ? 'ol' : 'ul'
       return <L>{b.items.map((it, i) => <li key={i}><I tokens={it.tokens} />{it.children && <Block b={it.children} from={from} />}</li>)}</L>
     }
-    case 'code': return <Code b={b} />
+    case 'code': return b.lang === 'feature' ? <Feature id={b.code.trim()} /> : <Code b={b} />
     case 'callout': return (
       <aside className="docs-callout" data-kind={b.kind.toLowerCase()}>
         <IconLoader name={CALLOUT[b.kind][0]} size={18} className="docs-callout-icon" />

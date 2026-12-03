@@ -8,6 +8,7 @@ import BrowserTopBar from '../home/BrowserTopBar.jsx'
 import RailFile from '../home/RailFile.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { openSettings, signIn } from '../app/SettingsHost.jsx'
+import { SPACES } from '../nav/spaces.js'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
 import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
 import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, removeFolder, renameFolder, restoreFile, setFolderColor, starredIds, toggleStar, trashedAt, trashFile, usePlaces } from '../files/places.js'
@@ -159,6 +160,8 @@ function Screen() {
       /* the real hub's: the stored file's JSON length, as formatSize prints it */
       size: formatSize(new Blob([JSON.stringify(p)]).size),
       mark: { icon: MARK_ICON[type] ?? 'desktop', label: TYPE_LABEL[type] ?? type },
+      /* the row's and card's glyph is its kind's (the rail's place icon), not one file icon for every kind */
+      icon: MARK_ICON[type] ?? 'desktop',
       tags: p.tags ?? [],
       note: p.note ?? '',
       starred: isStarred(p.id),
@@ -408,7 +411,7 @@ function Screen() {
     const d = folders.find((x) => x.id === id)
     if (d) return { id, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, label: d.name, selected: place === id, onClick: () => setPlace(id) }
     const f = live.find((x) => x.id === id)
-    return f && { id, icon: 'file', label: f.name, onClick: () => open(f.id, f.type) }
+    return f && { id, icon: f.mark?.icon ?? 'file', label: f.name, onClick: () => open(f.id, f.type) }
   }).filter(Boolean)
   /* each place's card and row verbs: Trash restores and deletes for good, All folders opens and stars a folder */
   const cardProps = place === 'trash'
@@ -470,12 +473,21 @@ function Screen() {
       />
     )
   }
+  /* HOME'S HEAD MENU (plan 88 1.2, built for his review): the screens that hold no file kind of their own, read from the
+     one list of screens; then the docs and the landing; then Settings. A file kind is made with Create, not opened bare */
+  const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune'])
+  const homeMenu = [
+    SPACES.filter((r) => !FILE_SCREENS.has(r.value)).map((r) => ({ label: r.label, icon: r.icon, run: () => { window.location.hash = `#${r.to ?? r.value}` } })),
+    [{ label: 'Docs', icon: 'book-open', run: () => { window.location.href = '/docs/' } }, { label: 'Landing', icon: 'home-01', run: () => { window.location.hash = '#/home/start' } }],
+    [{ label: 'Settings…', icon: 'nav-settings', shortcut: '⌘,', run: () => openSettings() }],
+  ]
   return (
     <CatalogPage variant="kolbox"
       sidebar={!railHidden && (
         <HomeRail
           account={{ name: user?.name || user?.email || 'Not signed in', initial: (user?.name || user?.email)?.[0], picture: user?.picture ?? user?.avatar }}
           accountMenu={accountMenu}
+          homeMenu={homeMenu}
           starred={starred}
           search={query}
           onSearch={setQuery}

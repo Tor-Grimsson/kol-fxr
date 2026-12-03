@@ -70,6 +70,21 @@ Counted on 2026-11-29. The list holds a tenth entry, the Line Swell vehicle, des
 
 The 60 presets are the user's reference set, one per reference picture, named by the picture (Eclipse, Confluence, Counterform for line screen). Each carries the frame it was drawn at and a 128 px inset on black.
 
+## ASCII character sets
+
+The ASCII style picks its characters from the ASCII effect's list, `CHARSETS` in `src/filters/fxAscii.js`; the effect and the looping ASCII field read the same list, so there is one list of character sets in the app (plan 88, 2026-12-03).
+
+| Set | Characters, dark to bright |
+|---|---|
+| Classic | ` .:-=+*#%@` |
+| Extended | 70 characters, space to `$` |
+| Blocks | ` ░▒▓█` |
+| Blocks fine | ` .:░▒▓█` |
+| Minimal, Binary, Hex, Katakana, Strokes | the effect's own |
+| Dots, Data, Glyphs | the style's old sets, moved into the list |
+
+The style's Ramp preset menu (key `charset`) and the Generate window's Ramp presets list every set; Custom draws the typed Ramp. A file saved before stored its pick as `rampPreset`; it is read at draw time and its `blocks` reads as Blocks fine, the set it drew, so old files draw as they did.
+
 ## The rows every style gets
 
 `schemaFor(styleId)` is the style's own rows plus these, in order:
@@ -127,7 +142,7 @@ The panel is the board's, in its own names. Every form but Swell has a Sheet sec
 |---|---|
 | Field | each field source against its formula at 5 points; Steps 4 gives exactly 4 values |
 | Controls | jitter, smoothing, round ends: zero is identity, one seed is one picture |
-| ASCII | ramp order, vector only, speed |
+| ASCII | ramp order, vector only, speed; the 9 presets and a saved file on each old ramp name draw byte-identical SVG to before the one list |
 | Stipple | stipple keeps its spacing; mosaic is vector |
 | Letter | the letter mask against a real font |
 | Line Swell | every form draws; every preset draws its reference path |
@@ -141,6 +156,7 @@ The whole set runs with `pnpm checks`.
 ## History
 
 - 2026-11-29: new. Line Swell was missing from the section; the generate styles had no doc.
+- 2026-12-03: plan 88 W2. The ASCII style reads the effect's `CHARSETS`; its own `RAMPS` retired.
 - 2026-11-29: plan 76 W4. The engine is the reorganized canvas's, 16 new forms (Gen, Image, Gradient), sheets and slots, the library as a source.
 
 ## Build notes
@@ -155,7 +171,7 @@ Line Swell: engine `src/generate/lineSwell/engine/` (from the canvas's `line-swe
 |---|---|
 | `src/generate/field.check.mjs` | each field source against its formula at 5 points; Steps 4 gives exactly 4 values |
 | `src/generate/controls.check.mjs` | jitter, smoothing, round ends: zero is identity, one seed is one picture |
-| `src/generate/ascii.check.mjs` | ramp order, vector only, speed |
+| `src/generate/ascii.check.mjs` | ramp order, vector only, speed; the 9 presets and a saved file on each old ramp name draw byte-identical SVG to before the one list (hashes in the file) |
 | `src/generate/stipple.check.mjs` | stipple keeps its spacing; mosaic is vector |
 | `src/generate/letter.check.mjs` | the letter mask against a real font |
 | `src/generate/lineSwell.check.mjs` | every form draws; every preset draws its reference path |

@@ -25,6 +25,7 @@ sources:
   - scripts/docs.check.mjs
 related:
   - "[[01-repo-map|repo map]]"
+  - "[[02-names-and-icons|names and icons]]"
   - "[[../01-frame/INDEX|frame]]"
   - "[[../02-home-and-library/INDEX|home and library]]"
   - "[[../03-files-and-accounts/INDEX|files and accounts]]"
@@ -82,7 +83,7 @@ The subject is these documentation pages, 19 sections in the order the app is me
 
 | # | Section | What it holds | Docs |
 |---|---|---|---|
-| 00 | This page, and [[01-repo-map\|the repo map]] | What fxr is, and where its code is | 2 |
+| 00 | This page, [[01-repo-map\|the repo map]] and [[02-names-and-icons\|names and icons]] | What fxr is, where its code is, and each feature's name, icon and words | 3 |
 | 01 | [[../01-frame/INDEX\|Frame]] | What every screen shares | 8 |
 | 02 | [[../02-home-and-library/INDEX\|Home and Library]] | Your files, and the shipped examples | 5 |
 | 03 | [[../03-files-and-accounts/INDEX\|Files and accounts]] | A file, saving, versions, the account, every storage key | 7 |

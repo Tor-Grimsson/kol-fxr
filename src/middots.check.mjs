@@ -9,7 +9,6 @@ const PICTURES = [
   ['filters/fxAscii.js', /ramp: '|ch = l > 0\.5 \? '·'/],
   ['generate/glyphs.js', /^\s*'·': \[/],
   ['generate/presets.js', /ramp: '/],
-  ['generate/styles/ascii.js', /^\s*(dots|glyphs): '/],
   ['loops/scanline/engine.js', /^\s*dots: '/],
   ['kinetic/presets.js', /text: '[A-Z ·]+'/],
 ]

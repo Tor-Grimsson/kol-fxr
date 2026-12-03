@@ -1,7 +1,8 @@
 /* The docs' type (plan 85 1.1): one rule per block, scoped to the reading column (.docs-prose) and the page head. Taken
  * from kol-atlas's docs reader (apps/website/src/site/docs/docs.css, 2026-12-03, its sizes kept) and set in fxr's own:
  * KOL's fonts (Right Grotesk Compact for titles, Inter for text, JetBrains Mono for code and labels) and the kolbox
- * roles. The blocks are drawn from parsed markdown, so descendant selectors are the right tool; the rails are Tailwind. */
+ * roles. The blocks are drawn from parsed markdown, so descendant selectors are the right tool; the rails are KOL
+ * components (plan 88 3.1, Rails.jsx) and carry no rule here. */
 @import "@kolkrabbi/kol-theme/kol-typography.css" layer(components);
 
 .docs {

@@ -1,0 +1,352 @@
+---
+title: Names and icons
+type: reference
+status: active
+updated: 2026-12-03
+verified: 2026-12-03
+description: Each feature's identity on one page, a block per screen of the app strip and per part of the File screen, with its name, icon and address read from the app, its main features, the words used for it and the words not used.
+tags:
+  - project/kol-fxr
+  - domain/architecture
+  - editor/screen
+aliases:
+  - names-and-icons
+  - lingo
+  - glossary
+sources:
+  - src/editor/nav/spaces.js
+  - src/docs/content.js
+  - src/docs/Blocks.jsx
+  - src/docs/names.check.mjs
+related:
+  - "[[INDEX|overview]]"
+  - "[[../01-frame/01-app-strip-and-addresses|app strip and addresses]]"
+---
+
+# Names and icons
+
+One block per screen of the app strip, in the strip's order, then one per part of the File screen. On the docs site the line under each heading (the glyph, the name, the address and the icon's name) is drawn from the app's own list of screens, so it cannot drift from what the strip draws; a part of the File screen takes its glyph from the docs' left rail. Each block then says what the feature does, the words used for it, and the words not used.
+
+## Words never used
+
+These hold on every screen, in the app, in code and in these docs.
+
+| Say | Never | Why |
+|---|---|---|
+| Rail | sheet, shelf, panel, drawer | every edge surface, at the side, at the bottom or nested in another, is a rail |
+| Overlay | floating rail, popup panel | the one surface that floats over the screen |
+| KOL | `DS` | the design system fxr is built on is named KOL |
+| Search modal | palette | the window Cmd+K opens; a palette is colour |
+| Preview | demo | the live box that shows a result |
+| Enter, exit, expand, collapse | fold, unfold, drill | what a rail and a row do |
+| Variant | look, style, mode, kind, preset | the one word for a look of a component |
+
+## Screens
+
+### Home
+
+```feature
+/home
+```
+
+- Your own files: the ones you made, opened or duplicated, in this browser or on your account.
+- Places on the left rail: Recents, the file kinds, Drafts, All folders, Trash and Starred.
+- Create makes a new file of any kind; Open file and a Glyphs package folder bring one in.
+- The account and Sign in sit at the foot of the rail.
+
+| Word | What it means |
+|---|---|
+| File | anything you make: a design, a motion, a patch, a document, a type project or a tuned form |
+| Place | a row of the left rail that lists files by a rule: Recents, Drafts, Trash |
+| Folder | a place of your own; a file sits in one |
+| Star | a mark that puts a file or folder under Starred |
+| Create | the menu that makes a new file |
+
+Not used: Library for your own files (the Library is the shipped examples).
+
+### File
+
+```feature
+/editor
+```
+
+- The design editor: pages, frames, layers, paints and tools.
+- A left rail of Pages and Layers, the canvas, the right rail for the selection, the tool dock.
+- Effects, binding, motion, type layers and export are its parts, each a block below.
+
+| Word | What it means |
+|---|---|
+| Page | a set of frames in a file; a file is pages |
+| Frame | a box on the canvas that holds layers and exports as one picture |
+| Layer | a shape, path, boolean, text, group or frame |
+| Paint | what fills a shape: a colour, a gradient, a picture, a clip, a pattern or a generator |
+| Dock | the bar of tools over the canvas |
+
+Not used: Editor as the tile's name (the tile is File; Editor is the screen's doc section).
+
+### Media
+
+```feature
+/media
+```
+
+- The media buckets as a page: pictures and clips, searched and shown as a grid or a list.
+- In the File screen a picture or clip is a paint on a rectangle, never a layer of its own.
+- The media picker window opens the same buckets from anywhere a picture is asked for.
+
+| Word | What it means |
+|---|---|
+| Bucket | one of Kolkrabbi's stores of pictures and clips |
+| Media | a picture, a clip or the camera |
+| Picker | the window that picks a file from the buckets |
+
+Not used: upload (the buckets are read here, never written).
+
+### Library
+
+```feature
+/library
+```
+
+- The examples the app ships with, on 7 tabs.
+- An example is never stored in your files and never syncs.
+- Duplicate makes it a file of yours, which Home then lists.
+
+| Word | What it means |
+|---|---|
+| Example | a file that ships with the app |
+| Tab | one kind of example: a row of the Library's tabs |
+| Duplicate | makes your own copy of an example |
+
+Not used: template.
+
+### Labs
+
+```feature
+/labs
+```
+
+- One generator or effect on a stage.
+- The left rail picks it, the right rail tunes it.
+- Its keys, the transport and Export work as in the File screen.
+
+| Word | What it means |
+|---|---|
+| Stage | the canvas that shows the one generator or effect |
+| Generator | a loop or generate style: a picture made from parameters |
+| Effect | a filter over a picture |
+| Preset | a named set of values for a generator or effect |
+
+### Morph
+
+```feature
+/morph
+```
+
+- Builds steps between two or more looks of generators.
+- Plays them as one loop, in one of three types: Shape, Blend and Crossfade.
+- 21 built runs to start from; a morph is a file.
+
+| Word | What it means |
+|---|---|
+| Look | one state of a generator, its values |
+| Step | a copy of a generator's settings, one look in the morph |
+| Run | a built morph to start from, loaded from a category |
+
+### Randomiser
+
+```feature
+/randomiser
+```
+
+- A short flow that puts a random generator or effect on a stage and rolls it.
+- Two cards over the stage pick what to roll, then the roll buttons change it; nothing is saved unless you save.
+
+| Word | What it means |
+|---|---|
+| Roll | a random pick of values |
+| Dice | the control that rolls |
+| Card | a step over the stage: Randomiser, then Pick a generator |
+| Scope | what one roll button changes |
+
+### Monitor
+
+```feature
+/monitor
+```
+
+- A rack of modules patched together with cables, as a modular synth is, to make moving image and signal.
+- 59 modules: control, math, generators, display and utility.
+- A patch is a file, listed on Home under Patches; 41 ship in the Library.
+
+| Word | What it means |
+|---|---|
+| Rack | the board the modules sit on |
+| Module | one unit on the rack: a clock, an oscillator, a generator, a display |
+| Cable | a line from one module's output to another's input |
+| Patch | the modules and cables saved as one file |
+
+### Write
+
+```feature
+/write
+```
+
+- A document editor with two formats: Text, a word processor page, and Code, Markdown and eight programming languages.
+- A document is a file, listed on Home under Documents.
+- The page is Wrap, One up or Two up, with its paper, ink and margins saved in the document.
+
+| Word | What it means |
+|---|---|
+| Document | a file of Write |
+| Text | the word processor format |
+| Code | the source format: Markdown and eight languages |
+| Page | how a document is laid out: Wrap, One up, Two up |
+
+### Type
+
+```feature
+/type
+```
+
+- The type lab: letters built from a centre line and 13 parameters, drawn with a pen or a nib.
+- Move weight, width or roundness and every letter changes together.
+- Go inside a letter to shape its knots, give a knot its own nib, or freeze it as an outline.
+- A project is a file; it can come from a Glyphs font and go back to one.
+
+| Word | What it means |
+|---|---|
+| Centre line | the path a stroke follows, a few knots long |
+| Knot | a point on the centre line |
+| Nib | the shape that draws along the centre line |
+| Outline | a letter frozen as points to edit |
+| Project | a file of Type |
+
+Not used: type layers for this screen (type layers are text in the File screen).
+
+### Tuner
+
+```feature
+/tune
+```
+
+- One board with two tools: System builds a mark from a few measures, the Tuner rebuilds a form from circles and straight lines.
+- To tune a form is to make its curves from circles whose sizes are all in proportion.
+- The same board opens as the Tune effect on a shape in the File screen and on a letter in Type.
+
+| Word | What it means |
+|---|---|
+| Form | the mark being tuned, a file |
+| System | the Generate tab: a mark from measures and 24 rolls |
+| Ladder | the one scale every radius moves onto |
+| Tune | to rebuild a curve from circles in proportion |
+
+## The File screen's parts
+
+### Generative
+
+```feature
+generative
+```
+
+- A picture made from parameters, with no source image.
+- Two makers: loops, functions of time that repeat, and generate styles, still pictures drawn from marks.
+- In the File screen a loop is a paint on a shape and a generate style is an effect row.
+
+| Word | What it means |
+|---|---|
+| Loop | a function of time that repeats |
+| Generate style | a still picture drawn from marks: line screen, dot screen, ASCII and more |
+| Family | a group of loops that share a registry entry |
+| Preset | a named set of values, the last step of method, type, category, preset |
+
+### Effects
+
+```feature
+effects
+```
+
+- An effect changes how a layer looks without being the layer.
+- Three systems on one layer: shader effects in three tiers, Layer Effects and Vector effects.
+- They live in the Effects section of the right rail.
+
+| Word | What it means |
+|---|---|
+| Shader effect | an image filter over the layer's pixels |
+| Tier | where a shader effect runs: Canvas-2D, Pixi or the GL engine |
+| Chain | the shader effects on a layer, in order |
+| Sweep | a moving change across an effect, stacked on it |
+
+### Parameters and binding
+
+```feature
+parameters
+```
+
+- Every adjustable thing is a parameter: a name, a type, a range and a default, written once as data.
+- The right rail draws a control for each.
+- A number can be bound: it follows keyframes, a live source or a typed expression.
+
+| Word | What it means |
+|---|---|
+| Parameter | one adjustable value |
+| Schema | the list of parameters for a layer type, a generator or a filter |
+| Bind dot | the ring at the end of a slider row; filled is bound |
+| Source | what a bound value follows: time, the mouse, a wave, MIDI, a gamepad |
+| Expression | a typed formula over loop time |
+
+### Motion
+
+```feature
+motion
+```
+
+- Everything that moves runs on one clock, the transport.
+- A loop is a number from 0 to 1 that wraps; every generator, keyframe track and video reads it.
+- The timeline dock shows the clock; the camera moves a loop's view.
+
+| Word | What it means |
+|---|---|
+| Transport | the clock and its play, pause and length |
+| Keyframe | a value set at a time on a track |
+| Track | the keyframes of one parameter |
+| Camera | the view's spin, zoom and pulse over a loop |
+
+### Type layers
+
+```feature
+type-layers
+```
+
+- Three kinds of layer set type in the File screen; they share no engine.
+- A text layer is a font, kinetic type is animated text on paths, grids and rings, Para Type draws letters from numbers.
+
+| Word | What it means |
+|---|---|
+| Text layer | a box of text in a font |
+| Kinetic type | animated compositions of text |
+| Para Type | letters drawn from anatomy numbers |
+
+Not used: Type for these (Type is the type lab screen).
+
+### Export
+
+```feature
+export
+```
+
+- Writes out a picture, a PDF, a vector file or a video.
+- The front door is the Export window, from the Export button at the top of the right rail or the File menu.
+- One SVG is built from the file's layers and turned into each format.
+
+| Word | What it means |
+|---|---|
+| Format | PNG, JPG, SVG, PDF or Video |
+| Scale | the size multiplier: 1x, 2x and up |
+| Aspect | the frame's proportion |
+| Batch | aspects by scales into one zip |
+| Record | a live capture of the canvas |
+
+## History
+
+- 2026-12-03: new, plan 88 W4.

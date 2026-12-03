@@ -5,19 +5,19 @@
  * regions in a page of words. Size by field scales each glyph instead of swapping it (type). */
 import { compound } from '../geom.js'
 import { glyph } from '../fonts.js'
+import { CHARSETS } from '../../filters/fxAscii.js'
 
 const rnd = (i, seed) => {
   let h = Math.imul(i + 1, 2654435761) ^ Math.imul(seed + 5, 40503)
   h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13
   return (h >>> 0) / 4294967296
 }
-export const RAMPS = {
-  classic: ' .:-=+*#%@',
-  blocks: ' .:░▒▓█',
-  dots: ' .·•●',
-  data: ' .-|=#',
-  glyphs: ' ·+x*#',
-}
+/* the character sets are the ASCII effect's one list (plan 88 § 2.1), picked by `charset` as the effect picks them. Files
+ * saved before stored the pick as `rampPreset` on this style's own list, whose `blocks` was ` .:░▒▓█`: a saved
+ * `rampPreset: 'blocks'` reads as `blocks-fine` and keeps drawing as it did (read-time, nothing rewritten) */
+const OLD_PRESET = { blocks: 'blocks-fine' }
+export const charsetOf = (p) => p.charset ?? OLD_PRESET[p.rampPreset] ?? p.rampPreset ?? ''
+export const rampFor = (p) => CHARSETS.find((c) => c.value === charsetOf(p))?.ramp ?? p.ramp ?? CHARSETS[0].ramp
 /* the glyph a brightness picks: ramp[floor(f · n)], clamped — brighter never picks an earlier glyph */
 export const pickChar = (ramp, f) => ramp[Math.min(ramp.length - 1, Math.max(0, Math.floor(f * ramp.length)))]
 
@@ -46,9 +46,9 @@ export default {
   schema: [
     { key: 'font', label: 'Font', type: 'select', default: 'pixel', options: ASCII_FONTS, section: 'Characters' },
     { key: 'fontWeight', label: 'Weight', type: 'range', min: 100, max: 900, step: 1, default: 900, section: 'Characters', when: (l) => asciiFamily(l) !== 'pixel' },
-    { key: 'ramp', label: 'Ramp', type: 'text', default: RAMPS.classic, placeholder: 'dark → bright', section: 'Characters' },
-    { key: 'rampPreset', label: 'Ramp preset', type: 'select', default: '', section: 'Characters',
-      options: [{ value: '', label: 'Custom' }, ...Object.entries(RAMPS).map(([value, r]) => ({ value, label: `${value}  ${r.trim()}` }))] },
+    { key: 'ramp', label: 'Ramp', type: 'text', default: CHARSETS[0].ramp, placeholder: 'dark → bright', section: 'Characters' },
+    { key: 'charset', label: 'Ramp preset', type: 'select', default: '', section: 'Characters',
+      options: [{ value: '', label: 'Custom' }, ...CHARSETS.map(({ value, ramp }) => ({ value, label: `${value}  ${ramp.trim()}` }))] },
     { key: 'reverse', label: 'Reverse ramp', type: 'toggle', default: false, section: 'Characters' },
     { key: 'sizeBy', label: 'Size by field', type: 'toggle', default: false, section: 'Characters' },
     { key: 'sizeMin', label: 'Smallest', type: 'range', min: 0, max: 1.5, step: 0.01, default: 0.2, format: (v) => `${Math.round(v * 100)}%`, section: 'Characters', when: (l) => !!l.sizeBy },
@@ -68,7 +68,7 @@ export default {
     const cw = box.w / cols, ch = cw * (p.cell ?? 1.4)
     const rows = Math.max(1, Math.floor(box.h / ch))
     const oy = (box.h - rows * ch) / 2
-    let ramp = [...(RAMPS[p.rampPreset] ?? p.ramp ?? RAMPS.classic)]
+    let ramp = [...rampFor(p)]
     if (p.reverse) ramp = ramp.reverse()
     const font = asciiFontKey(p)
     const text = [...(p.text ?? '')], letters = [...(p.letters ?? '')]

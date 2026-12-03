@@ -80,6 +80,8 @@ function Switcher({ shown, available }) {
   const [open, setOpen] = useState(false)
   const base = hostKey(available, shown) ?? shown
   const editorAway = shown === '/editor' && chrome.ui !== 'docked'
+  /* Home is the file system (plan 88 1.1, his word 2026-12-03, Figma's home): no switcher; its rail's head is the menu */
+  const onHome = base === '/home'
   /* `\` and View › Minimize left navigation bar take it away on every screen (W1.3); the editor then draws the mark in
      its rail header */
   const minimized = !chrome.switcher
@@ -98,12 +100,12 @@ function Switcher({ shown, available }) {
   const menu = published ?? { app: appRows({ mode: spaceWord(base) }) }
   return (
     <>
-      {!minimized && !editorAway && (
+      {!minimized && !editorAway && !onHome && (
         <RailSwitcher variant="kolbox" ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
           items={SPACES.filter((r) => available[r.value])} foot={FOOT} value={base}
           onSelect={(r) => { window.location.hash = `#${r.to ?? r.value}` }} />
       )}
-      <MenuMain anchor={mark} open={open && !minimized && !editorAway} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
+      <MenuMain anchor={mark} open={open && !minimized && !editorAway && !onHome} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
     </>
   )
 }

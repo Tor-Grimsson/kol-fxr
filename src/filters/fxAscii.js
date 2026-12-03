@@ -26,16 +26,22 @@ const ALGORITHM_OPTIONS = [
   { value: 'custom', label: 'Custom ramp' },
 ]
 
-/* Ramps for the density algorithm — ordered sparse → dense (labs originals). */
+/* Ramps for the density algorithm — ordered sparse → dense (labs originals). The ONE list of ASCII character sets
+ * (plan 88 § 2.1): the looping field (`loops/flow/asciiField.js`) and the vector style (`generate/styles/ascii.js`)
+ * read it too. Dots, data, glyphs and blocks-fine came from the vector style's own list. */
 export const CHARSETS = [
   { value: 'classic', label: 'Classic', ramp: DENSITY_RAMP },
   { value: 'extended', label: 'Extended', ramp: " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$" },
   { value: 'blocks', label: 'Blocks', ramp: ' ░▒▓█' },
+  { value: 'blocks-fine', label: 'Blocks fine', ramp: ' .:░▒▓█' },
   { value: 'minimal', label: 'Minimal', ramp: ' .·:*' },
   { value: 'binary', label: 'Binary', ramp: ' 01' },
   { value: 'hex', label: 'Hex', ramp: ' 0123456789ABCDEF' },
   { value: 'katakana', label: 'Katakana', ramp: ' ･ｨｩｮｺﾆﾊﾎﾒﾗﾜ' },
   { value: 'strokes', label: 'Strokes', ramp: " `'-/\\|+X#" },
+  { value: 'dots', label: 'Dots', ramp: ' .·•●' },
+  { value: 'data', label: 'Data', ramp: ' .-|=#' },
+  { value: 'glyphs', label: 'Glyphs', ramp: ' ·+x*#' },
 ]
 const CHARSET_OPTIONS = CHARSETS.map(({ value, label }) => ({ value, label }))
 

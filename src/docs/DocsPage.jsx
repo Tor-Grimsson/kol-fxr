@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import Blocks from './Blocks.jsx'
 import { GROUPS, RAIL, SECTIONS, groupOf, pageAt, parse, tocOf } from './content.js'
-import { LeftRail, RightRail, TocBar, TopRail } from './Rails.jsx'
+import { LeftRail, RightRail, SearchField, TocBar, TopRail } from './Rails.jsx'
 import './docs.css'
 
 const markdownOf = (p) => `# ${p.title}\n\n${p.description ? p.description + '\n\n' : ''}${p.body.trim()}\n`
@@ -48,9 +48,7 @@ function Home({ onSearch }) {
         <p className="m-0 font-mono text-[11px] tracking-wider text-muted uppercase">Docs</p>
         <h1 id="page-top" className="docs-display m-0 text-5xl leading-none text-balance">fxr</h1>
         <p className="m-0 max-w-120 text-base text-muted">How fxr works and how to use it: the frame every screen shares, the Editor and its layers, and the apps beside it.</p>
-        <button type="button" onClick={onSearch} className="flex h-10 max-w-90 cursor-pointer items-center gap-2 rounded-sm border border-border px-3 text-muted hover:text-text">
-          <IconLoader name="search" size={16} /><span className="text-sm">Search the docs</span><kbd className="ml-auto rounded-xs border border-border px-1 font-mono text-[11px]">⌘K</kbd>
-        </button>
+        <SearchField onSearch={onSearch} className="w-full max-w-90" />
       </section>
       {SECTIONS.map(([s]) => (
         <section key={s} className="docs-prose max-w-none pb-8">
@@ -113,7 +111,7 @@ export default function DocsPage() {
   const sections = SECTIONS.map(([s]) => [s, GROUPS.find((g) => g.section === s)?.pages[0].route]).filter(([, h]) => h)
   return (
     <div className="docs min-h-screen bg-ground text-text" onClick={onClick} data-docs>
-      <TopRail sections={sections} current={group?.section} onSearch={search} menuOpen={menu} onMenu={() => setMenu(!menu)} />
+      <TopRail sections={sections} current={group?.section} onSearch={search} menuOpen={menu} onMenu={() => setMenu(!menu)} onGo={navigate} />
       <LeftRail groups={GROUPS} current={page} open={menu} onClose={() => setMenu(false)} filterRef={filter} />
       {(isHome || page) && <RightRail toc={toc} markdown={markdown} />}
       <div className="flex min-h-screen flex-col px-4 pt-18 md:px-8 lg:ml-66 lg:px-12 xl:mr-60">

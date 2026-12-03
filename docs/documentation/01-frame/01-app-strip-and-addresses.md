@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-12-03
-description: The narrow strip at the left of every screen, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
+description: The narrow strip at the left of every screen but Home, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -48,7 +48,7 @@ related:
 ![[frame-editor-strip-rails-dock.png]]
 *The Editor on `#/editor`: the app strip at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
 
-The strip is the 49 wide column at the far left of every screen on a desk. It holds the wave mark, then one tile for each of the 11 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it.
+The strip is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, then one tile for each of the 11 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it.
 
 ## The 11 tiles
 
@@ -169,7 +169,7 @@ A path that is not in the first row (for example `/library/media`) is not rewrit
 
 ## Build notes
 
-The strip and the hash both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The strip's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
+The strip and the hash both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The strip's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`; its controls are the app's (plan 88): KOL's Input, Button, TabsRow and Kbd, and fxr's NavRow and LabeledControlSection, in `src/docs/Rails.jsx`, while `src/docs/docs.css` styles only the markdown body, the page head and the front page's cards. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
 
 ### The landing and the demo (plan 86)
 
