@@ -2,7 +2,7 @@
 title: Expanding and outlines
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "How a letter goes from generated to drawn by hand: Expand stroke, Expand all, the Node tool and its confirm, the points canvas, Reset to generated and to spline, undo, and the Tune row."
 tags:
   - project/kol-fxr
@@ -62,7 +62,7 @@ Tools, Expand all expands every different letter of the project's string that is
 
 The Node tool edits an outline, so a letter that is not one has to become one. Pressing `N` on such a letter asks: "Draw `<letter>` by its outline?" The message says the outline is frozen and the parameters stop moving the letter. If the letter had knot edits, it adds that they are kept and Reset to spline brings them back; otherwise that Reset to generated brings the letter back. The action reads "Draw the outline". Accepting expands the letter, goes into it and picks Node. Cancelling changes nothing.
 
-The point tools (Pen, Add point, Rectangle, Ellipse) do not ask. The first edit made with one commits the letter as an outline, keeping what it was in `prev`, as Expand stroke does. Each finished gesture on the points canvas is one undo step.
+Select and the point tools ask the same question once, at the first edit that changes the letter's points ("Draw `<letter>` by its outline?"); a Cancel leaves the letter as it was. After that the letter is an outline, keeping what it was in `prev`, as Expand stroke does. Each finished gesture on the points canvas is one undo step.
 
 ## The "`<letter>` is drawn" section
 
@@ -91,14 +91,18 @@ The parameters are not part of this history: a slider change is not an undo step
 
 ## Tune
 
-The letter's section has a Tune row. It opens the Tuner on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about the Tuner is in [[../15-tuner/INDEX|the Tuner]]. The feed from a letter is `src/typelab/tuneLetter.js`.
+The letter's section has a Tune row. It opens the Tuner on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about the Tuner is in [[../15-tuner/INDEX|the Tuner]].
 
 ## Known limits
 
 - A drawn letter has no knots, no nib and no ends. The Knot tool on it asks nothing and shows nothing to move; use Reset to spline or Reset to generated first.
 - Undo history is not saved with the project.
 
-## Code map
+## Build notes
+
+The Tuner's feed from a letter is `src/typelab/tuneLetter.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

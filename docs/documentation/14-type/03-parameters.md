@@ -2,7 +2,7 @@
 title: Parameters
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "The 13 parameters that shape every letter, with group, range, step and default, the locks on a row and on a letter, Randomise and Reset."
 tags:
   - project/kol-fxr
@@ -31,7 +31,7 @@ related:
 
 A letter in Type is not a shape someone drew. It is a centre line (a skeleton of knots) and a handful of numbers. Move a number and every letter that uses it redraws. The numbers are in font units: 1000 to the em, the Glyphs defaults.
 
-They live in `src/typelab/params.js` as `PARAMS` and sit in the right rail under three headings. `PARAMS` holds 16 entries: these 13 and the nib's 3 (see [[04-the-nib|the nib]], which are also in the Shape section).
+They sit in the right rail under three headings: these 13, and the nib's 3 (see [[04-the-nib|the nib]], which are also in the Shape section).
 
 | Parameter | Key | Group | Min | Max | Step | Default | What it moves |
 |---|---|---|---|---|---|---|---|
@@ -62,20 +62,24 @@ In the project, `params`: an object of the 16 numbers, and two more keys that ar
 | A row's lock (the padlock at the right of a parameter row) | The parameter keeps its value when you press Randomise. It does not stop you moving the slider | `paramLocks` in the project: `{ <key>: true }` |
 | A letter's lock ("Lock `<letter>`", the switch under Randomise and Reset) | That one letter keeps the numbers it had when you locked it, while the others change. It needs a letter in work | `locks` in the project: `{ <character>: { ...the params at that moment } }` |
 
-A locked letter is drawn with its saved copy of all the parameters, including its nib. The layout asks `paramsFor(ch, params, locks)` for each character (`src/typelab/layout.js`).
+A locked letter is drawn with its saved copy of all the parameters, including its nib.
 
 ## Randomise and Reset
 
-| Button | What it does | Code |
-|---|---|---|
-| Randomise | Gives every parameter in Shape and Spacing a random value inside its range, rounded to its step. The five Metrics rows, any row with its lock on, and the three nib numbers while the Nib switch is off stay as they are. The Nib switch and Ends are not touched | `randomParams` in `params.js` |
-| Reset | Puts all of `params` back to the defaults above. That also turns the Nib switch off and clears Ends. Locks stay | `resetParams` in `TypeScreen.jsx` |
+| Button | What it does |
+|---|---|
+| Randomise | Gives every parameter in Shape and Spacing a random value inside its range, rounded to its step. The five Metrics rows, any row with its lock on, and the three nib numbers while the Nib switch is off stay as they are. The Nib switch and Ends are not touched |
+| Reset | Puts all of `params` back to the defaults above. That also turns the Nib switch off and clears Ends. Locks stay |
 
-Both are also rows in the search's Commands group ("Randomise parameters", "Reset parameters"). `src/typelab/typelab.check.mjs` holds the nib numbers still on 50 rolls with the switch off.
+Both are also rows in the search's Commands group ("Randomise parameters", "Reset parameters").
 
 In Animate, a parameter that has a track writes a key at the playhead instead of changing the value for the whole letter. See [[07-animate-and-code|Animate and Code]].
 
-## Code map
+## Build notes
+
+The parameters are `PARAMS` in `src/typelab/params.js` (16 entries). The layout asks `paramsFor(ch, params, locks)` for each character (`src/typelab/layout.js`). Randomise is `randomParams` in `params.js`, Reset `resetParams` in `TypeScreen.jsx`; `src/typelab/typelab.check.mjs` holds the nib numbers still on 50 rolls with the switch off.
+
+### Code map
 
 | File | What it holds |
 |---|---|

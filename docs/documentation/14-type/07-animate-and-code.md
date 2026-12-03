@@ -2,7 +2,7 @@
 title: Animate and Code
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "Animate: parameters over time as tracks and keys, the clip, the timeline and transport. Code: the recipe rail."
 tags:
   - project/kol-fxr
@@ -61,8 +61,8 @@ A key within 0.005 of the playhead's position is replaced, not doubled. Between 
 
 | Part | What it does |
 |---|---|
-| Timeline dock (the Editor's, `src/editor/shell/frame/TimelineDock.jsx`) | One lane for each track with a diamond for each key, in seconds. Press or drag on the ruler to seek (or type seconds and milliseconds), drag a key to move it, Alt and press a key to delete it. The dock's panel button closes it (back to Design) |
-| Transport (the Editor's, `src/editor/nav/Transport.jsx`), at the dock's top left | Play, To the start, Stop (stops and goes to 0), Loop, and the loop length. The time reads minutes, seconds and frames at 30 to the second |
+| Timeline dock (the Editor's) | One lane for each track with a diamond for each key, in seconds. Press or drag on the ruler to seek (or type seconds and milliseconds), drag a key to move it, Alt and press a key to delete it. The dock's panel button closes it (back to Design) |
+| Transport (the Editor's), at the dock's top left | Play, To the start, Stop (stops and goes to 0), Loop, and the loop length. The time reads minutes, seconds and frames at 30 to the second |
 | `Space` | Plays and pauses, in Animate only, except while a text field or a text area has focus |
 
 While playing, the string's width is held to the widest it reaches in 17 samples across the clip, so the canvas does not jump. Without Loop, playback stops at the end.
@@ -71,7 +71,7 @@ Export and Preview in the right rail's top write the string as SVG at the playhe
 
 ### Where it is stored
 
-In the project, `motion`: `{ duration, loop, tracks }`, each track `{ id, label, keys }`, each key `{ t, v, easing }`. `id` is the parameter's key, `t` is the position from 0 to 1 of the duration, rounded to a thousandth. Every key is made with `easing: 'linear'`. `src/typelab/motion.js` defines six curves (`linear`, `ease`, `in`, `out`, `in-out`, `hold`), but no control on the screen picks one.
+In the project, `motion`: `{ duration, loop, tracks }`, each track `{ id, label, keys }`, each key `{ t, v, easing }`. `id` is the parameter's key, `t` is the position from 0 to 1 of the duration, rounded to a thousandth. Every key is made with `easing: 'linear'`. The animation knows six curves (`linear`, `ease`, `in`, `out`, `in-out`, `hold`), but no control on the screen picks one.
 
 A letter drawn as an outline does not follow the tracks: its shape is fixed.
 
@@ -102,7 +102,11 @@ With the letter's nib on, the `pen` line is a `nib: { w, h, a }` line. A drawn o
 
 The recipe is read-only in effect: what you type is kept as a draft until the letter in work changes, and is never parsed back into the letter. A knot's own nib, end and join are written after its type, as `{ nib: { w, h, a, id }, end, join }`, only when it has them.
 
-## Code map
+## Build notes
+
+The timeline dock is `src/editor/shell/frame/TimelineDock.jsx` and the transport `src/editor/nav/Transport.jsx`, both the Editor's.
+
+### Code map
 
 | File | What it holds |
 |---|---|

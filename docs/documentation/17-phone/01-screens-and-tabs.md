@@ -76,7 +76,7 @@ The bar is not drawn on the landing (`#/home/start`) and on Editor, Labs, Morph,
 | Mirror | `#/home/mirror` | Title and "Select a frame or component" | Nothing: an empty state, nothing is behind it | `ScreenMirror.jsx` |
 | Settings | opened from the avatar when signed in | Account, then the desk Settings' own sections, each a header over rows | Change a setting, edit the account's picture and name, mint an invite link, Done to leave | `ScreenSettings.jsx` |
 | Log in | opened from the avatar when signed out | The app's mark and description, Sign in, Sign up, Request an invite | Start the sign-in window; the round button top right goes back to Recents | `ScreenLogIn.jsx` |
-| File | `#/editor` on a phone | The open page, view only | See [[#The view-only file|The view-only file]] | `ScreenFile.jsx` |
+| File | `#/editor` on a phone | The open page, view only | See [[#The view-only file\|The view-only file]] | `ScreenFile.jsx` |
 | Dev mobile | `#/dev/mobile`, dev server only | The kit's parts drawn at the phone's width | Look | `DevMobile.jsx` |
 
 Count read: 10 files in `src/editor/mobile/screens/`, 10 rows above.

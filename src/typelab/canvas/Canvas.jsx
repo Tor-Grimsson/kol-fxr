@@ -11,6 +11,9 @@ import { nibAt } from '../edit.js'
 import { accent, ANCHOR, KNOB, MARK_FILL, diamond } from './ink.js'
 import { NAME, NAME_FILL } from './names.js'
 import { Anchor, Dimension, Form, FrameLine, Guide } from '../../construction/index.jsx'
+import { contourToD } from '../engine/index.js'
+import { isOpen, openD } from '../glyph.js'
+import { LetterCard } from './Cards.jsx'
 
 const LINES = [
   ['ascender', 'Ascender'], ['capHeight', 'Cap height'], ['xHeight', 'x-height'],
@@ -24,7 +27,7 @@ export default function Canvas({
   fit = { l: 260, r: 432 }, fitKey, fitWidth, zoomTo, onZoom,
   frameT, specFull = false,
   onEdit, onKnotMove, onKnotType, onKnotAdd, onNodeMove, onNodeSmooth, onSelect,
-  onGesture, onKnotNib, onNibReset,
+  onGesture, onKnotNib, onNibReset, onPick, onView,
 }) {
   const ref = useRef(null)
   const [size, setSize] = useState({ w: 1440, h: 900 })
@@ -75,6 +78,7 @@ export default function Canvas({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomN])
   useEffect(() => { if (t) onZoom?.(t.z) }, [t, onZoom])
+  useEffect(() => { if (t) onView?.(t) }, [t, onView])
 
   /* zoom + pan */
   useEffect(() => {
@@ -128,11 +132,12 @@ export default function Canvas({
       /* the pointer's offset from the knot, the letter's slant taken off (the engine slants the nib with the outline) */
       const vy = fy - d.c[1], vx = fx - d.c[0] - vy * d.sk
       const half = Math.max(0, d.half + Math.hypot(vx, vy) - d.r0)
+      /* several knots picked take the dragged knot's nib, all at once (plan 83, as LTTR/INK sets several nodes) */
       let a = d.nib.a + ((Math.atan2(vy, vx) - d.ang0) * 180) / Math.PI
       if (e.shiftKey) a = Math.round(a / 15) * 15
       a = ((((a + 90) % 180) + 180) % 180) - 90
       const r2 = (v) => Math.round(v * 100) / 100
-      onKnotNib(d.s, d.k, { w: r2(d.axis === 'w' ? half * 2 : d.nib.w), h: r2(d.axis === 'h' ? half * 2 : d.nib.h), a: r2(a) })
+      onKnotNib(d.s, d.k, { w: r2(d.axis === 'w' ? half * 2 : d.nib.w), h: r2(d.axis === 'h' ? half * 2 : d.nib.h), a: r2(a) }, d.picks)
     } else if (d.kind === 'knot') {
       const y = fy - d.it.y
       onKnotMove(d.s, d.k, fx - d.it.x - d.shift - y * d.sk, y)
@@ -145,12 +150,26 @@ export default function Canvas({
   const picked = sel?.knots ?? (sel?.k != null && sel?.s != null ? [[sel.s, sel.k]] : [])
   const caretPos = tool === 'type' ? caretAt(layout, caret) : null
   const fmt = (v) => Math.round(v)
+  /* PICKING A LETTER IN ITS WORD (plan 83, as Glyphs): with Select a press on a letter picks it (its box, its lines and its
+     card drawn on it, the word left as it is), a press on the picked one goes into it in place with its paths selected, a
+     double-click goes in with nothing selected; a press on the ground lets it go */
+  const picking = tool === 'select' && mode === 'generate' && !!onPick
+  const pressLetter = (e, it) => {
+    if (!picking || it.kind !== 'glyph') return
+    e.stopPropagation()
+    if (e.detail > 1) return
+    if (it.i === edited) onEdit(it.i, { all: true })
+    else onPick(it.i)
+  }
+  /* an open path (plan 83) is drawn as a line; the fill takes the closed ones */
+  const formD = (it) => (it.glyph.contours.some(isOpen) ? it.glyph.contours.filter((c) => !isOpen(c)).map(contourToD).join('') : it.glyph.d)
 
   return (
     <div ref={ref} className="absolute inset-0 overflow-hidden select-none" data-typelab-canvas
       data-zoom={t.z} data-tx={t.x} data-ty={t.y}
       onPointerMove={onMove} onPointerUp={endDrag} onPointerCancel={endDrag}
       style={{ cursor: tool === 'type' ? 'text' : 'default' }}
+      onClick={() => picking && edited != null && onPick(null)}
     >
       <svg width={size.w} height={size.h} className="block text-text">
         <defs>
@@ -174,11 +193,12 @@ export default function Canvas({
           {items.map((it) => (
             <g key={it.i} transform={`translate(${it.x} ${it.y})`} data-item={it.ch} data-index={it.i}>
               <rect data-control="hit" x="0" y={params.descender} width={it.advance} height={params.ascender - params.descender} fill="transparent"
-                onDoubleClick={() => tool === 'select' && it.kind === 'glyph' && onEdit(it.i)} />
+                onClick={(e) => pressLetter(e, it)} onDoubleClick={() => tool === 'select' && it.kind === 'glyph' && onEdit(it.i)} />
               {/* the letter is a Form (plan 73 5.1): solid, or at 24% under the drawing layers, the Outline layer its line */}
-              {it.kind === 'glyph' && <Form data-glyph={it.ch} d={it.glyph.d} pointerEvents="none"
+              {it.kind === 'glyph' && <Form data-glyph={it.ch} d={formD(it)} pointerEvents="none"
                 {...(!view.fill && { fill: 'none' })} fillOpacity={view.skeleton || view.handles || view.sections || mode !== 'generate' && it.i === edited ? 0.24 : 1}
                 stroke={view.outline ? 'var(--color-construction-form)' : 'none'} strokeOpacity={0.72} strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+              {it.kind === 'glyph' && it.glyph.contours.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--color-construction-form)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
               {it.kind === 'box' && <FrameLine data-box d={`M${params.sidebearing} 0H${it.advance - params.sidebearing}V${params.xHeight}H${params.sidebearing}Z`} />}
             </g>
           ))}
@@ -306,8 +326,9 @@ export default function Canvas({
             const py = fy - c[1], px = fx - c[0] - py * kk
             /* the press's own offset from the handle is kept: only the pointer's change of distance and turn count */
             onGesture?.(true)
-            drag.current = { kind: 'nib', s, k: j, axis, c, sk: kk, nib: nb, half, r0: Math.hypot(px, py), ang0: Math.atan2(py, px) }
-            onSelect({ s, k: j, knots: [[s, j]] })
+            const many = picked.length > 1 && picked.some(([a, b]) => a === s && b === j)
+            drag.current = { kind: 'nib', s, k: j, axis, c, sk: kk, nib: nb, half, r0: Math.hypot(px, py), ang0: Math.atan2(py, px), picks: many ? picked : null }
+            if (!many) onSelect({ s, k: j, knots: [[s, j]] })
           }
           return (
             <g key={`n${s}-${j}`} data-nib={`${s}-${j}`} data-nib-own={own || undefined} data-nib-id={k.nib?.id} data-nib-w={nb.w} data-nib-h={nb.h} data-nib-a={nb.a}>
@@ -388,6 +409,11 @@ export default function Canvas({
           </line>
         })()}
       </svg>
+      {/* the picked letter's card under its dimensions (plan 83): name, code point, side bearings, width */}
+      {view.metrics && ed && !specFull && (() => {
+        const [x, yd] = S(ed.x, ed.y + params.descender)
+        return <div className="pointer-events-none absolute" style={{ left: x, top: yd + 32 }}><LetterCard ch={ed.ch} lsb={ed.glyph.lsb} rsb={ed.glyph.rsb} width={ed.advance} /></div>
+      })()}
     </div>
   )
 }

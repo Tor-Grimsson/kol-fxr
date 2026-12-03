@@ -5,9 +5,11 @@
  * The behaviour follows fontra's pen and pointer tools (docs/documentation/02-research/03-editor-tools.md). */
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Menu } from '@kolkrabbi/kol-component'
 import { contourToD } from '../engine/index.js'
 import { moveNode, setSmooth } from '../edit.js'
-import { key, moveNodes, deleteNodes, insertNode, nearest, convertNode, addContour, rounded, bounds } from '../glyph.js'
+import { key, moveNodes, deleteNodes, insertNode, nearest, convertNode, addContour, rounded, bounds, isOpen, openD, openPath, scaleNodes, curveSegment, makeFirst, openAt, closePath, reverseContour } from '../glyph.js'
+import { LetterCard, PointCard, SelectionCard } from '../canvas/Cards.jsx'
 import { accent, accentTint, ANCHOR, MARK_FILL, diamond, PEN_NODE } from '../canvas/ink.js'
 import { NAME, NAME_FILL } from '../canvas/names.js'
 import { Dimension, Form, FrameLine } from '../../construction/index.jsx'
@@ -27,10 +29,15 @@ function shapeOf(tool, a, b) {
   ]
 }
 const HIT = 7 /* px: how near a press must be to a node, a handle, a segment or a side-bearing */
+/* the selection box's 8 handles (plan 83): which edges each moves */
+const BOX = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
+const BOX_SIZE = 6
 
 /* fxr (plan 68 2.1), each unset as before: `zoomTo` { n, z } zooms about the middle; `onView({ z, font })` hands back the
  * zoom (1 = 100%, a font unit a pixel) and the transform ({ z, x, y }: font units to px, y up) for the zoom field and ruler */
-export default function Editor({ ch, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView }) {
+/* plan 83: `start` { z, x, y } is the view to open at (the string's own, so the letter is edited where it stood in its
+ * word); `context` [{ d, x, y }] the word's other letters, drawn round it in font units from its origin */
+export default function Editor({ ch, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [] }) {
   const ref = useRef(null)
   const [size, setSize] = useState(null)
   const [t, setT] = useState(null) /* { z, x, y }: font units to px, y up */
@@ -38,6 +45,7 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
   const [draft, setDraft] = useState(null) /* contours (and advance) while a drag is live */
   const [pen, setPen] = useState(null) /* the contour being drawn: nodes */
   const [marquee, setMarquee] = useState(null)
+  const [menu, setMenu] = useState(null) /* the node menu: { x, y, c, n } */
   const [seen, setSeen] = useState(`${ch}/${fitKey}`)
   const drag = useRef(null)
 
@@ -60,7 +68,7 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
     const z = (box.h * 0.7) / (params.ascender - params.descender)
     return { z, x: (box.w - advance * z) / 2, y: box.h * 0.15 + params.ascender * z }
   }
-  if (size && !t) setT(fit(size))
+  if (size && !t) setT(start && fitKey === start.fitKey && ch === start.ch ? { z: start.z, x: start.x, y: start.y } : fit(size))
   const zoomN = zoomTo?.n
   useLayoutEffect(() => {
     if (zoomN === undefined || !size) return
@@ -85,8 +93,9 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
       if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return }
       if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); setSel(contours.flatMap((c, ci) => c.map((_, ni) => key(ci, ni)))); return }
       if (mod) return
-      if (e.key === 'Escape') { setPen(null); setSel([]); return }
-      if (e.key === 'Enter' && pen?.length >= 2) { e.preventDefault(); commit(addContour(contours, pen)); setPen(null); return }
+      /* a path being drawn ends open on Escape or Enter (plan 83), as Glyphs ends it */
+      if (e.key === 'Escape') { if (pen?.length >= 2) commit(addContour(contours, openPath(pen))); setPen(null); setSel([]); return }
+      if (e.key === 'Enter' && pen?.length >= 2) { e.preventDefault(); commit(addContour(contours, openPath(pen))); setPen(null); return }
       if ((e.key === 'Backspace' || e.key === 'Delete') && sel.length) { e.preventDefault(); commit(deleteNodes(contours, sel)); setSel([]); return }
       const step = e.shiftKey ? 10 : 1
       const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]
@@ -95,6 +104,17 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  /* another tool picked with a path half drawn keeps it, open (plan 83: P, two points, V, and the line was gone) */
+  const penRef = useRef(pen)
+  penRef.current = pen
+  const toolWas = useRef(tool)
+  useEffect(() => {
+    if (toolWas.current === 'pen' && tool !== 'pen' && penRef.current?.length >= 2) { commit(addContour(contours, openPath(penRef.current))); setPen(null) }
+    if (tool !== 'pen' && penRef.current) setPen(null)
+    toolWas.current = tool
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool])
 
   /* WHEEL: pinch or ⌥ scroll zooms at the pointer, scroll pans */
   useEffect(() => {
@@ -117,7 +137,18 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
   }, [])
 
   /* what is under the pointer: a handle of a selected node, a node, a side-bearing, a segment */
+  const selBox = sel.length >= 2 ? bounds(sel.map((k) => { const [c, n] = k.split(':').map(Number); return contours[c]?.[n] }).filter(Boolean).map((n) => [n])) : null
+  const boxPoints = (b) => {
+    const [l, r, tp, bt] = [px({ x: b.x0, y: 0 }).x, px({ x: b.x1, y: 0 }).x, px({ x: 0, y: b.y1 }).y, px({ x: 0, y: b.y0 }).y]
+    const mx = (l + r) / 2, my = (tp + bt) / 2
+    return { nw: [l, tp], n: [mx, tp], ne: [r, tp], e: [r, my], se: [r, bt], s: [mx, bt], sw: [l, bt], w: [l, my] }
+  }
   const hitAt = (p) => {
+    if (selBox && selBox.x1 > selBox.x0 && selBox.y1 > selBox.y0) {
+      const q = px(p), pts = boxPoints(selBox)
+      const h = BOX.find((k) => Math.abs(pts[k][0] - q.x) <= HIT && Math.abs(pts[k][1] - q.y) <= HIT)
+      if (h) return { kind: 'box', h }
+    }
     for (const k of sel) {
       const [c, n] = k.split(':').map(Number)
       const node = contours[c]?.[n]
@@ -132,8 +163,10 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
     return null
   }
 
+  /* a press in the node menu (portalled, its React events still bubble here) is the menu's, not the canvas's */
+  const outside = (e) => !e.currentTarget.contains(e.target)
   const onPointerDown = (e) => {
-    if (e.button !== 0 || !t) return
+    if (e.button !== 0 || !t || outside(e)) return
     e.currentTarget.setPointerCapture(e.pointerId)
     const p = toFont(e)
     const hit = hitAt(p)
@@ -151,6 +184,21 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
       return
     }
     /* select */
+    if (hit?.kind === 'box') { drag.current = { kind: 'box', h: hit.h, box: selBox, sel, start: p }; return }
+    /* ALT-CLICK on a straight segment (plan 83, as Glyphs): it becomes a curve, its end point picked for the point card */
+    if (e.altKey && hit?.kind === 'segment') {
+      commit(curveSegment(contours, hit.c, hit.n))
+      setSel([key(hit.c, (hit.n + 1) % contours[hit.c].length)])
+      return
+    }
+    /* a press on a path picks the whole path (plan 83: V selects the path), Shift adds it */
+    if (hit?.kind === 'segment') {
+      const all = contours[hit.c].map((_, ni) => key(hit.c, ni))
+      const next = e.shiftKey ? [...new Set([...sel, ...all])] : all
+      setSel(next)
+      drag.current = { kind: 'move', start: p, sel: next }
+      return
+    }
     if (hit?.kind === 'handle') { drag.current = { kind: 'handle', ...hit, start: p }; return }
     if (hit?.kind === 'node') {
       const k = key(hit.c, hit.n)
@@ -179,6 +227,14 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
     else if (d.kind === 'rsb') setDraft({ advance: Math.max(0, advance + dx) })
     else if (d.kind === 'lsb') setDraft({ contours: moveNodes(contours, contours.flatMap((c, ci) => c.map((_, ni) => key(ci, ni))), -dx, 0), advance: Math.max(0, advance - dx) })
     else if (d.kind === 'marquee') setMarquee({ a: d.start, b: p })
+    else if (d.kind === 'box') {
+      const b = { ...d.box }
+      if (d.h.includes('w')) b.x0 = Math.min(p.x, d.box.x1 - 1)
+      if (d.h.includes('e')) b.x1 = Math.max(p.x, d.box.x0 + 1)
+      if (d.h.includes('n')) b.y1 = Math.max(p.y, d.box.y0 + 1)
+      if (d.h.includes('s')) b.y0 = Math.min(p.y, d.box.y1 - 1)
+      setDraft({ contours: scaleNodes(contours, d.sel, d.box, b) })
+    }
     else if (d.kind === 'shape' && Math.abs(dx) > 2 && Math.abs(dy) > 2) setDraft({ contours: addContour(contours, shapeOf(tool, d.start, p)) })
   }
 
@@ -197,12 +253,36 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
   }
 
   const onDoubleClick = (e) => {
-    if (tool !== 'select' || !t) return
+    if (tool !== 'select' || !t || outside(e)) return
     const hit = hitAt(toFont(e))
     if (hit?.kind !== 'node') return
     const node = contours[hit.c][hit.n]
     /* a node with handles toggles smooth; a bare corner gets handles */
     commit(node.hin && node.hout ? setSmooth({ contours }, hit.c, hit.n, !node.smooth).contours : convertNode(contours, hit.c, hit.n))
+  }
+
+  /* RIGHT-CLICK ON A NODE (plan 83): its menu, each row an edit the glyph model makes, one commit each */
+  const onContextMenu = (e) => {
+    if (!t || outside(e)) return
+    const hit = hitAt(toFont(e))
+    if (hit?.kind !== 'node') return
+    e.preventDefault()
+    if (!sel.includes(key(hit.c, hit.n))) setSel([key(hit.c, hit.n)])
+    setMenu({ x: e.clientX, y: e.clientY, c: hit.c, n: hit.n })
+  }
+  const menuNode = menu && contours[menu.c]?.[menu.n]
+  const menuOpen = menu && isOpen(contours[menu.c])
+  const menuRows = menuNode ? [
+    { id: 'first', label: 'Make Node First', disabled: menuOpen || menu.n === 0, run: () => makeFirst(contours, menu.c, menu.n) },
+    { id: 'reverse', label: 'Reverse Contour', run: () => reverseContour(contours, menu.c) },
+    { id: 'smooth', label: menuNode.smooth ? 'Make Corner' : 'Make Smooth', run: () => (menuNode.hin && menuNode.hout ? setSmooth({ contours }, menu.c, menu.n, !menuNode.smooth).contours : convertNode(contours, menu.c, menu.n)) },
+    menuOpen ? { id: 'close', label: 'Close Contour', run: () => closePath(contours, menu.c) } : { id: 'open', label: 'Open Contour Here', run: () => openAt(contours, menu.c, menu.n) },
+    { id: 'delete', label: 'Delete Node', run: () => deleteNodes(contours, [key(menu.c, menu.n)]) },
+  ] : []
+  const runRow = (row) => {
+    const r = menuRows.find((x) => x.id === row.id)
+    if (r && !r.disabled) { commit(r.run()); setSel([]) }
+    setMenu(null)
   }
 
   const lineY = (k) => (k === 'baseline' ? 0 : params[k])
@@ -213,21 +293,26 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
     <div ref={ref} className="absolute inset-0 select-none overflow-hidden" data-editor={ch} data-tool={tool} data-nodes={shown.reduce((a, c) => a + c.length, 0)} data-contours={shown.length}
       data-advance={Math.round(adv)} data-selected={sel.length} data-zoom={t?.z}
       style={{ cursor: tool === 'select' ? 'default' : 'crosshair' }}
-      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onDoubleClick}>
+      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
       {t && size && (
         <svg width={size.w} height={size.h} className="block text-text">
           {/* the metric lines and their names: Frame lines (plan 73 5.1) */}
+          {/* plan 83: in its word the lines run over the letter alone, their names in the margin left of it (as the
+              string's picked letter has them); alone they run the canvas's width */}
           {LINES.map(([k, label]) => {
             const y = t.y - lineY(k) * t.z
+            const inWord = context.length > 0
             return (
               <g key={k}>
-                <FrameLine x1={0} y1={y} x2={size.w} y2={y} />
-                <text data-mark="frame" x={12} y={y - 6} style={NAME} fill={NAME_FILL}>{label} {lineY(k)}</text>
+                <FrameLine x1={inWord ? t.x : 0} y1={y} x2={inWord ? t.x + adv * t.z : size.w} y2={y} />
+                {inWord
+                  ? <text data-mark="frame" x={t.x - 12} y={y + 4} textAnchor="end" style={NAME} fill={NAME_FILL}>{label} {lineY(k)}</text>
+                  : <text data-mark="frame" x={12} y={y - 6} style={NAME} fill={NAME_FILL}>{label} {lineY(k)}</text>}
               </g>
             )
           })}
-          {/* the side-bearings: 0 and the advance, Frame lines the height of the canvas */}
-          {[0, adv].map((x, i) => <FrameLine key={i} x1={t.x + x * t.z} y1={0} x2={t.x + x * t.z} y2={size.h} data-bearing={i ? 'right' : 'left'} style={{ cursor: 'ew-resize' }} />)}
+          {/* the side-bearings: 0 and the advance, Frame lines the height of the canvas (in its word, ascender to descender) */}
+          {[0, adv].map((x, i) => <FrameLine key={i} x1={t.x + x * t.z} y1={context.length ? t.y - params.ascender * t.z : 0} x2={t.x + x * t.z} y2={context.length ? t.y - params.descender * t.z : size.h} data-bearing={i ? 'right' : 'left'} style={{ cursor: 'ew-resize' }} />)}
           {/* the advance and the left side-bearing as Dimensions under the letter */}
           {(() => {
             const y = t.y - params.descender * t.z + 12
@@ -238,7 +323,11 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
           })()}
           <g transform={`translate(${t.x} ${t.y}) scale(${t.z} ${-t.z})`}>
             {/* the letter is a Form at 12% with its outline drawn on it, the line the points sit on */}
-            <Form d={shown.map(contourToD).join('')} fillOpacity={0.12} stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline />
+            {/* the word round it, drawn as the string draws it */}
+            {context.map((o, i) => <Form key={i} data-context d={o.d} transform={`translate(${o.x} ${o.y})`} pointerEvents="none" />)}
+            <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={0.12} stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline />
+            {/* an open path is a line, never filled (plan 83) */}
+            {shown.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />)}
             {penD && <path data-control="pen" d={penD} fill="none" stroke={accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" data-pen />}
           </g>
           {/* handles of the selected nodes */}
@@ -259,10 +348,34 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
           }))}
           {/* the contour being drawn */}
           {pen?.map((n, i) => <rect key={i} x={px(n).x - PEN_NODE / 2} y={px(n).y - PEN_NODE / 2} width={PEN_NODE} height={PEN_NODE} fill={i ? MARK_FILL : accent} stroke={accent} strokeWidth={1} data-control="pen" data-pen-node={i} />)}
+          {/* the selection's box and its 8 handles (plan 83, Glyphs' V selection) */}
+          {selBox && selBox.x1 > selBox.x0 && selBox.y1 > selBox.y0 && (() => {
+            const pts = boxPoints(selBox)
+            return <g data-selection-box data-control="selection">
+              <rect x={pts.nw[0]} y={pts.nw[1]} width={pts.se[0] - pts.nw[0]} height={pts.se[1] - pts.nw[1]} fill="none" stroke={accent} strokeWidth={1} strokeDasharray="3 3" />
+              {BOX.map((k) => <rect key={k} data-box-handle={k} x={pts[k][0] - BOX_SIZE / 2} y={pts[k][1] - BOX_SIZE / 2} width={BOX_SIZE} height={BOX_SIZE} fill={MARK_FILL} stroke={accent} strokeWidth={1} />)}
+            </g>
+          })()}
           {marquee && <rect x={Math.min(px(marquee.a).x, px(marquee.b).x)} y={Math.min(px(marquee.a).y, px(marquee.b).y)} width={Math.abs(px(marquee.a).x - px(marquee.b).x)} height={Math.abs(px(marquee.a).y - px(marquee.b).y)}
             fill={accentTint(8)} stroke={accent} strokeWidth={1} data-control="selection" data-marquee />}
         </svg>
       )}
+      {/* the cards under the letter (plan 83): the letter's, and the selection's or the one point's beside it */}
+      {t && size && (
+        <div className="pointer-events-none absolute flex items-start gap-2" style={{ left: t.x, top: t.y - params.descender * t.z + 32 }} data-cards>
+          <LetterCard ch={ch} lsb={b.x0} rsb={adv - b.x1} width={adv} />
+          {sel.length === 1 && (() => {
+            const [c, n] = sel[0].split(':').map(Number)
+            const node = shown[c]?.[n]
+            if (!node) return null
+            const prevAt = n > 0 ? n - 1 : isOpen(shown[c]) ? null : shown[c].length - 1
+            return <PointCard node={node} prev={prevAt == null ? null : shown[c][prevAt]} />
+          })()}
+          {sel.length >= 2 && selBox && <SelectionCard box={selBox} points={sel.length} paths={new Set(sel.map((k) => k.split(':')[0])).size} />}
+        </div>
+      )}
+      <Menu variant="kolbox" aria-label="Node" anchor={menu ? { x: menu.x, y: menu.y } : null} open={!!menu} onClose={() => setMenu(null)} onSelect={runRow}
+        groups={[menuRows.map(({ id, label, disabled }) => ({ id, label, disabled }))]} />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 title: Tools and keys
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "Type's 8 tools in the dock with their keys and folds, every other key the screen answers, and the menus and search rows."
 tags:
   - project/kol-fxr
@@ -33,16 +33,16 @@ Type has 8 tools. The dock shows 4 slots; two of them are folds that hold the re
 
 | Tool | Key | Dock slot | What it does |
 |---|---|---|---|
-| Select | `V` | 1 | Picks a letter on the string. A double-click goes into it |
+| Select | `V` | 1 | Picks a letter in the word; a second press goes into it with its paths selected. Inside a letter it selects nodes and paths |
 | Type | `T` | 2 | Types the string. Goes back out of a letter first |
 | Knot | `K` | 3, a fold | Edits the letter's skeleton: knots, nibs, ends and corners. Makes a spline override of the letter if it has none |
 | Node | `N` | 3, in the fold | Edits the letter's outline. Asks first, then freezes the letter as an outline |
-| Pen | `P` | 3, in the fold | Draws a new contour on the points canvas |
+| Pen | `P` | 3, in the fold | Draws a new path on the points canvas, closed or open |
 | Add point | `A` | 3, in the fold | Adds a node on a segment |
 | Rectangle | `R` | 4, a fold | Drags out a closed rectangle contour |
 | Ellipse | `O` | 4, in the fold | Drags out a closed ellipse contour (four smooth nodes) |
 
-The fold's slot takes the icon of the tool in use from it (the Node tool in the picture in [[06-expanding-and-outlines|expanding and outlines]]), and a small caret beside it opens a menu of the others. Node, Pen, Add point, Rectangle and Ellipse are the five point tools: inside a letter they turn the canvas into the points canvas. On the string they first go into the letter in work. The count and the keys equal the `T` table in `src/typelab/TypeScreen.jsx`.
+The fold's slot takes the icon of the tool in use from it (the Node tool in the picture in [[06-expanding-and-outlines|expanding and outlines]]), and a small caret beside it opens a menu of the others. Node, Pen, Add point, Rectangle and Ellipse are the five point tools. On the word they first go into the letter in work, in its place.
 
 ![[type-letter-knot-tool-nibs.png]]
 *The Knot tool inside the letter h: the skeleton as a dashed line, a nib ellipse on each of its 6 knots, and four diamond handles on each ellipse.*
@@ -57,18 +57,23 @@ The fold's slot takes the icon of the tool in use from it (the Node tool in the 
 | Shift and a press on a knot | Adds the knot to the picked ones, or takes it out |
 | Drag a nib's handle | See [[04-the-nib|the nib]] |
 
-## The Node tool and the point tools
+## Select, Node and the point tools
 
-Inside a letter the points canvas is `src/typelab/views/Editor.jsx`. Node uses its Select.
+Inside a letter, Select and Node edit the same way.
 
 | Gesture | Result |
 |---|---|
 | Click, Shift and click, drag a marquee | Picks nodes |
+| Click a path | Picks the whole path; with Shift adds it |
+| Two or more nodes picked | A box round them with 8 handles; drag a handle to scale them. The card beside the letter's reads X, Y, W, H and how many points and paths |
+| One node picked | The point card: X, Y, and ΔX, ΔY and L to the node before it |
+| Alt-click a straight segment | Turns it into a curve, its two handles a third of the way in; the node after it is picked |
+| Right-click a node | Its menu: Make Node First, Reverse Contour, Make Smooth or Make Corner, Open Contour Here or Close Contour, Delete Node. Each is one undo step |
 | Drag | Moves the picked nodes or one handle |
 | Arrow keys | Nudge by 1 unit; with Shift by 10 |
 | Delete or Backspace | Removes the picked nodes |
 | Double-click a node | Switches corner and smooth |
-| Pen | Click for a corner, drag for a curve, click the first point to close, click a segment to insert. Enter finishes a path of 2 or more points; Escape drops it |
+| Pen | Click for a corner, drag for a curve, click the first point to close, click a segment to insert. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected |
 | Add point | A click on a segment inserts a node |
 | Drag a side-bearing line | Changes the left side-bearing and the advance |
 | `⌘A` | Picks every node |
@@ -101,7 +106,11 @@ With the Type tool on at the string depth, keys are text: characters are typed a
 
 The search's "Commands" group has 5 rows: Canvas: the string, Canvas: one letter, Randomise parameters, Reset parameters, Export SVG.
 
-## Code map
+## Build notes
+
+The tools' count and keys equal the `T` table in `src/typelab/TypeScreen.jsx`. Inside a letter the points canvas is `src/typelab/views/Editor.jsx`; the node menu's edits are in `src/typelab/glyph.js`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

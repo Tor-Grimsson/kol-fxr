@@ -2,7 +2,7 @@
 title: Knots, ends and corners
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "The skeleton's knots: corner and smooth, an open stroke's ends (Flat, Round, Square) and a corner's join (Miter, Round, Bevel), with where each is stored."
 tags:
   - project/kol-fxr
@@ -45,7 +45,7 @@ An end is how an open stroke stops at its first and last knot. A closed stroke h
 | Round | `cap-round` | A half circle of half the stroke's width past the knot. With a nib, the nib's own outline (a flat nib has none, so Round is its flat cut) |
 | Square | `cap-square` | A square cut with right angles, reaching half the stroke's width past the knot (with a nib, the nib's reach along both its offsets) |
 
-Which end a knot draws: its own `end`, else the letter's `ends`, else Round while a nib draws the knot (the knot's own or the letter's) and Flat while the pen does (`endOf` in `src/typelab/engine/stroke.js`). The numbers, from `stroke.check.mjs` on the l at weight 90: Round tops out 45 past the knot (width over 2), Square has 2 corners at 45 past it, and Flat draws as before the feature existed.
+Which end a knot draws: its own `end`, else the letter's `ends`, else Round while a nib draws the knot (the knot's own or the letter's) and Flat while the pen does. The numbers, from the engine's check on the l at weight 90: Round tops out 45 past the knot (width over 2), Square has 2 corners at 45 past it, and Flat draws as before the feature existed.
 
 | Where | Stored in the project as | Set by |
 |---|---|---|
@@ -74,14 +74,18 @@ The Join row shows only when a picked knot is such a corner. The row is a three-
 
 ## What is shared with the nib
 
-A knot's `nib`, `end` and `join` are all keys of the same knot object, and all three are one undo step per change. See [[04-the-nib|the nib]] for the nib. The pure edits are in `src/typelab/edit.js`: `setKnotType`, `setKnotNibs`, `setKnotProp`.
+A knot's `nib`, `end` and `join` are all keys of the same knot object, and all three are one undo step per change. See [[04-the-nib|the nib]] for the nib.
 
 ## Known limits
 
 - A letter drawn as an outline (after Expand stroke or the Node tool) has no knots, so none of this applies to it until Reset to spline or Reset to generated. See [[06-expanding-and-outlines|expanding and outlines]].
 - The Knot tool adds a knot but has no row or key to delete one.
 
-## Code map
+## Build notes
+
+Which end a knot draws is `endOf` in `src/typelab/engine/stroke.js`. The pure edits are in `src/typelab/edit.js`: `setKnotType`, `setKnotNibs`, `setKnotProp`.
+
+### Code map
 
 | File | What it holds |
 |---|---|

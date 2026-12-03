@@ -1,0 +1,5 @@
+/* the docs reader's sheets (plan 84 3.1), loaded with its page only: KOL's type and the workshop's parts as kol-theme
+   ships them. Its Tailwind utilities come from the @source lines in src/editor/kolbox.css */
+@import "@kolkrabbi/kol-theme/kol-typography.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-type-roles.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-components-workshop.css" layer(components);

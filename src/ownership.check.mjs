@@ -24,7 +24,8 @@ const BASE = [
 ]
 /* kol-controls is not a dependency (kol-hardware replaced it); it stays listed because a comment in
    monitor/modules/parametric/Fader.jsx quotes its old import, which this scan reads as one (plan 77) */
-const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search']
+/* kol-workshop is KOL's docs reader, taken whole for /docs (plan 84 3.1: a reader the design system ships is used) */
+const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search', 'kol-workshop']
 /* the Dev tab's Cards page exists to show the DS's cards, so those two names are allowed under src/pages/ only */
 const PAGES_ONLY = ['ContentCard', 'ContentRow']
 

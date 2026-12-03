@@ -10,3 +10,8 @@ The library is KOL's; fxr's file takes its base parts as instances and never red
 
 ## What stays here
 **Remainder here:** when it returns: in `fxr--kol`, the transport's field to 85, the resized icons back to their sizes, the dock's shadow on `shadow/kolbox`, the pressed split button's blue override dropped if the library blue then equals fxr's.
+
+## Added — 2026-12-02 (plan 82)
+The library's missing hardware colours, util's unpublished doc colours, and the unstyled Avatar and Cover text.
+
+**Remainder here:** when it returns: relink fxr--kol's local `ctl` (13) and `doc` (2) collections to the libraries and remove them (plan 82 2.1, 2.2).

@@ -25,6 +25,11 @@
 @import "@kolkrabbi/kol-theme/kol-components-organisms.css" layer(components);
 /* batch 5: the tool dock, the transport, the phone nav, the file browser frame and the document title are kol-shell's */
 @import "@kolkrabbi/kol-theme/kol-components-shell.css" layer(components);
+/* the docs reader (plan 84 3.1): kol-workshop's article and right rail, for their utilities (its sheets: src/docs/docs.css) */
+@source "../../node_modules/@kolkrabbi/kol-workshop/src/docs";
+@source "../../node_modules/@kolkrabbi/kol-workshop/src/shell/RightRail.jsx";
+@source "../../node_modules/@kolkrabbi/kol-workshop/src/shell/RailSection.jsx";
+@source "../../node_modules/@kolkrabbi/kol-workshop/src/shell/RailRow.jsx";
 
 /* the package parts kolbox renders, one line each, so only their utilities land here (the whole package would also
    generate utilities for the engine's KOL components, under kolbox's own theme names) */

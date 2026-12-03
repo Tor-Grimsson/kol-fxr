@@ -10,7 +10,7 @@ export const MIN_HP = 2
 // 104hp row width, so a row is a definite height everywhere — WebKit does not treat an
 // `aspect-ratio` box as a definite height for its percentage-height children (2026-09-02).
 export const ROW_HEIGHT = {
-  '1u': (TOTAL_HP * HP_PX) / 12, // 138.67
+  '1u': 139, // 1664 / 12 is 138.67; whole pixels, so code and Figma agree (plan 82 2.3, 2026-12-02)
   '3u': (TOTAL_HP * HP_PX) / 4,  // 416
 }
 

@@ -39,13 +39,12 @@ import { splineOverride, outlineOverride, moveKnot, setKnotType, insertKnot, mov
 import { stringToSVG, downloadSVG } from './exportSvg.js'
 import { recipeFor } from './recipe.js'
 import { writeGlyphsText } from './glyphsFile.js'
-import { rounded } from './glyph.js'
+import { key as nodeKey, rounded } from './glyph.js'
 import { newMotion, paramsAt, setKey } from './motion.js'
 import { newProject, LAYERS } from './project.js'
 import { countFiles, findFile, findSample, projectOf, saveProject } from './typeFiles.js'
 import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import Canvas from './canvas/Canvas.jsx'
-import GlyphWorld from './views/GlyphWorld.jsx'
 import CodeEditor from './views/CodeEditor.jsx'
 import Editor from './views/Editor.jsx'
 import RailSections from './RailSections.jsx'
@@ -78,9 +77,6 @@ const T = {
 const TOOLS = Object.values(T)
 const fold = (more) => ({ ...more[0], more })
 const DOCK = [T.select, T.type, fold([T.knot, T.node, T.pen, T.add]), fold([T.rect, T.ellipse])]
-/* the tools that edit a letter's points: inside a letter they turn on the points canvas (the lab's Editor view); Node
-   edits there with the Editor view's Select */
-const POINT_TOOLS = new Set(['node', 'pen', 'add', 'rect', 'ellipse'])
 const MODE_OF = { knot: 'spline', node: 'classic' }
 /* Code's key: the lab's 3 (it was Code's view key; nothing else wants it now) */
 const CODE_KEY = '3'
@@ -247,13 +243,29 @@ export default function TypeScreen() {
   const writeCh = writeItem?.kind === 'glyph' ? writeItem.ch : null
   const target = depth === 'string' ? writeCh : focus
   const mode = MODE_OF[tool] || 'generate'
-  const points = depth === 'letter' && POINT_TOOLS.has(tool)
+  /* inside a letter it is always the points canvas (plan 83: V selects there, as Glyphs' does) */
+  const points = depth === 'letter'
   const glyphOf = (ch) => (ch && (canDraw(ch) || overrides[ch]) ? buildGlyph(ch, paramsFor(ch, params, locks), overrides[ch]) : null)
   const fitTo = `${depth}/${focus}/${fitKey}/${left}/${right}/${widest}/${codeOn}`
 
-  /* INTO a letter and back OUT to the string (plan 70 1.2) */
-  const goIn = (ch) => { if (!ch) return; setFocus(ch); setEdSel([]); setDepth('letter'); setZoomTo(null) }
-  const goOut = () => { setDepth('string'); setEdited(null); setSel(null); setEdSel([]); setTool('select'); setZoomTo(null) }
+  /* INTO a letter and back OUT to the string (plan 70 1.2). Plan 83: the letter is gone into where it stands in its word,
+     at the string's own zoom and place, the word drawn round it (`inPlace`), `all` with its paths selected; back out the
+     letter stays picked */
+  const stringView = useRef(null)
+  const [inPlace, setInPlace] = useState(null)
+  const goIn = (ch, opts = {}) => {
+    if (!ch) return
+    const items = layout.lines.flatMap((l) => l.items)
+    const it = opts.i != null ? findItem(layout, opts.i) : items.find((x) => x.kind === 'glyph' && x.ch === ch)
+    const v = stringView.current
+    setInPlace(it && v ? { i: it.i, ch, fitKey, z: v.z, x: v.x + it.x * v.z - RULER, y: v.y - it.y * v.z - RULER } : null)
+    if (it) setEdited(it.i)
+    setFocus(ch)
+    const g = opts.all ? glyphOf(ch) : null
+    setEdSel(g ? g.contours.flatMap((c, ci) => c.map((_, ni) => nodeKey(ci, ni))) : [])
+    setDepth('letter'); setZoomTo(null)
+  }
+  const goOut = () => { setDepth('string'); setSel(null); setEdSel([]); setTool('select'); setZoomTo(null) }
 
   const ensureTarget = () => {
     if (depth === 'letter') return focus
@@ -278,6 +290,8 @@ export default function TypeScreen() {
     const g = glyphOf(ch)
     const cur = overrides[ch]
     if (id === 'knot') {
+      /* the knots are edited on the string, the letter picked there (plan 83) */
+      if (depth === 'letter') goOut()
       if (!cur) setOverrides((o) => ({ ...o, [ch]: splineOverride(g) }))
       setTool('knot')
       return
@@ -334,7 +348,12 @@ export default function TypeScreen() {
     if (g) return { contours: rounded(g.contours), advance: g.advance }
     return { contours: [], advance: 600 }
   }, [edOv, focus, baseParams, locks])
-  const edCommit = (value) => {
+  /* a letter still drawn by the parameters is frozen as an outline only once he says so (the Node tool's words) */
+  const edCommit = async (value) => {
+    if (edOv?.kind !== 'outline' && canDraw(focus)) {
+      const ok = await askConfirm({ title: `Draw ${focus} by its outline?`, message: `The outline is frozen: the parameters stop moving this letter. ${edOv ? 'Your knot edits are kept. Reset to spline brings them back.' : 'Reset to generated brings it back.'}`, action: 'Draw the outline' })
+      if (!ok) return
+    }
     setHist((h) => ({ ...h, [focus]: { past: [...(h[focus]?.past || []), edOv ?? null], future: [] } }))
     setOverrides((o) => ({ ...o, [focus]: { kind: 'outline', ...value, prev: o[focus]?.kind === 'outline' ? o[focus].prev ?? null : o[focus] ?? null } }))
   }
@@ -427,6 +446,12 @@ export default function TypeScreen() {
     tune.end()
   }
   const glyphList = useMemo(() => [...new Set([...LETTERS.filter((c) => canDraw(c)), ...Object.keys(overrides)])], [overrides])
+  /* the tiles' drawings, from the parameters as set (not Animate's clock) */
+  const tiles = useMemo(() => glyphList.map((c) => {
+    const ov = overrides[c]
+    const g = canDraw(c) || ov ? buildGlyph(c, paramsFor(c, baseParams, locks), ov) : null
+    return { c, d: g?.d ?? '', vb: `0 ${-baseParams.ascender} ${g?.advance || 600} ${baseParams.ascender - baseParams.descender}` }
+  }), [glyphList, overrides, baseParams, locks])
   const addGlyph = async () => {
     const c = [...((await askPrompt({ title: 'Add a glyph', value: '', placeholder: 'type a character', action: 'Add' })) ?? '')].pop()
     if (!c || !c.trim()) return
@@ -508,7 +533,10 @@ export default function TypeScreen() {
       else if (k === 'enter' && depth === 'string' && writeCh) goIn(writeCh)
       /* Escape steps out: a point tool back to Select (the plain letter), then out of the letter, then the string's
          letter in work let go (as the Editor leaves a path edit, then the selection) */
-      else if (k === 'escape') { if (points) setTool('select'); else if (depth === 'letter') goOut(); else { setEdited(null); setSel(null); setTool('select') } }
+      else if (k === 'escape') {
+        if (depth === 'letter') { if (edSel.length) return; if (tool !== 'select') setTool('select'); else goOut() }
+        else { setEdited(null); setSel(null); setTool('select') }
+      }
     }
   }
 
@@ -530,6 +558,7 @@ export default function TypeScreen() {
 
   /* CANVAS: shared by the views */
   const onView = useCallback((v) => { setZoom(v.z); setFont(v.font) }, [])
+  const onStringView = useCallback((v) => { stringView.current = v }, [])
   const canvasProps = {
     params, view: layers, tool, mode, sel, onSelect: setSel, onZoom: setZoom, fitKey: fitTo,
     onKnotMove: (s, k, x, y) => editOv((o) => moveKnot(o, s, k, x, y)),
@@ -538,13 +567,9 @@ export default function TypeScreen() {
     onNodeMove: (c, n, part, x, y) => editOv((o) => moveNode(o, c, n, part, x, y)),
     onNodeSmooth: (c, n, on) => editOv((o) => setSmooth(o, c, n, on)),
     onGesture: (on) => { gesture.current = on ? 'held' : null },
-    onKnotNib: (s, k, nib) => editOv((o) => setKnotNibs(o, [[s, k]], () => nib)),
+    onKnotNib: (s, k, nib, picks) => editOv((o) => setKnotNibs(o, picks || [[s, k]], () => nib)),
     onNibReset: (s, k) => editOv((o) => setKnotNibs(o, [[s, k]], () => null)),
   }
-  const frameProps = (ch, live) => ({
-    layout: layoutText(ch, params, locks, overrides), params: paramsFor(ch, params, locks), locks, overrides,
-    canvasProps: { ...canvasProps, onZoom: undefined, fitKey: undefined, edited: 0, caret: 0, onEdit: () => {}, ...(live ? { tool: tool === 'type' ? 'select' : tool } : { tool: 'select', mode: 'generate', sel: null }) },
-  })
   /* THE KNOTS PICKED with the Knot tool (plan 71 2.3, 2.4): their nibs as drawn, for the right rail's Knot section; a
      number typed sets that one number on every picked knot (a nib of its own each, the other two kept), a named nib
      picked gives them its numbers and its id, Reset nib gives them back to the letter's nib */
@@ -589,15 +614,18 @@ export default function TypeScreen() {
   /* THE STRING: a double-click on a letter goes into it (plan 70 1.2) */
   const stringCanvas = (
     <Canvas key="string" {...canvasProps} fit={{ l: 24, r: 24 }} fitWidth={widest} zoomTo={zoomTo} layout={layout} caret={caret} edited={edited}
-      onEdit={(ci) => { setEdited(ci); setSel(null); const it = findItem(layout, ci); if (it?.kind === 'glyph') goIn(it.ch) }} />
+      onPick={(ci) => { setEdited(ci); setSel(null) }} onView={onStringView}
+      onEdit={(ci, opts) => { setSel(null); const it = findItem(layout, ci); if (it?.kind === 'glyph') goIn(it.ch, { ...opts, i: ci }) }} />
   )
-  /* INSIDE A LETTER: the letter in its frame with its metrics (the lab's Glyph view), or with a point tool the points
-     canvas (the lab's Editor view: Node edits with its Select); a click on the ground round the frame goes back out */
+  /* INSIDE A LETTER: the points canvas (the lab's Editor view: V and Node select there). Plan 83: gone into from the
+     word it opens where the letter stood, the word round it; Zoom to fit gives the letter alone (the old single-letter
+     view, now a zoom asked for) */
+  const ctxItem = depth === 'letter' && inPlace?.ch === focus ? findItem(layout, inPlace.i) : null
+  const context = ctxItem ? layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph' && x.i !== ctxItem.i).map((x) => ({ d: x.glyph.d, x: x.x - ctxItem.x, y: x.y - ctxItem.y })) : []
   const stage = depth === 'letter'
-    ? <><div className="absolute inset-0 top-4.5 left-4.5">{points
-      ? <Editor ch={focus} contours={edGlyph.contours} advance={edGlyph.advance} params={baseParams} tool={tool === 'node' ? 'select' : tool} sel={edSel} onSel={setEdSel}
-          onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} />
-      : <GlyphWorld letters={[focus]} focus={focus} onPick={setFocus} onGround={goOut} frameProps={frameProps} inset={{ l: 0, r: 0 }} zoomTo={zoomTo} fitKey={fitKey} onView={onView} />}
+    ? <><div className="absolute inset-0 top-4.5 left-4.5">
+      <Editor ch={focus} contours={edGlyph.contours} advance={edGlyph.advance} params={baseParams} tool={tool === 'node' ? 'select' : tool} sel={edSel} onSel={setEdSel}
+        onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} />
     </div><TypeRuler font={font} /></>
     : stringCanvas
 
@@ -707,6 +735,8 @@ export default function TypeScreen() {
   /* the section actions are bare 16 glyphs, as LeftRail's are */
   const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4! text-text!" />
   const letters = [...new Set([...text].filter((c) => c.trim()))]
+  /* the letter in work: inside it, it; on the string, the one picked there */
+  const lit = depth === 'letter' ? focus : writeCh
 
   return (
     <div className="h-full overflow-hidden [&_[data-canvas]]:min-w-[200px]" data-type-screen>
@@ -729,8 +759,15 @@ export default function TypeScreen() {
                 )}
               </LabeledControlSection>
               <LabeledControlSection label="Glyphs" end={action('plus', 'Add a glyph', addGlyph)}>
-                <nav className="-mx-1.5 flex flex-col">
-                  {glyphList.map((c) => <NavRow key={c} size="xs" label={c} selected={c === focus} onClick={() => pickGlyph(c)} data-glyph-row={c} />)}
+                {/* the set as tiles, each letter drawn as it stands, the one in work lit (plan 83, Glyphs' font view) */}
+                <nav className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-1" data-glyph-tiles>
+                  {tiles.map(({ c, d, vb }) => (
+                    <button key={c} type="button" data-glyph-row={c} aria-pressed={c === lit} onClick={() => pickGlyph(c)}
+                      className="flex aspect-square flex-col items-center justify-center gap-0.5 rounded-sm p-1 text-text hover:bg-field aria-pressed:bg-(--fxr-accent-selected) aria-pressed:text-(--fxr-accent-on-selected)">
+                      <svg viewBox={vb} className="h-6 w-full" aria-hidden><path d={d} transform="scale(1 -1)" fill="currentColor" /></svg>
+                      <span className="font-mono text-[10px] leading-3">{c}</span>
+                    </button>
+                  ))}
                 </nav>
               </LabeledControlSection>
             </Rail>

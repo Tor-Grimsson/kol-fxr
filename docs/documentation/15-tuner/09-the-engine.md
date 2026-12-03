@@ -97,7 +97,7 @@ A form saved before 2026-11-29 has no stamp, so on opening it gets `svgByPart: f
 
 | File | What it holds |
 |---|---|
-| `src/tune/engine/` | The engine ([[#The files|the table above]]) |
+| `src/tune/engine/` | The engine ([[#The files\|the table above]]) |
 | `src/tune/tune.js` | `engineSettings` (the two stamps and the renames), `boardView` (one engine run per visit, cached), `resultOf` |
 | `src/tune/TunePanel.jsx` | `TUNER_START` (stamps new forms with `effectScale: 1` and `svgByPart: true`), the effect percent |
 | `src/tune/inks.js` | The canvas's six palettes for the ink and ground of exports and rolls |

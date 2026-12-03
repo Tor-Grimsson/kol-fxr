@@ -2,7 +2,7 @@
 title: App strip and addresses
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 verified: 2026-11-29
 description: The narrow strip at the left of every screen, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
@@ -102,7 +102,7 @@ Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is 
 
 ## Addresses
 
-The app is one page. A router in `src/App.jsx` splits only two routes: `/output` (the output window, a second tab used as a recording surface) and everything else, which is the frame. The frame reads the hash itself.
+The app is one page. A router in `src/App.jsx` splits three routes: `/output` (the output window, a second tab used as a recording surface), `/docs` (these docs, read on the site) and everything else, which is the frame. The frame reads the hash itself.
 
 | Address | Shows | Notes |
 |---|---|---|
@@ -124,6 +124,7 @@ The app is one page. A router in `src/App.jsx` splits only two routes: `/output`
 | `#/settings` | the Settings window over the screen beneath it | closing puts that screen's address back; with nothing beneath it, Home |
 | `#/dev` and `#/dev/...` | the Dev page | dev server only, and the wave mark's "Dev" row |
 | `/output` | the output window | a path, not a hash; `?view=output` redirects to it |
+| `/docs`, `/docs/<doc>` | the docs, through KOL's reader (`src/docs/DocsPage.jsx`, kol-workshop), each doc above its `## Build notes` heading | a path, not a hash; `/docs` opens the vault's INDEX |
 
 Rules the frame applies on every change (`tidy()` in `src/editor/KolboxView.jsx`):
 
@@ -155,7 +156,7 @@ A path that is not in the first row (for example `/library/media`) is not rewrit
 
 | File | What it holds |
 |---|---|
-| `src/App.jsx` | the router split (`/output` or the frame), the old-path redirects, the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
+| `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the old-path redirects, the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
 | `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 11 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
 | `src/editor/nav/RailSwitcher.jsx` | the strip: mark, divider, rows, foot |
 | `src/editor/app/chrome.js` | strip and Editor chrome state, `\` and § keys, the screen's published main menu |

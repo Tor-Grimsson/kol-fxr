@@ -2,7 +2,7 @@
 title: Files, Glyphs and export
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "A Type project as a library file of kind type: what is stored, its cover, autosave, the Type place on Home and the Library's Type tab with its 5 samples; Glyphs files in and out, and SVG out."
 tags:
   - project/kol-fxr
@@ -38,39 +38,9 @@ related:
 
 A Type project is a file in the one library, like a document in Write. It sits on Home, goes in folders, keeps versions and syncs with the account. The lab's own browser store from before Type came to this app is retired; nothing reads it.
 
-## What a type file stores
-
-The library item, in the `preset` slot, kind `type` (`mode: 'type'`):
-
-| Field | Holds |
-|---|---|
-| `v`, `id`, `savedAt`, `updatedAt`, `name` | The library's own. The file's id and name are the project's, so Home renaming the file renames the project |
-| `mode` | `type` |
-| `intent`, `aspect`, `layers`, `palette` | `whole`, `16:9`, `[]`, `null`: the fields every file has, unused here |
-| `coverSvg` | The cover (below) |
-| `typelab` | The project's JSON, kept whole by `LibraryProvider.jsx` |
-
-The project's JSON (`src/typelab/project.js`):
-
-| Key | Holds |
-|---|---|
-| `id`, `name`, `created`, `updated`, `trashed`, `pinned` | Identity and dates |
-| `text` | The string, with line breaks. New projects start at `hello` |
-| `params` | The 16 numbers, `nib` and `ends`. See [[03-parameters|parameters]] |
-| `paramLocks`, `locks` | Row locks and letter locks |
-| `overrides` | Letters drawn by hand: splines (with knot nibs, ends, joins) and outlines. See [[06-expanding-and-outlines|expanding and outlines]] |
-| `nibs` | The named nibs. See [[04-the-nib|the nib]] |
-| `motion` | Animate's clip and tracks. See [[07-animate-and-code|Animate and Code]] |
-| `settings` | `{ defaultString }`, the Default string field |
-| `focus` | The letter the canvas goes into (starts at `h`) |
-| `card` | The "Card shows" field: the letter the file's card shows |
-| `source` | Only for a project made from a Glyphs file: the family, units, master, metrics, glyph count and the names |
-
-Not stored: the seven canvas layers and the Construction slider (this browser's, `kol-typelab-layers`), undo histories, the zoom, the rails' sizes.
-
 ## The cover
 
-The cover is the project's text set in its own letters: black ink (`#262922`) on a white page, in a 16:9 frame with room round the words. It is made again on every save (`coverOf` in `typeFiles.js`), so a card on Home shows the current letters.
+The cover is the project's text set in its own letters: black ink (`#262922`) on a white page, in a 16:9 frame with room round the words. It is made again on every save, so a card on Home shows the current letters.
 
 ## Saving
 
@@ -80,7 +50,7 @@ The cover is the project's text set in its own letters: black ink (`#262922`) on
 | `⌘S` | Writes at once |
 | First save | A new project is not a file until its first change. That change makes it one, and the address changes from `#/type` to `#/type/<id>` |
 | Switching (New project…, Duplicate) | The project on screen is written first, the new one at once |
-| Versions | Each save keeps the file it replaces as a version, at most one every 5 minutes, the newest 30 per file, in this browser (`src/editor/files/versions.js`). File, Version history… lists them; Restore puts one back |
+| Versions | Each save keeps the file it replaces as a version, at most one every 5 minutes, the newest 30 per file, in this browser. File, Version history… lists them; Restore puts one back |
 | Sync | Signed in, each save is pushed to the account as the file |
 
 ## Where the file shows
@@ -118,7 +88,7 @@ Type reads a Glyphs font and turns it into a project whose letters are the font'
 | Components | Followed up to 3 levels, so a base letter and its accent come as one outline |
 | Metrics | The master's ascender, cap height, x-height and descender become the project's; every other parameter is its default |
 
-Only glyphs that have a character and at least one outline are taken. A glyph with no outline (a space, or a placeholder) and a glyph with no character are left out. The first time the project opens, a toast says how many: "26 of 54 glyphs left out: they have no character or no outline" (`source.skipped`, then `source.told`). On `Tears.glyphs` that is 26 of its 54 glyphs, counted by running `projectFromFont` on it (`scripts/docs-counts/w45-tears.mjs`).
+Only glyphs that have a character and at least one outline are taken. A glyph with no outline (a space, or a placeholder) and a glyph with no character are left out. The first time the project opens, a toast says how many: "26 of 54 glyphs left out: they have no character or no outline" (`source.skipped`, then `source.told`). On `Tears.glyphs` that is 26 of its 54 glyphs, counted by running `projectFromFont` on it.
 
 Each glyph taken is an outline override, so the parameters do not move it. The project is named after the font's family; its focus is the first of `h`, `n`, `H`, `a` that came in, else the first glyph; its string is the letters `h a m b u r g` that came in, else the focus. If nothing qualifies, or the file cannot be parsed, a message says "That file could not be read" and why: "no glyph in it has both a character and an outline", or "no fontinfo.plist in the folder".
 
@@ -143,7 +113,41 @@ Export SVG (File menu, the project menu, the Export button, the search's Command
 | Content | One `<path data-char="…">` for each letter, placed by a transform. Lines break as typed. Spaces and boxes draw nothing |
 | In Animate | The parameters at the playhead |
 
-## Code map
+## Build notes
+
+The cover is made by `coverOf` in `typeFiles.js`; the Glyphs import's counts were taken by `scripts/docs-counts/w45-tears.mjs`; versions are kept by `src/editor/files/versions.js`.
+
+### What a type file stores
+
+The library item, in the `preset` slot, kind `type` (`mode: 'type'`):
+
+| Field | Holds |
+|---|---|
+| `v`, `id`, `savedAt`, `updatedAt`, `name` | The library's own. The file's id and name are the project's, so Home renaming the file renames the project |
+| `mode` | `type` |
+| `intent`, `aspect`, `layers`, `palette` | `whole`, `16:9`, `[]`, `null`: the fields every file has, unused here |
+| `coverSvg` | The cover (below) |
+| `typelab` | The project's JSON, kept whole by `LibraryProvider.jsx` |
+
+The project's JSON (`src/typelab/project.js`):
+
+| Key | Holds |
+|---|---|
+| `id`, `name`, `created`, `updated`, `trashed`, `pinned` | Identity and dates |
+| `text` | The string, with line breaks. New projects start at `hello` |
+| `params` | The 16 numbers, `nib` and `ends`. See [[03-parameters|parameters]] |
+| `paramLocks`, `locks` | Row locks and letter locks |
+| `overrides` | Letters drawn by hand: splines (with knot nibs, ends, joins) and outlines. See [[06-expanding-and-outlines|expanding and outlines]] |
+| `nibs` | The named nibs. See [[04-the-nib|the nib]] |
+| `motion` | Animate's clip and tracks. See [[07-animate-and-code|Animate and Code]] |
+| `settings` | `{ defaultString }`, the Default string field |
+| `focus` | The letter the canvas goes into (starts at `h`) |
+| `card` | The "Card shows" field: the letter the file's card shows |
+| `source` | Only for a project made from a Glyphs file: the family, units, master, metrics, glyph count and the names |
+
+Not stored: the seven canvas layers and the Construction slider (this browser's, `kol-typelab-layers`), undo histories, the zoom, the rails' sizes.
+
+### Code map
 
 | File | What it holds |
 |---|---|

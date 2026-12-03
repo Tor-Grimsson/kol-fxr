@@ -35,3 +35,9 @@
 ## Next Steps
 1. His check of the phone on the deploy
 2. Figma publish (plan 78) when he is ready
+
+## Amended — 2026-12-02
+
+- On his phone (428 by 926) the deploy was still off: the landing card a phone inside a phone, the Labs picker floating, a 1 px line on the stage's right edge, Export flush to the edge. Cause: the phone never had a design; plans 79 and 80 folded the desk and closed on numbers.
+- Plan 81 (`.kol/llm-plan/81-the-phone-has-no-design.md`): phone code frozen; W1 built by a kol-figma-agent in `fxr--kol`: phone masters (section `153:6812`, 02 Panels) and 8 proposed frames at 428 by 926 (section "Proposed, 428", `151:1342`, 07 Phone), audit 0 errors, PNGs `_local/screenshots/007` to `014-plan81-*`.
+- Next: W2, his edits of the frames; then W3, build each screen as drawn, checked side by side at 428 and 390.

@@ -36,3 +36,13 @@
 [22:45 GMT, 2026-11-29] plan 78, 07 Phone follow-up: the phone dock and the landing crumb (fxr--kol)
   what: AppFloatNav's four phone=true variants (13:1507) take the 44 touch cells (ToolRailSlot 44, the loop Input 85 by 44) and the End row hugs the row so Collapse navigation wraps to its own line: 374 by 160, every cell within 1 of the live dock; desk variants untouched. New LandingCrumb master 85:12420 (what, group, centre text properties, showGroup boolean) in the Phone screens section, on the phone Landing at 295, 745 in place of the three loose texts; the desk landing on 01 has no loose crumb, so it was not touched
   verify: audit on 07 Phone, 83:14563 and 13:1507: 0 errors, 0 loose frames
+
+[22:12 GMT, 2026-12-02] plan 78, doc-frame labels and page titles on 01 Frame and 02 Panels (fxr--kol)
+  what: every Specimen redone the KOL library way (Atoms 1531:3056, 1570:11143): sets laid out as a grid (layout none, gap 64), one library-util Annotation per value, down=true over each column, down=false left of each row ending on the set edge; 3-prop sets take the 2-value prop as rows, the rest joined "a / b" as columns. Annotations on single components removed (the library puts none). Breadcrumb now "<page> / <component>" like the library's "Atoms / Button". Sections restacked
+  note → the library has no page-level title frame and library-util has no title component; screens live in family files, so there is no screen page to copy
+  verify: audit 01 and 02: 0 doc-frame errors; 10 + 4 pre-existing master errors (AppFloatNav sheet-wrapper, RailSwitcher Spaces and Table Rows gap 0, TreeRow active fill, AppFloatNav bar clip off), left for his ruling; 121 annotations, 0 overlaps, 0 outside their Specimen
+
+[22:38 GMT, 2026-12-02] plan 82 W2 and W3, fxr--kol keeps only its own variables and text styles
+  what: ctl/ab-white to KOL color/ab-white, 6 text styles to library equals (fxr/ui to ui/T7) and removed; rack/row-h 1U 139; fxr vars and kept styles described with their code lines; doc and 13 ctl vars marked waiting on util and kol-ds-ui
+  note → util's doc collection is hidden from publishing, so it cannot be imported; scaled (0.6, 0.8) instances report their text as unstyled
+  verify: style consumers 0 before each removal; live #/monitor rows 139 and 416; audit every page: 0 unstyled text outside instances, only the W1 master errors left

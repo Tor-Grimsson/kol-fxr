@@ -30,10 +30,70 @@ export function moveNodes(contours, sel, dx, dy) {
   return next
 }
 
-/* delete the selected nodes; a contour left with fewer than 2 nodes goes */
+/* AN OPEN PATH (plan 83: P and two points, then V, and the line was gone): a contour whose first node carries `open`
+   has no segment from its last node back to its first; it is drawn as a line, never filled */
+export const isOpen = (c) => !!c[0]?.open
+const withOpen = (c, open) => c.map((n, i) => { const { open: _, ...rest } = n; return i === 0 && open ? { ...rest, open: true } : rest })
+export const openPath = (nodes) => withOpen(nodes, true)
+/* an open contour as path data, no closing segment */
+export function openD(c) {
+  const f = (v) => Math.round(v * 100) / 100
+  let d = c.length ? `M${f(c[0].x)} ${f(c[0].y)}` : ''
+  for (let i = 0; i < c.length - 1; i++) {
+    const p = c[i], q = c[i + 1]
+    d += p.hout || q.hin ? `C${f((p.hout || p).x)} ${f((p.hout || p).y)} ${f((q.hin || q).x)} ${f((q.hin || q).y)} ${f(q.x)} ${f(q.y)}` : `L${f(q.x)} ${f(q.y)}`
+  }
+  return d
+}
+
+/* delete the selected nodes; a contour left with fewer than 2 nodes goes, an open one stays open */
 export function deleteNodes(contours, sel) {
   const gone = new Set(sel)
-  return clone(contours).map((c, ci) => c.filter((_, ni) => !gone.has(key(ci, ni)))).filter((c) => c.length >= 2)
+  return clone(contours).map((c, ci) => withOpen(c.filter((_, ni) => !gone.has(key(ci, ni))), isOpen(c))).filter((c) => c.length >= 2)
+}
+
+/* the selected nodes scaled from box `a` to box `b` ({ x0, y0, x1, y1 }), their handles with them (the selection box's
+   8 handles, plan 83) */
+export function scaleNodes(contours, sel, a, b) {
+  const sx = (b.x1 - b.x0) / (a.x1 - a.x0 || 1), sy = (b.y1 - b.y0) / (a.y1 - a.y0 || 1)
+  const f = (q) => ({ x: b.x0 + (q.x - a.x0) * sx, y: b.y0 + (q.y - a.y0) * sy })
+  const next = clone(contours)
+  for (const k of sel) {
+    const [c, n] = parse(k)
+    const node = next[c]?.[n]
+    if (!node) continue
+    Object.assign(node, f(node))
+    if (node.hin) node.hin = f(node.hin)
+    if (node.hout) node.hout = f(node.hout)
+  }
+  return next
+}
+
+/* ALT-CLICK (plan 83, as Glyphs): a straight segment after node n becomes a curve, its handles a third of the way in */
+export function curveSegment(contours, ci, n) {
+  const next = clone(contours)
+  const c = next[ci], p = c[n], q = c[(n + 1) % c.length]
+  if (p.hout || q.hin) return next
+  p.hout = lerp(p, q, 1 / 3); q.hin = lerp(p, q, 2 / 3)
+  return next
+}
+
+/* the node menu's rows (plan 83): node n first on its closed contour; the contour opened at n (n at both ends); closed */
+export function makeFirst(contours, ci, n) {
+  const next = clone(contours)
+  next[ci] = [...next[ci].slice(n), ...next[ci].slice(0, n)]
+  return next
+}
+export function openAt(contours, ci, n) {
+  const next = clone(contours)
+  const c = next[ci]
+  next[ci] = withOpen([...c.slice(n), ...c.slice(0, n), { ...clone(c[n]), hout: undefined }].map((x) => JSON.parse(JSON.stringify(x))), true)
+  return next
+}
+export function closePath(contours, ci) {
+  const next = clone(contours)
+  next[ci] = withOpen(next[ci], false)
+  return next
 }
 
 /* the segment from node n to the next one, as four points */
@@ -63,6 +123,7 @@ export function insertNode(contours, ci, n, t) {
 export function nearest(contours, x, y) {
   let best = { d: Infinity }
   contours.forEach((c, ci) => c.forEach((_, n) => {
+    if (isOpen(c) && n === c.length - 1) return
     for (let i = 0; i <= 24; i++) {
       const t = i / 24, p = pointOn(c, n, t), d = Math.hypot(p.x - x, p.y - y)
       if (d < best.d) best = { c: ci, n, t, d }
@@ -88,7 +149,8 @@ export function convertNode(contours, ci, n) {
 /* a contour the other way round: the handles swap */
 export function reverseContour(contours, ci) {
   const next = clone(contours)
-  next[ci] = next[ci].slice().reverse().map((n) => { const { hin, hout, ...rest } = n; return { ...rest, ...(hout && { hin: hout }), ...(hin && { hout: hin }) } })
+  const open = isOpen(next[ci])
+  next[ci] = withOpen(next[ci].slice().reverse().map((n) => { const { hin, hout, ...rest } = n; return { ...rest, ...(hout && { hin: hout }), ...(hin && { hout: hin }) } }), open)
   return next
 }
 
@@ -163,5 +225,15 @@ if (globalThis.process?.argv[1]?.endsWith('glyph.js')) {
   same(deleteNodes(tri, ['0:0', '0:1']), [], 'a contour of one node goes')
   same(reverseContour(reverseContour(o, 0), 0), o, 'reverse twice')
   same(convertNode(convertNode(tri, 0, 1), 0, 1), tri.map((c) => c.map((n) => ({ ...n, ...(n === c[1] ? { smooth: false } : {}) }))).map((c, i) => (i ? c : [c[0], { x: 100, y: 0, smooth: false }, c[2]])), 'convert twice')
+  /* plan 83: an open path keeps its ends through a delete and a reverse; a curve from a line; a box scaled */
+  const line = [openPath([{ x: 0, y: 0 }, { x: 90, y: 0 }, { x: 90, y: 90 }])]
+  same([isOpen(deleteNodes(line, ['0:0'])[0]), isOpen(reverseContour(line, 0)[0]), openD(line[0])], [true, true, 'M0 0L90 0L90 90'], 'open path kept open')
+  same(nearest(line, 40, 45).n, 0, 'an open path has no closing segment')
+  const cv = curveSegment(tri, 0, 0)[0]
+  same(rounded([cv])[0].map((n) => [n.hout?.x, n.hin?.x]), [[33, undefined], [undefined, 67], [undefined, undefined]].map(([a, b]) => [a, b]), 'alt-click curve')
+  same(scaleNodes(tri, ['0:0', '0:1', '0:2'], { x0: 0, y0: 0, x1: 100, y1: 80 }, { x0: 0, y0: 0, x1: 200, y1: 80 })[0].map((n) => n.x), [0, 200, 100], 'scale a box')
+  same(makeFirst(tri, 0, 2)[0][0], tri[0][2], 'make node first')
+  const op = openAt(tri, 0, 1)[0]
+  same([op.length, isOpen(op), op[0].x, op[3].x, isOpen(closePath([op], 0)[0])], [4, true, 100, 100, false], 'open at a node, close again')
   console.log('glyph ok')
 }

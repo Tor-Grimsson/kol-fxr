@@ -75,7 +75,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.generator.library.v1` | localStorage | `src/editor/library/LibraryProvider.jsx` | The first library layout; read only to migrate to v3 when v3 and v2 are absent | legacy |
 | `kol.generator.library.v2` | localStorage | `src/editor/library/LibraryProvider.jsx` | The second layout; read to migrate when v3 is absent | legacy |
 | `kol.generator.library.v2._backup` | localStorage | `src/editor/library/LibraryProvider.jsx` | A copy of v2 written once before migrating | legacy |
-| `kol-editor-settings` | localStorage | `src/editor/lib/appSettings.js` | The app settings object, version 1 ([[05-settings-and-theme|settings and theme]]) | live |
+| `kol-editor-settings` | localStorage | `src/editor/lib/appSettings.js` | The app settings object, version 1 ([[05-settings-and-theme\|settings and theme]]) | live |
 | `kol-theme` | localStorage | `src/editor/shell/windows/WindowSettings.jsx` | Light, dark or system; read before first paint by the boot script | live |
 | `kolbox.chrome` | localStorage | `src/editor/app/chrome.js` | Which rails and the switcher show: `{ switcher, ui, back, floats }` | live |
 | `kol.editor.workspace` | localStorage | `src/editor/state/workspace.js` | The engine's pane arrangement: tabs in panes, collapsed panes, heights | live |

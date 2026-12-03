@@ -2,7 +2,7 @@
 title: The engine
 type: reference
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "How a letter is built: the 13 letters, the skeleton and the pen, the nib's sweep and its union, spacing and slant, the engine's checks, and the code on the screen's side that is not used."
 tags:
   - project/kol-fxr
@@ -25,9 +25,13 @@ related:
 
 # The engine
 
+The engine is what draws every letter from the parameters: move a slider, turn on the nib, drag a knot, and the letter is drawn again from its centre line. You never use it directly. It draws 13 lowercase letters (`n h o l i m u b p d q c e`); every other character shows as an empty box until you draw it by hand. A letter frozen as an outline is no longer drawn by it, so the parameters stop moving that letter.
+
+## Build notes
+
 The engine turns a character, the parameters and an optional drawn override into a letter: `buildGlyph(ch, params, override)` in `src/typelab/engine/index.js`. It returns the advance, the side-bearings, the contours (closed lists of nodes with handles, in font units, y up), the SVG path data, and, for a letter that is not an outline, the strokes and the pen's cross-sections the canvas draws.
 
-## What it draws
+### What it draws
 
 | Thing | Count and rule |
 |---|---|
@@ -36,7 +40,7 @@ The engine turns a character, the parameters and an optional drawn override into
 | Any other character | An empty box, as wide as 0.6 of the x-height plus two side-bearings |
 | An override | A letter with an override is drawn even if the engine has no letter for it (an added glyph, a font's letter) |
 
-## From skeleton to outline
+### From skeleton to outline
 
 | Step | What happens | Where |
 |---|---|---|
@@ -53,11 +57,11 @@ An outline override skips all of it: its contours and advance are used as they a
 
 Letters drawn with the pen never reach the sweep or the union, so their path data does not change when the nib code changes. The check holds this (below).
 
-## The union
+### The union
 
 The sweep is a lot of overlapping polygons. `src/typelab/unite.js` joins them with the Editor's own boolean geometry (the paper library, `compose/boolean-ops.js`), every area wound the nonzero way, then fits each ring back to curves between its corners (a turn over 25 degrees, or a point where rings touch), so a corner stays a corner. It is set into the engine when the screen loads (`setUnite`, `setSweep`); the engine itself stays free of paper. Home's first load does not carry paper for it.
 
-## The checks
+### The checks
 
 `node src/typelab/engine/stroke.check.mjs` is run by `pnpm checks`. Today it prints:
 
@@ -74,22 +78,22 @@ The sweep is a lot of overlapping polygons. `src/typelab/unite.js` joins them wi
 
 `node src/typelab/motion.js` is a smaller self-check of the animation's interpolation; it prints "motion ok".
 
-## Not on the screen
+### Not on the screen
 
 The code that read a design from its key letters and estimated marks for it (`accents.js`, `analyse.js`, `figures.js`, `marks.js`, `views/MarkSheet.jsx`) was called by nothing on the screen and left the tree with plan 77 W1; it waits in `_local/retired/080-w1-dead-code/src/typelab/`.
 
-## Known limits
+### Known limits
 
 - Only 13 lowercase letters are drawn: no capitals, digits or punctuation. They appear as empty boxes unless an override draws them.
 - The recipe is not parsed back. See [[07-animate-and-code|Animate and Code]].
 - A flat nib 300 wide can still cross itself at the pinch of o and c (`unite.js`, header).
 - Animate has no easing control, though `motion.js` defines six.
 
-## History
+### History
 
 - 2026-11-28: the foundry's type lab (`kol-foundry`, `tools/kol-typelab`) was copied into `src/typelab/` and laid out again on the Editor's frame. kol-foundry is never written to from here.
 
-## Code map
+### Code map
 
 | File | What it holds |
 |---|---|

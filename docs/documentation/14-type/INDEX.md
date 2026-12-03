@@ -2,7 +2,7 @@
 title: Type
 type: index
 status: active
-updated: 2026-11-29
+updated: 2026-12-02
 description: "The Type screen, the type lab: letters drawn from a centre line and parameters, with a pen you can shape by hand and a nib you can set."
 tags:
   - project/kol-fxr
@@ -34,7 +34,7 @@ related:
 
 Type is the type lab: a screen where letters are not drawn point by point but built from a centre line (a few knots per stroke) and 13 parameters, then drawn with a pen or a nib. Move weight, width or roundness and every letter changes together. When one letter needs more, you go inside it and shape its knots, give a knot its own nib, or freeze it as an outline and edit the points. A project is a file in the library, opens at `#/type` (new) or `#/type/<id>`, and can come from a Glyphs font and go back to one.
 
-The lab began as the foundry's type lab (`kol-foundry`, `tools/kol-typelab`). Its engine and canvas were copied into `src/typelab/` and laid out again on this app's frame. kol-foundry is never written to from here.
+The lab began as the foundry's type lab (`kol-foundry`, `tools/kol-typelab`). Its engine and canvas were laid out again on this app's frame.
 
 Type as layers inside the Editor (the text layer, kinetic type, Para Type) is a different thing: see [[../09-type-layers/INDEX|type layers]].
 
@@ -54,7 +54,17 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 | [[08-files-glyphs-and-export\|Files, Glyphs and export]] | A type project as a file, its cover, the 5 samples, Glyphs in and out, SVG out |
 | [[09-the-engine\|The engine]] | How a letter is built, the checks, what is not used |
 
-## Where things are
+## Known limits
+
+- 13 lowercase letters are drawn; every other character is an empty box.
+- Glyphs import takes only glyphs that have a character and an outline.
+- The recipe in Code is not parsed back; Animate has no easing control (every key is linear).
+
+## Build notes
+
+The engine and canvas were copied into `src/typelab/`; kol-foundry is never written to from here.
+
+### Where things are
 
 | Folder or file | What it holds |
 |---|---|
@@ -65,8 +75,3 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 | `src/typelab/params.js`, `project.js`, `typeFiles.js`, `glyphsFile.js` | Parameters, the project, the file kind, Glyphs files |
 | `src/typelab/edit.js`, `layout.js`, `motion.js`, `recipe.js`, `exportSvg.js`, `unite.js`, `tuneLetter.js` | Edits, layout, animation, the recipe, SVG, the union, the Tuner's feed |
 
-## Known limits
-
-- 13 lowercase letters are drawn; every other character is an empty box.
-- Glyphs import takes only glyphs that have a character and an outline.
-- The recipe in Code is not parsed back; Animate has no easing control (every key is linear).

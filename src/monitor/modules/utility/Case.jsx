@@ -32,7 +32,7 @@ const Rail = memo(function Rail({ hp }) {
 /**
  * RackRow — One row of a rack. a 1U or 3U row: the case ground, a rail of mounting holes top and bottom, the
  * modules over them (kol-monitor's `Case.jsx` `RackRow`, lifted 2026-10-01 — user ruling: the rack
- * comes into the design system). A row is a definite pixel height — 3U 416, 1U 138.67 — and as
+ * comes into the design system). A row is a definite pixel height — 3U 416, 1U 139 — and as
  * wide as its case's HP. Lay `RackSlot`s in it.
  *
  * @param {'1u'|'3u'} height   (default 3u)
