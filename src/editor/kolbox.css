@@ -501,6 +501,10 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
   --kol-kolbox-pages-h: 165px;
   --kol-kolbox-pages-snap: 96px;
   --kol-kolbox-pages-step: var(--kol-spacing-4);
+  /* Decks' presenter notes under the canvas (plan 89 2.4): its height, dragged from its top edge */
+  --kol-kolbox-notes-h: 120px;
+  --kol-kolbox-notes-snap: 64px;
+  --kol-kolbox-notes-step: var(--kol-spacing-4);
 }
 /* Pages, once it lists pages, is the dragged height; Layers takes the rest */
 [data-rail="left"] [data-pages-size] > [data-rail-section="Pages"] { height: var(--kol-kolbox-pages-h); min-height: 0; overflow-y: auto; }

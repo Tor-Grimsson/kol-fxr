@@ -16,7 +16,7 @@ Adopting it on the bump (plan 43).
 
 Shipped kol-shell 0.85.0 · kol-component 0.309.0. `touch.label` as the eyebrow, then one full-width `tone="primary" size="lg"` button per door, the icon on both ends, the label centred — your `EntryScreen` class for class, no card; the 2 × 2 is gone. Resolution: `kol-ds-ui/lobby/done/HubHomePhoneChooser.md`.
 
-**Remainder here:** 📌 bump; pass `touch: { label: 'Select chrome', doors }`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; pass `touch: { label: 'Select chrome', doors }`.
 
 
 ## ✅ ADOPTED — 2026-10-28

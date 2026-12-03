@@ -33,7 +33,7 @@ related:
 
 # Frame
 
-The frame is what every screen shares. fxr is one page with 11 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. Every screen is drawn inside it, so a rail, a menu or a shortcut works the same wherever you are.
+The frame is what every screen shares. fxr is one page with 12 screens; the frame is the strip at the left that moves between them, the rails, dock and menus a working screen is built from, the search window and shortcuts sheet, the windows that float over any screen, and the themes. Every screen is drawn inside it, so a rail, a menu or a shortcut works the same wherever you are.
 
 ![[frame-editor-strip-rails-dock.png]]
 *The Editor: the app strip (49 wide), the left rail, the canvas and the tool dock, the right rail with the account, Preview and Export.*
@@ -42,7 +42,7 @@ The frame is what every screen shares. fxr is one page with 11 screens; the fram
 
 | Doc | What it holds | Type |
 |---|---|---|
-| [[01-app-strip-and-addresses\|App strip and addresses]] | the strip and its 11 tiles, every hash address and sub-address, the old paths that redirect, the keys that move you | reference |
+| [[01-app-strip-and-addresses\|App strip and addresses]] | the strip and its 12 tiles, every hash address and sub-address, the old paths that redirect, the keys that move you | reference |
 | [[02-rails\|Rails]] | the shell, the left and right rails, what a rail header and section hold, resizing, undocking, the house rules as the code keeps them | reference |
 | [[03-dock-and-timeline\|Dock, transport and timeline]] | the tool dock, the transport and the timeline, and which screen mounts which | reference |
 | [[04-wave-mark-menus\|The wave mark's menus]] | the main menu on each screen, the Editor's nine menus, the zoom, preview, file and page menus, where a menu opens, tooltips | reference |
@@ -53,7 +53,7 @@ The frame is what every screen shares. fxr is one page with 11 screens; the fram
 
 The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined with the other colour roles, see [[07-themes-and-roles|themes and roles]].
 
-## The 11 screens
+## The 12 screens
 
 | Screen | Address | Section |
 |---|---|---|
@@ -66,6 +66,7 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 | Write | `#/write` | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | [[../14-type/INDEX\|Type]] |
 | Tuner | `#/tune` | [[../15-tuner/INDEX\|Tuner]] |
+| Deck | `#/deck` | [[../19-decks/INDEX\|Decks]] |
 
 ## The house rules, as the code keeps them
 

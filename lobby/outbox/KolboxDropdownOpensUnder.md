@@ -15,7 +15,7 @@ The Dropdown is a DS base part; fxr may not restyle it. Write draws its lists un
 
 🟢 `closed` in **kol-ds-ui**: `Dropdown variant="kolbox"` opens its list through `PopoverLayer` under the field, 4 apart, and over it when there is no room under; `align="right"` puts the right edges together (`PopoverLayer` gains `placement="bottom-end"`). Measured: mid-page list top = field bottom + 4, field uncovered; at the window's foot list bottom = field top − 4; `align="right"` right edges 0 apart.
 
-**Remainder here:** bump kol-component ≥0.382.0; Write's pickers go back to the plain Dropdown and `DropdownUnder` (`src/writer/parts.jsx`) retires to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ≥0.382.0; Write's pickers go back to the plain Dropdown and `DropdownUnder` (`src/writer/parts.jsx`) retires to `_tmp/`.
 
 ## Remainder answered — 2026-11-29 (plan 76 2.3)
 

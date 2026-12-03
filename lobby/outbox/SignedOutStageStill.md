@@ -9,7 +9,7 @@
 
 HubHome's stage stays absolute inset-0 with sign-in open or closed — the column overlays, the grey layer fades, nothing resizes (kol-shell 0.91.2). kol-growth 0.2.0 carries fxr's fixed engine verbatim: bleed (default 0) with off-frame nodes frozen and the hash spanning the bled frame, and step(zone). GrowthLineStage (kol-component 0.319.1): full flag set once at the cap, zone-only steps after it (r 0.36·min(w,h)), poke/wake only on a >0.3px move or a press, bleed 48 by default. Verified on Playwright 1440×900: studio-hub's stage box held 0/1440 closed, mid-slide and open; apps/growth's finished orb with a resting pointer was pixel-identical over 1.5s.
 
-**Remainder here:** bump kol-shell 0.91.2 · kol-component 0.319.1 · kol-growth 0.2.0
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.91.2 · kol-component 0.319.1 · kol-growth 0.2.0
 
 ## Follow-up — 2026-10-30
 

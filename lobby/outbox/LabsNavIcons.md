@@ -3,7 +3,7 @@
 **Filed:** 2026-08-09 → **kol-ds-ui**
 **Entry:** `~/dev/projects/kol-ds-ui/lobby/done/LabsNavIcons.md`
 **Ledger:** `~/dev/projects/kol-ds-ui/lobby/INDEX.md` — **the truth about this ticket**
-**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-icons@0.14.0`: 11 of the 15 names minted as real drawings (plus `globe`, and `dith-drift` — the labs dash drawing kept beside the rack wave that took the `dith-flow` name), the new `pattern` group born. Four names deliberately NOT minted — they duplicate shipped drawings. 📌 **Remainder here:** bump `@kolkrabbi/kol-icons` to ≥0.14.0 **and** edit labs' `GROUP_ICONS` map — `target-lock`→`target` · `monitor`→`desktop` · `phone`→`mobile` · `cycle`→`refresh`; if labs' Drift nav wants the dash drawing rather than the wave, it requests `dith-drift`
+**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-icons@0.14.0`: 11 of the 15 names minted as real drawings (plus `globe`, and `dith-drift` — the labs dash drawing kept beside the rack wave that took the `dith-flow` name), the new `pattern` group born. Four names deliberately NOT minted — they duplicate shipped drawings. **Remainder here:** none — closed 2026-12-03: every bump it named is long past (kol-component 0.395.0, kol-icons 0.75.0, kol-theme 0.240.0) and the editor it pointed at was replaced in plan 56.
 
 ## Why it went there
 

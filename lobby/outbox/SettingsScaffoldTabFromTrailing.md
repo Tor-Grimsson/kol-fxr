@@ -53,7 +53,7 @@ The regression was mine: 0.23.0 took `setView` off the page without giving the
 row anything in its place, and I missed that a NODE cannot reach state the
 component owns.
 
-## Remainder here — 📌 YES
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 Bump to kol-shell 0.24.0, then in `src/pages/SettingsPage.jsx`: wrap
 `trailingActions` in `(tab, setTab) =>` and restore the jump-back on the

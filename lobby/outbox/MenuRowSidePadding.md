@@ -15,7 +15,7 @@ Nothing — a bump.
 
 kol-component 0.288.0: `MenuDropdownItem` rows at sm · md · lg are 8px left and right (`px-2`), so every MenuItem dropdown and ContextMenu.
 
-**Remainder here:** bump kol-component@0.288.0.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component@0.288.0.
 
 ## ✅ ADOPTED — 2026-10-22
 

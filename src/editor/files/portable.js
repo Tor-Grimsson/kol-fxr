@@ -45,6 +45,11 @@ export async function readPortable(file) {
   }
   let env
   try { env = JSON.parse(await file.text()) } catch { throw new Error('Not a JSON file') }
+  /* A DECK FILE (plan 89 3.2): the `.deck.json` a deck's Export writes becomes a new deck; it opens at `#/deck/<id>` */
+  if (env?.kind && !env.page) {
+    const deck = (await import('../../deck/exportRows.js')).deckFromFile(env, file.name)
+    if (deck) return (await import('../../deck/deckFiles.js')).fileSpec(deck)
+  }
   /* A MONITOR PATCH (plan 57 W2.2): the file monitor.kolkrabbi.io's Export writes (`downloadPatch`: rows and cables, no
      envelope) becomes a patch file here; it opens on Monitor's rack */
   if (env && !env.page && (Array.isArray(env.rows) || Array.isArray(env.connections))) {

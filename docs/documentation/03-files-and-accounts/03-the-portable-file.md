@@ -81,6 +81,7 @@ Open file is on Home (Create, Open file…) and in the Editor's File menu (Open 
 |---|---|
 | A portable file, or a `.json` with the envelope | A file of the kind its `spec.mode` says (Editor when none), named from `spec.name` or the file's name without its extension |
 | A `.json` from Monitor's own Export (rows or connections, no `page`) | A `monitor` file: `patch: { kind: 'patch', description, data }` |
+| A `.deck.json` (`kind: 'kol.deck'`) | A `deck` file, opened at `#/deck/<id>` |
 | `.md`, `.txt`, `.html` (Home only) | A `write` file; for `.html` only what is inside `<body>` is kept; the title is the file's name |
 | `.glyphs` (Home only) | A `type` file read by the Type lab |
 | `.svg` or any image (Home only) | A `tune` file in Modify, read from that file |
@@ -120,6 +121,7 @@ The writers: Export as file… and Save to file call `buildSpec`; Download passe
 |---|---|
 | `.kol.json`, `.json` with the envelope | `readPortable` |
 | `.json` from Monitor's Export | `readPortable` |
+| `.deck.json` | `readPortable`, with `deck/exportRows.js` `deckFromFile` |
 | `.md`, `.txt`, `.html` | `readPortable` |
 | `.glyphs` | `typelab/typeFiles.js`, `specFromGlyphs` |
 | `.svg` or any image | `tune/tunerFiles.js`, `specFromFile` |

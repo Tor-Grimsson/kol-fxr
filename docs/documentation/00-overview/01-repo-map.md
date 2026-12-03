@@ -45,6 +45,7 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 | `src/generate/` | 34 | The nine generate styles and Line Swell |
 | `src/typelab/` | 31 | Type: the engine, the canvas, the files |
 | `src/filters/` | 29 | The shader effects: Canvas 2D, Pixi and GL |
+| `src/deck/` | 19 | Decks: the slide model (from kol-deck), the screen, Present, export, the starter layouts |
 | `src/tune/` | 22 | The Tuner: the screen, the board, the engine |
 | `src/writer/` | 13 | Write: the Text and Code editors and the library client |
 | `src/pages/` | 8 | The Dev pages |
@@ -73,7 +74,7 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 | `generate/` | 12 | The Generate and Repeat layers' rows and store |
 | `lib/` | 12 | App settings, the clip store, download, the theme helpers |
 | `app/` | 11 | The hosts the frame mounts: Settings, Sign in, the phone's bottom bar, the width gate |
-| `pages/` | 10 | One file per screen: Editor, Home, Library, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner |
+| `pages/` | 11 | One file per screen: Editor, Home, Library, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner, Deck |
 | `files/` | 6 | Autosave, versions, places, the portable file, the account |
 | `home/` | 7 | Home's top bar, file rail, example files, covers |
 | `color/` | 7 | The palette and the colour picker's parts |
@@ -130,6 +131,7 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | `gsap` | The phone's app carousel |
 | `mediabunny`, `webm-muxer` | Writing video: export and Monitor's recorder |
 | `@codemirror/*`, `react-markdown`, `remark-gfm`, `react-syntax-highlighter` | Write's Code format and its Markdown preview |
+| `pdf-lib`, `pptxgenjs` | A deck's PDF and PPTX export |
 | `use-context-selector` | Monitor's patch routing |
 
 ### The Dev pages

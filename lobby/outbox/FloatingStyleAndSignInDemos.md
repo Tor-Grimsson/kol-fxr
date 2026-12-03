@@ -21,7 +21,7 @@ On the bump: fxr's dock and phone nav become AppFloatNav with fxr's rows (Editor
 - **PhoneNav and TransportPill still work** — deprecated aliases of AppFloatNav on the retirement ledger (`nav` maps to `mobile`; TransportPill is `variant="transport"`). Move to AppFloatNav at your pace.
 - **Float values are provisional** — shadow, radius, inset and heights change in later releases as the research lands; fxr changes no code, only bumps.
 
-**Remainder here:** 📌 bump kol-theme 0.201.0 · kol-component 0.318.0 · kol-shell 0.91.0; dock and phone nav → `AppFloatNav` with fxr's rows; `/signin` → `signIn.form` over Home; retire the local float shadow in `src/editor/styles/kol-editor.css:468` to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme 0.201.0 · kol-component 0.318.0 · kol-shell 0.91.0; dock and phone nav → `AppFloatNav` with fxr's rows; `/signin` → `signIn.form` over Home; retire the local float shadow in `src/editor/styles/kol-editor.css:468` to `_tmp/`.
 
 ## Adopted here — 2026-10-30
 
@@ -33,7 +33,7 @@ Bumped kol-theme 0.201.0 · kol-component 0.318.0 · kol-shell 0.91.1 (plus kol-
 
 The float style is accepted (user 2026-10-31: both glass styles, round 3) and replaces the provisional values. kol-theme 0.203.0: --kol-glass-dark-* / --kol-glass-light-* (fill, blur 6/16 saturate 1.8, rim, shadows) and --kol-float-* sizes (mouse 28/36/44, touch 36/44/52 on pointer: coarse), .kol-float-solid|glass-dark|glass-light (+ .kol-float-m), reduced transparency to solid; glass-dark carries dark ink in either theme. kol-component 0.320.0: Tooltip, SegmentedToggle and TabsRow variant="float", surface; the TabsRow pill 66 tall, 56 slots, split and labels (tabbarPillWidth() values changed). kol-shell 0.92.0: AppFloatNav surface on all four variants + labels, AccountForm box surface (340, r 28). Showcase /components/app-float-nav. Measured: every shape x surface x mouse/touch x light/dark matches round 3 within 1px (1944 checks, 0 fails).
 
-**Remainder here:** bump kol-theme 0.203.0 · kol-component 0.320.0 · kol-shell 0.92.0; pass surface= where a float sits over a stage
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme 0.203.0 · kol-component 0.320.0 · kol-shell 0.92.0; pass surface= where a float sits over a stage
 
 ## Adopted — 2026-10-31 · kol-theme 0.203.0 · kol-component 0.320.0 · kol-shell 0.92.0
 

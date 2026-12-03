@@ -16,7 +16,7 @@ Adopting it on the bump (plan 43).
 
 Shipped kol-shell 0.85.0 · kol-component 0.309.0. More lists every rail row (the pill's own and the pinned foot), then the page's actions; `moreItems` (paths or a predicate) on `PhoneNav` and `AppShell` (through `shell`) trims it. Resolution: `kol-ds-ui/lobby/done/PhoneMoreWholeNav.md`.
 
-**Remainder here:** 📌 bump; pass `shell={{ moreItems }}` only if Home's More should list less.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; pass `shell={{ moreItems }}` only if Home's More should list less.
 
 
 ## ✅ ADOPTED — 2026-10-28

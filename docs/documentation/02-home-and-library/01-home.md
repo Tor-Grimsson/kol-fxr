@@ -52,17 +52,18 @@ A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner 
 
 ## The places
 
-The rail's 10 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders.
+The rail's 11 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders.
 
 | Place | Lists | The rule |
 |---|---|---|
 | Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
-| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type or Tuner |
+| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type, Tuner or Deck |
 | Motion | 6 | Labs, Morph and Randomiser files |
 | Patches | 0 | Monitor files |
 | Documents | 0 | Write files |
 | Type | 0 | Type files |
 | Tuner | 0 | Tuner files |
+| Decks | 0 | Deck files |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
 | All folders | 0 | Your folders, as cards. Last modified of a folder is its newest file's |
 | Trash | 0 | Files you deleted, until you restore or delete them for good |
@@ -87,8 +88,9 @@ A file's kind is the screen that made it. The card's mark and the Type filter us
 | Write | Documents | Write, `#/write/<id>` |
 | Type | Type | the type lab, `#/type/<id>` |
 | Tuner | Tuner | the Tuner, `#/tune/<id>` |
+| Deck | Decks | Decks, `#/deck/<id>` |
 
-Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Tuner opens with `?open=<id>` in the address, which the screen reads once when it opens.
+Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type, Tuner and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
 ## The top bar and the title row
 
@@ -153,6 +155,7 @@ By kind:
 | Write | Drawn on the spot, never stored: the document's first 4 non-empty lines, 110 characters at most, set on a white 16:9 page in dark ink. Markdown loses its `---` frontmatter block, HTML its tags |
 | Type | The project drawn in its own letters, stored with the file |
 | Tuner | The form's mark on its board; a Modify form read from a file has none until its first save |
+| Deck | Slide 1 as SVG, stored with the file |
 | Monitor | None is stored by Create |
 
 A drawn cover over 64,000 characters is dropped, and the file shows its raster.

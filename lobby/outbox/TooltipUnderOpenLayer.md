@@ -15,7 +15,7 @@ The tooltip and the layer stack are base parts; most of the tips over open menus
 
 A tooltip does not open, and closes if open, while a layer opened after its trigger's own layer is open (Menu, Dropdown list, PopoverPanel, ModalDialog), or when its trigger has aria-expanded=true. A trigger inside the open layer still shows its tip. Note: a persistent window also silences tooltips outside it while it is open; useModal prompts, FullscreenOverlay and Rail do not register. Needs kol-theme 0.238.0.
 
-**Remainder here:** bump kol-component@0.392.0 and kol-theme@0.238.0, drop the disabled={open} call sites
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component@0.392.0 and kol-theme@0.238.0, drop the disabled={open} call sites
 
 ## Remainder answered — 2026-11-29 (plan 77 W9)
 

@@ -11,14 +11,14 @@
 
 Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from kol-ds-ui `lobby/INDEX.md`.
 
-**Remainder here:** bump kol-component when published; ProfileEditor and CustomPathPoints render `BezierPathEditor` (ProfileEditor maps its y −1…1 / `hlx`… to the 0–1 value and keeps its end rule in `onChange`; CustomPathPoints maps `[x, y]` pairs to `{ x, y }` nodes), retire the local SVG to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component when published; ProfileEditor and CustomPathPoints render `BezierPathEditor` (ProfileEditor maps its y −1…1 / `hlx`… to the 0–1 value and keeps its end rule in `onChange`; CustomPathPoints maps `[x, y]` pairs to `{ x, y }` nodes), retire the local SVG to `_tmp/`.
 
 
 ## ✅ RETURNED — 2026-10-31
 
 🟢 `closed` in **kol-ds-ui**: `BezierPathEditor` (atom) exported in @kolkrabbi/kol-component@0.330.0.
 
-**Remainder here:** bump kol-component to ≥0.330.0; ProfileEditor and CustomPathPoints render `BezierPathEditor` (ProfileEditor maps its y −1…1 / `hlx`… to the 0–1 value and keeps its end rule in `onChange`; CustomPathPoints maps `[x, y]` pairs to `{ x, y }` nodes), retire the local SVG to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ≥0.330.0; ProfileEditor and CustomPathPoints render `BezierPathEditor` (ProfileEditor maps its y −1…1 / `hlx`… to the 0–1 value and keeps its end rule in `onChange`; CustomPathPoints maps `[x, y]` pairs to `{ x, y }` nodes), retire the local SVG to `_tmp/`.
 
 **Adopted:** ProfileEditor and Kinetic path points render it; the local SVG editors in `_tmp/2026-10-31-beziereditor/`.
 

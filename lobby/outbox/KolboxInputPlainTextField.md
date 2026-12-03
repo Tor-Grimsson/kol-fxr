@@ -15,7 +15,7 @@ The Input is a DS base part; its kolbox sizes are a mono value field and a searc
 
 🟢 `closed` in **kol-ds-ui**: `Input variant="kolbox"`: `md` with no `iconLeft` is `px-2`; a new `text` prop sets the value in the sans 11 / 16 (an explicit prop, so no existing `sm` hex field moves); `sm` without it stays mono. Measured: `size="md"` text 8 from each edge; `size="sm" text` Inter 11 / 16; `size="sm"` JetBrains Mono 12 / 16.
 
-**Remainder here:** bump kol-component ≥0.382.0 and kol-theme ≥0.228.0; pass `text` on the writer's file name and Filter fields, drop their glyphs if he wants them gone, and Home's `pl-2! gap-2.5!`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ≥0.382.0 and kol-theme ≥0.228.0; pass `text` on the writer's file name and Filter fields, drop their glyphs if he wants them gone, and Home's `pl-2! gap-2.5!`.
 
 ## Remainder answered — 2026-11-29 (plan 76 2.4)
 

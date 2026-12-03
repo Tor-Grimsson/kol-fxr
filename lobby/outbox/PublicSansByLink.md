@@ -16,7 +16,7 @@ Nothing to adopt but the bump; fxr adds no public-sans folder.
 
 Shipped **kol-theme 0.195.0**. `kol-typography.css` declares no Public Sans `@font-face`; the sheet's `--body` still names it, and an app that renders a document sheet adds the Google Fonts css2 link (variable weight, italic) — apps/document and the showcase do. README: Public Sans is not a file an app serves. kol-ds-ui's `public/fonts/public-sans/` to `_tmp/`. Walked: apps/document `/project` renders `.kol-sheet` in Public Sans from the link, no `/fonts/public-sans` request. Resolution: `kol-ds-ui/lobby/done/PublicSansByLink.md`.
 
-**Remainder here:** 📌 bump kol-theme; nothing else — fxr renders no document sheet, so it needs no link.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme; nothing else — fxr renders no document sheet, so it needs no link.
 
 
 ## ✅ ADOPTED — 2026-10-28

@@ -16,7 +16,7 @@ Adopting it on the bump (plan 44 W3).
 
 Shipped kol-shell 0.86.0 · kol-component 0.311.0. `PhoneNav variant="dock"` (TabsRow `dock`): md and up, the content's bottom-left — 64 in from the rail's edge, 64 up (B2's 62 on the 4px ladder) — no More, no hairline, no shadow, the circle. The signed-out Home draws it from `home.chromes`. Resolution: `kol-ds-ui/lobby/done/PhoneNavDock.md`.
 
-**Remainder here:** 📌 bump; nothing to hand-set — the dock comes with `home.chromes`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; nothing to hand-set — the dock comes with `home.chromes`.
 
 
 ## ✅ ADOPTED — 2026-10-28

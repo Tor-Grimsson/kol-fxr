@@ -25,7 +25,7 @@ for the DS's shape; re-measure the pair.
 
 Closed in kol-ds-ui: **kol-framework 0.34.0** (`SideNav` panel leaf `{ id, label, icon, panel }` — your RailSettings.jsx geometry, portalled above the row at the rail's width; `panel` may be `({ collapsed, close }) => node`) + **kol-shell 0.14.0** (`AppShell settings={{ icon, path, label }}` — the gear as the disclosure, theme toggle + settings row inside, rail theme slot off). Verified in source only.
 
-Remainder here: bump both; pass `settings` on AppShell; labs' Settings leaf becomes `{ …, panel }` with the same content and RailSettings.jsx retires to `_tmp/`; re-measure the gear at 858 on both routes. The yellow active icon is held for the user.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump both; pass `settings` on AppShell; labs' Settings leaf becomes `{ …, panel }` with the same content and RailSettings.jsx retires to `_tmp/`; re-measure the gear at 858 on both routes. The yellow active icon is held for the user.
 
 ## 🔴 SUPERSEDED BEFORE ADOPTION — 2026-08-28 · needs the user's ruling
 
@@ -57,7 +57,7 @@ disclosure is not wanted), or **re-file against `NavRail`** if the disclosure
 panel is still the shape you want, since the ticket that closed it was aimed at
 a component that is no longer in the tree.
 
-**Remainder here:** blocked on that ruling. On ⚫ — retire `RailSettings.jsx` to `_tmp/` and close the row. On re-file — a new ticket against `NavRail`, this one stays history.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: blocked on that ruling. On ⚫ — retire `RailSettings.jsx` to `_tmp/` and close the row. On re-file — a new ticket against `NavRail`, this one stays history.
 
 
 ## ⚫ RETIRED — 2026-08-30 · user ruling

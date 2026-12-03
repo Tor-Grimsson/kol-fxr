@@ -11,14 +11,14 @@
 
 Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from kol-ds-ui `lobby/INDEX.md`.
 
-**Remainder here:** bump kol-component when published; ModulationEditor's ExprPlot draws through `FunctionPlot` (pass `fn={(u) => c.fn(u * secs)}`, `min={Math.min(lo, 0)}` / `max={Math.max(hi, 1)}` to keep the 0–1 rails' range, `cursor` the loop phase on each frame).
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component when published; ModulationEditor's ExprPlot draws through `FunctionPlot` (pass `fn={(u) => c.fn(u * secs)}`, `min={Math.min(lo, 0)}` / `max={Math.max(hi, 1)}` to keep the 0–1 rails' range, `cursor` the loop phase on each frame).
 
 
 ## ✅ RETURNED — 2026-10-31
 
 🟢 `closed` in **kol-ds-ui**: `FunctionPlot` (atom) exported in @kolkrabbi/kol-component@0.330.0.
 
-**Remainder here:** bump kol-component to ≥0.330.0; ModulationEditor's ExprPlot draws through `FunctionPlot` (pass `fn={(u) => c.fn(u * secs)}`, `min={Math.min(lo, 0)}` / `max={Math.max(hi, 1)}` to keep the 0–1 rails' range, `cursor` the loop phase on each frame).
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ≥0.330.0; ModulationEditor's ExprPlot draws through `FunctionPlot` (pass `fn={(u) => c.fn(u * secs)}`, `min={Math.min(lo, 0)}` / `max={Math.max(hi, 1)}` to keep the 0–1 rails' range, `cursor` the loop phase on each frame).
 
 **Adopted:** ModulationEditor's expression plot draws through it; the canvas plot in `_tmp/2026-10-31-exprplot/`.
 

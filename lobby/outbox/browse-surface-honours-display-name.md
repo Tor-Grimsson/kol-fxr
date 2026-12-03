@@ -20,7 +20,7 @@ The port, parked at `_tmp/2026-10-08-filesdialog-before-browse/FilesDialog.brows
 2026-09-04 dialog stays live. On the return: bump, swap it in with `displayName` on each object,
 walk `_tmp/2026-10-08-plan10/files-walk.mjs`.
 
-**Remainder here:** bump kol-component to ^0.243.0, swap the parked port in with `displayName` on each object, walk it.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ^0.243.0, swap the parked port in with `displayName` on each object, walk it.
 
 ## Answered — 2026-10-08
 

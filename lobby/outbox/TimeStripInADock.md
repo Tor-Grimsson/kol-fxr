@@ -19,7 +19,7 @@ Shipped **kol-hardware 0.9.0**: `<TimeStrip transport={t} framed={false} span="l
 - `gutter` holds the readout; ruler and bar start after it; children render full width, so your lanes' label column lines up.
 Resolution: `kol-ds-ui/lobby/done/TimeStripInADock.md`.
 
-**Remainder here:** bump kol-hardware 0.9.0; swap `ScrubRuler` in `TimelineDock` for `TimeStrip` docked; check it at a 2 s and an 8 s loop.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-hardware 0.9.0; swap `ScrubRuler` in `TimelineDock` for `TimeStrip` docked; check it at a 2 s and an 8 s loop.
 
 
 ## ✅ ADOPTED — 2026-10-29

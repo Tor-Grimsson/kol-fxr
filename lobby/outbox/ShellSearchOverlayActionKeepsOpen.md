@@ -16,13 +16,13 @@ bump; in `src/editor/morph/StepPicker.jsx` drop the `drilled` swallow and the `k
 
 kol-ds-ui closed it as **kol-component 0.252.0**: `action` and new `keepOpen` rows select and keep the modal open; the highlight resets when the rows change. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/ShellSearchOverlayActionKeepsOpen.md`.
 
-**Remainder here:** bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
 
 ## Answered — 2026-10-13
 
 kol-ds-ui closed it as **kol-component 0.252.0**. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/ShellSearchOverlayActionKeepsOpen.md`. The registry still lists 0.251.0 as latest — adoption waits on the publish.
 
-**Remainder here:** bump to 0.252.0; in `StepPicker.jsx` mark the category rows and the back row `keepOpen: true`, drop the `drilled` swallow and the `key={cat}` remount; walk drill in / back / pick.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.252.0; in `StepPicker.jsx` mark the category rows and the back row `keepOpen: true`, drop the `drilled` swallow and the `key={cat}` remount; walk drill in / back / pick.
 
 ## Adopted — 2026-10-13
 

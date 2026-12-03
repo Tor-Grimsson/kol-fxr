@@ -16,7 +16,7 @@ bump; `ToolStrip` passes `orientation="vertical"` and drops its interim `flex-co
 
 New `ToolPalette orientation="vertical"`: flex-col, overflow-y-auto, horizontal hairline dividers across the strip, every fold opens `right-start`. New `SplitToolButton placement` (default bottom-start) carries it. Verified on the showcase (`/components/tool-palette`, vertical variant): strip 32 × 282, dividers 32 wide, the Shape fold's panel opens at x 512 beside the strip's right edge 507.5, covering no tool.
 
-**Remainder here:** bump kol-component ^0.256.0; `ToolStrip` passes orientation="vertical"
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.256.0; `ToolStrip` passes orientation="vertical"
 
 ## Adopted — 2026-10-13
 

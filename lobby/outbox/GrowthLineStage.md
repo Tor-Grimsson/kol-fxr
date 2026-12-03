@@ -16,7 +16,7 @@ kol-atlas wants fxr's growing line on its home, growing into the Atlas hexagon. 
 - **Your mark** — `vectorCanvas` stays yours: pass `shape={(w, h) => markCanvas}` with a canvas you built beforehand (the function is called sync, so await `vectorCanvas` first), `params={{ minGap: 4, maxGap: 48, contrast: 2, growth: 8 }}`.
 - **Not carried** — transport / epoch keying, the editor params schema, the `?stage=logo` switch.
 
-**Remainder here:** 📌 bump kol-component 0.319.0 and add `@kolkrabbi/kol-growth` 0.1.0; `src/components/HomeStage.jsx` → `<GrowthLineStage className="text-fg-48" />` (and the mark via `shape`); `src/loops/flow/growthLine.js` and `filters/fxGrowth.js` import `Growth` · `densityFrom` · `SIM_W` (and `mulberry32` where they seed) from `@kolkrabbi/kol-growth`; retire `src/loops/growth/engine.js` to `_tmp/` — one engine.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component 0.319.0 and add `@kolkrabbi/kol-growth` 0.1.0; `src/components/HomeStage.jsx` → `<GrowthLineStage className="text-fg-48" />` (and the mark via `shape`); `src/loops/flow/growthLine.js` and `filters/fxGrowth.js` import `Growth` · `densityFrom` · `SIM_W` (and `mulberry32` where they seed) from `@kolkrabbi/kol-growth`; retire `src/loops/growth/engine.js` to `_tmp/` — one engine.
 
 ## Remainder answered — 2026-11-29 (plan 76 1.1)
 

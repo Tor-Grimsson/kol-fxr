@@ -10,13 +10,13 @@ The media picker's overlay X floats above the library header row and lines up wi
 ## What this repo does on the return
 bump; pass the slot / prop it names in `src/editor/library/MediaPickerDialog.jsx`; look at the open picker.
 
-**Remainder here:** bump + the prop it names.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump + the prop it names.
 
 ## Answered — 2026-10-10
 
 kol-ds-ui closed it as **kol-component 0.251.0**: `MediaLibrary variant="picker"`'s X rides `headerTrailing` on the gear's row, right edge on the footer's. No new prop. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/MediaPickerCloseOnTheHeaderRow.md`.
 
-**Remainder here:** bump kol-component ^0.251.0, then switch the picker to `variant="picker"` (or keep yours: overlay `closeButton={false}` + the close in `headerTrailing`).
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.251.0, then switch the picker to `variant="picker"` (or keep yours: overlay `closeButton={false}` + the close in `headerTrailing`).
 
 ## Adopted — 2026-10-10
 

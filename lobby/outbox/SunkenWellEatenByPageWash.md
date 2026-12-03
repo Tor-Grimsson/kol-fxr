@@ -47,7 +47,7 @@ Also on this bump:
   existed only in the atoms sheet. Gated now (`validate-dd-trigger.mjs`).
 - **kol-component 0.137.0** — settings drawer has no scrim/blur.
 
-## Remainder here — 📌 YES
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 Bump theme 0.108.0 + component 0.137.0, re-measure the delta on `/settings`, and
 confirm the four controls (chrome picker, DEFAULT ASPECT, LOOP THEME, LOOP

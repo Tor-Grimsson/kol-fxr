@@ -135,6 +135,8 @@ function validatePreset(spec) {
     ...(spec.typelab && typeof spec.typelab === 'object' ? { typelab: spec.typelab } : {}),
     /* a tuned form (plan 72 2.2, mode 'tune'): its mode, settings, amount and Modify's source, kept whole (tune/tunerFiles.js) */
     ...(spec.tune && typeof spec.tune === 'object' ? { tune: spec.tune } : {}),
+    /* a deck (plan 89 1.2, mode 'deck'): its slides, `{ slides: [{ id, doc }] }`, kept whole (deck/deckFiles.js) */
+    ...(spec.deck && typeof spec.deck === 'object' ? { deck: spec.deck } : {}),
     /* the frame's place, fill, opacity and page color (plan-2026-11-18-kolbox-system 11.3, compose/frame.js) */
     ...(typeof spec.canvasX === 'number' && typeof spec.canvasY === 'number' ? { canvasX: spec.canvasX, canvasY: spec.canvasY } : {}),
     ...(spec.canvas && typeof spec.canvas === 'object' ? { canvas: spec.canvas } : {}),

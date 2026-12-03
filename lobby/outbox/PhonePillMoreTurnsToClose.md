@@ -16,7 +16,7 @@ The bump.
 
 Shipped **kol-shell 0.87.0**: with `moreKeepsOpen` the More slot draws × (label Close) while the sheet is open and a press closes it; the pill keeps its slots. Walked on studio-hub's signed-out Home at iPhone 13: ••• → × with the list open, × → ••• closed. Resolution: `kol-ds-ui/lobby/done/PhonePillMoreTurnsToClose.md`.
 
-**Remainder here:** 📌 bump kol-shell to 0.87.0.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell to 0.87.0.
 
 
 ## ✅ ADOPTED — 2026-10-28

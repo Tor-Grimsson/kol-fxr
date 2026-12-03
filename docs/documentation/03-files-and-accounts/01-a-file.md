@@ -56,7 +56,7 @@ Home lists the library as places and folders; the Library page lists the example
 
 ## The 8 kinds
 
-All 8 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The four kinds added last each have a doc of their own: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]] and [[../15-tuner/08-files|the Tuner]].
+All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The five kinds added last each have a doc of their own: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]], [[../15-tuner/08-files|the Tuner]] and [[../19-decks/01-a-deck-as-a-file|Decks]].
 
 | Kind (`mode`) | Home labels it | Made by | Opens in | Body field | What the body holds | Cover |
 |---|---|---|---|---|---|---|
@@ -68,6 +68,7 @@ All 8 are stored in the `preset` slot. The kind is the file's `mode`; a file wit
 | `write` | Write | Create, New document; Write's own autosave; Open file on a `.md`, `.txt` or `.html` | `#/write/<id>` | `write` | `{ ext, source, title, page }`; `page` holds the paper, ink and margins | The document's first lines set as text (up to 4 lines, 110 characters) |
 | `type` | Type | Create, New type project; the Type screen's autosave; Open file on a `.glyphs` file | `#/type/<id>` | `typelab` | The Type lab's project JSON | The text set in its own letters on a white page, 16:9 |
 | `tune` | Tuner | Create, New tuned form; the Tuner's autosave; Open file on an SVG or an image | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Modify's file | The form on its board as `coverSvg`, 3:2 |
+| `deck` | Deck | Create, New deck; the Deck screen's autosave | `#/deck/<id>` | `deck` | `{ slides: [{ id, doc }] }`, `doc` a 1920 by 1080 slide | Slide 1 as `coverSvg`, 16:9 |
 
 Notes on the table:
 
@@ -164,7 +165,7 @@ The kind is read from `mode`; a file with none is read as an Editor file (`Home.
 
 - `buildSpec` writes `mode` from `currentView()`: `labs` in Labs, `randomiser` in the Randomiser (plan 77 1.2; before, the Randomiser saved as `labs`), `editor` otherwise. The Randomiser mounts with `persistDraft={false}` (`src/editor/pages/Randomiser.jsx`).
 - Designs and Motion are `Home.jsx`, `MOTION` and `KIND`.
-- The one door is `openFile` in `src/editor/files/openFile.js` (plan 77 1.2): `#/monitor/<id>`, `#/write/<id>`, `#/type/<id>`, `#/tune/<id>`, and `?open=<id>` on `#/labs`, `#/randomiser`, `#/morph` or `#/editor`. A Library example opens through `src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`.
+- The one door is `openFile` in `src/editor/files/openFile.js` (plan 77 1.2): `#/monitor/<id>`, `#/write/<id>`, `#/type/<id>`, `#/tune/<id>`, `#/deck/<id>`, and `?open=<id>` on `#/labs`, `#/randomiser`, `#/morph` or `#/editor`. A Library example opens through `src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`.
 - Cover rules: `useComposeFile.js`, `COVER_SVG_MAX`, `THUMB_PX`, `captureCover`. Live covers for old files: `src/editor/home/liveCovers.js`. The delayed cover: `src/editor/library/UrlIntents.jsx`, `COVER_DELAY_MS`. Write's cover is `docCover.js`; Type's is `coverOf`; the Tuner's is `formSvg`.
 - The fields come from `validatePreset` and `pickEnvelope` in `LibraryProvider.jsx`; `validatePreset` returns `null` without a `layers` array. `tags` and `note` are kept with the file since plan 77 1.3. Write ids are `w-...`.
 - The palette Save buttons are in `WindowColorModes.jsx` and `PaletteBody.jsx`; the Pattern slot is written from `shell/properties/Pattern.jsx`; the File › Library submenu is `MenuBar.jsx`, `SLOTS`.

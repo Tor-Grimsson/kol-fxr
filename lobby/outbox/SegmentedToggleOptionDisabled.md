@@ -10,7 +10,7 @@
 ## What this repo does on the return
 Bump kol-component + kol-theme, delete `dim()` and the `onChange` guard in `MorphTab.jsx`, pass `disabled: !!blocked[v]` on each mode option, check a blocked cell at 1600 and 390 (dimmed, tooltip, ←/→ skips it).
 
-**Remainder here:** bump kol-component to ^0.245.0 and kol-theme to ^0.169.0; delete `dim()` and
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ^0.245.0 and kol-theme to ^0.169.0; delete `dim()` and
 the `onChange` guard in `MorphTab.jsx`; pass `disabled: !!blocked[v]`.
 
 ## Answered — 2026-10-09

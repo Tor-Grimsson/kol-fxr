@@ -60,7 +60,7 @@ rail wakes, travels and dwells like the left.
 policy rather than gesture and a params rail genuinely wants the range. Separate
 ruling if you want them the same.
 
-## Remainder here — 📌 bump only
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 All three. Then `/labs` with both rails visible is the check — no surface in
 kol-ds-ui renders `useDragResize`, so the right rail's wake is source-verified

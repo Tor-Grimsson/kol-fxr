@@ -4,7 +4,7 @@ type: index
 status: active
 updated: 2026-12-03
 verified: 2026-11-29
-description: What kol-fxr is today, its 11 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
+description: What kol-fxr is today, its 12 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
   - project/kol-fxr
   - domain/architecture
@@ -64,6 +64,7 @@ One tile each, in the strip's order. The address is what follows the `#` in the 
 | Write | `#/write` | Documents: Text, and Code with Markdown | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | The type lab: letters built from a centre line and a nib | [[../14-type/INDEX\|Type]] |
 | Tuner | `#/tune` | Rebuilds a form from circles and straight lines | [[../15-tuner/INDEX\|Tuner]] |
+| Deck | `#/deck` | Slides: a deck of 1920 by 1080 slides | [[../19-decks/INDEX\|Decks]] |
 
 The strip also has Settings at its foot and the wave mark at its head. [[../01-frame/01-app-strip-and-addresses|App strip and addresses]] lists every address and sub-address.
 
@@ -102,6 +103,7 @@ The subject is these documentation pages, 19 sections in the order the app is me
 | 16 | [[../16-construction/INDEX\|Construction]] | The six marks | 1 |
 | 17 | [[../17-phone/INDEX\|Phone]] | The phone's screens | 4 |
 | 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07, kept as written | 4 |
+| 19 | [[../19-decks/INDEX\|Decks]] | Slides as a file kind | 2 |
 
 [[../INDEX|The documentation index]] has the same map with each section's status.
 

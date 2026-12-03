@@ -3,7 +3,7 @@
 **Filed:** 2026-08-12 → **kol-ds-ui**
 **Entry:** `~/dev/projects/kol-ds-ui/lobby/done/EditorInspectorIconBatch.md`
 **Ledger:** `~/dev/projects/kol-ds-ui/lobby/INDEX.md` — **the truth about this ticket**
-**Last known:** 🟢 `closed` · synced 2026-08-12 — shipped in `@kolkrabbi/kol-icons@0.15.0` (registry-verified): all ten glyphs minted after frame-by-frame approval — layout +5 (`resize-fixed` `resize-auto-w` `resize-auto-h` `constrain` `corner-radius`), tools +3 (`opacity` `angle` `mask`), typography +2 (`line-height` `letter-spacing`). 📌 **Remainder here:** bump ≥0.15.0 and swap the interim stand-ins (text labels, `maximize`, `ptrn-dot`, `rows`, `type`, the "R" prefix) for the real names in one pass; `mask` waits on its feature flag
+**Last known:** 🟢 `closed` · synced 2026-08-12 — shipped in `@kolkrabbi/kol-icons@0.15.0` (registry-verified): all ten glyphs minted after frame-by-frame approval — layout +5 (`resize-fixed` `resize-auto-w` `resize-auto-h` `constrain` `corner-radius`), tools +3 (`opacity` `angle` `mask`), typography +2 (`line-height` `letter-spacing`). **Remainder here:** none — closed 2026-12-03: every bump it named is long past (kol-component 0.395.0, kol-icons 0.75.0, kol-theme 0.240.0) and the editor it pointed at was replaced in plan 56.
 
 ## Why it went there
 

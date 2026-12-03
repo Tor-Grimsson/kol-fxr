@@ -84,7 +84,7 @@ On part 2, your symptom was right and your mechanism was not: lines 45–51 are 
 
 The lesson worth carrying: a pin-back mirrors a value it does not own, so it must be re-read whenever that value moves.
 
-Remainder here: bump to 0.90.0, drop the comparison Dropdown in `SettingsPage.jsx`, re-measure the header row.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.90.0, drop the comparison Dropdown in `SettingsPage.jsx`, re-measure the header row.
 
 ## ✅ ADOPTED — 2026-08-28 · kol-theme 0.90.0
 

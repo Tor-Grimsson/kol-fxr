@@ -15,7 +15,7 @@ The Tooltip is a DS base part, on every button in fxr; the user wants it to wait
 
 🟢 `closed` in **kol-ds-ui**: `Tooltip variant="kolbox"` opens after `delay` ms of rest (default 1000), at once when another tip closed under 500 ms ago, and closes at once on leave, press or blur. 24 high, padded 4 by 8, radius 5 (`--kol-radius-5`) on `--kol-kolbox-tooltip` (`#1e1e1e`, a kolbox-theme token), white 11 / 16 at 450 with 0.005em, Figma's two drops, a 14 by 7 point toward the trigger; under it 6 clear and centred, over it when there is no room. Measured: not in the DOM at 600 ms, present at 1200 ms; box 24, gap 6; the next trigger within 500 ms opened in 3 ms; gone on leave and on press; a 30 fps recording of a hover along a toolbar row watched.
 
-**Remainder here:** bump kol-component ≥0.382.0 and kol-theme ≥0.228.0; swap `src/editor/ui/Tip.jsx` for the DS's Tooltip in TileButton, SplitButton and RailSwitcher, retire `Tip.jsx` to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ≥0.382.0 and kol-theme ≥0.228.0; swap `src/editor/ui/Tip.jsx` for the DS's Tooltip in TileButton, SplitButton and RailSwitcher, retire `Tip.jsx` to `_tmp/`.
 
 ## Remainder answered — 2026-11-29 (plan 76 2.2)
 

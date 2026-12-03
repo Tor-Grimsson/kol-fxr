@@ -10,7 +10,7 @@ The sunken `SegmentedToggle` keeps a transparent 1px border, so the strip's cell
 ## What this repo does on the return
 bump kol-theme; look at the labs rail strip beside a Button sm.
 
-**Remainder here:** bump kol-theme to ^0.171.0; look at the labs rail strip beside a Button sm.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme to ^0.171.0; look at the labs rail strip beside a Button sm.
 
 ## Answered — 2026-10-09
 

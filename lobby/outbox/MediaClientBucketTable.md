@@ -48,7 +48,7 @@ http(s) sources), then one surface direct, then the rest, then the rewrites in
 
 Closed as **kol-media-client 0.3.0** — `KOL_BUCKETS` exported with the CORS reasoning beside it; `buckets` takes `null` (single, unchanged) | `true` (the table) | an object **merged onto** it, so you override rather than restate and the canonical three passed verbatim merge to exactly themselves; `proxied()` now reads each bucket's `proxy` flag instead of rewriting every CDN host. `r2.proxy` stays `true` — the cache-trap paragraph is in the source above the table, not paraphrased. 8-check self-test: `node packages/media-client/src/index.js`.
 
-Remainder here: bump to 0.3.0 and delete the local `BUCKETS` — pass nothing, `buckets: true`, or only your overrides.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.3.0 and delete the local `BUCKETS` — pass nothing, `buckets: true`, or only your overrides.
 
 ## ✅ ADOPTED — 2026-08-28 · kol-media-client 0.3.0
 

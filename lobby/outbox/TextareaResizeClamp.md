@@ -3,7 +3,7 @@
 **Filed:** 2026-08-12 → **kol-ds-ui**
 **Entry:** `~/dev/projects/kol-ds-ui/lobby/done/TextareaResizeClamp.md`
 **Ledger:** `~/dev/projects/kol-ds-ui/lobby/INDEX.md` — **the truth about this ticket**
-**Last known:** 🟢 `closed` · synced 2026-08-12 — shipped in `@kolkrabbi/kol-component@0.35.0`: the grip's width write clamps to the parent's content width (120 floor wins), new `axis` prop (`'both'`|`'y'`). Entry graduated to `done/` with the resolution. 📌 **Remainder here:** bump ≥0.35.0, consider `axis="y"` on rail textareas, drop the `max-w-full` stopgaps if redundant
+**Last known:** 🟢 `closed` · synced 2026-08-12 — shipped in `@kolkrabbi/kol-component@0.35.0`: the grip's width write clamps to the parent's content width (120 floor wins), new `axis` prop (`'both'`|`'y'`). Entry graduated to `done/` with the resolution. **Remainder here:** none — closed 2026-12-03: every bump it named is long past (kol-component 0.395.0, kol-icons 0.75.0, kol-theme 0.240.0) and the editor it pointed at was replaced in plan 56.
 
 ## Why it went there
 

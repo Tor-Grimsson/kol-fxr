@@ -3,7 +3,7 @@
 **Filed:** 2026-08-09 → **kol-ds-ui**
 **Entry:** `~/dev/projects/kol-ds-ui/lobby/done/DropdownViewportClamp.md`
 **Ledger:** `~/dev/projects/kol-ds-ui/lobby/INDEX.md` — **the truth about this ticket**
-**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-component@0.32.3` + `@kolkrabbi/kol-theme@0.32.4`: the panel caps itself to the space below the trigger (floating-ui `availableHeight`, padding 8), `.kol-dd-list` scrolls inside, and the panel opens scrolled to the checked row. No height prop — the clamp is automatic; consumers pass nothing. Flip-above not taken (fused-edge law). 📌 **Remainder here:** update `@kolkrabbi/kol-component` to ≥0.32.3 + `@kolkrabbi/kol-theme` to ≥0.32.4, then verify the labs "Add FX…" picker (~30 filters) scrolls inside the viewport
+**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-component@0.32.3` + `@kolkrabbi/kol-theme@0.32.4`: the panel caps itself to the space below the trigger (floating-ui `availableHeight`, padding 8), `.kol-dd-list` scrolls inside, and the panel opens scrolled to the checked row. No height prop — the clamp is automatic; consumers pass nothing. Flip-above not taken (fused-edge law). **Remainder here:** none — closed 2026-12-03: every bump it named is long past (kol-component 0.395.0, kol-icons 0.75.0, kol-theme 0.240.0) and the editor it pointed at was replaced in plan 56.
 
 ## Why it went there
 

@@ -16,7 +16,7 @@ bump; `MenuTop` passes the measured offset (one const beside `PANEL`) so the pan
 
 New `MenuItem offset` (number, default 4), handed to `usePopover`; negatives overlap. Verified on the showcase (`/components/menu-item`, offset variants 4 · 0 · -2): panel top minus trigger bottom measured 4, 0 and -2 px.
 
-**Remainder here:** bump kol-component ^0.256.0; `MenuTop` passes the measured offset
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.256.0; `MenuTop` passes the measured offset
 
 ## Adopted — 2026-10-13
 

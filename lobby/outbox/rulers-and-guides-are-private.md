@@ -63,7 +63,7 @@ No demo page: both render inside the Canvas demo over its live viewport, where a
 
 Verified from the published tarball, not the version doc: npm was serving 200 on version metadata while the artifact was still 404 for up to forty minutes today, which is how I briefly mis-called a propagation delay as a publish failure. Fetching the tarball is the check now.
 
-**Remainder here:** bump kol-component to 0.203.0 and drop the private copies; virtualWidth replaces CANVAS_VIRTUAL_W, view is gone
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to 0.203.0 and drop the private copies; virtualWidth replaces CANVAS_VIRTUAL_W, view is gone
 
 ## Verified here — 2026-09-03
 

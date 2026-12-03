@@ -16,7 +16,7 @@ bump only — the editor already passes `showLabel`; rotate a layer 90° and 45�
 
 kol-ds-ui closed it as **kol-component 0.253.0**: the `W × H` label is upright, centred 6px under the rotated box's bounds, 12px. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/SelectionOverlayLabelUpright.md`.
 
-**Remainder here:** bump kol-component ^0.253.0, then the resolution's "For fxr".
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.253.0, then the resolution's "For fxr".
 
 ## Adopted — 2026-10-13
 

@@ -36,9 +36,11 @@ const Write = lazy(() => import('./editor/pages/Write.jsx'))
 const Type = lazy(() => import('./editor/pages/Type.jsx'))
 /* the Tuner (plan 72 2.1): lazy, so the tuner is not in the first load */
 const Tuner = lazy(() => import('./editor/pages/Tuner.jsx'))
+/* Decks (plan 89 1.2): lazy, so the deck and its exports are not in the first load */
+const Deck = lazy(() => import('./editor/pages/Deck.jsx'))
 /* the docs (plan 84 3.1): fxr.kolkrabbi.io/docs, a page of its own outside kolbox's frame, lazy with its reader */
 const DocsPage = lazy(() => import('./docs/DocsPage.jsx'))
-const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, '/type': Type, '/tune': Tuner, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
+const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/monitor': Monitor, '/write': Write, '/type': Type, '/tune': Tuner, '/deck': Deck, ...(import.meta.env.DEV ? { '/dev': DevPage } : {}) }
 
 /* SETTINGS ON THE ACCOUNT (plan 77 1.5): the account's `prefs.settings` is the editor's settings store
    (lib/appSettings.js setSettingsStore): signed in, the account's copy lands and wins, every change goes up; an account

@@ -15,7 +15,7 @@ The confirm's buttons are drawn in the DS's `Modal.jsx`; no local shims.
 
 Confirm/prompt/form cancel now tone=secondary (Modal.jsx:221) — a grounded second action in every theme; kol-component 0.395.0 live.
 
-**Remainder here:** bump 0.395.0
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump 0.395.0
 
 ## ✅ ADOPTED — 2026-12-02
 

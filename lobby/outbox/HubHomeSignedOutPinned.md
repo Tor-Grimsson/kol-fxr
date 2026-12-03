@@ -12,6 +12,6 @@
 Shipped **kol-shell 0.99.2**. HubHome's signed-out box is `fixed`, from the rail's edge (`--kol-shell-rail-width`, 0 while the rail is hidden) to the screen's, top to bottom, instead of `min-h-dvh`. `overflow-hidden` and every child's offsets are unchanged. Checked in a 390×844 browser (box 844, document 844, no scroll) and at 1440 (the 64 gutter and the 672 sign-in column as before).
 Resolution: `kol-ds-ui/lobby/done/HubHomeSignedOutPinned.md`.
 
-**Remainder here:** bump kol-shell 0.99.2; check signed-out Home in the home-screen app on the phone.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.99.2; check signed-out Home in the home-screen app on the phone.
 
 **Adopted 2026-11-03:** kol-shell 0.99.3 · kol-component 0.332.0, checked at 390×844. **Remainder here:** none — the phone check is the user's.

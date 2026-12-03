@@ -19,7 +19,7 @@ Nothing but the bump.
 
 kol-component 0.293.0: a clickable `app` card or row has no hover fill — file’s ruling; rest ground unchanged. Nothing to pass.
 
-**Remainder here:** bump kol-component@0.293.0.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component@0.293.0.
 
 
 ## Adopted — 2026-10-23

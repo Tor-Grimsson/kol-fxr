@@ -10,13 +10,13 @@
 ## What this repo does on the return
 bump kol-theme; hover Randomize all against the rail and a labs card row against the card, both themes.
 
-**Remainder here:** bump kol-theme to the version cited; nothing else.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme to the version cited; nothing else.
 
 ## Answered — 2026-10-10
 
 kol-ds-ui closed it as **kol-theme 0.173.0**: dark hover is the well (10), press one past it (2); light kept at 234 / 226 — its well is the white pole, which would have hovered lighter. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/PrimaryHoverIsTheWell.md`.
 
-**Remainder here:** bump kol-theme to ^0.173.0; hover Randomize all on the rail in dark.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme to ^0.173.0; hover Randomize all on the rail in dark.
 
 ## Adopted — 2026-10-10
 

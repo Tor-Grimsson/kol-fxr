@@ -11,7 +11,7 @@ The Hub's walkthrough carousel on Home ignores Escape (audit A5, re-checked with
 Bump kol-shell; nothing else.
 
 
-**Remainder here:** bump kol-shell to ^0.63.0 (it peers kol-component ≥0.246.0); nothing else.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell to ^0.63.0 (it peers kol-component ≥0.246.0); nothing else.
 
 ## Answered — 2026-10-09
 

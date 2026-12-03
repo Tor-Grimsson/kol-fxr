@@ -17,7 +17,7 @@ On the return: Home (`AppLayout.jsx`) and `/library` (`LibraryPage.jsx`) onto `p
 
 kol-component 0.291.0 · kol-shell 0.75.0: `CatalogPage preset="app"` — `toCard` returns `verbs` (`{ rename?, duplicate?, remove? }`) · `download` · `menuItems` · `date` ms · `size` bytes · `media` src; the page draws download on the cover, cog over trash, and one Rename · Duplicate · Delete menu on cog and right-click. Home: return `variant: "app"` per card. mirror and monitor guidance is in the ticket resolution.
 
-**Remainder here:** bump kol-component@0.291.0 · kol-shell@0.75.0; Library onto `preset="app"`, Home cards `variant: "app"`; retire FilePlate · FileMenu · FileThumb · FILE_TONE · fileDate · bytesOf to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component@0.291.0 · kol-shell@0.75.0; Library onto `preset="app"`, Home cards `variant: "app"`; retire FilePlate · FileMenu · FileThumb · FILE_TONE · fileDate · bytesOf to `_tmp/`.
 
 ## Adopted — 2026-10-23
 

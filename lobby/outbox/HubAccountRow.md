@@ -16,7 +16,7 @@ Adopting it on the bump (plan 43).
 
 Shipped kol-shell 0.85.0 · kol-component 0.309.0. `signIn.user: { name, avatar? }` + `signIn.onProfile()`: signed out the DS dialog asks Email and Password (`modal.form`, title "Sign in") → `onPress({ email, password })`; signed in the rail row is the avatar (`Avatar size="xs"`, the initial when none) and the name, opening `onProfile()`. Without `user` the shared-password row is unchanged. Resolution: `kol-ds-ui/lobby/done/HubAccountRow.md`.
 
-**Remainder here:** 📌 bump; pass `signIn={{ signedIn, user, onProfile: () => navigate('/account'), onPress }}`; sign-out lives on your profile page.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; pass `signIn={{ signedIn, user, onProfile: () => navigate('/account'), onPress }}`; sign-out lives on your profile page.
 
 
 ## ✅ ADOPTED — 2026-10-28

@@ -15,7 +15,7 @@ A DS base part; fxr does not restyle it from outside (plan 77).
 
 folder-solid is in kol-icons: the folder drawing filled, same path, 24 grid, currentColor. IconLoader name="folder-solid" or name="folder" variant="solid".
 
-**Remainder here:** bump kol-icons@0.75.0
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-icons@0.75.0
 
 ## Remainder answered — 2026-11-29 (plan 77 2.3)
 

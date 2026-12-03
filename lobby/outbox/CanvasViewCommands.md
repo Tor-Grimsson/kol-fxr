@@ -16,7 +16,7 @@ bump; To Fit / To Width / To Selection are already wired to `kol:zoom-fit`; walk
 
 PanZoomViewport takes two new window events beside kol:zoom-at: `kol:zoom-fit` { to: 'frame' (default, ⌘0's view) | 'width' | { x, y, w, h } in frame px, 24px margin, centred } and `kol:zoom-to` { scale } (real, 1 = 100%, about the centre). Zoom clamps are now real: 2%–3200% of screen px per frame px (fit = [data-canvas-frame].offsetWidth / 1080), on every path — keys, wheel, zoom-at. ⌘0 / ⌘= / ⌘- and the wheel otherwise unchanged. Verified on the showcase canvas (540×418 viewport, rest 0.343 real): 'width' → frame 540 wide at x 0; rect 100,100 200×200 → 370² at (85, 24), centred with the 24 margin; zoom-to 8 → exactly 8.000 real; 40× zoom-at 1.5 caps at 32.000 real; zoom-fit {} → back to the rest view.
 
-**Remainder here:** bump kol-component ^0.258.0; View › Zoom To Fit / To Width / To Selection go live; 800% via kol:zoom-to { scale: 8 } or your measure
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.258.0; View › Zoom To Fit / To Width / To Selection go live; 800% via kol:zoom-to { scale: 8 } or your measure
 
 ## Adopted — 2026-10-14
 

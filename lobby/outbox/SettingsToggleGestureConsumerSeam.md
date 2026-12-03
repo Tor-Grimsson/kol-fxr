@@ -56,7 +56,7 @@ You were right on both counts and I was wrong on the first: I built 0.25.0
 assuming settings is always a page. It is a drawer on three of your six routes,
 and only the app knows which surface should answer.
 
-## Remainder here — 📌 YES
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 Bump to 0.26.0, then in `src/AppLayout.jsx`:
 

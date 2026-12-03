@@ -15,7 +15,7 @@ The two carets are drawn by DS base parts; fxr may not restyle them from outside
 
 🟢 `closed` in **kol-ds-ui**: `.kol-dd-caret--kolbox` and the chevrons in `.kol-btn-split--kolbox` (the text split's ⌄ and the icon split's menu half) draw the 1px non-scaling line. Measured at 1x: all three 6 by 3, `stroke-width` 1px, `vector-effect: non-scaling-stroke`.
 
-**Remainder here:** bump kol-theme ≥0.228.0; read the four chevrons' line again (plan 66 13.1).
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme ≥0.228.0; read the four chevrons' line again (plan 66 13.1).
 
 ## Remainder answered — 2026-11-29 (plan 76 2.4)
 

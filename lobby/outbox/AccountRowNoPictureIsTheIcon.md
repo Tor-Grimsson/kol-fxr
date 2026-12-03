@@ -16,7 +16,7 @@ The bump.
 Shipped **kol-shell 0.87.2**: when signed in, the account row draws the picture if `signIn.user.avatar` is set. With no picture it draws the outline `user` glyph, drawn like the other rows, with no initial disc. Walked on studio-hub, signed in with no picture.
 Resolution: `kol-ds-ui/lobby/done/AccountRowNoPictureIsTheIcon.md`.
 
-**Remainder here:** bump kol-shell 0.87.2; look at the rail signed in.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.87.2; look at the rail signed in.
 
 
 ## ✅ ADOPTED — 2026-10-29

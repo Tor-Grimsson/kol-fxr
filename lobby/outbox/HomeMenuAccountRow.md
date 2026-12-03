@@ -16,7 +16,7 @@ The bump; `onProfile` already opens the account rail.
 Shipped **kol-shell 0.88.0**. Signed in, Home's menu (•••) and the phone's More sheet end on the account row: the picture when `signIn.user.avatar` is set, else the outline `user` glyph, with the name. Pressing it calls `signIn.onProfile()`, or opens the Account tab (SettingsAccountTab). Walked on studio-hub: New · Walkthrough · the account. HubAppOwnsItsRows also lets fxr reorder or replace these rows itself.
 Resolution: `kol-ds-ui/lobby/done/HomeMenuAccountRow.md`.
 
-**Remainder here:** bump kol-shell 0.88.0; look at Home's ••• signed in.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.88.0; look at Home's ••• signed in.
 
 
 ## ✅ ADOPTED — 2026-10-29

@@ -64,6 +64,7 @@ What each screen puts in it:
 | Editor | Select (with Node select), Frame, Pen (with Line), Rectangle (with Ellipse, Triangle, Polygon, Star), Text (with Kinetic type when the motion pack is on), a rule, Hand (with Zoom and Orbit), a rule, Insert image, Crop image (greyed with "Crop image: select an image first" until an image is selected) | the tools and their keys are [[../04-editor/INDEX\|the Editor's]] |
 | Monitor | one-shot slots for the rack's keys (Show, Lock, the cables, Modules, "Search modules…") with a rule between groups | |
 | Type | Select, Type, a fold of Knot, Node, Pen and Add point, a fold of Rectangle and Ellipse; hidden while Animate is on | |
+| Deck | Select, Shape, Text, Image, a rule, Slide view and Grid view; floats above the notes rail, inside the canvas | see [[../19-decks/04-the-stage-and-the-dock\|the stage and the dock]] |
 | Labs, Morph | the transport, below | |
 | Write, Tuner | none | |
 
@@ -117,7 +118,7 @@ Under the header a ruler 24 high ("Layers" over the names column, the seconds ov
 
 The three bars are fxr's own copies of the shared ones, in `src/editor/shell/frame/` and `src/editor/nav/`. The tool dock is `ToolRail` and `ToolRailSlot` (`src/editor/shell/frame/ToolRail.jsx`) in the shell's `toolbar` slot, on `--color-panel` with corners `--kol-radius-13`, on `kol-kolbox-surface` (`--shadow-dock`); the slot floor is `--kol-kolbox-ctl`; states are `lit` and `active`; tooltips are `KbdKeys`; `end` starts a second group; a one-shot is `{ id, icon, label, kbd, onClick }`. Labs' transport leaves out Output under 768 (plan 79 1.1). The transport is `AppFloatNav` (`src/editor/nav/Transport.jsx`). The timeline is `TimelineDock` (`src/editor/shell/frame/TimelineDock.jsx`) in the `canvasFooter` slot, with `--kol-kolbox-timeline-h` and `--kol-kolbox-timeline-h-expanded`; its time fields are `s` and `ms`.
 
-Who builds each dock: the Editor's is `src/editor/shell/tools/ToolDockEditor.jsx`, Monitor's is `src/editor/shell/tools/ToolDockMonitor.jsx`, Type's is in `src/typelab/TypeScreen.jsx`, Labs' transport is `src/editor/labs/Transport.jsx`, Morph's is in `src/editor/pages/Morph.jsx`.
+Who builds each dock: the Editor's is `src/editor/shell/tools/ToolDockEditor.jsx`, Monitor's is `src/editor/shell/tools/ToolDockMonitor.jsx`, Type's is in `src/typelab/TypeScreen.jsx`, the Deck's is in `src/deck/DeckScreen.jsx`, Labs' transport is `src/editor/labs/Transport.jsx`, Morph's is in `src/editor/pages/Morph.jsx`.
 
 ### Code map
 

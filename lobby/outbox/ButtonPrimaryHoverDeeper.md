@@ -11,7 +11,7 @@
 bump kol-theme; nothing else.
 
 
-**Remainder here:** bump kol-theme to ^0.170.0; nothing else.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-theme to ^0.170.0; nothing else.
 
 ## Answered — 2026-10-09
 

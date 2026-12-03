@@ -11,14 +11,14 @@ No new component: `StepList` (the numbered, hand-ordered list fxr's Morph tab al
 
 Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from kol-ds-ui `lobby/INDEX.md`.
 
-**Remainder here:** bump kol-component when published; Soft forms' and Penrose's Layers sections render `StepList` with the row slots (`activeIndex = items.findIndex(id)`), LayerRow retires to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component when published; Soft forms' and Penrose's Layers sections render `StepList` with the row slots (`activeIndex = items.findIndex(id)`), LayerRow retires to `_tmp/`.
 
 
 ## ✅ RETURNED — 2026-10-31
 
 🟢 `closed` in **kol-ds-ui**: `StepList` row slots (`swatch` · `shown`/`onToggleShown` · `control` · `actions`) in @kolkrabbi/kol-component@0.330.0.
 
-**Remainder here:** bump kol-component to ≥0.330.0; Soft forms' and Penrose's Layers sections render `StepList` with the row slots (`activeIndex = items.findIndex(id)`), LayerRow retires to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ≥0.330.0; Soft forms' and Penrose's Layers sections render `StepList` with the row slots (`activeIndex = items.findIndex(id)`), LayerRow retires to `_tmp/`.
 
 **Adopted:** both Layers sections render StepList (Soft forms reorders by drag — StepList's arrows grey out at the ends); LayerRow in `_tmp/2026-10-31-layerrow/`.
 

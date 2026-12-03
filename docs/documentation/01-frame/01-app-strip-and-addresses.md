@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-12-03
-description: The narrow strip at the left of every screen but Home, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
+description: The narrow strip at the left of every screen but Home, its 12 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -48,9 +48,9 @@ related:
 ![[frame-editor-strip-rails-dock.png]]
 *The Editor on `#/editor`: the app strip at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
 
-The strip is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, then one tile for each of the 11 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it.
+The strip is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, then one tile for each of the 12 screens, then a Settings tile at the foot. The address of the screen shown is the hash after `#`; the strip's lit tile follows it.
 
-## The 11 tiles
+## The 12 tiles
 
 Top to bottom. A tile is 48 by 40 with a 32 square hover tile in it; the glyph is 18. The current screen's tile is filled in the selected colour pair (see [[07-themes-and-roles|themes and roles]]), and carries `aria-current="page"`.
 
@@ -67,8 +67,9 @@ Top to bottom. A tile is 48 by 40 with a 32 square hover tile in it; the glyph i
 | 9 | Write | `#/write` | the writer | [[../13-write/INDEX\|Write]] |
 | 10 | Type | `#/type` | the type lab | [[../14-type/INDEX\|Type]], [[../14-type/01-the-screen\|the Type screen]] |
 | 11 | Tuner | `#/tune` | System and the Tuner | [[../15-tuner/INDEX\|Tuner]], [[../15-tuner/01-the-screen\|the Tuner screen]] |
+| 12 | Deck | `#/deck` | slides | [[../19-decks/INDEX\|Decks]] |
 
-Two things on the strip are not tiles of the 11:
+Two things on the strip are not tiles of the 12:
 
 | Part | What it does |
 |---|---|
@@ -135,6 +136,7 @@ The app is one page. The app splits three routes: `/output` (the output window, 
 | `#/write`, `#/write/<id>` | Write, or a document file | |
 | `#/type`, `#/type/<id>` | Type, or a project file | |
 | `#/tune`, `#/tune/<id>` | the Tuner, or a form file | |
+| `#/deck`, `#/deck/<id>` | Decks, or a deck file | |
 | `#/settings` | the Settings window over the screen beneath it | closing puts that screen's address back; with nothing beneath it, Home |
 | `#/dev` and `#/dev/...` | the Dev page | dev server only, and the wave mark's "Dev" row |
 | `/output` | the output window | a path, not a hash; `?view=output` redirects to it |
@@ -187,7 +189,7 @@ The document tab bar is drawn only when `window.__TAURI_INTERNALS__` exists (pla
 | `src/landing/boot.js` | `opensOnLanding()`, `signedIn()`, the old-path redirects, the demo's sandbox |
 | `src/landing/Landing.jsx` | the landing page, its Sign in window, the demo and its bar |
 | `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
-| `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 11 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
+| `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 12 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
 | `src/editor/nav/RailSwitcher.jsx` | the strip: mark, divider, rows, foot |
 | `src/editor/app/chrome.js` | strip and Editor chrome state, `\` and § keys, the screen's published main menu |
 | `src/editor/app/PhoneNav.jsx` | the phone's bottom bar |

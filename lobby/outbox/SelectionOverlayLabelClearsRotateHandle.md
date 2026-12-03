@@ -16,13 +16,13 @@ bump only; rotate a layer 180° and read the label.
 
 kol-ds-ui closed it as **kol-component 0.255.0**: the size label hangs 6px under the rotate handle when the handle falls in its column below the box. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/SelectionOverlayLabelClearsRotateHandle.md`.
 
-**Remainder here:** bump kol-component ^0.255.0, then the resolution's closing line.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.255.0, then the resolution's closing line.
 
 ## Answered — 2026-10-13
 
 kol-ds-ui closed it as **kol-component 0.255.0**: when the rotate handle falls in the label's column below the box, the label hangs under the handle. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/SelectionOverlayLabelClearsRotateHandle.md`. The registry still lists 0.253.0 — adoption waits on the publish.
 
-**Remainder here:** bump kol-component to 0.255.0 once it is on the registry; rotate a layer 180° and read the label.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to 0.255.0 once it is on the registry; rotate a layer 180° and read the label.
 
 ## Adopted — 2026-10-13
 

@@ -90,7 +90,7 @@ Closed in kol-ds-ui as **kol-shell 0.17.0** — the second level to your measure
 
 On the ⚠: 0.16.1's `NavRail` does **not** call `GRAB.marks` — it was rewritten to dwell in the same release that removed `marks` (component 0.126.0), on a user ruling from kol-mirror. The code you quoted is 0.16.0's, which your `AppRail.jsx` forked, so the TypeError is the fork's. Your hazard was real though: **0.16.0 + component ≥0.126.0 throws and 0.16.0's peer range allowed it** — 0.16.0 is now deprecated on npm with that message.
 
-Remainder here: bump to 0.17.0, delete `AppRail.jsx` + `AppShellLocal.jsx`, point `AppLayout` at `AppShell`, drop the direct `gsap` dep and the local `MARKS`/`STICK`, re-measure both levels on `/labs`.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.17.0, delete `AppRail.jsx` + `AppShellLocal.jsx`, point `AppLayout` at `AppShell`, drop the direct `gsap` dep and the local `MARKS`/`STICK`, re-measure both levels on `/labs`.
 
 ## ✅ ADOPTED — 2026-08-28 · kol-shell 0.17.0
 

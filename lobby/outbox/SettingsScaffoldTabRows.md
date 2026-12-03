@@ -50,7 +50,7 @@ All three consequences you named are closed — the internal state is live, the
 whichever tab is actually rendering rather than relying on `header` spreading
 last.
 
-## Remainder here — 📌 YES
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 Bump to kol-shell 0.23.0, then in `src/pages/SettingsPage.jsx`:
 

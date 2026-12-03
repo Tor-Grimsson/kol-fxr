@@ -5,7 +5,7 @@ import { fileAddress } from './openFile.js'
 
 const want = {
   editor: ['#/editor', 'x'], labs: ['#/labs', 'x'], randomiser: ['#/randomiser', 'x'], morph: ['#/morph', 'x'],
-  monitor: ['#/monitor/x', null], write: ['#/write/x', null], type: ['#/type/x', null], tune: ['#/tune/x', null],
+  monitor: ['#/monitor/x', null], write: ['#/write/x', null], type: ['#/type/x', null], tune: ['#/tune/x', null], deck: ['#/deck/x', null],
 }
 let ok = 0
 for (const [mode, [hash, open]] of Object.entries(want)) {
@@ -24,4 +24,4 @@ for (const f of ['../pages/Home.jsx', '../search/ModalSearchHost.jsx']) {
 /* a Randomiser save is a randomiser file */
 const compose = readFileSync(here + '../compose/useComposeFile.js', 'utf8')
 assert.ok(/currentView\(\) === 'randomiser' \? currentView\(\)/.test(compose), 'the Randomiser saves as labs')
-console.log(`openFile: ${ok} of 8 kinds open on their own screen`)
+console.log(`openFile: ${ok} of 9 kinds open on their own screen`)

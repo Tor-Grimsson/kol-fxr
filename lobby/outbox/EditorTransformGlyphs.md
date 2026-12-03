@@ -11,7 +11,7 @@ the inspector Transform strip's nine glyphs (align ×6 · rotate · flip h/v) re
 bump kol-icons; nothing else.
 
 
-**Remainder here:** bump kol-icons to ^0.34.0; nothing else.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-icons to ^0.34.0; nothing else.
 
 ## Answered — 2026-10-09
 

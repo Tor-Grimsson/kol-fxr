@@ -17,6 +17,8 @@ export const SPACES = [
   { value: '/type', icon: 'type', label: 'Type' },
   /* the Tuner (plan 72 2.1): the Editor's Tune effect with a place of its own */
   { value: '/tune', icon: 'bezier', label: 'Tuner' },
+  /* decks (plan 89 1.2): slides as a file kind */
+  { value: '/deck', icon: 'presentation', label: 'Deck' },
 ]
 export const spaceWord = (path) => path.replace(/^\//, '')
 /* THE PHONE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then

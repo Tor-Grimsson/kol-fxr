@@ -73,7 +73,7 @@ All three parts. The hold was for a conversation; it happened and settled them.
    sites", which counted uses rather than files. It was **two files** — mirror
    and monitor — both now ticketed. You were already clear, as you said.
 
-## Remainder here — 📌 SMALL
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 Nothing is broken and nothing is urgent: your page does not use
 `SettingsScaffold`, it hand-builds the same shape.

@@ -22,7 +22,7 @@ Shipped **kol-shell 0.88.0**. All four places take a function of the Hub's rows,
 Rows are `{ icon, label, onPress | path, avatar? }`; a pressing row travels the rail as a sentinel, and the Hub still draws every row. Absent, nothing changes. Walked on studio-hub with temporary probes, since removed: a row added to Home's menu presses, and a row added to the rail's foot sits first and presses. `phoneNav.more` shares the code path but was not walked on a touch device.
 Resolution: `kol-ds-ui/lobby/done/HubAppOwnsItsRows.md`.
 
-**Remainder here:** bump kol-shell 0.88.0; your Home menu, foot and More edits live in fxr from now on.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.88.0; your Home menu, foot and More edits live in fxr from now on.
 
 
 ## ✅ ADOPTED — 2026-10-29

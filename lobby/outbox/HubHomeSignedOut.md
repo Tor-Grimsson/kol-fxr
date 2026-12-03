@@ -16,7 +16,7 @@ Adopting it on the bump (plan 44 W3).
 
 Shipped kol-shell 0.86.0 · kol-component 0.311.0. `home.signedOut` (or `home.stage` with no files): no catalog; `home.stage` full-bleed behind; the mark top-left alone (48 phone · 112 desk); the round `+` (× open) with New, Walkthrough and Sign in; `home.chromes` as the desk dock and the phone pill, More listing the rail, then the actions, then the pinned foot (frame A2's order); the walkthrough over the stage. Walked on studio-hub at 1440 and iPhone 13 against A2 · B2 (`_tmp/2026-10-28-hub-signed-out/`, 6/6). The round button is the DS's `lg` (40), not B2's 48. Resolution: `kol-ds-ui/lobby/done/HubHomeSignedOut.md`.
 
-**Remainder here:** 📌 bump; pass `home={{ signedOut: !signedIn, stage: <your generator canvas />, chromes: [{ icon, label, onPress }], action, … }}`; label the action New File.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; pass `home={{ signedOut: !signedIn, stage: <your generator canvas />, chromes: [{ icon, label, onPress }], action, … }}`; label the action New File.
 
 
 ## ✅ ADOPTED — 2026-10-28

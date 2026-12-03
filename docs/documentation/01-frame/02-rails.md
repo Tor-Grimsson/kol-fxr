@@ -99,7 +99,7 @@ The Editor's right rail has its own head, which every inspector carries:
 
 | Row | Holds |
 |---|---|
-| One (48 high) | the account chip at the left (a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options") and Export (the primary button) |
+| One (48 high) | the account chip at the left (a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button) |
 | Two (32 high) | Design and Prototype (Prototype greyed, not pressable) at the left, the zoom field at the right, which opens the zoom menu |
 
 Write, Type and the Tuner pass their own second row in place of Design and Prototype. Under the head, a selection's name shows in Inter Medium 14, as a dropdown when the title has a menu (Frame).
@@ -150,7 +150,7 @@ Undocked, the two rails become two pills at the canvas's top corners on the one 
 
 The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is `text-rail-title`. `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `data-rail-section="<label>"`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw `TreeRow` (`src/editor/ui/TreeRow.jsx`); buttons are `TileButton` and `SplitButton`.
 
-Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; the left rail's collapse is in the layout store; the strip and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
+Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (a rail under the canvas, dragged by its top edge, side `bottom`); the left rail's collapse is in the layout store; the strip and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
 
 House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails, dock and pills `--color-panel`, the stage `--color-canvas`, a control `--color-field`; Write's page may set `--color-ground` to its paper (`src/writer/Rich.jsx`); edges are `--color-border`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
 

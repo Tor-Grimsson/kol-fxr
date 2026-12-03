@@ -16,7 +16,7 @@ bump only; walk Labs on touch.
 
 PanZoomViewport takes touch: two fingers pinch-zoom at their midpoint and the midpoint's travel pans in the same gesture, inside the real clamps; the transform layer is `pointer-events: none` while they are down. One finger stays yours; a tap (up < 350 ms, < 12 px, no second finger) fires `onSpaceTap`. The container carries `touch-action: none`. Mouse, trackpad and keys unchanged. Verified on the showcase canvas with CDP touch points: pinch out → 4.0×, the point under the fingers held; two-finger drag pans; one tap → onSpaceTap ×1; a one-finger drag and a 500 ms hold → 0.
 
-**Remainder here:** bump kol-component ^0.259.0; walk Labs on touch.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.259.0; walk Labs on touch.
 
 ## Adopted — 2026-10-14
 

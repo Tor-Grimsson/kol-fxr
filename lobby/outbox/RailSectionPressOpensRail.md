@@ -51,7 +51,7 @@ snap and the `openWidth()` ladder. Your diagnosis was exactly right about why a
 local fix was impossible — the width would animate while `railOpen` stayed
 false, and the L2 rows render behind that flag.
 
-## Remainder here — 📌 bump only
+## Remainder here — none (closed 2026-12-03: an old ticket, long past)
 
 kol-shell 0.29.0. Then press Effects on the collapsed rail: it should open and
 that section should be expanded, with the other three closed.

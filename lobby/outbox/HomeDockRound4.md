@@ -9,7 +9,7 @@
 
 kol-shell 0.95.0: the + is the solid inverted round button on every surface — `home.surface` now dresses only the dock and its menu cards. On AppFloatNav's dock the ··· is the pill's last slot, and it opens the same card the + uses (usePopover + PopoverPanel, surface-dressed), beside the pill with its bottom level; it stays ··· and lights while open — no × swap, no Close tooltip, no tall sheet. Every unlit dock slot takes the menu row's hover (oq-04 ground, on-primary ink). Checked on all three surfaces in light and dark. The hover lives on the dock for now; it moves into TabsRow when kol-component is free.
 
-**Remainder here:** bump kol-shell@0.95.0, then check fxr's Home at /?float=glass-dark
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell@0.95.0, then check fxr's Home at /?float=glass-dark
 
 ## Remainder answered — 2026-11-29 (plan 76 1.1)
 

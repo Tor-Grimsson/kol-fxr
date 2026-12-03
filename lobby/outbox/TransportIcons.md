@@ -3,7 +3,7 @@
 **Filed:** 2026-08-09 → **kol-ds-ui**
 **Entry:** `~/dev/projects/kol-ds-ui/lobby/done/TransportIcons.md`
 **Ledger:** `~/dev/projects/kol-ds-ui/lobby/INDEX.md` — **the truth about this ticket**
-**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-icons@0.13.0`: both names resolve as real drawings in `playback/` (promoted from the DS's legacy stroke shelf, keyline-conformed — `rewind` is the double-triangle ⏪, deliberately distinct from `skip-start`'s bar+triangle). 📌 **Remainder here:** update `@kolkrabbi/kol-icons` to ≥0.13.0 — the `Icon "…" not found` console noise and the empty TransportBar cells end at the bump, no code change needed
+**Last known:** 🟢 `closed` · synced 2026-08-09 — shipped in `@kolkrabbi/kol-icons@0.13.0`: both names resolve as real drawings in `playback/` (promoted from the DS's legacy stroke shelf, keyline-conformed — `rewind` is the double-triangle ⏪, deliberately distinct from `skip-start`'s bar+triangle). **Remainder here:** none — closed 2026-12-03: every bump it named is long past (kol-component 0.395.0, kol-icons 0.75.0, kol-theme 0.240.0) and the editor it pointed at was replaced in plan 56.
 
 ## Why it went there
 

@@ -28,6 +28,7 @@ export const SECTIONS = [
     ['write', 'Write', 'notebook-pen', ['13-write/']],
     ['type', 'Type', 'type', ['14-type/']],
     ['tuner', 'Tuner', 'equalizer-line-knobs', ['15-tuner/']],
+    ['deck', 'Deck', 'presentation', ['19-decks/']],
   ]],
   ['File', [
     ['editor', 'Editor', 'layers', ['04-editor/']],

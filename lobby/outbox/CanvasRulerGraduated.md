@@ -16,7 +16,7 @@ bump only.
 
 `CanvasRuler` graduated: transparent bar with the oq-16 inner hairline; three ranks counted by index (major at niceStep, medium /2, minor /10) at 18 · 9 · 4 px, fg-48 / fg-24; sans 10 labels beside the major tick, the vertical's rotated -90°; `px` in the corner square; a 1px fg-64 pointer line on each ruler from the container's own pointermove, written to the lines directly (no re-render). Guide drag and the niceStep / ticksFor exports unchanged. Verified on the showcase (`/components/canvas`): labels 0 · 250 · 500 … at the fit zoom, tick lengths 4 4 4 4 9 4 4 4 4 18, no band rect, pointer line visible and tracking, corner reads px.
 
-**Remainder here:** bump kol-component@0.256.0
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component@0.256.0
 
 ## Adopted — 2026-10-13
 

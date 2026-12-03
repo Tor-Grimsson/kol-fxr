@@ -16,7 +16,7 @@ Adopting it on the bump (plan 43).
 
 Shipped kol-shell 0.85.0 · kol-component 0.309.0. every DS dialog sizes its scrim to the visual viewport (rides above the keyboard), focuses its field with `preventScroll`, and puts the document scroll back when the keyboard closes and when it closes. Walked in WebKit-less Chromium iPhone 13 emulation; a real iPhone is the full test. Resolution: `kol-ds-ui/lobby/done/PromptHoldsWithKeyboard.md`.
 
-**Remainder here:** 📌 bump; check the sign-in prompt on the phone.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; check the sign-in prompt on the phone.
 
 
 ## ✅ ADOPTED — 2026-10-28

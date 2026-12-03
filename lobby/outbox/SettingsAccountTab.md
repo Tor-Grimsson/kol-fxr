@@ -16,7 +16,7 @@ On the bump: AccountRail's rows passed as the Account tab, the rail to `_tmp/`.
 Shipped **kol-shell 0.88.0**. `signIn.account: { sections, content?, footer? }` is an **Account** tab, first in the settings rail while signed in. It holds typed rows (`sections`), a node for what rows cannot say (`content`: the picture with its hover-× and Upload), and `footer: { label, onPress }` (Sign out). Without `onProfile`, the account row, from the rail's foot, Home's menu or More, opens the rail on that tab. If an app has no `settings`, the rail opens with Account alone. Walked on studio-hub, whose reference account is now this tab: Account · Settings · Shortcuts · About · Docs, the rows, and Sign out signs out.
 Resolution: `kol-ds-ui/lobby/done/SettingsAccountTab.md`.
 
-**Remainder here:** bump kol-shell 0.88.0; fxr's account as `signIn.account` (drop `onProfile`); `src/components/AccountRail.jsx` to `_tmp/`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-shell 0.88.0; fxr's account as `signIn.account` (drop `onProfile`); `src/components/AccountRail.jsx` to `_tmp/`.
 
 
 ## ✅ ADOPTED — 2026-10-29

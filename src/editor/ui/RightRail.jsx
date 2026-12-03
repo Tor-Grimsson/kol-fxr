@@ -87,8 +87,9 @@ export function ZoomField({ className = '' }) {
 const RAIL_MODES = [{ value: 'design', label: 'Design' }, { value: 'prototype', label: 'Prototype', disabled: true }]
 /* the zoom's look in the rail's second row: plain text and its chevron in the ink, the field fill on hover or while open */
 export const RAIL_ZOOM = 'font-sans bg-transparent hover:bg-field aria-expanded:bg-field [&_.kol-dd-caret--kolbox]:text-text'
-/* `row`: a screen's own second row in the Editor's place (Write: its three formats at the left, its zoom at the right) */
-export function RightRailTop({ zoom = false, row, onPreview, onExport }) {
+/* `row`: a screen's own second row in the Editor's place (Write: its three formats at the left, its zoom at the right).
+   `preview`: the play button's name (Decks' Present, plan 89 2.3, Figma Slides' Present in the same place) */
+export function RightRailTop({ zoom = false, row, onPreview, onExport, preview = 'Preview' }) {
   const user = sessionUser()
   return (
     <div className={zoom || row ? 'pb-2' : ''} data-rail-top>
@@ -97,8 +98,8 @@ export function RightRailTop({ zoom = false, row, onPreview, onExport }) {
         <span className="ml-auto flex items-center gap-1">
           {/* Preview is fxr's split button (his, 2026-11-28: "we just made this button, lets insert it here"), as Figma's
               Present beside its Share: the play opens the preview, the arrow its menu */}
-          <SplitButton icon="play" glyph={32} shift={1} label="Preview" onClick={onPreview} menuLabel="Preview options"
-            groups={[[{ label: 'Preview', icon: 'play', check: true, run: onPreview }]]} data-rail-preview />
+          <SplitButton icon="play" glyph={32} shift={1} label={preview} onClick={onPreview} menuLabel={`${preview} options`}
+            groups={[[{ label: preview, icon: 'play', check: true, run: onPreview }]]} data-rail-preview />
           <Button variant="kolbox" tone="primary" className="h-8! px-2!" onClick={onExport}>Export</Button>
         </span>
       </div>

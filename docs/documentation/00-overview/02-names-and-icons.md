@@ -241,6 +241,21 @@ Not used: type layers for this screen (type layers are text in the File screen).
 | Ladder | the one scale every radius moves onto |
 | Tune | to rebuild a curve from circles in proportion |
 
+### Deck
+
+```feature
+/deck
+```
+
+- A deck is a list of slides; a slide is a 1920 by 1080 stage of text, image and rule layers.
+- A deck is a file: made with Create, kept in Home's Decks place.
+
+| Word | What it means |
+|---|---|
+| Deck | a file of slides |
+| Slide | one 1920 by 1080 stage in a deck |
+| Layer | a text, image or rule on a slide |
+
 ## The File screen's parts
 
 ### Generative

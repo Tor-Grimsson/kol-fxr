@@ -16,7 +16,7 @@ Adopting it on the bump (plan 43).
 
 Shipped kol-shell 0.85.0 · kol-component 0.309.0. `PhoneNav variant="nav" | "panel" | "transport"` over `PHONE_NAV_VARIANTS` (exported), props still override; `shadow` passthrough; `AppShell navVariant` (default `nav`) — Home's pill has no hairline with no prop set; `TransportPill` reads the table's `transport` row. Resolution: `kol-ds-ui/lobby/done/PhoneNavVariants.md`.
 
-**Remainder here:** 📌 bump; drop Labs' hand-set pill props for `variant="panel"` and TransportPill's for nothing (it reads the table); `shell={{ navVariant }}` only if Home should differ from `nav`.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump; drop Labs' hand-set pill props for `variant="panel"` and TransportPill's for nothing (it reads the table); `shell={{ navVariant }}` only if Home should differ from `nav`.
 
 
 ## ✅ ADOPTED — 2026-10-28

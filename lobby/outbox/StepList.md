@@ -10,7 +10,7 @@ The Morph rail's numbered slot list (`src/editor/morph/MorphTab.jsx` `StepList`)
 ## What this repo does on the return
 Bump kol-component, swap the local `StepList` for the package's (`items` / `activeIndex` / `onMove` / `onAdd` as the spec names them), retire the local copy to `_tmp/`, walk the Morph rail at 1600 and 390.
 
-**Remainder here:** bump kol-component to ^0.245.0; swap `MorphTab.jsx`'s local `StepList` for the
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ^0.245.0; swap `MorphTab.jsx`'s local `StepList` for the
 import (`stepLabel()` / `reorderStep()` / `removeStep()` → props, `cs` → `size`); retire the copy to `_tmp/`.
 
 ## Answered — 2026-10-09

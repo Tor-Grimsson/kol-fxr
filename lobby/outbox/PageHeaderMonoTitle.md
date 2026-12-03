@@ -34,11 +34,11 @@ override as the interim. Same ticket; the seam must be forwarded there too.
 
 ## ➕ ADDENDUM ANSWERED — 2026-08-27 · kol-shell@0.7.1
 
-`SettingsScaffold header` — PageHeader props spread onto the scaffold's header: `<SettingsScaffold header={{ size: 'sm', voice: 'mono' }} …/>`. **Remainder here:** bump kol-shell 0.7.1; drop the `[&_h1]:font-mono` contents wrapper on Settings.
+`SettingsScaffold header` — PageHeader props spread onto the scaffold's header: `<SettingsScaffold header={{ size: 'sm', voice: 'mono' }} …/>`. **Remainder here:** none (closed 2026-12-03: an old ticket, long past). Was: bump kol-shell 0.7.1; drop the `[&_h1]:font-mono` contents wrapper on Settings.
 
 ## ➕ ADDENDUM 2 ANSWERED — 2026-08-27 · kol-shell@0.7.2
 
-`SettingsSection` titles are `text-fg-96 kol-helper-14`. **Remainder here:** bump kol-shell 0.7.2; drop the section-title wrapper override.
+`SettingsSection` titles are `text-fg-96 kol-helper-14`. **Remainder here:** none (closed 2026-12-03: an old ticket, long past). Was: bump kol-shell 0.7.2; drop the section-title wrapper override.
 
 ## ✅ ADOPTED — 2026-08-27
 

@@ -11,7 +11,7 @@
 bump kol-shell (+ kol-component if PageHeader moved); pass a `header` prop if the return names one.
 
 
-**Remainder here:** bump kol-component to ^0.246.0 and kol-shell to ^0.63.0; nothing else.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ^0.246.0 and kol-shell to ^0.63.0; nothing else.
 
 ## Answered — 2026-10-09
 

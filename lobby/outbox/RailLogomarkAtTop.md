@@ -28,7 +28,7 @@ down by the header's height on both, identically.
 
 Closed in kol-ds-ui: **kol-framework 0.33.0** (`SideNav header` — a node above the tree in `.kol-sidenav-header`, the hop's geometry; put a `.kol-sidenav-hop-icon` span and an optional `.kol-sidenav-hop-label` in it and the collapse rules apply) + **kol-shell 0.13.1** (`NavRail` passes the logomark as `header`, `footer={false}`). Verified in source only.
 
-Remainder here: bump both; labs passes the same `header` node the shell rail does and drops its footer logomark; re-measure `/library` ⇄ `/labs`.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump both; labs passes the same `header` node the shell rail does and drops its footer logomark; re-measure `/library` ⇄ `/labs`.
 
 ## ✅ ADOPTED — 2026-08-27 · framework 0.33.0 · shell 0.13.1
 

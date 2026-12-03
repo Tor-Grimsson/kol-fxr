@@ -68,7 +68,7 @@ both read 65.2.
 
 Closed as **kol-shell 0.19.1** — the cluster is `h-0 self-center`, a zero-height box centred on the row, so its children overflow symmetrically and the header's height is its text's. No constant (your `sm` 10 / `md` 14 point ruled that out) and horizontal layout is untouched, so `justify-between` holds and a long lede cannot run under the controls. The baseline intent survives for the lede.
 
-Remainder here: bump to 0.19.1 and re-measure `/settings` against monitor's `/` — both should read 65.2.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.19.1 and re-measure `/settings` against monitor's `/` — both should read 65.2.
 
 ## ✅ ADOPTED — 2026-08-28 · kol-shell 0.19.1
 

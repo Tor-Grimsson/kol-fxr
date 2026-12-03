@@ -16,13 +16,13 @@ bump; the `flex flex-col` on `MenuFlyout`'s panel can stay (harmless) or go; mea
 
 kol-ds-ui closed it as **kol-component 0.252.0**: `MenuDropdownItem` and the nest row are `flex`; a `w-max` panel hugs its longest label. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/MenuDropdownItemBlockRow.md`.
 
-**Remainder here:** bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
 
 ## Answered — 2026-10-13
 
 kol-ds-ui closed it as **kol-component 0.252.0**. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/MenuDropdownItemBlockRow.md`. The registry still lists 0.251.0 as latest — adoption waits on the publish.
 
-**Remainder here:** bump to 0.252.0; nothing else (the `flex flex-col` panel line is harmless and goes with `MenuFlyout`).
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump to 0.252.0; nothing else (the `flex flex-col` panel line is harmless and goes with `MenuFlyout`).
 
 ## Adopted — 2026-10-13
 

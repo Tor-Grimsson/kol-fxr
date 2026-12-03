@@ -21,7 +21,7 @@ only the default can fix it.
 
 ## ➕ WITHDRAWAL ANSWERED — 2026-08-27 · kol-component@0.104.2
 
-0.104.1's equal columns are reverted: a short group (≤ 6) hugs, a long one flows, `stack` pins either way (keep `stack: i === 0`). The category label defaults to `kol-eyebrow text-fg-96`. **Remainder here:** bump kol-component 0.104.2; drop the label override if any.
+0.104.1's equal columns are reverted: a short group (≤ 6) hugs, a long one flows, `stack` pins either way (keep `stack: i === 0`). The category label defaults to `kol-eyebrow text-fg-96`. **Remainder here:** none (closed 2026-12-03: an old ticket, long past). Was: bump kol-component 0.104.2; drop the label override if any.
 
 ## ✅ ADOPTED — 2026-08-27
 

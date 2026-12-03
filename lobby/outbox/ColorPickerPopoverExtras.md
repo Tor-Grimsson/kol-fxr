@@ -11,14 +11,14 @@
 
 Not on npm yet — kol-component needs a minor publish; synced: 2026-10-31 from kol-ds-ui `lobby/INDEX.md`.
 
-**Remainder here:** bump kol-component when published; ColorField renders `ColorPickerPopover` with its palette references and Theme / None in `footer`, its hand-built popover retires.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component when published; ColorField renders `ColorPickerPopover` with its palette references and Theme / None in `footer`, its hand-built popover retires.
 
 
 ## ✅ RETURNED — 2026-10-31
 
 🟢 `closed` in **kol-ds-ui**: `ColorPickerPopover` `footer` slot in @kolkrabbi/kol-component@0.330.0.
 
-**Remainder here:** bump kol-component to ≥0.330.0; ColorField renders `ColorPickerPopover` with its palette references and Theme / None in `footer`, its hand-built popover retires.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to ≥0.330.0; ColorField renders `ColorPickerPopover` with its palette references and Theme / None in `footer`, its hand-built popover retires.
 
 **Adopted:** ColorField renders ColorPickerPopover with its palette swatches and Theme / None in the footer; the old one in `_tmp/2026-10-31-raw-triggers/`.
 

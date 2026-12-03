@@ -28,7 +28,7 @@ DS mounts it as the layout's own column; re-measure both routes to the pixel.
 
 Closed in kol-ds-ui on the ruling "the rail IS a collapsed SideNav": **kol-framework 0.31.0** (`SideNav` `bottomItems` · `footer` · `themeToggle` · `iconComponent` · `expandOnSelect` · `defaultCollapsed`), **kol-theme 0.80.0** (`--kol-shell-rail-width` live, `.kol-shell-rail` retired), **kol-shell 0.13.0** (`AppShell` on `.kol-brand-layout`; `NavRail` = the SideNav adapter, collapsed, `hairline`; the logomark in the footer). Verified in source only.
 
-Remainder here: bump the three; drop `seedCollapsedOnce` (the shell rail boots collapsed on its own) and the labs flex-stretch if labs now mounts the same rail; re-measure `/library` ⇄ `/labs` to the pixel.
+Remainder here: none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump the three; drop `seedCollapsedOnce` (the shell rail boots collapsed on its own) and the labs flex-stretch if labs now mounts the same rail; re-measure `/library` ⇄ `/labs` to the pixel.
 
 ## ✅ ADOPTED — 2026-08-27 · framework 0.31.0 · theme 0.80.0 · shell 0.13.0
 

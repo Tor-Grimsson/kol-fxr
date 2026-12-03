@@ -16,7 +16,7 @@ bump; `ToolPalette.jsx` passes `disabled` per variant (`!canXform` on the Rotate
 
 kol-ds-ui closed it as **kol-component 0.253.0**: `disabled` disarms the trigger's action only — the fold opens; `variants[].disabled` greys a row; rows are `flex`, the panel hugs its longest row. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/SplitToolButtonFoldAlwaysOpens.md`.
 
-**Remainder here:** bump kol-component ^0.253.0, then the resolution's "For fxr".
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.253.0, then the resolution's "For fxr".
 
 ## Adopted — 2026-10-13
 

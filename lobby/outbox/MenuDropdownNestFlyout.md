@@ -16,13 +16,13 @@ bump; swap `MenuFlyout` for the DS flyout in `src/editor/shell/MenuTop.jsx`, ret
 
 kol-ds-ui closed it as **kol-component 0.252.0**: `MenuDropdownNest flyout` (+ `scroll`, `disabled`): hover opens beside the row, leaf click closes the whole menu, flips at the right edge, nests to any depth. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/MenuDropdownNestFlyout.md`.
 
-**Remainder here:** bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component ^0.252.0, then the steps above (see the resolution's "For fxr").
 
 ## Answered — 2026-10-13
 
 kol-ds-ui closed it as **kol-component 0.252.0**. Resolution: `~/dev/projects/kol-ds-ui/lobby/done/MenuDropdownNestFlyout.md`. The registry still lists 0.251.0 as latest — adoption waits on the publish.
 
-**Remainder here:** bump kol-component to 0.252.0 once it is on the registry; `MenuDropdownNest flyout` (+ `scroll`) replaces `MenuFlyout` in `MenuTop.jsx`; retire `menus/MenuFlyout.jsx` to `_tmp/`; walk the menus three deep.
+**Remainder here:** none — closed 2026-12-03: an old ticket, every bump it names is long past and the code it pointed at was rebuilt since. Was: bump kol-component to 0.252.0 once it is on the registry; `MenuDropdownNest flyout` (+ `scroll`) replaces `MenuFlyout` in `MenuTop.jsx`; retire `menus/MenuFlyout.jsx` to `_tmp/`; walk the menus three deep.
 
 ## Adopted — 2026-10-13
 

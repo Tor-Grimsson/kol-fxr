@@ -68,18 +68,18 @@ const BY = {
   name: (a, b) => a.name.localeCompare(b.name),
 }
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
-const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner' }
+const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck' }
 /* the chrome's mark on the cover, the real hub's glyphs (editor-hub AppLayout CHROMES) */
-export const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier' }
+export const MARK_ICON = { editor: 'desktop', labs: 'globe', randomiser: 'refresh', morph: 'swap', monitor: 'rack-h', write: 'file-pen', type: 'type', tune: 'bezier', deck: 'presentation' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
 const MOTION = new Set(['labs', 'morph', 'randomiser'])
 /* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1), a type project the type lab's (plan 68 3.1),
-   a tuned form the Tuner's (plan 72 2.2) */
-const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', tuner: (f) => f.type === 'tune' }
+   a tuned form the Tuner's (plan 72 2.2), a deck Decks' (plan 89 1.2) */
+const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', tuner: (f) => f.type === 'tune', decks: (f) => f.type === 'deck' }
 /* places that are views over the files, not folders a file lives in */
-const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'tuner', 'folders', 'trash']
+const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'tuner', 'decks', 'folders', 'trash']
 
 
 
@@ -213,6 +213,11 @@ function Screen() {
   const createTune = async () => {
     const { fileSpec, newForm } = await import('../../tune/tunerFiles.js')
     make(fileSpec(newForm(`Untitled ${stored.filter((p) => p.mode === 'tune').length + 1}`)))
+  }
+  /* a deck: one blank slide, its cover that slide (deck/deckFiles.js, loaded here) */
+  const createDeck = async () => {
+    const { fileSpec, newDeck } = await import('../../deck/deckFiles.js')
+    make(fileSpec(newDeck(`Untitled ${stored.filter((p) => p.mode === 'deck').length + 1}`)))
   }
   /* the folder a new file lands in: the one on screen, Drafts from Recents */
   const here = place === 'recents' || KIND[place] ? DRAFTS.id : place
@@ -387,6 +392,7 @@ function Screen() {
     { id: 'documents', icon: MARK_ICON.write, label: 'Documents' },
     { id: 'type', icon: MARK_ICON.type, label: 'Type' },
     { id: 'tuner', icon: MARK_ICON.tune, label: 'Tuner' },
+    { id: 'decks', icon: MARK_ICON.deck, label: 'Decks' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
@@ -475,7 +481,7 @@ function Screen() {
   }
   /* HOME'S HEAD MENU (plan 88 1.2, built for his review): the screens that hold no file kind of their own, read from the
      one list of screens; then the docs and the landing; then Settings. A file kind is made with Create, not opened bare */
-  const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune'])
+  const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune', '/deck'])
   const homeMenu = [
     SPACES.filter((r) => !FILE_SCREENS.has(r.value)).map((r) => ({ label: r.label, icon: r.icon, run: () => { window.location.hash = `#${r.to ?? r.value}` } })),
     [{ label: 'Docs', icon: 'book-open', run: () => { window.location.href = '/docs/' } }, { label: 'Landing', icon: 'home-01', run: () => { window.location.hash = '#/home/start' } }],
@@ -512,6 +518,7 @@ function Screen() {
                 { label: 'New document', icon: MARK_ICON.write, run: createDocument },
                 { label: 'New type project', icon: MARK_ICON.type, run: createType },
                 { label: 'New tuned form', icon: MARK_ICON.tune, run: createTune },
+                { label: 'New deck', icon: MARK_ICON.deck, run: createDeck },
               ],
                 /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
                 [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />

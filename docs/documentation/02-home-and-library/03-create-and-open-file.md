@@ -25,7 +25,7 @@ sources:
 
 # Create and Open file
 
-The **Create** button (top right of Home) opens a menu of 9 rows in two groups. Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
+The **Create** button (top right of Home) opens a menu of 10 rows in two groups. Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
 
 ## Create's rows
 
@@ -37,9 +37,10 @@ The **Create** button (top right of Home) opens a menu of 9 rows in two groups. 
 | 4 | New document | A Write file: Text, empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
 | 5 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
 | 6 | New tuned form | A Tuner form in Generate named "Untitled N", N counted the same way | `#/tune/<id>`, kind Tuner |
-| 7 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
-| 8 | Open file... | A file read from disk | see below |
-| 9 | From a Glyphs package folder | A type project read from a `.glyphspackage` folder | `#/type/<id>`, kind Type |
+| 7 | New deck | A deck of one blank slide named "Untitled N", N counted the same way | `#/deck/<id>`, kind Deck |
+| 8 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
+| 9 | Open file... | A file read from disk | see below |
+| 10 | From a Glyphs package folder | A type project read from a `.glyphspackage` folder | `#/type/<id>`, kind Type |
 
 Rows 1 to 6 are the file kinds with a screen of their own. There is no row for a Morph or a Randomiser file: those are made in their own screens (and exist on Home once saved). The nine rows are the menu's whole content, counted in the running app on 2026-11-29.
 
