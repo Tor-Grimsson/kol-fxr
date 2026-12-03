@@ -1,20 +1,21 @@
-/* The lab's parameters, in font units (1000 per em, Glyphs defaults).
+/* The lab's parameters, in font units (1000 per em). A new file's defaults are TG Dylgjur's at 1000 units (plan 87
+ * 2.1): its metrics and side-bearing as measured, weight, contrast, width and roundness read off its h, l and o.
  * A parameter stays only if moving it changes a letter (plan 05, 2.2). */
 
 export const UPM = 1000
 
 export const PARAMS = {
   /* metrics */
-  ascender:  { group: 'Metrics', label: 'ascender',    def: 800, min: 600, max: 950 },
-  capHeight: { group: 'Metrics', label: 'cap height',  def: 700, min: 500, max: 850 },
-  xHeight:   { group: 'Metrics', label: 'x-height',    def: 500, min: 300, max: 700 },
-  descender: { group: 'Metrics', label: 'descender',   def: -200, min: -350, max: -80 },
-  overshoot: { group: 'Metrics', label: 'overshoot',   def: 10,  min: 0,   max: 30 },
+  ascender:  { group: 'Metrics', label: 'ascender',    def: 781, min: 600, max: 950 },
+  capHeight: { group: 'Metrics', label: 'cap height',  def: 684, min: 500, max: 850 },
+  xHeight:   { group: 'Metrics', label: 'x-height',    def: 488, min: 300, max: 700 },
+  descender: { group: 'Metrics', label: 'descender',   def: -195, min: -350, max: -80 },
+  overshoot: { group: 'Metrics', label: 'overshoot',   def: 8,   min: 0,   max: 30 },
   /* shape */
-  weight:    { group: 'Shape',   label: 'weight',      def: 90,  min: 16,  max: 220 },
-  contrast:  { group: 'Shape',   label: 'contrast',    def: 0.3, min: 0,   max: 0.9, step: 0.01 },
-  width:     { group: 'Shape',   label: 'width',       def: 1,   min: 0.6, max: 1.6, step: 0.01 },
-  roundness: { group: 'Shape',   label: 'roundness',   def: 0.6, min: 0,   max: 1,   step: 0.01 },
+  weight:    { group: 'Shape',   label: 'weight',      def: 62,  min: 16,  max: 220 },
+  contrast:  { group: 'Shape',   label: 'contrast',    def: 0.74, min: 0,  max: 0.9, step: 0.01 },
+  width:     { group: 'Shape',   label: 'width',       def: 0.81, min: 0.6, max: 1.6, step: 0.01 },
+  roundness: { group: 'Shape',   label: 'roundness',   def: 0.85, min: 0,  max: 1,   step: 0.01 },
   arch:      { group: 'Shape',   label: 'arch',        def: 0.7, min: 0.4, max: 0.95, step: 0.01 },
   aperture:  { group: 'Shape',   label: 'aperture',    def: 0.5, min: 0.1, max: 0.9, step: 0.01 },
   slant:     { group: 'Shape',   label: 'slant',       def: 0,   min: -12, max: 20,  step: 0.5 },
@@ -24,7 +25,7 @@ export const PARAMS = {
   nibH:      { group: 'Shape',   label: 'Nib height',  def: 15,  min: 0,   max: 300 },
   nibA:      { group: 'Shape',   label: 'Nib angle',   def: 45,  min: -90, max: 90 },
   /* spacing */
-  sidebearing: { group: 'Spacing', label: 'side-bearing', def: 50, min: 0, max: 160 },
+  sidebearing: { group: 'Spacing', label: 'side-bearing', def: 31, min: 0, max: 160 },
 }
 
 export const GROUPS = ['Metrics', 'Shape', 'Spacing']

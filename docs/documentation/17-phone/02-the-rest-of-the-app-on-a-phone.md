@@ -83,7 +83,7 @@ Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They dr
 
 | File | Holds |
 |---|---|
-| `src/editor/KolboxView.jsx` | Switcher hidden under 768, the bare address going to `#/home/start` (a phone: its first visit only, Recents after) |
+| `src/editor/KolboxView.jsx` | Switcher hidden under 768, the bare address going to `#/home/start` on a phone's first visit only, Recents at the plain address after (plan 86) |
 | `src/editor/app/PhoneNav.jsx` | Where the bar is and is not drawn |
 | `src/editor/app/GateNarrow.jsx` | The 1024 gate |
 | `src/editor/shell/frame/EditorShell.jsx` | The stacked frame |

@@ -67,10 +67,13 @@ export function buildGlyph(ch, p, override) {
   }
   /* place the ink at the left side-bearing */
   const [x0, x1] = bounds(contours)
-  const shift = override?.kind === 'outline' ? 0 : p.sidebearing - x0
+  /* the letter's own side-bearings (plan 87 3.2, `sbL` and `sbR` from its own values) over the font's; a drawn outline
+     keeps its own place and advance unless the letter holds its own */
+  const out = override?.kind === 'outline', inked = Number.isFinite(x0)
+  const shift = !inked ? 0 : out ? (p.sbL != null ? p.sbL - x0 : 0) : (p.sbL ?? p.sidebearing) - x0
   if (shift) contours = contours.map((c) => c.map((n) => mapNode(n, (q) => ({ x: q.x + shift, y: q.y }))))
-  const lsb = x0 + shift, ink = x1 - x0
-  const advance = override?.kind === 'outline' ? override.advance : Math.round(lsb + ink + p.sidebearing)
+  const lsb = inked ? x0 + shift : 0, ink = inked ? x1 - x0 : 0
+  const advance = out ? (inked && p.sbR != null ? Math.round(lsb + ink + p.sbR) : inked && p.sbL != null ? Math.round(override.advance + shift) : override.advance) : Math.round(lsb + ink + (p.sbR ?? p.sidebearing))
   return {
     advance,
     lsb: Math.round(lsb),

@@ -125,7 +125,7 @@ New motion on Home makes an empty Labs file and opens `#/labs`.
 
 ## Phone
 
-Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is not the phone's Generate screen: on a phone the app opens on the landing (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
+Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is not the phone's Generate screen: on a phone's first visit the app opens on the carousel (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
 
 ## History
 

@@ -37,7 +37,7 @@ const BOX_SIZE = 6
  * zoom (1 = 100%, a font unit a pixel) and the transform ({ z, x, y }: font units to px, y up) for the zoom field and ruler */
 /* plan 83: `start` { z, x, y } is the view to open at (the string's own, so the letter is edited where it stood in its
  * word); `context` [{ d, x, y }] the word's other letters, drawn round it in font units from its origin */
-export default function Editor({ ch, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [] }) {
+export default function Editor({ ch, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [], ghosts = [] }) {
   const ref = useRef(null)
   const [size, setSize] = useState(null)
   const [t, setT] = useState(null) /* { z, x, y }: font units to px, y up */
@@ -325,6 +325,8 @@ export default function Editor({ ch, contours, advance, params, tool, sel, onSel
             {/* the letter is a Form at 12% with its outline drawn on it, the line the points sit on */}
             {/* the word round it, drawn as the string draws it */}
             {context.map((o, i) => <Form key={i} data-context d={o.d} transform={`translate(${o.x} ${o.y})`} pointerEvents="none" />)}
+            {/* the letter's other layers shown behind it (plan 87 3.2b), faint */}
+            {ghosts.map((d, i) => <path key={`g${i}`} data-ghost d={d} fill="currentColor" fillOpacity={0.16} pointerEvents="none" />)}
             <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={0.12} stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline />
             {/* an open path is a line, never filled (plan 83) */}
             {shown.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />)}

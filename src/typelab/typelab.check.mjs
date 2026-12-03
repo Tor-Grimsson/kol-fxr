@@ -1,7 +1,10 @@
 /* plan 77 W1, Type: the nib's numbers roll only with the nib on; a removed named nib leaves its knots their numbers;
    a font read in counts what it left out; the recipe writes a knot's own nib, end and join.
+   plan 87: all 26 lowercase letters draw ink, the 13 added there answer weight, width, x-height, contrast and slant; the new file's
+   hello sits within 5% of TG Dylgjur's (1733 units at 1000 to the em, measured with _local/tmp/008-dylgjur.mjs).
    node src/typelab/typelab.check.mjs */
 import { defaults, randomParams } from './params.js'
+import { buildGlyph, DRAWABLE } from './engine/index.js'
 import { detachNamedNib } from './edit.js'
 import { projectFromFont } from './project.js'
 import { recipeFor } from './recipe.js'
@@ -32,4 +35,16 @@ if (proj.source.skipped !== 2 || proj.source.glyphs !== 3) fail(`skipped ${proj.
 const g = { advance: 500, lsb: 50, rsb: 50, contours: [], strokes: [{ closed: false, knots: [{ x: 0, y: 0, type: 'g4', nib: { w: 40, h: 10, a: 30, id: 'n1' }, end: 'round' }, { x: 10, y: 10, type: 'corner', join: 'bevel' }, { x: 20, y: 0 }] }] }
 const text = recipeFor('a', { ...defaults(), nib: true }, g)
 for (const want of ['nib: { w: 40, h: 10, a: 30, id: "n1" }', 'end: "round"', 'join: "bevel"', '[20, 0, "g4"]']) if (!text.includes(want)) fail(`recipe lacks ${want}`)
+const ABC = 'abcdefghijklmnopqrstuvwxyz'
+const d0 = defaults()
+const missing = [...ABC].filter((ch) => !buildGlyph(ch, d0)?.contours.length)
+if (missing.length || DRAWABLE().length !== 26) fail(`letters without ink: ${missing.join(' ')} (${DRAWABLE().length} drawable)`)
+const NUDGE = { weight: 20, width: 0.15, xHeight: 40, contrast: -0.3, slant: 8 }
+for (const ch of 'afgjkrstvwxyz') {
+  const base = buildGlyph(ch, d0).d
+  for (const [key, by] of Object.entries(NUDGE)) if (buildGlyph(ch, { ...d0, [key]: d0[key] + by }).d === base) fail(`${ch} ignores ${key}`)
+}
+const hello = [...'hello'].reduce((a, ch) => a + buildGlyph(ch, d0).advance, 0)
+if (Math.abs(hello / 1733 - 1) > 0.05) fail(`hello is ${hello}, Dylgjur's 1733`)
+console.log(`typelab ok: 26 of 26 letters with ink, the 13 new ones each move with ${Object.keys(NUDGE).join(', ')}; hello ${hello} against Dylgjur's 1733 (${((hello / 1733 - 1) * 100).toFixed(1)}%)`)
 console.log('typelab ok: nib roll 0 of 50 off, detach keeps 3 numbers, 2 of 3 glyphs counted, recipe writes nib, end and join')

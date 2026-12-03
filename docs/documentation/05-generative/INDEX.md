@@ -81,7 +81,7 @@ Effects are in [[../06-effects/INDEX|Effects]], binding and expressions in [[../
 | Morph | `#/morph` | 6th, Morph | `morph` | [[09-morph\|Morph]] |
 | Randomiser | `#/randomiser` | 7th, Randomiser | saves as `labs`; a Library tab and a Home mark of its own | [[08-randomiser\|The Randomiser]] |
 
-On a phone none of the three is the front screen: the app opens on the landing, whose carousel lists them as apps. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
+On a phone none of the three is the front screen: the app opens on Recents (the carousel on a first visit), and the carousel lists them as apps. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
 
 ## History
 

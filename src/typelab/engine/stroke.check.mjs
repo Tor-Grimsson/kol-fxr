@@ -45,7 +45,17 @@ assert.ok(Math.abs(oy) > 1, `turned nib edge leaves the normal (${ox}, ${oy})`)
 
 // With no nib anywhere, the five samples draw as they did before plan 71 (their path data, hashed)
 const samples = SAMPLES.map(([, text, over]) => [...text].map((ch) => [ch, canDraw(ch) ? buildGlyph(ch, { ...defaults(), ...over }).d : null]))
-assert.equal(createHash('sha256').update(JSON.stringify(samples)).digest('hex'), 'eaab04fcc80c75b1717d8ce1738b055818ea7d447d73b43988430b51fb520db3', 'samples unchanged')
+// (re-pinned with plan 87: the defaults became Dylgjur's and h, e and l took its forms; the 9 letters left alone hash as
+// they did at the old defaults, below)
+const SAMPLES_HASH = createHash('sha256').update(JSON.stringify(samples)).digest('hex')
+assert.equal(SAMPLES_HASH, 'bcc3b97e934521f83e5ad01519107bd6f3fd7521e3368a2dcabf827b8b524a98', 'samples unchanged')
+const OLD = { ascender: 800, capHeight: 700, xHeight: 500, descender: -200, overshoot: 10, weight: 90, contrast: 0.3, width: 1, roundness: 0.6, arch: 0.7, aperture: 0.5, slant: 0, nibW: 30, nibH: 15, nibA: 45, sidebearing: 50 }
+assert.equal(createHash('sha256').update(JSON.stringify([...'nimubpdqc'].map((ch) => [ch, buildGlyph(ch, OLD).d]))).digest('hex'), 'e118c91b5f3fec802a0328b4c393f973efa49d4dfbe020008c34c9dce37e9fee', 'n i m u b p d q c unchanged at the defaults before plan 87')
+
+// Fixtures: the l and h as they were before plan 87 gave them Dylgjur's forms (an upright stem; the n with its stem to the
+// ascender), kept as overrides so the ends, corners and nib below are measured on the same simple lines as before
+const STEM = (q) => ({ kind: 'spline', strokes: [{ closed: false, knots: [{ x: q.weight / 2, y: 0, type: 'corner' }, { x: q.weight / 2, y: q.ascender, type: 'corner' }] }] })
+const ARCH_H = skeletonFor('n', p).map((s, i) => (i ? s : { ...s, knots: [s.knots[0], { ...s.knots[1], y: p.ascender }] }))
 
 // The letter's nib: off draws as no nib; on, it replaces the pen; a knot's own nib outranks it
 const h = buildGlyph('h', p).d
@@ -53,17 +63,17 @@ assert.equal(buildGlyph('h', { ...p, nib: false }).d, h, 'nib off')
 const on = buildGlyph('h', { ...p, nib: true, nibW: 100, nibH: 0, nibA: 45 })
 assert.notEqual(on.d, h, 'nib on changes the letter')
 // the nib's widths replace the pen's (weight and contrast still place the skeleton): the stem of l at any weight
-for (const weight of [40, 90, 200]) buildGlyph('l', { ...p, weight, contrast: 0.9, nib: true, nibW: 30, nibH: 15, nibA: 45 }).sections.flat().forEach((c) => near(c.w, 23.72, 0.5, `l at weight ${weight}`))
+for (const weight of [40, 90, 200]) buildGlyph('l', { ...p, weight, contrast: 0.9, nib: true, nibW: 30, nibH: 15, nibA: 45 }, STEM({ ...p, weight })).sections.flat().forEach((c) => near(c.w, 23.72, 0.5, `l at weight ${weight}`))
 const own = { kind: 'spline', strokes: skeletonFor('h', p).map((s, i) => (i ? s : { ...s, knots: s.knots.map((k) => ({ ...k, nib: { w: 40, h: 40, a: 0 } })) })) }
 const withOwn = buildGlyph('h', { ...p, nib: true, nibW: 100, nibH: 0, nibA: 45 }, own)
 assert.notEqual(withOwn.d, on.d, 'a knot nib outranks the letter nib')
 withOwn.sections[0].forEach((c) => near(c.w, 40, 0.5, 'own round nib section'))
 
-// ENDS (plan 71 3.1), on "l" (one open stroke, the pen 90 wide on its stem, from 0 to the ascender)
+// ENDS (plan 71 3.1), on "l" (one open stroke, the pen on its stem, from 0 to the ascender: the STEM fixture)
 const W = p.weight, asc = p.ascender, lx = W / 2
-const lSt = (top, foot) => ({ kind: 'spline', strokes: skeletonFor('l', p).map((s) => ({ ...s, knots: [{ ...s.knots[0], ...(foot && { end: foot }) }, { ...s.knots[1], ...(top && { end: top }) }] })) })
+const lSt = (top, foot) => ({ kind: 'spline', strokes: STEM(p).strokes.map((s) => ({ ...s, knots: [{ ...s.knots[0], ...(foot && { end: foot }) }, { ...s.knots[1], ...(top && { end: top }) }] })) })
 const nodesOf = (g) => g.contours.flat()
-const lFlat = buildGlyph('l', p)
+const lFlat = buildGlyph('l', p, STEM(p))
 assert.equal(buildGlyph('l', p, lSt('flat', 'flat')).d, lFlat.d, 'Flat draws as today')
 assert.equal(buildGlyph('l', p, lSt()).d, lFlat.d, 'no end set draws as today')
 const shiftL = (g) => g.skeletonShift
@@ -82,12 +92,12 @@ near(Math.max(...nodesOf(lMixed).map((n) => n.y)), asc + W / 2, 1, 'the top Roun
 near(Math.min(...nodesOf(lMixed).map((n) => n.y)), -W / 2, 1, 'the foot Square')
 assert.equal(nodesOf(lMixed).filter((n) => Math.abs(n.y + W / 2) < 0.5).length, 2, 'the foot: 2 corners')
 // the letter's default end (the Shape section): every end takes it; a knot's own outranks it
-assert.equal(buildGlyph('l', { ...p, ends: 'round' }).d, buildGlyph('l', p, lSt('round', 'round')).d, 'the letter default')
+assert.equal(buildGlyph('l', { ...p, ends: 'round' }, STEM(p)).d, buildGlyph('l', p, lSt('round', 'round')).d, 'the letter default')
 assert.equal(buildGlyph('l', { ...p, ends: 'round' }, lSt(null, 'flat')).d, buildGlyph('l', p, lSt('round', 'flat')).d, 'a knot outranks the default')
 
 // CORNERS (plan 71 3.2), on "h": the arch's top knot made a corner and drawn up 200 with the Knot tool, a pointed arch
 // turning 85° (the outer side is its upper side)
-const hSk = skeletonFor('h', p)
+const hSk = ARCH_H
 const hOv = (join) => ({ kind: 'spline', strokes: hSk.map((s, i) => (i === 1 ? { ...s, knots: s.knots.map((k, j) => (j === 1 ? { ...k, y: k.y + 200, type: 'corner', ...(join && { join }) } : k)) } : s)) })
 const arch = (join) => expandStroke(hOv(join).strokes[1], pen(p), null)[0]
 const top = hOv().strokes[1].knots[1], nK = hSk[1].knots.length
@@ -125,11 +135,13 @@ assert.ok(r0.hout && r1.hin, 'Round: a curve between the two points')
 assert.ok(!ro.some((n) => Math.abs(n.x - mPt.x) < 0.01 && Math.abs(n.y - mPt.y) < 0.01), 'Round: the miter point is gone')
 
 // THE UNION: with the union set (as the screen sets it) the pen's letters are untouched: the 13 at the defaults and
-// the samples hash as before plan 71's W3 (the samples' hash above ran with it set too)
-assert.equal(createHash('sha256').update(JSON.stringify(DRAWABLE().map((ch) => [ch, buildGlyph(ch, p).d]))).digest('hex'), '5d7326f3a50f060199511fe85137605d836da6e9ab188f9eefb74e5f0587f20e', '13 letters unchanged')
+// the samples hash as before plan 71's W3 (the samples' hash above ran with it set too); the letters' hash re-pinned
+// with plan 87, now 26
+const LETTERS_HASH = createHash('sha256').update(JSON.stringify(DRAWABLE().map((ch) => [ch, buildGlyph(ch, p).d]))).digest('hex')
+assert.equal(LETTERS_HASH, '05a0ef087689bc23e04f1d2011ccaed4a894ae89550fddf7e2e78ae44755a699', '26 letters unchanged')
 // a flat nib 100 wide at 45° crosses the edges of o and e; the outline handed on has 0 self-intersections
 const crossings = (d) => { const it = paper.PathItem.create(d); const n = it.getCrossings().length; it.remove(); return n }
-const flatP = { ...p, nib: true, nibW: 100, nibH: 0, nibA: 45 }
+const flatP = { ...OLD, nib: true, nibW: 100, nibH: 0, nibA: 45 } // at the defaults before plan 87, where the o's edges still cross
 const RAW = {}
 for (const ch of ['o', 'e']) {
   RAW[ch] = crossings(skeletonFor(ch, flatP).flatMap((s) => expandStroke(s, pen(flatP), letterNib(flatP))).map(contourToD).join(''))
@@ -141,7 +153,7 @@ assert.equal(uniteContours([]).length, 0, 'nothing in, nothing out')
 // THE SWEEP (plan 73 6.1): with a nib in use the nib is placed along the whole line and the outline is their union
 const bez = ([a, b, c, d], t) => { const u = 1 - t; return b ? [u ** 3 * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t ** 3 * d.x, u ** 3 * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t ** 3 * d.y] : [a.x + (d.x - a.x) * t, a.y + (d.y - a.y) * t] }
 const outlinePts = (d, step) => { const it = paper.PathItem.create(d), out = []; for (const c of it.children || [it]) for (let s = 0; s <= c.length; s += step) { const q = c.getPointAt(Math.min(s, c.length)); out.push([q.x, q.y]) } it.remove(); return out }
-// 1. the letter's nib at 200 wide, 0 high, 45°: 0 self-crossings in all 13; printed with every point where the outline
+// 1. the letter's nib at 200 wide, 0 high, 45°: 0 self-crossings in all 26; printed with every point where the outline
 // meets itself (a crossing or a touch), for the edge sweep united (before this phase) and the nib's sweep
 const contacts = (d) => { const it = paper.PathItem.create(d); const n = it.getIntersections().length; it.remove(); return n }
 const wide = { ...p, nib: true, nibW: 200, nibH: 0, nibA: 45 }
@@ -167,17 +179,20 @@ const qPts = qRings.flatMap((ring) => ring.flatMap((a, i) => { const b = ring[(i
 let QUARTER = 0
 for (const q of qPts) { const o = outBy(q); QUARTER = Math.max(QUARTER, o || inBy(q)) }
 assert.ok(QUARTER <= 1, `quarter circle: an outline point ${QUARTER} from the true sweep`)
-// 3. a round nib 40 by 40 is a fixed width of 40: every outline point is 20 from the line (to 1 unit), in all 13; and
+// 3. a round nib 40 by 40 is a fixed width of 40: every outline point is 20 from the line (to 1 unit), in all 26; and
 // against the edge sweep's width 40 (Round ends, united), the farthest the two outlines lie apart (printed: the edge
 // sweep's own error between knots, the cause of this phase)
 let ROUND = 0, EDGE = 0
 const apart = (dA, dB) => { const B = paper.PathItem.create(dB), bs = B.children || [B]; let m = 0; for (const q of outlinePts(dA, 2)) m = Math.max(m, Math.min(...bs.map((b) => b.getNearestPoint(new paper.Point(q)).getDistance(new paper.Point(q))))); B.remove(); return m }
+// (plan 87: at the defaults before it, where the dot of i and j is wider than the nib, and with every inner corner
+// turned with a Round join, since the bevels of v, w and z cut inside the width by design)
+const roundJoins = (ch) => skeletonFor(ch, OLD).map((s) => ({ ...s, knots: s.knots.map((k) => (k.type === 'corner' ? { ...k, join: 'round' } : k)) }))
 for (const ch of DRAWABLE()) {
-  const g = buildGlyph(ch, { ...p, nib: true, nibW: 40, nibH: 40, nibA: 0 })
-  const line = skeletonFor(ch, p).flatMap((s) => spiroCubics(s.knots, s.closed)).flatMap((c) => Array.from({ length: 301 }, (_, i) => bez(c, i / 300))).map(([x, y]) => [x + g.skeletonShift, y])
+  const g = buildGlyph(ch, { ...OLD, nib: true, nibW: 40, nibH: 40, nibA: 0 }, { kind: 'spline', strokes: roundJoins(ch) })
+  const line = roundJoins(ch).flatMap((s) => spiroCubics(s.knots, s.closed)).flatMap((c) => Array.from({ length: 301 }, (_, i) => bez(c, i / 300))).map(([x, y]) => [x + g.skeletonShift, y])
   for (const [x, y] of outlinePts(g.d, 2)) ROUND = Math.max(ROUND, Math.abs(Math.min(...line.map(([a, b]) => Math.hypot(a - x, b - y))) - 20))
   const shift = (n) => n && { ...n, x: n.x + g.skeletonShift }
-  const edge = uniteContours(skeletonFor(ch, p).flatMap((s) => expandStroke({ ...s, knots: s.knots.map((k) => ({ ...k, w: 40 })) }, () => 40, null, 'round'))).map((c) => contourToD(c.map((n) => ({ ...shift(n), hin: shift(n.hin), hout: shift(n.hout) })))).join('')
+  const edge = uniteContours(roundJoins(ch).flatMap((s) => expandStroke({ ...s, knots: s.knots.map((k) => ({ ...k, w: 40 })) }, () => 40, null, 'round'))).map((c) => contourToD(c.map((n) => ({ ...shift(n), hin: shift(n.hin), hout: shift(n.hout) })))).join('')
   EDGE = Math.max(EDGE, apart(g.d, edge), apart(edge, g.d))
 }
 assert.ok(ROUND <= 1, `round nib 40: an outline point ${ROUND} off width / 2`)
@@ -199,5 +214,5 @@ for (const j of ['miter', 'round', 'bevel']) {
 }
 // 5. a letter with no nib never reaches the sweep: the samples' and the 13 letters' hashes above hold with it set
 console.log(`stroke.check: ok (o crossings ${RAW.o} to 0, e ${RAW.e} to 0; corner width ${tW.toFixed(1)}, bevel gap ${BEVEL_GAP.toFixed(1)})`)
-console.log(`sweep: 200 wide at 45°, self-crossings now ${Object.values(WIDE).reduce((a, b) => a + b, 0)} in 13; points where the outline meets itself, edge sweep then nib sweep: ${DRAWABLE().map((ch) => `${ch} ${BEFORE[ch]} to ${TOUCH[ch]}`).join(', ')}`)
+console.log(`sweep: 200 wide at 45°, self-crossings now ${Object.values(WIDE).reduce((a, b) => a + b, 0)} in ${DRAWABLE().length}; points where the outline meets itself, edge sweep then nib sweep: ${DRAWABLE().map((ch) => `${ch} ${BEFORE[ch]} to ${TOUCH[ch]}`).join(', ')}`)
 console.log(`sweep: quarter circle farthest ${QUARTER.toFixed(2)} from the true sweep (${qPts.length} points); round nib 40 off width / 2 by ${ROUND.toFixed(2)} at most, ${EDGE.toFixed(2)} from the edge sweep's width 40; joins' tops miter ${JOINS.miter}, round ${JOINS.round}, bevel ${JOINS.bevel}`)

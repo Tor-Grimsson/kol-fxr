@@ -2,7 +2,7 @@
 title: The nib
 type: reference
 status: active
-updated: 2026-12-02
+updated: 2026-12-03
 description: "The nib: an ellipse of width, height and angle that draws a stroke. The letter's nib, a knot's own nib, named nibs, where each is stored, and how the engine sweeps it."
 tags:
   - project/kol-fxr
@@ -43,7 +43,7 @@ A nib is the shape a pen leaves as it moves: an ellipse with three numbers. With
 
 ## Using it
 
-1. In the right rail's Shape section, turn on Nib. The letters are redrawn with the nib; the pen's weight and contrast no longer set the thickness.
+1. In the Font window's Shape tab (Font settings, at the foot of the right rail), turn on Nib. The letters are redrawn with the nib; the pen's weight and contrast no longer set the thickness.
 2. Set Nib width, Nib height and Nib angle. Height 0 is a flat edge, like a broad pen; equal width and height is a round nib.
 3. To change one part of a letter, pick the Knot tool (K), press the letter in the word, and drag a knot's handles. Double-click a handle to give the knot back to the letter's nib.
 4. To reuse a nib, add it in the Nibs section, name it, and give it to knots from the Knot section's Nib list. Changing the named nib changes every knot that has it.
@@ -73,7 +73,7 @@ A knot draws with its own nib if it has one, else the letter's, else the pen's w
 
 ## The letter's nib
 
-The Shape section has a Nib switch, then Nib width, Nib height and Nib angle, then Ends. While the switch is on, the nib replaces the pen's widths. Weight and contrast still place the skeleton, but no longer set how thick a stroke is (the engine's check holds an l at weights 40, 90 and 200 to the same nib thickness). Each of the four rows has a padlock like any other row; see [[03-parameters|parameters]]. Reset turns the switch off. Randomise moves the three nib numbers only while the switch is on.
+The Font window's Shape tab has a Nib switch, then Nib width, Nib height and Nib angle, then Ends. While the switch is on, the nib replaces the pen's widths. Weight and contrast still place the skeleton, but no longer set how thick a stroke is (the engine's check holds an l at weights 40, 90 and 200 to the same nib thickness). Each of the four rows has a padlock like any other row; see [[03-parameters|parameters]]. Reset turns the switch off. Randomise moves the three nib numbers only while the switch is on.
 
 ## A knot's own nib
 

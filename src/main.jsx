@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
+import { opensOnLanding, tidyOldAddress } from './landing/boot.js'
 import { hideLoaderApp } from '@kolkrabbi/kol-framework/src/loaderApp.js'
 
 /* ONE SHEET (plans 55, 56): `kolbox.lib.css`, Tailwind + kolbox's sheet; `core.jsx` adds the engine's `index.lib.css`.
@@ -11,12 +11,18 @@ import { hideLoaderApp } from '@kolkrabbi/kol-framework/src/loaderApp.js'
    Settings row that picked another left with plan 77 1.19 (a pick it left in storage is not read) */
 document.documentElement.dataset.themeVariant = 'kolbox'
 
-import('./kolbox.lib.css').then(() => {
-  createRoot(document.getElementById('root')).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  )
+/* THE DOOR (plan 86 1.0): signed out on the website, the landing and no app; else the app. Each is loaded only when it
+   is drawn, so the landing does not carry the editor and the demo's sandbox is in place before the app's code runs */
+tidyOldAddress()
+import('./kolbox.lib.css').then(async () => {
+  const root = createRoot(document.getElementById('root'))
+  if (opensOnLanding()) {
+    const { default: Landing } = await import('./landing/Landing.jsx')
+    root.render(<StrictMode><Landing /></StrictMode>)
+  } else {
+    const { default: App } = await import('./App.jsx')
+    root.render(<StrictMode><App /></StrictMode>)
+  }
   /* the app loader (kol-framework's loaderApp) leaves once React has painted */
   hideLoaderApp()
 })

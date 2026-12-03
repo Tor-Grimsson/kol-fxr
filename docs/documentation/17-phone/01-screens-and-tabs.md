@@ -98,7 +98,7 @@ Search's "Designs" list is the carousel's File card: `#/home/designs` draws Sear
 ![[phone-landing-app-carousel.png]]
 *The landing at 390 by 844: the wave mark top left, Open top right, the arrows and breadcrumb at the foot.*
 
-The bare address opens `#/home/start` on a desk, and on a phone's first visit only; after that a phone opens on Recents (`#/home`). It is a row of cards on a dark ground, no title, no bar. A card is an app's still picture over its label and icon.
+The bare address opens `#/home/start` on a phone's first visit only; after that a phone opens on Recents, at the plain address (plan 86 1.1). A desk opens on Recents, and the wave mark's Landing row goes here. It is a row of cards on a dark ground, no title, no bar. A card is an app's still picture over its label and icon.
 
 The stills come in two sets. Under 768 a card shows the phone's own screen, shot at 390 by 844 from the screen that card opens on a phone (Home is Recents with the tab bar, File the Designs list) and drawn whole in a box of the still's own 390 by 844; the card is 72 % of the display high, centred between the top and bottom rows. On a desk it shows the desk's screen, shot at 1200 by 1200 Both sets are shot in a fresh dark browser with Home's 14 example files, the clock stopped at one moment so the same screen gives the same picture.
 

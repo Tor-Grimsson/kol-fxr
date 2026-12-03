@@ -2,7 +2,7 @@
 title: Files, Glyphs and export
 type: reference
 status: active
-updated: 2026-12-02
+updated: 2026-12-03
 description: "A Type project as a library file of kind type: what is stored, its cover, autosave, the Type place on Home and the Library's Type tab with its 5 samples; Glyphs files in and out, and SVG out."
 tags:
   - project/kol-fxr
@@ -145,7 +145,7 @@ The project's JSON (`src/typelab/project.js`):
 | `card` | The "Card shows" field: the letter the file's card shows |
 | `source` | Only for a project made from a Glyphs file: the family, units, master, metrics, glyph count and the names |
 
-Not stored: the seven canvas layers and the Construction slider (this browser's, `kol-typelab-layers`), undo histories, the zoom, the rails' sizes.
+Not stored: the seven canvas layers and the Construction rows (this browser's, `kol-typelab-layers`), undo histories, the zoom, the rails' sizes.
 
 ### Code map
 

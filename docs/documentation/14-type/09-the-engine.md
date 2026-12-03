@@ -2,8 +2,8 @@
 title: The engine
 type: reference
 status: active
-updated: 2026-12-02
-description: "How a letter is built: the 13 letters, the skeleton and the pen, the nib's sweep and its union, spacing and slant, the engine's checks, and the code on the screen's side that is not used."
+updated: 2026-12-03
+description: "How a letter is built: the 26 letters, the skeleton and the pen, the nib's sweep and its union, spacing and slant, the engine's checks, and the code on the screen's side that is not used."
 tags:
   - project/kol-fxr
   - domain/typography
@@ -25,7 +25,7 @@ related:
 
 # The engine
 
-The engine is what draws every letter from the parameters: move a slider, turn on the nib, drag a knot, and the letter is drawn again from its centre line. You never use it directly. It draws 13 lowercase letters (`n h o l i m u b p d q c e`); every other character shows as an empty box until you draw it by hand. A letter frozen as an outline is no longer drawn by it, so the parameters stop moving that letter.
+The engine is what draws every letter from the parameters: move a slider, turn on the nib, drag a knot, and the letter is drawn again from its centre line. You never use it directly. It draws the 26 lowercase letters, a to z; every other character shows as an empty box until you draw it by hand. A letter frozen as an outline is no longer drawn by it, so the parameters stop moving that letter.
 
 ## Build notes
 
@@ -35,7 +35,7 @@ The engine turns a character, the parameters and an optional drawn override into
 
 | Thing | Count and rule |
 |---|---|
-| Letters | 13, all lowercase: `n h o l i m u b p d q c e` (the keys of `LETTERS` in `engine/letters.js`) |
+| Letters | 26, all lowercase, a to z (the keys of `LETTERS` in `engine/letters.js`). Built from shared parts: `stem`, `archStroke`, `bowl`, `openBowl`, `stemBowl`, `dot`, `line`, `hookFoot`, `vee`. Since plan 87, h, e and l take TG Dylgjur's forms: h's stroke drops from the stem into a bowl and climbs straight to the ascender, e is one line out from a hairline swash and back to it, l leans back and curls right at the top |
 | A space | Not drawn. Its advance is half the x-height |
 | Any other character | An empty box, as wide as 0.6 of the x-height plus two side-bearings |
 | An override | A letter with an override is drawn even if the engine has no letter for it (an added glyph, a font's letter) |
@@ -67,14 +67,16 @@ The sweep is a lot of overlapping polygons. `src/typelab/unite.js` joins them wi
 
 | Check | Result |
 |---|---|
-| Round nib 40 by 40 against a pen 40 wide, in all 13 letters | Same outline to a unit |
+| Round nib 40 by 40 against a pen 40 wide, in all 26 letters | Same outline to a unit |
 | Nib thickness on straight lines | 23.72 (30 by 15 at 45 degrees, upright), 70.71 and 0 (a flat nib 100 wide) |
-| The 5 samples and the 13 letters at the defaults | Path data unchanged from before the nib existed (hashed) |
-| A flat nib 100 wide at 45 degrees on o and e | Edges cross 4 and 9 times before the union, 0 after |
-| A flat nib 200 wide at 45 degrees | 0 self-crossings in all 13 letters |
+| The 5 samples and the 26 letters at the defaults | Path data unchanged (hashed; re-pinned with plan 87, when the defaults and h, e and l changed) |
+| n i m u b p d q c at the defaults before plan 87 | Path data unchanged (hashed) |
+| All 26 letters at the defaults (`typelab.check.mjs`) | Ink in every one; the 13 added in plan 87 each move with weight, width, x-height, contrast and slant |
+| A flat nib 100 wide at 45 degrees on o and e | Edges cross 4 and 2 times before the union, 0 after (at the defaults before plan 87) |
+| A flat nib 200 wide at 45 degrees | 0 self-crossings in all 26 letters |
 | A quarter circle of radius 300 swept by that nib | Farthest outline point 0.30 from the true sweep, over 56 points |
-| A round nib 40 | Every outline point within 0.39 of half the width from the line; 1.26 from the older edge sweep |
-| Joins on the h's pointed arch with a nib 80 by 40 at 30 degrees | Miter, Round and Bevel tops 33.3, 26.5 and 24.4 above the knot, within 1 of the edge method's |
+| A round nib 40 | Every outline point within 0.39 of half the width from the line, at the defaults before plan 87 with every corner given a Round join (the bevels of v, w and z cut inside on purpose); 7.40 from the older edge sweep |
+| Joins on the h's pointed arch with a nib 80 by 40 at 30 degrees | Miter, Round and Bevel tops 41.3, 26.5 and 22.7 above the knot, within 1 of the edge method's (on the n's arch with its stem to the ascender, the h before plan 87) |
 
 `node src/typelab/motion.js` is a smaller self-check of the animation's interpolation; it prints "motion ok".
 
@@ -84,7 +86,7 @@ The code that read a design from its key letters and estimated marks for it (`ac
 
 ### Known limits
 
-- Only 13 lowercase letters are drawn: no capitals, digits or punctuation. They appear as empty boxes unless an override draws them.
+- Only the 26 lowercase letters are drawn: no capitals, digits or punctuation. They appear as empty boxes unless an override draws them.
 - The recipe is not parsed back. See [[07-animate-and-code|Animate and Code]].
 - A flat nib 300 wide can still cross itself at the pinch of o and c (`unite.js`, header).
 - Animate has no easing control, though `motion.js` defines six.
@@ -98,7 +100,7 @@ The code that read a design from its key letters and estimated marks for it (`ac
 | File | What it holds |
 |---|---|
 | `src/typelab/engine/index.js` | `buildGlyph`, `canDraw`, `pen`, `letterNib`, `boxAdvance`, `spaceAdvance`, `setUnite`, `setSweep` |
-| `src/typelab/engine/letters.js` | The 13 letters' skeletons and `measures` |
+| `src/typelab/engine/letters.js` | The 26 letters' skeletons and `measures` |
 | `src/typelab/engine/stroke.js` | Spiro, edges, nib offsets, ends, joins, sweep pieces, `contourToD` |
 | `src/typelab/engine/stroke.check.mjs` | The engine's checks |
 | `src/typelab/unite.js` | `uniteContours`, `sweepStrokes` |

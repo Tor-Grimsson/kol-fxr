@@ -27,19 +27,21 @@ import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
  * the one prompt and confirm (ModalAskHost, before the screen, so the draft restore asked on its first effects finds
  * them), the toasts, the shell's doors (Settings, the S sheet, Media, Sign in) and the phone's bottom bar. The Randomiser
  * is #/randomiser (batch 6). Home and Library are the host's pages, never the engine's (batch 7): a host hands them in
- * `pages` and they draw here on their addresses; with '/home' given the bare address opens the landing (#/home/start, on
- * every device, plan 63 8.1), else the Editor.
+ * `pages` and they draw here on their addresses; with '/home' given the bare address is Home, on Recents, and stays
+ * bare (plan 86 1.1, 1.2: no `#`; a phone's first visit opens the carousel, #/home/start, plan 79 0.1), else the Editor.
  * Every screen sits in the variant context at 'kolbox', which the Settings window reads to show its Style row. */
 const read = () => window.location.hash.replace(/^#/, '')
-/* a phone's first visit (plan 79 0.1): false once, then true; a desk is never asked */
+/* a phone's first visit (plan 79 0.1): true once, then false; a desk is never asked */
 const OPENED = 'fxr.phone.opened'
-const phoneOpened = () => {
+const phoneFirst = () => {
   if (!window.matchMedia('(max-width: 767px)').matches) return false
-  try { if (localStorage.getItem(OPENED) === '1') return true; localStorage.setItem(OPENED, '1') } catch { /* this visit only */ }
-  return false
+  try { if (localStorage.getItem(OPENED) === '1') return false; localStorage.setItem(OPENED, '1') } catch { /* this visit only */ }
+  return true
 }
 /* the address to the tabs (plan 77 10.1): the open file's tab is lit, or added */
 const sync = (p) => syncAddress(p, new URLSearchParams(window.location.search).get('open'))
+/* the address routed: the bare one is Home when the host has one (plan 86 1.2) */
+const routeOf = (pages) => read() || (pages['/home'] ? '/home' : '')
 const SCREENS = { '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
 /* the host page an address names: its key, or a key it sits under ('/library/x' → '/library') */
 const hostKey = (pages, path) => Object.keys(pages).find((k) => path === k || path.startsWith(`${k}/`))
@@ -56,10 +58,13 @@ function tidy(pages) {
   const view = url.searchParams.get('view')
   if (view) { url.searchParams.delete('view'); if (!p && (SCREENS[`/${view}`] || pages[`/${view}`])) p = `/${view}` }
   if (!['/labs', '/settings', '/randomiser'].includes(p)) { url.searchParams.delete('preset'); url.searchParams.delete('cat') }
+  /* Home's address is the plain one (plan 86 1.2): a move to #/home, or a link to it, leaves no `#` */
+  if (p === '/home' && pages['/home']) p = ''
   url.hash = p ? `#${p}` : ''
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
 }
 
+const TAURI = !!window.__TAURI_INTERNALS__
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
@@ -105,19 +110,20 @@ function Switcher({ shown, available }) {
 
 export default function KolboxView({ pages = {} }) {
   const [path, setPath] = useState(() => {
+    const asked = read()
     tidy(pages)
     const p = read()
     if (SCREENS[p] || p === '/settings' || hostKey(pages, p) || !pages['/home']) { restoreOnBoot(p); sync(p); return p }
-    /* the bare or an unknown address, Home; the address says so */
-    /* fxr opens on the landing, the app carousel (plan 63 8.1, his rulings 2026-11-28), on a desk; a phone shows it on its
-       first visit only and opens on Recents after (plan 79 0.1, his word 2026-12-02) */
-    const to = phoneOpened() ? '/home' : '/home/start'
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#${to}`)
+    /* the bare or an unknown address: Home on Recents at the plain address, on a desk and a phone (plan 86 1.1, his word
+       2026-12-03, in place of plan 63 8.1's carousel on every load); a phone's first visit is the carousel (plan 79 0.1),
+       which keeps its own address. The carousel stays at #/home/start, the main menu's Landing */
+    const to = asked !== '/home' && phoneFirst() ? '/home/start' : '/home'
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${to === '/home' ? '' : `#${to}`}`)
     sync(to)
     return to
   })
   useEffect(() => {
-    const on = () => { tidy(pages); sync(read()); setPath(read()) }
+    const on = () => { tidy(pages); const p = routeOf(pages); sync(p); setPath(p) }
     window.addEventListener('hashchange', on)
     window.addEventListener('popstate', on)
     return () => { window.removeEventListener('hashchange', on); window.removeEventListener('popstate', on) }
@@ -150,9 +156,10 @@ export default function KolboxView({ pages = {} }) {
   return (
     <VariantContext.Provider value="kolbox">
       <ModalProvider variant="kolbox"><ModalAskHost /></ModalProvider>
-      {/* the tabs along the top on a desk (plan 77 10.2), the frame under them */}
+      {/* the tabs along the top on a desk (plan 77 10.2), the frame under them; the Mac app's only (plan 86 2.1): on the
+          website one file is open at a time and the strip's Home goes back */}
       <div className="flex h-full flex-col">
-        <TabsDocument />
+        {TAURI && <TabsDocument />}
         <div className="flex min-h-0 flex-1" data-kolbox-frame>
           <Switcher shown={shown} available={available} />
           <div key={screenKey} className="relative h-full min-w-0 flex-1" data-kolbox-screen={shown}>

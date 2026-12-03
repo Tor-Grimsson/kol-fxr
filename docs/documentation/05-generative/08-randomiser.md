@@ -84,7 +84,7 @@ Nothing by default. Save (Output tab) opens the Files window on the name field, 
 
 ## A phone
 
-A phone does not open on the Randomiser. The app opens on the landing (`#/home/start`) on every width, and the landing's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the app strip steps aside.
+A phone does not open on the Randomiser. A phone opens on the carousel (`#/home/start`) on its first visit and on Recents after, and the carousel's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the app strip steps aside.
 
 The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", with the line "Labs and the randomiser work at this size." and two doors, Labs and Randomiser.
 

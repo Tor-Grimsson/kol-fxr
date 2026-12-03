@@ -22,19 +22,8 @@ setLibraryApi(import.meta.env.VITE_FXR_API)
 const MEDIA_BASE = window.__TAURI_INTERNALS__ ? 'https://r2.kolkrabbi.io/' : '/media/'
 const mediaClient = createMediaClient({ buckets: true, proxyPath: MEDIA_BASE })
 
-/* the old chrome paths land on kolbox's hash address (/labs → /#/labs), so bookmarks keep their screen; the old account
-   pages (/signin, /join?invite=…, /account) land on Home with `?signin`, which opens the sign-in window (SettingsHost) */
-const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor', '/write', '/type', '/tune']
-const ACCOUNT_PATHS = ['/signin', '/join', '/account']
-/* and an address under one (/library/media, /monitor/<patch>; plan 77 1.18): it loaded at that path with the hash picking the screen */
-const oldPath = (p) => OLD_PATHS.some((o) => p === o || p.startsWith(`${o}/`))
-if (oldPath(location.pathname.replace(/\/+$/, '')) && !location.hash) history.replaceState(null, '', `/${location.search}#${location.pathname.replace(/\/+$/, '')}`)
-if (ACCOUNT_PATHS.includes(location.pathname)) {
-  const q = new URLSearchParams(location.search)
-  /* /join with no invite asks for one, as the old page did: `?signin=join` opens Request an invite */
-  if (location.pathname !== '/account') q.set('signin', location.pathname === '/join' && !q.has('invite') ? 'join' : '')
-  history.replaceState(null, '', `/${q.toString() ? `?${q}` : ''}#/home`)
-}
+/* the old chrome and account paths are tidied before this loads (landing/boot.js tidyOldAddress, main.jsx), so the
+   landing reads them too (plan 86 1.0) */
 
 /* the host's pages, drawn in kolbox's frame on their hash: Home and Library (kolbox-pages), and the Dev page, the user's,
    dev server only (it was the Hub's `dev` tabs) */

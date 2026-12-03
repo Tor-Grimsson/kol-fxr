@@ -3,8 +3,8 @@ title: Home
 type: reference
 status: active
 updated: 2026-12-03
-verified: 2026-11-29
-description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing."
+verified: 2026-12-03
+description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -28,11 +28,12 @@ sources:
   - src/editor/layout/Table.jsx
   - src/editor/mobile/screens/ScreenLanding.jsx
   - src/editor/mobile/screens/AppCarousel.jsx
+  - src/landing/Landing.jsx
 ---
 
 # Home
 
-Home is the screen of your own files. Route `#/home`, first tile of the app strip. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the app strip. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
 
 ![[home-recents-grid.png]]
 *Home, Recents, grid view, on a fresh browser. The rail lists 10 places and the Starred group; the account chip is at its foot.*
@@ -144,9 +145,17 @@ By kind:
 
 A drawn cover over 64,000 characters is dropped, and the file shows its raster.
 
-## The landing
+## Signed out: the landing page
 
-`#/home/start` is what the app opens on: the bare address is rewritten to it. A phone sees it on its first visit only and opens on Recents after (plan 79 0.1). On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
+Signed out, the plain address shows a page about fxr instead of the app: what it is, six pictures of it (Home, Labs, Monitor, Type, Write, Tuner), Sign in and Try the demo. Sign in opens the Sign in window; signed in, the page loads again on Home.
+
+Try the demo opens the whole app on a throwaway library that starts with the 14 examples. A bar along the top says it is the demo and has Sign in. What you make in the demo is not kept: a reload goes back to the landing page, nothing is written to this browser's own library and nothing syncs. Sign in from the bar goes back to the landing page with the Sign in window open, and you start on your account's own files.
+
+The words, pictures and look of this page are a proposal, waiting for his pick (plan 86 1.0).
+
+## The carousel
+
+`#/home/start` is the app carousel. The wave mark's Landing row goes there, and a phone opens on it on its first visit only (plan 79 0.1); every other load opens Home on Recents (plan 86 1.1). On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
 
 It is a looping row of cards, one per app, that you drag or step through. The centre card is full size, its neighbours smaller and dimmer. The mark (top left) opens the main menu, the arrows (bottom left) step, a mono breadcrumb (bottom right) names what the row holds and the centre card, and top right a split button opens the centre card, its arrow choosing what the row holds.
 
@@ -158,6 +167,8 @@ It is a looping row of cards, one per app, that you drag or step through. The ce
 Keys: left and right arrows step, Enter opens the centre card, Escape goes back to where you came from, or to Home when there is nowhere to go back to. On a desk the File card opens `#/editor`; on a phone it opens the Designs list. Media and Library have no card.
 
 ## Build notes
+
+The landing page is `src/landing/Landing.jsx` and the door before it `src/landing/boot.js`, loaded by `src/main.jsx`; see [[../01-frame/01-app-strip-and-addresses|app strip and addresses]] for the rule and the demo's sandbox. Home at the plain address: `KolboxView.jsx` routes an empty hash to `/home` and `tidy()` writes `#/home` back as the plain address.
 
 The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monitor`, `write`, `type` and `tune`. The stored vector cover is `coverSvg`, captured for the Editor by `src/editor/compose/useComposeFile.js`; the stored raster is `thumb`. The card is `src/editor/ui/FileCard.jsx`. The download is `<name>.kol.json`. `?open=<id>` is read once on mount. The screen is `src/editor/pages/Home.jsx`.
 
@@ -174,5 +185,6 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `src/editor/home/samples.js` | The 14 example files seeded once |
 | `src/editor/home/liveCovers.js` | Covers drawn on the spot |
 | `src/editor/home/docCover.js` | A document's cover text |
-| `src/editor/mobile/screens/ScreenLanding.jsx` | The landing |
+| `src/landing/Landing.jsx` | The landing page, signed out, and the demo's bar |
+| `src/editor/mobile/screens/ScreenLanding.jsx` | The carousel screen |
 | `src/editor/mobile/screens/AppCarousel.jsx` | The looping row of cards |

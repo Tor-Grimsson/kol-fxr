@@ -26,7 +26,7 @@ export default function Canvas({
   layout, params, view, tool, mode, caret, edited, sel,
   fit = { l: 260, r: 432 }, fitKey, fitWidth, zoomTo, onZoom,
   frameT, specFull = false,
-  onEdit, onKnotMove, onKnotType, onKnotAdd, onNodeMove, onNodeSmooth, onSelect,
+  ghosts = {}, onEdit, onKnotMove, onKnotType, onKnotAdd, onNodeMove, onNodeSmooth, onSelect,
   onGesture, onKnotNib, onNibReset, onPick, onView,
 }) {
   const ref = useRef(null)
@@ -155,9 +155,11 @@ export default function Canvas({
      double-click goes in with nothing selected; a press on the ground lets it go */
   const picking = tool === 'select' && mode === 'generate' && !!onPick
   const pressLetter = (e, it) => {
-    if (!picking || it.kind !== 'glyph') return
+    if (!picking || (it.kind !== 'glyph' && it.kind !== 'box')) return
     e.stopPropagation()
     if (e.detail > 1) return
+    /* a letter with nothing to draw yet goes in at once, to be drawn (plan 87 1.2) */
+    if (it.kind === 'box') { onEdit(it.i); return }
     if (it.i === edited) onEdit(it.i, { all: true })
     else onPick(it.i)
   }
@@ -195,6 +197,8 @@ export default function Canvas({
               <rect data-control="hit" x="0" y={params.descender} width={it.advance} height={params.ascender - params.descender} fill="transparent"
                 onClick={(e) => pressLetter(e, it)} onDoubleClick={() => tool === 'select' && it.kind === 'glyph' && onEdit(it.i)} />
               {/* the letter is a Form (plan 73 5.1): solid, or at 24% under the drawing layers, the Outline layer its line */}
+              {/* the letter's other layers shown behind it (plan 87 3.2b), faint */}
+              {ghosts[it.ch]?.map((d, gi) => <path key={`g${gi}`} d={d} data-ghost={it.ch} fill="currentColor" fillOpacity={0.16} pointerEvents="none" />)}
               {it.kind === 'glyph' && <Form data-glyph={it.ch} d={formD(it)} pointerEvents="none"
                 {...(!view.fill && { fill: 'none' })} fillOpacity={view.skeleton || view.handles || view.sections || mode !== 'generate' && it.i === edited ? 0.24 : 1}
                 stroke={view.outline ? 'var(--color-construction-form)' : 'none'} strokeOpacity={0.72} strokeWidth="1" vectorEffect="non-scaling-stroke" />}

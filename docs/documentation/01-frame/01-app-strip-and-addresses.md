@@ -3,7 +3,7 @@ title: App strip and addresses
 type: reference
 status: active
 updated: 2026-12-03
-verified: 2026-11-29
+verified: 2026-12-03
 description: The narrow strip at the left of every screen, its 11 tiles and what each opens, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
   - project/kol-fxr
@@ -14,7 +14,10 @@ aliases:
   - addresses
   - routes
 sources:
+  - src/main.jsx
   - src/App.jsx
+  - src/landing/boot.js
+  - src/landing/Landing.jsx
   - src/editor/KolboxView.jsx
   - src/editor/nav/RailSwitcher.jsx
   - src/editor/app/chrome.js
@@ -53,7 +56,7 @@ Top to bottom. A tile is 48 by 40 with a 32 square hover tile in it; the glyph i
 
 | # | Label | Address | Opens | Section |
 |---|---|---|---|---|
-| 1 | Home | `#/home` | the places, folders and recent files | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/01-home\|Home]] |
+| 1 | Home | the plain address | the places, folders and recent files | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/01-home\|Home]] |
 | 2 | File | `#/editor` | the Editor, the file you are designing | [[../04-editor/INDEX\|Editor]] |
 | 3 | Media | `#/media` | the media library as a page (a Library page on its own address) | [[../11-media/INDEX\|Media]] |
 | 4 | Library | `#/library` | every saved file, on tabs by kind | [[../02-home-and-library/INDEX\|Home and Library]], [[../02-home-and-library/04-library\|the Library]] |
@@ -100,14 +103,25 @@ Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is 
 | Editor undocked or UI hidden | the strip is gone; the pills carry the wave mark, see [[02-rails\|rails]] |
 | Editor under 1024 wide | a card says "Needs a window at least 1024 wide" with Labs, Randomiser and "Open the editor anyway" ; under 768 a design opens in the phone's file view |
 
+## What a load of the plain address opens
+
+| Who | Desk | Phone |
+|---|---|---|
+| Signed out, on the website | the landing page: what fxr is, Sign in and Try the demo; no app | the same |
+| Signed in | Home on Recents | the carousel on the first visit, Home on Recents after |
+| In the Mac app, or a build with no account server | Home on Recents, as signed in | the same |
+
+Try the demo opens the whole app on a throwaway library with the 14 examples, under a bar that says it is the demo and offers Sign in. Nothing made in the demo is kept: a reload goes back to the landing, and the browser's own library is not touched. Sign in from the bar goes back to the landing with the Sign in window open, so you start on your account's own library.
+
 ## Addresses
 
 The app is one page. The app splits three routes: `/output` (the output window, a second tab used as a recording surface), `/docs` (these docs, read on the site) and everything else, which is the frame. The frame reads the hash itself.
 
 | Address | Shows | Notes |
 |---|---|---|
-| `#/home` | Home | |
-| `#/home/start` | the landing, the app carousel | the address a bare or unknown first load becomes; the wave mark's "Landing" row goes here |
+| the plain address | Home, signed in; the landing page, signed out | no `#`: a move to `#/home`, or a link to it, leaves the plain address |
+| `#/home` | Home | becomes the plain address |
+| `#/home/start` | the app carousel | a phone's first visit opens here; the wave mark's "Landing" row goes here |
 | `#/home/search`, `#/home/activity`, `#/home/mirror` | the phone's Home tabs | phone width only |
 | `#/library` | the Library on the tab last seen | |
 | `#/library/<tab>` | the Library on that tab | a tab press writes it, replacing, so Back does not walk tabs |
@@ -130,7 +144,8 @@ Rules the frame applies on every change:
 
 | Rule | Detail |
 |---|---|
-| Unknown first load | a bare address or one nothing answers is replaced with `#/home/start` |
+| Unknown first load | a bare address or one nothing answers opens Home and leaves the address plain (a phone's first visit: `#/home/start`) |
+| Home | `#/home` is written as the plain address, so Back and Forward move between Home and the screen before it |
 | Unknown later | an address typed after load is left as typed and the Editor is shown |
 | `?view=<screen>` | an old query: opens that screen when the hash is empty, then the query loses `view` |
 | `?preset` and `?cat` | kept only on `#/labs`, `#/settings` and `#/randomiser`; any other screen drops them |
@@ -140,7 +155,7 @@ The Dev page shows its two tabs (Cards, FX changelog) on `#/dev` and on the wave
 
 ## Old paths that redirect
 
-Before the app starts, it rewrites an old path to its hash address (the query kept).
+Before the app or the landing starts, it rewrites an old path to its hash address (the query kept). Signed out, the landing then opens the Sign in window for `?signin` and `?invite=`.
 
 | Old path | Becomes |
 |---|---|
@@ -154,13 +169,24 @@ A path that is not in the first row (for example `/library/media`) is not rewrit
 
 ## Build notes
 
-The strip and the hash both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The strip's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `src/App.jsx` with `history.replaceState`.
+The strip and the hash both live in `src/editor/KolboxView.jsx`; the strip itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The strip's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
+
+### The landing and the demo (plan 86)
+
+`src/main.jsx` asks `opensOnLanding()` (`src/landing/boot.js`): true when `VITE_FXR_API` is set, `window.__TAURI_INTERNALS__` is not, the path is not `/docs` or `/output`, and no stored session (`kol.fxr.library-session`, read by `libraryApi.js`'s own rule) is valid. Then it loads `src/landing/Landing.jsx` alone; otherwise `src/App.jsx`. Both are dynamic imports, so the landing carries no editor code.
+
+Try the demo calls `startDemo()` before it imports `App.jsx`: `window.localStorage` and `window.sessionStorage` become in-memory stores (seeded with `kol-theme`, `fxr.phone.opened` and `kolbox.phone.got-it`; `kol:output-snapshot` passes through to the real store for the Output window), and `indexedDB.open` opens `fxr-demo.<name>` copies, emptied each time the demo starts. With no session in memory nothing syncs. A capture listener on `kolbox:sign-in` stops the app's own Sign in and goes to `/?signin`, as the demo bar does. The bar is `DemoBar` in `Landing.jsx`: in flow above the app on a desk (32 high), fixed in the phone's top 47 under 768.
+
+The document tab bar is drawn only when `window.__TAURI_INTERNALS__` exists (plan 86 2.1); on the website the tabs store still follows the address, unseen.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the old-path redirects, the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
+| `src/main.jsx` | the door: the landing or the app |
+| `src/landing/boot.js` | `opensOnLanding()`, `signedIn()`, the old-path redirects, the demo's sandbox |
+| `src/landing/Landing.jsx` | the landing page, its Sign in window, the demo and its bar |
+| `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
 | `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the 11 `SPACES`, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
 | `src/editor/nav/RailSwitcher.jsx` | the strip: mark, divider, rows, foot |
 | `src/editor/app/chrome.js` | strip and Editor chrome state, `\` and § keys, the screen's published main menu |
