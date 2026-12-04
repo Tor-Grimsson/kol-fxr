@@ -130,9 +130,17 @@ export const SHORTCUTS = [
    * it was passive because components/Hint.jsx bound its own window listener,
    * and that duplicate listener is gone. */
   /* `I` is the eyedropper (the user's 17, 2026-10-09) — it was the placeholder-text dev toggle,
-     which keeps a hidden chord so nothing is lost. */
+     which keeps a hidden chord so nothing is lost: Shift+Alt+I since the audit 2026-12-03, Shift+I being Figma's
+     Inserts (plan 91 8.2, 10.4) */
   { id: 'eyedrop',        combo: 'I',         label: 'Eyedropper — sample a color from the canvas', section: 'Color', views: ['editor'] },
-  { id: 'toggle-hints',   combo: 'Shift+I',   label: 'Show / hide placeholder text', section: 'View', hidden: true },
+  { id: 'toggle-hints',   combo: 'Shift+Alt+I', label: 'Show / hide placeholder text', section: 'View', hidden: true },
+  /* bound where they act, listed here for the sheet (audit 2026-12-03): Inserts in the switcher (ui/LeftRail.jsx, and the
+     deck's own keys in deck/DeckScreen.jsx), Collapse layers (shell/layers/LayersList.jsx), Preview and Present
+     (play/play.jsx) */
+  { id: 'inserts',         combo: 'Shift+I',       label: 'Inserts',          section: 'View', passive: true },
+  { id: 'collapse-layers', combo: 'Alt+L',         label: 'Collapse layers',  section: 'View', passive: true, views: ['editor'] },
+  { id: 'play-preview',    combo: 'Shift+Space',   label: 'Preview',          section: 'View', passive: true, views: ['editor'] },
+  { id: 'play-present',    combo: 'Mod+Alt+Enter', label: 'Present',          section: 'View', passive: true, views: ['editor'] },
   { id: 'toggle-rulers',  combo: 'Shift+R', label: 'Show / hide rulers',    section: 'View', views: ['editor'] },
   /* Affinity / InDesign's preview mode (the user's 2): the frame edge, its ratio label, rulers,
      guides and grid off — the composition alone */

@@ -2,8 +2,6 @@
  * left edge of the ink (side-bearings are added by the engine).
  * Each letter returns { strokes: [{ knots, closed }] }. */
 
-const k = (x, y, type = 'g4') => ({ x, y, type })
-
 /* Shared measures for the lowercase. */
 export function measures(p) {
   const W = p.weight
@@ -12,252 +10,60 @@ export function measures(p) {
   return { W, hair, counter, over: p.overshoot, xh: p.xHeight }
 }
 
-const stem = (x, y0, y1) => ({ knots: [k(x, y0, 'corner'), k(x, y1, 'corner')], closed: false })
-
-/* The n-arch: springs thin from the stem at arch height, over the top,
- * into the right leg — a straight tail down to the baseline ('left' knot = curve → line). */
-function archStroke(sx, rx, p, m) {
-  const top = m.xh + m.over - m.hair / 2
-  const span = rx - sx
-  const shoulder = Math.max(m.xh * 0.35, top - span * (0.3 + 0.35 * p.roundness))
-  return {
-    knots: [
-      { x: sx, y: m.xh * p.arch, type: 'open', w: m.hair * 1.1 },
-      k(sx + span * (0.46 + 0.1 * p.roundness), top),
-      k(rx, shoulder, 'left'),
-      k(rx, 0, 'open_end'),
-    ],
-    closed: false,
-  }
-}
-
-function bowl(cx, cy, rx, ry, p) {
-  const d = 0.7071 + (1 - p.roundness) * 0.2
-  return {
-    knots: [
-      k(cx, cy + ry), k(cx - rx * d, cy + ry * d), k(cx - rx, cy), k(cx - rx * d, cy - ry * d),
-      k(cx, cy - ry), k(cx + rx * d, cy - ry * d), k(cx + rx, cy), k(cx + rx * d, cy + ry * d),
-    ],
-    closed: true,
-  }
-}
-
-/* A point on the bowl's centre line at angle a (radians, 0 = right, CCW);
- * roundness 1 = ellipse, 0 = squarer (superellipse). */
-function bowlPoint(cx, cy, rx, ry, a, p) {
-  const e = 2 / (2 + (1 - p.roundness) * 2.5)
-  const c = Math.cos(a), s = Math.sin(a)
-  return { x: cx + rx * Math.sign(c) * Math.abs(c) ** e, y: cy + ry * Math.sign(s) * Math.abs(s) ** e }
-}
-
-/* The bowl every round letter shares, centred on the x-height. */
-function bowlMeasure(p, m, scale = 1.08) {
-  const rx = (m.counter * scale + m.W) / 2
-  return { rx, ry: (m.xh + 2 * m.over - m.hair) / 2, cy: m.xh / 2 }
-}
-
-/* An open bowl from angle a0 round to a1 (CCW, degrees) — c's and e's body. */
-function openBowl(cx, cy, rx, ry, a0, a1, p) {
-  const angles = [a0]
-  for (let a = Math.ceil(a0 / 45) * 45; a < a1; a += 45) if (a - a0 > 12 && a1 - a > 12) angles.push(a)
-  angles.push(a1)
-  return {
-    knots: angles.map((a, i) => ({ ...bowlPoint(cx, cy, rx, ry, (a * Math.PI) / 180, p), type: i === 0 ? 'open' : i === angles.length - 1 ? 'open_end' : 'g4' })),
-    closed: false,
-  }
-}
-
-/* Aperture: how far round from the right the terminals sit (degrees above/below horizontal). */
-const apertureAngle = (p) => 18 + p.aperture * 62
-
-/* 180° turn of a stroke about the x-height's centre — u is a rotated n. */
-const rotate = (strokes, cx, cy) => strokes.map((st) => ({ ...st, knots: st.knots.map((q) => ({ ...q, x: 2 * cx - q.x, y: 2 * cy - q.y })) }))
-
-/* The dot of i and j, over the stem at x. */
-function dot(x, p, m) {
-  const d = m.W * 1.2, r = d / 4
-  const cy = m.xh + Math.max(60, (p.ascender - m.xh) * 0.3) + d / 2
-  return { closed: true, knots: [0, 90, 180, 270].map((a) => ({ x: x + r * Math.cos((a * Math.PI) / 180), y: cy + r * Math.sin((a * Math.PI) / 180), type: 'g4', w: d / 2 })) }
-}
-
-/* A straight line through corner knots; a knot given `bevel` turns with a cut instead of the miter's spike (v w y z). */
-const line = (pts) => ({ closed: false, knots: pts.map(([x, y, bevel]) => ({ x, y, type: 'corner', ...(bevel ? { join: 'bevel' } : {}) })) })
-
-const vee = (pts, m) => { const st = line(pts); return { ...st, knots: st.knots.map((q) => (q.join ? { ...q, w: m.W } : q)) } }
-
-/* A stem that runs into a hook at its foot (j, t, the tail of g): straight from (x, y0) to (x, y1), then round to a
- * terminal dx along (negative: to the left), the bottom of the turn at yb. */
-function hookFoot(x, y0, y1, dx, yb, ty, m) {
-  return {
-    closed: false,
-    knots: [k(x, y0, 'corner'), k(x, y1, 'right'), k(x + dx * 0.5, yb + m.hair / 2), k(x + dx, ty, 'open_end')],
-  }
-}
-
-/* Stem + bowl letters: the stem on the left (b p) or the right (d q). */
-function stemBowl(p, side, y0, y1) {
+/* DRAWN FROM DYLGJUR (plan 91 12.1). A letter's centre line as knots fitted over TG Dylgjur's own outline at the
+ * defaults, each [u, v, f, type, tag?]: x = u · (stem + counter), so width and weight move it; y = v · x-height up to
+ * 1, on from the x-height to the ascender between 1 and 2, down to the descender between 0 and -1, so the metrics move
+ * it; the width there f of the way from the stem's weight to the hairline, so weight and contrast move it. A tag lets
+ * a parameter move the knot: 'arch' (where an arch leaves its stem) by arch, 'ap' (a terminal) by aperture. A closed
+ * line's curve knots stand out from its middle by roundness. `sb` is the letter's side-bearings over the font's, as
+ * Dylgjur spaces it */
+const yOf = (v, p) => (v <= 0 ? -v * p.descender : v <= 1 ? v * p.xHeight : p.xHeight + (v - 1) * (p.ascender - p.xHeight))
+export function fromSpec(spec, p) {
   const m = measures(p)
-  const { rx, ry, cy } = bowlMeasure(p, m, 1)
-  const sx = m.W / 2
-  if (side === 'left') return { strokes: [stem(sx, y0, y1), bowl(sx + rx, cy, rx, ry, p)] }
-  const cx = m.W / 2 + rx
-  return { strokes: [bowl(cx, cy, rx, ry, p), stem(cx + rx, y0, y1)] }
-}
-
-export const LETTERS = {
-  n: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, rx = m.W + m.counter + m.W / 2
-    return { strokes: [stem(sx, 0, m.xh), archStroke(sx, rx, p, m)] }
-  },
-  /* Dylgjur's h (plan 87 2.2): the stroke leaves the stem at arch height, swings down into a bowl under the x-height's
-   * middle and climbs as a straight leg to the ascender */
-  h: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, span = m.W + m.counter
-    const leave = { x: sx, y: m.xh * p.arch, type: 'open', w: m.hair * 1.1 }
-    const floor = k(sx + span * (0.48 + 0.08 * p.roundness), m.xh * 0.42)
-    const fall = { ...k(sx + m.W / 2 + (floor.x - sx - m.W / 2) * 0.15, leave.y - (leave.y - floor.y) * 0.5), w: (m.W + m.hair) / 2 }
-    return { strokes: [stem(sx, 0, p.ascender), { closed: false, knots: [leave, fall, floor, k(sx + span * 0.77, m.xh * 0.62, 'left'), k(sx + span, p.ascender, 'open_end')] }] }
-  },
-  o: (p) => {
-    const m = measures(p)
-    const rx = (m.counter * 1.08 + m.W) / 2
-    const ry = (m.xh + 2 * m.over - m.hair) / 2
-    return { strokes: [bowl(m.W / 2 + rx, m.xh / 2, rx, ry, p)] }
-  },
-  /* Dylgjur's l (plan 87 2.2): a stem to the x-height that leans back and curls over to the right at the top, its
-   * terminal cut as wide as the stem */
-  l: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, top = p.ascender - m.hair / 2, rise = p.ascender - m.xh
-    return {
-      strokes: [{
-        closed: false,
-        knots: [k(sx, 0, 'corner'), k(sx, m.xh, 'right'), k(sx - m.W * 0.12, m.xh + rise * 0.5), k(sx + m.W * 0.6, top), { x: sx + m.W + m.counter * 0.3, y: top - m.hair, type: 'open_end', w: m.W }],
-      }],
+  const U = m.W + m.counter
+  const strokes = spec.strokes.map(({ closed, k }) => {
+    let knots = k.map(([u, v, f, type, tag]) => {
+      const vv = tag === 'arch' ? v * (p.arch / 0.7) : tag === 'ap' ? v + (p.aperture - 0.5) * 0.3 : v
+      return { x: u * U, y: yOf(vv, p), type, w: m.W + (m.hair - m.W) * f }
+    })
+    if (closed) {
+      const cx = knots.reduce((a, q) => a + q.x, 0) / knots.length, cy = knots.reduce((a, q) => a + q.y, 0) / knots.length
+      const s = 1 + (p.roundness - 0.85) * 0.12
+      knots = knots.map((q) => (q.type === 'g4' ? { ...q, x: cx + (q.x - cx) * s, y: cy + (q.y - cy) * s } : q))
     }
-  },
-  i: (p) => {
-    const m = measures(p)
-    return { strokes: [stem(m.W / 2, 0, m.xh), dot(m.W / 2, p, m)] }
-  },
-  m: (p) => {
-    const m = measures(p)
-    const narrow = { ...m, counter: m.counter * 0.78 }
-    const sx = m.W / 2, mx = sx + m.W + narrow.counter, rx = mx + m.W + narrow.counter
-    return { strokes: [stem(sx, 0, m.xh), archStroke(sx, mx, p, narrow), archStroke(mx, rx, p, narrow)] }
-  },
-  u: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, rx = m.W + m.counter + m.W / 2
-    return { strokes: rotate([stem(sx, 0, m.xh), archStroke(sx, rx, p, m)], (sx + rx) / 2, m.xh / 2) }
-  },
-  b: (p) => stemBowl(p, 'left', 0, p.ascender),
-  p: (p) => stemBowl(p, 'left', p.descender, p.xHeight),
-  d: (p) => stemBowl(p, 'right', 0, p.ascender),
-  q: (p) => stemBowl(p, 'right', p.descender, p.xHeight),
-  c: (p) => {
-    const m = measures(p)
-    const { rx, ry, cy } = bowlMeasure(p, m)
-    const a = apertureAngle(p)
-    return { strokes: [openBowl(m.W / 2 + rx, cy, rx, ry, a, 360 - a, p)] }
-  },
-  /* Dylgjur's e (plan 87 2.2): one line that starts and ends at the swash's hairpin. Out to the shoulder (the aperture
-   * sets how high it sits), over the top, down the left, round the bottom and up the right to where it turns, and back
-   * in along the swash; the shoulder and the turn take their own widths, so the swash stays a hairline */
-  e: (p) => {
-    const m = measures(p)
-    const { rx, ry, cy } = bowlMeasure(p, m, 1)
-    const cx = m.W / 2 + rx
-    const by = m.xh * 0.42
-    const at = (deg, type = 'g4') => ({ ...bowlPoint(cx, cy, rx, ry, (deg * Math.PI) / 180, p), type })
-    const turn = Math.asin(Math.max(-1, Math.min(1, (by - cy) / ry))) * (180 / Math.PI)
-    const pin = (type) => ({ x: cx - rx * 0.15, y: by, type, w: m.hair })
-    const knots = [pin('open'), { ...at(apertureAngle(p) * 0.5), w: (m.W + m.hair) / 2 }, ...[90, 135, 180, -135, -90, -45].map((a) => at(a)), { ...at(turn, 'corner'), w: m.hair }, pin('open_end')]
-    return { strokes: [{ closed: false, knots }] }
-  },
-
-  /* plan 87 1.1: the rest of the lowercase, from the same parts */
-  a: (p) => {
-    const m = measures(p)
-    const rx = m.W / 2 + m.counter * 0.95 + m.W
-    const top = m.xh + m.over - m.hair / 2
-    const hook = { closed: false, knots: [k(m.W / 2 + m.counter * 0.12, m.xh * (0.9 - 0.25 * p.aperture), 'open'), k((m.W / 2 + rx) / 2, top), k(rx, m.xh * 0.62, 'left'), k(rx, 0, 'open_end')] }
-    const bTop = m.xh * 0.56, bBot = -m.over + m.hair / 2
-    return { strokes: [hook, bowl((m.W / 2 + rx) / 2, (bTop + bBot) / 2, (rx - m.W / 2) / 2, (bTop - bBot) / 2, p)] }
-  },
-  f: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2 + m.counter * 0.3, top = p.ascender - m.hair / 2
-    const body = { closed: false, knots: [k(sx, 0, 'corner'), k(sx, p.ascender * 0.72, 'right'), k(sx + m.counter * 0.35, top), k(sx + m.counter * 0.7, p.ascender - (p.ascender - m.xh) * 0.3, 'open_end')] }
-    return { strokes: [body, line([[sx - m.counter * 0.3, m.xh - m.hair / 2], [sx + m.counter * 0.45, m.xh - m.hair / 2]])] }
-  },
-  g: (p) => {
-    const m = measures(p)
-    const { rx, ry, cy } = bowlMeasure(p, m, 1)
-    const cx = m.W / 2 + rx
-    return { strokes: [bowl(cx, cy, rx, ry, p), hookFoot(cx + rx, m.xh, p.descender * 0.45, -rx * 1.7, p.descender, p.descender * 0.6, m)] }
-  },
-  j: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2 + m.counter * 0.45
-    return { strokes: [hookFoot(sx, m.xh, p.descender * 0.45, -m.counter * 0.6, p.descender, p.descender * 0.65, m), dot(sx, p, m)] }
-  },
-  k: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, rx = sx + m.W + m.counter * 0.8
-    const jx = sx + m.W / 2, jy = m.xh * 0.38
-    return { strokes: [stem(sx, 0, p.ascender), line([[rx, m.xh], [jx, jy]]), line([[jx + (rx - jx) * 0.3, jy + (m.xh - jy) * 0.3], [rx + m.W * 0.2, 0]])] }
-  },
-  r: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2, span = m.W + m.counter * 0.7
-    const top = m.xh + m.over - m.hair / 2
-    return { strokes: [stem(sx, 0, m.xh), { closed: false, knots: [{ x: sx, y: m.xh * p.arch, type: 'open', w: m.hair * 1.1 }, k(sx + span * 0.5, top), k(sx + span, m.xh * (0.85 - 0.15 * p.aperture), 'open_end')] }] }
-  },
-  s: (p) => {
-    const m = measures(p)
-    const rx = (m.counter * 0.8 + m.W) / 2, cx = m.W / 2 + rx
-    const top = m.xh + m.over - m.hair / 2, bot = -m.over + m.hair / 2
-    const end = 0.1 + 0.15 * p.aperture
-    return { strokes: [{ closed: false, knots: [
-      k(cx + rx * 0.9, m.xh * (1 - end), 'open'), k(cx, top), k(cx - rx * 0.85, m.xh * 0.74),
-      k(cx, m.xh * 0.5), k(cx + rx * 0.85, m.xh * 0.26), k(cx, bot), k(cx - rx * 0.9, m.xh * end, 'open_end'),
-    ] }] }
-  },
-  t: (p) => {
-    const m = measures(p)
-    const sx = m.W / 2 + m.counter * 0.3
-    const body = hookFoot(sx, m.xh + (p.ascender - m.xh) * 0.5, m.xh * 0.25, m.counter * 0.5, -m.over, m.xh * 0.15, m)
-    return { strokes: [body, line([[sx - m.counter * 0.3, m.xh - m.hair / 2], [sx + m.counter * 0.45, m.xh - m.hair / 2]])] }
-  },
-  /* v and w: the turns at the foot (and w's middle) take the stem's width and a bevel */
-  v: (p) => {
-    const m = measures(p)
-    const x0 = m.W / 2, span = m.counter * 1.05 + m.W
-    return { strokes: [vee([[x0, m.xh], [x0 + span / 2, 0, true], [x0 + span, m.xh]], m)] }
-  },
-  w: (p) => {
-    const m = measures(p)
-    const x0 = m.W / 2, s = (m.counter * 0.75 + m.W) / 2
-    return { strokes: [vee([[x0, m.xh], [x0 + s, 0, true], [x0 + 2 * s, m.xh * 0.85, true], [x0 + 3 * s, 0, true], [x0 + 4 * s, m.xh]], m)] }
-  },
-  x: (p) => {
-    const m = measures(p)
-    const x0 = m.W / 2, span = m.counter * 0.95 + m.W
-    return { strokes: [line([[x0, m.xh], [x0 + span, 0]]), line([[x0 + span, m.xh], [x0, 0]])] }
-  },
-  y: (p) => {
-    const m = measures(p)
-    const x0 = m.W / 2, span = m.counter * 1.05 + m.W, mid = x0 + span / 2
-    const slope = span / 2 / m.xh
-    const tail = { closed: false, knots: [k(x0 + span, m.xh, 'corner'), k(mid, 0, 'right'), k(mid + p.descender * slope * 0.85, p.descender * 0.75), k(mid - m.counter * 0.5, p.descender + m.hair / 2, 'open_end')] }
-    return { strokes: [tail, line([[x0, m.xh], [mid, 0]])] }
-  },
-  z: (p) => {
-    const m = measures(p)
-    const x0 = m.W / 2, span = m.counter * 0.85 + m.W, t = m.xh - m.hair / 2, b = m.hair / 2
-    return { strokes: [line([[x0, t], [x0 + span, t, true], [x0, b, true], [x0 + span, b]])] }
-  },
+    return { closed, knots }
+  })
+  return { strokes, sb: spec.sb }
 }
+
+/* each fitted with _local/tmp/030-type-letter/fit.mjs; the IoU of ink over Dylgjur at the defaults is in plan 91 12.1 */
+const SPEC = {
+  a: {strokes: [{closed: false,k: [[0.16,0.74,0.7,'open','ap'],[0.49,0.92,0.5,'g4'],[0.807,1,0.9,'g4'],[1.1,0.723,0,'left'],[1.39,-0.011,0,'open_end']]},{closed: false,k: [[0.568,0.599,1,'open'],[0.475,0.48,0.95,'g4'],[0.315,0.083,0.2,'g4'],[0.477,0.05,0,'g4'],[0.833,0.21,0.45,'g4'],[1.044,0.487,0.85,'open_end']]}],sb: [1,10]},
+  b: {strokes: [{closed: false,k: [[0.102,0,0.05,'corner'],[0.105,1.67,0,'corner']]},{closed: true,k: [[0.66,0.943,0,'g4'],[0.315,0.838,0.92,'g4'],[0.092,0.34,0.98,'g4'],[0.113,0.042,1,'g4'],[0.562,0.06,1,'g4'],[0.978,0.305,0.85,'g4'],[0.937,0.365,0.3,'g4'],[0.85,0.805,0,'g4']]}],sb: [9,2]},
+  c: {strokes: [{closed: false,k: [[0.995,0.72,0,'open','ap'],[0.589,0.997,0.98,'g4'],[0.254,0.843,0.52,'g4'],[0.102,0.5,0,'g4'],[0.278,0.127,0,'g4'],[0.603,0.03,0.29,'g4'],[0.946,0.166,0.86,'open_end']]}],sb: [1,1]},
+  d: {strokes: [{closed: true,k: [[0.618,0.943,0.22,'g4'],[0.308,0.85,0,'g4'],[0.192,0.553,0.5,'g4'],[0.353,0.229,0.4,'g4'],[0.827,0.045,1,'g4'],[0.955,0.147,0.6,'g4'],[0.997,0.515,0.3,'g4'],[0.865,0.748,1,'g4']]},{closed: false,k: [[1.028,0,0.28,'corner'],[1.019,1.716,0.05,'corner']]}],sb: [1,2]},
+  e: {strokes: [{closed: false,k: [[0.616,0.546,1,'open'],[0.926,0.47,1,'g4'],[1.108,0.367,0.9,'g4'],[0.928,0.146,0.8,'g4'],[0.71,0.045,0.49,'g4'],[0.428,0.056,0.1,'g4'],[0.277,0.127,0,'g4'],[0.165,0.256,0,'g4'],[0.102,0.518,0,'g4'],[0.139,0.677,0.21,'g4'],[0.229,0.824,0.45,'g4'],[0.39,0.946,0.81,'g4'],[0.619,1,1,'g4'],[0.816,0.952,0.67,'g4'],[0.96,0.843,0.31,'g4'],[1.047,0.698,0.14,'g4'],[1.074,0.614,0.3,'corner'],[0.808,0.612,1,'g4'],[0.579,0.61,0.98,'open_end']]}],sb: [1,1]},
+  f: {strokes: [{closed: false,k: [[0.311,0,0,'corner'],[0.304,1.281,0.1,'right'],[0.69,1.655,0.29,'g4'],[1.066,1.568,0,'open_end']]},{closed: false,k: [[0.132,0.986,1,'corner'],[0.909,0.98,1,'corner']]}],sb: [9,-28]},
+  g: {strokes: [{closed: true,k: [[0.822,1,1,'g4'],[0.36,0.772,0.22,'g4'],[0.31,0.622,0.03,'g4'],[0.393,0.23,0.38,'g4'],[0.84,0.05,1,'g4'],[1.155,0.2,0.43,'g4'],[1.27,0.553,0,'g4'],[1.167,0.835,0.38,'g4']]},{closed: false,k: [[0.52,0.093,0.6,'open'],[0.17,-0.314,0.3,'g4'],[0.573,-0.83,0.03,'g4'],[0.99,-0.46,1,'g4'],[1.5,-0.113,1,'open_end']]},{closed: false,k: [[1.175,0.923,0.98,'open'],[1.385,1.107,0.53,'g4'],[1.593,0.95,0.98,'open_end']]}],sb: [-7,-10]},
+  h: {strokes: [{closed: false,k: [[0.222,-0.007,0.1,'corner'],[0.223,1.669,0,'corner']]},{closed: false,k: [[0.299,0.714,0.95,'open','arch'],[0.523,0.92,0.85,'g4'],[0.791,0.96,0.18,'g4'],[0.99,0.73,0,'left'],[1.217,0,0,'open_end']]}],sb: [9,7]},
+  i: {strokes: [{closed: false,k: [[0.102,0,0,'corner'],[0.102,1,0,'corner']]},{closed: true,k: [[0.163,1.442,0.54,'g4'],[0.155,1.497,0.34,'g4'],[0.041,1.456,0.49,'g4'],[0.125,1.363,1,'g4']]}],sb: [9,9]},
+  j: {strokes: [{closed: false,k: [[0.49,1,0.1,'corner'],[0.49,0.321,0,'g4'],[0.49,0.065,0.1,'right'],[0.527,-0.666,1,'g4'],[0.153,-0.884,0.21,'g4'],[0.075,-0.827,0,'g4'],[0.012,-0.71,0,'open_end']]},{closed: true,k: [[0.502,1.462,0.54,'g4'],[0.494,1.517,0.34,'g4'],[0.38,1.476,0.49,'g4'],[0.464,1.383,1,'g4']]}],sb: [-91,1]},
+  k: {strokes: [{closed: false,k: [[0.102,0,0.06,'corner'],[0.108,1.67,0.05,'corner']]},{closed: false,k: [[0.478,0.537,0.7,'open'],[0.484,0.556,0.9,'g4'],[0.513,0.605,0,'g4'],[0.549,0.623,0.2,'g4'],[0.585,0.61,0.3,'g4'],[0.714,0.748,0.5,'g4'],[0.889,0.779,0.8,'g4'],[0.951,0.871,0,'g4'],[1.004,0.999,0,'open_end']]},{closed: false,k: [[0.891,0.785,1,'open'],[0.883,0.784,1,'g4'],[0.708,0.749,1,'g4'],[0.684,0.713,0.83,'g4'],[0.627,0.673,0.5,'g4'],[0.62,0.441,0.36,'g4'],[0.744,0.258,0,'g4'],[0.876,0.109,0.03,'g4'],[0.913,0.003,0.03,'open_end']]}],sb: [9,-12]},
+  l: {strokes: [{closed: false,k: [[0.193,1.669,0.1,'corner'],[0.197,0.527,0,'right'],[0.27,0.06,0.5,'g4'],[0.558,0.1,0,'open_end']]}],sb: [1,-14]},
+  m: {strokes: [{closed: false,k: [[0.101,-0.007,0.1,'corner'],[0.102,1,0,'corner']]},{closed: false,k: [[0.23,0.786,0.98,'open','arch'],[0.566,0.97,0.38,'g4'],[0.833,0.777,0,'left'],[0.945,0,0,'open_end']]},{closed: false,k: [[1.053,0.852,1,'open','arch'],[1.316,0.97,0.28,'g4'],[1.631,0.592,0,'left'],[1.811,0,0,'open_end']]}],sb: [9,10]},
+  n: {strokes: [{closed: false,k: [[0.098,-0.007,0.1,'corner'],[0.102,1,0,'corner']]},{closed: false,k: [[0.27,0.805,1,'open','arch'],[0.62,0.955,0.3,'g4'],[0.937,0.449,0,'left'],[1.075,0,0,'open_end']]}],sb: [9,10]},
+  o: {strokes: [{closed: true,k: [[0.577,1,1,'g4'],[0.234,0.838,0.28,'g4'],[0.102,0.465,0,'g4'],[0.256,0.132,0.43,'g4'],[0.559,0,1,'g4'],[1,0.132,0.43,'g4'],[1.15,0.581,0,'g4'],[1.003,0.868,0.43,'g4']]}],sb: [1,1]},
+  p: {strokes: [{closed: false,k: [[0.102,-1,0.05,'corner'],[0.102,1,0.1,'corner']]},{closed: true,k: [[0.647,0.903,1,'g4'],[0.278,0.988,1,'g4'],[0.154,0.451,1,'g4'],[0.323,0.162,0.9,'g4'],[0.601,0.045,0.05,'g4'],[0.857,0.2,0,'g4'],[0.937,0.65,0.4,'g4'],[0.97,0.718,1,'g4']]}],sb: [9,2]},
+  q: {strokes: [{closed: true,k: [[0.752,0.97,0.8,'g4'],[0.353,0.778,0.47,'g4'],[0.192,0.432,0.6,'g4'],[0.323,0.132,0,'g4'],[0.61,0.06,0.2,'g4'],[0.91,0.372,1,'g4'],[1.042,0.718,0.6,'g4'],[1,0.898,0.2,'g4']]},{closed: false,k: [[1.027,-1.015,0.1,'corner'],[1.027,1,0.2,'corner']]}],sb: [1,2]},
+  r: {strokes: [{closed: false,k: [[0.083,-0.007,0.1,'corner'],[0.087,1,0,'corner']]},{closed: false,k: [[0.109,0.678,1,'open','arch'],[0.422,0.91,0.39,'g4'],[0.743,0.932,0,'open_end']]}],sb: [9,-18]},
+  s: {strokes: [{closed: false,k: [[0.991,0.719,0.43,'open','ap'],[0.851,0.899,0.39,'g4'],[0.675,0.985,0.88,'g4'],[0.258,0.948,0.76,'g4'],[0.15,0.7,0.25,'g4'],[0.314,0.615,0.19,'g4'],[0.573,0.53,0.15,'g4'],[0.759,0.47,0.1,'g4'],[0.969,0.33,0.03,'g4'],[0.9,0.13,0.43,'g4'],[0.516,0.03,0.28,'g4'],[0.232,0.088,0.54,'g4'],[0.054,0.235,0,'open_end']]}],sb: [-3,-3]},
+  t: {strokes: [{closed: false,k: [[0.327,1.216,0.35,'corner'],[0.326,0.901,0.1,'g4'],[0.318,0.27,0.1,'right'],[0.287,0.144,0.53,'g4'],[0.418,0.03,0.63,'g4'],[0.672,0.057,0.32,'g4'],[0.712,0.056,0.43,'open_end']]},{closed: false,k: [[0.132,0.983,0.85,'corner'],[0.639,0.983,1,'corner']]}],sb: [-15,-29]},
+  u: {strokes: [{closed: false,k: [[0.997,1,0,'corner'],[0.997,0,0,'corner']]},{closed: false,k: [[0.96,0.393,0.8,'open'],[0.5,0.03,0.48,'g4'],[0.162,0.269,0,'left'],[0.249,1,0,'open_end']]}],sb: [-3,-1]},
+  v: {strokes: [{closed: false,k: [[0.141,0.988,0,'corner'],[0.52,0,0.15,'corner']]},{closed: false,k: [[1.075,0.996,0.9,'corner'],[0.705,0.085,1,'right'],[0.565,0.016,1,'open_end']]}],sb: [-19,-17]},
+  w: {strokes: [{closed: false,k: [[0.141,0.988,0,'corner'],[0.52,0,0.15,'corner']]},{closed: false,k: [[0.89,0.535,0.93,'corner'],[0.705,0.085,1,'right'],[0.565,0.016,1,'open_end']]},{closed: false,k: [[0.725,1,0,'corner'],[1.14,-0.015,0.2,'corner']]},{closed: false,k: [[1.68,0.996,0.9,'corner'],[1.325,0.115,1,'right'],[1.205,0.016,0.95,'open_end']]}],sb: [-19,-20]},
+  x: {strokes: [{closed: false,k: [[0.134,0.997,0.06,'corner'],[0.505,0.499,0.05,'corner'],[0.879,0,0.03,'corner']]},{closed: false,k: [[0.869,1.006,0,'corner'],[0.806,0.708,0.55,'corner'],[0.571,0.455,1,'corner']]},{closed: false,k: [[0.41,0.561,1,'corner'],[0.191,0.329,0.68,'corner'],[0.103,0,0.3,'corner']]}],sb: [-23,-21]},
+  y: {strokes: [{closed: false,k: [[0.134,0.984,0.05,'corner'],[0.497,0.06,0.15,'corner']]},{closed: false,k: [[1.075,0.997,0.95,'corner'],[0.705,0.097,0.95,'right'],[0.464,0.075,0.45,'open_end']]},{closed: false,k: [[0.608,-0.007,1,'corner'],[0.85,-0.414,0.65,'g4'],[0.334,-0.72,0,'g4'],[0.07,-0.543,0.55,'open_end']]}],sb: [-19,-17]},
+  z: {strokes: [{closed: false,k: [[0.065,0.939,0.11,'corner'],[0.354,0.968,0.72,'corner'],[0.656,0.987,1,'corner'],[0.773,0.987,1,'corner'],[0.868,0.968,0.1,'corner'],[0.72,0.772,0.07,'corner'],[0.539,0.527,0.05,'corner'],[0.355,0.289,0.05,'corner'],[0.162,0.047,0.29,'corner'],[0.265,0.044,0.48,'corner'],[0.353,0.015,1,'corner'],[0.766,0.041,0.56,'corner'],[0.999,0.041,0.55,'corner']]}],sb: [-19,-19]},
+}
+
+export const LETTERS = Object.fromEntries(Object.entries(SPEC).map(([ch, spec]) => [ch, (p) => fromSpec(spec, p)]))

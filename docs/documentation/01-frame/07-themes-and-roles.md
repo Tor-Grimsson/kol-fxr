@@ -48,7 +48,7 @@ The roles on this page are Kolbox's, the only theme fxr draws.
 | A reload with System saved | the page follows the OS from the first paint and Settings reads System |
 | A part that names its own theme | Write's stage (View › Light canvas, Dark canvas) takes its own theme. The Tuner's board is always Light. The Editor draws its canvas in the engine's dark colours |
 
-Interface text is Inter; values, numbers and the construction marks' numbers are mono.
+Interface text is Inter; values, numbers and the construction marks' numbers are mono, except the right rail's fields, which are Inter 11 as Figma's (plan 91 5.1).
 
 ## Colour roles
 
@@ -82,7 +82,7 @@ The five construction colours are tabled with the style they belong to in [[../1
 
 ## Type roles
 
-A type role sets a size and a line height, and where the table says so a letter spacing and a weight. Interface text is Inter; values, numbers and the construction marks' numbers are mono.
+A type role sets a size and a line height, and where the table says so a letter spacing and a weight. Interface text is Inter; values, numbers and the construction marks' numbers are mono, except the right rail's fields, which are Inter 11 as Figma's (plan 91 5.1).
 
 | Role | Size | Line | Letter spacing | Weight, Dark | Weight, Light | Used for |
 |---|---|---|---|---|---|---|
@@ -183,7 +183,7 @@ Type steps are Tailwind `text-*` utilities (`text-row`, `text-meta`). A role set
 | `text-help`, `text-meta`, `text-value` | quiet help, the 10 mono meta line, a mono value (Inter or mono is set by the element) |
 | `text-document` | the file name in the Editor's rail |
 | `text-row` | a list row |
-| `text-rail-title` | the selection's name in the right rail |
+| `text-rail-title` | unused since plan 91 5.1 (the selection's name in the right rail is Inter 13 at the label weight) |
 | `text-brand` | the brand line; declared in the sheet and read by Write only |
 
 `text-brand` is declared in `kolbox.css` and emitted only where a screen uses it, so the running app's root does not carry it; its row reads from the sheet.

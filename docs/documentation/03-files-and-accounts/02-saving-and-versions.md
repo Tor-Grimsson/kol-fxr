@@ -22,7 +22,7 @@ related:
   - "[[../04-editor/INDEX|the Editor]]"
   - "[[../12-monitor/04-patches-as-files|Monitor patches as files]]"
 covers:
-  - the Editor's draft and its restore prompt
+  - the Editor's draft and how it is read back
   - autosave per screen
   - version history
   - Save as and what a file keeps
@@ -49,7 +49,7 @@ sources:
 
 # Saving and versions
 
-Two different things keep your work, and they do not touch each other. The **draft** is a safety copy of whatever is on the canvas, kept for a crash or a closed tab. A **file** is a saved entry in the library. Autosave writes files; the draft is only ever read back by a restore prompt.
+Two different things keep your work, and they do not touch each other. The **draft** is a safety copy of whatever is on the canvas, kept for a crash or a closed tab. A **file** is a saved entry in the library. Autosave writes files; the draft is only ever read back when the Editor mounts.
 
 ## Per screen
 
@@ -76,19 +76,17 @@ The Editor writes the draft.
 | When written | 500 ms after the last change to layers, pages, styles, aspect, canvas size, grid, rulers, guides, the frame, the palette or the paint |
 | When removed | When the document is empty: no layers and at most one page |
 | What it holds | The aspect, canvas size, grid, rulers and guides, the layers (or pages and layers when frames are on), the frame, the palette with its locks, the paint, and the styles |
-| Not written until | The restore check has been answered. Without this the empty canvas at start would delete the stored draft while the prompt is open |
+| Not written until | The draft has been read back. Without this the empty canvas at start would delete the stored draft while it is still being read |
 
-### The restore prompt
+### Reading the draft back
 
-On mount the Editor reads the draft. If it holds a non-empty `layers` array it asks:
+On mount the Editor reads the draft. If it holds a non-empty `layers` array it is put back without asking: the draft is autosaved, so leaving the Editor (to Home, another screen, a reload) and coming back opens the canvas as it was. A new file is made from Create or File › New.
 
-> Restore your last canvas?  [Restore] [New file]
+Reading it back puts the draft's canvas, palette, paint, styles and pages back and re-reads the video clips. A draft that cannot be parsed, or has no layers, is removed. Labs reads its own slot back the same way.
 
-Restore puts the draft's canvas, palette, paint, styles and pages back and re-reads the video clips. New file removes the draft. A draft that cannot be parsed, or has no layers, is removed without asking.
+The draft is not read back when the address carries `?open=`, `?new=` or `?preset=`: the user asked for a specific file, and that wins.
 
-The prompt does not appear when the address carries `?open=`, `?new=` or `?preset=`: the user asked for a specific file, and that wins. On a phone (under 768) it never appears: the draft is taken back without asking, as Restore.
-
-Video clips are kept beside the draft in the browser's own clip store, keyed by layer id. On restore each clip is made playable again and clips no longer owned by the canvas are cleared; the same sweep runs when no draft exists.
+Video clips are kept beside the draft in the browser's own clip store, keyed by layer id. When the draft is read back each clip is made playable again and clips no longer owned by the canvas are cleared; the same sweep runs when no draft exists.
 
 ### Clearing the draft
 
@@ -213,7 +211,7 @@ The window is enabled in `MenuBar.jsx` line 234 and `PatchAutosave.jsx` line 55.
 
 | File | What it holds |
 |---|---|
-| `src/editor/compose/state.jsx` | The draft: write, restore prompt, gates |
+| `src/editor/compose/state.jsx` | The draft: write, read back on mount, gates |
 | `src/editor/files/Autosave.jsx` | `AUTOSAVE_MS`, `AutosaveHost`, the Version history window |
 | `src/editor/files/versions.js` | The version store, `recordVersion`, `listVersions`, `uploadPendingVersions` |
 | `src/editor/files/useFileVerbs.js` | Save, Save as, Duplicate, Export, Open |

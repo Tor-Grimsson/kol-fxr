@@ -38,7 +38,7 @@ Home is the screen of your own files, and what fxr opens on when you are signed 
 
 ## The Home menu
 
-The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name and a chevron (KOL's `MenuTrigger` with an `Avatar`). Its menu is 232 wide, right under the button, headed by the mark at 40 with the name under it (KOL's `Menu` with `MenuHead`). It holds what is not a file:
+The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name in the file title's type (13, weight 550) and a chevron (KOL's `MenuTrigger` with an `Avatar`). At rest it has no fill; on hover and while its menu is open it takes one rounded fill. An icon button (Inbox) sits at the row's right end, 8 from the rail's edge, where Figma has its bell; it does nothing yet. The menu is 224 wide, 4 under the button, radius 13, headed by the mark at 40 in its ring with the name under it (KOL's `Menu` with `MenuHead`); rows 24, the label 44 from the menu's edge, the lines across its whole width with 7 above and below, as Figma's menu measures (plan 91 2.2 to 2.5). It holds what is not a file:
 
 | Group | Rows |
 |---|---|
@@ -79,7 +79,7 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A design file draws a pen nib, never a monitor.
 
-A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: design blue, motion and randomiser purple, morph teal, patch green, document neutral, type project red, tuned form orange, deck yellow. A folder keeps its own glyph and colour.
+A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: design blue (fxr's accent blue, since KOL's kolbox palette draws its `blue` key grey green), motion and randomiser purple, morph teal, patch green, document neutral, type project the palette's `blue` (grey green), tuned form orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
 
 | Kind label | Icon | Place | Opens in |
 |---|---|---|---|

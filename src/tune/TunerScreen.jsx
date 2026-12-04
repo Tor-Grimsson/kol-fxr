@@ -10,7 +10,7 @@
    on Home and in the account as any file. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { Button, ButtonSplit, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, TabsRow, Tooltip } from '@kolkrabbi/kol-component'
 import EditorShell from '../editor/shell/frame/EditorShell.jsx'
 import Rail from '../editor/nav/Rail.jsx'
 import RailHeader from '../editor/nav/RailHeader.jsx'
@@ -195,7 +195,9 @@ export default function TunerScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} size="lg" iconSize={16} />} />
+      /* plan 91 13.1 (audit 2026-12-03, as the File, Type and Deck heads): KOL's 24 button 12 down and 16 in, its tooltip
+         under it with its key */
+      actions={<Tooltip label="Hide the left rail" shortcut="[" placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
   )
   /* the section actions are bare 16 glyphs, as LeftRail's are */
   const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!" />

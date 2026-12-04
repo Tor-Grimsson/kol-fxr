@@ -25,7 +25,7 @@ sources:
 
 # Create and Open file
 
-The **Create** button (top right of Home) opens a menu of 10 rows in two groups. Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
+The **Create** button (top right of Home) opens a menu of 10 rows in four groups (the kinds, then New folder, Open file and From a Glyphs package folder each on its own, as Figma's Folder and Import), spaced as Figma's Create menu measures: rows 40 tall, radius 6, the label 48 from the menu's edge, each line across the whole width with 7 above and below, the menu at least 208 wide and 4 under the button (plan 91 4.1). Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
 
 ## Create's rows
 

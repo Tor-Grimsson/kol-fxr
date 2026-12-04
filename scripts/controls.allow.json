@@ -1,134 +1,183 @@
 [
- {
-  "file": "src/deck/DeckStage.jsx",
-  "reason": "layout: fxr's (his ruling), the document's own surface"
- },
- {
-  "file": "src/typelab/views/CodeEditor.jsx",
-  "reason": "layout: fxr's (his ruling), the document's own surface"
- },
- {
-  "file": "src/writer/Writer.jsx",
-  "match": "<textarea",
-  "reason": "layout: fxr's (his ruling), the document's own surface"
- },
- {
-  "file": "src/editor/labs/LineSwellHandles.jsx",
-  "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
- },
- {
-  "file": "src/writer/Rich.jsx",
-  "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
- },
- {
-  "file": "src/editor/nav/RailSwitcher.jsx",
-  "reason": "layout: fxr's (his ruling), navigation in a rail (plan 64)"
- },
- {
-  "file": "src/editor/params/Timeline.jsx",
-  "match": "data-name",
-  "reason": "layout: fxr's (his ruling), labels placed on the drawing"
- },
- {
-  "file": "src/editor/shell/frame/TimelineDock.jsx",
-  "match": "data-keyframe-label",
-  "reason": "layout: fxr's (his ruling), labels placed on the drawing"
- },
- {
-  "file": "src/editor/randomiser/RailRandomiser.jsx",
-  "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
- },
- {
-  "file": "src/editor/ui/HomeRail.jsx",
-  "match": "onClick={onToggle}",
-  "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
- },
- {
-  "file": "src/editor/shell/windows/WindowLayerEffects.jsx",
-  "match": "role=\"listbox\"",
-  "reason": "layout: fxr's (his ruling), the group that holds KOL controls"
- },
- {
-  "file": "src/deck/DeckScreen.jsx",
-  "match": "type=\"file\"",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/labs/Effect.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/library/FilesDialog.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/randomiser/Screens.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/layers/LayerMenu.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/properties/Parameters.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/windows/InsertImage.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/windows/Profile.jsx",
-  "match": "type=\"file\"",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/windows/WindowFile.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/ui/PopoverPaint.jsx",
-  "match": "type=\"file\"",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/monitor/modules/generators/SVGModule.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/tune/Board.jsx",
-  "reason": "native: a hidden file input behind a KOL button"
- },
- {
-  "file": "src/editor/shell/windows/WindowSaveAs.jsx",
-  "reason": "native: a hidden submit, so Enter submits the form"
- },
- {
-  "file": "src/editor/state/keymap.js",
-  "reason": "false hit: the tag is in a comment"
- },
- {
-  "file": "src/monitor/modules/utility/PatchModule.jsx",
-  "reason": "false hit: the tag is in a comment"
- },
- {
-  "file": "src/deck/DeckScreen.jsx",
-  "match": "pl-1!",
-  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
- },
- {
-  "file": "src/typelab/TypeScreen.jsx",
-  "match": "pl-1!",
-  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
- },
- {
-  "file": "src/writer/Writer.jsx",
-  "match": "pl-1!",
-  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
- },
- {
-  "file": "src/editor/shell/frame/TimelineDock.jsx",
-  "match": "size-5!",
-  "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the morph twisty's 20 box"
- }
+  {
+    "file": "src/typelab/views/GlyphCell.jsx",
+    "reason": "layout: fxr's (his ruling), the document's own surface: the font's glyph cells, the drawn glyph and its name (plan 91 12.9, 12.12)"
+  },
+  {
+    "file": "src/deck/DeckStage.jsx",
+    "reason": "layout: fxr's (his ruling), the document's own surface"
+  },
+  {
+    "file": "src/typelab/views/CodeEditor.jsx",
+    "reason": "layout: fxr's (his ruling), the document's own surface"
+  },
+  {
+    "file": "src/writer/Writer.jsx",
+    "match": "<textarea",
+    "reason": "layout: fxr's (his ruling), the document's own surface"
+  },
+  {
+    "file": "src/editor/labs/LineSwellHandles.jsx",
+    "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
+  },
+  {
+    "file": "src/writer/Rich.jsx",
+    "reason": "layout: fxr's (his ruling), handles on the drawing or the ruler"
+  },
+  {
+    "file": "src/editor/nav/RailSwitcher.jsx",
+    "reason": "layout: fxr's (his ruling), navigation in a rail (plan 64)"
+  },
+  {
+    "file": "src/editor/params/Timeline.jsx",
+    "match": "data-name",
+    "reason": "layout: fxr's (his ruling), labels placed on the drawing"
+  },
+  {
+    "file": "src/editor/shell/frame/TimelineDock.jsx",
+    "match": "data-keyframe-label",
+    "reason": "layout: fxr's (his ruling), labels placed on the drawing"
+  },
+  {
+    "file": "src/editor/randomiser/RailRandomiser.jsx",
+    "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
+  },
+  {
+    "file": "src/editor/ui/HomeRail.jsx",
+    "match": "onClick={onToggle}",
+    "reason": "layout: fxr's (his ruling), a rail's own head, grab or a hit area over the canvas"
+  },
+  {
+    "file": "src/editor/shell/windows/WindowLayerEffects.jsx",
+    "match": "role=\"listbox\"",
+    "reason": "layout: fxr's (his ruling), the group that holds KOL controls"
+  },
+  {
+    "file": "src/deck/DeckScreen.jsx",
+    "match": "type=\"file\"",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/labs/Effect.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/library/FilesDialog.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/randomiser/Screens.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/layers/LayerMenu.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/properties/Parameters.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/windows/InsertImage.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/windows/Profile.jsx",
+    "match": "type=\"file\"",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/windows/WindowFile.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/ui/PopoverPaint.jsx",
+    "match": "type=\"file\"",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/monitor/modules/generators/SVGModule.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/tune/Board.jsx",
+    "reason": "native: a hidden file input behind a KOL button"
+  },
+  {
+    "file": "src/editor/shell/windows/WindowSaveAs.jsx",
+    "reason": "native: a hidden submit, so Enter submits the form"
+  },
+  {
+    "file": "src/editor/state/keymap.js",
+    "reason": "false hit: the tag is in a comment"
+  },
+  {
+    "file": "src/monitor/modules/utility/PatchModule.jsx",
+    "reason": "false hit: the tag is in a comment"
+  },
+  {
+    "file": "src/deck/DeckScreen.jsx",
+    "match": "pl-1!",
+    "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+  },
+  {
+    "file": "src/typelab/TypeScreen.jsx",
+    "match": "pl-1!",
+    "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+  },
+  {
+    "file": "src/writer/Writer.jsx",
+    "match": "pl-1!",
+    "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the zoom Dropdown's 4 at the left"
+  },
+  {
+    "file": "src/editor/shell/frame/TimelineDock.jsx",
+    "match": "size-5!",
+    "reason": "UNRULED, found 2026-12-03 when the sweep learned to read the whole tag (plan 90 2.1): waits on his word; the morph twisty's 20 box"
+  },
+  {
+    "file": "src/editor/play/Present.jsx",
+    "match": "size-8!",
+    "reason": "inline fix waiting on a ticket, plan 91 9.3: Present's bar buttons at Figma's 32, measured from his image 32"
+  },
+  {
+    "file": "src/editor/play/Present.jsx",
+    "match": "rounded-[10px]!",
+    "reason": "inline fix waiting on a ticket, plan 91 9.3: Present's Restart chip, 30 high, radius 10, 12 type, measured from his image 32"
+  },
+  {
+    "file": "src/editor/nav/LabeledControlSection.jsx",
+    "match": "<button",
+    "reason": "inline fix waiting on a ticket, plan 91 6.2: the section head's hover chevron, a 6 glyph 8 left of the title, measured from his image 22; KOL has no head chevron"
+  },
+  {
+    "file": "src/typelab/TransformationsPanel.jsx",
+    "match": "h-2.5! w-4!",
+    "reason": "inline fix waiting on a ticket, plan 91 12.4: a value with steps and a button either side, Glyphs' Transformations field (image 43); KOL's Input has no steps, so two 10 high step Buttons sit in its right slot"
+  },
+  {
+    "file": "src/typelab/TransformationsPanel.jsx",
+    "match": "w-[101px]!",
+    "reason": "inline fix waiting on a ticket, plan 91 12.4: Glyphs' Transformations field width, 78 and its steps in image 43, 101 at fxr's rail scale; KOL's Input has no fixed width for a stepped field"
+  },
+  {
+    "file": "src/deck/DeckScreen.jsx",
+    "match": "border-0!",
+    "reason": "inline fix waiting on a ticket, plan 91 10.1: presenter notes, Figma Slides' block has no line round it (image 33); KOL's Textarea has no unlined look"
+  },
+  {
+    "file": "src/deck/DeckScreen.jsx",
+    "match": "rounded-none!",
+    "reason": "inline fix waiting on a ticket, plan 91 10.1: the New slide control, an outlined split of two actions the rail's width (image 33); KOL has no outlined split, so two Buttons share one line"
+  },
+  {
+    "file": "src/deck/DeckSections.jsx",
+    "match": "<button",
+    "reason": "inline fix waiting on a ticket, plan 91 10.1: the Template style card, a swatch with the style's name and fonts (image 33); KOL has no style card"
+  },
+  {
+    "file": "src/deck/WindowNewSlide.jsx",
+    "match": "<button",
+    "reason": "inline fix waiting on a ticket, plan 91 10.2: a template tile, a rendered slide thumbnail with its name under it (image 36); KOL has no thumbnail tile"
+  }
 ]

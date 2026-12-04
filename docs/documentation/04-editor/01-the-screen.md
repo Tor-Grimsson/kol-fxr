@@ -40,14 +40,14 @@ The File screen is the design editor: a canvas of frames with a Layers list on t
 
 | Part | Where | What it holds |
 |---|---|---|
-| File header | top of the left rail | The file name as a split button (both halves open the file menu) and its saved state ("Not saved" on a new file) |
+| File header | top of the left rail | The file name as a split button (both halves open the file menu) and its saved state ("Draft saved" once a canvas not in the library has something on it, "Not saved" while it is empty) |
 | Pages | left rail | The file's pages. With one page: a title and a plus. With more: one row each, selected row is the open page |
-| Layers | left rail | The layer tree of the open page, with a collapse-all button at its right |
+| Layers | left rail | The layer tree of the open page; Collapse layers (Option+L) at its head's right while a frame or group is open |
 | Canvas | centre | The open page: rulers, frames, layers, guides. Zoom and pan; the grid and rulers can be switched off |
 | Dock | foot of the canvas | The tools, then Insert image and Crop image. See [[04-tools-and-the-dock\|tools and the dock]] |
 | Vector strip | above the dock | Appears only while a path's nodes are edited. See [[06-vector-editing\|vector editing]] |
 | Design rail | right | Sections for the selection. Design is the one tab; Prototype is greyed and not pressable |
-| Rail top | top of the right rail | The account, Preview (a split button), Export, and the zoom field |
+| Rail top | top of the right rail | The account, play (a split button: its chevron holds Present and Preview, the last used ticked and run by play), Export, and the zoom field |
 | Timeline | over the canvas foot | Off until Window, Timeline pins it or a layer carries a track. See [[../08-motion/INDEX\|motion]] |
 
 The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the two rails become pills over the canvas and their sections float under them. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which sections float while undocked: Pages, Layers and the right rail's Position, Layout, Appearance, Fill, Stroke, Effects, Typography, Export, Page and Styles (12 entries).

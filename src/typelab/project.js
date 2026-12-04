@@ -3,6 +3,7 @@
  * type (plan 68 3.1, typeFiles.js); the lab's own browser store is retired. */
 
 import { defaults } from './params.js'
+import { dylgjurChars, glyphInfo, letterKind, canDraw } from './engine/index.js'
 
 export const LAYERS = { grid: false, metrics: true, fill: true, outline: false, skeleton: false, sections: false, handles: false }
 
@@ -11,6 +12,57 @@ export function newProject(name = 'Untitled', over = {}) {
     id: crypto.randomUUID(), name, text: 'hello', params: defaults(), locks: {}, overrides: {},
     settings: { defaultString: 'hello' }, focus: 'h', created: Date.now(), updated: Date.now(), trashed: false, pinned: false, ...over,
   }
+}
+
+/* THE TABS (plan 91 12.14, Glyphs' tabs): the Font tab, the overview, always first and never closed, then the edit
+ * tabs, each a string, kept in the file as `tabs` [{ id, text }], the selected one as `tab` ('font' or an id) and the
+ * last edit tab selected as `lastTab` (where File goes back to from the overview). `text` stays that tab's string, as
+ * before (thumbnails, export and the layout read it). A file saved before tabs opens with one edit tab holding its word,
+ * selected (his ruling 3: a new file opens the same way, `hello`). */
+export const FONT_TAB = 'font'
+const tabId = () => `tab-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`
+export function tabsOf(project) {
+  const tabs = Array.isArray(project.tabs) ? project.tabs : [{ id: 'tab-1', text: project.text ?? '' }]
+  const has = (id) => tabs.some((t) => t.id === id)
+  const tab = project.tab === FONT_TAB || has(project.tab) ? project.tab : tabs[0]?.id ?? FONT_TAB
+  const lastTab = has(project.lastTab) ? project.lastTab : tab !== FONT_TAB ? tab : tabs[0]?.id ?? null
+  return { tabs, tab, lastTab }
+}
+/* the last edit tab's string written to it and to `text` */
+export function setTabText(project, text) {
+  const { tabs, tab, lastTab } = tabsOf(project)
+  return { ...project, text, tabs: tabs.map((t) => (t.id === lastTab ? { ...t, text } : t)), tab, lastTab }
+}
+export function selectTab(project, id) {
+  const { tabs, lastTab } = tabsOf(project)
+  const t = tabs.find((x) => x.id === id)
+  return t ? { ...project, tabs, tab: id, lastTab: id, text: t.text } : { ...project, tabs, tab: FONT_TAB, lastTab }
+}
+/* a new edit tab after the last, holding `text`, selected */
+export function openTab(project, text) {
+  const { tabs } = tabsOf(project)
+  const id = tabId()
+  return { ...project, tabs: [...tabs, { id, text }], tab: id, lastTab: id, text }
+}
+/* a tab closed: the tab before it is selected (the Font tab before the first) */
+export function closeTab(project, id) {
+  const { tabs, tab } = tabsOf(project)
+  const at = tabs.findIndex((t) => t.id === id)
+  if (at < 0) return project
+  const rest = tabs.filter((t) => t.id !== id)
+  const prev = rest[at - 1]
+  const last = prev ?? rest[0]
+  if (tab !== id) return { ...project, tabs: rest, tab, lastTab: tabsOf({ ...project, tabs: rest }).lastTab }
+  return { ...project, tabs: rest, tab: prev ? prev.id : FONT_TAB, lastTab: last?.id, ...(last && { text: last.text }) }
+}
+/* a tab dragged before another (`before` null: to the end) */
+export function moveTab(project, id, before) {
+  const { tabs } = tabsOf(project)
+  const t = tabs.find((x) => x.id === id)
+  if (!t || id === before) return project
+  const rest = tabs.filter((x) => x.id !== id)
+  const at = before == null ? rest.length : Math.max(0, rest.findIndex((x) => x.id === before))
+  return { ...project, tabs: [...rest.slice(0, at), t, ...rest.slice(at)] }
 }
 
 /* the design's projects (Figma 28:4328), each word only letters the engine draws: in fxr the Library's Type tab, never
@@ -35,7 +87,7 @@ export function projectFromFont(font) {
     names[g.char] = g.name
     overrides[g.char] = {
       kind: 'outline', prev: null, advance: Math.round(g.advance * k),
-      contours: g.contours.map((c) => c.map((n) => ({ ...pt(n), ...(n.smooth && { smooth: true }), ...(n.hin && { hin: pt(n.hin) }), ...(n.hout && { hout: pt(n.hout) }) }))),
+      contours: g.contours.map((c) => c.map((n) => ({ ...pt(n), ...(n.open && { open: true }), ...(n.smooth && { smooth: true }), ...(n.hin && { hin: pt(n.hin) }), ...(n.hout && { hout: pt(n.hout) }) }))),
     }
   }
   const m = font.master?.metrics || {}
@@ -49,4 +101,27 @@ export function projectFromFont(font) {
       /* the glyphs left out, with no character or no outline (plan 77 W1: the screen says how many, once) */
       skipped: font.glyphs.length - Object.keys(overrides).length },
   })
+}
+
+/* THE FONT'S GLYPHS (plan 91 12.13). Every glyph Dylgjur has a character for, in its order, then every character the
+ * project took in that Dylgjur lacks (typed, pasted or added: `project.glyphs`, [{ char, name, unicode }], kept in the
+ * file), then any letter drawn under a character neither lists. Each as
+ *   { char, name, unicode, category, case, script, kind: 'stroke' | 'outline', ink: boolean } */
+export function fontGlyphs(project) {
+  const chars = [...new Set([...dylgjurChars(), ...(project.glyphs || []).map((g) => g.char), ...Object.keys(project.overrides || {})])]
+  const named = new Map((project.glyphs || []).map((g) => [g.char, g.name]))
+  return chars.map((ch) => {
+    const ov = project.overrides?.[ch]
+    const ink = ov ? (ov.kind === 'outline' ? ov.contours.some((c) => c.length) : ov.strokes?.length > 0) : canDraw(ch)
+    return { ...glyphInfo(ch), ...(named.has(ch) && { name: named.get(ch) }), kind: letterKind(ch, ov), ink }
+  })
+}
+
+/* every character of `text` the font does not hold yet taken in as a glyph of it (never a line break); the project
+   unchanged when there is none */
+export function addGlyphs(project, text) {
+  const have = new Set([...dylgjurChars(), ...(project.glyphs || []).map((g) => g.char), ...Object.keys(project.overrides || {})])
+  const add = [...new Set(text)].filter((ch) => ch !== '\n' && ch !== '\r' && !have.has(ch))
+  if (!add.length) return project
+  return { ...project, glyphs: [...(project.glyphs || []), ...add.map((ch) => { const { char, name, unicode } = glyphInfo(ch); return { char, name, unicode } })] }
 }

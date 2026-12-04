@@ -2,7 +2,7 @@
 title: Expanding and outlines
 type: reference
 status: active
-updated: 2026-12-02
+updated: 2026-12-03
 description: "How a letter goes from generated to drawn by hand: Expand stroke, Expand all, the Node tool and its confirm, the points canvas, Reset to generated and to spline, undo, and the Tune row."
 tags:
   - project/kol-fxr
@@ -60,13 +60,13 @@ Tools, Expand all expands every different letter of the project's string that is
 
 ## The Node tool and "Draw the outline"
 
-The Node tool edits an outline, so a letter that is not one has to become one. Pressing `N` on such a letter asks: "Draw `<letter>` by its outline?" The message says the outline is frozen and the parameters stop moving the letter. If the letter had knot edits, it adds that they are kept and Reset to spline brings them back; otherwise that Reset to generated brings the letter back. The action reads "Draw the outline". Accepting expands the letter, goes into it and picks Node. Cancelling changes nothing.
+The Node tool edits a letter's live line and asks nothing. On a stroke letter that is the centre line: its knots are the points, the sweep is drawn under it as ink with no points of its own, and every edit draws the ink again. On an outline letter it is the outline. Expand stroke is the one action that makes a stroke letter an outline, one undo step.
 
-Select and the point tools ask the same question once, at the first edit that changes the letter's points ("Draw `<letter>` by its outline?"); a Cancel leaves the letter as it was. After that the letter is an outline, keeping what it was in `prev`, as Expand stroke does. Each finished gesture on the points canvas is one undo step.
+Select and the point tools act on the same live line. Deleting every point of a stroke letter leaves it empty, an empty box. Each finished gesture on the points canvas is one undo step.
 
-## The "`<letter>` is drawn" section
+## Reset to spline and Reset to generated
 
-Any letter with an override has this section at the head of the right rail.
+Two rows of the Tools menu, for a letter with an override (they were the right rail's "`<letter>` is drawn" section until the audit fixes of 2026-12-03).
 
 | Button | Shows when | Does |
 |---|---|---|
@@ -82,9 +82,8 @@ Both leave the letter on the Select tool.
 | What | Behaviour |
 |---|---|
 | Whose history | One per letter. Inside a letter, that letter's. On the string, the letter picked there |
-| Keys and buttons | `⌘Z`, `⇧⌘Z`, the Edit menu, the Undo and Redo buttons in the History section |
+| Keys and menus | `⌘Z`, `⇧⌘Z`, the Edit menu's Undo and Redo |
 | A step | One finished gesture: a knot drag, a nib drag, a field change, an Expand, a Tune. The two Reset buttons are not steps |
-| Generated | The History section's third button: goes back to the generated letter as a step undo can walk back. It shows only for a letter the engine can draw, in a project that did not come from a Glyphs file |
 | Kept? | The histories live in the open screen. They are not in the project file and are gone on reload |
 
 The parameters are not part of this history: a slider change is not an undo step.
@@ -107,7 +106,7 @@ The Tuner's feed from a letter is `src/typelab/tuneLetter.js`.
 | File | What it holds |
 |---|---|
 | `src/typelab/TypeScreen.jsx` | `expandable`, `expandLetters`, `expandStroke`, `expandAll`, `pickTool` (the Node confirm), `resetTo`, `edCommit`, `edUndo`, `edRedo`, `openTune`, `tuneDone` |
-| `src/typelab/RailSections.jsx` | The "is drawn" section, the letter's section, History |
+| `src/typelab/RailSections.jsx` | The letter's section (Stroke letter or Outline letter) |
 | `src/typelab/edit.js` | `splineOverride`, `outlineOverride`, `moveNode`, `setSmooth` |
 | `src/typelab/views/Editor.jsx` | The points canvas |
 | `src/typelab/tuneLetter.js` | The letter as the Tuner's form, and the result back |

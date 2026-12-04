@@ -14,7 +14,7 @@ import { ago } from '../ui/FileCard.jsx'
    (`rounded-control`) lies inside the scroll box on both sides (plan 90 3.4: flush at the left, the fill ran into the
    scroll box's edge and was cut there); under 768 Created and Active in file give way. The head and rows
    Inter 11 / 16 at 450, tracked 0.005em; the head muted, the sorted column and the rows in the ink, the name 550; hover
-   and keyboard focus the fg-04 lift; the size mono 10 / 14 muted.
+   and keyboard focus the fg-04 lift; the size in the row's type, muted (no mono: audit 2026-12-03).
    THE STAR (plan 90 3.2, as Figma's list): KOL's IconToggle in the row's left column, drawn only on a starred file (the
    solid star); an unstarred file shows the outline star there on hover or focus, pressed to star.
    THE COG AND THE BIN (plan 90 3.3, as Figma's): Settings and Delete live in the right-press menu; the actions gutter
@@ -71,7 +71,7 @@ function TableRow({ file, onOpen, size = false, actions = false, onStar, onSetti
       <span role="cell" className="flex min-w-0 items-center pl-2"><span className="truncate">{ago(file.modified)}</span></span>
       <span role="cell" className={`flex min-w-0 items-center pl-2 ${PHONE_HIDDEN}`}><span className="truncate">{ago(file.created)}</span></span>
       <span role="cell" className={PHONE_HIDDEN} />
-      {size && <span role="cell" className="flex items-center pl-2 [font-family:var(--kol-font-family-mono)] text-[10px] leading-[14px] text-muted">{file.size}</span>}
+      {size && <span role="cell" className="flex items-center pl-2 text-muted">{file.size}</span>}
       {actions && (
         <span role="cell" className="flex items-center justify-end" onDoubleClick={(e) => e.stopPropagation()}>
           {onSettings && <Tooltip variant="kolbox" label="Settings"><Button variant="kolbox" iconOnly="settings-01" aria-label="Settings" onClick={stop(onSettings)} /></Tooltip>}

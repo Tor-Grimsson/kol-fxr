@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ModalProvider, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Menu, ModalProvider, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
 import RailSwitcher from './nav/RailSwitcher.jsx'
 import { SPACES, spaceWord } from './nav/spaces.js'
 import { VariantContext } from './variant.js'
@@ -68,6 +68,10 @@ const TAURI = !!window.__TAURI_INTERNALS__
 /* the screens that hold no file: on them the switcher's File tile is not lit (plan 90 3.10) */
 const NO_FILE = new Set(['/home', '/library', '/media', '/dev'])
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
+/* the switcher's spaces under the mark, top to bottom (plan 91 8.1, his word 2026-12-03: "put file above home") */
+const SWITCHER = ['/editor', '/home'].map((v) => SPACES.find((r) => r.value === v))
+/* the one row Home's press opens from a file (plan 91 8.3) */
+const LEAVE = [[{ label: 'Home' }]]
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
 
@@ -80,6 +84,8 @@ function Switcher({ shown, available }) {
   const narrow = useMediaQuery('(max-width: 767px)')
   const mark = useRef(null)
   const [open, setOpen] = useState(false)
+  /* the Home button while its one row menu is open (plan 91 8.3), else null */
+  const [leave, setLeave] = useState(null)
   const base = hostKey(available, shown) ?? shown
   const editorAway = shown === '/editor' && chrome.ui !== 'docked'
   /* Home is the file system (plan 88 1.1, his word 2026-12-03, Figma's home): no switcher; its rail's head is the menu */
@@ -99,7 +105,7 @@ function Switcher({ shown, available }) {
   }, [shown])
   const published = useMainMenuOf()
   if (narrow) return null
-  /* THREE TILES (plan 90 3.10): Home, File and Settings. File is the open editor whatever the kind of file in it (his
+  /* THREE TILES (plan 90 3.10): File, Home and Settings. File is the open editor whatever the kind of file in it (his
      ruling), so it is lit on every screen that holds a file; Library and Media hold none, and light nothing */
   const lit = NO_FILE.has(base) ? null : '/editor'
   const menu = published ?? { app: appRows({ mode: spaceWord(base) }) }
@@ -107,9 +113,19 @@ function Switcher({ shown, available }) {
     <>
       {!minimized && !editorAway && !onHome && (
         <RailSwitcher variant="kolbox" ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
-          items={SPACES.filter((r) => r.switcher && available[r.value])} foot={FOOT} value={lit}
-          onSelect={(r) => { if (r.value !== lit) window.location.hash = `#${r.to ?? r.value}` }} />
+          items={SWITCHER.filter((r) => available[r.value])} foot={FOOT} value={lit}
+          onSelect={(r, el) => {
+            /* File pressed while lit: the screen hears it and brings its own rail back from a tool's panel (plan 91 8.2) */
+            if (r.value === lit) { window.dispatchEvent(new CustomEvent('fxr:switcher-file')); return }
+            /* HOME IS TWO PRESSES FROM A FILE (plan 91 8.3, his word 2026-12-03: "click AND click so you dont accidnetally
+               boot from the file"): on a screen that holds a file (File is lit) the first press opens one row at the
+               button, a press on the button again closes it; on a screen with no file Home stays one press */
+            if (r.value === '/home' && lit) { setLeave((o) => (o ? null : el)); return }
+            window.location.hash = `#${r.to ?? r.value}`
+          }} />
       )}
+      <Menu variant="kolbox" aria-label="Home" anchor={leave} open={!!leave && !minimized && !editorAway} onClose={() => setLeave(null)}
+        placement="right-start" groups={LEAVE} onSelect={() => { window.location.hash = '#/home' }} />
       <MenuMain anchor={mark} open={open && !minimized && !editorAway && !onHome} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
     </>
   )

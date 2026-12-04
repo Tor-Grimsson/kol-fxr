@@ -1,25 +1,32 @@
 /* THE RIGHT RAIL'S SECTIONS (plan 68 2.2, cut to what is picked by plan 87 3.2), under the rail's two top rows
    (TypeScreen.jsx: RightRailTop with Design and Animate and the zoom). Glyphs' way: beside the canvas only what acts on
-   the selection; what describes the whole font is the Font window (FontWindow.jsx, plan 87 3.3), opened from the foot.
-   In Design, in order: "<letter> is drawn" with its resets; the picked letter's Layers (versions of it, plan 87 3.2b);
-   the Knot section with the Knot tool; the letter (its side-bearings and width, the Shape values it holds apart from the
-   font's, inside it its points and Tune); Transform; inside a letter History; the Font button. In Animate: Tracks and
-   Clip, then the parameters (a keyed one's slider writes a key at the playhead). `lab` is the screen's state.
+   the selection; what describes the whole font is the Font window (FontWindow.jsx, plan 87 3.3), opened from the file's
+   menu (plan 91 12.11). It follows the selected cell in the Font tab and the live glyph in an edit tab; with neither it
+   holds no glyph's panels (audit 2026-12-03). In Design, in order, Glyphs' palette first (plan 91 12.2, 12.4, 12.8):
+   Layers (LayersPanel.jsx, its height dragged against the rest, 12.3), in an edit tab Transformations
+   (TransformationsPanel.jsx) and on a stroke letter Stroke (StrokePanel.jsx); then the letter's section, titled by its
+   kind (Stroke letter or Outline letter, 12.6): Weight, Contrast and Width it holds apart from the font's, in an edit tab
+   Tune and Expand stroke; the Knot section with the Knot tool. The glyph's own numbers (L, R, W, its paths, points and
+   the distance between two) are the info boxes' under the letter (views/InfoBoxes.jsx, 12.10); Reset to generated and
+   Reset to spline are rows of the Tools menu. In Animate: Tracks and Clip, then the parameters (a keyed one's slider
+   writes a key at the playhead). `lab` is the screen's state.
    The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/. */
-import { Button, ButtonGroup, Dropdown, Input, LabeledControl, OptionRow, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControl, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import SectionSplit from '../editor/nav/SectionSplit.jsx'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
 import { EffectRow } from '../editor/shell/Properties.jsx'
 import { PARAMS, GROUPS } from './params.js'
-import { unicode } from './layout.js'
 import { newMotion, dropTrack } from './motion.js'
-import { MATRIX } from './letterState.js'
+import LayersPanel, { addLayer } from './LayersPanel.jsx'
+import TransformationsPanel from './TransformationsPanel.jsx'
+import StrokePanel from './StrokePanel.jsx'
 
 /* ENDS AND JOINS (plan 71 3.1, 3.2): three icon buttons in a row, as the Editor's stroke settings draw Join
    (ui/PopoverStroke.jsx); the ends take fxr's cap glyphs */
 export const ENDS = [['flat', 'cap-butt', 'Flat'], ['round', 'cap-round', 'Round'], ['square', 'cap-square', 'Square']]
-const JOINS = [['miter', 'join-miter', 'Miter'], ['round', 'join-round', 'Round'], ['bevel', 'join-bevel', 'Bevel']]
+export const JOINS = [['miter', 'join-miter', 'Miter'], ['round', 'join-round', 'Round'], ['bevel', 'join-bevel', 'Bevel']]
 export const Pick = ({ label, set, value, onChange }) => (
   <ButtonGroup layout="joined" variant="kolbox" ariaLabel={label} className="w-full" value={value} onChange={onChange}
     options={set.map(([v, icon, word]) => ({ value: v, label: <><IconLoader name={icon} size={16} /><span className="sr-only">{word}</span></> }))} />
@@ -92,97 +99,31 @@ export function NibsRows({ lab }) {
   ))
 }
 
-/* TRANSFORM (Glyphs' Transformations): a number typed and Enter applies it once, about the centre of what is picked */
-function TransformSection({ transform, align, inside }) {
-  const once = (m) => (n) => { if (n) transform(m(n)) }
-  const row = (label, lead, unit, m, rest = {}) => (
-    <LabeledControl variant="kolbox" horizontal label={label}>
-      <Field aria-label={label} lead={lead} trailing={unit} value="" placeholder={rest.placeholder ?? '0'} data-transform={label.toLowerCase()} onCommit={once(m)} />
-    </LabeledControl>
-  )
-  return (
-    <LabeledControlSection label={inside ? 'Transform points' : 'Transform'}>
-      <LabeledControl variant="kolbox" horizontal label="Scale">
-        <Field aria-label="Scale" trailing="%" value="" placeholder="100" data-transform="scale" onCommit={(n) => { if (n > 0) transform(MATRIX.scale(n / 100), n / 100) }} />
-      </LabeledControl>
-      {row('Rotate', null, '°', MATRIX.rotate)}
-      {row('Slant', null, '°', MATRIX.slant)}
-      <div className="flex gap-2">
-        <Button variant="kolbox" tone="secondary" iconLeft="flip-horizontal" className="min-w-0 flex-1" onClick={() => transform(MATRIX.flipH())} data-flip="h">Flip H</Button>
-        <Button variant="kolbox" tone="secondary" iconLeft="flip-vertical" className="min-w-0 flex-1" onClick={() => transform(MATRIX.flipV())} data-flip="v">Flip V</Button>
-      </div>
-      {align && (
-        <div className="flex gap-1" data-align>
-          {[['left', 'align-horizontal-left'], ['hcenter', 'align-horizontal-center'], ['right', 'align-horizontal-right'], ['top', 'align-vertical-top'], ['vcenter', 'align-vertical-center'], ['bottom', 'align-vertical-bottom']].map(([how, icon]) => (
-            <Act key={how} icon={icon} label={`Align ${how.replace('hcenter', 'centre').replace('vcenter', 'middle')}`} onClick={() => align(how)} data-align-to={how} />
-          ))}
-        </div>
-      )}
-    </LabeledControlSection>
-  )
-}
-
-/* THE LETTER'S LAYERS (plan 87 3.2b): its versions, the active one lit (drawn in the word and exported); a press makes one
-   active, the eye shows an inactive one faint behind, Duplicate starts another version from the active one */
-function LayersSection({ ch, ops }) {
-  return (
-    <LabeledControlSection label={`Layers of ${ch}`} end={<Act icon="copy" label={`Duplicate ${ch}'s layer`} onClick={ops.duplicate} data-layer-duplicate />}>
-      <div className="-mx-1.5 flex flex-col" data-layers={ch}>
-        {ops.list.map((l) => (
-          <OptionRow key={l.id} height={28} role="button" tabIndex={0} selected={l.active} className="group"
-            onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)}
-            onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ops.activate(l.id) } }}
-            data-layer={l.name} data-layer-active={l.active || undefined}
-            leadingLabelled leading={<Mark state={l.state} />} label={l.name}
-            trailing={(
-              <span className="flex items-center" onClick={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
-                {!l.active && <Act icon={l.ghost ? 'eye-on' : 'eye-off'} label={l.ghost ? `Hide ${l.name}` : `Show ${l.name} behind`} lit={l.ghost} onClick={() => ops.ghost(l.id)} data-layer-ghost={l.name} />}
-                {ops.list.length > 1 && <Act icon="trash" label={`Remove ${l.name}`} className="opacity-0 group-hover:opacity-100" onClick={() => ops.remove(l.id)} data-layer-remove={l.name} />}
-              </span>
-            )} />
-        ))}
-      </div>
-    </LabeledControlSection>
-  )
-}
-
 /* the Shape values a letter may hold apart from the font's (plan 87 3.1, built for review): empty, the font's */
 const OWN_SHAPE = ['weight', 'contrast', 'width']
 
 export default function RailSections({ lab }) {
-  const { depth, propTab, params, overrides, resetTo, target, focus, motion, setMotion, keyed, keyParam, edGlyph, edSel, hist, edUndo, edRedo, edGenerated, knotPick, nibs, openTune, expandStroke,
-    letterCh, letterNums, transform, align, layerOps, openFont } = lab
+  const { inside, kind, propTab, params, motion, setMotion, keyed, keyParam, edGlyph, knotPick, nibs, openTune, expandStroke,
+    letterCh, letterNums, layerOps } = lab
   const animate = propTab === 'animate'
-  const ov = target ? overrides[target] : null
   const setDuration = (n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))
-  const inside = depth === 'letter'
 
-  /* THE LETTER: its spacing and width (its own, over the font's side-bearing), the Shape values it holds apart from the
-     font's; inside it its points and Tune */
+  /* THE LETTER (12.6, audit 2026-12-03): one section titled by what the letter is, the Shape values it holds apart from
+     the font's; in an edit tab Tune and Expand stroke */
   const letter = !animate && letterNums && (() => {
-    const [a, b] = inside && edSel.length === 2 ? edSel.map((s) => { const [c, n] = s.split(':').map(Number); return edGlyph.contours[c]?.[n] }) : []
-    const dist = a && b ? Math.round(Math.hypot(a.x - b.x, a.y - b.y)) : null
     const n = letterNums
     return (
-      <LabeledControlSection label={`${letterCh} ${unicode(letterCh)}${inside && edGlyph.estimated ? ', estimated' : ''}`}>
-        <div className="grid grid-cols-3 gap-2" data-letter-numbers>
-          <Field lead="L" aria-label="Left side-bearing" value={String(n.lsb)} data-letter-lsb onCommit={n.setLsb} />
-          <Field lead="R" aria-label="Right side-bearing" value={String(n.rsb)} data-letter-rsb onCommit={n.setRsb} />
-          <Field lead="W" aria-label="Width" value={String(n.width)} data-letter-width onCommit={n.setWidth} />
-        </div>
+      <LabeledControlSection label={kind === 'stroke' ? 'Stroke letter' : 'Outline letter'}>
         {OWN_SHAPE.map((k) => {
           const mine = n.own[k]
           return (
-            <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label} data-own-row={k}>
+            <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label[0].toUpperCase() + PARAMS[k].label.slice(1)} data-own-row={k}>
               <Field aria-label={`${letterCh}'s own ${PARAMS[k].label}`} value={mine != null ? fmt(k, mine) : ''} placeholder={fmt(k, params[k])} data-own={k} onCommit={(v) => n.setShape(k, v)} />
               {mine != null && <Act icon="rotate-left" label={`${letterCh} takes the font's ${PARAMS[k].label}`} onClick={() => n.setShape(k, null)} data-own-reset={k} />}
             </LabeledControl>
           )
         })}
         {inside && <>
-          <LabeledControl variant="kolbox" horizontal label="Contours"><Value>{edGlyph.contours.length}</Value></LabeledControl>
-          <LabeledControl variant="kolbox" horizontal label="Points"><Value>{edGlyph.contours.reduce((s, c) => s + c.length, 0)}</Value></LabeledControl>
-          <LabeledControl variant="kolbox" horizontal label="Distance"><Value data-distance={dist ?? ''}>{dist ?? ''}</Value></LabeledControl>
           {/* TUNE (plan 72 3.2): the Editor's effect row (Tune, its glyph), with no eye or minus: it opens the mode on the letter */}
           <EffectRow icon="bezier" label="Tune" on onOpen={openTune} />
           {/* EXPAND STROKE (plan 73 7.1): the stroke as drawn, frozen to an outline with its points; gone once it is drawn */}
@@ -256,33 +197,19 @@ export default function RailSections({ lab }) {
   )
 
   if (animate) return animateRows
+  if (!letterCh) return null
+  /* Glyphs' palette, in its order (plan 91 12.10): Layers, Transformations, Stroke; then the letter's section and the
+     Knot. Layers' height is dragged against the panels under it (12.3, SectionSplit), kept across reloads. History and
+     Font settings left the rail (plan 91 12.11); the "<letter> is drawn" section's resets are the Tools menu's */
   return (
-    <>
-      {ov && (
-        <LabeledControlSection label={`${target} is drawn`}>
-          <div className="flex gap-2">
-            {ov.kind === 'outline' && ov.prev && <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" onClick={() => resetTo(target, 'spline')}>Reset to spline</Button>}
-            <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" onClick={() => resetTo(target, 'generated')}>Reset to generated</Button>
-          </div>
-        </LabeledControlSection>
-      )}
-      {letterCh && layerOps && <LayersSection ch={letterCh} ops={layerOps} />}
-      {knotSection}
-      {letter}
-      {letterCh && <TransformSection transform={transform} align={align} inside={inside && edSel.length > 0} />}
-      {inside && (
-        <LabeledControlSection label="History">
-          <div className="flex gap-2">
-            <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" disabled={!hist[focus]?.past.length} onClick={edUndo} data-undo>Undo</Button>
-            <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" disabled={!hist[focus]?.future.length} onClick={edRedo} data-redo>Redo</Button>
-            {edGenerated && <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" onClick={edGenerated}>Generated</Button>}
-          </div>
-        </LabeledControlSection>
-      )}
-      {/* THE FONT (plan 87 3.3): metrics, shape, spacing and nibs, the project, in their window */}
-      <LabeledControlSection>
-        <Button variant="kolbox" tone="secondary" iconLeft="settings-sliders" className="w-full" onClick={openFont} data-open-font>Font settings</Button>
-      </LabeledControlSection>
-    </>
+    <SectionSplit token="kol-type-layers">
+      {layerOps && <LayersPanel ch={letterCh} ops={layerOps} onAdd={() => lab.update((p) => addLayer(p, letterCh))} />}
+      <div data-rail-under-layers>
+        {inside && <TransformationsPanel lab={lab} />}
+        {inside && edGlyph.kind === 'stroke' && <StrokePanel lab={lab} />}
+        {letter}
+        {knotSection}
+      </div>
+    </SectionSplit>
   )
 }

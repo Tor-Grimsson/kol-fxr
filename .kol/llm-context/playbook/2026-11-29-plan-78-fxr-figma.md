@@ -46,3 +46,17 @@
   what: ctl/ab-white to KOL color/ab-white, 6 text styles to library equals (fxr/ui to ui/T7) and removed; rack/row-h 1U 139; fxr vars and kept styles described with their code lines; doc and 13 ctl vars marked waiting on util and kol-ds-ui
   note → util's doc collection is hidden from publishing, so it cannot be imported; scaled (0.6, 0.8) instances report their text as unstyled
   verify: style consumers 0 before each removal; live #/monitor rows 139 and 416; audit every page: 0 unstyled text outside instances, only the W1 master errors left
+
+[23:55 GMT, 2026-12-03] plan 92 2.1, Type and File redrawn from the code in fxr--kol
+  what: Type masters in section Type screen parts 210:9137 (Panels); Type 52:12 redrawn; Font tab as its own screen 231:3072 in new section 231:14158; File dock, glyph sizes, layer icons; Home glyph sizes; strip removed
+  note → swapping a kolbox Button icon size resets its IconLoader glyph to search: set the glyph again after every size swap
+  verify: audit 220 instances, 0 unlinked, 5 errors wait on his ruling (raw-label X/Y, list-no-gap x3); nesting 189 of 189; pictures 064, 065, 066
+[23:58 GMT, 2026-12-03] plan 92 2.1 last pass: Type switcher lit File, TypeDock pressed tile on fxr blue, LayersRow 24 (pitch 32), Layers chevron off at rest; pictures 064 to 066 replaced
+[00:33 GMT, 2026-12-04] plan 92 2.2, Deck and play screens drawn in fxr--kol, then a fix pass on his twelve points
+  what: masters in Deck and play parts 242:8590 (Panels): DeckNewSlide, DeckSlideRow, DeckSlideList, NotesBlock, TemplateStyleCard, DeckDock, DeckStage, RightRailTitle, TemplateTile, WindowNewSlide, WindowPreview, PresentBar, PresentCounter, PosterOutput; screens Deck 246:1973 and Deck, New slide 246:3829 in section Deck 246:1972; File, Play menu 246:3938, File, Preview 246:4469, File, Present 246:4931 in section File, play 246:3937
+  note → a Button kolbox `icon glyph` swap replaces its 16 IconLoader with the raw 24 glyph: resize it, or swap in an IconLoader and set its glyph
+  note → the Figma call limit ended the pass: tune glyph, tab row offset and the audit re-run are not done
+  verify: pictures 067 to 071 replaced; first audit run failed section-style on the new sections and master-off-master-page on Panels
+[00:34 GMT, 2026-12-04] plan 92 2.2 second pass: tune glyph 16, tab row at 52, clips on DeckSlideRow selected and PresentCounter, section strokes off; Figma call limit hit again before the section fills, audits and pictures
+[00:59 GMT, 2026-12-04] plan 92 2.2 closed: section fills on doc/section, PresentBar glyphs 16, Panels section grown to hold its doc frame, Rule renamed divider; audit 0 errors but DeckSlideRow selected oq/40 (waits on his ruling); invalid 0/0; nesting 32 of 32; pictures 067 to 071 retaken
+[01:07 GMT, 2026-12-04] plan 92 closing pass: poster tagline at built y 330, Preview head glyphs and Background glyphs as 16 IconLoaders, Background first segment pressed as the library draws it; SelectionBox X and Y left as text (LabeledControl min 24 high, 10 Medium); audit 38 instances, one settled error; pictures 067, 068, 070, 071 retaken

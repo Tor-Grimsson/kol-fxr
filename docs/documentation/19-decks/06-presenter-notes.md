@@ -3,7 +3,7 @@ title: Presenter notes
 type: reference
 status: draft
 updated: 2026-12-03
-description: "Presenter notes: the rail under the canvas, kept on the slide, shown in Present's notes view; its height dragged and kept."
+description: "Presenter notes: a dark rounded block under the slide at its width, kept on the slide, shown in Present's notes view; its height dragged by the grab bar and kept."
 tags:
   - project/kol-fxr
   - editor/screen
@@ -22,16 +22,16 @@ related:
 
 | Rule | Value |
 |---|---|
-| Where | A rail under the canvas, the slide on screen's notes |
+| Where | A dark rounded block under the slide, the slide's width, the slide on screen's notes; empty it reads "Add presenter notes..." |
 | Kept | On the slide as `notes`, saved with the deck |
 | Shown | In Present's notes view (N while presenting) |
-| Height | 120 to start; its top edge dragged, a double press puts it back; kept across reloads |
+| Height | 96 to start; the grab bar above it dragged, a double press puts it back; kept across reloads |
 | Undo | A spell of typing is one step |
 
 ## Build notes
 
 | File | Holds |
 |---|---|
-| `src/deck/DeckScreen.jsx` | `NotesRail` |
+| `src/deck/DeckScreen.jsx` | `NotesBlock` |
 | `src/editor/app/RailResize.jsx` | `useRailResize(token, 'bottom')`: the handle on the top edge |
 | `src/editor/kolbox.css` | `--kol-kolbox-notes-h`, `-snap`, `-step` |

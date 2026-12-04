@@ -205,5 +205,27 @@ function orient(rings) {
   return signedArea(big) >= 0 ? rings : rings.map(reverseContour)
 }
 
+/* COMBINE (plan 91 12.4, Glyphs' Transformations' last row): union, subtract and intersect of a letter's closed paths,
+ * the ones the selection touches (else all of them), by paper's own boolean geometry; subtract takes every later path
+ * from the first. The result's rings take the first path's place, the other paths stay. Two closed paths at least, else
+ * the contours come back as they were */
+export function combineContours(contours, sel, op) {
+  const touched = sel?.length ? new Set(sel.map((k) => Number(k.split(':')[0]))) : null
+  const idx = contours.map((c, i) => i).filter((i) => (!touched || touched.has(i)) && !contours[i][0]?.open && contours[i].length > 2)
+  if (idx.length < 2) return contours
+  ensurePaper()
+  const items = idx.map((i) => paper.PathItem.create(contourToD(contours[i])))
+  let item = items[0]
+  const verb = { union: 'unite', subtract: 'subtract', intersect: 'intersect' }[op]
+  for (const next of items.slice(1)) { const r = item[verb](next, { insert: false }); item.remove(); next.remove(); item = r }
+  try {
+    const rings = (item.className === 'CompoundPath' ? item.children : [item]).filter((p) => p.segments?.length >= 2)
+      .map((p) => pathToRing(p).map((n) => ({ x: Math.round(n.x * 100) / 100, y: Math.round(n.y * 100) / 100, hin: n.in, hout: n.out })))
+    const out = []
+    contours.forEach((c, i) => { if (i === idx[0]) out.push(...rings); else if (!idx.includes(i)) out.push(c) })
+    return out
+  } finally { item.remove() }
+}
+
 setUnite(uniteContours)
 setSweep(sweepStrokes)

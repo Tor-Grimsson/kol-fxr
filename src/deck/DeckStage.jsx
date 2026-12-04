@@ -122,7 +122,8 @@ export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect,
   const picked = doc.layers.filter((l) => selectedIds.includes(l.id) && l.id !== editing)
 
   return (
-    <div className="relative" style={{ width: SLIDE_W * z, height: SLIDE_H * z, cursor: tool === 'select' ? undefined : 'crosshair' }}
+    /* the slide's corners rounded 8, as Figma Slides' (plan 91 10.1, measured) */
+    <div className="relative overflow-hidden rounded-[var(--kol-radius-8)]" style={{ width: SLIDE_W * z, height: SLIDE_H * z, cursor: tool === 'select' ? undefined : 'crosshair' }}
       onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} data-deck-slide>
       <div ref={box} style={{ width: SLIDE_W, height: SLIDE_H, zoom: z }}>
         <SlideRenderer doc={shown}>

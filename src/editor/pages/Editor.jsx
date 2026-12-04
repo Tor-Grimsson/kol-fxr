@@ -33,6 +33,7 @@ import LayersList, { collapseAllLayers } from '../shell/layers/LayersList.jsx'
 import LayerMenuHost, { pointAnchor } from '../shell/layers/LayerMenu.jsx'
 import { TuneRail, TuneStage } from '../shell/tune/TuneMode.jsx'
 import { useTune } from '../shell/tune/store.js'
+import PlayHost from '../play/play.jsx'
 
 /* Editor (plan 4.2): the Shell with Editor lit; LeftRail editor (the file header, Pages, the Layers tree), the engine's
    own canvas with the tool dock over it, RightRail editor (../editor/Properties.jsx). State and every write are the
@@ -43,7 +44,8 @@ setSettingsStore(hostStore('kolbox-editor'))
 
 /* the type icon of a Layers row, by the layer's real type (the engine's LayerStack map, then by meaning): a shape by its
    kind, a boolean by its operation, a photo by its source, a generative layer (loop, misc) as sparkles */
-const TYPE_ICONS = { frame: 'maximize', background: 'square', pattern: 'ptrn-dot', photo: 'image', text: 'type', group: 'layers', bool: 'boolean-unite', path: 'pen', loop: 'sparkles', misc: 'sparkles', kinetic: 'type' }
+/* a frame is Figma's # (audit 2026-12-03, image 26: KOL's `hash`) */
+const TYPE_ICONS = { frame: 'hash', background: 'square', pattern: 'ptrn-dot', photo: 'image', text: 'type', group: 'layers', bool: 'boolean-unite', path: 'pen', loop: 'sparkles', misc: 'sparkles', kinetic: 'type' }
 const SHAPE_ICONS = { logo: 'shapes', rect: 'rectangle', ellipse: 'circle', triangle: 'triangle', polygon: 'polygon', star: 'star', line: 'line', flatten: 'vector-nodes' }
 const iconFor = (l) => {
   if (l.type === 'shape') return SHAPE_ICONS[l.kind ?? 'logo'] ?? 'rectangle'
@@ -385,7 +387,7 @@ function Screen() {
       )}
       right={docked && (
         <RailResize token="kol-kolbox-rail-right" side="right">
-          <RailTop.Provider value={<RightRailTop zoom onPreview={openOutputWindow} onExport={() => onWindow('export')} />}>{rightRail}</RailTop.Provider>
+          <RailTop.Provider value={<RightRailTop zoom play onPreview={openOutputWindow} onExport={() => onWindow('export')} />}>{rightRail}</RailTop.Provider>
         </RailResize>
       )}
       canvasFooter={!hidden && timelineUp && <EditorTimeline withTransport={layout.transport} />}
@@ -397,6 +399,8 @@ function Screen() {
       {/* the engine's own canvas: its rulers and frame (its aspect tag hidden, index.css), in its dark tokens; `.kol-design-editor` is the root
           class its sheet scopes to; `.kol-editor-canvas` is the real shell's canvas cell, which the engine's View › Zoom
           In and Out find to zoom about its centre (CanvasArea's zoomBy), so the menu rows zoom as ⌘= and ⌘- do */}
+      {/* plan 91 W9: Present and Preview, their keys from the canvas (../play/play.jsx) */}
+      <PlayHost />
       <div data-theme="dark" className="kol-design-editor kol-editor-canvas relative h-full">
         {/* the engine's canvas parts draw kolbox's look (R2: the one selection drawing), apps/kolbox included */}
         <VariantContext.Provider value="kolbox"><CanvasArea /></VariantContext.Provider>
@@ -430,8 +434,8 @@ function Screen() {
   )
 }
 
-/* the real editor's draft (round 4, W9): autosaved to the engine's own slot (`kol.editor.draft`), offered back with
-   "Restore your last canvas?" when the editor mounts again, after a move or a reload */
+/* the real editor's draft (round 4, W9): autosaved to the engine's own slot (`kol.editor.draft`), read back without asking
+   when the editor mounts again, after a move or a reload (plan 91 7.1) */
 export default function Editor() {
   return (
     <Providers layerModel frames>

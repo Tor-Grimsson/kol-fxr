@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { findLayerDeep, pathD, rowLabelForLayer, setHoverLayer, shapeOutlineD, useComposeState, useHoverLayer } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { openLayerMenu } from './LayerMenu.jsx'
 import { Button, IconToggle, Input, TreeRow } from '@kolkrabbi/kol-component'
+import { isTyping, matchCombo } from '../../state/keymap.js'
 
 /* The Layers list (round 4, W1), the real LayerStack's behaviour (design-editor compose/LayerStackView.jsx) on kolbox's
    ListRow: the Canvas root row with its chevron, every layer one step inside it, a container's children one more, top
@@ -11,13 +12,22 @@ import { Button, IconToggle, Input, TreeRow } from '@kolkrabbi/kol-component'
    cmd click adds to or takes from the selection; double click renames in place (Enter or leaving the field commits,
    Escape cancels, an emptied name falls back to the type label); a right click opens the layer's menu (LayerMenu.jsx).
    THE DRAG is below (R5): into and out of frames and groups, and the z-order. Rows sit 8 apart (the file's LeftRail).
-   Chevrons are focus chrome, as the real ones: hidden until the pointer is in the list. Under the rows, while two or
+   Chevrons show at rest, as Figma's (audit 2026-12-03). Under the rows, while two or
    more layers are selected, the real stack's own Group N button (its tooltip "Group N selected layers"). */
 const CONTAINERS = ['group', 'bool']
-/* the Layers header's collapse-all (W19.4): every group in the list closes; the Canvas root stays open, so the top
-   level still shows (decided for review) */
+/* the Layers header's collapse-all (W19.4): every frame and group in the list closes (plan 91 6.3: frames too, Figma's
+   "Collapse layers"), so the top level still shows. ⌥L (Alt+L) presses it, as Figma's */
 const COLLAPSE_ALL = 'kolbox:layers-collapse-all'
+export const COLLAPSE_LAYERS_COMBO = 'Alt+L'
 export const collapseAllLayers = () => window.dispatchEvent(new CustomEvent(COLLAPSE_ALL))
+/* IS ANY LAYER OPEN IN THE LIST (plan 91 6.3): the head draws its collapse button only then, as Figma's */
+let anyOpen = false
+const watchers = new Set()
+const setAnyOpen = (v) => { if (v !== anyOpen) { anyOpen = v; watchers.forEach((f) => f()) } }
+export const useLayersOpen = () => useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f) }, () => anyOpen)
+/* the layers closed in the list outlive the list (audit 2026-12-03, 6.2): folding the Layers section unmounts the list,
+   and its state with it, so a frame closed before the fold came back open; the list starts from this and writes it back */
+let keptShut = new Set()
 const isContainer = (l) => CONTAINERS.includes(l.type) && Array.isArray(l.children)
 
 /* A PATH'S ROW SHOWS ITS SHAPE (plan 59 5.1, his "shape as layer thumb, not pen tool icon"): a path or a shape draws
@@ -62,7 +72,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
       onPointerEnter={() => setHoverLayer(layer.id)}
       onPointerLeave={() => setHoverLayer(null)}
       data-hover={hovered || undefined}
-      className={`group/row relative rounded-control ${tinted && !selected ? 'bg-hover' : ''} ${drag.dragging === layer.id ? 'opacity-40' : ''}
+      className={`group/row relative rounded-control ${tinted && !selected ? 'rounded-none! bg-(--fxr-layer-tint) shadow-[0_-8px_0_var(--fxr-layer-tint)]' : ''} ${drag.dragging === layer.id ? 'opacity-40' : ''}
         ${drop === 'above' ? 'before:absolute before:inset-x-1 before:-top-px before:z-10 before:h-0.5 before:bg-accent' : ''}
         ${drop === 'below' ? 'after:absolute after:inset-x-1 after:-bottom-px after:z-10 after:h-0.5 after:bg-accent' : ''}
         ${drop === 'into' ? 'outline-1 -outline-offset-1 outline-accent outline-solid' : ''}`}
@@ -70,7 +80,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
       {renaming ? (
         /* the field in the row's own place: the lead kept, the name a field; its keys stop here (no tool key, no
            canvas verb sees them) */
-        <div className="flex h-6 items-center gap-2 rounded-control bg-field pr-2" style={{ paddingLeft: `calc(var(--kol-spacing-1-5) + ${depth} * var(--spacing-6))` }}>
+        <div className="flex h-6 items-center gap-2 rounded-control bg-field pr-2" style={{ paddingLeft: `calc(var(--kol-spacing-1) + ${depth} * var(--spacing-6))` }}>
           <span className="relative h-4 w-8 shrink-0">{outline ? <OutlineGlyph layer={layer} d={outline} className="absolute top-0 right-0" /> : <Icon name={iconFor(layer)} className="absolute top-0 right-0" />}</span>
           <Input
             variant="bare"
@@ -100,7 +110,11 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
           onToggle={onToggle}
           active={selected}
           dimmed={hidden}
-          className={hovered ? 'bg-field' : ''}
+          /* audit 2026-12-03 (images 18, 20, 26, re-measured antialiased): the name at KOL's row weight (450, also the
+             selected one's), the selected row Figma's selected fill (59 67 94; `--fxr-accent-selected` 57 67 96), its
+             bottom square when its open children carry the tint below it */
+          className={`h-6! [--kol-tree-row-title-weight:var(--kol-ui-row-weight)] [--kol-tree-row-field:var(--fxr-accent-selected)] ${selected && open ? 'rounded-b-none!' : ''} ${hovered ? 'bg-field' : ''}`}
+          style={{ paddingLeft: `calc(${depth} * var(--kol-spacing-6))` }}
           onClick={(e) => (e.shiftKey || e.metaKey ? toggleSelection(layer.id) : select(layer.id))}
           onDoubleClick={() => setRenaming(true)}
           trailing={<span className="w-10 shrink-0" />}
@@ -108,7 +122,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
       )}
       {!renaming && outline && (
         /* the glyph in TreeRow's type place: the lead (36 wide, the 16 glyph at its right) after the row's indent */
-        <span className={`pointer-events-none absolute top-2 ${selected ? 'text-text' : 'text-oq-48'} ${hidden ? 'opacity-40' : ''}`} style={{ left: `calc(var(--kol-spacing-2) + ${depth} * var(--kol-spacing-6) + 20px)` }}>
+        <span className={`pointer-events-none absolute top-1 ${selected ? 'text-text' : 'text-oq-48'} ${hidden ? 'opacity-40' : ''}`} style={{ left: `calc(${depth} * var(--kol-spacing-6) + 20px)` }}>
           <OutlineGlyph layer={layer} d={outline} />
         </span>
       )}
@@ -130,14 +144,17 @@ export default function LayersList({ iconFor }) {
   const { layers, selectedIds, reparentLayer, groupLayers, placeLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
   /* frames are not grouped (C1) */
   const picked = selectedIds.filter((id) => id !== 'canvas' && layers.find((l) => l.id === id)?.type !== 'frame')
-  const [shut, setShut] = useState(() => new Set())
+  const [shut, setShut] = useState(() => keptShut)
+  useEffect(() => { keptShut = shut }, [shut])
   const toggle = (id) => setShut((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const all = useRef([]); all.current = layers
   useEffect(() => {
-    const ids = (list, out = []) => { for (const l of list) if (isContainer(l)) { out.push(l.id); ids(l.children, out) } return out }
+    const ids = (list, out = []) => { for (const l of list) { if (l.type === 'frame') out.push(l.id); if (isContainer(l)) { out.push(l.id); ids(l.children, out) } } return out }
     const on = () => setShut(new Set(ids(all.current)))
+    const key = (e) => { if (!isTyping(e) && matchCombo(e, COLLAPSE_LAYERS_COMBO)) { e.preventDefault(); on() } }
     window.addEventListener(COLLAPSE_ALL, on)
-    return () => window.removeEventListener(COLLAPSE_ALL, on)
+    window.addEventListener('keydown', key)
+    return () => { window.removeEventListener(COLLAPSE_ALL, on); window.removeEventListener('keydown', key) }
   }, [])
 
   /* THE DRAG (R5, his "nothing pushes inside layer"), on pointer events with capture: a press on a row and 4 px of travel
@@ -242,12 +259,15 @@ export default function LayersList({ iconFor }) {
   parentOf.current = new Map()
   /* the page's frames: a frame's layers draw under its row (C1) */
   const frameIds = new Set(layers.filter((l) => l.type === 'frame').map((l) => l.id))
+  /* a row is open when it has rows under it and they show (plan 91 6.3) */
+  let opened = false
   const rows = (list, depth, parentId, frameId = null) => [...list].reverse().flatMap((l) => {
     /* top level: a frame's layers are listed under the frame, not here */
     if (parentId == null && frameId == null && frameIds.has(l.frameId)) return []
     parentOf.current.set(l.id, parentId)
     const framed = l.type === 'frame' ? layers.filter((m) => m.frameId === l.id) : null
     const kids = isContainer(l) ? l.children : framed
+    if (kids?.length && !shut.has(l.id)) opened = true
     return [
       <LayerRow
         key={l.id}
@@ -265,9 +285,17 @@ export default function LayersList({ iconFor }) {
     ]
   })
 
+  const list = rows(layers, 0, null)
+  useEffect(() => { setAnyOpen(opened) })
+  useEffect(() => () => setAnyOpen(false), [])
   return (
-    <div ref={listRef} className="flex flex-col gap-2 [&_span[role=button]]:opacity-0 [&_span[role=button]]:transition-opacity hover:[&_span[role=button]]:opacity-100" data-layers-list>
-      {rows(layers, 0, null)}
+    /* plan 91 6.4 (Figma measured): rows 24 high, 8 apart and 8 in from both edges of the rail, the name at 450, the
+       first row's middle 40 under the title's; the row's own 8 lead is the list's inset (TreeRow's style above) */
+    /* audit 2026-12-03 (6.4, images 20, 26): a parent's chevron shows at rest, as Figma's; the children of the selected
+       row carry Figma's lighter tint (52 57 76: the selected fill at 60% on the rail), unbroken through the 8 between
+       rows (each tinted row's shadow fills the gap above it) */
+    <div ref={listRef} className="flex flex-col gap-2 px-2 pt-1 [--fxr-layer-tint:color-mix(in_srgb,var(--fxr-accent-selected)_60%,transparent)]" data-layers-list>
+      {list}
       {picked.length >= 2 && (
         <div className="relative mt-3 pt-3 before:absolute before:-inset-x-4 before:top-0 before:h-px before:bg-border">
           <Button variant="kolbox" iconLeft="layers" onClick={() => groupLayers(picked)}>Group {picked.length}</Button>

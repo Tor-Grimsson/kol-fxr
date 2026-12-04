@@ -5,7 +5,9 @@
        coverSvg, deck: { slides: [{ id, doc, name?, notes?, section? }], fonts? } }
    in the `preset` slot; `doc` is a slide document (./slideDoc.js). The cover is slide 1 as SVG, without fonts. A new
    deck starts with one blank slide. Plan 89 W2 adds, all optional (./deckOps.js): a slide's `name`, its presenter
-   `notes`, `section` (a section starts at that slide), and the deck's `fonts` (Template style's two voices). */
+   `notes`, `section` (a section starts at that slide), and the deck's `fonts` (Template style's two voices). Plan 91
+   10.2 and 10.3 add `from` (the set New slide's plus adds from, ./sets.js) and `set` (true: the deck is one of his sets,
+   saved by "Save as a set"; a file like any deck, so it lists, versions and syncs as one). */
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'
 import { getLibrarySession } from '../editor/library/libraryApi.js'
 import { recordVersion } from '../editor/files/versions.js'
@@ -20,14 +22,15 @@ const push = (op) => { const s = getLibrarySession(); if (s) s.backend.push(op).
 
 export const findFile = (id) => files().find((f) => f.id === id)
 export const countFiles = () => files().length
+export const setFiles = () => files().filter((f) => f.deck.set)
 
 /* a new deck: one blank slide */
 export const newDeck = (name, id = newId('deck')) => ({ id, name, slides: [{ id: newId('slide'), doc: clone(BLANK_LAYOUT.doc) }] })
 /* the deck a file holds: its id and name are the file's */
-export const deckOf = (f) => ({ id: f.id, name: f.name || 'Untitled', slides: f.deck.slides, ...(f.deck.fonts ? { fonts: f.deck.fonts } : {}) })
+export const deckOf = (f) => ({ id: f.id, name: f.name || 'Untitled', slides: f.deck.slides, ...(f.deck.fonts ? { fonts: f.deck.fonts } : {}), ...(f.deck.from ? { from: f.deck.from } : {}), ...(f.deck.set ? { set: true } : {}) })
 
 /* a deck as a new file's spec (Home's Create, and saveDeck) */
-export const fileSpec = (d) => ({ mode: MODE, intent: 'whole', aspect: '16:9', layers: [], palette: null, name: d.name, ...(d.slides[0] ? { coverSvg: slideToSvg(d.slides[0].doc) } : {}), deck: { slides: d.slides, ...(d.fonts ? { fonts: d.fonts } : {}) } })
+export const fileSpec = (d) => ({ mode: MODE, intent: 'whole', aspect: '16:9', layers: [], palette: null, name: d.name, ...(d.slides[0] ? { coverSvg: slideToSvg(d.slides[0].doc) } : {}), deck: { slides: d.slides, ...(d.fonts ? { fonts: d.fonts } : {}), ...(d.from ? { from: d.from } : {}), ...(d.set ? { set: true } : {}) } })
 
 /* one deck written into the library (new or in place), then pushed to the account; the copy it replaces is kept as a
    version first (one every few minutes, files/versions.js) */

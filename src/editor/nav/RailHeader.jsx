@@ -3,13 +3,13 @@
    (kol-theme `.kol-rail-header--kolbox` and its title, sub and meta rules) rewritten as utilities on kolbox's tokens.
    A `leading` slot, the title, the `subtitle`, the actions; 16 in. `size` md the plain header: 48 high, the title on the
    label size at the title weight, the subtitle a quiet mono 10 / 14 meta at the right. sm the document header (Figma's
-   file header, 240 by 65): the title row 22 at 13 down on 13 / 22, the subtitle a line 5 under it (12 / 16, muted),
-   9 under that; 8 right, the actions 8 down. A split button in the sm title (the editor's file name) takes the title's
+   file header, 240 by 64, image 67 re-measured in the audit 2026-12-03): the title row 22 at 13 down on 13 / 22, the
+   subtitle a line 5 under it (12 / 16, muted), 8 under that; 8 right, the actions 8 down. A split button in the sm title (the editor's file name) takes the title's
    type, as KOL's descendant rule gave it. */
 export default function RailHeader({ title, subtitle, actions, leading, size = 'md', className = '' }) {
   const sm = size === 'sm'
   return (
-    <div className={`flex ${sm ? 'items-start gap-2 pt-[13px] pb-[9px] pr-2 pl-4' : 'h-12 items-center gap-2 px-4'} ${className}`.trim()} data-rail-header>
+    <div className={`flex ${sm ? 'items-start gap-2 pt-[13px] pb-2 pr-2 pl-4' : 'h-12 items-center gap-2 px-4'} ${className}`.trim()} data-rail-header>
       {leading}
       {sm ? (
         <span className="flex! h-auto! min-w-0 flex-1 flex-col">

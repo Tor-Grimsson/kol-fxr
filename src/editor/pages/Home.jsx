@@ -486,7 +486,8 @@ function Screen() {
   const homeMenu = [
     SPACES.filter((r) => !FILE_SCREENS.has(r.value)).map((r) => ({ label: r.label, icon: r.icon, run: () => { window.location.hash = `#${r.to ?? r.value}` } })),
     [{ label: 'Docs', icon: 'book-open', run: () => { window.location.href = '/docs/' } }, { label: 'Landing', icon: 'home-01', run: () => { window.location.hash = '#/home/start' } }],
-    [{ label: 'Settings…', icon: 'nav-settings', shortcut: '⌘,', run: () => openSettings() }],
+    /* the last group text-only, its label on the icon column's left edge, as Figma's Settings and Log out (images 5, 9) */
+    [{ label: 'Settings…', shortcut: '⌘,', run: () => openSettings() }],
   ]
   return (
     <CatalogPage variant="kolbox"
@@ -511,6 +512,14 @@ function Screen() {
               <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>
             </span>
             <Menu variant="kolbox" aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
+              /* plan 91 4.1, inline until KOL's ticket, Figma's Create menu measured: 208 wide at least, radius 13; rows 40,
+                 radius 6, the icon in a 24 column 8 in, the label 8 after it (48 from the edge); the lines 7 clear above
+                 and below */
+              minWidth={208} panelClassName="[--kol-menu-r:var(--kol-radius-13)] [--kol-menu-row-h:40px] [--kol-menu-row-r:var(--kol-radius-6)] [--kol-menu-rule-my:7px] [&_.kol-menu-lead-icon]:w-6 [&_.kol-menu-row[data-active]]:bg-(--fxr-accent-selected)! [&_.kol-menu-row[data-active]]:text-text!"
+              /* audit 2026-12-03, inline until KOL's ticket: the lit row is Figma's dim selected fill (image 12: 59 67 94 on
+                 the menu's 30; `--fxr-accent-selected` 57 67 96), not kolbox's solid accent, which swallowed the blue file
+                 tile. The header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
+              offset={({ rects: { reference: r } }) => ({ mainAxis: 4 + Math.round(r.y + r.height) - (r.y + r.height), crossAxis: Math.round(r.x) - r.x })}
               /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
               groups={[[
                 { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create },
@@ -522,6 +531,7 @@ function Screen() {
                 { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck },
               ],
                 /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
+                /* the three as one group, as before plan 91 4.1 (audit 2026-12-03: no line Figma lacks) */
                 [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
             <Button variant="kolbox" tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>
             <span ref={adjustRef} className="flex">

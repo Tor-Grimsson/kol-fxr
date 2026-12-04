@@ -46,11 +46,11 @@ assert.ok(Math.abs(oy) > 1, `turned nib edge leaves the normal (${ox}, ${oy})`)
 // With no nib anywhere, the five samples draw as they did before plan 71 (their path data, hashed)
 const samples = SAMPLES.map(([, text, over]) => [...text].map((ch) => [ch, canDraw(ch) ? buildGlyph(ch, { ...defaults(), ...over }).d : null]))
 // (re-pinned with plan 87: the defaults became Dylgjur's and h, e and l took its forms; the 9 letters left alone hash as
-// they did at the old defaults, below)
+// they did at the old defaults, below; all three hashes re-pinned with plan 91 12.1, the 26 drawn again over Dylgjur's)
 const SAMPLES_HASH = createHash('sha256').update(JSON.stringify(samples)).digest('hex')
-assert.equal(SAMPLES_HASH, 'bcc3b97e934521f83e5ad01519107bd6f3fd7521e3368a2dcabf827b8b524a98', 'samples unchanged')
+assert.equal(SAMPLES_HASH, '35b791f5a5c063edbcab4abceffec1edb11e2911817130f60aac901b0bdf3311', 'samples unchanged')
 const OLD = { ascender: 800, capHeight: 700, xHeight: 500, descender: -200, overshoot: 10, weight: 90, contrast: 0.3, width: 1, roundness: 0.6, arch: 0.7, aperture: 0.5, slant: 0, nibW: 30, nibH: 15, nibA: 45, sidebearing: 50 }
-assert.equal(createHash('sha256').update(JSON.stringify([...'nimubpdqc'].map((ch) => [ch, buildGlyph(ch, OLD).d]))).digest('hex'), 'e118c91b5f3fec802a0328b4c393f973efa49d4dfbe020008c34c9dce37e9fee', 'n i m u b p d q c unchanged at the defaults before plan 87')
+assert.equal(createHash('sha256').update(JSON.stringify([...'nimubpdqc'].map((ch) => [ch, buildGlyph(ch, OLD).d]))).digest('hex'), '4fe213c3324abfaa24efe4d22400374ce0a75c8f5aab04d9dc415b3924709e16', 'n i m u b p d q c unchanged at the defaults before plan 87')
 
 // Fixtures: the l and h as they were before plan 87 gave them Dylgjur's forms (an upright stem; the n with its stem to the
 // ascender), kept as overrides so the ends, corners and nib below are measured on the same simple lines as before
@@ -138,7 +138,7 @@ assert.ok(!ro.some((n) => Math.abs(n.x - mPt.x) < 0.01 && Math.abs(n.y - mPt.y) 
 // the samples hash as before plan 71's W3 (the samples' hash above ran with it set too); the letters' hash re-pinned
 // with plan 87, now 26
 const LETTERS_HASH = createHash('sha256').update(JSON.stringify(DRAWABLE().map((ch) => [ch, buildGlyph(ch, p).d]))).digest('hex')
-assert.equal(LETTERS_HASH, '05a0ef087689bc23e04f1d2011ccaed4a894ae89550fddf7e2e78ae44755a699', '26 letters unchanged')
+assert.equal(LETTERS_HASH, '955fc77968baf11e57b7f8620a98269e15463e82ee2bfe44ede78b8ce399d2b8', '26 letters unchanged')
 // a flat nib 100 wide at 45° crosses the edges of o and e; the outline handed on has 0 self-intersections
 const crossings = (d) => { const it = paper.PathItem.create(d); const n = it.getCrossings().length; it.remove(); return n }
 const flatP = { ...OLD, nib: true, nibW: 100, nibH: 0, nibA: 45 } // at the defaults before plan 87, where the o's edges still cross

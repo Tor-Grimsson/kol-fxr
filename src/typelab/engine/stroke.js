@@ -13,12 +13,64 @@ import { spiroToArcs } from 'spiro'
  * drawn skeleton can make — then a Catmull-Rom spline through the same
  * points takes over, so a letter never breaks. */
 export function spiroCubics(knots, closed) {
+  if (isBezier(knots)) return bezierCubics(knots, closed)
   const arcs = spiroToArcs(knots.map((k) => ({ x: k.x, y: k.y, type: k.type || 'g4' })), closed)
   const cubics = arcs.map((a) => (Math.abs(a.bend || 0) < 1e-9
     ? [{ x: a.x0, y: a.y0 }, null, null, { x: a.x1, y: a.y1 }]
     : a.toCubicBezier()))
   const finite = cubics.every((c) => c.every((q) => !q || (Number.isFinite(q.x) && Number.isFinite(q.y))))
   return finite ? cubics : catmullCubics(knots, closed)
+}
+
+/* A BEZIER LINE (plan 91 12.6): a centre line edited on its points carries its handles on every knot (`hin`, `hout`,
+ * null where the segment is straight); its cubics are those handles, not spiro's */
+export const isBezier = (knots) => knots.some((k) => k.hin !== undefined || k.hout !== undefined)
+function bezierCubics(knots, closed) {
+  const n = knots.length, P = (q) => ({ x: q.x, y: q.y })
+  return Array.from({ length: closed ? n : n - 1 }, (_, i) => {
+    const p = knots[i], q = knots[(i + 1) % n]
+    return p.hout || q.hin ? [P(p), P(p.hout || p), P(q.hin || q), P(q)] : [P(p), null, null, P(q)]
+  })
+}
+/* for the pen's two edges, solved by spiro: each curved segment split in four (de Casteljau, the line unchanged), so the
+ * edges follow the curve between the knots; a knot's type says how its two sides meet (a line into a curve is spiro's
+ * 'right', a curve into a line its 'left'); a width or nib a knot holds of its own runs on to the next */
+const lerpP = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+function densify({ knots, closed }, width) {
+  const cubics = bezierCubics(knots, closed)
+  const n = knots.length, out = []
+  const typeAt = (i) => {
+    if (!closed && i === 0) return 'open'
+    if (!closed && i === n - 1) return 'open_end'
+    const a = cubics[(i - 1 + cubics.length) % cubics.length], b = cubics[i % cubics.length]
+    const lineIn = !a[1], lineOut = !b[1]
+    if (lineIn && lineOut) return 'corner'
+    if (lineIn) return 'right'
+    if (lineOut) return 'left'
+    const u = [a[3].x - a[2].x, a[3].y - a[2].y], v = [b[1].x - b[0].x, b[1].y - b[0].y]
+    const cross = u[0] * v[1] - u[1] * v[0], dot = u[0] * v[0] + u[1] * v[1]
+    return dot > 0 && Math.abs(cross) <= 0.02 * Math.hypot(...u) * Math.hypot(...v) ? 'g4' : 'corner'
+  }
+  const pw = (k, c, t) => k.w ?? width(unitTan(c, t), k)
+  cubics.forEach((c, i) => {
+    const a = knots[i], b = knots[(i + 1) % n]
+    const { hin: _i, hout: _o, ...own } = a
+    out.push({ ...own, x: a.x, y: a.y, type: typeAt(i) })
+    if (!c[1]) return
+    const own2 = a.w != null || b.w != null, nibs = a.nib || b.nib
+    for (const t of [0.25, 0.5, 0.75]) {
+      const q = bezPoint(c, t)
+      out.push({ x: q.x, y: q.y, type: 'g4', ...(own2 && { w: pw(a, c, 0) + (pw(b, c, 1) - pw(a, c, 0)) * t }), ...(nibs && a.nib && b.nib && { nib: lerpNib(a.nib, b.nib, t) }) })
+    }
+  })
+  if (!closed) { const { hin: _i, hout: _o, ...own } = knots[n - 1]; out.push({ ...own, type: typeAt(n - 1) }) }
+  return { knots: out, closed }
+}
+const bezPoint = ([p0, c1, c2, p1], t) => { const ab = lerpP(p0, c1, t), bc = lerpP(c1, c2, t), cd = lerpP(c2, p1, t); return lerpP(lerpP(ab, bc, t), lerpP(bc, cd, t), t) }
+const unitTan = ([p0, c1, c2, p1], t) => {
+  const d = c1 ? [3 * (1 - t) ** 2 * (c1.x - p0.x) + 6 * (1 - t) * t * (c2.x - c1.x) + 3 * t * t * (p1.x - c2.x), 3 * (1 - t) ** 2 * (c1.y - p0.y) + 6 * (1 - t) * t * (c2.y - c1.y) + 3 * t * t * (p1.y - c2.y)] : [p1.x - p0.x, p1.y - p0.y]
+  const l = Math.hypot(...d) || 1
+  return [d[0] / l, d[1] / l]
 }
 
 /* Fallback: centripetal-free Catmull-Rom; a corner (or curve → line) knot takes straight tangents. */
@@ -202,7 +254,32 @@ function capNodes(kind, k, t, a, b, E) {
 /* Expand one stroke. width(tangent, knot) → full width at that knot; nib: the letter's nib (plan 71 2.1), or null; ends:
  * the letter's end (plan 71 3.1), or undefined. A knot's own `nib` and `end` outrank them; a corner knot's `join` (3.2)
  * rounds or bevels its outer side. */
-export function expandStroke({ knots, closed }, width, nib = null, ends) {
+/* A LINE'S OWN PEN AND WHERE THE STROKE SITS ON IT (plan 91 12.8, Glyphs' Stroke panel), both on the line's first knot.
+ * `pen` { W, H }: the pen Glyphs' width and height draw, as wide as W going up and down and as thin as H going across
+ * (the engine's own pen(), with these two numbers): every knot takes the width its direction gives, over its own.
+ * `pos`, -1 to 1, puts the ink that far to the line's left (1: the line is the ink's right edge; 0, unset: centred; -1:
+ * its left edge): the line is moved along its normal by pos times half the pen's thickness there, then swept as before.
+ * ponytail: on a curve whose width changes the moved line is the knots' offset, not a true parallel curve */
+export function placeKnots(stroke, width, nib = null) {
+  const { pos, pen } = stroke.knots[0] ?? {}
+  if (!pos && !pen) return stroke
+  const tan = knotTangents(stroke.knots, stroke.closed)
+  const knots = stroke.knots.map((k0, i) => {
+    const [tx, ty] = tan[i].t
+    const k = pen ? { ...k0, w: pen.H + (pen.W - pen.H) * Math.abs(ty) } : k0
+    if (!pos) return k
+    const nb = k.nib ?? nib
+    const half = nb ? Math.abs(nibOffset(nb, [tx, ty])[0] * -ty + nibOffset(nb, [tx, ty])[1] * tx) : (k.w ?? width([tx, ty], k)) / 2
+    const dx = -ty * half * pos, dy = tx * half * pos
+    const mv = (q) => q && { x: q.x + dx, y: q.y + dy }
+    return { ...k, ...mv(k), ...(k.hin && { hin: mv(k.hin) }), ...(k.hout && { hout: mv(k.hout) }) }
+  })
+  return { ...stroke, knots }
+}
+
+export function expandStroke(stroke0, width, nib = null, ends) {
+  const stroke = placeKnots(stroke0, width, nib)
+  const { knots, closed } = isBezier(stroke.knots) ? densify(stroke, width) : stroke
   const tan = knotTangents(knots, closed)
   const jl = [], jr = []
   const left = sideKnots(knots, tan, 1, width, nib, closed, jl), right = sideKnots(knots, tan, -1, width, nib, closed, jr)
@@ -282,7 +359,8 @@ const bezAt = ([p0, c1, c2, p1], t) => {
   }
 }
 
-export function sweepPieces({ knots, closed }, width, nib = null, ends) {
+export function sweepPieces(stroke, width, nib = null, ends) {
+  const { knots, closed } = placeKnots(stroke, width, nib)
   const tan = knotTangents(knots, closed)
   const cubics = spiroCubics(knots, closed)
   const shapes = knots.map((k, i) => shapeAt(k, tan[i].t, width, nib))

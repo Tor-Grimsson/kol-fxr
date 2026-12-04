@@ -35,9 +35,10 @@ The engine turns a character, the parameters and an optional drawn override into
 
 | Thing | Count and rule |
 |---|---|
-| Letters | 26, all lowercase, a to z (the keys of `LETTERS` in `engine/letters.js`). Built from shared parts: `stem`, `archStroke`, `bowl`, `openBowl`, `stemBowl`, `dot`, `line`, `hookFoot`, `vee`. Since plan 87, h, e and l take TG Dylgjur's forms: h's stroke drops from the stem into a bowl and climbs straight to the ascender, e is one line out from a hairline swash and back to it, l leans back and curls right at the top |
+| Letters | 26, all lowercase, a to z (the keys of `LETTERS` in `engine/letters.js`). Each is a centre line fitted over TG Dylgjur's own outline (plan 91 12.1), every one overlapping its ink by 85% or more at the defaults, with Dylgjur's spacing |
 | A space | Not drawn. Its advance is half the x-height |
-| Any other character | An empty box, as wide as 0.6 of the x-height plus two side-bearings |
+| Any other glyph TG Dylgjur has | Its outline, from `engine/dylgjur.js` (written by `scripts/generate-dylgjur.mjs`): 217 glyphs, 207 with a character |
+| Any other character | An empty box, as wide as 0.6 of the x-height plus the font's two side-bearings |
 | An override | A letter with an override is drawn even if the engine has no letter for it (an added glyph, a font's letter) |
 
 ### From skeleton to outline
@@ -86,7 +87,7 @@ The code that read a design from its key letters and estimated marks for it (`ac
 
 ### Known limits
 
-- Only the 26 lowercase letters are drawn: no capitals, digits or punctuation. They appear as empty boxes unless an override draws them.
+- Only the 26 lowercase letters answer the parameters. Every other glyph is Dylgjur's outline and stays as drawn.
 - The recipe is not parsed back. See [[07-animate-and-code|Animate and Code]].
 - A flat nib 300 wide can still cross itself at the pinch of o and c (`unite.js`, header).
 - Animate has no easing control, though `motion.js` defines six.

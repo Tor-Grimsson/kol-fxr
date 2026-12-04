@@ -66,6 +66,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.editor.labs-draft` | localStorage | Labs' own draft, same timing | live |
 | `kolbox.editor.seeded` | localStorage | The mark that the first-visit sample document was seeded | live |
 | `kol:output-snapshot` | localStorage | The document snapshot Open output writes for the Output tab to read | live |
+| `fxr.play.last` | localStorage | The play button's last used row, `present` or `preview`: the ticked one, which play runs (plan 91 9.1) | live |
 | `kol.fxr.library-session` | localStorage | The account session: `{ base, token, expiresAt, user }`, never the password | live |
 | `kolbox.export.folder.v1` | localStorage | The folder the Mac app writes renders to, as a path; read and written only in the app, where Choose… sets it ([[../../operations/06-the-mac-app/INDEX\|the Mac app]]) | live |
 | `kolbox.places.v1` | localStorage | Folders, the folder of each file, what each file keeps, Trash and stars | live |

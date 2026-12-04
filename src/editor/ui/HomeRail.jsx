@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { AccountMenu, Avatar, IconFrame, Input, Menu, MenuHead, MenuTrigger, OptionRow, PopoverLayer, Tag, Tooltip } from '@kolkrabbi/kol-component'
+import { AccountMenu, Avatar, Button, IconFrame, Input, Menu, MenuHead, MenuTrigger, OptionRow, PopoverLayer, Tag, Tooltip } from '@kolkrabbi/kol-component'
 import { kindTile } from '../files/kindIcon.js'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
@@ -117,14 +117,31 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
    Plan 90 4.2 (Figma's header, measured): KOL's MenuTrigger at lg (32) with fxr's mark in a 24 ringed Avatar and the
    chevron; its Menu 232 wide right under it, headed by the mark at 40 and the name (MenuHead). */
 function HomeHead({ groups }) {
+  /* plan 91 2.1, inline until KOL's ticket: the Menu hands focus back to the trigger by script, which Chrome draws as
+     :focus-visible; the line shows only while the last input here was a key (keyup in the trigger or its menu, React
+     bubbling through the portal), a press puts it away. Audit 2026-12-03: only Tab turns it on, so Escape after a
+     pointer open (keyup on the trigger) keeps it off */
+  const [keys, setKeys] = useState(false)
   if (!groups?.length) return <RailHeader variant="kolbox" title="Home" />
   return (
-    <div className="flex h-12 items-center px-2" data-rail-header data-home-head>
-      <Menu aria-label="Home" minWidth={232} offset={0} onSelect={(r) => r.run?.()} groups={groups}
-        head={<MenuHead avatar={<Avatar size="md" initial={<Icon name="fxr" size={24} />} />} label="Home" />}
+    <div className="flex h-12 items-center justify-between px-2" data-rail-header data-home-head onKeyUp={(e) => { if (e.key === 'Tab') setKeys(true) }} onPointerDown={() => setKeys(false)}>
+      {/* plan 91 2.4, inline until KOL's ticket, Figma's menu measured: 224 wide (the rail less 8 a side), 4 under the
+          trigger, radius 13; the head's ringed circle 24 down, the name 12 under it, the rows 16 under the name (Figma's
+          plan tag is not drawn); rows 24, radius 5, the icon in a 24 column 8 in, the label 4 after it (44 from the
+          edge); the lines 7 clear above and below */}
+      <Menu aria-label="Home" minWidth={224} offset={4} onSelect={(r) => r.run?.()} groups={groups}
+        panelClassName="[--kol-menu-r:var(--kol-radius-13)] [--kol-menu-row-r:var(--kol-radius-5)] [--kol-menu-rule-my:7px] [&_.kol-menu-lead-icon]:w-6 [&_.kol-menu-row]:gap-1"
+        head={<MenuHead className="mt-2 mb-2" avatar={<Avatar size="md" ring className="mb-1" initial={<Icon name="fxr" size={24} />} />} label="Home" />}
         trigger={({ open, props }) => (
-          <MenuTrigger open={open} size="lg" chevron leading={<Avatar size="24" ring initial={<Icon name="fxr" size={16} />} />} {...props} data-home-menu>Home</MenuTrigger>
+          /* plan 91 2.3, inline until KOL's ticket: kolbox's pressed border is 1px against 0 at rest, so open moved the
+             circle, name and chevron 1 right; 0 here holds them still. 2.2: hover takes the open fill (Figma's), the
+             chevron 7 after the name and 10 from the edge, its corner 4 (image 4, re-measured in the audit; kolbox.css sets
+             the other buttons 5); 2.5: the label is the file title's type (`text-document`) */
+          <MenuTrigger open={open} size="lg" chevron leading={<Avatar size="24" ring initial={<Icon name="fxr" size={16} />} />} {...props} data-home-menu
+            className={`[--kol-btn-r:var(--kol-radius-4)] [--kol-btn-pressed-border-w:0px] [--kol-tone-hover-bg:var(--kol-btn-pressed-bg)]! [--kol-btn-gap:3px] [--kol-menu-trigger-chevron-pr:7px] ${keys ? '' : 'focus-visible:outline-0'}`}><span className="text-document">Home</span></MenuTrigger>
         )} />
+      {/* plan 91 2.2: an icon button where Figma has the bell (his word: any icon but a bell); it does nothing yet */}
+      <Button variant="kolbox" size="lg" iconOnly="inbox" iconSize={16} aria-label="Inbox" data-home-inbox />
     </div>
   )
 }

@@ -78,6 +78,33 @@ export function curveSegment(contours, ci, n) {
   return next
 }
 
+/* OPTION PRESS ON A CURVE (plan 91 12.7, as Glyphs): a curved segment whose handles still lie on the line between its
+   ends (within `tol` units) becomes straight again; any other is left as it is */
+export function straightenSegment(contours, ci, n, tol = 1.5) {
+  const next = clone(contours)
+  const c = next[ci], p = c[n], q = c[(n + 1) % c.length]
+  if (!p.hout && !q.hin) return next
+  const dx = q.x - p.x, dy = q.y - p.y, l2 = dx * dx + dy * dy || 1
+  const onLine = (h) => { if (!h) return true; const t = ((h.x - p.x) * dx + (h.y - p.y) * dy) / l2; return t >= -0.01 && t <= 1.01 && Math.abs((h.x - p.x) * dy - (h.y - p.y) * dx) / Math.sqrt(l2) <= tol }
+  if (!onLine(p.hout) || !onLine(q.hin)) return next
+  if (p.hout !== undefined) p.hout = null
+  if (q.hin !== undefined) q.hin = null
+  return next
+}
+export const isCurved = (contours, ci, n) => { const c = contours[ci], p = c[n], q = c[(n + 1) % c.length]; return !!(p.hout || q.hin) }
+
+/* A DRAG ON A CURVE (12.7): the segment after node n, pressed at t, bent by (dx, dy): both handles move by the one
+   vector that carries the point at t by the drag (a cubic moves there by 3t(1-t) of it), the end points stay */
+export function bendSegment(contours, ci, n, t, dx, dy) {
+  const next = clone(contours)
+  const c = next[ci], p = c[n], q = c[(n + 1) % c.length]
+  const k = 1 / (3 * Math.max(0.15, Math.min(0.85, t)) * (1 - Math.max(0.15, Math.min(0.85, t))))
+  const a = p.hout || p, b = q.hin || q
+  p.hout = { x: a.x + dx * k, y: a.y + dy * k }
+  q.hin = { x: b.x + dx * k, y: b.y + dy * k }
+  return next
+}
+
 /* the node menu's rows (plan 83): node n first on its closed contour; the contour opened at n (n at both ends); closed */
 export function makeFirst(contours, ci, n) {
   const next = clone(contours)
@@ -159,10 +186,12 @@ export const addContour = (contours, nodes) => [...clone(contours), clone(nodes)
 /* rounded to whole units, as a font stores them */
 export const rounded = (contours) => contours.map((c) => c.map((n) => ({ ...n, x: r(n.x), y: r(n.y), ...(n.hin && { hin: { x: r(n.hin.x), y: r(n.hin.y) } }), ...(n.hout && { hout: { x: r(n.hout.x), y: r(n.hout.y) } }) })))
 
-/* GLYPHS' NODES. A closed path is a list of [x, y, type, smooth]: 'l' line to, 'o' off-curve, 'c' curve to. */
+/* GLYPHS' NODES. A closed path is a list of [x, y, type, smooth]: 'l' line to, 'o' off-curve, 'c' curve to. An open
+   path (plan 91 12.15) is listed from its start, which Glyphs writes as a line node, and has no segment back to it */
 export function toGlyphsNodes(contour) {
-  const out = []
-  for (let i = 0; i < contour.length; i++) {
+  const open = isOpen(contour)
+  const out = open && contour.length ? [[contour[0].x, contour[0].y, 'l', !!contour[0].smooth]] : []
+  for (let i = 0; i < (open ? contour.length - 1 : contour.length); i++) {
     const p = contour[i], q = contour[(i + 1) % contour.length]
     if (p.hout || q.hin) {
       const a = p.hout || p, b = q.hin || q
@@ -172,9 +201,21 @@ export function toGlyphsNodes(contour) {
   return out
 }
 
-export function fromGlyphsNodes(nodes) {
+export function fromGlyphsNodes(nodes, open = false) {
   const on = nodes.map((n, i) => (n[2] === 'o' ? -1 : i)).filter((i) => i >= 0)
   if (!on.length) return []
+  if (open) {
+    const out = []
+    let pending = []
+    for (const [x, y, type, smooth] of nodes.slice(on[0])) {
+      if (type === 'o') { pending.push({ x, y }); continue }
+      const node = { x, y, ...(smooth && { smooth: true }) }
+      if (pending.length >= 2 && out.length) { out[out.length - 1].hout = pending[0]; node.hin = pending[pending.length - 1] }
+      pending = []
+      out.push(node)
+    }
+    return openPath(out)
+  }
   const out = []
   const N = nodes.length
   /* start after the last on-curve, so every segment's off-curves come before its end point */

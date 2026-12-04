@@ -108,6 +108,13 @@ The keymap also holds a Randomiser view (11 rows) that no sheet asks for: the Ra
 | `\` | hide or show the switcher | the frame |
 | Shift+`\` | Show / hide rail | the Editor's keymap |
 | § and Shift+Cmd+§ | the Editor's Show/Hide UI and Minimize UI | the frame |
+| Option+Cmd+Enter | Present: the frame full screen on black; Escape returns | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
+| Shift+Space | Preview: the frame in a window over the canvas; again closes it. Space alone stays play and pause | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
+| Option+L | Collapse layers: closes every open frame and group in Layers | the Editor, `src/editor/shell/layers/LayersList.jsx` (plan 91 6.3) |
+| Shift+I | Inserts: its panel in the left rail; again brings the layers or slides back | the File screen (`src/editor/ui/LeftRail.jsx`) and the deck (`src/deck/DeckScreen.jsx`) |
+| Shift+Option+I | show or hide placeholder text (hidden from the sheet) | `src/editor/state/useGlobalShortcuts.js` |
+
+The first four rows sit in `src/editor/state/keymap.js` as passive entries, so the shortcuts sheet lists them; each is bound where it acts.
 
 ## Build notes
 

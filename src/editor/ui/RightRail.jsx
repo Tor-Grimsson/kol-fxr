@@ -7,6 +7,7 @@ import { signIn } from '../app/SettingsHost.jsx'
 import MenuZoom from './MenuZoom.jsx'
 import { useZoom } from '../shell/zoomStore.js'
 import Icon from './Icon.jsx'
+import { PLAY_ROWS, playGroups, runPlay, usePlay } from '../play/play.jsx'
 
 /* The right rail (Figma RightRail 147:21543): the Rail shell with content in its slots.
    variant editor (his design 149:26890, W19.1): with a selection, the header, 50 high: padding 14, 16, 12, 16 round a
@@ -26,15 +27,19 @@ export default function RightRail({ variant = 'editor', title, titleMenu, meta, 
   const top = useContext(RailTop)
   const phone = useMediaQuery('(max-width: 767px)')
   const editorHead = variant === 'editor' && (title || actions) && (
-    <div className="px-4 pt-3.5 pb-3 font-normal" data-rail-header>
+    /* plan 91 5.1 (Figma measured, 2x halved): a line under the tabs, then the title row 48 high, the control row
+       centred in it (12 above and below) */
+    <div className="border-t border-(--kol-ui-line) px-4 py-3 font-normal" data-rail-header>
       <div className="flex h-(--kol-kolbox-ctl) items-center">
-        {/* `titleMenu`: the title is a dropdown (his reference 2026-11-19, "Frame is missing dropdown"): KOL's MenuTrigger
+        {/* audit 2026-12-03: every selection's title 13 at KOL's title weight (550): image 18's "Frame" reads 550's ink
+            exactly, drawn antialiased. The dropdown's label took MenuTrigger's 11 / 450 before.
+            `titleMenu`: the title is a dropdown (his reference 2026-11-19, "Frame is missing dropdown"): KOL's MenuTrigger
             with its chevron (plan 90 4.2) at the control height; -ml-2 keeps the title's text on the rail's 16 line (the
             sections' titles), its box in the padding. `true` draws it with no function yet; a function is its click. */}
         {title && (titleMenu
           ? <MenuTrigger chevron aria-haspopup="menu" onClick={typeof titleMenu === 'function' ? titleMenu : undefined}
-              className="-ml-2" data-rail-title>{title}</MenuTrigger>
-          : <span className="min-w-0 truncate text-rail-title text-text" data-rail-title>{title}</span>)}
+              className="-ml-2" data-rail-title><span className="text-[13px] leading-5 font-(--kol-ui-title-weight) text-text">{title}</span></MenuTrigger>
+          : <span className="min-w-0 truncate text-[13px] leading-5 font-(--kol-ui-title-weight) text-text" data-rail-title>{title}</span>)}
         {actions && <span className="ml-auto flex shrink-0 items-center gap-2">{actions}</span>}
       </div>
     </div>
@@ -56,11 +61,11 @@ export default function RightRail({ variant = 'editor', title, titleMenu, meta, 
         </>
       )}
     >
-      {/* the rail's own ink is Inter or JetBrains Mono Regular, as the file's; Medium is the title steps' own (the page
-          around the rail sets Medium) */}
       {/* overflow-x clip (W20.2): an absolute child wider than the rail (a row's hidden tooltip) no longer widens the body,
           so the body never scrolls sideways */}
-      <div className={`overflow-x-clip ${variant === 'editor' ? 'font-normal' : ''}`}>{children}</div>
+      {/* audit 2026-12-03: the rows' ink at KOL's label weight (450), not 400: his image 18's "1920" and image 20's "Cover",
+          drawn antialiased, read 433 to 435, nearest 450 */}
+      <div className={`overflow-x-clip ${variant === 'editor' ? 'font-(--kol-ui-label-weight)' : ''}`}>{children}</div>
     </Rail>
   )
 }
@@ -85,11 +90,17 @@ const RAIL_MODES = [{ value: 'design', label: 'Design' }, { value: 'prototype', 
 /* the zoom's look in the rail's second row: plain text and its chevron in the ink, the field fill on hover or while open */
 export const RAIL_ZOOM = 'font-sans bg-transparent hover:bg-field aria-expanded:bg-field [&_.kol-dd-caret--kolbox]:text-text'
 /* `row`: a screen's own second row in the Editor's place (Write: its three formats at the left, its zoom at the right).
-   `preview`: the play button's name (Decks' Present, plan 89 2.3, Figma Slides' Present in the same place) */
-export function RightRailTop({ zoom = false, row, onPreview, onExport, preview = 'Preview' }) {
+   `preview`: the play button's name (Decks' Present, plan 89 2.3, Figma Slides' Present in the same place).
+   `play` (plan 91 9.1, the File screen): the chevron opens Figma's two rows, Present and Preview, the last used ticked,
+   and the play button runs that one (../play/play.jsx) */
+export function RightRailTop({ zoom = false, row, onPreview, onExport, preview = 'Preview', play = false }) {
   const user = sessionUser()
+  const { last } = usePlay()
+  const lastLabel = PLAY_ROWS.find((r) => r.value === last).label
   return (
-    <div className={zoom || row ? 'pb-2' : ''} data-rail-top>
+    /* plan 91 5.1, made one cause in the audit 2026-12-03: every tab row in the rail's top hugs its labels and stands 6
+       from the next, the File screen's zoom row and the row Type and Deck hand in alike (they touched there) */
+    <div className={`${zoom || row ? 'pb-2' : ''} [&_.kol-tabs-track]:gap-1.5 [&_.kol-tabs-track]:bg-transparent! [&_.kol-tabs-tab]:flex-none [&_.kol-tabs-tab]:px-2`} data-rail-top>
       <div className="flex h-12 items-center gap-1 pr-2 pl-3">
         <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu compact initial={(user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
         <span className="ml-auto flex items-center gap-1">
@@ -97,12 +108,15 @@ export function RightRailTop({ zoom = false, row, onPreview, onExport, preview =
               Present beside its Share: the play opens the preview, the arrow its menu */}
           <span className="contents" data-rail-preview>
             <ButtonSplit variant="action" iconOnly="play" iconSize={32} aria-label={preview} tooltip={preview} onClick={onPreview} menuLabel={`${preview} options`}
-              onSelect={(r) => r.run?.()} groups={[[{ label: preview, icon: 'play', check: true, run: onPreview }]]} />
+              onSelect={(r) => r.run?.()} groups={[[{ label: preview, icon: 'play', check: true, run: onPreview }]]}
+              {...(play && { 'aria-label': lastLabel, tooltip: lastLabel, menuLabel: 'Play options', onClick: () => runPlay(last), onSelect: (r) => runPlay(r.value), groups: playGroups(last) })} />
           </span>
           <Button variant="kolbox" tone="primary" size="lg" narrow onClick={onExport}>Export</Button>
         </span>
       </div>
-      {zoom && <div className="flex h-8 items-center pr-2 pl-1"><TabsRow variant="kolbox" size="md" tabs={RAIL_MODES} value="design" className="bg-transparent!" /><span className="flex-1" /><ZoomField className={RAIL_ZOOM} /></div>}
+      {/* plan 91 5.1: the tabs at the row's top, 8 over the line (Figma's 24 pill, 48 from the rail's top), each tab its
+          label 8 in, the next one clear of it */}
+      {zoom && <div className="flex h-6 items-center pr-2 pl-1"><TabsRow variant="kolbox" size="md" tabs={RAIL_MODES} value="design" /><span className="flex-1" /><ZoomField className={RAIL_ZOOM} /></div>}
       {row && <div className="flex h-8 items-center pr-2 pl-1">{row}</div>}
     </div>
   )

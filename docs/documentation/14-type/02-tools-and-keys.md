@@ -2,8 +2,8 @@
 title: Tools and keys
 type: reference
 status: active
-updated: 2026-12-02
-description: "Type's 8 tools in the dock with their keys and folds, every other key the screen answers, and the menus and search rows."
+updated: 2026-12-03
+description: "Type's 16 tools in the dock's six groups with their keys, every other key the screen answers, and the menus and search rows."
 tags:
   - project/kol-fxr
   - domain/typography
@@ -13,11 +13,13 @@ aliases:
 verified: 2026-11-29
 sources:
   - src/typelab/TypeScreen.jsx
+  - src/typelab/tools.js
+  - src/typelab/letterTool.jsx
   - src/typelab/views/Editor.jsx
   - src/typelab/canvas/Canvas.jsx
 covers:
-  - the 8 tools and their keys
-  - the dock's folds
+  - the 16 tools and their keys
+  - the dock's six groups
   - the screen's other keys
   - the menus under the wave mark
 related:
@@ -27,22 +29,30 @@ related:
 
 # Tools and keys
 
-Type has 8 tools. The dock shows 4 slots; two of them are folds that hold the rest. Pick a tool by its key or in the dock. A tool picked while the Animate tab is open takes the screen back to Design, because the dock is a Design thing.
+Type has 16 tools in six dock groups, grouped as Glyphs groups its toolbar. Each group is one dock button holding the tool last picked from it; the caret beside it opens a menu of the group, each tool with its key at the right. A letter key picks a tool while the Type tool is not typing. A tool picked while the Animate tab is open takes the screen back to Design, because the dock is a Design thing.
 
 ## The tools
 
-| Tool | Key | Dock slot | What it does |
+| Group | Tool | Key | What it does |
 |---|---|---|---|
-| Select | `V` | 1 | Picks a letter in the word; a second press goes into it with its paths selected. Inside a letter it selects nodes and paths |
-| Type | `T` | 2 | Types the string. Goes back out of a letter first |
-| Knot | `K` | 3, a fold | Edits the letter's skeleton: knots, nibs, ends and corners. Makes a spline override of the letter if it has none |
-| Node | `N` | 3, in the fold | Edits the letter's outline. Asks first, then freezes the letter as an outline |
-| Pen | `P` | 3, in the fold | Draws a new path on the points canvas, closed or open |
-| Add point | `A` | 3, in the fold | Adds a node on a segment |
-| Rectangle | `R` | 4, a fold | Drags out a closed rectangle contour |
-| Ellipse | `O` | 4, in the fold | Drags out a closed ellipse contour (four smooth nodes) |
+| 1 | Select | `V` | Picks a letter in the word; a second press goes into it with its paths selected. Inside a letter it selects nodes and paths |
+| 1 | Lasso | none (`V` is Select's) | Picks the points inside a loop drawn round them; Shift adds |
+| 1 | Node | `N` | Edits the letter's live line: a stroke letter's centre line, an outline letter's outline. Asks nothing and freezes nothing |
+| 2 | Text | `T` | Types the string, in the same view |
+| 3 | Pen | `P` | Draws a new path on the points canvas, closed or open |
+| 3 | Pencil | `B` | Draws freehand; the trail is fitted to a smooth path left open |
+| 3 | Add point | `A` | Adds a node on a segment |
+| 3 | Knot | `K` | Edits the letter's skeleton: knots, nibs, ends and corners. Makes a spline override of the letter if it has none |
+| 4 | Knife | `E` | A drag across cuts the paths it crosses: a closed path into two closed paths (4 points more), an open path at every crossing |
+| 4 | Rotate | none (`R` is Rectangle's) | A drag turns the selection, else the whole line, round the Transformations origin |
+| 4 | Scale | none (`S` opens the keys sheet) | A drag sizes the selection, else the whole line, round the same origin |
+| 5 | Rectangle | `R` | Drags out a closed rectangle contour |
+| 5 | Ellipse | `O` | Drags out a closed ellipse contour (four smooth nodes) |
+| 6 | Hand | `H` | A drag pans the canvas |
+| 6 | Zoom | `Z` | A press zooms in 1.5 times at the pointer; with Option, out |
+| 6 | Measurement | `L` | A drag reads the ink's widths where the line crosses it, in units; the reading stays until another tool is picked |
 
-The fold's slot takes the icon of the tool in use from it (the Node tool in the picture in [[06-expanding-and-outlines|expanding and outlines]]), and a small caret beside it opens a menu of the others. Node, Pen, Add point, Rectangle and Ellipse are the five point tools. On the word they first go into the letter in work, in its place.
+Every edit a tool makes is one undo step. On the word, a tool that works on points first goes into the letter in work, in its place. Glyphs' Pixel, Annotations, Higher-Order Interpolation and TrueType Instructor do not come: fxr's letters are swept lines, not pixels; it has no store for notes; its parameters are continuous, with no masters between which to interpolate; and it exports SVG, not a font file to hint.
 
 ![[type-letter-knot-tool-nibs.png]]
 *The Knot tool inside the letter h: the skeleton as a dashed line, a nib ellipse on each of its 6 knots, and four diamond handles on each ellipse.*
@@ -65,15 +75,17 @@ Inside a letter, Select and Node edit the same way.
 |---|---|
 | Click, Shift and click, drag a marquee | Picks nodes |
 | Click a path | Picks the whole path; with Shift adds it |
-| Two or more nodes picked | A box round them with 8 handles; drag a handle to scale them. The card beside the letter's reads X, Y, W, H and how many points and paths |
-| One node picked | The point card: X, Y, and ΔX, ΔY and L to the node before it |
-| Alt-click a straight segment | Turns it into a curve, its two handles a third of the way in; the node after it is picked |
+| Two or more nodes picked | A box round them with 8 handles; drag a handle to scale them. The second info box reads their X, Y, W, H and how many are selected |
+| One node picked | The second info box reads its X and Y |
+| Alt-click a straight segment | Turns it into a curve, its two handles a third of the way in, and moves no point; dragging on goes on to bend it |
+| Alt-click a curve | If its handles lie on its line, makes it straight again; otherwise bends it as a drag does |
+| Drag on a curved segment | Bends it: both handles move so the point under the pointer follows it, the ends stay |
 | Right-click a node | Its menu: Make Node First, Reverse Contour, Make Smooth or Make Corner, Open Contour Here or Close Contour, Delete Node. Each is one undo step |
 | Drag | Moves the picked nodes or one handle |
 | Arrow keys | Nudge by 1 unit; with Shift by 10 |
 | Delete or Backspace | Removes the picked nodes |
 | Double-click a node | Switches corner and smooth |
-| Pen | Click for a corner, drag for a curve, click the first point to close, click a segment to insert. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected |
+| Pen | Click for a corner, drag for a curve, click a segment to insert. The path stays open while you draw, a line from the first point to the last with no segment back. With 2 or more points the pointer turns to a hand over the first point, and a click there closes the path without adding a point. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected. The right rail's Contours and Points count the path while it is drawn. An open path fills no ink, and a Glyphs file keeps it open (`closed = 0`) |
 | Add point | A click on a segment inserts a node |
 | Drag a side-bearing line | Changes the left side-bearing and the advance |
 | `⌘A` | Picks every node |
@@ -85,36 +97,40 @@ Inside a letter, Select and Node edit the same way.
 | `[` and `]` | Hide or show the left rail and the right rail | |
 | `3` | Opens and closes the Code rail | |
 | `G` and `M` | Grid and Metrics layers | |
-| `S` | Opens the shortcuts sheet, with a "Type" heading of 14 rows: the 8 tools, Code, the two rails, Grid, Metrics, and "Play and pause (Animate)" | |
+| `S` | Opens the shortcuts sheet, with a "Type" heading: the 13 tools that have a key, Code, the two rails, Grid, Metrics, and "Play and pause (Animate)" | |
 | `Space` | Held: letters alone. In Animate: play and pause | See [[01-the-screen|the screen]] |
 | `Enter` | Goes into the letter in work | On the string, Select tool |
-| `Escape` | Steps out, one level at a time | See [[01-the-screen|the screen]] |
+| `Escape` | The Text tool or a point tool back to Select; the view stays | See [[01-the-screen|the screen]] |
 | `⌘S` | Saves the project now | |
 | `⌘Z` and `⇧⌘Z` | Undo and redo the letter in work | Not in a text field. The points canvas answers these itself while it is on |
 | `⌘K` | The app's search, with the screen's menus and 5 commands added | |
 
-With the Type tool on at the string depth, keys are text: characters are typed at the caret, Enter breaks the line, Backspace deletes, the left and right arrows move the caret and Escape picks Select. A character the engine cannot draw is set as an empty box (see [[09-the-engine|the engine]]).
+With the Text tool on and its caret placed by a press in the string, keys are text (with any other tool a letter key is a tool's shortcut or nothing): characters are typed at the caret, Enter breaks the line, Backspace deletes, the left and right arrows move the caret and Escape picks Select. A character the engine cannot draw is set as an empty box (see [[09-the-engine|the engine]]).
 
 ## The menus under the wave mark
 
 | Menu | Rows |
 |---|---|
-| File | New project…, Rename…, Duplicate, Export SVG, Export Glyphs file, Version history… (on once the project is a file: Restore puts a version back, which autosave writes), Back to library. The project menu next to the name holds the same rows |
+| File | New project…, Rename…, Duplicate, Font settings… (opens the Font window), Export SVG, Export Glyphs file, Version history… (on once the project is a file: Restore puts a version back, which autosave writes), Back to library. The project menu next to the name holds the same rows |
 | Edit | Undo, Redo |
 | View | Code, Animate, Left rail, Right rail, the seven canvas layers |
-| Tools | The 8 tools, Tune, Expand stroke, Expand all |
+| Tools | The 16 tools, Tune, Expand stroke, Expand all |
 
-The search's "Commands" group has 5 rows: Canvas: the string, Canvas: one letter, Randomise parameters, Reset parameters, Export SVG.
+The search's "Commands" group has 3 rows: Randomise parameters, Reset parameters, Export SVG. The tabs are how views are flipped.
 
 ## Build notes
 
-The tools' count and keys equal the `T` table in `src/typelab/TypeScreen.jsx`. Inside a letter the points canvas is `src/typelab/views/Editor.jsx`; the node menu's edits are in `src/typelab/glyph.js`.
+The tools' count, groups and keys equal `T` and `GROUPS` in `src/typelab/tools.js`; `toolForKey` is what the key handler reads. Inside a letter the points canvas is `src/typelab/views/Editor.jsx`; the node menu's edits are in `src/typelab/glyph.js`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/typelab/TypeScreen.jsx` | The tool table `T`, the dock `DOCK`, `pickTool`, the key handler, the menus, the search commands, the shortcuts sheet |
+| `src/typelab/tools.js` | The tools, their keys and the six groups, as data |
+| `src/typelab/TypeDock.jsx` | The dock: a button a group, the last tool picked, the group's menu |
+| `src/typelab/letterTool.jsx` | Lasso, Pencil, Knife, Rotate, Scale, Hand, Zoom and Measurement on the letter's canvas |
+| `src/typelab/letterTools.js` | Their maths |
+| `src/typelab/TypeScreen.jsx` | `pickTool`, the key handler, the menus, the search commands, the shortcuts sheet |
 | `src/typelab/canvas/Canvas.jsx` | The Knot tool's gestures on the string and in the letter frame |
 | `src/typelab/views/Editor.jsx` | The points canvas and its keys |
 | `src/typelab/edit.js` | The pure edits the gestures call: `moveKnot`, `setKnotType`, `insertKnot`, `moveNode`, `setSmooth` |

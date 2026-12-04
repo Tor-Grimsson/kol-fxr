@@ -326,6 +326,36 @@ body {
   --kol-font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
+/* A submenu opens beside the row that opened it (plan 91 11.1). kol-theme's kolbox block sets `--kol-menu-flyout-on-row: 0`
+   (the submenu's top on the parent PANEL's top) and `-dy: 0`; Menu reads both off the parent panel when it places a
+   flyout. On the row, and up by the panel's padding (kolbox `--kol-menu-pad`, 8) so the first rows sit level; the
+   popover's shift slides it up only as far as the window needs. A plain number, as Menu parseFloats it. Local stand-in
+   until KOL ships it; take it out on that bump. */
+.kol-menu-panel {
+  --kol-menu-flyout-on-row: 1;
+  --kol-menu-flyout-dy: -8;
+}
+
+/* The account chip is Figma's (plan 91 1.2, measured from his screenshot, 2x halved): the picture 24 in a 1 ring, the
+   caret's disc 24 in a flat fill tucked 1 under the picture's edge, the picture in front with a 2 cut in the ground
+   round it (the rails' ground, `--color-panel`, so it reads as a gap); no line and no shadow round the disc. 47 by 24. kol-theme's kolbox block draws the disc 28 with a 2 ring in
+   the ground, 3 over the picture. Unlayered, so it beats kol-theme's components layer. Right rail head and Home's rail
+   foot (both `AccountMenu compact`). Local stand-in until KOL ships it; take it out on that bump. */
+.kol-account-chip {
+  --kol-account-chip-pr: 0px;
+  --kol-account-chip-caret-box: 24px;
+  --kol-account-chip-caret-my: 0px;
+  --kol-account-chip-caret-ml: -5px;
+  --kol-account-chip-caret-ring: 0px;
+}
+.kol-account-chip > .kol-avatar {
+  position: relative;
+  z-index: 1;
+  outline: 1px solid var(--kol-ui-line, var(--kol-oq-08));
+  outline-offset: -1px;
+  box-shadow: 0 0 0 2px var(--color-panel);
+}
+
 /* The editor's canvas ground (round 2, 3.1): the engine paints the area round the artboard with its infinite fill,
    which defaults to var(--kol-surface-secondary) (state.jsx, set inline by CanvasArea). Inside the kolbox canvas that
    token is kolbox's canvas color, as Labs and Morph sit on it. Unlayered, so it beats the engine's layered theme. */
@@ -501,15 +531,14 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
   --kol-kolbox-pages-h: 165px;
   --kol-kolbox-pages-snap: 96px;
   --kol-kolbox-pages-step: var(--kol-spacing-4);
-  /* Decks' presenter notes under the canvas (plan 89 2.4): its height, dragged from its top edge */
-  --kol-kolbox-notes-h: 120px;
+  /* Decks' presenter notes under the canvas (plan 89 2.4): its height, dragged from its top edge; plan 91 10.1, Figma
+     Slides measured: the grab bar 4, 13 under it, the block 96 */
+  --kol-kolbox-notes-h: 113px;
   --kol-kolbox-notes-snap: 64px;
   --kol-kolbox-notes-step: var(--kol-spacing-4);
 }
-/* Pages, once it lists pages, is the dragged height; Layers takes the rest */
-[data-rail="left"] [data-pages-size] > [data-rail-section="Pages"] { height: var(--kol-kolbox-pages-h); min-height: 0; overflow-y: auto; }
-[data-rail="left"] [data-rail-body]:has(> [data-pages-size]) { display: flex; flex-direction: column; }
-[data-rail="left"] [data-rail-body]:has(> [data-pages-size]) > [data-rail-section="Layers"] { flex: 1 0 auto; }
+/* Pages, once it lists pages, is the dragged height and Layers takes the rest: plan 91 12.3 moved that layout inline into
+   nav/SectionSplit.jsx, which reads the three sizes above */
 
 /* right rail */
 /* The selection's name in the right rail's header (Figma RightRail 147:21543, W11.1): Inter Medium 14 on a 20 line,
@@ -541,3 +570,67 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
 body:has([data-window="media-picker"]) [data-source-card] {
   visibility: hidden;
 }
+
+/* PLAN 91 5.1 AND 6.4: THE RIGHT RAIL AND THE LAYERS ROWS AS FIGMA'S (measured from his 2x shots, halved; the table is in
+   the plan). Only what sits inside KOL's own markup; the rest is inline where the part is used.
+   The values and field labels are the UI sans 11 / 16, not mono: KOL's kolbox Input sets its sm type to JetBrains Mono 12
+   (`--kol-input-font`, `--kol-input-affix-font`), and ColorInputRow's opacity is mono 11. Every right rail (File, Type,
+   Deck) reads this one rule. */
+[data-rail="right"] .kol-input {
+  --kol-input-font: var(--kol-font-family-sans); --kol-input-size: var(--kol-ui-text); --kol-input-lh: var(--kol-ui-text-lh); --kol-input-ls: var(--kol-ui-text-ls);
+  --kol-input-affix-font: var(--kol-font-family-sans); --kol-input-affix-size: var(--kol-ui-text); --kol-input-affix-lh: var(--kol-ui-text-lh);
+}
+[data-rail="right"] .kol-color-row-opacity { font-family: var(--kol-font-family-sans); }
+/* A row's icons (FieldPair's trailing cell): each 16 icon centred in its 24 column, 12 between two (Figma's centres at
+   192 and 220 of the 240 rail). A row with two icons takes a 52 column: two fields 74 wide, or one field over both
+   (Fill's colour row, 156 wide, as Figma's). */
+[data-rail] .kol-section--kolbox [data-property-row] > .col-start-3 { justify-content: center; gap: var(--kol-spacing-3); }
+[data-rail] .kol-section--kolbox [data-property-row]:has(> .col-start-3 > :nth-child(2)) { --kol-kolbox-row-cols: minmax(0, 1fr) minmax(0, 1fr) 52px; }
+[data-rail] .kol-section--kolbox [data-property-row]:has(> .col-span-2):has(> .col-start-3 > :nth-child(2)) { --kol-kolbox-row-cols: minmax(0, 1fr) 0px 52px; }
+/* the layer row's chevron, centred 20 from the rail's edge (TreeRow's toggle sits 4 left of its lead) */
+[data-layers-list] .kol-tree-row-toggle { left: var(--kol-spacing-0-5); }
+/* the Layers rows' inset is the list's own (LayersList.jsx), not the section's */
+
+/* TYPE'S LEFT BAR (plan 91 12.3, 12.9; the type views' block): the Font tab's sets over its selected glyph's fields,
+   their boundary dragged (nav/SectionSplit.jsx): the sets' height, its floor (Search and All, 76) and the keys' step */
+:root {
+  --kol-type-filters-h: 560px;
+  --kol-type-filters-snap: 76px;
+  --kol-type-filters-step: var(--kol-spacing-4);
+  /* the right rail's Layers panel over the panels under it (audit 2026-12-03, 12.3): its height at rest, its floor
+     (the panel's head) and the keys' step */
+  --kol-type-layers-h: 160px;
+  --kol-type-layers-snap: 41px;
+  --kol-type-layers-step: var(--kol-spacing-4);
+}
+/* the left bar's fields (search, the glyph's numbers) in the UI sans 11, not KOL's kolbox Input mono 12, as 5.1's right
+   rail rule above; no mono in Type (12.10) */
+/* the left bar's row counts: fxr's NavRow sets them in mono; no mono in Type (12.10) */
+[data-type-screen] [data-bar-row] .font-mono { font-family: var(--kol-font-family-sans); }
+/* KOL's kolbox Input shell carries kol-mono-12 (its value takes the sans through the variables above and 5.1's rule): in
+   Type the shell takes the UI sans too, so no element in Type computes to mono (12.10, audit 2026-12-03) */
+[data-type-screen] .kol-input { font-family: var(--kol-font-family-sans); }
+[data-type-screen] [data-rail="left"] .kol-input {
+  --kol-input-font: var(--kol-font-family-sans); --kol-input-size: var(--kol-ui-text); --kol-input-lh: var(--kol-ui-text-lh); --kol-input-ls: var(--kol-ui-text-ls);
+  --kol-input-affix-font: var(--kol-font-family-sans); --kol-input-affix-size: var(--kol-ui-text);
+}
+
+/* AUDIT FIXES, 2026-12-03 (plan 91, the audit against his words; `_local/tmp/034-audit-fixes-frame/`). Local stand-ins
+   until KOL ships them; take each out on that bump.
+   2.2, 13.1, 5.1: a control's corner is Figma's 5 (images 67 and 18, the rail head's hover fill and the right rail's
+   field, read off the corner's antialiased profile: both 5.0). kol-theme's kolbox block sets `--kol-btn-r` and
+   `--kol-input-r` to 4; every kolbox Button (its hover fill, icon buttons included) and every kolbox Input reads these
+   two, so the switcher's buttons, the dock's, the menus' text buttons and every field move with them. Dropdown's field,
+   ColorInputRow's joined field and TreeRow list draw a literal 4 in KOL (no variable) and stay 4. Home's trigger keeps
+   4 inline: Figma's header fill measures 4 (image 4). */
+[data-theme-variant="kolbox"] {
+  --kol-btn-r: var(--kol-radius-5);
+  --kol-input-r: var(--kol-radius-5);
+}
+/* 9.1: a menu whose rows carry icons and a tick keeps the tick's column on every row, so icons and labels share columns
+   (image 31: Present ticked, Preview not; kol-theme's kolbox block drops the empty tick on a row with an icon, so
+   Preview's icon fell into the tick column) */
+.kol-menu-panel:has(.kol-menu-check:not(:empty)) .kol-menu-row:has(> .kol-menu-lead-icon) > .kol-menu-check:empty { display: inline-flex; }
+/* 5.1: the right rail's values at KOL's label weight (450), as its rows: his image 18's "1920", drawn antialiased, reads
+   433 to 435 (400 before, from the field's own weight) */
+[data-rail="right"] .kol-input { --kol-input-weight: var(--kol-ui-label-weight); }

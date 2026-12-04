@@ -79,6 +79,7 @@ export default defineConfig({
   // vercel.json { "source": "/media/:path*", "destination": "https://r2.kolkrabbi.io/:path*" } (the one it carries).
   server: {
     host: true,
+    port: 5165,
     proxy: {
       '/media': { target: 'https://r2.kolkrabbi.io', changeOrigin: true, rewrite: (p) => p.replace(/^\/media/, '') },
     },

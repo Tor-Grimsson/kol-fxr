@@ -3,7 +3,7 @@
  * Reading never touches the file; writing makes a NEW file's text. Outlines come out as the lab's contours
  * (src/lab/glyph.js), in the file's own units. */
 
-import { fromGlyphsNodes, toGlyphsNodes } from './glyph.js'
+import { fromGlyphsNodes, isOpen, toGlyphsNodes } from './glyph.js'
 
 /* THE PROPERTY LIST: { key = value; }, ( a, b ), "quoted" and bare strings */
 export function parsePlist(text) {
@@ -100,7 +100,7 @@ export function readFont({ info, glyphs }, masterIndex = 0) {
     const l = layerOf(g)
     if (!l) return []
     const paths = v3 ? (l.shapes || []).filter((s) => s.nodes) : l.paths || []
-    const out = paths.filter((p) => num(p.closed, 1) === 1).map((p) => fromGlyphsNodes(p.nodes.map(nodeOf))).filter((c) => c.length)
+    const out = paths.map((p) => fromGlyphsNodes(p.nodes.map(nodeOf), num(p.closed, 1) !== 1)).filter((c) => c.length)
     /* components, one level deep is enough for marks on letters: the base's outline moved by its position */
     const comps = v3 ? (l.shapes || []).filter((s) => s.ref) : l.components || []
     if (depth < 3) for (const c of comps) {
@@ -142,7 +142,7 @@ export function writeGlyphsText({ family, upm, metrics, glyphs }) {
     g.contours.forEach((c, ci) => {
       const nodes = toGlyphsNodes(c)
       /* Glyphs lists a path from the node after its start; ours start at the start: rotate the last on-curve to the end */
-      lines.push('{', 'closed = 1;', 'nodes = (', nodes.map(([x, y, t, s]) => `(${r(x)},${r(y)},${t}${s && t !== 'o' ? 's' : ''})`).join(',\n'), ');', ci < g.contours.length - 1 ? '},' : '}')
+      lines.push('{', `closed = ${isOpen(c) ? 0 : 1};`, 'nodes = (', nodes.map(([x, y, t, s]) => `(${r(x)},${r(y)},${t}${s && t !== 'o' ? 's' : ''})`).join(',\n'), ');', ci < g.contours.length - 1 ? '},' : '}')
     })
     lines.push(');', `width = ${r(g.advance)};`, '}', ');', ...(g.char ? [`unicode = ${g.char.codePointAt(0)};`] : []), gi < glyphs.length - 1 ? '},' : '}')
   })

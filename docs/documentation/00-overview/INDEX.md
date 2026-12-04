@@ -45,7 +45,7 @@ Everything you make is a file in one library, kept in the browser and, signed in
 Under 768 pixels wide the app swaps to screens made for a phone. It is one build on Vercel, with a small Cloudflare Worker beside it for accounts and sync.
 
 ![[overview-the-app-strip-on-the-editor.png]]
-*The Editor on a desk: the switcher at the far left (the wave mark, Home, File and Settings), then the left rail, the canvas with its dock, and the right rail.*
+*The Editor on a desk: the switcher at the far left (the wave mark, File, Home and Settings), then the left rail, the canvas with its dock, and the right rail.*
 
 ## The 12 screens
 
@@ -66,7 +66,7 @@ One row each, in the order of the app's list of screens. Only Home and File have
 | Tuner | `#/tune` | Rebuilds a form from circles and straight lines | [[../15-tuner/INDEX\|Tuner]] |
 | Deck | `#/deck` | Slides: a deck of 1920 by 1080 slides | [[../19-decks/INDEX\|Decks]] |
 
-The switcher holds the wave mark at its head, the Home and File tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
+The switcher holds the wave mark at its head, the File and Home tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
 
 ## What every screen shares
 

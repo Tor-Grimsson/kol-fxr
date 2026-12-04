@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-12-03
-description: The switcher, the narrow column at the left of every screen but Home, with its wave mark, Home, File and Settings, how the other screens open, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
+description: The switcher, the narrow column at the left of every screen but Home, with its wave mark, File, Home and Settings, how the other screens open, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -50,7 +50,7 @@ related:
 ![[frame-editor-strip-rails-dock.png]]
 *The Editor on `#/editor`: the switcher at the far left (49 wide), the left rail, the canvas with the tool dock at its foot, the right rail.*
 
-The switcher is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, a rule, the Home and File tiles, and a Settings tile at the foot (plan 90 3.10). The address of the screen shown is the hash after `#`; the switcher's lit tile follows it. The other ten screens have no tile: they open from the main menu under the wave mark (its Chromes row), and from Home, where a file opens in the screen that made it.
+The switcher is the 49 wide column at the far left of every screen on a desk but Home (plan 88: Home is the file system, and its rail's title is the menu, see [[../02-home-and-library/01-home|Home]]). It holds the wave mark, a rule, the File and Home tiles, and a Settings tile at the foot (plan 90 3.10; File above Home since plan 91 8.1). The address of the screen shown is the hash after `#`; the switcher's lit tile follows it. The other ten screens have no tile: they open from the main menu under the wave mark (its Chromes row), and from Home, where a file opens in the screen that made it.
 
 ## What the switcher draws
 
@@ -60,13 +60,22 @@ Measured at 1440. A tile is 48 by 40 with a 32 square hover tile in it; the glyp
 |---|---|---|
 | Wave mark (`aria-label` "Main menu") | 32 square at 8, 8 | opens the screen's main menu, see [[04-wave-mark-menus\|the wave mark's menus]]; lit while its menu is open |
 | Rule | under the mark | a 16 by 1 line |
-| Home | 48 by 40 at y 56 | goes to the plain address, [[../02-home-and-library/01-home\|Home]] |
-| File | 48 by 40 at y 96 | the open file, in the Editor (`#/editor`), [[../04-editor/INDEX\|Editor]] |
+| File | 48 by 40 at y 56 | the open file, in the Editor (`#/editor`), [[../04-editor/INDEX\|Editor]] |
+| Home | 48 by 40 at y 96 | goes to the plain address, [[../02-home-and-library/01-home\|Home]]; from a screen that holds a file, two presses (below) |
+| The screen's own tools | 48 by 40 each, under Home | the open screen's buttons (below); `aria-pressed` while its panel shows |
 | Settings | 48 by 40 at the foot | opens the Settings window, it is not an address; never lit |
 
-The File tile is the open editor whatever kind of file is in it. It is lit on every screen that holds a file: Editor, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner and Deck. On Library, Media and Dev no tile is lit. Pressing the lit File tile does nothing; from Library or Media it opens the Editor. Home draws no switcher.
+The File tile is the open editor whatever kind of file is in it. It is lit on every screen that holds a file: Editor, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner and Deck. On Library, Media and Dev no tile is lit. Pressing the lit File tile leaves the route and sends the window event `fxr:switcher-file`, which a screen hears to put its own rail back; from Library or Media it opens the Editor. Home draws no switcher.
 
-`src/editor/nav/spaces.js` is the one list of screens, read by the switcher, Cmd+K's Pages and the main menu's Chromes row; an entry with `switcher: true` is drawn on the switcher (today Home and File). The label File opens the screen the code calls the Editor; Cmd+K and the Chromes menu still call it "Editor".
+From a screen that holds a file (File is lit), one press on Home does not leave: it opens a small menu beside the button with one row, Home, and a press on that row goes to Home (plan 91 8.3). Escape, a press away or a second press on the button closes it and nothing moves. On Library, Media and Dev, Home is one press.
+
+Under File and Home the switcher draws the open screen's own tools, as Figma gives each file kind its own (plan 91 8.2, in place of plan 90's three tiles only). A screen draws them by rendering `SwitcherTools` (`src/editor/nav/RailSwitcher.jsx`) anywhere in its tree; the rows land in the switcher's `[data-switcher-tools]` slot. Each tool's tooltip opens to the right of its button, as every switcher tooltip does. A press on a tool swaps the left rail's body, below its head, for the tool's panel; a press on it again, or on File, brings the rail's own sections back. A screen with no tools shows File, Home and Settings only.
+
+| Screen | Tool | Icon | Key | Its panel |
+|---|---|---|---|---|
+| File (`#/editor`) | Inserts | `plus-square` | Shift+I | the dock's placing tools in the dock's groups, then Insert image (`src/editor/ui/RailInserts.jsx`) |
+
+`src/editor/nav/spaces.js` is the one list of screens, read by the switcher, Cmd+K's Pages and the main menu's Chromes row; the switcher draws File and Home from it, in that order (`SWITCHER` in `src/editor/KolboxView.jsx`). The label File opens the screen the code calls the Editor; Cmd+K and the Chromes menu still call it "Editor".
 
 ## The 12 screens
 
@@ -201,7 +210,7 @@ The document tab bar is drawn only when `window.__TAURI_INTERNALS__` exists (pla
 | `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
 | `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the `SPACES` list of screens, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
 | `src/editor/nav/RailSwitcher.jsx` | the switcher: mark, rule, the `switcher` rows, foot |
-| `src/editor/nav/spaces.js` | the one list of screens (`SPACES`; `switcher: true` draws a tile), the phone's places |
+| `src/editor/nav/spaces.js` | the one list of screens (`SPACES`; the switcher's two are listed in `KolboxView.jsx`), the phone's places |
 | `src/editor/files/kindIcon.js` | the one list of file kind icons |
 | `src/editor/app/chrome.js` | switcher and Editor chrome state, `\` and § keys, the screen's published main menu |
 | `src/editor/app/PhoneNav.jsx` | the phone's bottom bar |

@@ -9,10 +9,12 @@ import { ensurePaper, pathToRing } from '../editor/compose/boolean-ops.js'
 import { fitRings, morphRings } from '../editor/compose/tune.js'
 import { contourToD, reverseContour, signedArea } from './engine/stroke.js'
 import { uniteContours } from './unite.js'
+import { isOpen } from './glyph.js'
 
 /* a generated letter is strokes laid over each other (the h's stem and arch overlap); the tuner reads a form's loops by
-   the even-odd rule, so an overlap would read as a hole. The form given in is the letter's union (unite.js) */
-const own = (glyph) => uniteContours(glyph.contours)
+   the even-odd rule, so an overlap would read as a hole. The form given in is the letter's union (unite.js). An open
+   path is a line with no area: it stays out of the form and is kept as it was (plan 91 12.15) */
+const own = (glyph) => uniteContours(glyph.contours.filter((c) => !isOpen(c)))
 const inkBox = (contours) => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const c of contours) for (const n of c) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y) }
@@ -51,5 +53,5 @@ export function tunedContours(r, glyph) {
   const contours = to.map((ring) => ring.map((n) => ({ x: n.x, y: n.y, ...(n.in ? { hin: n.in } : {}), ...(n.out ? { hout: n.out } : {}) })))
   /* the engine's way round: the largest ring counter-clockwise (y up), the rest as they turn against it (unite.js) */
   const big = contours.reduce((a, c) => (Math.abs(signedArea(c)) > Math.abs(signedArea(a)) ? c : a))
-  return signedArea(big) >= 0 ? contours : contours.map(reverseContour)
+  return [...(signedArea(big) >= 0 ? contours : contours.map(reverseContour)), ...glyph.contours.filter(isOpen)]
 }

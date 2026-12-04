@@ -1,0 +1,44 @@
+/* TYPE'S TOOLS AND KEYS (plan 91 12.16), as data: the screen's key routing, the dock, the Tools menu and the keys sheet
+ * read them from here. Glyphs' toolbar, grouped as Glyphs groups it, less what does not come (the plan's 12.16 lists
+ * why): Select with Lasso; Type; Draw with Pencil; Knife with Rotate and Scale; Rectangle and Ellipse; Hand with Zoom and
+ * Measurement. fxr's own Node, Add point and Knot stay, in the group they belong to. Keys are Glyphs' where fxr's Type
+ * screen has no clash; a tool whose Glyphs key is taken keeps none (`kbd` unset): Lasso (V is Select's), Rotate (R is
+ * Rectangle's), Scale (S opens the keys sheet). The other agent's routing reads `toolForKey`. */
+
+export const T = {
+  select: { id: 'select', icon: 'pointer', label: 'Select', kbd: 'V' },
+  lasso: { id: 'lasso', icon: 'lasso-select', label: 'Lasso' },
+  node: { id: 'node', icon: 'pointer-node', label: 'Node', kbd: 'N' },
+  /* Text, as the plan and the File screen's dock name it (audit 2026-12-03, 12.16); Pen and Ellipse are the File screen's words too */
+  type: { id: 'type', icon: 'tool-text', label: 'Text', kbd: 'T' },
+  pen: { id: 'pen', icon: 'pen-nib', label: 'Pen', kbd: 'P' },
+  pencil: { id: 'pencil', icon: 'pencil-plain', label: 'Pencil', kbd: 'B' },
+  add: { id: 'add', icon: 'plus', label: 'Add point', kbd: 'A' },
+  knot: { id: 'knot', icon: 'bezier', label: 'Knot', kbd: 'K' },
+  knife: { id: 'knife', icon: 'cut', label: 'Knife', kbd: 'E' },
+  rotate: { id: 'rotate', icon: 'rotate-object', label: 'Rotate' },
+  scale: { id: 'scale', icon: 'expand', label: 'Scale' },
+  rect: { id: 'rect', icon: 'square', label: 'Rectangle', kbd: 'R' },
+  ellipse: { id: 'ellipse', icon: 'circle', label: 'Ellipse', kbd: 'O' },
+  hand: { id: 'hand', icon: 'hand', label: 'Hand', kbd: 'H' },
+  zoom: { id: 'zoom', icon: 'search-zoom', label: 'Zoom', kbd: 'Z' },
+  measure: { id: 'measure', icon: 'ruler', label: 'Measurement', kbd: 'L' },
+}
+
+/* the dock's six groups, in Glyphs' order */
+export const GROUPS = [
+  [T.select, T.lasso, T.node],
+  [T.type],
+  [T.pen, T.pencil, T.add, T.knot],
+  [T.knife, T.rotate, T.scale],
+  [T.rect, T.ellipse],
+  [T.hand, T.zoom, T.measure],
+]
+
+export const TOOLS = GROUPS.flat()
+
+/* the tool a key picks (a letter, either case), or null */
+export const toolForKey = (key) => TOOLS.find((x) => x.kbd && x.kbd.toLowerCase() === String(key).toLowerCase()) ?? null
+
+/* the tools that work on the letter's points, inside it: picked on the string they go into the letter in work */
+export const LETTER_TOOLS = ['lasso', 'pencil', 'knife', 'rotate', 'scale', 'hand', 'zoom', 'measure']

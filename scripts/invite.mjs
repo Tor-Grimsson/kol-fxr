@@ -7,5 +7,5 @@ const token = randomBytes(18).toString('base64url')
 const now = Date.now()
 const sql = `INSERT INTO invites (token, created_at, expires_at) VALUES ('${token}', ${now}, ${now + 7 * 24 * 60 * 60 * 1000});`
 execFileSync('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'kol-fxr', local ? '--local' : '--remote', '--command', sql, '--config', 'api/wrangler.toml'], { stdio: 'inherit' })
-const origin = local ? 'http://localhost:5173' : 'https://fxr.kolkrabbi.io'
+const origin = local ? 'http://localhost:5165' : 'https://fxr.kolkrabbi.io'
 console.log(`\n${origin}/join?invite=${token}\n(one use, 7 days)`)

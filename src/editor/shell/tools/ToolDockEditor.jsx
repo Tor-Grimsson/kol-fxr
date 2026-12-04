@@ -19,7 +19,8 @@ const variant = (id) => ({ id, label: TOOL_META[id].label, icon: GLYPH[id] ?? TO
 /* a tool's members are ToolRail's `more` (W31.2 batch 5) */
 const fold = (more) => ({ ...more[0], more })
 
-function useTools() {
+/* also the switcher's Inserts (ui/RailInserts.jsx, plan 91 8.2): one list of what the dock places */
+export function useTools() {
   return [
     /* Node select = A, a one-shot row (the real fold's `action`): the canvas's own node edit on the selection */
     fold([variant('select'), { id: 'node', label: 'Node select', icon: 'pointer-node', kbd: key('node-edit'), action: true }]),

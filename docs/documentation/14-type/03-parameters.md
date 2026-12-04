@@ -32,7 +32,7 @@ related:
 
 A letter in Type is not a shape someone drew. It is a centre line (a skeleton of knots) and a handful of numbers. Move a number and every letter that uses it redraws. The numbers are in font units: 1000 to the em, the Glyphs defaults.
 
-They sit in the Font window (Font settings, at the foot of the right rail) on its Metrics, Shape and Spacing tabs: these 13, and the nib's 3 (see [[04-the-nib|the nib]], which are on the Shape tab). In Animate they are also in the right rail, under Tracks and Clip.
+They sit in the Font window (Font settings, in the file title's menu and the File menu) on its Metrics, Shape and Spacing tabs: these 13, and the nib's 3 (see [[04-the-nib|the nib]], which are on the Shape tab). In Animate they are also in the right rail, under Tracks and Clip.
 
 A letter can hold its own Weight, Contrast and Width, and its own side-bearings, over the font's: typed in the letter's section of the right rail, kept in the project as `own`. Every other letter keeps the font's.
 

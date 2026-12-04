@@ -90,16 +90,16 @@ The rail header is the plain title line: a leading slot, the title, a subtitle, 
 | `md` | Home ("Home"), the File rail, Monitor ("Rack", and the module view's name) | 48 high; the title in the section type, a quiet mono 10 on 14 subtitle at the right |
 | `sm` | the Editor ("Untitled" with a split button and the folder under it), Write, Type, Tuner | the document header, 240 by 65: the title row 22 high at 13 down, the subtitle a line 5 under it (12 on 16, muted), the actions at the right |
 
-The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Not saved" until the file is saved, then its folder), and a Minimize UI button (`panel-left`). With the switcher hidden, the wave mark stands before the file name.
+The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Draft saved" for a canvas autosaved to this browser and not in the library, "Not saved" for an empty one, the folder's name once it is in the library), and a Minimize UI button (`panel-left`, a 24 box 12 down and 16 in from the rail's edge; its tooltip opens under it with the key, as Figma's). Type and Deck draw the same button as Hide the left rail (`[`). With the switcher hidden, the wave mark stands before the file name.
 
 The Editor's right rail has its own head, which every inspector carries:
 
 | Row | Holds |
 |---|---|
-| One (48 high) | the account chip at the left (KOL's `AccountMenu compact`, a 24 circle with a chevron disc; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button at `size="lg"`, 32 high) |
+| One (48 high) | the account chip at the left (KOL's `AccountMenu compact`, a 24 picture in a thin ring with a flat 24 chevron disc tucked 1 under its edge, 47 by 24, as Figma's; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button at `size="lg"`, 32 high) |
 | Two (32 high) | Design and Prototype (Prototype greyed, not pressable) at the left, the zoom field at the right, which opens the zoom menu |
 
-Write, Type and the Tuner pass their own second row in place of Design and Prototype. Under the head, a selection's name shows in Inter Medium 14, as a dropdown when the title has a menu (Frame).
+Write, Type and the Tuner pass their own second row in place of Design and Prototype. A line runs under the Design and Prototype row; under it, in a row 48 high, a selection's name shows in Inter 13 at the label weight, as a dropdown when the title has a menu (Frame). The right rail's values and field labels are Inter 11, an opacity reads `100%`, and the title of an empty section (Stroke, Effects) reads the dimmer ink (plan 91 5.1).
 
 ## What a rail section holds
 
@@ -112,7 +112,7 @@ One section component is used by every rail.
 | Rows | inset 16 each side, 8 apart, 16 under the last |
 | Marker | the section's label, which the Window menu finds it by |
 
-Pages and Layers in the Editor's left rail are two of these: Pages opens closed (its title and a plus) until the file has a second page, then lists the pages with a search and a plus; Layers lists the tree and has a collapse-all button.
+Pages and Layers in the Editor's left rail are two of these: Pages opens closed (its title and a plus) until the file has a second page, then lists the pages with a search and a plus; Layers lists the tree, and while a frame or group is open in it, its head carries Collapse layers (Option+L). Pointing at either head shows a chevron left of the title; a press on the head collapses the section to its head and a second expands it.
 
 ## Rows in a rail
 
@@ -126,7 +126,7 @@ Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`
 |---|---|---|
 | A rail's width | drag its inner edge; no line is drawn, the pointer turns to the two arrows; a double press resets | in the browser; the two widths are shared by every screen, so a width set on one holds on the others |
 | Limits | floor 240, ceiling three times the default, keyboard step 16 | |
-| The Pages list's height | drag the line under it; default 165, floor 96 | in the browser |
+| The Pages list's height | drag the line under it; default 165, floor 96; Layers takes the rest and scrolls on its own, never under its head | in the browser |
 | The code rail (Type) | default 448 | in the browser | |
 | Left rail, Editor | Window › Show / hide rail (Shift + `\`) collapses it; a pill over the canvas brings it back | in the browser |
 | Switcher | `\` or View › Minimize left navigation bar | in the browser |
@@ -145,9 +145,9 @@ Undocked, the two rails become two pills at the canvas's top corners on the one 
 
 ## Build notes
 
-The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is `text-rail-title`. `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `data-rail-section="<label>"`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
+The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is Inter 13 at `--kol-ui-label-weight` (plan 91 5.1). `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `collapsible`, `data-rail-section="<label>"`, `data-collapsed`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
 
-Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`; the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (a rail under the canvas, dragged by its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
+Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`, drawn by `SectionSplit` (`src/editor/nav/SectionSplit.jsx`, any two stacked sections, one token per screen); the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (the block under the slide, dragged by the grab bar on its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
 
 House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails, dock and pills `--color-panel`, the stage `--color-canvas`, a control `--color-field`; Write's page may set `--color-ground` to its paper (`src/writer/Rich.jsx`); edges are `--color-border`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
 

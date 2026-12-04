@@ -10,7 +10,11 @@ export const outlineOverride = (glyph) => ({ kind: 'outline', contours: clone(gl
 /* Move skeleton knot (s, k) to (x, y) in skeleton units. */
 export function moveKnot(ov, s, k, x, y) {
   const next = clone(ov)
-  Object.assign(next.strokes[s].knots[k], { x, y })
+  const knot = next.strokes[s].knots[k], dx = x - knot.x, dy = y - knot.y
+  Object.assign(knot, { x, y })
+  /* a centre line edited on its points (plan 91 12.6) carries its handles with the knot */
+  if (knot.hin) knot.hin = { x: knot.hin.x + dx, y: knot.hin.y + dy }
+  if (knot.hout) knot.hout = { x: knot.hout.x + dx, y: knot.hout.y + dy }
   return next
 }
 

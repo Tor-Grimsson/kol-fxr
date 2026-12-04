@@ -26,7 +26,9 @@ export function AlignmentRow({ onAlign, reason }) {
   return reason || !onAlign ? <Dim reason={reason ?? 'Nothing to align to'}>{grid}</Dim> : grid
 }
 
-/* Position: alignment; X and Y; rotation and, in the second cell, rotate 90 right (Figma's), flip horizontal, flip vertical.
+/* audit 2026-12-03, Figma's shapes from KOL's set (images 18, 23): the rotation field's angle (`angle`), rotate 90 the
+   diamond and its arrow (`rotate-object`), the corner radius field's four corners (`corner-independent`).
+   Position: alignment; X and Y; rotation and, in the second cell, rotate 90 right (Figma's), flip horizontal, flip vertical.
    `rotatable` false (the one built-in frame): no rotation field and no rotate, the flips alone. `alignable` false leaves
    the alignment row off (a frame alone on its page has nothing to align to) */
 export function PositionSection({ x, y, rotation = 0, onX, onY, onRotation, onAlign, alignReason, onRotate, onFlip, flipX = false, flipY = false, rotatable = true, alignable = true }) {
@@ -42,8 +44,8 @@ export function PositionSection({ x, y, rotation = 0, onX, onY, onRotation, onAl
         second={<Field lead="Y" aria-label="Y position" value={Math.round(y ?? 0)} onCommit={(n) => onY(Math.round(n))} />}
       />
       <FieldPair variant="kolbox"
-        first={rotatable ? <Field icon="rotate-left" aria-label="Rotation" value={`${Math.round(rotation)}°`} onCommit={onRotation} /> : <ButtonGroup layout="joined" variant="kolbox" className="w-full" options={flips}/>}
-        second={rotatable ? <ButtonGroup layout="joined" variant="kolbox" className="w-full" options={[{ icon: 'rotate-right', ariaLabel: 'Rotate 90° right', onPress: onRotate }, ...flips]}/> : null}
+        first={rotatable ? <Field icon="angle" aria-label="Rotation" value={`${Math.round(rotation)}°`} onCommit={onRotation} /> : <ButtonGroup layout="joined" variant="kolbox" className="w-full" options={flips}/>}
+        second={rotatable ? <ButtonGroup layout="joined" variant="kolbox" className="w-full" options={[{ icon: 'rotate-object', ariaLabel: 'Rotate 90° right', onPress: onRotate }, ...flips]}/> : null}
       />
     </LabeledControlSection>
   )
@@ -73,7 +75,7 @@ export function AppearanceSection({ visible = true, onVisible, blendRef, blendLi
   const opacityMixed = opacity == null
   const corner = (i) => Math.round((Array.isArray(radii) ? radii[i] : radius) ?? 0)
   const cornerField = ([i, icon, label]) => <Field icon={icon} aria-label={label} value={corner(i)} onCommit={(n) => onRadii?.(i, Math.max(0, Math.round(n)))} />
-  const radiusField = <Field icon="corner-radius" aria-label="Corner radius" value={mixed ? '' : Math.round(radius)} placeholder={mixed ? 'Mixed' : undefined} onCommit={(n) => onRadius?.(Math.max(0, Math.round(n)))} disabled={!onRadius} />
+  const radiusField = <Field icon="corner-independent" aria-label="Corner radius" value={mixed ? '' : Math.round(radius)} placeholder={mixed ? 'Mixed' : undefined} onCommit={(n) => onRadius?.(Math.max(0, Math.round(n)))} disabled={!onRadius} />
   return (
     <LabeledControlSection variant="kolbox"
       label="Appearance"

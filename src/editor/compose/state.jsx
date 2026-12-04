@@ -1,6 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ComposeContext as Ctx } from './composeContext'
-import { useModal } from '@kolkrabbi/kol-component'
 import { POOLS } from '../modes/palette/pools'
 import { generatePalette } from '../modes/palette/colorMath'
 import { DEFAULT_SHAPE_ID, getShapeSvg } from '../modes/pattern/shapes'
@@ -41,6 +40,11 @@ const filterById = (id) => pack('effects')?.filterById(id) ?? null
 export const COLOR_LAYER_TYPES = new Set(['background', 'pattern', 'shape', 'text', 'path', 'bool', 'frame'])
 
 const DRAFT_KEY = 'kol.editor.draft'
+/* THE SELECTION OUTLIVES THE ROUTE (audit 2026-12-03, plan 91 8.3): leaving for Home unmounts this provider, and the draft
+   does not carry the selection, so Back returned the canvas with nothing selected. Kept here, in memory for the tab, per
+   draft key: the page and the ids, read back with the draft. ponytail: in memory only, a reload starts unselected */
+const keptSelection = new Map()
+const idsIn = (list, out = new Set()) => { for (const l of list ?? []) { out.add(l.id); idsIn(l.children, out) } return out }
 
 /* the Undo row's words for a frame's delete (C1): "Delete Frame and its 3 layers" */
 const frameDeleteLabel = (f, n) => `Delete ${f.name || 'Frame'}${n ? ` and its ${n} layer${n === 1 ? '' : 's'}` : ''}`
@@ -2352,14 +2356,13 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * Debounced write of the live canvas to localStorage so a refresh /
    * accidental tab close doesn't lose work. Writes whenever layers, aspect,
    * or the bound palette change; clears the slot when the canvas empties.
-   * Restored from on first mount if a draft is present and the user confirms. */
-  const modal = useModal()
+   * Restored from on first mount whenever a draft is present: it is autosaved, so nothing is asked (plan 91 7.1). */
   const restoreCheckedRef = useRef(false)
   /* Autosave stays gated until the restore flow resolves — the autosave
    * effect fires at mount with layers=[] and would delete the stored draft
-   * while the restore prompt is still open (refresh mid-prompt would
-   * permanently lose the draft). Opens once the prompt is answered, or
-   * immediately when no usable draft exists. */
+   * while the draft is still being read back (async clip hydration). Opens
+   * once the draft is back on the canvas, or immediately when no usable
+   * draft exists. */
   const restoreResolvedRef = useRef(false)
 
   useEffect(() => {
@@ -2375,7 +2378,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
      * (below), where the draft can't be trusted — don't nuke on a transient. */
     const resolve = (finalLayers) => { restoreResolvedRef.current = true; gcClips(finalLayers) }
     /* `?open=<id>` (a file card on Home, plan 08): the user asked for that file, so it wins over the
-     * draft — no restore prompt; UrlIntents loads it. `?preset=` (a labs deep link) is the same
+     * draft — the draft is not read back; UrlIntents loads it. `?preset=` (a labs deep link) is the same
      * explicit ask — the preset is already on the stage, the prompt stood over it (audit #3). */
     { const q = new URLSearchParams(window.location.search); if (q.get('open') || q.get('new') || q.get('preset')) { resolve(layersRef.current); return } }
     let raw
@@ -2393,68 +2396,68 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       return
     }
     ;(async () => {
-      /* ModalConfirmLabels shipped (0.35.0) — the buttons say the outcome. */
-      /* a phone never asks (plan 79 0.1): it opens on Recents, and a screen reached without a file takes the draft back */
-      const ok = window.matchMedia('(max-width: 767px)').matches || await modal.confirm('Restore your last canvas?', { okLabel: 'Restore', cancelLabel: 'New file' })
-      if (ok) {
-        adoptDoc(draft)
-        /* Raw setters, not the smart setAspect — a saved 'custom' canvas
-         * must keep its stored W/H, not snap back to a preset table entry. */
-        if (draft.aspect) setAspectState(draft.aspect)
-        if (typeof draft.canvasW === 'number') setCanvasW(draft.canvasW)
-        if (typeof draft.canvasH === 'number') setCanvasH(draft.canvasH)
-        if (typeof draft.showGrid === 'boolean') setShowGrid(draft.showGrid)
-        if (typeof draft.showRulers === 'boolean') setShowRulers(draft.showRulers)
-        if (draft.guides && Array.isArray(draft.guides.h) && Array.isArray(draft.guides.v)) setGuides(draft.guides)
-        { /* the frame (11.3), read as a saved file reads it */
-          const f = frameFromSpec(draft)
-          canvasPosRef.current = { x: f.canvasX, y: f.canvasY }
-          setCanvasPosState(canvasPosRef.current)
-          setCanvasFill(framesRef.current ? null : f.canvasFill); setCanvasFillOpacity(f.canvasFillOpacity)
-          if (!framesRef.current) setInfiniteFill(f.infiniteFill)
-          setCanvasNameState(f.canvasName)
-        }
-        if (draft.palette) {
-          if (draft.palette.poolId) setPoolId(draft.palette.poolId)
-          if (draft.palette.modeId) setModeId(draft.palette.modeId)
-          /* Migration: drafts saved while the palette tokens were broken
-           * (phantom token names) carry six IDENTICAL colors — discard those
-           * so the real pool defaults show instead of the collapsed set. */
-          const dc = draft.palette.colors
-          if (Array.isArray(dc) && !dc.every((c) => c === dc[0])) setColors(dc)
-          if (Array.isArray(draft.palette.locks))  setLocks(draft.palette.locks)
-        }
-        if (draft.paint) {
-          if (draft.paint.fill   !== undefined) setPaintFill(draft.paint.fill)
-          if (draft.paint.stroke !== undefined) setPaintStroke(draft.paint.stroke)
-          if (draft.paint.active === 'fill' || draft.paint.active === 'stroke') setActivePaint(draft.paint.active)
-        }
-        /* Re-mint uploaded-video objectURLs from the clipStore side-channel
-         * (keyed by layer id) before the layers mount — library/CDN videos and
-         * non-video layers pass through untouched. Awaited so there's no
-         * dead-blob flash. */
-        const hydrated = await hydrateVideoClips(normalizeLayersDeep(draft.layers))   /* legacy filterId drafts → chain */
-        const modelled = modelRef.current && !(draft.layerModel >= LAYER_MODEL) ? toModelDeep(hydrated) : healShapesDeep(hydrated)
-        /* a draft from before frames were objects opens as its one frame (C1) */
-        const restoredLayers = framesRef.current ? toFramesDoc(draft, modelled, stageOf(draft)) : modelled
-        /* the draft's styles (W7) */
-        const st = stylesFrom(draft)
-        stylesRef.current = st; setStylesState(st)
-        if (framesRef.current) {
-          /* the draft's pages (C4.4), as a file's */
-          const ps = toPages(draft, restoredLayers)
-          writeDoc({ pages: ps, pageId: ps[0].id, layers: ps[0].layers, selectedIds: [] }, { track: false })
-        } else {
-          setLayers(restoredLayers)
-          setSelectedIds([])
-        }
-        resolve(restoredLayers)
-      } else {
-        try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
-        resolve(layersRef.current)
+      adoptDoc(draft)
+      /* Raw setters, not the smart setAspect — a saved 'custom' canvas
+       * must keep its stored W/H, not snap back to a preset table entry. */
+      if (draft.aspect) setAspectState(draft.aspect)
+      if (typeof draft.canvasW === 'number') setCanvasW(draft.canvasW)
+      if (typeof draft.canvasH === 'number') setCanvasH(draft.canvasH)
+      if (typeof draft.showGrid === 'boolean') setShowGrid(draft.showGrid)
+      if (typeof draft.showRulers === 'boolean') setShowRulers(draft.showRulers)
+      if (draft.guides && Array.isArray(draft.guides.h) && Array.isArray(draft.guides.v)) setGuides(draft.guides)
+      { /* the frame (11.3), read as a saved file reads it */
+        const f = frameFromSpec(draft)
+        canvasPosRef.current = { x: f.canvasX, y: f.canvasY }
+        setCanvasPosState(canvasPosRef.current)
+        setCanvasFill(framesRef.current ? null : f.canvasFill); setCanvasFillOpacity(f.canvasFillOpacity)
+        if (!framesRef.current) setInfiniteFill(f.infiniteFill)
+        setCanvasNameState(f.canvasName)
       }
+      if (draft.palette) {
+        if (draft.palette.poolId) setPoolId(draft.palette.poolId)
+        if (draft.palette.modeId) setModeId(draft.palette.modeId)
+        /* Migration: drafts saved while the palette tokens were broken
+         * (phantom token names) carry six IDENTICAL colors — discard those
+         * so the real pool defaults show instead of the collapsed set. */
+        const dc = draft.palette.colors
+        if (Array.isArray(dc) && !dc.every((c) => c === dc[0])) setColors(dc)
+        if (Array.isArray(draft.palette.locks))  setLocks(draft.palette.locks)
+      }
+      if (draft.paint) {
+        if (draft.paint.fill   !== undefined) setPaintFill(draft.paint.fill)
+        if (draft.paint.stroke !== undefined) setPaintStroke(draft.paint.stroke)
+        if (draft.paint.active === 'fill' || draft.paint.active === 'stroke') setActivePaint(draft.paint.active)
+      }
+      /* Re-mint uploaded-video objectURLs from the clipStore side-channel
+       * (keyed by layer id) before the layers mount — library/CDN videos and
+       * non-video layers pass through untouched. Awaited so there's no
+       * dead-blob flash. */
+      const hydrated = await hydrateVideoClips(normalizeLayersDeep(draft.layers))   /* legacy filterId drafts → chain */
+      const modelled = modelRef.current && !(draft.layerModel >= LAYER_MODEL) ? toModelDeep(hydrated) : healShapesDeep(hydrated)
+      /* a draft from before frames were objects opens as its one frame (C1) */
+      const restoredLayers = framesRef.current ? toFramesDoc(draft, modelled, stageOf(draft)) : modelled
+      /* the draft's styles (W7) */
+      const st = stylesFrom(draft)
+      stylesRef.current = st; setStylesState(st)
+      if (framesRef.current) {
+        /* the draft's pages (C4.4), as a file's */
+        const ps = toPages(draft, restoredLayers)
+        const kept = keptSelection.get(draftKey)
+        const pg = ps.find((p) => p.id === kept?.pageId) ?? ps[0]
+        const live = idsIn(pg.layers)
+        writeDoc({ pages: ps, pageId: pg.id, layers: pg.layers, selectedIds: (kept?.ids ?? []).filter((id) => live.has(id)) }, { track: false })
+      } else {
+        setLayers(restoredLayers)
+        const live = idsIn(restoredLayers)
+        setSelectedIds((keptSelection.get(draftKey)?.ids ?? []).filter((id) => live.has(id)))
+      }
+      resolve(restoredLayers)
     })()
-  }, [modal])
+  }, [])
+
+  useEffect(() => {
+    if (persistDraft && restoreResolvedRef.current) keptSelection.set(draftKey, { pageId, ids: selectedIds })
+  }, [selectedIds, pageId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!restoreResolvedRef.current) return
@@ -2598,6 +2601,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
 
     /* loaded preset tracking */
     currentPresetId, currentPresetName, setCurrentPresetId, setCurrentPresetName,
+    /* whether the canvas is autosaved to this browser (the File screen's head says so: audit 2026-12-03, 7.1) */
+    persistDraft,
 
     /* aspect + canvas dimensions + view */
     aspect, setAspect,
@@ -2658,7 +2663,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   }), [
     selectedId, selectedIds, select, selectCanvas, toggleSelection, selectMany,
     snapEnabled, toggleSnap,
-    currentPresetId, currentPresetName,
+    currentPresetId, currentPresetName, persistDraft,
     aspect, setAspect, canvasW, canvasH, canvasRatio, setCanvasSize, canvasX, canvasY, setCanvasPos,
     showGrid, toggleGrid, showRulers, toggleRulers, guides, view,
     canvasFill, canvasFillOpacity, infiniteFill, canvasName, setCanvasName,

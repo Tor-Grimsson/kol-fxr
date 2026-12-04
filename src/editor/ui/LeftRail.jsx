@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon.jsx'
 import Find, { openFind, useFind, useFindKey } from './Find.jsx'
 import { useLayerKeys, useTouchHold } from './listMoves.js'
-import { Button, Input, TreeRow } from '@kolkrabbi/kol-component'
+import { Button, Input, Tooltip, TreeRow } from '@kolkrabbi/kol-component'
+import { comboLabel, matchCombo, shortcutById } from '../state/keymap.js'
 import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 import NavRow from './NavRow.jsx'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
 import { useComposeState } from '../shell/engine.js'
 import { folderOf, placeOf, usePlaces } from '../files/places.js'
-import { useRailResize } from '../app/RailResize.jsx'
+import SectionSplit from '../nav/SectionSplit.jsx'
+import { COLLAPSE_LAYERS_COMBO, useLayersOpen } from '../shell/layers/LayersList.jsx'
+import { SwitcherTools } from '../nav/RailSwitcher.jsx'
+import RailInserts from './RailInserts.jsx'
 
-/* the line under the file title: the ONE folder the open file lives in (files/places.js, plan-2026-11-19 C8); a document
-   never saved lives nowhere yet and says so */
+/* the line under the file title: the ONE folder the open file lives in (files/places.js, plan-2026-11-19 C8). Its states:
+   a file in the library (its folder's name); a canvas not in the library but autosaved to this browser, with something
+   on it ("Draft saved", audit 2026-12-03, plan 91 7.1); otherwise nothing is kept ("Not saved") */
 function FilePlace() {
-  const { currentPresetId } = useComposeState()
+  const { currentPresetId, persistDraft, layers } = useComposeState()
   usePlaces()
-  return <span data-file-place>{currentPresetId ? folderOf(placeOf(currentPresetId)).name : 'Not saved'}</span>
+  return <span data-file-place>{currentPresetId ? folderOf(placeOf(currentPresetId)).name : persistDraft && layers.length ? 'Draft saved' : 'Not saved'}</span>
 }
 
 /* The left rail (Figma plan 7.1, 16.1): the Rail shell with content in its slots; it draws nothing of its own.
@@ -30,7 +35,7 @@ function FilePlace() {
      state), with no header and no Rail. list: a node drawn in the Layers section in the
      place of those rows (the editor's working list, round 4 W1);
      `findRows` (the same row shape, every page's layers, C4.4) gives find (Find.jsx, W12) each hit's icon; the Pages
-     search icon and ⌘F open find in the place of Pages and Layers (Figma's), undocked as the one piece; onCollapseAll: the Layers header's collapse-all button at its right (W19.4), absent not drawn. No footer: the
+     search icon and ⌘F open find in the place of Pages and Layers (Figma's), undocked as the one piece; onCollapseAll: the Layers header's collapse-all button at its right (W19.4), absent not drawn, and drawn only while a layer is open in the list (plan 91 6.3). Docked with two pages or more, Pages and Layers share the rail's height through SectionSplit (plan 91 12.3). No footer: the
      design draws none (W19.4; its actions are the Layer menu's).
    variant labs: the lab picker alone.
      rows: the catalog [{ key, icon, label, run, active, sub? }], a row with `sub` opens its list; onPick(row). */
@@ -38,9 +43,14 @@ export default function LeftRail({ variant = 'editor', ...props }) {
   return variant === 'labs' ? <LabsPicker {...props} /> : <Document {...props} />
 }
 
-/* the header's collapse and the section actions are bare glyphs: the collapse a 16 glyph in a 32 box, the section actions
+/* the header's collapse and the section actions are bare glyphs: the collapse a 16 glyph in KOL's 24 box, 12 down and 16
+   in from the rail's edge, its tip under it (plan 91 13.1, Figma's measured), the section actions
    16 glyphs in 24 boxes 4 apart (the section sets the 24, kol-theme), as Figma's rails measure (W3) */
 const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!"/>
+
+/* the File screen's own buttons in the switcher (plan 91 8.2). Inserts is Shift+I, as Figma's (audit 2026-12-03; the
+   placeholder-text toggle moved to Shift+Alt+I, state/keymap.js) */
+const TOOLS = [{ value: 'inserts', icon: 'plus-square', label: 'Inserts', shortcut: comboLabel(shortcutById('inserts').combo) }]
 
 function Document({ file, onCollapse, collapsed = false, float, pages = [], onAddPage, layers = [], findRows, list, onCollapseAll }) {
   /* the list keys, a touch drag on a row and ⌘F (W10, W12) answer wherever the rail or its pieces are on screen */
@@ -48,6 +58,23 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
   useTouchHold()
   useFindKey()
   const finding = useFind().open
+  /* the collapse button is drawn only while a layer is open in the list (plan 91 6.3, Figma's four states) */
+  const layersOpen = useLayersOpen()
+  const anyOpen = list ? layersOpen : layers.some((l) => l.open)
+  /* the switcher's tools (plan 91 8.2): a press swaps the body for that tool's panel, a press on it again or on File
+     (KolboxView's `fxr:switcher-file`) brings Pages and Layers back */
+  const [tool, setTool] = useState(null)
+  useEffect(() => {
+    const back = () => setTool(null)
+    /* Shift+I opens Inserts, a second press puts the layers back (Figma's) */
+    const key = (e) => {
+      if (e.target.closest?.('input, textarea, select, [contenteditable]') || !matchCombo(e, shortcutById('inserts').combo)) return
+      e.preventDefault(); setTool((t) => (t === 'inserts' ? null : 'inserts'))
+    }
+    window.addEventListener('fxr:switcher-file', back)
+    window.addEventListener('keydown', key)
+    return () => { window.removeEventListener('fxr:switcher-file', back); window.removeEventListener('keydown', key) }
+  }, [])
   /* COLLAPSED (plan-2026-11-19 C4.3, his reference): the rail is gone, no strip; the screen draws the floating pill
      (RailPill below) over the canvas, which takes the freed width */
   if (collapsed) return null
@@ -55,10 +82,10 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
   const icons = new Map([...(findRows ?? []), ...layers].map((l) => [l.id, l.icon]))
   const findSection = finding && <Find iconFor={(l) => icons.get(l.id)} />
   const pagesSection = pages.length > 1 ? <Pages pages={pages} onAddPage={onAddPage} /> : (
-    <LabeledControlSection variant="kolbox" label="Pages" end={action('plus', 'Add page', onAddPage)} />
+    <LabeledControlSection variant="kolbox" label="Pages" collapsible end={action('plus', 'Add page', onAddPage)} />
   )
   const layersSection = (
-    <LabeledControlSection variant="kolbox" label="Layers" end={onCollapseAll && action('fold-vertical', 'Collapse all', onCollapseAll)}>
+    <LabeledControlSection variant="kolbox" label="Layers" collapsible end={onCollapseAll && anyOpen && <Tooltip label="Collapse layers" shortcut={comboLabel(COLLAPSE_LAYERS_COMBO)} placement="bottom" triggerClassName="inline-flex">{action('fold-vertical', 'Collapse layers', onCollapseAll)}</Tooltip>}>
       {list ?? layers.map((l) => <TreeRow list key={l.id} tree icon={l.icon} label={l.label} depth={l.depth} expanded={l.open} active={l.selected} onClick={l.onClick} />)}
     </LabeledControlSection>
   )
@@ -73,13 +100,15 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
     <Rail variant="kolbox"
       side="left"
       aria-label="Layers"
-      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} size="lg" iconSize={16}/>} />}
+      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Tooltip label="Minimize UI" shortcut={comboLabel(shortcutById('minimize-ui').combo)} placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} iconSize={16}/></Tooltip>} />}
     >
       {/* PAGES OPENS CLOSED (his ruling, said five times, last 2026-11-19: "PAGES should open CLOSED like this but just
           Pages"): with the one page a file starts with, the section is its title and a plus and nothing else, as a
           closed Effects section reads. The plus adds a page, and from then on the list and the search are there. */}
-      {finding ? findSection : pagesSection}
-      {!finding && layersSection}
+      <SwitcherTools items={TOOLS} value={tool} onSelect={(r) => setTool((t) => (t === r.value ? null : r.value))} />
+      {tool === 'inserts' ? <RailInserts /> : <>
+      {finding ? findSection : pages.length > 1 ? <SectionSplit token="kol-kolbox-pages">{pagesSection}{layersSection}</SectionSplit> : <>{pagesSection}{layersSection}</>}
+      </>}
     </Rail>
   )
 }
@@ -90,7 +119,6 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
    release moves the page there in one undo step through the engine's movePage, Escape cancels. */
 function Pages({ pages, onAddPage }) {
   const { movePage } = useComposeState()
-  const size = useRailResize('kol-kolbox-pages', 'top')
   const [drag, setDrag] = useState(null)
   const listRef = useRef(null)
   const swallow = useRef(false)
@@ -144,11 +172,10 @@ function Pages({ pages, onAddPage }) {
     document.addEventListener('pointercancel', cancel)
     document.addEventListener('keydown', esc, true)
   }
-  /* the line under the list drags to share the rail's height with Layers (W2.3, [46], [47]) */
+  /* docked, the line under the list drags to share the rail's height with Layers (W2.3, plan 91 12.3: SectionSplit in
+     Document); undocked, Pages holds its 165 */
   return (
-    <div ref={size.ref} className="relative" data-pages-size>
-      {/* Pages holds its 165 once it lists pages (kolbox.css said so on the DS row's class; the rows are fxr's NavRow now) */}
-      <LabeledControlSection variant="kolbox" label="Pages" className="in-data-[rail=left]:min-h-[165px]" end={<span className="flex items-center gap-1">{action('search', 'Find', openFind)}{action('plus', 'Add page', onAddPage)}</span>}>
+      <LabeledControlSection variant="kolbox" label="Pages" collapsible className="in-data-float-piece:min-h-[165px]" end={<span className="flex items-center gap-1">{action('search', 'Find', openFind)}{action('plus', 'Add page', onAddPage)}</span>}>
         <div ref={listRef} className="flex flex-col gap-2">
           {pages.map((p) => {
             const pos = drag?.over?.id === p.id ? drag.over.pos : null
@@ -164,8 +191,6 @@ function Pages({ pages, onAddPage }) {
           })}
         </div>
       </LabeledControlSection>
-      {size.handle}
-    </div>
   )
 }
 

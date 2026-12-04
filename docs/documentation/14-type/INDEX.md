@@ -44,8 +44,8 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 
 | Doc | What it holds |
 |---|---|
-| [[01-the-screen\|The Type screen]] | The rails, the two depths of the canvas, the right rail by depth and tab, layers, Transform, the Font window, the zoom menu, Construction and Space |
-| [[02-tools-and-keys\|Tools and keys]] | The 8 tools with keys and folds, the Knot and Node gestures, every other key, the menus |
+| [[01-the-screen\|The Type screen]] | The rails, the two depths of the canvas, the right rail by depth and tab, layers, Transformations, Stroke, the Font window, the zoom menu, Construction and Space |
+| [[02-tools-and-keys\|Tools and keys]] | The 16 tools in six groups with their keys, the Knot and Node gestures, every other key, the menus |
 | [[03-parameters\|Parameters]] | The 13 parameters with ranges and defaults, locks, Randomise, Reset |
 | [[04-the-nib\|The nib]] | Width, height and angle; the letter's nib, a knot's own, named nibs; where each is stored |
 | [[05-knots-ends-and-corners\|Knots, ends and corners]] | Corner and smooth, Flat, Round and Square ends, Miter, Round and Bevel joins |
@@ -56,7 +56,7 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 
 ## Known limits
 
-- The 26 lowercase letters are drawn; every other character is an empty box.
+- The 26 lowercase letters are drawn from the parameters; every other glyph TG Dylgjur has is drawn by its outline; any other character is an empty box.
 - Glyphs import takes only glyphs that have a character and an outline.
 - The recipe in Code is not parsed back; Animate has no easing control (every key is linear).
 
@@ -69,7 +69,7 @@ The engine and canvas were copied into `src/typelab/`; kol-foundry is never writ
 | Folder or file | What it holds |
 |---|---|
 | `src/editor/pages/Type.jsx` | The route's box |
-| `src/typelab/TypeScreen.jsx`, `RailSections.jsx`, `FontWindow.jsx`, `letterState.js` | The screen, the right rail, the Font window, layers and Transform |
+| `src/typelab/TypeScreen.jsx`, `RailSections.jsx`, `FontWindow.jsx`, `letterState.js` | The screen, the right rail, the Font window, layers |
 | `src/typelab/engine/` | Letters, strokes, the nib, the engine's check |
 | `src/typelab/canvas/`, `src/typelab/views/` | The string's canvas, the letter's frame, the points canvas, the Code rail |
 | `src/typelab/params.js`, `project.js`, `typeFiles.js`, `glyphsFile.js` | Parameters, the project, the file kind, Glyphs files |

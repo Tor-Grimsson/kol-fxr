@@ -35,10 +35,10 @@ The screen: the slides down the left rail, the slide on the canvas with the dock
 |---|---|
 | [[01-a-deck-as-a-file\|A deck as a file]] | What is stored, how it saves, where it lists |
 | [[02-present-and-export\|Present and export]] | Present's keys and notes view, the Export rows, Open file of a `.deck.json` |
-| [[03-the-slides-rail\|The slides rail]] | New slide, the thumbnails, sections, reorder |
+| [[03-the-slides-rail\|The slides rail]] | New slide and its sets, the thumbnails, sections, reorder, Text, Shapes and Inserts |
 | [[04-the-stage-and-the-dock\|The stage and the dock]] | Editing on the slide, the tools, the grid view, the zoom, the keys |
-| [[05-the-right-rail\|The right rail]] | Slide, Template style, Background, Selection colours, a layer's own |
-| [[06-presenter-notes\|Presenter notes]] | The notes rail |
+| [[05-the-right-rail\|The right rail]] | The slide's name, Template style, Background, Selection colours, a layer's own |
+| [[06-presenter-notes\|Presenter notes]] | The notes block |
 
 ## Build notes
 

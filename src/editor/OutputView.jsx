@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef } from 'react'
 import { EditorProviders } from './EditorProviders'
 import Canvas, { CANVAS_VIRTUAL_W } from './shell/Canvas'
 import LayerRenderer from './compose/LayerRenderer'
+import { layerStack } from './compose/CanvasArea'
+import { membersOf } from './compose/frame'
 import { resolveColor, useComposeState } from './compose/state'
 import { transport } from './params/transport'
 import { useTheme } from '@kolkrabbi/kol-framework'
@@ -35,7 +37,10 @@ function fillWithAlpha(fill, alpha) {
  * wrapper there would cover the rails. */
 /* `overlay(toVirtual)` — mode chrome drawn in the stage's virtual px over the layers (labs' Edit on canvas, plan 40
    § 4.2); `toVirtual(clientX, clientY)` → `{ vx, vy }`, CanvasArea's convention */
-export function OutputCanvas({ fit = 'contain', overlay }) {
+/* `frame` (plan 91 9.2, 9.3: Preview and Present): one frame of the page instead of the stage, the frame and its layers
+   as the canvas draws them (layerStack: its fill, its clip), moved to the stage's origin and scaled to its width; the
+   pointer then reads in the page's px, as the canvas's */
+export function OutputCanvas({ fit = 'contain', overlay, frame }) {
   const stageRef = useRef(null)
   const toVirtual = useCallback((clientX, clientY) => {
     const r = stageRef.current?.getBoundingClientRect()
@@ -45,13 +50,22 @@ export function OutputCanvas({ fit = 'contain', overlay }) {
   }, [])
   const { aspect, canvasW, canvasH, layers, palette, canvasFill, canvasFillOpacity } = useComposeState()
   const fillHex = resolveColor(canvasFill, palette)
-  const bgColor = fillHex
+  const bgColor = !frame && fillHex
     ? (canvasFillOpacity < 1 ? fillWithAlpha(fillHex, canvasFillOpacity) : fillHex)
     : null
+  /* stage px per layer px, and the layers' origin, for the pointer */
+  const k = frame ? CANVAS_VIRTUAL_W / Math.max(1, frame.w) : 1
+  const ox = frame?.x ?? 0, oy = frame?.y ?? 0
+  const point = (e, down) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    if (!r.width) return
+    const s = CANVAS_VIRTUAL_W / r.width / k
+    transport.setStagePointer((e.clientX - r.left) * s + ox, (e.clientY - r.top) * s + oy, down)
+  }
   return (
     <Canvas
       aspect={aspect}
-      customRatio={canvasW / canvasH}
+      customRatio={frame ? Math.max(1, frame.w) / Math.max(1, frame.h) : canvasW / canvasH}
       bgColor={bgColor ?? undefined}
       guideColor="transparent"
       gutter={0}
@@ -66,28 +80,16 @@ export function OutputCanvas({ fit = 'contain', overlay }) {
       <div
         ref={stageRef}
         className="relative w-full h-full"
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          if (!r.width) return
-          const k = CANVAS_VIRTUAL_W / r.width
-          transport.setStagePointer((e.clientX - r.left) * k, (e.clientY - r.top) * k, e.buttons > 0)
-        }}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          const r = e.currentTarget.getBoundingClientRect()
-          if (!r.width) return
-          const k = CANVAS_VIRTUAL_W / r.width
-          transport.setStagePointer((e.clientX - r.left) * k, (e.clientY - r.top) * k, true)
-        }}
-        onPointerUp={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          if (!r.width) return
-          const k = CANVAS_VIRTUAL_W / r.width
-          transport.setStagePointer((e.clientX - r.left) * k, (e.clientY - r.top) * k, false)
-        }}
+        onPointerMove={(e) => point(e, e.buttons > 0)}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); point(e, true) }}
+        onPointerUp={(e) => point(e, false)}
         onPointerLeave={(e) => { if (e.buttons === 0) transport.setStagePointer(null) }}
       >
-        {layers.map((layer) => (
+        {frame ? (
+          <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `scale(${k}) translate(${-ox}px, ${-oy}px)` }}>
+            {layerStack([frame, ...membersOf(layers, frame.id)], palette)}
+          </div>
+        ) : layers.map((layer) => (
           <LayerRenderer key={layer.id} layer={layer} palette={palette} />
         ))}
         {overlay?.(toVirtual)}

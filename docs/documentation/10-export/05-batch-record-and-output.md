@@ -122,6 +122,15 @@ The snapshot is taken when you press the button and does not follow later edits.
 
 On a phone (under 768) the page opens in place, not in a new tab, as `/output?back=<the screen's address>` (the phone file view's Device button the same, with `?open=`). A round close button at the top right goes back to that screen; a home-screen app has no tab to close.
 
+## Present and Preview
+
+The play button at the top of the right rail, and its two keys, play the frame in the Editor (plan 91 9.2, 9.3). Both draw the same player as the output page (`OutputCanvas`, given the frame), live: an edit shows as it is made. The frame is the selected one's, else the first; a file with no frames plays the canvas.
+
+| Part | What it does |
+|---|---|
+| Preview (Shift+Space) | A window 16 in from the canvas's top left, the frame at its own size (scaled down to fit 400). Its head: Restart; Settings, Open in full (Present), Close. A drag on the head moves it |
+| Present (Option+Cmd+Enter) | The frame centred on a black stage the size of the window, at its own size or scaled down to fit, at the address `?present`. A bar at the top: the file's name; the account, Settings and Fullscreen. The frame's number over the count at the bottom, Restart (R) at the bottom right. Escape, or Back, returns to the file as it was |
+
 ## Build notes
 
 - Batch is `runBatchExport` in `src/editor/compose/useComposeFile.js`, one `renderComposePngBlob(aspectId, scale)` for each job. The zip is `src/editor/lib/zipStore.js`: store only, a CRC32 per entry, no Zip64; it has a `demo()` self-check that asserts known CRCs and the exact byte offsets of a fixed two-file zip.
@@ -137,6 +146,7 @@ On a phone (under 768) the page opens in place, not in a new tab, as `/output?ba
 | `src/editor/shell/windows/WindowBatchExport.jsx` | The Batch export window and its job list |
 | `src/editor/shell/windows/WindowBaking.jsx` | `WindowBaking`, `bakeLoop` (calls `render`), the host |
 | `src/editor/compose/useComposeFile.js` | `runBatchExport`, `renderComposePngBlob`, `onRecordStart`, `onRecordStop`, `openOutputWindow`, `OUTPUT_SNAPSHOT_KEY` |
-| `src/editor/OutputView.jsx` | The output page: `OutputCanvas`, `OutputStage` |
+| `src/editor/OutputView.jsx` | The output page: `OutputCanvas` (one frame with `frame`), `OutputStage` |
+| `src/editor/play/` | `play.jsx` (the store, the keys, `PlayHost`), `WindowPreview.jsx`, `Present.jsx` |
 | `src/App.jsx` | The `/output` route and the `?view=output` redirect |
 | `src/editor/lib/zipStore.js` | The zip writer |

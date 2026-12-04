@@ -13,8 +13,10 @@ export function layoutText(text, params, locks = {}, overrides = {}, own = {}) {
   const lh = lineHeight(params)
   const lines = [{ y: 0, items: [], start: 0 }]
   let x = 0
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]
+  /* by code point (plan 91 12.13: a character past U+FFFF is two code units and laid out as two boxes); `i` stays the
+     code unit index, so the caret and the string's slices hold */
+  for (let i = 0; i < text.length; i += text.codePointAt(i) > 0xffff ? 2 : 1) {
+    const ch = String.fromCodePoint(text.codePointAt(i))
     const line = lines[lines.length - 1]
     if (ch === '\n') {
       line.end = i
@@ -27,7 +29,8 @@ export function layoutText(text, params, locks = {}, overrides = {}, own = {}) {
     if (ch === ' ') item = { kind: 'space', advance: spaceAdvance(params) }
     else if (canDraw(ch) || overrides[ch]) {
       const glyph = buildGlyph(ch, p, overrides[ch])
-      item = { kind: 'glyph', glyph, advance: glyph.advance, params: p }
+      /* a glyph emptied of its shape shows its empty box (plan 91 12.13) */
+      item = glyph.empty ? { kind: 'box', advance: glyph.advance } : { kind: 'glyph', glyph, advance: glyph.advance, params: p }
     } else item = { kind: 'box', advance: boxAdvance(params) }
     line.items.push({ ...item, i, ch, x, y: line.y })
     x += item.advance

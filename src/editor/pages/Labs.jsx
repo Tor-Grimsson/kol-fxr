@@ -200,7 +200,7 @@ function Screen() {
   )
 }
 
-/* the real Labs' draft (round 4, W9): its own slot, never the editor's, offered back with "Restore your last canvas?" */
+/* the real Labs' draft (round 4, W9): its own slot, never the editor's, read back without asking (plan 91 7.1) */
 export default function Labs() {
   return (
     <Providers draftKey={LABS_DRAFT_KEY}>

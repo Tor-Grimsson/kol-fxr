@@ -20,7 +20,7 @@ related:
 
 # The stage and the dock
 
-The slide sits at the canvas's centre, fitted, 48 in from the edges and clear of the dock.
+The slide sits on a ground darker than the rails, fitted 32 in from the edges, its corners rounded. Under it the presenter notes, then the dock at the bottom centre.
 
 | On the slide | Does |
 |---|---|

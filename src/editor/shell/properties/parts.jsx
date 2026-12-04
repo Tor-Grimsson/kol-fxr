@@ -38,14 +38,17 @@ export function shown(value, palette) {
 }
 
 /* a number cell: shows the value with its unit; kolbox's field keys (Input's `onCommit`): Enter or leaving commits,
-   Escape restores, the arrows step 1 and 10. Text that is not a number is dropped and the value stays */
+   Escape restores, the arrows step 1 and 10. Text that is not a number is dropped and the value stays. A unit given as
+   text is written onto the value, `100%` as Figma's (plan 91 5.1, was a suffix drawn a gap after it, `100 %`) */
 export function Field({ value, onCommit, lead, icon, trailing, ...rest }) {
+  const unit = typeof trailing === 'string'
+  const glued = unit && value !== '' && value != null
   return (
     <Input variant="kolbox"
       prefix={lead}
       iconLeft={icon}
-      {...(typeof trailing === 'string' ? { suffix: trailing } : { slotRight: trailing })}
-      value={value}
+      {...(glued ? {} : unit ? { suffix: trailing } : { slotRight: trailing })}
+      value={glued ? `${value}${trailing}` : value}
       onCommit={(text) => { const n = num(text); if (n != null) onCommit?.(n) }}
       className="w-full"
       hug

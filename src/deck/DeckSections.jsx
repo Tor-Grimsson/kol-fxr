@@ -1,21 +1,36 @@
-/* THE RIGHT RAIL'S SECTIONS (plan 89 2.3, 2026-12-03), under RightRailTop's Design tab, Figma Slides' order: Slide (its
-   name), Template style (the deck's two voices and its colours; edited in their window, TemplateWindow below),
-   Background (solid, gradient or image, and its colour), Selection colours (every colour the picked layers use, each
-   editable), then the picked layer's own: a text's font, size, weight, tracking, line height, case and align; an image's
-   fit; a rule's colour and stroke. Rows are fxr's (LabeledControl, Field), as Type's rail (typelab/RailSections.jsx).
-   `ed` is the screen's state (DeckScreen.jsx). */
-import { ButtonGroup, ColorInputRow, Dropdown, Input, LabeledControl, ModalDialog } from '@kolkrabbi/kol-component'
+/* THE RIGHT RAIL'S SECTIONS (plan 89 2.3, 2026-12-03), under RightRailTop's Design tab, Figma Slides' order. Plan 91 10.1
+   (measured from his Figma Slides shot, the table in the plan): the slide's name is the rail's title (RightRail's, in
+   DeckScreen.jsx), so no Slide section; Template style is one card (a swatch of the deck's first three colours, the
+   style's name and its two fonts under it, 8 in, 48 high, a press opens the window); Background is three icons in KOL's
+   segmented group (solid, gradient, image), then a colour dropdown showing the swatch and the colour's name (KOL's
+   Dropdown); Selection colours (every colour the picked layers use, each editable; with nothing picked, the slide's own); then the picked layer's own: a
+   text's font, size, weight, tracking, line height, case and align; an image's fit; a rule's colour and stroke. Rows are
+   fxr's (LabeledControl, Field), as Type's rail (typelab/RailSections.jsx). `ed` is the screen's state (DeckScreen.jsx). */
+import { useRef, useState } from 'react'
+import { ButtonGroup, ColorInputRow, Dropdown, LabeledControl, ModalDialog, Tooltip } from '@kolkrabbi/kol-component'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
 import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
 import { Pick } from '../typelab/RailSections.jsx'
 import { FONT_OPTIONS } from './webFonts.js'
-import { resolveColor } from './slideDoc.js'
-import { bgOf, bgString, colorsOf, deckColors, fontsOf } from './deckOps.js'
+import { BLACK, GREYS, resolveColor } from './slideDoc.js'
+import { bgOf, bgString, colorsOf, deckColors, fontsOf, recolorLayers } from './deckOps.js'
 
 const WEIGHTS = [200, 300, 400, 500, 600, 700, 800].map((w) => ({ value: w, label: String(w) }))
 const ALIGN = [['left', 'text-align-left', 'Left'], ['center', 'text-align-center', 'Centre'], ['right', 'text-align-right', 'Right']]
-const KINDS = [{ value: 'solid', label: 'Solid' }, { value: 'gradient', label: 'Gradient' }, { value: 'image', label: 'Image' }]
+/* the three kinds as Figma's three icons, each named by a tooltip */
+const kind = (value, icon, name) => ({ value, label: <Tooltip variant="kolbox" label={name}><span role="img" aria-label={name} className="flex" data-bg-kind-icon={value}><IconLoader name={icon} size={16} /></span></Tooltip> })
+const KINDS = [kind('solid', 'paint-bucket', 'Solid'), kind('gradient', 'paint-gradient', 'Gradient'), kind('image', 'paint-image', 'Image')]
+/* a colour's name: the ramp's step ("Grey 900"), Black or White, else its hex */
+const WHITE = 'var(--kol-color-absolute-white)'
+export const colourName = (c) => {
+  if (GREYS[c]) return `Grey ${c.slice(11, -1)}`
+  if (c === BLACK) return 'Black'
+  if (c === WHITE) return 'White'
+  return hex(c)?.slice(1) ?? String(c)
+}
+const swatch = (c) => <span aria-hidden className="size-3 shrink-0 rounded-[2px]" style={{ background: resolveColor(c) }} />
 const hex = (c) => { const h = resolveColor(c); return typeof h === 'string' && h.startsWith('#') ? h.slice(0, 7).toUpperCase() : null }
 const fontLabel = (v) => FONT_OPTIONS.find((o) => o.value === v)?.label ?? v
 
@@ -30,49 +45,77 @@ export function Colour({ label, value, onChange, clearable = false }) {
 }
 const ColourRow = ({ label, ...rest }) => <LabeledControl variant="kolbox" horizontal label={label}><Colour label={label} {...rest} /></LabeledControl>
 
+/* THE COLOUR DROPDOWN (Figma Slides' Background colour): KOL's Dropdown, each option the swatch and the colour's name;
+   the options are the deck's ramp, Black and White and every colour the deck uses, then Custom, which opens fxr's one
+   picker (PopoverSolid) at the dropdown */
+function ColourDropdown({ label, value, deck, onChange }) {
+  const at = useRef(null)
+  const [custom, setCustom] = useState(false)
+  const values = [...Object.keys(GREYS), BLACK, WHITE]
+  for (const c of [value, ...deckColors(deck)]) if (c && !values.some((v) => v === c || hex(v) === hex(c))) values.push(c)
+  const options = [...values.map((c) => ({ value: c, label: <span className="flex min-w-0 items-center gap-2">{swatch(c)}<span className="truncate">{colourName(c)}</span></span> })), { value: '__custom', label: 'Custom…' }]
+  return (
+    <span ref={at} className="flex min-w-0 flex-1">
+      <Dropdown variant="kolbox" ariaLabel={label} className="min-w-0 flex-1 font-sans" options={options} value={value} data-bg-colour
+        onChange={(v) => (v === '__custom' ? setCustom(true) : onChange(v))} />
+      <PopoverSolid anchor={at} open={custom} onClose={() => setCustom(false)} placement="bottom-start" color={hex(value)}
+        onChange={({ value: v }) => v && onChange(`#${String(v).replace('#', '').slice(0, 6).toUpperCase()}`)} />
+    </span>
+  )
+}
+
 export default function DeckSections({ ed }) {
-  const { deck, slide, layers, setSlide, setDoc, patchLayers, recolor, pickImage, openTemplate } = ed
+  const { deck, slide, layers, setDoc, patchLayers, recolor, pickImage, openTemplate } = ed
   const doc = slide.doc
   const fonts = fontsOf(deck)
   const bg = bgOf(doc.bg)
   const setBg = (b) => setDoc({ ...doc, bg: bgString(b) })
   const one = layers.length === 1 ? layers[0] : null
   const set = (k) => (v) => patchLayers({ [k]: v })
+  const ground = bg.kind === 'image' ? [] : bg.colors.map(hex).filter(Boolean)
+  const shown = layers.length ? colorsOf(layers) : [...new Set([...ground, ...colorsOf(doc.layers)])]
+  const recolorSlide = (from, to) => setDoc({ ...recolorLayers(doc, doc.layers.map((l) => l.id), from, to), bg: bgString({ ...bg, colors: bg.colors.map((c) => (hex(c) === from ? to : c)) }) })
 
   return (
     <>
-      <LabeledControlSection label="Slide">
-        <LabeledControl variant="kolbox" horizontal label="Name">
-          <Input variant="kolbox" className="min-w-0 flex-1" aria-label="Slide name" value={slide.name ?? ''} data-slide-name
-            onChange={(e) => setSlide({ name: e.target.value || undefined })} />
-        </LabeledControl>
-      </LabeledControlSection>
-
       <LabeledControlSection label="Template style" end={<Act icon="settings-sliders" label="Edit template style" onClick={openTemplate} data-open-template />}>
-        <LabeledControl variant="kolbox" horizontal label="Sans"><span className="min-w-0 flex-1 truncate px-2" data-deck-font="sans">{fontLabel(fonts.sans)}</span></LabeledControl>
-        <LabeledControl variant="kolbox" horizontal label="Mono"><span className="min-w-0 flex-1 truncate px-2" data-deck-font="mono">{fontLabel(fonts.mono)}</span></LabeledControl>
-        <div className="flex flex-wrap gap-1" data-deck-colours>
-          {deckColors(deck).map((c) => <span key={c} title={c} className="size-4 rounded-xs" style={{ background: c }} />)}
-        </div>
+        {/* one card, 206 by 48 (Figma's, measured): the swatch 32 at 8 in (its line and 7), the style's name and its fonts at 48 */}
+        <button type="button" onClick={openTemplate} className="flex h-12 w-[206px] items-center gap-2 rounded-[var(--kol-radius-5)] border border-(--kol-kolbox-line) p-[7px] text-left hover:bg-hover" data-template-card>
+          <span className="flex size-8 shrink-0 overflow-hidden rounded-[2px]" data-deck-colours>
+            {deckColors(deck).slice(0, 3).map((c) => <span key={c} title={c} className="h-full flex-1" style={{ background: c }} />)}
+          </span>
+          <span className="flex min-w-0 flex-col text-[11px] leading-4 text-text">
+            <span className="truncate" data-template-name>Custom style</span>
+            <span className="truncate" data-deck-font>{fontLabel(fonts.sans)}, {fontLabel(fonts.mono)}</span>
+          </span>
+        </button>
       </LabeledControlSection>
 
       <LabeledControlSection label="Background" end={bg.kind === 'image' ? <Act icon="image" label="Replace image" onClick={() => pickImage((src) => setBg({ ...bg, src }))} /> : null}>
-        <ButtonGroup layout="joined" variant="kolbox" ariaLabel="Background" className="w-full" options={KINDS} value={bg.kind} data-bg-kind
-          onChange={(kind) => {
-            const colors = kind === 'gradient' ? [bg.colors[0], bg.colors[1] ?? bg.colors[0]] : [bg.colors[0]]
-            if (kind === 'image' && !bg.src) pickImage((src) => setBg({ kind, colors, src }))
-            else setBg({ kind, colors, src: bg.src })
-          }} />
+        {/* audit 2026-12-03 (image 33, measured): the picked kind is Figma's sunken cell, the rail's ground (44) inside a 1
+            line (62 to 68) on the group's field (56), flush with the group's edge; kolbox's track lit it 24% white */}
+        <div className="mr-2 flex" data-bg-kind>
+          <ButtonGroup layout="joined" variant="kolbox" ariaLabel="Background" className="h-6 w-full p-0! [&>button]:px-0 [--kol-tabs-track-active:var(--color-panel)] [&>.is-active]:shadow-[inset_0_0_0_1px_var(--kol-ui-line)]" options={KINDS} value={bg.kind}
+            onChange={(kind) => {
+              const colors = kind === 'gradient' ? [bg.colors[0], bg.colors[1] ?? bg.colors[0]] : [bg.colors[0]]
+              if (kind === 'image' && !bg.src) pickImage((src) => setBg({ kind, colors, src }))
+              else setBg({ kind, colors, src: bg.src })
+            }} />
+        </div>
         {bg.colors.map((c, i) => (
-          <ColourRow key={i} label={bg.kind === 'gradient' ? (i ? 'To' : 'From') : 'Colour'} value={c}
-            onChange={(v) => v && setBg({ ...bg, colors: bg.colors.map((x, j) => (j === i ? v : x)) })} />
+          <div key={i} className="mr-2 flex" data-bg-colour-row>
+            <ColourDropdown label={bg.kind === 'gradient' ? (i ? 'To' : 'From') : 'Colour'} value={c} deck={deck}
+              onChange={(v) => v && setBg({ ...bg, colors: bg.colors.map((x, j) => (j === i ? v : x)) })} />
+          </div>
         ))}
       </LabeledControlSection>
 
-      {layers.length > 0 && colorsOf(layers).length > 0 && (
+      {/* audit 2026-12-03 (image 33): with nothing picked on the slide the section lists the slide's own colours, its
+          layers' and its ground's, as Figma Slides does; a change there runs through the whole slide */}
+      {shown.length > 0 && (
         <LabeledControlSection label="Selection colours">
-          {colorsOf(layers).map((c) => (
-            <div key={c} className="flex" data-selection-colour={c}><Colour label="Selection colour" value={c} onChange={(v) => v && recolor(c, v)} /></div>
+          {shown.map((c) => (
+            <div key={c} className="flex" data-selection-colour={c}><Colour label="Selection colour" value={c} onChange={(v) => v && (layers.length ? recolor(c, v) : recolorSlide(c, v))} /></div>
           ))}
         </LabeledControlSection>
       )}
