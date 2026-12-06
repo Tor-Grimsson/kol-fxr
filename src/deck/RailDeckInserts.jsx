@@ -37,7 +37,7 @@ export default function RailDeckInserts({ which, onPlace }) {
             {g.map((r) => (
               <TreeRow list key={r.id} icon={r.icon} label={r.label} onClick={() => onPlace(r)} data-insert={r.id}
                 draggable onDragStart={(e) => { e.dataTransfer.setData('application/x-deck-insert', r.id); e.dataTransfer.effectAllowed = 'copy' }}
-                className="h-6! [--kol-tree-row-title-weight:var(--kol-ui-row-weight)]" />
+                className="h-6! [--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]" />
             ))}
           </div>
         ))}

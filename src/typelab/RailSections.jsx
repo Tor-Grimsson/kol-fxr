@@ -5,7 +5,7 @@
    holds no glyph's panels (audit 2026-12-03). In Design, in order, Glyphs' palette first (plan 91 12.2, 12.4, 12.8):
    Layers (LayersPanel.jsx, its height dragged against the rest, 12.3), in an edit tab Transformations
    (TransformationsPanel.jsx) and on a stroke letter Stroke (StrokePanel.jsx); then the letter's section, titled by its
-   kind (Stroke letter or Outline letter, 12.6): Weight, Contrast and Width it holds apart from the font's, in an edit tab
+   kind (Stroke letter or Outline letter, 12.6): on a stroke letter Weight, Contrast and Width it holds apart from the font's, in an edit tab
    Tune and Expand stroke; the Knot section with the Knot tool. The glyph's own numbers (L, R, W, its paths, points and
    the distance between two) are the info boxes' under the letter (views/InfoBoxes.jsx, 12.10); Reset to generated and
    Reset to spline are rows of the Tools menu. In Animate: Tracks and Clip, then the parameters (a keyed one's slider
@@ -110,11 +110,12 @@ export default function RailSections({ lab }) {
 
   /* THE LETTER (12.6, audit 2026-12-03): one section titled by what the letter is, the Shape values it holds apart from
      the font's; in an edit tab Tune and Expand stroke */
-  const letter = !animate && letterNums && (() => {
+  const letter = !animate && letterNums && (kind === 'stroke' || inside) && (() => {
     const n = letterNums
     return (
       <LabeledControlSection label={kind === 'stroke' ? 'Stroke letter' : 'Outline letter'}>
-        {OWN_SHAPE.map((k) => {
+        {/* an outline letter has no centre line for the three to act on: only what moves it is drawn (plan 94 3.1) */}
+        {kind === 'stroke' && OWN_SHAPE.map((k) => {
           const mine = n.own[k]
           return (
             <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label[0].toUpperCase() + PARAMS[k].label.slice(1)} data-own-row={k}>

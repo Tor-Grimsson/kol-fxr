@@ -2,7 +2,7 @@
 title: Parameters
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 description: "The 13 parameters that shape every letter, with group, range, step and default, the locks on a row and on a letter, Randomise and Reset."
 tags:
   - project/kol-fxr
@@ -34,7 +34,7 @@ A letter in Type is not a shape someone drew. It is a centre line (a skeleton of
 
 They sit in the Font window (Font settings, in the file title's menu and the File menu) on its Metrics, Shape and Spacing tabs: these 13, and the nib's 3 (see [[04-the-nib|the nib]], which are on the Shape tab). In Animate they are also in the right rail, under Tracks and Clip.
 
-A letter can hold its own Weight, Contrast and Width, and its own side-bearings, over the font's: typed in the letter's section of the right rail, kept in the project as `own`. Every other letter keeps the font's.
+A letter can hold its own Weight, Contrast and Width, and its own side-bearings, over the font's: typed in the letter's section of the right rail, kept in the project as `own`. Every other letter keeps the font's. An outline letter has no centre line for the three to act on, so its section does not draw them.
 
 | Parameter | Key | Group | Min | Max | Step | Default | What it moves |
 |---|---|---|---|---|---|---|---|

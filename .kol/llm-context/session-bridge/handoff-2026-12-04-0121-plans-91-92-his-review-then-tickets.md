@@ -18,7 +18,7 @@ fxr follows his references (Figma for the frame, Figma Slides for decks, Glyphs 
 - Decisions I made without his word, not yet ruled: Shift+I opens Inserts (hint toggle moved to Shift+Alt+I); "Draft saved" wording; Shift+Space opens Preview; dock names Pen and Ellipse kept.
 
 ## Next intended action
-- Wait for him to look at the app (or `_local/screenshots/055` to `071`). On his approval, file the tickets to kol-ds-ui from plan 91's foot table, one per control, each with its measurements. Nothing else before that.
+- Wait for him to look at the app (or `_local/tmp/045-working-pictures/055` to `071`). On his approval, file the tickets to kol-ds-ui from plan 91's foot table, one per control, each with its measurements. Nothing else before that.
 
 ## Working memory not yet in AGENT-CONTEXT
 - He is worn out by long replies and by being handed decisions in builder shorthand. Answer in plain words, short, and decide what is mine to decide. When a plan is done: close it and say one word.

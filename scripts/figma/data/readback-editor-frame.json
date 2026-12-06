@@ -1,0 +1,3586 @@
+[
+ {
+  "set": "RailSwitcher",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "mark": "wave",
+   "spaces": "true"
+  },
+  "icon": null,
+  "box": [
+   0,
+   0,
+   49,
+   900
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "wave",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "wave",
+  "box": [
+   15,
+   15,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailSwitcher/row",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "lit": "true"
+  },
+  "icon": null,
+  "box": [
+   0,
+   60,
+   48,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "file",
+   "size": "18",
+   "solid": "false"
+  },
+  "icon": "file",
+  "box": [
+   15,
+   67,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#7cc4f8",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailSwitcher/row",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "lit": "false"
+  },
+  "icon": null,
+  "box": [
+   0,
+   100,
+   48,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "home",
+   "size": "18",
+   "solid": "false"
+  },
+  "icon": "home",
+  "box": [
+   15,
+   107,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailSwitcher/row",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "lit": "false"
+  },
+  "icon": null,
+  "box": [
+   0,
+   140,
+   48,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus-square",
+   "size": "18",
+   "solid": "false"
+  },
+  "icon": "plus-square",
+  "box": [
+   15,
+   147,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailSwitcher/row",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "lit": "false"
+  },
+  "icon": null,
+  "box": [
+   0,
+   860,
+   48,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "settings-sliders",
+   "size": "18",
+   "solid": "false"
+  },
+  "icon": "settings-sliders",
+  "box": [
+   15,
+   867,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "EditorShell",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "leftFooter": "true",
+   "rightHeader": "true",
+   "left": "true",
+   "children": "true",
+   "leftHeader": "true",
+   "right": "true",
+   "canvasFooter": "false",
+   "rightFooter": "true",
+   "showCanvasFooter": "false",
+   "canvasHeader": "true",
+   "toolbar": "true",
+   "topbar": "true",
+   "docked": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   0,
+   1391,
+   900
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Rail",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "footer": "true",
+   "children": "true",
+   "header": "true",
+   "role": "page",
+   "phone": "false",
+   "docked": "true",
+   "right": "false"
+  },
+  "icon": null,
+  "box": [
+   49,
+   0,
+   240,
+   900
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailHeader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "actions": "true",
+   "title node": "true",
+   "title": "Untitled",
+   "subtitleIcon": "false",
+   "showSubtitle": "true",
+   "subtitle": "Draft saved",
+   "docked": "true",
+   "sm": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   0,
+   240,
+   64
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "sm",
+   "iconOnly": "false",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "true"
+  },
+  "icon": null,
+  "box": [
+   59,
+   12,
+   87,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Untitled",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "false",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "ghost"
+  },
+  "icon": null,
+  "box": [
+   59,
+   12,
+   62,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "ghost"
+  },
+  "icon": null,
+  "box": [
+   122,
+   12,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   128,
+   18,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   249,
+   12,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "panel-left",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "panel-left",
+  "box": [
+   253,
+   16,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   64,
+   240,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   257,
+   73,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "plus",
+  "box": [
+   261,
+   77,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   105,
+   240,
+   121
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   257,
+   114,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "collapse-layers",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "collapse-layers",
+  "box": [
+   261,
+   118,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LayerRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "selected": "true"
+  },
+  "icon": null,
+  "box": [
+   57,
+   154,
+   224,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TreeRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "leading": "true",
+   "trailing": "true",
+   "icon": "true",
+   "label": "Frame",
+   "list": "true",
+   "xs": "true",
+   "tree": "true",
+   "expanded": "true",
+   "active": "true",
+   "disabled": "false",
+   "hasLeading": "false"
+  },
+  "icon": null,
+  "box": [
+   57,
+   154,
+   224,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   63,
+   160,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "frame",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "frame",
+  "box": [
+   77,
+   158,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconToggle",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "2xs",
+   "pressed": "false",
+   "tone": "accent"
+  },
+  "icon": null,
+  "box": [
+   239,
+   156,
+   20,
+   20
+  ],
+  "fills": [],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": true
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "eye-on",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "eye-on",
+  "box": [
+   243,
+   160,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconToggle",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "2xs",
+   "pressed": "false",
+   "tone": "accent"
+  },
+  "icon": null,
+  "box": [
+   259,
+   156,
+   20,
+   20
+  ],
+  "fills": [],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": true
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "unlock",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "unlock",
+  "box": [
+   263,
+   160,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LayerRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "selected": "false"
+  },
+  "icon": null,
+  "box": [
+   57,
+   186,
+   224,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TreeRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "leading": "true",
+   "trailing": "true",
+   "icon": "true",
+   "label": "Rectangle",
+   "list": "true",
+   "xs": "true",
+   "tree": "true",
+   "expanded": "false",
+   "active": "false",
+   "disabled": "false",
+   "hasLeading": "false"
+  },
+  "icon": null,
+  "box": [
+   57,
+   186,
+   224,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "square",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "square",
+  "box": [
+   63,
+   190,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconToggle",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "2xs",
+   "pressed": "false",
+   "tone": "accent"
+  },
+  "icon": null,
+  "box": [
+   239,
+   188,
+   20,
+   20
+  ],
+  "fills": [],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": true
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "eye-on",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "eye-on",
+  "box": [
+   243,
+   192,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconToggle",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "2xs",
+   "pressed": "false",
+   "tone": "accent"
+  },
+  "icon": null,
+  "box": [
+   259,
+   188,
+   20,
+   20
+  ],
+  "fills": [],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": true
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "unlock",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "unlock",
+  "box": [
+   263,
+   192,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 0,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "true",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   536.5,
+   848,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "pointer",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "pointer",
+  "box": [
+   541.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   571.5,
+   858,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToolRailSlot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "action": "false",
+   "state": "rest",
+   "filled": "false",
+   "join": "none"
+  },
+  "icon": null,
+  "box": [
+   593.5,
+   848,
+   32,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "frame",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "frame",
+  "box": [
+   598.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   633.5,
+   848,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "pen-nib",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "pen-nib",
+  "box": [
+   638.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   668.5,
+   858,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   690.5,
+   848,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "square",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "square",
+  "box": [
+   695.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   725.5,
+   858,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   747.5,
+   848,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "font",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "font",
+  "box": [
+   752.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   782.5,
+   858,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Divider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "vertical": "true",
+   "oq": "false"
+  },
+  "icon": null,
+  "box": [
+   804.5,
+   856,
+   1,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "false",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   813.5,
+   848,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "hand",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "hand",
+  "box": [
+   818.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   848.5,
+   858,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Divider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "vertical": "true",
+   "oq": "false"
+  },
+  "icon": null,
+  "box": [
+   870.5,
+   856,
+   1,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToolRailSlot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "action": "false",
+   "state": "rest",
+   "filled": "false",
+   "join": "none"
+  },
+  "icon": null,
+  "box": [
+   879.5,
+   848,
+   32,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "image",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "image",
+  "box": [
+   884.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToolRailSlot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "action": "false",
+   "state": "disabled",
+   "filled": "false",
+   "join": "none"
+  },
+  "icon": null,
+  "box": [
+   919.5,
+   848,
+   32,
+   32
+  ],
+  "fills": [],
+  "opacity": 0.4,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "crop",
+   "size": "22",
+   "solid": "false"
+  },
+  "icon": "crop",
+  "box": [
+   924.5,
+   853,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 0.4,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Rail",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "footer": "true",
+   "children": "true",
+   "header": "true",
+   "role": "page",
+   "phone": "false",
+   "docked": "true",
+   "right": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   0,
+   240,
+   900
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "AccountMenu",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "name": "Account",
+   "compact": "true",
+   "showName": "false"
+  },
+  "icon": null,
+  "box": [
+   1212,
+   12,
+   47,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Avatar",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "remove": "false",
+   "label": "T",
+   "size": "xs",
+   "ring": "false",
+   "icon": "true"
+  },
+  "icon": null,
+  "box": [
+   1212,
+   12,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "user",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "user",
+  "box": [
+   1217,
+   17,
+   14,
+   14
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   1241,
+   18,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "size": "md",
+   "iconOnly": "true",
+   "action": "true",
+   "filled": "false",
+   "menuOpen": "false",
+   "pressed": "false",
+   "ghost": "false"
+  },
+  "icon": null,
+  "box": [
+   1326.5,
+   8,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "play",
+   "size": "32",
+   "solid": "false"
+  },
+  "icon": "play",
+  "box": [
+   1326.5,
+   8,
+   32,
+   32
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   1361.5,
+   18,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconFrame": "false",
+   "chevron": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Export",
+   "variant": "default",
+   "size": "lg",
+   "iconOnly": "false",
+   "state": "rest",
+   "round": "false",
+   "narrow": "true",
+   "muted": "false",
+   "tone": "primary"
+  },
+  "icon": null,
+  "box": [
+   1379.5,
+   8,
+   53,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TabsRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "closable": "false",
+   "trailing": "true",
+   "tabs": "true",
+   "variant": "track",
+   "type": "sans",
+   "bare": "false",
+   "hover": "false",
+   "sm": "false",
+   "vertical": "false"
+  },
+  "icon": null,
+  "box": [
+   1204,
+   44,
+   136,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Tab",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "show label": "true",
+   "icon": "false",
+   "label": "Design",
+   "text": "false",
+   "type": "sans",
+   "sm": "false",
+   "active": "true",
+   "track": "true",
+   "disabled": "false"
+  },
+  "icon": null,
+  "box": [
+   1208,
+   48,
+   53,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Tab",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "show label": "true",
+   "icon": "false",
+   "label": "Prototype",
+   "text": "false",
+   "type": "sans",
+   "sm": "false",
+   "active": "false",
+   "track": "true",
+   "disabled": "false"
+  },
+  "icon": null,
+  "box": [
+   1267,
+   48,
+   69,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Dropdown",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "outline": "false",
+   "size": "sm",
+   "open": "false"
+  },
+  "icon": null,
+  "box": [
+   1375.3,
+   48,
+   57,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconRight": "true",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "63%",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "false",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1375.3,
+   48,
+   57,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   1416.3,
+   54,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1416.3,
+   54,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "MenuTrigger",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "leading node": "true",
+   "chevron": "true",
+   "icon": "false",
+   "label": "Frame",
+   "size": "sm",
+   "open": "false",
+   "iconOnly": "false",
+   "leading": "false"
+  },
+  "icon": null,
+  "box": [
+   1208,
+   93,
+   73.3,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "chevron-down",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "chevron-down",
+  "box": [
+   1262.3,
+   99,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.8
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "collapsible": "false",
+   "items": "true",
+   "end": "true",
+   "label": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   129,
+   240,
+   117
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "FieldPair",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "first": "true",
+   "trailing": "true",
+   "second": "true",
+   "showTrailing": "true",
+   "span": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   174,
+   216,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "leading": "true",
+   "trailing": "true",
+   "showLeading": "false",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "222",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   174,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "leading": "true",
+   "trailing": "true",
+   "showLeading": "false",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "358",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1312,
+   174,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "FieldPair",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "first": "true",
+   "trailing": "true",
+   "second": "true",
+   "showTrailing": "true",
+   "span": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   206,
+   216,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "showLeading": "true",
+   "trailing": "true",
+   "leading": "true",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "0°",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   206,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "angle",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "angle",
+  "box": [
+   1224,
+   210,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "buttons": "true",
+   "layout": "joined",
+   "variant": "icons",
+   "size": "sm",
+   "iconOnly": "true",
+   "sunken": "false"
+  },
+  "icon": null,
+  "box": [
+   1312,
+   206,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1312,
+   206,
+   28.7,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "rotate-object",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "rotate-object",
+  "box": [
+   1318.3,
+   210,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1341.7,
+   206,
+   28.7,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "flip-horizontal",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "flip-horizontal",
+  "box": [
+   1348,
+   210,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1371.3,
+   206,
+   28.7,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "flip-vertical",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "flip-vertical",
+  "box": [
+   1377.7,
+   210,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "collapsible": "false",
+   "items": "true",
+   "end": "true",
+   "label": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   246,
+   240,
+   117
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "FieldPair",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "first": "true",
+   "trailing": "true",
+   "second": "true",
+   "showTrailing": "true",
+   "span": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   291,
+   216,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "leading": "true",
+   "trailing": "true",
+   "showLeading": "false",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "634",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   291,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "leading": "true",
+   "trailing": "true",
+   "showLeading": "false",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "634",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1312,
+   291,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1412,
+   295,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "expand",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "expand",
+  "box": [
+   1412,
+   295,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToggleCheckbox",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "hintText": "≤2560 px, ≤500 KB",
+   "hint": "false",
+   "label": "ACCEPT",
+   "showLabel": "false",
+   "media": "false",
+   "checked": "true"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   323,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "check",
+   "size": "12",
+   "solid": "false"
+  },
+  "icon": "check",
+  "box": [
+   1222,
+   329,
+   12,
+   12
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "false",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   363,
+   240,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   372,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "layer-autolayout",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "layer-autolayout",
+  "box": [
+   1412,
+   376,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "collapsible": "false",
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   404,
+   240,
+   85
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1380,
+   413,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "eye-on",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "eye-on",
+  "box": [
+   1384,
+   417,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   413,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "drop",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "drop",
+  "box": [
+   1412,
+   417,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "FieldPair",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "first": "true",
+   "trailing": "true",
+   "second": "true",
+   "showTrailing": "true",
+   "span": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   449,
+   216,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "showLeading": "true",
+   "trailing": "true",
+   "leading": "true",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "100%",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   449,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "opacity",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "opacity",
+  "box": [
+   1224,
+   453,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "unit": "px",
+   "stepper": "false",
+   "showLeading": "true",
+   "trailing": "true",
+   "leading": "true",
+   "showUnit": "true",
+   "showTrailing": "false",
+   "placeholder": "0",
+   "variant": "default",
+   "size": "sm",
+   "disabled": "false",
+   "unitQuiet": "false"
+  },
+  "icon": null,
+  "box": [
+   1312,
+   449,
+   88,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "corner-independent",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "corner-independent",
+  "box": [
+   1320,
+   453,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1412,
+   453,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "corner-independent",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "corner-independent",
+  "box": [
+   1412,
+   453,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "collapsible": "false",
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   489,
+   240,
+   85
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1380,
+   498,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "circles-grid",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "circles-grid",
+  "box": [
+   1384,
+   502,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   498,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "plus",
+  "box": [
+   1412,
+   502,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ColorInputRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showActions": "true",
+   "showOpacity": "true",
+   "actions": "true",
+   "opacity": "100",
+   "hex": "FFFFFF",
+   "joined": "true"
+  },
+  "icon": null,
+  "box": [
+   1216,
+   534,
+   216,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1384,
+   538,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "eye-on",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "eye-on",
+  "box": [
+   1384,
+   538,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron": "false",
+   "iconFrame": "false",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "sm",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1412,
+   538,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "minus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "minus",
+  "box": [
+   1412,
+   538,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "false",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   574,
+   240,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   583,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "plus",
+  "box": [
+   1412,
+   587,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "false",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   615,
+   240,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   624,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "plus",
+  "box": [
+   1412,
+   628,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "true",
+   "label": "true",
+   "end": "true",
+   "collapsible": "false",
+   "endButton": "false",
+   "settings": "false",
+   "divided": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1200,
+   656,
+   240,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft": "false",
+   "iconFrame": "false",
+   "label": "Button",
+   "variant": "default",
+   "size": "md",
+   "iconOnly": "true",
+   "state": "rest",
+   "round": "false",
+   "narrow": "false",
+   "muted": "false",
+   "tone": "default"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   665,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph": "plus",
+   "size": "16",
+   "solid": "false"
+  },
+  "icon": "plus",
+  "box": [
+   1412,
+   669,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ }
+]

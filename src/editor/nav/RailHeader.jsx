@@ -9,7 +9,7 @@
 export default function RailHeader({ title, subtitle, actions, leading, size = 'md', className = '' }) {
   const sm = size === 'sm'
   return (
-    <div className={`flex ${sm ? 'items-start gap-2 pt-[13px] pb-2 pr-2 pl-4' : 'h-12 items-center gap-2 px-4'} ${className}`.trim()} data-rail-header>
+    <div className={`flex ${sm ? 'items-start gap-2 pt-[13px] pb-2 pr-2 pl-4' : 'h-12 items-center gap-2 px-4'} ${className}`.trim()} data-rail-header data-rail-head>
       {leading}
       {sm ? (
         <span className="flex! h-auto! min-w-0 flex-1 flex-col">

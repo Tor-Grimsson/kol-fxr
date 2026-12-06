@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
    everything from the base packages. */
 const BASE = [
   'Button', 'ButtonGroup', 'ButtonSplit', 'CloseButton',
-  'Input', 'Textarea', 'Dropdown', 'DropdownStepper', 'Slider', 'Stepper', 'QuantityInput', 'ToggleSwitch', 'ToggleCheckbox', 'Knob', 'XYPad',
+  'Input', 'InputMode', /* an Input with its mode menu (plan 95 1.7, kol-component 0.407.0) */ 'Textarea', 'Dropdown', 'DropdownStepper', 'Slider', 'Stepper', 'QuantityInput', 'ToggleSwitch', 'ToggleCheckbox', 'Knob', 'XYPad',
   'Tooltip',
   'Menu', 'MenuItem', 'MenuDropdown*', 'ContextMenu',
   'PopoverPanel', 'PopoverLayer', 'ModalDialog', 'ModalShell', 'ModalProvider', 'Toast*',
@@ -33,7 +33,8 @@ const BASE = [
 /* kol-controls is not a dependency (kol-hardware replaced it); it stays listed because a comment in
    monitor/modules/parametric/Fader.jsx quotes its old import, which this scan reads as one (plan 77) */
 /* kol-markdown reads the docs for /docs (plan 85: fxr's own reader, taken from kol-atlas, on KOL's markdown reader) */
-const BASE_PACKAGES = ['kol-icons', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search', 'kol-markdown']
+/* kol-identity holds the marks that left kol-icons (IdentityMarksMoveToKolIdentity, 2026-12-06) */
+const BASE_PACKAGES = ['kol-icons', 'kol-identity', 'kol-theme', 'kol-framework', 'kol-hardware', 'kol-controls', 'kol-media-client', 'kol-search', 'kol-markdown']
 /* the Dev tab's Cards page exists to show the DS's cards, so those two names are allowed under src/pages/ only */
 const PAGES_ONLY = ['ContentCard', 'ContentRow']
 

@@ -1,0 +1,101 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "parts": 123,
+ "sets": {
+  "RailSwitcher": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "Icon": {
+   "n": 48,
+   "fxrCopy": false
+  },
+  "EditorShell": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": true
+  },
+  "RailHeader": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "ButtonSplit": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 22,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 10,
+   "fxrCopy": true
+  },
+  "LayerRow": {
+   "n": 2,
+   "fxrCopy": true
+  },
+  "TreeRow": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "IconToggle": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "ToolRailSlot": {
+   "n": 3,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Dropdown": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "MenuTrigger": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "FieldPair": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "ButtonGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToggleCheckbox": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ColorInputRow": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

@@ -114,7 +114,7 @@ The base menu's own rule is under its anchor, 4 below, left edges together, flip
 
 ## Tooltips
 
-The switcher, the tile button and the split button use the kit's tooltip, with no wrapper in the layout: shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it; over it when there is no room. The dock and the rails use the same tooltip.
+The switcher, the tile button and the split button use the kit's tooltip, with no wrapper in the layout: shown 1 second after the pointer rests on the control; once one has shown, the next control's comes at once while the pointer keeps moving between controls (within half a second). A box 24 high on `#1e1e1e` with the label in white (Inter 11 on 16 at 450), a 14 by 7 point toward the control, 6 clear of it, centred under it; over it when there is no room. The dock and the rails use the same tooltip. In a rail's rows the tip stands level with the control, at its left; in a rail's head (`data-rail-head`: the rail header, a section's head, the right rail's top rows) it opens under the control like everywhere else (plan 97, kol-component 0.413.0).
 
 Which controls carry one:
 

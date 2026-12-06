@@ -57,13 +57,13 @@ const subscribe = (on) => {
 }
 
 /* Drafts first, then the account's folders in the order they were made */
-export const listFolders = () => [DRAFTS, ...read().folders]
+export const listFolders = () => [DRAFTS, ...read().folders.filter((f) => !f.trashed)]
 export const folderOf = (id) => listFolders().find((f) => f.id === id) ?? DRAFTS
 export function createFolder(name) {
   const n = String(name ?? '').trim()
   if (!n) return null
   const s = read()
-  const hit = s.folders.find((f) => f.name.toLowerCase() === n.toLowerCase())
+  const hit = s.folders.find((f) => !f.trashed && f.name.toLowerCase() === n.toLowerCase())
   if (hit) return hit.id
   const id = `f-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
   write({ ...s, folders: [...s.folders, { id, name: n, created: Date.now() }] })
@@ -112,7 +112,9 @@ export function toggleStar(id) {
   write({ ...s, starred: s.starred.includes(id) ? s.starred.filter((x) => x !== id) : [...s.starred, id] })
 }
 
-/* a folder's own rows: Rename, and Delete, whose files go to Trash and come back to Drafts */
+/* a folder's own rows: Rename, and Delete, which moves the folder and its files to Trash (plan 94 1.4, his ruling
+   2026-12-04: a deleted folder goes to Trash, as Figma's). Restore brings the folder back with the files that went
+   with it; a file restored on its own while its folder is in Trash comes back to Drafts */
 export function renameFolder(id, name) {
   const n = String(name ?? '').trim()
   const s = read()
@@ -129,7 +131,22 @@ export function removeFolder(id) {
   const inside = Object.keys(s.placeOf).filter((f) => s.placeOf[f] === id)
   const trashed = { ...s.trashed }
   inside.forEach((f) => { trashed[f] ??= now })
-  write({ ...s, folders: s.folders.filter((f) => f.id !== id), trashed, starred: s.starred.filter((x) => x !== id) })
+  write({ ...s, folders: s.folders.map((f) => (f.id === id ? { ...f, trashed: now } : f)), trashed, starred: s.starred.filter((x) => x !== id) })
+}
+/* the folders in Trash, each with the time it was trashed */
+export const trashedFolders = () => read().folders.filter((f) => f.trashed)
+export function restoreFolder(id) {
+  const s = read()
+  const at = s.folders.find((f) => f.id === id)?.trashed
+  if (!at) return
+  /* the files that went to Trash with the folder (same stamp) come back with it */
+  const trashed = Object.fromEntries(Object.entries(s.trashed).filter(([f, t]) => !(s.placeOf[f] === id && t === at)))
+  write({ ...s, folders: s.folders.map((f) => { if (f.id !== id) return f; const { trashed: _t, ...rest } = f; return rest }), trashed })
+}
+/* gone for good: the folder leaves the account; its files stay in Trash and would come back to Drafts */
+export function purgeFolder(id) {
+  const s = read()
+  write({ ...s, folders: s.folders.filter((f) => f.id !== id) })
 }
 
 /* React: re-render when the places change (here or in another tab) */

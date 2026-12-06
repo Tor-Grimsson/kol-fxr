@@ -30,6 +30,19 @@ r = layoutStack({ w: 260, h: 0 }, { ...AUTO_LAYOUT, direction: 'wrap', gap: 10, 
 assert.deepEqual(r.kids.map((k) => [k.x, k.y]), [[20, 20], [130, 20], [20, 130]]); assert.equal(r.h, 250)
 
 // the reflow over a flat page list: frame at 100,50 and its members
+// plan 95 1.7. Auto gap: three 100s in a fixed 500 with 20 padding spread, the leftover 160 as two gaps of 80
+r = layoutStack({ w: 500, h: 140 }, { ...AUTO_LAYOUT, gap: 10, gapMode: 'auto', padding: pad20, sizeW: 'fixed' }, three)
+assert.deepEqual(r.kids.map((k) => k.x), [20, 200, 380])
+// a hugging width has no leftover: Auto keeps the gap
+r = layoutStack({ w: 0, h: 0 }, { ...AUTO_LAYOUT, gap: 10, gapMode: 'auto', padding: pad20 }, three)
+assert.deepEqual(r.kids.map((k) => k.x), [20, 130, 240])
+// Grid: three 100s in two columns hug to 20 + 100 + 10 + 100 + 20 by two rows
+r = layoutStack({ w: 0, h: 0 }, { ...AUTO_LAYOUT, direction: 'grid', cols: 2, gap: 10, padding: pad20 }, three)
+assert.deepEqual([r.w, r.h], [250, 250]); assert.deepEqual(r.kids.map((k) => [k.x, k.y]), [[20, 20], [130, 20], [20, 130]])
+// a fixed grid shares its room: 500 wide, two columns of 225; centred members sit in their cells
+r = layoutStack({ w: 500, h: 250 }, { ...AUTO_LAYOUT, direction: 'grid', cols: 2, gap: 10, padding: pad20, sizeW: 'fixed', alignX: 0.5 }, three)
+assert.deepEqual(r.kids.map((k) => k.x), [20 + 62.5, 255 + 62.5, 20 + 62.5])
+
 const frame = { id: 'f', type: 'frame', x: 100, y: 50, w: 1, h: 1, autoLayout: { ...AUTO_LAYOUT, gap: 10, padding: pad20 } }
 const kid = (id) => ({ id, type: 'shape', frameId: 'f', x: 0, y: 0, w: 100, h: 100 })
 let page = reflowAutoLayout([], [frame, kid('a'), kid('b'), kid('c')])
@@ -111,6 +124,10 @@ assert.deepEqual(sizingOptions(rect, page, 'w').map((o) => o.value), ['fixed', '
 assert.deepEqual(sizingOptions({ ...rect, type: 'text' }, page, 'h').map((o) => o.value), ['fixed', 'hug', 'fill'])
 assert.deepEqual(sizingOptions(page[0], page, 'w').map((o) => o.value), ['fixed', 'hug'])
 assert.deepEqual(sizingOptions(gPage[0].children[0], gPage, 'w').map((o) => o.value), ['fixed', 'fill'])
+
+// First on top: the list's last member is laid first
+const first = reflowAutoLayout([], [{ ...frame, autoLayout: { ...frame.autoLayout, stacking: 'first' } }, kid('a'), kid('b'), kid('c')])
+assert.deepEqual(first.filter((l) => l.frameId).map((l) => l.x - 100), [240, 130, 20])
 
 await vite.close()
 console.log('autoLayout: all checks pass')

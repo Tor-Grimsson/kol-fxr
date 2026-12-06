@@ -1457,6 +1457,14 @@ export default function CanvasArea() {
       /* a toolbar button keeps the focus after it is pressed (the canvas takes no focus), so a focused button does
          not stop the key; a field, a window or a menu does */
       if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"]')) return
+      /* ENTER GOES INTO A FRAME, SHIFT+ENTER OUT (plan 95 1.3, Figma's): a frame's Enter selects its unlocked children,
+         a child's Shift+Enter its frame */
+      if (e.shiftKey) { if (selectedLayer.frameId && layers.some((l) => l.id === selectedLayer.frameId)) { e.preventDefault(); select(selectedLayer.frameId) } return }
+      if (selectedLayer.type === 'frame') {
+        const kids = layers.filter((l) => l.frameId === selectedLayer.id && !l.locked && l.visible !== false).map((l) => l.id)
+        if (kids.length) { e.preventDefault(); selectMany(kids) }
+        return
+      }
       if (selectedLayer.type !== 'path' && !(selectedLayer.type === 'shape' && CONVERTIBLE_KINDS.has(selectedLayer.kind))) return
       e.preventDefault()
       directSelect(selectedLayer)
@@ -2034,6 +2042,12 @@ export default function CanvasArea() {
               />
             )
           ))}
+          {/* A SELECTED BACKGROUND SHOWS AS ANY LAYER DOES (plan 95 1.1, his word): the same box, handles and size label,
+              round what it fills: its frame, else the page. It always fills that, so its handles size nothing. */}
+          {kolboxSel && selectedIds.length === 1 && selectedLayer && COVER_TYPES.includes(selectedLayer.type) && (() => {
+            const f = layers.find((l) => l.id === selectedLayer.frameId)
+            return <SelectionOverlay variant="kolbox" box={f ? { x: f.x, y: f.y, w: f.w, h: f.h, rotation: f.rotation } : { x: 0, y: 0, w: CANVAS_VIRTUAL_W, h: viewH }} scale={screenScale} />
+          })()}
           {/* a selected star, polygon or ellipse carries its dots (plan 59 W1.2, W1.3) */}
           {kolboxSel && !drag && selectedLayer && !isMultiSel && selectedLayer.type === 'shape' && ['star', 'polygon', 'ellipse'].includes(selectedLayer.kind)
             && !selectedLayer.locked && nodeEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (

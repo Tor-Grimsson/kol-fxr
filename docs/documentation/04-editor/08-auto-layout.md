@@ -34,8 +34,8 @@ Auto layout makes a **frame** or a **group** lay its members out as a stack, the
 | `Shift+A` on layers | They are wrapped in a new white frame that hugs them; direction, order and gap are read off how they lie |
 | `Shift+A` on a group among several layers | The group is wrapped as one layer |
 | `Shift+A` on a group alone | The group takes auto layout itself |
-| The Auto layout section's plus | The same as `Shift+A` |
-| The section's minus | Auto layout off |
+| The Auto layout section's head button, unlit | The same as `Shift+A` |
+| The head button, lit, or the Free form flow | Auto layout off |
 
 Frames do not nest, so a frame in a selection of several layers is left out of the wrap. One write, one undo step; the frame is selected.
 
@@ -45,19 +45,26 @@ It shows in the right rail for a frame and for a group.
 
 | Control | Sets (`autoLayout.`) | Values |
 |---|---|---|
-| Direction, three buttons | `direction` | Vertical layout, Horizontal layout, Wrap |
-| Alignment, the nine-dot grid | `alignX`, `alignY` | 0, 0.5, 1 each (left or top first) |
-| Gap | `gap` | 0 or more |
-| Line gap (wrap only) | `lineGap` | the gap between lines; unset reads as Gap |
+| Flow, four buttons in one strip | `direction` | Free form (turns auto layout off), Vertical layout, Horizontal layout, Grid layout |
+| Wrap, at the flow row's right | `direction` | A toggle between `horizontal` and `wrap`; dimmed on the vertical flow |
+| Alignment, the nine-point box | `alignX`, `alignY` | 0, 0.5, 1 each (left or top first). Two field rows tall; the picked point draws the flow's three bars |
+| W and H, a frame's, under the flows | the frame's size, `sizeW`, `sizeH` | The Layout section's fields, here while auto layout is on (a frame has no Layout section then) |
+| Resize to fit, at the W and H row's right | `sizeW`, `sizeH` | Both to hug |
+| Gap | `gap`, `gapMode` | 0 or more. Its menu holds the number and Auto: Auto spreads the members over a fixed size, first and last at the padding; a typed number turns it back |
+| Auto layout settings, at the gap's right | `stacking` | First on top (the list's top member is laid first) or Last on top |
+| Columns (grid only) | `cols` | 1 or more, 2 unset. Members fill row by row; a column is as wide as its widest member and a row as tall as its tallest, or the room shared evenly on a fixed axis |
+| Line gap (wrap and grid) | `lineGap` | the gap between lines or rows; unset reads as Gap |
 | Horizontal padding | `padding.left` and `padding.right` | Reads Mixed when they differ |
 | Vertical padding | `padding.top` and `padding.bottom` | Reads Mixed when they differ |
+| Individual padding, at the padding row's right | each of `padding`'s four sides | Opens one field a side (left, top, right, bottom); a second press folds them back |
+| Clip content, a frame's, at the section's end | `clip` | In the Layout section while auto layout is off |
 
-Under the Layout section's W and H a sizing dropdown appears when it applies.
+W and H carry their sizing in the field when it applies: a chevron at the field's end opens the modes while the size is fixed, and a mode that is not fixed stands there as its tag (Hug, Fill) with the number quiet.
 
 | On | Options | Written to |
 |---|---|---|
-| A container's W and H | Fixed width or height, Hug contents | `autoLayout.sizeW`, `sizeH` |
-| A member's W and H | Fixed, Hug contents (a text and a group only), Fill container | `layoutW`, `layoutH`; a text writes `resizing` as well |
+| A container's W and H | Fixed, Hug | `autoLayout.sizeW`, `sizeH` |
+| A member's W and H | Fixed, Hug (a text and a group only), Fill | `layoutW`, `layoutH`; a text writes `resizing` as well |
 
 Hug is offered where it means something: a container's own size, a text (its auto width and height) and a group. A plain shape's size is its own, so it has Fixed and Fill.
 
@@ -97,5 +104,5 @@ A check asserts every row of the table above (the stacks, fill, wrap and line ga
 |---|---|
 | `src/editor/compose/autoLayout.js` | `AUTO_LAYOUT`, `autoLayoutOf`, `layoutStack`, `reflowAutoLayout`, `inferStack` |
 | `src/editor/compose/autoLayout.check.mjs` | The maths and the reflow as assertions |
-| `src/editor/shell/properties/AutoLayout.jsx` | The section, `SizingRow`, `sizingOptions` |
+| `src/editor/shell/properties/AutoLayout.jsx` | The section, `sizingOf`, `sizingOptions` |
 | `src/editor/compose/state.jsx` | `addAutoLayout` (Shift+A), the reflow call in `setLayersTracked` |

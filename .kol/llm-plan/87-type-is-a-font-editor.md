@@ -39,7 +39,7 @@
 ### 2.2 — `hello` reshaped toward Dylgjur's — TALK
 - The h, e, l and o centre lines moved toward Dylgjur's forms (a higher arch, narrower ovals), shown beside Dylgjur's `hello` on the canvas for his pick before it goes in.
 - **Acceptance:** his word on the pairing; then a new file draws the picked forms.
-- **Results, 2026-12-03:** built as a PROPOSAL for his review ("code not figma"), live in `letters.js`: h leaves the stem at arch height, drops into a bowl and climbs straight to the ascender; e is one line out from a hairline swash and back; l leans back and curls right, its terminal as wide as the stem; o is narrowed by the defaults. Picture: `_local/screenshots/041-plan87-hello-vs-dylgjur.png` (Dylgjur above, engine below, same size); script `_local/tmp/009-hello-vs-dylgjur.mjs`. Waiting on his word.
+- **Results, 2026-12-03:** built as a PROPOSAL for his review ("code not figma"), live in `letters.js`: h leaves the stem at arch height, drops into a bowl and climbs straight to the ascender; e is one line out from a hairline swash and back; l leans back and curls right, its terminal as wide as the stem; o is narrowed by the defaults. Picture: `_local/tmp/045-working-pictures/041-plan87-hello-vs-dylgjur.png` (Dylgjur above, engine below, same size); script `_local/tmp/009-hello-vs-dylgjur.mjs`. Waiting on his word.
 
 ## W3 — The rail for what is picked, a window for the font
 

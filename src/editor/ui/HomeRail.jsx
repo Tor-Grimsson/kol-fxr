@@ -4,6 +4,7 @@ import { kindTile } from '../files/kindIcon.js'
 import Rail from '../nav/Rail.jsx'
 import RailHeader from '../nav/RailHeader.jsx'
 import Icon from './Icon.jsx'
+import { IconIdentity } from '@kolkrabbi/kol-identity'
 import NavRow from './NavRow.jsx'
 
 /* The rail outside a document (Figma plan 7.1, home library; built 2026-11-18 on sheet 14.2): the header (Home; the bell
@@ -23,16 +24,20 @@ const Hint = ({ label, children }) => <div className="flex *:flex-1"><Tooltip va
 export const FILES_TYPE = 'application/x-kolbox-files'
 function DropRow({ i }) {
   const [over, setOver] = useState(false)
-  /* fxr's own navigation row (ui/NavRow.jsx): the place on screen is marked, never filled; the fill is the hover's */
+  /* fxr's own navigation row (ui/NavRow.jsx): the place on screen is lit in Figma's fill (plan 93 2.1) */
   const tree = <NavRow icon={i.icon} iconColor={i.iconColor} label={i.label} selected={!!i.selected} lit={over} disabled={i.disabled} onClick={i.onClick} />
-  if (!i.onDrop) return tree
+  /* a row's own button (plan 93 2.5, Figma's Drafts row read in Chrome: New file, a 24 button 4 from the pill's right
+     end, 2 down): beside the row, never inside it, shown while the row is the place on screen or under the pointer */
+  const act = i.action && <Button variant="kolbox" size="sm" iconOnly={i.action.icon} iconSize={12} aria-label={i.action.label} onClick={i.action.run} data-row-action={i.id}
+    className={`absolute top-0.5 right-1 ${i.selected ? '' : 'invisible group-hover:visible group-focus-within:visible'}`} />
+  if (!i.onDrop) return act ? <div className="group relative">{tree}{act}</div> : tree
   const takes = (e) => e.dataTransfer.types.includes(FILES_TYPE)
   return (
-    <div data-drop-target={i.id} data-drop-over={over || undefined}
+    <div className={act ? 'group relative' : undefined} data-drop-target={i.id} data-drop-over={over || undefined}
       onDragOver={(e) => { if (!takes(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setOver(true) }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false) }}
       onDrop={(e) => { if (!takes(e)) return; e.preventDefault(); setOver(false); i.onDrop(JSON.parse(e.dataTransfer.getData(FILES_TYPE))) }}>
-      {tree}
+      {tree}{act}
     </div>
   )
 }
@@ -81,8 +86,10 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
     <PopoverLayer anchor={anchor} open={open} onClose={onClose} placement="over" kind="search">
       {/* 380 wide, as Figma's panel measures (no KOL width covers it); the rows' type is Figma's UI 11 / 16, the
           file's second line too (measured 2026-11-24), set here */}
-      <section role="dialog" aria-label="Search" data-home-search className="kol-kolbox-surface flex w-[380px] max-w-[calc(100vw-var(--kol-spacing-2))] flex-col rounded-menu bg-panel p-2">
-        <Input variant="kolbox" ref={input} size="md" preset="rail" iconLeft="search" placeholder="Search" aria-label="Search" autoFocus value={search}
+      {/* plan 94 1.1, Figma's panel read from its page in Chrome (2026-12-04): corners 13; the rows, their chips and
+          marks are KOL's OptionRow and Tag */}
+      <section role="dialog" aria-label="Search" data-home-search className="kol-kolbox-surface flex w-[380px] max-w-[calc(100vw-var(--kol-spacing-2))] flex-col rounded-(--kol-radius-13) bg-panel p-2">
+        <Input variant="kolbox" ref={input} size="md" preset="rail" iconLeft="search" placeholder="Search" aria-label="Search" autoFocus value={search} className={SEARCH_FIELD}
           onChange={(e) => onSearch?.(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { run(search); onClose() } }} />
         <div className="flex flex-col pt-2">
@@ -96,10 +103,10 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
           {/* KOL's OptionRow (plan 90 4.4): a recent search with the clock, a file with its kind's mark and its folder and
               age as the second line */}
           {searches.map((q) => (
-            <OptionRow key={`q:${q}`} as="button" size="lg" icon="clock" label={q} onClick={() => { onSearch?.(q); keepSearch(q) }} />
+            <OptionRow key={`q:${q}`} as="button" size="lg" leading={<Icon name="clock" size={16} />} label={q} onClick={() => { onSearch?.(q); keepSearch(q) }} />
           ))}
           {files.map((f) => (
-            <OptionRow key={f.id} as="button" size="lg" onClick={() => { run(search); onClose(); f.onOpen?.() }} label={f.name}
+            <OptionRow key={f.id} as="button" size="lg" data-search-file onClick={() => { run(search); onClose(); f.onOpen?.() }} label={f.name}
               leading={<IconFrame {...kindTile(f.kind)} />}
               description={<span className="inline-flex gap-1.5"><span>{f.folder}</span><span>Edited {ago(f.modified)}</span></span>} />
           ))}
@@ -112,36 +119,34 @@ function SearchPanel({ anchor, open, onClose, search, onSearch, files = [], filt
   )
 }
 
+/* THE SEARCH FIELD IS FIGMA'S (plan 95 2.3, read from its page in Chrome 2026-12-04): corners 8 and a 24 search glyph,
+   through the Input's own variables; the rail's field and the panel's are the one field */
+const SEARCH_FIELD = '[--kol-input-r:var(--kol-radius-8)] [--kol-input-icon:24px]'
+
 /* HOME'S HEAD (plan 88 1.2, Figma's workspace name): the title "Home" is a menu holding what is not a file, the screens
    without files, Docs, the landing and Settings (`homeMenu`, its Menu groups); the account stays at the foot (1.4).
    Plan 90 4.2 (Figma's header, measured): KOL's MenuTrigger at lg (32) with fxr's mark in a 24 ringed Avatar and the
    chevron; its Menu 232 wide right under it, headed by the mark at 40 and the name (MenuHead). */
 function HomeHead({ groups }) {
-  /* plan 91 2.1, inline until KOL's ticket: the Menu hands focus back to the trigger by script, which Chrome draws as
-     :focus-visible; the line shows only while the last input here was a key (keyup in the trigger or its menu, React
-     bubbling through the portal), a press puts it away. Audit 2026-12-03: only Tab turns it on, so Escape after a
-     pointer open (keyup on the trigger) keeps it off */
-  const [keys, setKeys] = useState(false)
   if (!groups?.length) return <RailHeader variant="kolbox" title="Home" />
   return (
-    <div className="flex h-12 items-center justify-between px-2" data-rail-header data-home-head onKeyUp={(e) => { if (e.key === 'Tab') setKeys(true) }} onPointerDown={() => setKeys(false)}>
-      {/* plan 91 2.4, inline until KOL's ticket, Figma's menu measured: 224 wide (the rail less 8 a side), 4 under the
-          trigger, radius 13; the head's ringed circle 24 down, the name 12 under it, the rows 16 under the name (Figma's
-          plan tag is not drawn); rows 24, radius 5, the icon in a 24 column 8 in, the label 4 after it (44 from the
-          edge); the lines 7 clear above and below */}
-      <Menu aria-label="Home" minWidth={224} offset={4} onSelect={(r) => r.run?.()} groups={groups}
-        panelClassName="[--kol-menu-r:var(--kol-radius-13)] [--kol-menu-row-r:var(--kol-radius-5)] [--kol-menu-rule-my:7px] [&_.kol-menu-lead-icon]:w-6 [&_.kol-menu-row]:gap-1"
-        head={<MenuHead className="mt-2 mb-2" avatar={<Avatar size="md" ring className="mb-1" initial={<Icon name="fxr" size={24} />} />} label="Home" />}
+    <div className="flex h-12 items-center gap-2 px-2" data-rail-header data-home-head>
+      {/* plan 91 2.4, Figma's menu measured: 224 wide (the rail less 8 a side), 4 under the trigger; the head's ringed
+          circle 24 down, the name 12 under it, the rows 16 under the name (Figma's plan tag is not drawn). The panel's
+          corners, rows, icon column and lines are KOL's kolbox Menu */}
+      {/* plan 93 1.1 (Figma's head, his picture 02 measured): the title button fills the row up to the bell button (plan 95 2.1, his word: a bell, not inbox), 8
+          from the rail's edge and 8 before the button; the mark, the name and the chevron stay at its left, a long name
+          cut inside it (KOL's MenuTrigger) */}
+      <Menu aria-label="Home" rootClassName="flex min-w-0 flex-1" minWidth={224} offset={4} onSelect={(r) => r.run?.()} groups={groups}
+        head={<MenuHead className="mt-2 mb-2" avatar={<Avatar size="md" ring className="mb-1" initial={<IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" />} />} label="Home" />}
         trigger={({ open, props }) => (
-          /* plan 91 2.3, inline until KOL's ticket: kolbox's pressed border is 1px against 0 at rest, so open moved the
-             circle, name and chevron 1 right; 0 here holds them still. 2.2: hover takes the open fill (Figma's), the
-             chevron 7 after the name and 10 from the edge, its corner 4 (image 4, re-measured in the audit; kolbox.css sets
-             the other buttons 5); 2.5: the label is the file title's type (`text-document`) */
-          <MenuTrigger open={open} size="lg" chevron leading={<Avatar size="24" ring initial={<Icon name="fxr" size={16} />} />} {...props} data-home-menu
-            className={`[--kol-btn-r:var(--kol-radius-4)] [--kol-btn-pressed-border-w:0px] [--kol-tone-hover-bg:var(--kol-btn-pressed-bg)]! [--kol-btn-gap:3px] [--kol-menu-trigger-chevron-pr:7px] ${keys ? '' : 'focus-visible:outline-0'}`}><span className="text-document">Home</span></MenuTrigger>
+          /* plan 91 2.2: the corner 4 (image 4, re-measured in the audit; kolbox.css sets the other buttons 5); 2.5: the
+             label is the file title's type (`text-document`), fxr's own */
+          <MenuTrigger open={open} size="lg" chevron leading={<Avatar size="24" ring initial={<IconIdentity name="fxr" size={16} className="kol-icon-hairline shrink-0" />} />} {...props} data-home-menu
+            className="w-full min-w-0 justify-start! [--kol-btn-r:var(--kol-radius-4)]"><span className="text-document">Home</span></MenuTrigger>
         )} />
       {/* plan 91 2.2: an icon button where Figma has the bell (his word: any icon but a bell); it does nothing yet */}
-      <Button variant="kolbox" size="lg" iconOnly="inbox" iconSize={16} aria-label="Inbox" data-home-inbox />
+      <Button variant="kolbox" size="lg" iconOnly="bell" iconSize={16} aria-label="Inbox" data-home-inbox className="shrink-0" />
     </div>
   )
 }
@@ -178,7 +183,7 @@ export default function HomeRail({ account, accountMenu = [], homeMenu, search =
     >
       <div className="flex flex-col gap-1 px-2 pb-3">
         <div ref={field} onFocus={() => recent && setPanel(true)}>
-          <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search" aria-label="Search" type="search" value={search} onChange={(e) => onSearch?.(e.target.value)} preset="rail" className="mb-1.5"/>
+          <Input variant="kolbox" size="md" iconLeft="search" placeholder="Search" aria-label="Search" type="search" value={search} onChange={(e) => onSearch?.(e.target.value)} preset="rail" className={`mb-1.5 ${SEARCH_FIELD}`}/>
         </div>
         {recent && <SearchPanel anchor={over} open={panel} onClose={() => setPanel(false)} search={search} onSearch={onSearch} files={recent.files} filters={recent.filters} />}
         {items.map((i) => (i.disabled ? <Hint key={i.id} label={i.hint}>{row(i)}</Hint> : row(i)))}

@@ -2,7 +2,7 @@
 title: Dock, transport and timeline
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 verified: 2026-11-29
 description: The three bars that float at the foot of a canvas, the tool dock, the transport and the timeline, what each holds, and which screen mounts which.
 tags:
@@ -63,7 +63,7 @@ What each screen puts in it:
 |---|---|---|
 | Editor | Select (with Node select), Frame, Pen (with Line), Rectangle (with Ellipse, Triangle, Polygon, Star), Text (with Kinetic type when the motion pack is on), a rule, Hand (with Zoom and Orbit), a rule, Insert image, Crop image (greyed with "Crop image: select an image first" until an image is selected) | the tools and their keys are [[../04-editor/INDEX\|the Editor's]] |
 | Monitor | one-shot slots for the rack's keys (Show, Lock, the cables, Modules, "Search modules…") with a rule between groups | |
-| Type | Select, Type, a fold of Knot, Node, Pen and Add point, a fold of Rectangle and Ellipse; hidden while Animate is on | |
+| Type | Select, Type, a fold of Knot, Node, Draw and Add point, a fold of Rectangle and Circle; hidden while Animate is on | |
 | Deck | Select, Shape, Text, Image, a rule, Slide view and Grid view; floats above the notes rail, inside the canvas | see [[../19-decks/04-the-stage-and-the-dock\|the stage and the dock]] |
 | Labs, Morph | the transport, below | |
 | Write, Tuner | none | |

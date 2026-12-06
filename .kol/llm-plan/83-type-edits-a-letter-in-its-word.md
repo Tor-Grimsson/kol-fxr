@@ -46,7 +46,7 @@
 
 Built on `vite preview` at 1440 by 900, 0 console errors throughout; `pnpm build`, `pnpm checks` (the glyph self-check gains open paths, Alt-click curve, box scale, node menu edits), `pnpm docs:check` green.
 
-- **Picked in the word:** a press on a letter with Select gives it its box, metric lines and the card (`e U+0065`, LSB 50, RSB 50, W 597); the other 4 letters stay drawn; its tile is lit (`_local/screenshots/019`). Escape or a press on the ground lets it go.
+- **Picked in the word:** a press on a letter with Select gives it its box, metric lines and the card (`e U+0065`, LSB 50, RSB 50, W 597); the other 4 letters stay drawn; its tile is lit (`_local/tmp/045-working-pictures/019`). Escape or a press on the ground lets it go.
 - **In place:** a second press goes inside at the word's own zoom and place, the 4 other letters drawn round it, its 20 points selected, the box with 8 handles (drag to scale) and the selection card X 50, Y -12, W 497, H 523, 20 points, 2 paths (`020`). A double-click goes in with nothing selected; Zoom to fit shows the letter alone. The old 16:9 frame (`GlyphWorld`, `Frame`) is off the screen, its files kept.
 - **V:** inside a letter V is the points canvas's Select: a press on a path picks the whole path, a node shows the point card.
 - **Right-click a node:** Make Node First, Reverse Contour, Make Smooth or Make Corner, Open Contour Here or Close Contour, Delete Node; each acted on `o` (16 to 17 nodes on open, open path shown, closed again, 16 after delete).

@@ -11,7 +11,7 @@ import Icon from '../../ui/Icon.jsx'
 import { Act, shown, useBeside } from './parts.jsx'
 import { AppearanceSection, LayoutSection, PaintField, PaintRows, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './Sections.jsx'
 import ExportSection from './Export.jsx'
-import { AutoLayoutSection, SizingRow } from './AutoLayout.jsx'
+import { AutoLayoutSection, sizingOf } from './AutoLayout.jsx'
 import StylesPopover, { ColorStylesButton, StyledPaintRow, StyledSlot, topSlot, usePageStyles, valueAt } from './Styles.jsx'
 import { Menu } from '@kolkrabbi/kol-component'
 import { PRESET_SIZES } from '../aspects.js'
@@ -197,19 +197,26 @@ function FrameProperties({ frame }) {
         rotation={f.rotation ?? 0} onRotation={(n) => set('rotation', turn(n))} onRotate={() => set('rotation', turn((f.rotation ?? 0) + 90))}
         onAlign={onAlign} alignable={!!onAlign}
         flipX={!!f.flipX} flipY={!!f.flipY} onFlip={(axis) => set(axis === 'h' ? 'flipX' : 'flipY', !(axis === 'h' ? f.flipX : f.flipY))} />
-      <LayoutSection w={canvasW} h={canvasH}
-        locked={!!aspect} onLock={() => set('aspectLocked', aspect ? null : f.w / Math.max(1, f.h))}
-        onW={(n) => { const w = size(n, canvasW); setCanvasSize(w, aspect ? Math.max(1, Math.round(w / aspect)) : canvasH) }}
-        onH={(n) => { const h = size(n, canvasH); setCanvasSize(aspect ? Math.max(1, Math.round(h * aspect)) : canvasW, h) }}>
-        {/* plan 59 4.3: W and H's sizing while auto layout is on */}
-        <SizingRow layer={f} layers={layers} edit={edit} />
-        {/* W5: Figma's Clip content, under W and H; on unless turned off */}
-        <div className="flex items-center gap-2" data-clip-content>
-          <ToggleCheckbox variant="kolbox" checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
-          <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-text" onClick={() => set('clip', f.clip === false)}>Clip content</span>
-        </div>
-      </LayoutSection>
-      <AutoLayoutSection frame={f} edit={edit} />
+      {/* plan 95 1.7 (Figma's): while auto layout is on, W and H and Clip content are the Auto layout section's and the
+          Layout section is gone */}
+      {(() => {
+        const dims = { w: canvasW, h: canvasH, sizing: sizingOf(f, layers, edit),
+          onW: (n) => { const w = size(n, canvasW); setCanvasSize(w, aspect ? Math.max(1, Math.round(w / aspect)) : canvasH) },
+          onH: (n) => { const h = size(n, canvasH); setCanvasSize(aspect ? Math.max(1, Math.round(h * aspect)) : canvasW, h) } }
+        /* W5: Figma's Clip content; on unless turned off */
+        const clip = (
+          <div className="flex items-center gap-2" data-clip-content>
+            <ToggleCheckbox variant="kolbox" checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
+            <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-text" onClick={() => set('clip', f.clip === false)}>Clip content</span>
+          </div>
+        )
+        return f.autoLayout
+          ? <AutoLayoutSection frame={f} edit={edit} size={dims}>{clip}</AutoLayoutSection>
+          : <>
+            <LayoutSection {...dims} locked={!!aspect} onLock={() => set('aspectLocked', aspect ? null : f.w / Math.max(1, f.h))}>{clip}</LayoutSection>
+            <AutoLayoutSection frame={f} edit={edit} />
+          </>
+      })()}
       <AppearanceSection
         visible={f.visible !== false} onVisible={() => toggleLayer(f.id)}
         blendRef={blendRef} blendLit={open === 'blend'} onBlend={() => toggle('blend')}

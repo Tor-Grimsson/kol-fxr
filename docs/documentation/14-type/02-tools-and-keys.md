@@ -2,7 +2,7 @@
 title: Tools and keys
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 description: "Type's 16 tools in the dock's six groups with their keys, every other key the screen answers, and the menus and search rows."
 tags:
   - project/kol-fxr
@@ -36,18 +36,18 @@ Type has 16 tools in six dock groups, grouped as Glyphs groups its toolbar. Each
 | Group | Tool | Key | What it does |
 |---|---|---|---|
 | 1 | Select | `V` | Picks a letter in the word; a second press goes into it with its paths selected. Inside a letter it selects nodes and paths |
-| 1 | Lasso | none (`V` is Select's) | Picks the points inside a loop drawn round them; Shift adds |
+| 1 | Lasso | `Q` (Glyphs' `V` is Select's) | Picks the points inside a loop drawn round them; Shift adds |
 | 1 | Node | `N` | Edits the letter's live line: a stroke letter's centre line, an outline letter's outline. Asks nothing and freezes nothing |
 | 2 | Text | `T` | Types the string, in the same view |
-| 3 | Pen | `P` | Draws a new path on the points canvas, closed or open |
+| 3 | Draw | `P` | Draws a new path on the points canvas, closed or open |
 | 3 | Pencil | `B` | Draws freehand; the trail is fitted to a smooth path left open |
 | 3 | Add point | `A` | Adds a node on a segment |
 | 3 | Knot | `K` | Edits the letter's skeleton: knots, nibs, ends and corners. Makes a spline override of the letter if it has none |
 | 4 | Knife | `E` | A drag across cuts the paths it crosses: a closed path into two closed paths (4 points more), an open path at every crossing |
-| 4 | Rotate | none (`R` is Rectangle's) | A drag turns the selection, else the whole line, round the Transformations origin |
-| 4 | Scale | none (`S` opens the keys sheet) | A drag sizes the selection, else the whole line, round the same origin |
-| 5 | Rectangle | `R` | Drags out a closed rectangle contour |
-| 5 | Ellipse | `O` | Drags out a closed ellipse contour (four smooth nodes) |
+| 4 | Rotate | `R` | A drag turns the selection, else the whole line, round the Transformations origin |
+| 4 | Scale | `S` | A drag sizes the selection, else the whole line, round the same origin |
+| 5 | Rectangle | `F` (Glyphs' key for its primitives; `R` is Rotate's) | Drags out a closed rectangle contour |
+| 5 | Circle | `O` | Drags out a closed ellipse contour (four smooth nodes) |
 | 6 | Hand | `H` | A drag pans the canvas |
 | 6 | Zoom | `Z` | A press zooms in 1.5 times at the pointer; with Option, out |
 | 6 | Measurement | `L` | A drag reads the ink's widths where the line crosses it, in units; the reading stays until another tool is picked |
@@ -85,7 +85,7 @@ Inside a letter, Select and Node edit the same way.
 | Arrow keys | Nudge by 1 unit; with Shift by 10 |
 | Delete or Backspace | Removes the picked nodes |
 | Double-click a node | Switches corner and smooth |
-| Pen | Click for a corner, drag for a curve, click a segment to insert. The path stays open while you draw, a line from the first point to the last with no segment back. With 2 or more points the pointer turns to a hand over the first point, and a click there closes the path without adding a point. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected. The right rail's Contours and Points count the path while it is drawn. An open path fills no ink, and a Glyphs file keeps it open (`closed = 0`) |
+| Draw | Click for a corner, drag for a curve, click a segment to insert. The path stays open while you draw, a line from the first point to the last with no segment back. With 2 or more points the pointer turns to a hand over the first point, and a click there closes the path without adding a point. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected. The right rail's Contours and Points count the path while it is drawn. An open path fills no ink, and a Glyphs file keeps it open (`closed = 0`) |
 | Add point | A click on a segment inserts a node |
 | Drag a side-bearing line | Changes the left side-bearing and the advance |
 | `⌘A` | Picks every node |
@@ -97,7 +97,7 @@ Inside a letter, Select and Node edit the same way.
 | `[` and `]` | Hide or show the left rail and the right rail | |
 | `3` | Opens and closes the Code rail | |
 | `G` and `M` | Grid and Metrics layers | |
-| `S` | Opens the shortcuts sheet, with a "Type" heading: the 13 tools that have a key, Code, the two rails, Grid, Metrics, and "Play and pause (Animate)" | |
+| `?` | Opens the shortcuts sheet (`S` is Scale's in Type), with a "Type" heading: the 16 tools, Code, the two rails, Grid, Metrics, and "Play and pause (Animate)" | |
 | `Space` | Held: letters alone. In Animate: play and pause | See [[01-the-screen|the screen]] |
 | `Enter` | Goes into the letter in work | On the string, Select tool |
 | `Escape` | The Text tool or a point tool back to Select; the view stays | See [[01-the-screen|the screen]] |

@@ -29,14 +29,12 @@ export default function LayersPanel({ ch, ops, onAdd }) {
         {ops.list.map((l) => {
           const shown = l.active ? !hidden.includes(ch) : !!l.ghost
           return (
-            <div key={l.id} className="relative" data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
+            <div key={l.id} data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
               <TreeRow list label={l.name} active={l.active}
-                className="h-6! pl-7! [--kol-tree-row-title-weight:var(--kol-ui-row-weight)]"
+                className="[--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]"
+                leading={<IconToggle size="2xs" icon={shown ? 'eye-on' : 'eye-off'} label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
+                  onClick={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />}
                 onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)} />
-              <span className="absolute inset-y-0 left-1 flex items-center">
-                <IconToggle size="2xs" icon={shown ? 'eye-on' : 'eye-off'} label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
-                  onClick={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />
-              </span>
             </div>
           )
         })}

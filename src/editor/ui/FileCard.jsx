@@ -6,7 +6,8 @@ import Icon from './Icon.jsx'
 /* FXR'S FILE CARD (plan 56 W5, 2026-11-27): Home's and the Library's card, owned here so the editor owns its cards (the
    user: "the editor owns its own cards"). Carried from kol-component's ContentCard `variant="kolbox"` (0.381.0) with one
    change, his: the cover art FILLS the 16:9 cover (`object-cover`, centred) instead of sitting whole inside it ("can we
-   make it fill rather then this?"); a portrait file shows its middle. The classes stay KOL's (`kol-content-card--kolbox`
+   make it fill rather then this?"); a portrait file shows its middle. The classes stay KOL's (`kol-content-card--record`, the name KOL gave the kolbox card; plan 94 1.2 found the old
+   `--kolbox` name still here, so the card had lost its corners and its line;
    and its parts), so the card keeps the kolbox look the theme draws. Same props: `file` { id, name, thumb, modified, size,
    mark: { icon, label }, starred, icon }, `media`, `meta`, `onOpen`, `onDownload`, `onStar`, `onSettings`, `onRemove`,
    `onMenu`; each part drawn only when given.
@@ -36,7 +37,7 @@ export default function FileCard({ file, media, meta, onOpen, onDownload, onStar
       onDoubleClick={() => onOpen?.(file)}
       onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onOpen?.(file) }}
       onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(file, e) } : undefined}
-      className="kol-content-card--kolbox group flex cursor-default flex-col overflow-hidden border outline-none"
+      className="kol-content-card--record group flex cursor-default flex-col overflow-hidden border outline-none"
       data-file-card={file.id}
     >
       <div className="kol-content-card-cover relative aspect-video min-h-0 shrink-0 overflow-hidden" data-file-cover>

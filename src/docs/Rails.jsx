@@ -155,7 +155,8 @@ export function RightRail({ toc, markdown }) {
   const active = useActive(toc.map((t) => t.id))
   return (
     <aside aria-label="On this page" data-docs-outline className="fixed top-18 right-0 bottom-0 w-60 overflow-y-auto px-2 pt-6 pb-10 [scrollbar-width:thin] max-xl:hidden">
-      {toc.length > 0 && <LabeledControlSection label="On this page"><List toc={toc} active={active} /></LabeledControlSection>}
+      {/* the label is the docs' mono label (DocsPage's "Docs"), not the app rail's section title */}
+      {toc.length > 0 && <LabeledControlSection><p className="m-0 font-mono text-[11px] tracking-wider text-muted uppercase">On this page</p><List toc={toc} active={active} /></LabeledControlSection>}
       {markdown && <LabeledControlSection><div><Actions markdown={markdown} /></div></LabeledControlSection>}
     </aside>
   )

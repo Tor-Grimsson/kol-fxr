@@ -1,0 +1,86 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [
+  "ButtonSplit code 59,12,94.4,24 Figma 59,12,97,24",
+  "Button code 59,12,69.4,24 Figma 59,12,72,24",
+  "Button code 129.4,12,24,24 Figma 132,12,24,24",
+  "Icon code 135.4,18,12,12 Figma 138,18,12,12"
+ ],
+ "missing": [],
+ "parts": 59,
+ "sets": {
+  "RailSwitcher": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "Icon": {
+   "n": 27,
+   "fxrCopy": false
+  },
+  "EditorShell": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": true
+  },
+  "RailHeader": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "ButtonSplit": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "MediaTile": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Textarea": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToolRailSlot": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Dropdown": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 3,
+   "fxrCopy": true
+  },
+  "ButtonGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ColorInputRow": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

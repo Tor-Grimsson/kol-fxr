@@ -5,8 +5,7 @@
  * origin is the viewer's (letterView.js), shared with the dock's Rotate and Scale. Inside a letter only, where its
  * points are. Replaces the rail's Transform (Scale, Rotate, Slant typed once, Flip H and V, in
  * _local/retired/088-type-right-rail-before-12.2-12.4-12.11/).
- * A value with steps and a button either side is fxr's composition of KOL's Input and icon Buttons: KOL has no such
- * control (its Stepper is mono, on the old control shell). */
+ * A value's steps are KOL's Input `stepper` (the arrows press the field's own arrow keys: 1, Shift 10). */
 import { useState } from 'react'
 import { Button, Dropdown, Input, OriginPicker } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
@@ -17,19 +16,10 @@ import { setView, useLetterView } from './letterView.js'
 /* a 24 icon button, the rail's trailing column */
 const Btn = ({ icon, label, ...rest }) => <Button variant="kolbox" iconOnly={icon} aria-label={label} title={label} iconSize={16} className="size-6! shrink-0" {...rest} />
 
-/* a number with its unit, the up and down steps inside it at the right */
-function StepField({ label, value, unit, step = 1, onChange, disabled, ...rest }) {
+/* a number with its unit, KOL's step arrows inside it at the right */
+function StepField({ label, value, unit, onChange, ...rest }) {
   const set = (n) => Number.isFinite(n) && onChange(Math.round(n * 100) / 100)
-  const steps = (
-    <span className="-my-1 flex flex-col">
-      <Button variant="kolbox" iconOnly="chevron-up" aria-label={`${label} up`} iconSize={10} disabled={disabled} className="h-2.5! w-4!" onClick={() => set(value + step)} />
-      <Button variant="kolbox" iconOnly="chevron-down" aria-label={`${label} down`} iconSize={10} disabled={disabled} className="h-2.5! w-4!" onClick={() => set(value - step)} />
-    </span>
-  )
-  return (
-    <Input variant="kolbox" aria-label={label} value={`${value}${unit}`} disabled={disabled} className="ml-3 w-[101px]! shrink-0" inputClassName="text-right"
-      onCommit={(t) => set(parseFloat(t))} slotRight={steps} {...rest} />
-  )
+  return <Input variant="kolbox" size="sm" stepper aria-label={label} value={`${value}${unit}`} className="ml-3 w-[101px]! shrink-0" inputClassName="text-right" onCommit={(t) => set(parseFloat(t))} {...rest} />
 }
 /* A VALUE ROW, MEASURED (audit 2026-12-03, 12.4; Glyphs image 43, halved, the panel 229 wide scaled to the rail's 240,
    x 1.048): the button either side centred at 41 and 188 of the rail, the field 85 wide with its steps 16 more (101,

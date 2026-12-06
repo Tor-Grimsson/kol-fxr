@@ -81,4 +81,4 @@
 - **1.4** The landing card is 608 of 844 (72 %), its centre on the centre between the top row (99) and the bottom row (792).
 - **2.1** The picker reads the same `listMedia` as the Media screen; R2's root is 8 folders and 0 files in both. What looked incomplete was the columns view at 390: the root column scrolled off the left.
 - **2.2** One level a screen with Back; kol-alien's 59 rows each 56 high, one line, the visible pictures loaded; the pick lit (accent tint 16 %), a 22 % high preview of it; the window 820 of 844.
-- Gates: `pnpm build`, `pnpm checks`, `pnpm docs:check` (131) green. Pictures: `_local/screenshots/001` to `006`.
+- Gates: `pnpm build`, `pnpm checks`, `pnpm docs:check` (131) green. Pictures: `_local/tmp/045-working-pictures/001` to `006`.

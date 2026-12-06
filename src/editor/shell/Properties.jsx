@@ -20,10 +20,10 @@ import { BindDot } from '../labs/Params.jsx'
 import CanvasProperties from './properties/Canvas.jsx'
 import VectorSection, { useVectorSelection } from './properties/Vector.jsx'
 import ShapeFields from './properties/Shape.jsx'
-import { AutoLayoutSection, SizingRow } from './properties/AutoLayout.jsx'
+import { AutoLayoutSection, sizingOf } from './properties/AutoLayout.jsx'
 import Typography from './properties/Typography.jsx'
 import { InlineParams, MorphSettings, ParametersBody, paramTabs, shapeParamsOf, TypePanes } from './properties/Parameters.jsx'
-import { Act, Dim, Field, shown, useBeside, WHY } from './properties/parts.jsx'
+import { Act, Dim, Field, HeadAct, HeadSplit, shown, useBeside, WHY } from './properties/parts.jsx'
 import { AlignmentRow, AppearanceSection, HeaderActions, LayoutSection, PaintField, PaintRows, paintRowLabel, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './properties/Sections.jsx'
 import { canAlignStroke, canSideStroke, pathEndsOf, strokeModeOf } from '../compose/stroke.js'
 import { isBinding, resolveValue } from '../params/resolve.js'
@@ -437,12 +437,11 @@ function MultiProperties({ ids }) {
       title={`${ids.length} selected`}
       actions={(
         <span className="flex items-center gap-2">
-          <Act icon="blend" label="Use as mask" onClick={onMask} disabled={!canMaskSel} />
-          <span ref={boolRef} className="inline-flex items-center gap-1">
-            <Act icon={BOOLEAN_OPS.find((o) => o.value === op).icon} label={BOOL_OP_LABELS[op]} onClick={() => (canBool ? runOp(op) : toggle('bool'))} />
-            <Act icon="chevron-down" label="Boolean operations" lit={open === 'bool'} onClick={() => toggle('bool')} />
+          <HeadAct icon="mask-solid" label="Use as mask" onClick={onMask} disabled={!canMaskSel} />
+          <span ref={boolRef} className="inline-flex">
+            <HeadSplit icon={`${BOOLEAN_OPS.find((o) => o.value === op).icon}-solid`} label={BOOL_OP_LABELS[op]} menuLabel="Boolean operations" open={open === 'bool'} onClick={() => (canBool ? runOp(op) : toggle('bool'))} onMenu={() => toggle('bool')} />
           </span>
-          <span ref={moreRef} className="inline-flex"><Act icon="more" label="More" lit={open === 'more'} onClick={() => toggle('more')} /></span>
+          <span ref={moreRef} className="inline-flex"><HeadAct icon="more" label="More" lit={open === 'more'} onClick={() => toggle('more')} /></span>
         </span>
       )}
     >
@@ -987,10 +986,12 @@ function LayerProperties({ layer }) {
       {positioned && !vectorSel && (
         <LayoutSection
           w={layer.w} h={layer.h}
+          /* plan 59 4.3, plan 95 1.7: a member of an auto layout frame carries its sizing in W and H */
+          sizing={sizingOf(layer, layers, edit)}
           locked={!!aspect} onLock={layer.w == null ? undefined : () => set('aspectLocked', aspect ? null : layer.w / Math.max(1, layer.h))}
           onW={(n) => { const w = Math.max(8, Math.round(n)); boxPatch(aspect ? { w, h: Math.max(8, Math.round(w / aspect)) } : { w }) }}
           onH={(n) => { const h = Math.max(8, Math.round(n)); boxPatch(aspect ? { w: Math.max(8, Math.round(h * aspect)), h } : { h }) }}
-        >{/* plan 59 4.3: a member of an auto layout frame takes its sizing under W and H */}<SizingRow layer={layer} layers={layers} edit={edit} /></LayoutSection>
+        />
       )}
       {/* plan 60 4.1: a group takes auto layout as a frame does */}
       {layer.type === 'group' && !vectorSel && <AutoLayoutSection frame={layer} edit={edit} />}

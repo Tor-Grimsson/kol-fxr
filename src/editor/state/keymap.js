@@ -63,6 +63,9 @@ export const SHORTCUTS = [
   { id: 'send-backward',     combo: 'Mod+[',              label: 'Send backward',        section: 'Layer', passive: true, views: ['editor'] },
   { id: 'bring-to-front',    combo: ']',                  label: 'Bring to front',       section: 'Layer', passive: true, views: ['editor'] },
   { id: 'send-to-back',      combo: '[',                  label: 'Send to back',         section: 'Layer', passive: true, views: ['editor'] },
+  /* into a frame and out of it (plan 95 1.3, Figma's), bound in compose/CanvasArea.jsx with the Enter that opens a path */
+  { id: 'enter-frame',       combo: 'Enter',              label: 'Select the frame\'s layers', section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'leave-frame',       combo: 'Shift+Enter',        label: 'Select the parent frame', section: 'Layer', passive: true, views: ['editor'] },
   /* find and replace in the left rail (W12), bound in ui/Find.jsx */
   { id: 'find',              combo: 'Mod+F',              label: 'Find and replace',     section: 'Edit', passive: true, views: ['editor'] },
 

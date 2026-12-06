@@ -19,7 +19,7 @@ export default function RailInserts() {
       <div className="-mr-2 -ml-4 flex flex-col gap-4 px-2 pt-1" data-rail-inserts>
         {groups.map((g) => (
           <div key={g[0].id} className="flex flex-col gap-2" data-inserts-group>
-            {g.map((r) => <TreeRow list key={r.id} icon={r.icon} label={r.label} onClick={r.run} data-insert={r.id} className="h-6! [--kol-tree-row-title-weight:var(--kol-ui-row-weight)]" />)}
+            {g.map((r) => <TreeRow list key={r.id} icon={r.icon} label={r.label} onClick={r.run} data-insert={r.id} className="h-6! [--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]" />)}
           </div>
         ))}
       </div>

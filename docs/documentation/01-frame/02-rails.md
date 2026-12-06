@@ -2,7 +2,7 @@
 title: Rails
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 verified: 2026-11-29
 description: The shell every working screen sits in, the left and right rails on it, what a rail header and a rail section hold, how a rail is resized, and which screen mounts which rail.
 tags:
@@ -90,7 +90,7 @@ The rail header is the plain title line: a leading slot, the title, a subtitle, 
 | `md` | Home ("Home"), the File rail, Monitor ("Rack", and the module view's name) | 48 high; the title in the section type, a quiet mono 10 on 14 subtitle at the right |
 | `sm` | the Editor ("Untitled" with a split button and the folder under it), Write, Type, Tuner | the document header, 240 by 65: the title row 22 high at 13 down, the subtitle a line 5 under it (12 on 16, muted), the actions at the right |
 
-The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Draft saved" for a canvas autosaved to this browser and not in the library, "Not saved" for an empty one, the folder's name once it is in the library), and a Minimize UI button (`panel-left`, a 24 box 12 down and 16 in from the rail's edge; its tooltip opens under it with the key, as Figma's). Type and Deck draw the same button as Hide the left rail (`[`). With the switcher hidden, the wave mark stands before the file name.
+The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Draft saved" for a canvas autosaved to this browser and not in the library, "Not saved" for an empty one, the folder's name once it is in the library), and a Minimize UI button (`panel-left`, a 24 box 12 down and 16 in from the rail's edge; its tooltip opens under it with the key, as Figma's). Type and Deck draw the same button as Hide the left rail (`[`); Deck's head ends in Grid view (`grid-two-by-two`, pressed while the grid shows), as Figma Slides', with Hide the left rail beside it (plan 94 2.4). With the switcher hidden, the wave mark stands before the file name.
 
 The Editor's right rail has its own head, which every inspector carries:
 
@@ -112,11 +112,11 @@ One section component is used by every rail.
 | Rows | inset 16 each side, 8 apart, 16 under the last |
 | Marker | the section's label, which the Window menu finds it by |
 
-Pages and Layers in the Editor's left rail are two of these: Pages opens closed (its title and a plus) until the file has a second page, then lists the pages with a search and a plus; Layers lists the tree, and while a frame or group is open in it, its head carries Collapse layers (Option+L). Pointing at either head shows a chevron left of the title; a press on the head collapses the section to its head and a second expands it.
+Pages and Layers in the Editor's left rail are two of these: Pages opens closed (its title and a plus) until the file has a second page, then lists the pages with a search and a plus; Layers lists the tree, and while a frame or group is open in it, its head carries Collapse layers (Option+L). Pointing at either head shows a chevron left of the title; a press on the head collapses the section to its head and a second expands it. In Layers the selected row takes Figma's selected fill and every row under it, down to its last descendant, a lighter tint of the same, one block with no gap between rows (plan 94 2.2).
 
 ## Rows in a rail
 
-A rail has one row state: hover. A rail row fills with the hover colour (the text at 4 percent) on hover and nothing else; the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
+A rail row fills with the hover colour (the text at 4 percent) on hover. In Home's rail (`sm`) the row of the place on screen is lit: Figma's selected fill (`--fxr-accent-selected`, 57 67 96 in the dark theme), a colour of its own and never the hover's, on exactly one row (plan 93 2.1). In the other sizes the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
 
 Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`, 32 square, corners 4) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu wears KOL's pressed look on the tile and the selected pair on the split's arrow.
 

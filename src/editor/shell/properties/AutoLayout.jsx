@@ -1,47 +1,78 @@
-import { ButtonGroup, Dropdown, FieldPair, OriginPicker } from '@kolkrabbi/kol-component'
+import { useState } from 'react'
+import { ButtonGroup, FieldPair, Menu, OriginPicker } from '@kolkrabbi/kol-component'
 import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
 import { autoLayoutOf } from '../../compose/autoLayout.js'
-import { Act, Field } from './parts.jsx'
+import { Act, Field, ModeField } from './parts.jsx'
+import { SizeRow } from './Sections.jsx'
 
 /* AUTO LAYOUT (plan 59 4.3, plan 60 4.1, Figma's). A frame's or a group's Auto layout section: its plus turns it on
    (Shift+A's verb), its minus off; on, it holds the direction (vertical, horizontal, wrap), the nine-dot alignment beside
    the gap (wrap's line gap under it), and the padding as Figma's two fields (left and right, top and bottom). W and H
-   take their sizing under the Layout section's
-   fields (SizingRow): a frame's fixed or hug, a member's fixed, hug or fill. Every write is the layer's own
+   take their sizing in the Layout section's
+   own fields (`sizingOf`, KOL's InputMode): a frame's fixed or hug, a member's fixed, hug or fill. Every write is the layer's own
    (`useLayerEdit`, one undo step); the engine reflows the stack after it (compose/autoLayout.js). */
-const DIRECTIONS = [['vertical', 'arrow-down', 'Vertical layout'], ['horizontal', 'arrow-right', 'Horizontal layout'], ['wrap', 'corner-down-left', 'Wrap']]
+/* plan 95 1.7 (his picture 15, Figma's): the head's button lit while it is on; four flows in one strip (free form, which
+   turns it off, vertical, horizontal, grid, dimmed: the engine lays no grid) and Wrap at the row's right, a toggle on
+   the horizontal flow; the padding's own button at its row's right opens one field a side.
+   The rest of picture 15: W and H are this section's while it is on, Resize to fit at their right (both axes hug); the
+   gap carries its mode (Auto spreads the members over a fixed size); the settings button beside it opens the stacking
+   order; Grid lays `cols` columns; Clip content closes the section (the caller's `children`). */
+const FLOWS = [['off', 'flow-free', 'Free form'], ['vertical', 'flow-vertical', 'Vertical layout'], ['horizontal', 'flow-horizontal', 'Horizontal layout'], ['grid', 'flow-grid', 'Grid layout']]
+const SIDES = [['left', 'Left padding'], ['top', 'Top padding'], ['right', 'Right padding'], ['bottom', 'Bottom padding']]
 const round = (n) => Math.round(n * 100) / 100
 
-export function AutoLayoutSection({ frame, edit }) {
+export function AutoLayoutSection({ frame, edit, size, children }) {
   const al = autoLayoutOf(frame)
   const write = (patch) => edit.patch({ autoLayout: { ...al, ...patch } })
   const pad = (patch) => write({ padding: { ...al.padding, ...patch } })
+  const [sides, setSides] = useState(false)
+  const [settings, setSettings] = useState(null)
+  const off = () => edit.patch({ autoLayout: null })
+  const flow = (v) => (v === 'off' ? off() : write({ direction: v }))
+  const horiz = al && (al.direction === 'horizontal' || al.direction === 'wrap')
+  const grid = al?.direction === 'grid'
+  const auto = al?.gapMode === 'auto'
+  const side = ([k, label]) => <Field icon={k === 'left' || k === 'right' ? 'padding-horizontal' : 'padding-vertical'} aria-label={label} value={round(al.padding[k])} onCommit={(n) => pad({ [k]: Math.max(0, n) })} />
   const end = al
-    ? <Act icon="minus" label="Remove auto layout" onClick={() => edit.patch({ autoLayout: null })} />
-    : <Act icon="plus" label="Add auto layout" onClick={() => window.dispatchEvent(new CustomEvent('kol:command', { detail: { id: 'auto-layout' } }))} />
+    ? <Act icon="layer-autolayout" label="Remove auto layout" lit onClick={off} />
+    : <Act icon="layer-autolayout" label="Add auto layout" onClick={() => window.dispatchEvent(new CustomEvent('kol:command', { detail: { id: 'auto-layout' } }))} />
   return (
     <div className="contents" data-auto-layout-section={al ? 'on' : 'off'}>
       <LabeledControlSection variant="kolbox" label="Auto layout" end={end}>
         {al && (<>
-          <FieldPair variant="kolbox"
-            first={<ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={DIRECTIONS.map(([v, icon, label]) => ({
-              icon, ariaLabel: label, pressed: al.direction === v, onPress: () => write({ direction: v }),
+          <FieldPair variant="kolbox" span
+            first={<ButtonGroup layout="joined" variant="kolbox" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
+              icon, ariaLabel: label, tooltip: label,
+              pressed: v === 'horizontal' ? horiz : al.direction === v, onPress: () => flow(v),
             }))}/>}
-            second={null}
+            trailing={<Act icon="corner-down-left" label="Wrap" lit={al.direction === 'wrap'} onClick={() => write({ direction: al.direction === 'wrap' ? 'horizontal' : 'wrap' })} reason={horiz ? undefined : 'Wrap needs the horizontal flow'} />}
           />
-          <FieldPair variant="kolbox"
-            first={<div className="flex w-full min-w-0"><OriginPicker size="md" className="[--kol-tone-bg:var(--kol-kolbox-field)]" ariaLabel="Alignment" value={[al.alignX, al.alignY]} onChange={([x, y]) => write({ alignX: x, alignY: y })} /></div>}
-            second={<Field icon={al.direction === 'vertical' ? 'space-evenly-vertical' : 'space-evenly-horizontal'} aria-label="Gap" value={round(al.gap)} onCommit={(n) => write({ gap: Math.max(0, n) })} />}
+          {size && <SizeRow {...size} trailing={<Act icon="resize-to-fit" label="Resize to fit" onClick={() => write({ sizeW: 'hug', sizeH: 'hug' })} />} />}
+          {/* the gap and its settings sit level with the alignment box's first row (picture 15) */}
+          <FieldPair variant="kolbox" className="items-start!"
+            first={<div className="flex w-full min-w-0"><OriginPicker flow={al.direction === 'vertical' ? 'vertical' : 'horizontal'} className="[--kol-tone-bg:var(--kol-kolbox-field)]" ariaLabel="Alignment" value={[al.alignX, al.alignY]} onChange={([x, y]) => write({ alignX: x, alignY: y })} /></div>}
+            second={<ModeField iconLeft="gap-between" aria-label="Gap" value={round(al.gap)} onCommit={(n) => write({ gap: Math.max(0, n), gapMode: null })}
+              sizing={{ modes: [{ value: 'fixed', label: String(round(al.gap)) }, { value: 'auto', label: 'Auto' }], mode: auto ? 'auto' : 'fixed', onMode: (v) => write({ gapMode: v === 'auto' ? 'auto' : null }) }} />}
+            trailing={<span className="flex h-6 items-center"><Act icon="settings-sliders-vertical" label="Auto layout settings" lit={!!settings} onClick={(e) => setSettings(settings ? null : e.currentTarget)} /></span>}
           />
           {/* wrap's second gap, between its lines (plan 60 4.1, Figma's), under the gap */}
-          {al.direction === 'wrap' && <FieldPair variant="kolbox"
-            first={null}
+          {(al.direction === 'wrap' || grid) && <FieldPair variant="kolbox"
+            first={grid ? <Field icon="columns" aria-label="Columns" value={Math.max(1, Math.round(al.cols ?? 2))} onCommit={(n) => write({ cols: Math.max(1, Math.round(n)) })} /> : null}
             second={<Field icon="space-evenly-vertical" aria-label="Line gap" value={round(al.lineGap ?? al.gap)} onCommit={(n) => write({ lineGap: Math.max(0, n) })} />}
           />}
-          <FieldPair variant="kolbox"
-            first={<Field icon="fold-horizontal" aria-label="Horizontal padding" {...(al.padding.left === al.padding.right ? { value: round(al.padding.left) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ left: Math.max(0, n), right: Math.max(0, n) })} />}
-            second={<Field icon="fold-vertical" aria-label="Vertical padding" {...(al.padding.top === al.padding.bottom ? { value: round(al.padding.top) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ top: Math.max(0, n), bottom: Math.max(0, n) })} />}
-          />
+          {sides ? <div className="contents" data-padding-sides>
+            <FieldPair variant="kolbox" first={side(SIDES[0])} second={side(SIDES[1])}
+              trailing={<Act icon="padding-individual" label="Individual padding" lit onClick={() => setSides(false)} />} />
+            <FieldPair variant="kolbox" first={side(SIDES[2])} second={side(SIDES[3])} />
+          </div> : <FieldPair variant="kolbox"
+            first={<Field icon="padding-horizontal" aria-label="Horizontal padding" {...(al.padding.left === al.padding.right ? { value: round(al.padding.left) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ left: Math.max(0, n), right: Math.max(0, n) })} />}
+            second={<Field icon="padding-vertical" aria-label="Vertical padding" {...(al.padding.top === al.padding.bottom ? { value: round(al.padding.top) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ top: Math.max(0, n), bottom: Math.max(0, n) })} />}
+            trailing={<Act icon="padding-individual" label="Individual padding" onClick={() => setSides(true)} />}
+          />}
+          {children}
+          <Menu variant="kolbox" aria-label="Auto layout settings" anchor={settings} open={!!settings} onClose={() => setSettings(null)}
+            groups={[[{ label: 'First on top', value: 'first', check: al.stacking === 'first' }, { label: 'Last on top', value: 'last', check: al.stacking !== 'first' }]]}
+            onSelect={(row) => { write({ stacking: row.value === 'first' ? 'first' : null }); setSettings(null) }} />
         </>)}
       </LabeledControlSection>
     </div>
@@ -76,7 +107,8 @@ export const sizingOptions = (layer, layers, axis) => {
     ...(parent ? [{ value: 'fill', label: 'Fill container' }] : []),
   ]
 }
-export function SizingRow({ layer, layers, edit }) {
+/* the Layout section's `sizing`: each axis's modes, its mode and its write; null where no auto layout applies */
+export function sizingOf(layer, layers, edit) {
   const own = autoLayoutOf(layer)
   const parent = autoLayoutOf(containerOf(layers, layer))
   if (!own && !parent) return null
@@ -103,16 +135,8 @@ export function SizingRow({ layer, layers, edit }) {
     else if (text) edit.patch({ [key(axis)]: v, resizing: textResizing(axis, v) })
     else edit.patch({ [key(axis)]: v })
   }
-  const dd = (axis) => (
-    <div className="flex min-w-0 flex-1 items-center gap-1" data-al-sizing={axis}>
-      <span aria-hidden="true" className="w-4 shrink-0 font-mono text-[12px] leading-4 text-muted">{axis === 'w' ? 'W' : 'H'}</span>
-      <Dropdown variant="kolbox" ariaLabel={axis === 'w' ? 'Width sizing' : 'Height sizing'} className="min-w-0 flex-1" options={opts(axis)} value={value(axis)} onChange={(v) => set(axis, v)} />
-    </div>
-  )
-  /* one row an axis, the dropdown across both field columns (the rail's `span` rows, Export's format): side by side in
-     half a row each, "Hug contents" was cut to "Hug ..." (71 of label in 38) */
-  return <>
-    <FieldPair variant="kolbox" span first={dd('w')} />
-    <FieldPair variant="kolbox" span first={dd('h')} />
-  </>
+  /* Figma's short names in the field (plan 95 1.7): the mode's tag at the field's end reads Hug or Fill */
+  const SHORT = { fixed: 'Fixed', hug: 'Hug', fill: 'Fill' }
+  const of = (axis) => ({ modes: opts(axis).map((o) => ({ value: o.value, label: SHORT[o.value] })), mode: value(axis), onMode: (v) => set(axis, v) })
+  return { w: of('w'), h: of('h') }
 }

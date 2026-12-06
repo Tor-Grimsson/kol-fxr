@@ -61,7 +61,7 @@ The canvas can draw 14 types. Layer model 3 keeps 9 of them as layers and conver
 | `frame` | Layer | Frame tool; Add auto layout |
 | `misc` | Layer, not converted | Layer, Insert, Misc |
 | `repeat` | Layer (copies of another layer by `sourceId`); not converted | No tool or Insert row makes one; a new Repeat is a row |
-| `background` | Layer (a cover) | No tool or Insert row makes one |
+| `background` | Layer (a cover) | No tool or Insert row makes one. A file that holds one opens it as a rectangle named Background at its frame's box (`src/editor/compose/background.js`), so it selects and resizes as any shape |
 | `photo` | Becomes a rectangle with an Image or Video fill | |
 | `pattern` | Becomes a rectangle with a Pattern fill | |
 | `loop` | Becomes a rectangle with a Pattern fill whose source is `loop` (the Generator) | |
@@ -163,7 +163,7 @@ The model lives in `src/editor/compose/layerModel.js`; the File screen turns it 
 | `frame` | `FrameLayer` |
 | `misc` | the loop vehicle |
 | `repeat` | `RepeatLayer` |
-| `background` | `BackgroundLayer` |
+| `background` | `BackgroundLayer` (only a document without frames; in a frame it is a rectangle) |
 | `photo` | `PhotoLayer` |
 | `pattern` | `PatternLayer` |
 | `loop` | `LoopLayer` |

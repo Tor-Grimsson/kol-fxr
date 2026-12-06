@@ -1,0 +1,73 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "parts": 111,
+ "sets": {
+  "Rail": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "Menu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "MenuTrigger": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Icon": {
+   "n": 51,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "OptionRow": {
+   "n": 8,
+   "fxrCopy": false
+  },
+  "Tag": {
+   "n": 3,
+   "fxrCopy": false
+  },
+  "IconFrame": {
+   "n": 24,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Breadcrumb": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Dropdown": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "ButtonGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Table": {
+   "n": 1,
+   "fxrCopy": true
+  }
+ }
+}

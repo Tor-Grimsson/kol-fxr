@@ -13,7 +13,7 @@ import { ButtonGroup, Input } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import NavRow from '../editor/ui/NavRow.jsx'
 import SectionSplit from '../editor/nav/SectionSplit.jsx'
-import GlyphCell, { GlyphArt } from './views/GlyphCell.jsx'
+import GlyphCell, { GlyphArt, LABELS, labelFill } from './views/GlyphCell.jsx'
 import { CATEGORIES } from './engine/index.js'
 
 /* Glyphs' Filters that fxr can tell truthfully: whether a glyph has ink, and what kind of letter it is (12.6) */
@@ -39,11 +39,11 @@ const groupsOf = (list, key) => {
   if (key === 'category') vs.sort((a, b) => CATEGORIES.indexOf(a) - CATEGORIES.indexOf(b))
   return vs.map((v) => [v, list.filter((g) => g[key] === v).length])
 }
-/* EACH ROW ITS ICON (audit 2026-12-03, 12.9, Glyphs' rows carry one), from your icons where one fits; Mark has none
-   that fits and goes without */
+/* EACH ROW ITS ICON (audit 2026-12-03, 12.9, Glyphs' rows carry one), from your icons; Mark the tilde's shape
+   (plan 94 3.3) */
 const ICONS = {
   'all:': 'grid', 'category:Letter': 'letter-a', 'category:Figures': 'hash', 'category:Separator': 'letter-spacing', 'category:Punctuation': 'quote',
-  'category:Symbol': 'asterisk', 'category:Other': 'more-horizontal', 'filter:Drawn': 'pen-tool', 'filter:Empty': 'dashed-circle', 'filter:Stroke': 'pen-nib', 'filter:Outline': 'bezier',
+  'category:Symbol': 'asterisk', 'category:Mark': 'wave-sine', 'category:Other': 'more-horizontal', 'filter:Drawn': 'pen-tool', 'filter:Empty': 'dashed-circle', 'filter:Stroke': 'pen-nib', 'filter:Outline': 'bezier',
 }
 const iconOf = (p) => ICONS[`${p.kind}:${p.value ?? ''}`] ?? (p.kind === 'script' ? 'globe' : undefined)
 
@@ -85,7 +85,6 @@ export function EditBar({ list, tiles, params, pick, search, onSearch, view, onV
 const Title = ({ children }) => <div className="px-4 pt-4 pb-1 font-sans text-[11px] leading-4 font-[450] text-(--kol-oq-48)" data-bar-group-title>{children}</div>
 
 /* a picked row has no fill (his ruling on nav rows: hover only); the selected glyph's fields; `nums` the host's letterNums for it ({ lsb, width, rsb, setLsb, setWidth, setRsb }) */
-const LABELS = ['red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple', 'neutral']
 const num = (label, value, set, rest = {}) => (
   <Input variant="kolbox" size="sm" type="number" aria-label={label} prefix={label === 'Left side-bearing' ? 'L' : label === 'Right side-bearing' ? 'R' : 'W'} value={Math.round(value)}
     onChange={(e) => { const v = Number(e.target.value); if (e.target.value !== '' && Number.isFinite(v)) set(v) }} className="min-w-0 flex-1" {...rest} />
@@ -98,11 +97,11 @@ function GlyphFoot({ glyph, nums, label, onLabel }) {
       {nums && <div className="flex gap-2">{num('Left side-bearing', nums.lsb, nums.setLsb, { 'data-foot': 'lsb' })}{num('Right side-bearing', nums.rsb, nums.setRsb, { 'data-foot': 'rsb' })}</div>}
       {nums && <div className="flex justify-center px-6">{num('Width', nums.width, nums.setWidth, { 'data-foot': 'width' })}</div>}
       <div className="flex h-6 items-center gap-2 px-2 text-text" data-foot="unicode"><span className="text-(--kol-oq-48)">Unicode</span>{glyph.unicode.toString(16).toUpperCase().padStart(4, '0')}</div>
-      {/* the colour label: no label, then KOL's palette, one joined group (Glyphs' row of dots) */}
+      {/* the colour label: no label, then Glyphs' 12, one joined group (Glyphs' row of dots) */}
       <div className="flex" data-foot="labels">
         <ButtonGroup layout="joined" variant="kolbox" ariaLabel="Colour label" className="w-full [&_.kol-tabs-tab]:px-0" value={label ?? 'none'} onChange={(v) => onLabel(v === 'none' ? null : v)}
           options={[{ value: 'none', label: <IconLoader name="x" size={12} />, ariaLabel: 'No label' },
-            ...LABELS.map((k) => ({ value: k, ariaLabel: k, label: <span data-label-pick={k} className="block size-[11px] rounded-full" style={{ backgroundColor: `var(--kol-palette-${k})` }} /> }))]} />
+            ...LABELS.map((k) => ({ value: k, ariaLabel: k.replace('-', ' '), label: <span data-label-pick={k} className="block size-[11px] rounded-full" style={{ backgroundColor: labelFill(k) }} /> }))]} />
       </div>
     </div>
   )

@@ -350,7 +350,9 @@ export default function DeckScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Tooltip label="Hide the left rail" shortcut="[" placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
+      /* plan 94 2.4 (his ruling), plan 95 3.2: the grid view toggle takes the head's end place, as Figma Slides'; the rail
+         hides with [ and View › Left rail, as Figma Slides has no button for it */
+      actions={<Tooltip label="Grid view" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="grid-two-by-two" aria-label="Grid view" pressed={view === 'grid'} onClick={() => setView((v) => (v === 'grid' ? 'slide' : 'grid'))} iconSize={16} data-head-grid /></Tooltip>} />
   )
 
   /* THE SLIDES (plan 91 10.1, Figma Slides measured): a section's head (a press folds it, a double press renames it),

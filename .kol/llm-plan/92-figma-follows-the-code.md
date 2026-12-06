@@ -154,7 +154,7 @@ Type, `Type` 52:12 (the frame draws Type before plan 91 W12):
 - Controls in those frames stay instances of the KOL library's masters; no master is detached to make a number fit.
 - Acceptance: after the redraw, 1.2's table re-read shows no row over 1px among the layout rows, and no part missing on either side.
 
-**After the redraw, 2026-12-03.** Re-read by script in `fxr--kol` on the same boxes. Retired layers sit on `_trash` with a `_` prefix. Pictures, Figma left and the built app right: `_local/screenshots/061` to `065`.
+**After the redraw, 2026-12-03.** Re-read by script in `fxr--kol` on the same boxes. Retired layers sit on `_trash` with a `_` prefix. Pictures, Figma left and the built app right: `_local/tmp/045-working-pictures/061` to `065`.
 
 | Frame | Redrawn (node) | After: Figma against code | Mark |
 |---|---|---|---|
@@ -195,7 +195,7 @@ Type, `Type` 52:12 (the frame draws Type before plan 91 W12):
 | | the inactive tab shows its close, the label swatches are squares | control-internal | ticket (TabsDocumentTab, the swatch) |
 | Deck, play menu, Preview, Present | none | none | drawn in 2.2 |
 
-Audit on every touched root (210:9137, 24:111, 52:12, 231:3072, 57:10465, 57:9625): 220 instances, 0 unlinked, 0 renamed, page setup rows clean. Five errors wait on his ruling, each where the code is the source: `raw-label` on SelectionBox X and Y (the code is a Key span beside the number, `src/typelab/views/InfoBoxes.jsx`), and `list-no-gap` on the three TypeLeftBar lists (the code is `flex flex-col` with no gap, `src/typelab/LeftBar.jsx`). Laws 5 and 16 say otherwise; copying the code wins until he rules. Invalid assets on Frame, Panels and _trash: 191 components, 0 unused properties, 0 corrupt names. Nesting by key: 189 checked, 189 passed. Pictures: `_local/screenshots/064` (File), `065` (Type), `066` (Type, Font tab). Closing pass 2026-12-04: the three `list-no-gap` errors are settled: the code follows plan 91's measured reference (Glyphs' left bar rows touch). `raw-label` X and Y stay: the library LabeledControl cannot reach the measured row (its control slot is at least 24 high against 16, its label is 10 Medium against 11 Regular), so SelectionBox keeps the text beside the Input.
+Audit on every touched root (210:9137, 24:111, 52:12, 231:3072, 57:10465, 57:9625): 220 instances, 0 unlinked, 0 renamed, page setup rows clean. Five errors wait on his ruling, each where the code is the source: `raw-label` on SelectionBox X and Y (the code is a Key span beside the number, `src/typelab/views/InfoBoxes.jsx`), and `list-no-gap` on the three TypeLeftBar lists (the code is `flex flex-col` with no gap, `src/typelab/LeftBar.jsx`). Laws 5 and 16 say otherwise; copying the code wins until he rules. Invalid assets on Frame, Panels and _trash: 191 components, 0 unused properties, 0 corrupt names. Nesting by key: 189 checked, 189 passed. Pictures: `_local/tmp/045-working-pictures/064` (File), `065` (Type), `066` (Type, Font tab). Closing pass 2026-12-04: the three `list-no-gap` errors are settled: the code follows plan 91's measured reference (Glyphs' left bar rows touch). `raw-label` X and Y stay: the library LabeledControl cannot reach the measured row (its control slot is at least 24 high against 16, its label is 10 Medium against 11 Regular), so SelectionBox keeps the text beside the Input.
 
 Last pass, re-run 2026-12-04 on 57:10465, 52:12, 231:3072, 210:9137 and 71:4528: 214 instances, 0 unlinked, 0 renamed, the same five errors: list-no-gap on three left bar lists settled (the code follows plan 91's measured reference), raw-label X and Y left (LabeledControl cannot reach 16 high, 11 Regular) and nothing new. Invalid assets on Frame, Panels and _trash: 191 components, 0 unused, 0 corrupt. Nesting by key: 190 checked, 190 passed. The Font tab screen lights File and the T together, as the built app does.
 
@@ -217,7 +217,7 @@ Measured, built app at 1440 by 900 (screen px):
 | Preview | window 305,16 320x440 r14 14 0 0; head 40; four 24 buttons, glyph 16; output 305,56 320x400 white, poster drawn at 320 |
 | Present | black 1440x900; bar 0,0 1440x48 panel; slide 360,0 720x900 over the bar and the counter; account 1289,12 47x24; settings 1352,8 and fullscreen 1400,8, 32 with 16 glyphs; Restart 1323,862 105x30 r10 panel, glyph 14, 12 type, "R" 12/450 muted |
 
-After, Figma against built (pictures `_local/screenshots/067` to `071`, Figma left):
+After, Figma against built (pictures `_local/tmp/045-working-pictures/067` to `071`, Figma left):
 
 | Item | After | Left |
 |---|---|---|

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import ExportSection from './Export.jsx'
-import { Act, Dim, Field, shown, useBeside } from './parts.jsx'
+import { Act, Dim, Field, HeadAct, HeadSplit, ModeField, shown, useBeside } from './parts.jsx'
 import { useComposeState } from '../engine.js'
 import { StyledSlot } from './Styles.jsx'
 import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair } from '@kolkrabbi/kol-component'
@@ -16,8 +16,9 @@ import { GRADIENT_KINDS, gradientOf } from '../../compose/gradient'
    hand in their own values and writes; a control whose write is left out is dimmed with its reason (`Act`'s `reason`,
    `Dim`), never live and dead. */
 
-const ALIGN_H = [['start', 'align-horizontal-left', 'Align left'], ['center', 'align-horizontal-center', 'Align horizontal centers'], ['end', 'align-horizontal-right', 'Align right']]
-const ALIGN_V = [['start', 'align-vertical-top', 'Align top'], ['center', 'align-vertical-center', 'Align vertical centers'], ['end', 'align-vertical-bottom', 'Align bottom']]
+/* the align and flip glyphs are KOL's filled ones (plan 95 1.6, his word) */
+const ALIGN_H = [['start', 'align-horizontal-left-solid', 'Align left'], ['center', 'align-horizontal-center-solid', 'Align horizontal centers'], ['end', 'align-horizontal-right-solid', 'Align right']]
+const ALIGN_V = [['start', 'align-vertical-top-solid', 'Align top'], ['center', 'align-vertical-center-solid', 'Align vertical centers'], ['end', 'align-vertical-bottom-solid', 'Align bottom']]
 
 /* AlignmentRow (Figma 27:9345): the package's AlignmentGrid in its kolbox look, the two strips each filling its cell */
 const ALIGN_ITEMS = [...ALIGN_H.map(([mode, icon, title]) => ({ axis: 'h', mode, icon, title })), ...ALIGN_V.map(([mode, icon, title]) => ({ axis: 'v', mode, icon, title }))]
@@ -52,14 +53,22 @@ export function PositionSection({ x, y, rotation = 0, onX, onY, onRotation, onAl
 }
 
 /* Layout (design 149:26890): W and H, then one icon, Constrain proportions (the engine's aspect lock) */
-export function LayoutSection({ w, h, onW, onH, locked = false, onLock, lockReason, children }) {
+/* `sizing` (an auto layout container's or member's, AutoLayout.jsx `sizingOf`): W and H carry their mode */
+/* the W and H row, the Layout section's and (plan 95 1.7, Figma's) the Auto layout section's while auto layout is on */
+export function SizeRow({ w, h, onW, onH, sizing, trailing }) {
+  const F = (axis) => (sizing?.[axis] ? ModeField : Field)
+  const W = F('w'), H = F('h')
+  return <FieldPair variant="kolbox"
+    first={<W lead="W" aria-label="Width" value={Math.round(w ?? 0)} onCommit={onW} sizing={sizing?.w} />}
+    second={<H lead="H" aria-label="Height" value={Math.round(h ?? 0)} onCommit={onH} sizing={sizing?.h} />}
+    trailing={trailing}
+  />
+}
+export function LayoutSection({ w, h, onW, onH, locked = false, onLock, lockReason, sizing, children }) {
   return (
     <LabeledControlSection variant="kolbox" label="Layout">
-      <FieldPair variant="kolbox"
-        first={<Field lead="W" aria-label="Width" value={Math.round(w ?? 0)} onCommit={onW} />}
-        second={<Field lead="H" aria-label="Height" value={Math.round(h ?? 0)} onCommit={onH} />}
-        trailing={<Act icon="expand" label="Constrain proportions" lit={locked} onClick={onLock} reason={onLock ? undefined : lockReason ?? 'This layer has no size to keep'} />}
-      />
+      <SizeRow w={w} h={h} onW={onW} onH={onH} sizing={sizing}
+        trailing={<Act icon="expand" label="Constrain proportions" lit={locked} onClick={onLock} reason={onLock ? undefined : lockReason ?? 'This layer has no size to keep'} />} />
       {children}
     </LabeledControlSection>
   )
@@ -116,12 +125,11 @@ export function HeaderActions({ frame = false, mask = false, onMask, maskReason 
   if (frame) return null
   return (
     <>
-      <Act icon="blend" label={mask ? 'Release mask' : 'Use as mask'} lit={mask} onClick={onMask} reason={onMask ? undefined : maskReason} />
-      <span ref={boolRef} className="inline-flex items-center gap-1">
-        <Act icon="boolean-unite" label="Boolean operation" onClick={onBool} reason={onBool ? undefined : boolReason} />
-        <Act icon="chevron-down" label="Boolean operations" lit={boolLit} onClick={onBoolMenu} reason={onBoolMenu ? undefined : boolReason} />
+      <HeadAct icon="mask-solid" label={mask ? 'Release mask' : 'Use as mask'} lit={mask} onClick={onMask} reason={onMask ? undefined : maskReason} />
+      <span ref={boolRef} className="inline-flex">
+        <HeadSplit icon="boolean-unite-solid" label="Boolean operation" menuLabel="Boolean operations" open={boolLit} onClick={onBool} onMenu={onBoolMenu} reason={onBool ? undefined : boolReason} />
       </span>
-      <Act icon="vector-nodes" label="Edit object" onClick={onNodes} reason={onNodes ? undefined : nodesReason} />
+      <HeadAct icon="edit-object" label="Edit object" onClick={onNodes} reason={onNodes ? undefined : nodesReason} />
     </>
   )
 }

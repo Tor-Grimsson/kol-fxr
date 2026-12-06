@@ -85,7 +85,7 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
     <LabeledControlSection variant="kolbox" label="Pages" collapsible end={action('plus', 'Add page', onAddPage)} />
   )
   const layersSection = (
-    <LabeledControlSection variant="kolbox" label="Layers" collapsible end={onCollapseAll && anyOpen && <Tooltip label="Collapse layers" shortcut={comboLabel(COLLAPSE_LAYERS_COMBO)} placement="bottom" triggerClassName="inline-flex">{action('fold-vertical', 'Collapse layers', onCollapseAll)}</Tooltip>}>
+    <LabeledControlSection variant="kolbox" label="Layers" collapsible end={onCollapseAll && anyOpen && <Tooltip label="Collapse layers" shortcut={comboLabel(COLLAPSE_LAYERS_COMBO)} triggerClassName="inline-flex">{action('collapse-layers', 'Collapse layers', onCollapseAll)}</Tooltip>}>
       {list ?? layers.map((l) => <TreeRow list key={l.id} tree icon={l.icon} label={l.label} depth={l.depth} expanded={l.open} active={l.selected} onClick={l.onClick} />)}
     </LabeledControlSection>
   )
@@ -100,7 +100,7 @@ function Document({ file, onCollapse, collapsed = false, float, pages = [], onAd
     <Rail variant="kolbox"
       side="left"
       aria-label="Layers"
-      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Tooltip label="Minimize UI" shortcut={comboLabel(shortcutById('minimize-ui').combo)} placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} iconSize={16}/></Tooltip>} />}
+      header={<RailHeader variant="kolbox" size="sm" title={file} subtitle={<FilePlace />} actions={onCollapse && <Tooltip label="Minimize UI" shortcut={comboLabel(shortcutById('minimize-ui').combo)} triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Minimize UI" onClick={onCollapse} iconSize={16}/></Tooltip>} />}
     >
       {/* PAGES OPENS CLOSED (his ruling, said five times, last 2026-11-19: "PAGES should open CLOSED like this but just
           Pages"): with the one page a file starts with, the section is its title and a plus and nothing else, as a

@@ -2,7 +2,7 @@
 title: The stage and the dock
 type: reference
 status: draft
-updated: 2026-12-03
+updated: 2026-12-04
 description: "The slide fitted at the canvas's centre, how layers are picked, moved, sized and typed in, the dock's tools, the grid view and the zoom."
 tags:
   - project/kol-fxr
@@ -36,7 +36,7 @@ The slide sits on a ground darker than the rails, fitted 32 in from the edges, i
 | Shape | R | A press adds a rule (a line, a box) there |
 | Text | T | A press adds a text there and opens it to typing |
 | Image | | A press asks for a picture from disk and places it there |
-| Slide view, Grid view | | Grid view draws every slide as a tile; a press on one opens it |
+| Slide view, Grid view | | Grid view draws every slide as a tile; a press on one opens it. The left rail's head carries Grid view too, a toggle between the grid and the slide |
 
 | Key | Does |
 |---|---|

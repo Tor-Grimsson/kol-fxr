@@ -1,0 +1,1524 @@
+{
+ "screen": "all-folders",
+ "errs": [],
+ "url": "http://localhost:4194/node_modules/.pnpm/@kolkrabbi+kol-component@0.413.0_@kolkrabbi+kol-icons@0.82.0_react-dom@19.2.8_react@19._dff3f0a562ffb36f6396cf68cb2b4b34/node_modules/@kolkrabbi/kol-component/src/index.js?v=0cb2a71a",
+ "parts": [
+  {
+   "name": "Rail (fxr copy)",
+   "props": {
+    "variant": "kolbox",
+    "side": "left",
+    "aria-label": "Home",
+    "header": "<node>",
+    "footer": "<node>"
+   },
+   "box": [
+    0,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 0,
+   "depth": 0
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "aria-label": "Home",
+    "rootClassName": "flex min-w-0 flex-1",
+    "minWidth": 224,
+    "offset": 4,
+    "head": "<node>"
+   },
+   "box": [
+    8,
+    8,
+    224,
+    398
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 1,
+   "depth": 1
+  },
+  {
+   "name": "MenuTrigger",
+   "props": {
+    "open": true,
+    "size": "lg",
+    "chevron": true,
+    "leading": "<node>",
+    "aria-expanded": "true",
+    "aria-haspopup": "menu",
+    "aria-controls": "_r_4_",
+    "id": "_r_5_",
+    "data-home-menu": true,
+    "className": "w-full min-w-0 justify-start! [--kol-btn-r:var(--kol-radius-4)]"
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 2,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "tab",
+    "size": "lg",
+    "pressed": true,
+    "iconRight": "chevron-down",
+    "aria-expanded": "true",
+    "aria-haspopup": "menu",
+    "aria-controls": "_r_4_",
+    "id": "_r_5_",
+    "data-home-menu": true,
+    "className": "kol-menu-trigger kol-menu-trigger--quiet kol-menu-trigger--lead kol-menu-trigger--chevron w-full min-w-0 justify-start! [--kol-btn-r:var(--kol-radius-4)]"
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 2,
+   "i": 3,
+   "depth": 3
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "size": "24",
+    "ring": true,
+    "initial": "<node>"
+   },
+   "box": [
+    12,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 4,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-btn-chevron, var(--kol-btn-icon, 18px))",
+    "className": "kol-btn-svg kol-btn-chevron"
+   },
+   "box": [
+    85.1,
+    18,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 5,
+   "depth": 4
+  },
+  {
+   "name": "PopoverPanel",
+   "props": {
+    "panel": false,
+    "focus": false,
+    "className": "kol-menu-panel w-max outline-none"
+   },
+   "box": [
+    8,
+    44,
+    224,
+    362
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 6,
+   "depth": 2
+  },
+  {
+   "name": "MenuHead",
+   "props": {
+    "className": "mt-2 mb-2",
+    "avatar": "<node>",
+    "label": "Home"
+   },
+   "box": [
+    16,
+    60,
+    208,
+    84
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 6,
+   "i": 7,
+   "depth": 3
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "size": "md",
+    "ring": true,
+    "className": "mb-1",
+    "initial": "<node>"
+   },
+   "box": [
+    100,
+    68,
+    40,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 7,
+   "i": 8,
+   "depth": 4
+  },
+  {
+   "name": "MenuList",
+   "props": {},
+   "box": [
+    8,
+    152,
+    224,
+    246
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 6,
+   "i": 9,
+   "depth": 3
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Media"
+   },
+   "box": [
+    16,
+    152,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 10,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "image",
+    "size": 16
+   },
+   "box": [
+    28,
+    156,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 11,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Library"
+   },
+   "box": [
+    16,
+    176,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 12,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "library",
+    "size": 16
+   },
+   "box": [
+    28,
+    180,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 12,
+   "i": 13,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Labs"
+   },
+   "box": [
+    16,
+    200,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 14,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "globe",
+    "size": 16
+   },
+   "box": [
+    28,
+    204,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 14,
+   "i": 15,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Morph"
+   },
+   "box": [
+    16,
+    224,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 16,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "swap",
+    "size": 16
+   },
+   "box": [
+    28,
+    228,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 17,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Randomiser"
+   },
+   "box": [
+    16,
+    248,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 18,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "refresh",
+    "size": 16
+   },
+   "box": [
+    28,
+    252,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 18,
+   "i": 19,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Monitor"
+   },
+   "box": [
+    16,
+    272,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 20,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "rack-h",
+    "size": 16
+   },
+   "box": [
+    28,
+    276,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 20,
+   "i": 21,
+   "depth": 5
+  },
+  {
+   "name": "MenuDivider",
+   "props": {
+    "className": "kol-menu-rule"
+   },
+   "box": [
+    8,
+    303,
+    224,
+    1
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 22,
+   "depth": 4
+  },
+  {
+   "name": "Divider",
+   "props": {
+    "ink": "oq",
+    "opacity": "08",
+    "className": "kol-menu-rule"
+   },
+   "box": [
+    8,
+    303,
+    224,
+    1
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 22,
+   "i": 23,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Docs"
+   },
+   "box": [
+    16,
+    311,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 24,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "book-open",
+    "size": 16
+   },
+   "box": [
+    28,
+    315,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 24,
+   "i": 25,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "iconLeft": "<node>",
+    "lead": false,
+    "children": "Landing"
+   },
+   "box": [
+    16,
+    335,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 26,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "home-01",
+    "size": 16
+   },
+   "box": [
+    28,
+    339,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 26,
+   "i": 27,
+   "depth": 5
+  },
+  {
+   "name": "MenuDivider",
+   "props": {
+    "className": "kol-menu-rule"
+   },
+   "box": [
+    8,
+    366,
+    224,
+    1
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 28,
+   "depth": 4
+  },
+  {
+   "name": "Divider",
+   "props": {
+    "ink": "oq",
+    "opacity": "08",
+    "className": "kol-menu-rule"
+   },
+   "box": [
+    8,
+    366,
+    224,
+    1
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 29,
+   "depth": 5
+  },
+  {
+   "name": "MenuDropdownItem",
+   "props": {
+    "rowClass": "kol-menu-row kol-menu-row--kolbox kol-helper-12",
+    "lead": false,
+    "kbd": "⌘,",
+    "children": "Settings…"
+   },
+   "box": [
+    16,
+    374,
+    208,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 30,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "size": "lg",
+    "iconOnly": "bell",
+    "iconSize": 16,
+    "aria-label": "Inbox",
+    "data-home-inbox": true,
+    "className": "shrink-0"
+   },
+   "box": [
+    200,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 31,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Inbox"
+   },
+   "box": [
+    200,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 31,
+   "i": 32,
+   "depth": 2
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "bell",
+    "size": 16,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    208,
+    16,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 32,
+   "i": 33,
+   "depth": 3
+  },
+  {
+   "name": "Input",
+   "props": {
+    "variant": "kolbox",
+    "size": "md",
+    "iconLeft": "search",
+    "placeholder": "Search",
+    "aria-label": "Search",
+    "type": "search",
+    "value": "",
+    "preset": "rail",
+    "className": "mb-1.5 [--kol-input-r:var(--kol-radius-8)] [--kol-input-icon:24px]"
+   },
+   "box": [
+    8,
+    48,
+    224,
+    32
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 34,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "search",
+    "size": "var(--kol-input-icon, 16px)"
+   },
+   "box": [
+    16,
+    52,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 34,
+   "i": 35,
+   "depth": 2
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "clock",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    95,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 36,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "pen-nib",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    127,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 37,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "keyframe",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    159,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 38,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "rack-h",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    191,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 39,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "file-text",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    223,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 40,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "type",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    255,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 41,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "drafting-compass",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    287,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 42,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "presentation",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    319,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 43,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "file",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    351,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 44,
+   "depth": 1
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "size": "sm",
+    "iconOnly": "plus",
+    "iconSize": 12,
+    "aria-label": "New file",
+    "data-row-action": "drafts",
+    "className": "absolute top-0.5 right-1 invisible group-hover:visible group-focus-within:visible"
+   },
+   "box": [
+    204,
+    348,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 45,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "New file"
+   },
+   "box": [
+    204,
+    348,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 45,
+   "i": 46,
+   "depth": 2
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "plus",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    210,
+    354,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 46,
+   "i": 47,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "grid-2x2",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    383,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 48,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "trash",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    415,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 49,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "settings-01",
+    "size": 18,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    15,
+    447,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 50,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    2,
+    484,
+    12,
+    12
+   ],
+   "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.4)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 51,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "label": "Account"
+   },
+   "box": [
+    12,
+    864,
+    216,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 52,
+   "depth": 1
+  },
+  {
+   "name": "AccountMenu",
+   "props": {
+    "compact": true,
+    "showName": true,
+    "initial": "<node>",
+    "name": "Not signed in",
+    "aria-expanded": false,
+    "data-account": true
+   },
+   "box": [
+    12,
+    864,
+    216,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 53,
+   "depth": 2
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "initial": "<node>",
+    "size": "xs"
+   },
+   "box": [
+    12,
+    864,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 53,
+   "i": 54,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "user",
+    "size": 14,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    17,
+    869,
+    14,
+    14
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 55,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    41,
+    870,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 53,
+   "i": 56,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "size": "sm",
+    "iconOnly": "chevron-left",
+    "iconSize": 12,
+    "aria-label": "Back",
+    "disabled": false
+   },
+   "box": [
+    260,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": null,
+   "i": 57,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Back"
+   },
+   "box": [
+    260,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 57,
+   "i": 58,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-left",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    266,
+    18.5,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 59,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "size": "sm",
+    "iconOnly": "chevron-right",
+    "iconSize": 12,
+    "aria-label": "Forward",
+    "disabled": true
+   },
+   "box": [
+    284,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": null,
+   "i": 60,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Forward"
+   },
+   "box": [
+    284,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 60,
+   "i": 61,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-right",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    290,
+    18.5,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 61,
+   "i": 62,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "tone": "primary",
+    "iconLeft": "plus",
+    "size": "lg",
+    "data-create-folder": true,
+    "children": "Folder"
+   },
+   "box": [
+    1260.3,
+    8.5,
+    83.2,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 63,
+   "depth": 0
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "plus",
+    "size": "var(--kol-btn-icon, 18px)",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1273.3,
+    16.5,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 64,
+   "depth": 1
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "tone": "outline",
+    "size": "lg",
+    "children": "Share"
+   },
+   "box": [
+    1351.4,
+    8.5,
+    56.6,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 65,
+   "depth": 0
+  },
+  {
+   "name": "SectionText (fxr copy)",
+   "props": {
+    "variant": "kolbox",
+    "headline": "<node>",
+    "glyph": "<node>",
+    "actions": "<node>"
+   },
+   "box": [
+    240,
+    61,
+    1200,
+    64
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 66,
+   "depth": 0
+  },
+  {
+   "name": "Dropdown",
+   "props": {
+    "variant": "kolbox",
+    "size": "xs",
+    "ariaLabel": "Sort",
+    "value": "modified"
+   },
+   "box": [
+    1254.4,
+    81,
+    97.6,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 66,
+   "i": 67,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1336,
+    87,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 67,
+   "i": 68,
+   "depth": 2
+  },
+  {
+   "name": "ButtonGroup",
+   "props": {
+    "layout": "joined",
+    "variant": "kolbox",
+    "tone": "sunken"
+   },
+   "box": [
+    1360,
+    81,
+    48,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 66,
+   "i": 69,
+   "depth": 1
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "grid",
+    "aria-label": "Grid view",
+    "aria-pressed": false,
+    "className": "aspect-square h-full! w-auto!"
+   },
+   "box": [
+    1360,
+    81,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 69,
+   "i": 70,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Grid view"
+   },
+   "box": [
+    1360,
+    81,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 70,
+   "i": 71,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "grid",
+    "size": "var(--kol-btn-icon, 20px)",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1364,
+    85,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 71,
+   "i": 72,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "list-bullet",
+    "aria-label": "List view",
+    "aria-pressed": true,
+    "className": "aspect-square h-full! w-auto!"
+   },
+   "box": [
+    1384,
+    81,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 69,
+   "i": 73,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "List view"
+   },
+   "box": [
+    1384,
+    81,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 73,
+   "i": 74,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "list-bullet",
+    "size": "var(--kol-btn-icon, 20px)",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1388,
+    85,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 74,
+   "i": 75,
+   "depth": 4
+  },
+  {
+   "name": "Table (fxr copy)",
+   "props": {
+    "variant": "kolbox",
+    "sort": "modified"
+   },
+   "box": [
+    240,
+    125,
+    1200,
+    775
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 76,
+   "depth": 0
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "arrow-down",
+    "size": 12,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    936.6,
+    158.5,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 77,
+   "depth": 1
+  }
+ ],
+ "icons": []
+}

@@ -36,5 +36,5 @@
 
 ## Next Steps
 1. His word on the landing's look and on signed-out access to browser files
-2. His word on the reshaped hello (`_local/screenshots/041-plan87-hello-vs-dylgjur.png`) and on per-letter values
+2. His word on the reshaped hello (`_local/tmp/045-working-pictures/041-plan87-hello-vs-dylgjur.png`) and on per-letter values
 3. Plan 87 1.3 (capitals and figures), parked

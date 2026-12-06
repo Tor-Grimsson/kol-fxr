@@ -42,7 +42,7 @@
 
 ## Results — 2026-12-03
 
-Measured with Playwright (Chrome) on `vite preview` of a build with `VITE_FXR_API` set to a stubbed account server, at 1440 by 900 and 390 by 844. Pictures: `_local/screenshots/032` to `040`. Gates: `pnpm build`, `pnpm checks` and `pnpm docs:check` (131 docs) green.
+Measured with Playwright (Chrome) on `vite preview` of a build with `VITE_FXR_API` set to a stubbed account server, at 1440 by 900 and 390 by 844. Pictures: `_local/tmp/045-working-pictures/032` to `040`. Gates: `pnpm build`, `pnpm checks` and `pnpm docs:check` (131 docs) green.
 
 - **1.0 (a proposal).** Signed out, a fresh load of `/` draws the landing (`src/landing/Landing.jsx`) with 0 app parts mounted (frame, screen, canvas, rails) at 1440 and 390; Sign in opens the Sign in window and Escape closes it; 0 console errors. Words, pictures (the apps' own stills: Home, Labs, Monitor, Type, Write, Tuner) and look (kolbox ground, Inter and JetBrains Mono, the accent button) are his to change. The door is `src/landing/boot.js`, called from `src/main.jsx`; the landing does not load the app's code.
 - **1.0b.** Try the demo draws Home with 14 examples (1440 and 390). A file made in it (Duplicate) makes 15; after a reload the landing is back, the browser's localStorage reads the same as before the demo, and the IndexedDB list is unchanged; a second demo starts at 14 again. The demo bar shows and is not covered on all 12 desk addresses tried (Home, Editor, Labs, Morph, Randomiser, Library, Media, Monitor, Write, Type, Tuner, the carousel) and 5 phone ones. Sign in from the bar goes to `/?signin` with the Sign in window open. 0 console errors.

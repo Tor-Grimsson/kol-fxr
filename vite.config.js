@@ -55,6 +55,7 @@ export default defineConfig({
   optimizeDeps: {
     exclude: [
       '@kolkrabbi/kol-icons',
+      '@kolkrabbi/kol-identity',
       '@kolkrabbi/kol-component',
       '@kolkrabbi/kol-framework',
       '@kolkrabbi/kol-brand',

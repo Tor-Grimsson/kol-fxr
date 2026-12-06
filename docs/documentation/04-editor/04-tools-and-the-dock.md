@@ -80,6 +80,7 @@ The tool list also holds `pattern`, which has no dock cell and no key. Keys appl
 | Layer | `Cmd+Shift+O` | Convert to path (a boolean is flattened) |
 | Layer | arrows, `Shift` + arrows | Nudge 1 px, nudge 10 px |
 | Layer | `]`, `[`, `Cmd+]`, `Cmd+[` | Bring to front, Send to back, Bring forward, Send backward |
+| Layer | `Enter`, `Shift+Enter` | With a frame selected, select its layers; with a layer selected, select its frame |
 | Layer | `1` to `9`, `0`, `00` | Opacity 10 to 90 %, 100 %, 0 % |
 | Color | `D`, `X`, `Shift+X`, `N` (or `/`) | Default fill and stroke, toggle focus between fill and stroke, swap, clear the focused paint |
 | Color | `I` | Eyedropper |

@@ -2,7 +2,7 @@
 title: Frame
 type: index
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 description: What every screen shares: the tabs, the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
@@ -74,7 +74,7 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 |---|---|
 | One ground colour: a screen's page is `--color-ground`; rails and the dock are `--color-panel`; the stage is `--color-canvas`; a fill is a tint | [[02-rails#The house rules, as the code does them\|rails]], [[07-themes-and-roles#The house rules, as the colours do them\|themes and roles]] |
 | Edges are lines: a docked surface ends in one 1 px `--color-border` line; only floating surfaces carry a shadow | [[02-rails#The house rules, as the code does them\|rails]] |
-| No fill at rest in a rail: a row has one state, hover; the place on screen is `aria-current` | [[02-rails#Rows in a rail\|rails]] |
+| No fill at rest in a rail: a row fills on hover; the place on screen is `aria-current`, and in Home's rail it is lit in the selected fill | [[02-rails#Rows in a rail\|rails]] |
 | A menu opens under its button, 4 below, left edges together; the Editor's zoom menu opens over its field | [[04-wave-mark-menus#Where a menu opens\|the wave mark's menus]] |
 
 ## Build notes

@@ -2,7 +2,7 @@
 title: Create and Open file
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 verified: 2026-11-29
 description: "Every row of Home's Create menu with what it makes and where it lands, and every file type Open file accepts with what each becomes."
 tags:
@@ -25,7 +25,7 @@ sources:
 
 # Create and Open file
 
-The **Create** button (top right of Home) opens a menu of 10 rows in four groups (the kinds, then New folder, Open file and From a Glyphs package folder each on its own, as Figma's Folder and Import), spaced as Figma's Create menu measures: rows 40 tall, radius 6, the label 48 from the menu's edge, each line across the whole width with 7 above and below, the menu at least 208 wide and 4 under the button (plan 91 4.1). Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
+On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Design, Motion, Document, Deck and Type each make their kind's file at a press, and **More** opens the other rows (New patch, New tuned form, New folder, Open file, From a Glyphs package folder); see [[01-home#The top bar and the title row|Home]] (plan 93 2.4). In a folder you made, the **Create** button (top right of Home) opens a menu of 10 rows in four groups (the kinds, then New folder, Open file and From a Glyphs package folder each on its own, as Figma's Folder and Import), spaced as Figma's Create menu measures: rows 40 tall, radius 6, the label 48 from the menu's edge, each line across the whole width with 7 above and below, the menu at least 208 wide and 4 under the button (plan 91 4.1). Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
 
 ## Create's rows
 

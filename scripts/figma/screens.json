@@ -1,0 +1,14 @@
+{
+  "file": "uaSKxmR49yOgWg9c3fTwpi",
+  "screens": [
+    { "name": "editor-frame",  "node": "317:4374", "route": "#/editor", "state": "a frame and a rectangle drawn, the frame selected" },
+    { "name": "editor-export", "node": "339:4293", "route": "#/editor", "state": "the Export overlay open over the frame screen" },
+    { "name": "home",          "node": "347:8720", "route": "#/home",   "state": "Home, the table of files" },
+    { "name": "home-menu",     "node": "350:11219", "route": "#/home",  "state": "the Home menu open from the top left" },
+    { "name": "home-search",   "node": "351:8847", "route": "#/home",   "state": "the search field focused, its results panel open" },
+    { "name": "all-folders",   "node": "353:9999", "route": "#/home",   "state": "All folders, reached from the Home menu" },
+    { "name": "trash",         "node": "354:8967", "route": "#/home",   "state": "Trash, reached from the left rail" },
+    { "name": "deck",          "node": "355:4460", "route": "#/deck",   "state": "a new deck" },
+    { "name": "type",          "node": "358:4462", "route": "#/type",   "state": "a new Type file" }
+  ]
+}

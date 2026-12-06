@@ -14,7 +14,7 @@
 - `src/editor/kolbox.css`, `index.html` — inline fixes to KOL controls (listed in plan 91's foot), body antialiased.
 - `src/editor/` (Home rail and menus, rail head, right rail, layers, play, Preview, Present, keymap), `src/deck/` (slides rail, New slide window, sets), `src/typelab/` (one view, tabs, Font tab, info boxes, dock, right rail, Dylgjur data, all 26 letters refitted).
 - `scripts/controls.allow.json` — four deck entries, on his word.
-- `_local/retired/085` to `090`, `_local/tmp/021` to `036`, `_local/screenshots/001` to `071`.
+- `_local/retired/085` to `090`, `_local/tmp/021` to `036`, `_local/tmp/045-working-pictures/001` to `071`.
 
 ### Features Added/Removed
 - Type is one view with tabs (Font and words), read from Glyphs; letters are `stroke` (a to z) or `outline` (the rest of Dylgjur, 217 glyphs from the Glyphs source).

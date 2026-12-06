@@ -23,11 +23,18 @@ export function GlyphArt({ d, advance, params, cap }) {
    block, the strongest neutral fill short of the ink (fg 24), the ink full */
 export const SELECTED = 'bg-(--kol-fg-24) text-text'
 
+/* THE COLOUR LABELS (plan 94 3.3): Glyphs' 12 in Glyphs' order, each kept in the file by its key. KOL's palette holds 8
+   of them (teal stands for light blue, blue for dark blue, neutral for charcoal) and its green-light is light green;
+   brown, magenta and light gray are KOL's palette keys since kol-theme 0.255.0, Glyphs' own values (plan 95 3.4) */
+export const LABELS = ['red', 'orange', 'brown', 'yellow', 'light-green', 'green', 'teal', 'blue', 'purple', 'magenta', 'light-gray', 'neutral']
+const OWN = { 'light-green': 'var(--kol-palette-green-light)' }
+export const labelFill = (k) => OWN[k] ?? `var(--kol-palette-${k})`
+
 /* tile: { c, d, advance, name }; `label` a palette key (the cell's fill); `selected` the filled block */
 export default function GlyphCell({ tile, params, cap, name: nameMax, selected, label, className = '', style, ...rest }) {
   return (
     <button type="button" data-glyph-cell={tile.c} data-selected={selected || undefined} data-label={label || undefined} title={tile.name} {...rest}
-      style={{ ...(label && !selected && { backgroundColor: `var(--kol-palette-${label})` }), ...style }}
+      style={{ ...(label && !selected && { backgroundColor: labelFill(label) }), ...style }}
       className={`relative flex flex-col items-center justify-end overflow-hidden rounded-[4px] pb-1 text-text outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-accent ${selected ? SELECTED : label ? '' : 'hover:bg-hover'} ${className}`}>
       <span className="flex min-h-0 flex-1 items-center justify-center">
         {/* a glyph with no shape yet leaves its cell empty, as Glyphs does */}

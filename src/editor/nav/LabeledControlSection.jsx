@@ -29,7 +29,7 @@ export default function LabeledControlSection({ label, end, collapsible = false,
       data-collapsed={(canCollapse && collapsed) || undefined}
     >
       {head && (
-        <header className={`group/head relative flex h-10 items-center pr-2 pl-4 ${canCollapse ? 'cursor-default' : ''}`} onClick={canCollapse ? toggle : undefined}>
+        <header data-rail-head className={`group/head relative flex h-10 items-center pr-2 pl-4 ${canCollapse ? 'cursor-default' : ''}`} onClick={canCollapse ? toggle : undefined}>
           {canCollapse && (
             <button type="button" aria-label={label} aria-expanded={open} onClick={(e) => { e.stopPropagation(); toggle() }}
               className="absolute top-1/2 left-0.5 flex size-3 -translate-y-1/2 items-center justify-center text-oq-48 opacity-0 outline-none [&_svg]:size-1.5! group-hover/head:opacity-100 focus-visible:opacity-100"

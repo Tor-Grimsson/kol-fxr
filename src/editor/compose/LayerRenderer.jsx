@@ -350,7 +350,6 @@ function KineticLayer({ layer, layerStyle }) {
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
         overflow: 'hidden',
-        cursor: 'move',
         ...layerStyle,
       }}
     />
@@ -563,7 +562,7 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: camKeys ? 'grab' : 'move',
+        cursor: camKeys ? 'grab' : undefined,
         ...layerStyle,
       }}
     />
@@ -680,7 +679,7 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: camDrag || camKeys || grab ? 'grab' : 'move',
+        cursor: camDrag || camKeys || grab ? 'grab' : undefined,
         ...layerStyle,
         ...(chained ? { opacity: 0 } : null),
       }}
@@ -740,7 +739,7 @@ function LoopLayer({ layer, layerStyle }) {
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: camKeys ? 'grab' : 'move',
+        cursor: camKeys ? 'grab' : undefined,
         ...layerStyle,
       }}
     />
@@ -759,7 +758,6 @@ function GroupLayer({ layer, palette, layerStyle }) {
         position: 'absolute',
         left: layer.x ?? 0, top: layer.y ?? 0,
         width: layer.w ?? '100%', height: layer.h ?? '100%',
-        cursor: 'move',
         ...layerStyle,
       }}
     >
@@ -810,6 +808,10 @@ function StrokeRing({ ring, color, layer }) {
   return <rect data-stroke-ring x={ring.x} y={ring.y} width={ring.w} height={ring.h} rx={ring.rx || undefined} {...line} />
 }
 
+/* THE CANVAS CURSOR (plan 93 4.1): no layer sets a cursor of its own with Move in hand; the canvas's wrapper holds the
+   tool's (CanvasArea `wrapperCursor`, the arrow for Move) and every layer, the background too, inherits it. The
+   background wore the hand and the others the four-way arrow, so a plain frame read as a link. Only a live camera rig
+   still sets `grab` on its layer. */
 function BackgroundLayer({ layer, palette, layerStyle }) {
   const color = resolveColor(layer.color, palette) ?? '#000000'
   return (
@@ -819,7 +821,6 @@ function BackgroundLayer({ layer, palette, layerStyle }) {
       style={{
         position: 'absolute', inset: 0,
         background: color,
-        cursor: 'pointer',
         ...layerStyle,
       }}
     />
@@ -886,7 +887,6 @@ function PatternLayer({ layer, palette, layerStyle }) {
           : 'none',
         backgroundSize: `${tileSize}px ${tileSize}px`,
         backgroundRepeat: 'repeat',
-        cursor: 'move',
         ...layerStyle,
       }}
     />
@@ -916,7 +916,6 @@ function PhotoLayer({ layer, layerStyle }) {
           left: layer.x, top: layer.y,
           width: layer.w, height: layer.h,
           overflow: 'hidden',
-          cursor: 'move',
           ...layerStyle,
         }}
       >
@@ -946,7 +945,6 @@ function PhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
-        cursor: 'move',
         ...layerStyle,
       }}
     />
@@ -1041,7 +1039,6 @@ function VideoPhotoLayer({ layer, layerStyle }) {
           left: layer.x, top: layer.y,
           width: layer.w, height: layer.h,
           overflow: 'hidden',
-          cursor: 'move',
           ...layerStyle,
         }}
       >
@@ -1081,7 +1078,6 @@ function VideoPhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
-        cursor: 'move',
         ...layerStyle,
       }}
     />
@@ -1132,7 +1128,6 @@ function WebcamPhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
-        cursor: 'move',
         ...layerStyle,
         transform,
       }}
@@ -1440,7 +1435,6 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: 'move',
         ...layerStyle,
       }}
     />
@@ -1588,7 +1582,7 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: camDrag ? 'grab' : 'move',
+        cursor: camDrag ? 'grab' : undefined,
         ...layerStyle,
       }}
     />
@@ -1688,7 +1682,7 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
       style={{
         position: 'absolute',
         left: layer.x, top: layer.y, width: layer.w, height: layer.h,
-        cursor: camDrag || camKeys ? 'grab' : 'move',
+        cursor: camDrag || camKeys ? 'grab' : undefined,
         ...layerStyle,
       }}
     />
@@ -1932,7 +1926,6 @@ function ShapeLayer({ layer, palette, layerStyle }) {
         left: layer.x, top: layer.y,
         width: layer.w, height: layer.h,
         color,
-        cursor: 'move',
         /* a line's box can be ~0px tall; it lets its hit band (below) out — and a vector effect
            (offset, zigzag, distress) grows the outline past the box, so it draws out too */
         overflow: kind === 'line' || drawsAsOutline(layer) || ring ? 'visible' : 'hidden',
@@ -2134,7 +2127,6 @@ function PathLayer({ layer, palette, layerStyle }) {
         left: layer.x, top: layer.y,
         overflow: 'visible',
         color,
-        cursor: 'move',
         /* Hit-test the painted geometry, not the svg's rectangular box — an
          * open stroke-only path must not steal clicks across its whole bbox.
          * The root opts out; the <path> re-enables (visiblePainted: fill
@@ -2294,7 +2286,6 @@ function TextLayer({ layer, palette, layerStyle }) {
         position: 'absolute',
         left: layer.x, top: layer.y,
         width: layer.w, height: layer.h,
-        cursor: 'move',
         display: 'flex', alignItems: vAlign,
         /* Corner radius (Figma parity) — clips the text frame. */
         ...(layer.radius > 0 ? { borderRadius: layer.radius, overflow: 'hidden' } : {}),

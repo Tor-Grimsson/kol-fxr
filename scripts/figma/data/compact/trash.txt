@@ -1,0 +1,48 @@
+Rail~0,0,240,900~children=true|footer=true|header=true|role=page|phone=false|docked=true|right=false~~~1~1~0~1
+Menu~8,8,184,32~trigger=true|open=false|head=false|kolbox=false~~~1~1~0~1
+MenuTrigger~8,8,184,32~icon=false|leading node=true|chevron=true|label=Home|size=lg|open=false|iconOnly=false|leading=true~~~1~1~0~1
+Avatar~12,12,24,24~remove=false|label=A|size=24|ring=true|icon=false~~~1~1~0~1
+IconLoader~85,18,12,12~glyph=chevron-down|size=12|solid=false~chevron-down~ffffff/0.8~1~1~0~1
+Button~200,8,32,32~chevron=false|iconFrame=false|iconRight=false|iconLeft=false|label=Button|variant=default|size=lg|iconOnly=true|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~208,16,16,16~glyph=bell|size=16|solid=false~bell~b2b2b2/1~1~1~0~1
+Input~8,48,224,32~unit=px|stepper=false|trailing=true|showTrailing=false|leading=true|showUnit=false|showLeading=true|placeholder=Search|variant=default|size=md|disabled=false|unitQuiet=false~~~1~1~0~1
+IconLoader~16,52,24,24~glyph=search|size=24|solid=false~search~b2b2b2/1~1~1~0~1
+IconLoader~15,95,18,18~glyph=clock|size=18|solid=false~clock~ffffff/1~1~1~0~1
+IconLoader~15,127,18,18~glyph=pen-nib|size=18|solid=false~pen-nib~ffffff/1~1~1~0~1
+IconLoader~15,159,18,18~glyph=solid=false|size=18|solid=false~keyframe~ffffff/1~1~1~0~1
+IconLoader~15,191,18,18~glyph=rows|size=18|solid=false~rows~ffffff/1~1~1~0~1
+IconLoader~15,223,18,18~glyph=file-text|size=18|solid=false~file-text~ffffff/1~1~1~0~1
+IconLoader~15,255,18,18~glyph=solid=false|size=18|solid=false~type~ffffff/1~1~1~0~1
+IconLoader~15,287,18,18~glyph=drafting-compass|size=18|solid=false~drafting-compass~ffffff/1~1~1~0~1
+IconLoader~15,319,18,18~glyph=presentation|size=18|solid=false~presentation~ffffff/1~1~1~0~1
+IconLoader~15,351,18,18~glyph=solid=false|size=18|solid=false~file~ffffff/1~1~1~0~1
+IconLoader~15,383,18,18~glyph=grid-two-by-two|size=18|solid=false~grid-two-by-two~ffffff/1~1~1~0~1
+IconLoader~15,415,18,18~glyph=trash|size=18|solid=false~trash~ffffff/1~1~1~0~1
+IconLoader~15,447,18,18~glyph=gear|size=18|solid=false~gear~ffffff/1~1~1~0~1
+IconLoader~2,484,12,12~glyph=chevron-down|size=12|solid=false~chevron-down~ffffff/0.4~1~1~0~1
+AccountMenu~12,864,216,24~name=Not signed in|compact=true|showName=true~~~1~1~0~1
+Avatar~12,864,24,24~remove=false|label=T|size=xs|ring=false|icon=true~~~1~1~0~1
+IconLoader~17,869,14,14~glyph=user|size=12|solid=false~user~ffffff/1~1~1~0~1
+IconLoader~41,870,12,12~glyph=chevron-down|size=12|solid=false~chevron-down~b2b2b2/1~1~1~0~1
+Divider~0,852,240,1~vertical=false|oq=false~~~1~1~0~1
+Button~260,12.5,24,24~chevron=false|iconFrame=false|iconRight=false|iconLeft=false|label=Button|variant=default|size=sm|iconOnly=true|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~266,18.5,12,12~glyph=chevron-left|size=12|solid=false~chevron-left~b2b2b2/1~1~1~0~1
+Button~284,12.5,24,24~chevron=false|iconRight=false|iconLeft=false|iconFrame=false|label=Button|variant=default|size=sm|iconOnly=true|state=disabled|round=false|narrow=false|muted=false|tone=default~~~0.4~1~0~1
+IconLoader~290,18.5,12,12~glyph=chevron-right|size=12|solid=false~chevron-right~b2b2b2/1~0.4~1~0~1
+Breadcrumb~316,13.5,1076,22~crumb=Analytics|page=Trash|root=Recents|lg=true~~~1~1~0~1
+Dropdown~1177,69,71,24~outline=false|size=xs|open=false~~~1~1~0~1
+Button~1177,69,71,24~chevron=false|iconRight=true|iconLeft=false|iconFrame=false|label=All types|variant=default|size=xs|iconOnly=false|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~1231,75,12,12~glyph=chevron-down|size=12|solid=false~chevron-down~b2b2b2/1~1~1~0~1
+Dropdown~1256,69,94,24~outline=false|size=xs|open=false~~~1~1~0~1
+Button~1256,69,94,24~chevron=false|iconRight=true|iconLeft=false|iconFrame=false|label=Date trashed|variant=default|size=xs|iconOnly=false|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~1333,75,12,12~glyph=chevron-down|size=12|solid=false~chevron-down~b2b2b2/1~1~1~0~1
+ButtonGroup~1358,69,48,24~buttons=true|layout=joined|variant=icons|size=sm|iconOnly=true|sunken=true~~~1~1~0~1
+Button~1358,69,24,24~chevron=false|iconFrame=false|iconRight=false|iconLeft=false|label=Button|variant=default|size=sm|iconOnly=true|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~1362,73,16,16~glyph=grid|size=16|solid=false~grid~b2b2b2/1~1~1~0~1
+Button~1382,69,24,24~chevron=false|iconFrame=false|iconRight=false|iconLeft=false|label=Button|variant=default|size=sm|iconOnly=true|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+IconLoader~1386,73,16,16~glyph=list-bullet|size=16|solid=false~list-bullet~ffffff/1~1~1~0~1
+TabsRow~272,65,119,32~trailing=true|tabs=true|closable=false|variant=chip|type=mono|bare=false|hover=false|sm=false|vertical=false~~~1~1~0~1
+Button~272,69,50,24~iconFrame=false|chevron=false|iconRight=false|iconLeft=false|label=Files|variant=tab|size=xs|iconOnly=false|state=pressed|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+Button~326,69,65,24~iconFrame=false|iconRight=false|chevron=false|iconLeft=false|label=Folders|variant=tab|size=xs|iconOnly=false|state=rest|round=false|narrow=false|muted=false|tone=default~~~1~1~0~1
+Table~240,93,1200,807~rows=true~~~1~1~0~0
+TableHead~248,113,1160,39~showSize=true|sort=none~~~1~1~0~0

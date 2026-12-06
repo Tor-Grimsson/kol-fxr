@@ -2,7 +2,7 @@
 title: The File Screen
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 verified: 2026-11-29
 description: The File screen at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
 tags:
@@ -59,7 +59,7 @@ What the rail shows follows what is selected.
 | Selection | Sections, top to bottom |
 |---|---|
 | Nothing | Page (the colour around the frames, with a Styles button), Styles, Export |
-| A frame | Position, Layout (with Clip content), Auto layout, Appearance, Fill, Stroke, Effects, Export. See [[02-pages-and-frames\|pages and frames]] |
+| A frame | Position, Layout (with Clip content), Auto layout (while it is on it holds W, H and Clip content and Layout is gone), Appearance, Fill, Stroke, Effects, Export. See [[02-pages-and-frames\|pages and frames]] |
 | A shape | Position, Layout, Appearance (with the shape's own fields), Fill, Stroke, Effects, Export |
 | A path | The shape sections plus Path, which holds the path's own parameters (Open, Closed) |
 | A path with nodes selected in edit | Vector replaces Position and Layout. See [[06-vector-editing\|vector editing]] |
@@ -71,8 +71,8 @@ Every section header carries its own actions: Appearance has the eye and the ble
 
 | Section | Sets |
 |---|---|
-| Position | Align row (six aligns), X, Y, rotation, Rotate 90° right, Flip horizontal, Flip vertical |
-| Layout | W, H, Constrain proportions; under them, sizing (Fixed, Hug contents, Fill container) when auto layout applies |
+| Position | Align row (six aligns), X, Y, rotation, Rotate 90° right, Flip horizontal, Flip vertical; the aligns and flips are fxr's own glyphs in Figma's shapes, registered in `src/editor/shell/properties/Sections.jsx` until kol-icons has them (plan 94 2.1) |
+| Layout | W, H, Constrain proportions; W and H carry their sizing (Fixed, Hug, Fill) in the field when auto layout applies |
 | Appearance | Hide layer, Blend mode, Opacity, Corner radius, Independent corners (one field per corner) |
 | Fill | The fill rows. See [[07-paints-and-stroke\|paints and stroke]] |
 | Stroke | The stroke rows, position, weight, Stroke settings, Individual sides |

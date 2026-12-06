@@ -803,7 +803,7 @@ function FolioWrite({ routeKey }) {
         subtitle={<span role="status" className="flex items-center gap-1">{state || (saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet')}</span>}
         /* plan 91 13.1 (audit 2026-12-03, as the File, Type and Deck heads): KOL's 24 button 12 down and 16 in, its
            tooltip under it with its key */
-        actions={<Tooltip label="Hide the library" shortcut="[" placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the library" onClick={() => flipBand('tree')} iconSize={16} /></Tooltip>} />
+        actions={<Tooltip label="Hide the library" shortcut="[" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the library" onClick={() => flipBand('tree')} iconSize={16} /></Tooltip>} />
     )
     /* the rail's second row, as the Editor's Design and Prototype and its zoom: Write's two formats, and the zoom
        of the format that has one (Text's page, Code's type) */

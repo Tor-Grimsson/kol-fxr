@@ -113,7 +113,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
           /* audit 2026-12-03 (images 18, 20, 26, re-measured antialiased): the name at KOL's row weight (450, also the
              selected one's), the selected row Figma's selected fill (59 67 94; `--fxr-accent-selected` 57 67 96), its
              bottom square when its open children carry the tint below it */
-          className={`h-6! [--kol-tree-row-title-weight:var(--kol-ui-row-weight)] [--kol-tree-row-field:var(--fxr-accent-selected)] ${selected && open ? 'rounded-b-none!' : ''} ${hovered ? 'bg-field' : ''}`}
+          className={`h-6! [--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)] [--kol-tree-row-field:var(--fxr-accent-selected)] ${selected && open ? 'rounded-b-none!' : ''} ${hovered ? 'bg-field' : ''}`}
           style={{ paddingLeft: `calc(${depth} * var(--kol-spacing-6))` }}
           onClick={(e) => (e.shiftKey || e.metaKey ? toggleSelection(layer.id) : select(layer.id))}
           onDoubleClick={() => setRenaming(true)}
@@ -261,7 +261,8 @@ export default function LayersList({ iconFor }) {
   const frameIds = new Set(layers.filter((l) => l.type === 'frame').map((l) => l.id))
   /* a row is open when it has rows under it and they show (plan 91 6.3) */
   let opened = false
-  const rows = (list, depth, parentId, frameId = null) => [...list].reverse().flatMap((l) => {
+  /* `lit`: a row under the selected one at any depth, so the tint runs unbroken to its last descendant (plan 94 2.2) */
+  const rows = (list, depth, parentId, frameId = null, lit = false) => [...list].reverse().flatMap((l) => {
     /* top level: a frame's layers are listed under the frame, not here */
     if (parentId == null && frameId == null && frameIds.has(l.frameId)) return []
     parentOf.current.set(l.id, parentId)
@@ -275,13 +276,13 @@ export default function LayersList({ iconFor }) {
         depth={depth}
         iconFor={iconFor}
         selected={selectedIds.includes(l.id)}
-        tinted={selectedIds.includes(parentId ?? frameId)}
+        tinted={lit}
         open={kids ? !shut.has(l.id) : undefined}
         onToggle={kids ? () => toggle(l.id) : undefined}
         drag={drag}
         drop={target === l.id ? position : null}
       />,
-      ...(kids && !shut.has(l.id) ? (framed ? rows(kids, depth + 1, null, l.id) : rows(kids, depth + 1, l.id)) : []),
+      ...(kids && !shut.has(l.id) ? (framed ? rows(kids, depth + 1, null, l.id, lit || selectedIds.includes(l.id)) : rows(kids, depth + 1, l.id, null, lit || selectedIds.includes(l.id))) : []),
     ]
   })
 
@@ -291,8 +292,8 @@ export default function LayersList({ iconFor }) {
   return (
     /* plan 91 6.4 (Figma measured): rows 24 high, 8 apart and 8 in from both edges of the rail, the name at 450, the
        first row's middle 40 under the title's; the row's own 8 lead is the list's inset (TreeRow's style above) */
-    /* audit 2026-12-03 (6.4, images 20, 26): a parent's chevron shows at rest, as Figma's; the children of the selected
-       row carry Figma's lighter tint (52 57 76: the selected fill at 60% on the rail), unbroken through the 8 between
+    /* audit 2026-12-03 (6.4, images 20, 26): a parent's chevron shows at rest, as Figma's; every row under the selected
+       one, its children's children too (plan 94 2.2), carries Figma's lighter tint (52 57 76: the selected fill at 60% on the rail), unbroken through the 8 between
        rows (each tinted row's shadow fills the gap above it) */
     <div ref={listRef} className="flex flex-col gap-2 px-2 pt-1 [--fxr-layer-tint:color-mix(in_srgb,var(--fxr-accent-selected)_60%,transparent)]" data-layers-list>
       {list}

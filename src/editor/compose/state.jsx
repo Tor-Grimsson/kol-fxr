@@ -19,6 +19,7 @@ import { MAX_FILTERS, makeStage, bareChain, inTierOrder, normalizeLayersDeep } f
 import { hydrateVideoClips } from '../lib/clipStore'
 import { marksCount, marksToShapes } from '../../generate/geom.js'
 import { REPEAT_DEFAULTS, copyMatrices, decompose, apply as applyMatrix } from '../../generate/repeat.js'
+import { plainBackgrounds } from './background.js'
 import { FRAME_DEFAULTS, FRAME_MODEL, frameSpec, frameFromSpec, toFramesDoc, activeFrameOf, membersOf, frameAt, PAGE_NAME, toPages, pagesSpec, everyFrameOf, placePaste, placeInList, turnMembers } from './frame'
 import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorOf, stylesFrom } from './styles'
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
@@ -2266,7 +2267,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       stylesRef.current = st; setStylesState(st)
       if (framesRef.current) {
         /* the file's pages (C4.4): an old file is one page holding its content; the first page opens */
-        const ps = toPages(preset, toFramesDoc(preset, fresh, stageOf(preset)))
+        const ps = toPages(preset, plainBackgrounds(toFramesDoc(preset, fresh, stageOf(preset))))
         writeDoc({ pages: ps, pageId: ps[0].id, layers: ps[0].layers })
       } else setLayersTracked(() => fresh)
       /* the frame (11.3): place, fill, opacity, page color; a file without them opens at 0,0 on the defaults.
@@ -2435,7 +2436,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       const hydrated = await hydrateVideoClips(normalizeLayersDeep(draft.layers))   /* legacy filterId drafts → chain */
       const modelled = modelRef.current && !(draft.layerModel >= LAYER_MODEL) ? toModelDeep(hydrated) : healShapesDeep(hydrated)
       /* a draft from before frames were objects opens as its one frame (C1) */
-      const restoredLayers = framesRef.current ? toFramesDoc(draft, modelled, stageOf(draft)) : modelled
+      const restoredLayers = framesRef.current ? plainBackgrounds(toFramesDoc(draft, modelled, stageOf(draft))) : modelled
       /* the draft's styles (W7) */
       const st = stylesFrom(draft)
       stylesRef.current = st; setStylesState(st)

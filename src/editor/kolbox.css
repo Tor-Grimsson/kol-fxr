@@ -326,36 +326,6 @@ body {
   --kol-font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* A submenu opens beside the row that opened it (plan 91 11.1). kol-theme's kolbox block sets `--kol-menu-flyout-on-row: 0`
-   (the submenu's top on the parent PANEL's top) and `-dy: 0`; Menu reads both off the parent panel when it places a
-   flyout. On the row, and up by the panel's padding (kolbox `--kol-menu-pad`, 8) so the first rows sit level; the
-   popover's shift slides it up only as far as the window needs. A plain number, as Menu parseFloats it. Local stand-in
-   until KOL ships it; take it out on that bump. */
-.kol-menu-panel {
-  --kol-menu-flyout-on-row: 1;
-  --kol-menu-flyout-dy: -8;
-}
-
-/* The account chip is Figma's (plan 91 1.2, measured from his screenshot, 2x halved): the picture 24 in a 1 ring, the
-   caret's disc 24 in a flat fill tucked 1 under the picture's edge, the picture in front with a 2 cut in the ground
-   round it (the rails' ground, `--color-panel`, so it reads as a gap); no line and no shadow round the disc. 47 by 24. kol-theme's kolbox block draws the disc 28 with a 2 ring in
-   the ground, 3 over the picture. Unlayered, so it beats kol-theme's components layer. Right rail head and Home's rail
-   foot (both `AccountMenu compact`). Local stand-in until KOL ships it; take it out on that bump. */
-.kol-account-chip {
-  --kol-account-chip-pr: 0px;
-  --kol-account-chip-caret-box: 24px;
-  --kol-account-chip-caret-my: 0px;
-  --kol-account-chip-caret-ml: -5px;
-  --kol-account-chip-caret-ring: 0px;
-}
-.kol-account-chip > .kol-avatar {
-  position: relative;
-  z-index: 1;
-  outline: 1px solid var(--kol-ui-line, var(--kol-oq-08));
-  outline-offset: -1px;
-  box-shadow: 0 0 0 2px var(--color-panel);
-}
-
 /* The editor's canvas ground (round 2, 3.1): the engine paints the area round the artboard with its infinite fill,
    which defaults to var(--kol-surface-secondary) (state.jsx, set inline by CanvasArea). Inside the kolbox canvas that
    token is kolbox's canvas color, as Labs and Morph sit on it. Unlayered, so it beats the engine's layered theme. */
@@ -572,15 +542,7 @@ body:has([data-window="media-picker"]) [data-source-card] {
 }
 
 /* PLAN 91 5.1 AND 6.4: THE RIGHT RAIL AND THE LAYERS ROWS AS FIGMA'S (measured from his 2x shots, halved; the table is in
-   the plan). Only what sits inside KOL's own markup; the rest is inline where the part is used.
-   The values and field labels are the UI sans 11 / 16, not mono: KOL's kolbox Input sets its sm type to JetBrains Mono 12
-   (`--kol-input-font`, `--kol-input-affix-font`), and ColorInputRow's opacity is mono 11. Every right rail (File, Type,
-   Deck) reads this one rule. */
-[data-rail="right"] .kol-input {
-  --kol-input-font: var(--kol-font-family-sans); --kol-input-size: var(--kol-ui-text); --kol-input-lh: var(--kol-ui-text-lh); --kol-input-ls: var(--kol-ui-text-ls);
-  --kol-input-affix-font: var(--kol-font-family-sans); --kol-input-affix-size: var(--kol-ui-text); --kol-input-affix-lh: var(--kol-ui-text-lh);
-}
-[data-rail="right"] .kol-color-row-opacity { font-family: var(--kol-font-family-sans); }
+   the plan). Only what sits inside KOL's own markup; the rest is inline where the part is used. */
 /* A row's icons (FieldPair's trailing cell): each 16 icon centred in its 24 column, 12 between two (Figma's centres at
    192 and 220 of the 240 rail). A row with two icons takes a 52 column: two fields 74 wide, or one field over both
    (Fill's colour row, 156 wide, as Figma's). */
@@ -631,6 +593,3 @@ body:has([data-window="media-picker"]) [data-source-card] {
    (image 31: Present ticked, Preview not; kol-theme's kolbox block drops the empty tick on a row with an icon, so
    Preview's icon fell into the tick column) */
 .kol-menu-panel:has(.kol-menu-check:not(:empty)) .kol-menu-row:has(> .kol-menu-lead-icon) > .kol-menu-check:empty { display: inline-flex; }
-/* 5.1: the right rail's values at KOL's label weight (450), as its rows: his image 18's "1920", drawn antialiased, reads
-   433 to 435 (400 before, from the field's own weight) */
-[data-rail="right"] .kol-input { --kol-input-weight: var(--kol-ui-label-weight); }

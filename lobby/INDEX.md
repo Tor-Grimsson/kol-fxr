@@ -35,6 +35,9 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🟢 | [TgFontsWoff2-fxr](done/TgFontsWoff2-fxr.md) | **kol-ds-ui** — serve TG Rot (with its italic) and TG Malromur as woff2 from `kol-foundry/tg-collection/web/`; bump to kol-theme 0.259.0 | 2026-12-06 | 🟢 `closed` 2026-12-06 — kol-theme 0.259.0, the four woff2 served from `public/fonts/tg-typefaces/`, no ttf fetched by the theme |
+| 🟢 | [IdentityMarksMoveToKolIdentity](done/IdentityMarksMoveToKolIdentity.md) | **kol-ds-ui**: the identity marks move to `@kolkrabbi/kol-identity` 0.1.0; fxr's mark (`HomeRail.jsx:140`, `:144`, `Home.jsx:619`) to `IconIdentity`, `scripts/icons.mjs:5` and `scripts/mac-icon.mjs:7` to the new folder, before 2027-01-04 | 2026-12-05 | 🟢 `closed` 2026-12-06 — the three marks on `IconIdentity`, both scripts on kol-identity, with the KOL bump (kol-icons 0.81.0); icons byte-identical, walked `vite preview` 0 console messages |
+| 🟢 | [RowWeightRenameListRow](done/RowWeightRenameListRow.md) | **kol-ds-ui** — on the kol-theme 0.252.0 bump, four TreeRows (`LayersPanel.jsx:34`, `RailInserts.jsx:22`, `LayersList.jsx:116`, `RailDeckInserts.jsx:40`) read `var(--kol-ui-list-row-weight)` instead of `var(--kol-ui-row-weight)`, or they draw 400 instead of 450 in kolbox dark; plus, for information, the icons that draw differently in kol-icons 0.78.0 | 2026-12-05 | 🟢 `closed` 2026-12-05 — kol-theme 0.252.0, the four rows read the new name and draw 450 |
 | 🟢 | [LogoShapes](done/LogoShapes.md) | **kol-branding** — logo shape generators as a KOL package: one engine, System (a mark from measures) and Tuner (a form rebuilt from circles and lines on a harmony ladder) first, line effects second; spec is `kol-branding/docs/documentation/05-logo-shapes/`, source in its `_files/` | 2026-11-18 | 🟢 `closed` 2026-11-29 — every part of the anatomy in fxr (`src/tune/`, `src/generate/lineSwell/engine/`), one port from the reorganized canvas (plan 76 4.1) |
 | 🟢 | [LogoShapesReorganized](done/LogoShapesReorganized.md) | **kol-branding** — the same logo shape generators, reorganized and audited, filed beside [LogoShapes](done/LogoShapes.md) so the two can be diffed: one master and one sheet per effect, a `variant` number that loads a sheet tile, controls measured and cut (the five 61-control masters now 38 and 32), plus a gradient master, an SVG library, saved slots and an export frame; spec is `kol-branding/docs/documentation/05-logo-shapes/07-controls-audit.md`, source in `_files/canvas-organized/` | 2026-11-21 | 🟢 `closed` 2026-11-29 — one engine from this canvas, 16 new forms as loops and effect rows, variant tiles, slots, drags written back, the Mark export; 3 checks green, walked (plan 76 W4) |
 | 🟢 | [WriterFormatIcons](done/WriterFormatIcons.md) | **kol-ds-ui** — the Writer's format row (`src/writer/Rich.jsx` 409 to 417) types B I U S A as letters; use `bold`, `italic`, `underline`, `strikethrough`, `text-color` from kol-icons ≥0.74.0 | 2026-11-28 | 🟢 `closed` 2026-11-28 — kol-icons 0.74.0, the five buttons draw the icons, 0 typed letters (plan 66 11.1) |
@@ -68,11 +71,34 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 Tickets this ledger does **not** govern — each row names the destination ledger
 that does. The **Remainder** is this repo's to do; the state is theirs to report.
-Seventy-three went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
+Eighty-three went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
 last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/INDEX.md`).
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 📌 | [FigmaLibraryGapsAllScreens](outbox/FigmaLibraryGapsAllScreens.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-06, library published | items 2, 3, 6, 12, 16, 17, 20, 27 to 30 and the Deck dock are fxr's own: one redraw with them as overrides |
+| 🔵 | [FigmaLibraryGapsThirdPass](outbox/FigmaLibraryGapsThirdPass.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none until it returns |
+| 🟢 | [FigmaLibraryGapsSecondPass](outbox/FigmaLibraryGapsSecondPass.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none until it returns |
+| 🟢 | [TooltipRailHeadOpensUnder](outbox/TooltipRailHeadOpensUnder.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-06, kol-component 0.413.0 | none, adopted 2026-12-06 |
+| 🟢 | [FigmaLibraryGapsFxrScreens](outbox/FigmaLibraryGapsFxrScreens.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none until it returns |
+| 🟢 | [FigmaKolboxFilesFoldIn](outbox/FigmaKolboxFilesFoldIn.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-06, `figma/` only | none, adopted 2026-12-06 |
+| 🔵 | [figma-audit-instance-on-trash-master](outbox/figma-audit-instance-on-trash-master.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none |
+| 🟢 | [FigmaAvatarTagButtonCatchUp](outbox/FigmaAvatarTagButtonCatchUp.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none until it returns |
+| 🔵 | [figma-law-16-optionrow-kolbox](outbox/figma-law-16-optionrow-kolbox.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🔵 `filed` 2026-12-06 | none |
+| 🟢 | [IconsAutoLayoutFiveMore](outbox/IconsAutoLayoutFiveMore.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-icons 0.80.0 | none, adopted 2026-12-05 |
+| 🟢 | [PaletteGlyphsLabelColours](outbox/PaletteGlyphsLabelColours.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.255.0 | none, adopted 2026-12-05 |
+| 🟢 | [SelectionHeadSplitAndFigmaGaps](outbox/SelectionHeadSplitAndFigmaGaps.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.254.0, kol-component 0.407.0, kol-icons 0.79.0 and kol-framework 0.76.0 | none (row 10 a future ticket here) |
+| 🟢 | [figma-laws-kolbox-three-exceptions](outbox/figma-laws-kolbox-three-exceptions.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-figma LAW.md and audit.js | none, audit re-run 2026-12-05 |
+| 🟢 | [KolboxDefaultsFxrStillSets](outbox/KolboxDefaultsFxrStillSets.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.253.0 and kol-component 0.406.0 | none |
+| 🟢 | [MenuKolboxAsFigma](outbox/MenuKolboxAsFigma.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 and kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [ButtonKolboxTriggerPillFocus](outbox/ButtonKolboxTriggerPillFocus.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 and kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [AvatarRingInsideAndAccountChip](outbox/AvatarRingInsideAndAccountChip.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 and kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [InputKolboxInterAndStepArrows](outbox/InputKolboxInterAndStepArrows.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 and kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [OptionRowAndTagSearchRows](outbox/OptionRowAndTagSearchRows.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 and kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [TreeRowListLeadingSlot](outbox/TreeRowListLeadingSlot.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-component 0.405.0 | adopted 2026-12-05; none |
+| 🟢 | [ContentCardClassRenameAnnounced](outbox/ContentCardClassRenameAnnounced.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 | none |
+| 🟢 | [IconsPlayRoundedCollapseLayers](outbox/IconsPlayRoundedCollapseLayers.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-icons 0.78.0 | adopted 2026-12-05; none |
+| 🟢 | [PaletteKolboxTrueBlue](outbox/PaletteKolboxTrueBlue.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-05, kol-theme 0.252.0 | adopted 2026-12-05; none |
 | 🔵 | [CommandOverlayKolboxSizes](outbox/CommandOverlayKolboxSizes.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
 | 🔵 | [TabsDocumentCloseLabelAndMiddlePress](outbox/TabsDocumentCloseLabelAndMiddlePress.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
 | 🔵 | [SwatchStackLabelsAndSquareChips](outbox/SwatchStackLabelsAndSquareChips.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-12-03 | adopted 2026-12-03 (plan 90 4.9); none |
@@ -112,6 +138,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 🔵 | [TooltipUnderOpenLayer](outbox/TooltipUnderOpenLayer.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
 | 🔵 | [KolboxPromptFieldText](outbox/KolboxPromptFieldText.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
 | 🔵 | [FolderSolidIcon](outbox/FolderSolidIcon.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none — answered 2026-11-29, plan 77 (see the stub) |
+| 🟢 | [plan-shape-clear-pictures-on-close](outbox/plan-shape-clear-pictures-on-close.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🟢 `closed` 2026-12-04 | none |
 | 🔵 | [local-folder-replaces-tmp](outbox/local-folder-replaces-tmp.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🔵 `filed` 2026-11-29 | none |
 | 🔵 | [KolboxDropdownOpensUnder](outbox/KolboxDropdownOpensUnder.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | none — answered 2026-11-29, plan 76 (see the stub) |
 | 🔵 | [PromptEnterReopensItsOpener](outbox/PromptEnterReopensItsOpener.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🔵 `filed` 2026-11-28 | none — answered 2026-11-29, plan 76 (see the stub) |
@@ -220,11 +247,46 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 🟢 | [ContentFiltersFirstGroupHugs](outbox/ContentFiltersFirstGroupHugs.md) | 🟢 `closed` 2026-08-27 — component 0.104.3: first group hugs, rest flow; category labels `kol-eyebrow` | none — adopted 2026-08-27 |
 | 🟢 | [ShellHomeSystemAdoption-mirror](outbox/ShellHomeSystemAdoption-mirror.md) → **kol-mirror** | 🟢 `closed` 2026-08-27 — adopted on fxr's wiring, bumped to kol-shell 0.10.0 · component 0.108.0 · theme 0.72.0 · icons 0.22.0; `touch` left default (mirror's own touch layout) | none |
 | 🟢 | [ShellHomeSystemAdoption-monitor](outbox/ShellHomeSystemAdoption-monitor.md) → **kol-monitor** | 🟢 `closed` 2026-08-27 — adopted on fxr's wiring, build green; Library + Create stay on `ContentFilters` + cards, seams filed by monitor as `ShellHomeSystemMonitorGaps` / `CatalogPageMonitorParity` (kol-shell 0.9.0 · 0.10.0) | none |
+| 🔵 | [audit-js-null-page-on-library-main](outbox/audit-js-null-page-on-library-main.md) | **dotfiles** — `~/.dotfiles/lobby/INDEX.md` | 🔵 `filed` 2026-12-05 | none |
 
 ## History
 
 | Date | Event |
 |---|---|
+| 2026-12-06 | **`FigmaLibraryGapsAllScreens` returned 🟢** — library published; 12 items are fxr's own drawing |
+| 2026-12-06 | **`FigmaLibraryGapsAllScreens` filed to kol-ds-ui** — plan 96, nine screens, one ticket |
+| 2026-12-06 | **`TgFontsWoff2-fxr` closed** — kol-theme 0.259.0, TG Rot and Malromur load as woff2; receipt to kol-ds-ui |
+| 2026-12-06 | **`FigmaLibraryGapsThirdPass` filed to kol-ds-ui** — plan 96 3.1c |
+| 2026-12-06 | **`TgFontsWoff2-fxr` read** — four woff2 copied to `public/fonts/tg-typefaces/`; waits on kol-theme 0.259.0 |
+| 2026-12-06 | 🔵 **`TgFontsWoff2-fxr` filed from kol-ds-ui** — TG fonts as woff2 from the Glyphs export, kol-theme 0.259.0 |
+| 2026-12-06 | **`FigmaLibraryGapsSecondPass` filed to kol-ds-ui** — plan 96 3.1b |
+| 2026-12-06 | **`TooltipRailHeadOpensUnder` adopted** — kol-component 0.413.0, fxr's heads marked, seven patches gone, 41 head tips under |
+| 2026-12-06 | **`TooltipRailHeadOpensUnder` filed to kol-ds-ui** — plan 97 1.1 |
+| 2026-12-06 | **`FigmaKolboxFilesFoldIn` adopted** — plan 96's map reads all 266 headers, nothing skipped |
+| 2026-12-06 | 🟠 **`FigmaAvatarTagButtonCatchUp` and `FigmaLibraryGapsFxrScreens` addressed at kol-ds-ui** — built in the library; 🟢 when it is published |
+| 2026-12-06 | **1 receipt returned from kol-ds-ui**: TooltipRailHeadOpensUnder (kol-component 0.413.0; 📌 bump, mark rail tops, drop seven `placement="bottom"` patches) |
+| 2026-12-06 | **`FigmaLibraryGapsFxrScreens` filed to kol-ds-ui** — plan 96 2.2, 37 library gaps from seven screens |
+| 2026-12-06 | **1 receipt returned from kol-ds-ui**: FigmaKolboxFilesFoldIn (0 kolbox files in `figma/`; 📌 plan 96's map reads the new headers) |
+| 2026-12-06 | **`FigmaKolboxFilesFoldIn` filed to kol-ds-ui** and **`figma-audit-instance-on-trash-master` filed to dotfiles** — plan 96's two tickets |
+| 2026-12-06 | **`FigmaAvatarTagButtonCatchUp` filed to kol-ds-ui** and **`figma-law-16-optionrow-kolbox` filed to dotfiles** — the four Figma calls plan 95 left |
+| 2026-12-06 | **`IdentityMarksMoveToKolIdentity` closed** — marks on `IconIdentity`, scripts on kol-identity, landed with the KOL bump; receipt to kol-ds-ui |
+| 2026-12-05 | **`IdentityMarksMoveToKolIdentity` noted from kol-ds-ui**: the window is closed, kol-icons 0.81.0 has no identity set; three marks and two scripts switch with the next kol-icons bump |
+| 2026-12-05 | **`PaletteGlyphsLabelColours` and `IconsAutoLayoutFiveMore` adopted** — kol-theme 0.255.0 and kol-icons 0.80.0; the three label keys read, the five icons swapped, both measured in the built app |
+| 2026-12-05 | **2 receipts returned from kol-ds-ui**: PaletteGlyphsLabelColours (kol-theme 0.255.0; 📌 GlyphCell reads the keys), IconsAutoLayoutFiveMore (kol-icons 0.80.0; 📌 swap to the five names) |
+| 2026-12-05 | **`IdentityMarksMoveToKolIdentity` filed from kol-ds-ui**, the identity marks move to `@kolkrabbi/kol-identity`; three marks and two scripts to switch before 2027-01-04 |
+| 2026-12-05 | **`IconsAutoLayoutFiveMore` filed to kol-ds-ui** — five auto layout icons from picture 15 |
+| 2026-12-05 | **`PaletteGlyphsLabelColours` filed to kol-ds-ui** — Glyphs' three label colours, measured from its framework |
+| 2026-12-05 | **`SelectionHeadSplitAndFigmaGaps` returned from kol-ds-ui** — 🟢 closed on kol-theme 0.254.0, kol-component 0.407.0, kol-icons 0.79.0 and kol-framework 0.76.0; remainder none, row 10 a future ticket here |
+| 2026-12-05 | **`SelectionHeadSplitAndFigmaGaps` adopted** — bumped to kol-theme 0.254.0, kol-component 0.407.0, kol-icons 0.79.0, kol-framework 0.76.0; rows 1 to 9 measured in the built app, row 10 answered no until Glyphs is measured |
+| 2026-12-05 | **`SelectionHeadSplitAndFigmaGaps` filed to kol-ds-ui** — ten measured gaps from plan 95 |
+| 2026-12-05 | **`figma-laws-kolbox-three-exceptions` filed to dotfiles** — three kolbox exceptions beside kol-figma laws 5, 6 and 16 |
+| 2026-12-05 | **`KolboxDefaultsFxrStillSets` returned from kol-ds-ui** — 🟢 closed on kol-theme 0.253.0 and kol-component 0.406.0; remainder none |
+| 2026-12-05 | **8 receipts returned from kol-ds-ui** (plan 94): MenuKolboxAsFigma, AvatarRingInsideAndAccountChip, InputKolboxInterAndStepArrows, OptionRowAndTagSearchRows, TreeRowListLeadingSlot, IconsPlayRoundedCollapseLayers, PaletteKolboxTrueBlue (each 📌: bump, then delete the local patch), ContentCardClassRenameAnnounced (none). ButtonKolboxTriggerPillFocus returned the same day (📌, item 2 ruled no) |
+| 2026-12-05 | **`KolboxDefaultsFxrStillSets` adopted** — bumped kol-theme 0.253.0 and kol-component 0.406.0; fxr's five overrides deleted, the seven rows measured equal |
+| 2026-12-05 | **`KolboxDefaultsFxrStillSets` filed to kol-ds-ui** — the seven kolbox defaults fxr still overrides on KOL controls, on his word |
+| 2026-12-05 | 🟢 **`RowWeightRenameListRow` closed, and the nine plan 94 receipts adopted** — bumped kol-theme 0.252.1, kol-component 0.405.1, kol-icons 0.78.0, kol-brand 0.2.1; the named patches deleted, the parts KOL does not cover kept and listed in each receipt |
+| 2026-12-05 | **`RowWeightRenameListRow` filed from kol-ds-ui** — kol-theme 0.252.0 reuses `--kol-ui-row-weight` for the row role; four TreeRows move to `--kol-ui-list-row-weight` |
+| 2026-12-04 | **9 tickets filed to kol-ds-ui** (plan 94, on his word): MenuKolboxAsFigma, ButtonKolboxTriggerPillFocus, AvatarRingInsideAndAccountChip, InputKolboxInterAndStepArrows, OptionRowAndTagSearchRows, TreeRowListLeadingSlot, ContentCardClassRenameAnnounced, IconsPlayRoundedCollapseLayers, PaletteKolboxTrueBlue |
 | 2026-12-03 | **6 returns adopted** (kol-component 0.404.0, kol-theme 0.248.0): the last 7 gap hits swapped (`pnpm controls` gap 0) and the kind colour tile drawn (plan 90 3.8) |
 | 2026-12-03 | **1 ticket filed to kol-ds-ui** (plan 90 § 3.8): IconFramePaletteColorAnd16 |
 | 2026-12-03 | **11 returns adopted** (plan 90 4.9, kol-component 0.402.0, kol-theme 0.246.0): gap hits 23 to 7. **5 tickets filed to kol-ds-ui** for what still did not fit: TabsDocumentTrailingSlot, MediaTileNameInsideColumn, OptionRowFitsControl24, InputBareUnitQuiet, ToolRailSlotFilledAndGlyphSize |
@@ -237,6 +299,8 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-11-29 | **`TooltipUnderOpenLayer` filed to kol-ds-ui** — tips open beside a menu already open, 23 of 26 menus (plan 77 W9) |
 | 2026-11-29 | **`KolboxPromptFieldText` and `FolderSolidIcon` filed to kol-ds-ui** — the prompt's field in mono; no solid folder in kol-icons (plan 77 2.2, 2.3) |
 | 2026-11-29 | 🟢 **Plan 76: the lobby cleared** — `AtlasCubePatternGenerator`, `LogoShapes` and `LogoShapesReorganized` closed to `done/` on evidence; 19 outbox remainders answered (13 by plan 64's line or his rulings, 6 by the bump to kol-component 0.386.0 / kol-theme 0.232.0 and their swaps); inbox 0, owed here 0 |
+| 2026-12-04 | 🟢 **`plan-shape-clear-pictures-on-close` returned closed from dotfiles** — plan-shape has the closing step; nothing owed here. |
+| 2026-12-04 | 🔵 **`plan-shape-clear-pictures-on-close` filed into dotfiles** — his ask that a closing plan clears its working pictures out of `_local/screenshots/`. |
 | 2026-11-29 | 🔵 **`local-folder-replaces-tmp` filed into dotfiles** — his ask to make `_local/` the rule for every repo; fxr's build (plan 75 W4) is the reference. |
 | 2026-11-29 | 🔵 **`LogoShapes` and `LogoShapesReorganized`: the tuner half built here** (plan 73) — the engine ported into `src/tune/engine/` from the reorganized canvas, fxr's own board, one settings list equal to the audit's, Reset, drags written back, the 151-mark library, the export frame; **both stay open**: the line effects' half waits for a plan of its own |
 | 2026-11-28 | 🔵 **`LogoShapes` and `LogoShapesReorganized` forwarded from kol-ds-ui** — filed by kol-branding, sent on here on the user's word |
@@ -403,3 +467,4 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-08-27 | **`ShellHomeSystemAdoption` filed into kol-mirror and kol-monitor** — the shared Home · Library · Settings tier is in the DS; adopt it the way fxr did |
 | 2026-08-27 | **`ShellHomeSystemAdoption` closed at kol-monitor** the same day — the closer never appended `✅ RETURNED` here, so the receipt was synced from monitor's ledger by hand. kol-mirror's copy still 🔵 |
 | 2026-08-27 | **Ledger created and the lobby registered** in `~/.dotfiles/files/folders.md` § `lobby`. The folder had carried twenty-two receipts in `outbox/` since 2026-08-09 with **no ledger and no `inbox/`**, so `bin/lobby` could not read it and `lobby-close` never found its receipts — the filings above were reconstructed from those stubs. Flag `--kol-fxr` falls out of the path |
+| 2026-12-05 | **`audit-js-null-page-on-library-main` filed to dotfiles** — audit.js throws on a library main's page |

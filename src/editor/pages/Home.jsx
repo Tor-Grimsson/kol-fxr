@@ -3,6 +3,7 @@ import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
 import { FRAME_MODEL, GeneratorLibraryProvider, LAYER_MODEL, downloadBlob, formatSize, getAppSettings, pickImage, useGeneratorLibrary } from '../home/engine.js'
 import HomeRail, { FILES_TYPE } from '../ui/HomeRail.jsx'
 import Icon from '../ui/Icon.jsx'
+import { IconIdentity } from '@kolkrabbi/kol-identity'
 import { askPrompt } from '../ui/ask.js'
 import { askConfirm } from '../ui/ask.js'
 import BrowserTopBar from '../home/BrowserTopBar.jsx'
@@ -12,16 +13,17 @@ import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import { SPACES } from '../nav/spaces.js'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
 import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
-import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, removeFolder, renameFolder, restoreFile, setFolderColor, starredIds, toggleStar, trashedAt, trashFile, usePlaces } from '../files/places.js'
+import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ButtonGroup, Dropdown, IconFrame, Menu, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, IconFrame, Menu, TabsRow, Tag, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import SectionText from '../layout/SectionText.jsx'
 import Table from '../layout/Table.jsx'
 import FileCard from '../ui/FileCard.jsx'
+import FolderCard from '../ui/FolderCard.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
 import CatalogGrid from '../layout/CatalogGrid.jsx'
 import CatalogPage from '../layout/CatalogPage.jsx'
@@ -67,7 +69,10 @@ const BY = {
   modified: (a, b) => b.modified - a.modified,
   created: (a, b) => b.created - a.created,
   name: (a, b) => a.name.localeCompare(b.name),
+  trashed: (a, b) => b.trashed - a.trashed,
 }
+/* Trash's own order first (plan 94 1.4, Figma's "Date trashed") */
+const TRASH_SORTS = [{ value: 'trashed', label: 'Date trashed' }, ...SORTS]
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
 const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
@@ -95,9 +100,18 @@ function Screen() {
   const adjustRef = useRef(null)
   const createRef = useRef(null)
   const [, setTick] = useState(0)
-  const [place, setPlace] = useState('recents')
+  /* where the screen has been (plan 93 2.2, Figma's back and forward arrows): the places gone to, in order, and which
+     of them is on screen; going somewhere new drops what lay ahead. Figma in a browser has no arrows of its own
+     (his pictures 14 to 17); the arrows are the app's (pictures 08 and 09) */
+  const [trail, setTrail] = useState({ list: ['recents'], at: 0 })
+  const place = trail.list[trail.at]
+  const setPlace = (id) => setTrail((t) => (t.list[t.at] === id ? t : { list: [...t.list.slice(0, t.at + 1), id], at: t.at + 1 }))
+  const step = (d) => setTrail((t) => ({ ...t, at: Math.min(t.list.length - 1, Math.max(0, t.at + d)) }))
   const [view, setView] = useState('list')
   const [sort, setSort] = useState('modified')
+  /* Trash keeps its own order and its own tab (plan 94 1.4): files or folders */
+  const [trashSort, setTrashSort] = useState('trashed')
+  const [trashTab, setTrashTab] = useState('files')
   const [type, setType] = useState('all')
   const [tagFilter, setTagFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -176,15 +190,19 @@ function Screen() {
   /* the account's folders as cards (All folders): last modified is their newest file's */
   const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
     const inside = live.filter((f) => placeOf(f.id) === d.id)
-    return { id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)) }
+    /* the three newest files in it are its covers (plan 94 1.2) */
+    const covers = [...inside].sort(BY.modified).slice(0, 3).map((f) => (f.coverSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.coverSvg)}` : f.thumb)).filter(Boolean)
+    return { id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)), covers }
   })
+  const inTrashFolders = place === 'trash' && trashTab === 'folders'
+  const trashFolderCards = () => trashedFolders().map((d) => ({ id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, trashedFolder: true, trashed: d.trashed, created: d.created, modified: d.trashed }))
   /* where the screen is: Recents holds every live file, Drafts and a folder the files that live there, Trash the
      trashed ones, All folders the folders */
-  const pool = place === 'folders' ? folderCards() : place === 'trash' ? all.filter((f) => f.trashed)
+  const pool = place === 'folders' ? folderCards() : inTrashFolders ? trashFolderCards() : place === 'trash' ? all.filter((f) => f.trashed)
     : KIND[place] ? live.filter(KIND[place]) : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
   const files = pool
     .filter((f) => (f.folder || ((type === 'all' || f.type === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))) && (!q || f.name.toLowerCase().includes(q)))
-    .sort(BY[sort])
+    .sort(BY[place === 'trash' ? trashSort : sort])
 
   /* CREATE BY KIND (plan 61 W3, Figma's create row): a new, empty file of each kind in the library, in the folder on
      screen, then opened in its own screen */
@@ -397,6 +415,9 @@ function Screen() {
     { id: 'drafts', icon: 'file', label: 'Drafts' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
+    /* fxr's settings space is the Settings window (plan 94 1.5, his ruling 2026-12-04, where Figma has Admin): the
+       row opens it and is never the place on screen */
+    { id: 'settings', icon: 'settings-01', label: 'Settings', run: () => openSettings() },
   ]
   const folders = listFolders().filter((f) => !f.builtIn)
   const title = PLACES.find((p) => p.id === place)?.label ?? folderOf(place).name
@@ -412,6 +433,10 @@ function Screen() {
     removeFolder(d.id)
     if (place === d.id) setPlace('folders')
   }
+  const purgeFolders = async (list) => {
+    const ok = await askConfirm({ title: list.length === 1 ? `Permanently delete “${list[0].name}”?` : `Permanently delete ${list.length} folders?`, action: 'Delete' })
+    if (ok) { list.forEach((d) => purgeFolder(d.id)); setSel(new Set()) }
+  }
   const folderRows = (d) => [[{ label: 'Rename', icon: 'edit', run: () => renameAsk(d) }, { label: 'Delete', icon: 'trash', run: () => deleteFolder(d) }]]
   /* the rail's Starred group: what is starred, in the order it was starred; a file opens, a folder is gone to */
   const starred = starredIds().map((id) => {
@@ -421,7 +446,7 @@ function Screen() {
     return f && { id, icon: f.mark?.icon ?? 'file', label: f.name, onClick: () => open(f.id, f.type) }
   }).filter(Boolean)
   /* each place's card and row verbs: Trash restores and deletes for good, All folders opens and stars a folder */
-  const cardProps = place === 'trash'
+  const cardProps = inTrashFolders ? { onMenu } : place === 'trash'
     ? { onRemove: verbs.purge, onMenu }
     : place === 'folders'
       ? { onOpen: (d) => setPlace(d.id), onStar: verbs.star, onMenu }
@@ -489,6 +514,30 @@ function Screen() {
     /* the last group text-only, its label on the icon column's left edge, as Figma's Settings and Log out (images 5, 9) */
     [{ label: 'Settings…', shortcut: '⌘,', run: () => openSettings() }],
   ]
+  /* which top a place draws (plan 93 2.2 and 2.5; Figma's pages read in Chrome, his pictures 08, 09 and 14 to 17): a list
+     over the files (Recents, the kinds, Drafts and Trash) has the list's top, a folder of the account the folder's,
+     All folders its own (the mark and Home's name large, "+ Folder" and Share in the bar, no path) */
+  const listTop = place === 'recents' || place === 'trash' || place === DRAFTS.id || !!KIND[place]
+  const inFolder = !VIEWS.includes(place) && place !== DRAFTS.id
+  const allFolders = place === 'folders'
+  /* THE CREATE BUTTONS (plan 93 2.4, his ruling 2026-12-04; Figma's row read from its page in Chrome): five kinds, each
+     a 32 pill in the field fill with its kind's 16 tile 16 in, the label 8 after it and 16 to the end, 8 apart; then
+     More, the rest of Create's rows. On every list's top but Trash, where nothing is made */
+  const PILLS = [['editor', 'Design', create], ['labs', 'Motion', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
+  const filters = (
+    <>
+            {place !== 'folders' && !inTrashFolders && tags.length > 0 && <Dropdown variant="kolbox" size="xs" ariaLabel="Tags" value={tagFilter} onChange={setTagFilter} options={[{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))]} />}
+            {place !== 'folders' && !inTrashFolders && <Dropdown variant="kolbox" size="xs" ariaLabel="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))]} />}
+            {place === 'trash'
+              ? <Dropdown variant="kolbox" size="xs" ariaLabel="Sort" value={trashSort} onChange={setTrashSort} options={TRASH_SORTS} />
+              : <Dropdown variant="kolbox" size="xs" ariaLabel="Sort" value={sort} onChange={setSort} options={SORTS} />}
+            <ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={[
+              { icon: 'grid', ariaLabel: 'Grid view', pressed: view === 'grid', onPress: () => setView('grid') },
+              { icon: 'list-bullet', ariaLabel: 'List view', pressed: view === 'list', onPress: () => setView('list') },
+            ]}/>
+          
+    </>
+  )
   return (
     <CatalogPage variant="kolbox"
       sidebar={!railHidden && (
@@ -500,54 +549,75 @@ function Screen() {
           search={query}
           onSearch={setQuery}
           recent={recent}
-          items={PLACES.map((p) => ({ ...p, selected: p.id === place, onClick: () => setPlace(p.id), onDrop: DROPS[p.id] }))}
+          items={PLACES.map((p) => ({ ...p, selected: p.id === place, onClick: p.run ?? (() => setPlace(p.id)), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: create } : undefined }))}
         />
       )}
     >
       <BrowserTopBar
-        crumbs={[title]}
-        actions={(
+        /* plan 93 2.2 (his pictures 08 and 09): the arrows on every place; a folder's bar names where it lies (Home),
+           its own name large under it; a list over the files (Recents and the kinds) names itself in the bar */
+        nav={{ back: trail.at > 0 ? () => step(-1) : undefined, forward: trail.at < trail.list.length - 1 ? () => step(1) : undefined }}
+        crumbs={allFolders ? [] : [inFolder ? 'Home' : title]}
+        actions={place === 'trash' ? null : (
           <>
+            {listTop && PILLS.map(([kind, label, run]) => (
+              <Button key={kind} variant="kolbox" size="lg" radius="full" onClick={run} data-create-pill={kind}><IconFrame {...kindTile(kind)} />{label}</Button>
+            ))}
             <span ref={createRef} className="flex">
-              <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>
+              {listTop
+                ? <Button variant="kolbox" size="lg" radius="full" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} data-create-pill="more">More<Icon name="chevron-down" size={12} /></Button>
+                /* All folders makes folders (Figma's "+ Folder", his picture 16) */
+                : allFolders
+                  ? <Button variant="kolbox" tone="primary" iconLeft="plus" size="lg" onClick={newFolder} data-create-folder>Folder</Button>
+                  : <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>}
             </span>
             <Menu variant="kolbox" aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
-              /* plan 91 4.1, inline until KOL's ticket, Figma's Create menu measured: 208 wide at least, radius 13; rows 40,
-                 radius 6, the icon in a 24 column 8 in, the label 8 after it (48 from the edge); the lines 7 clear above
-                 and below */
-              minWidth={208} panelClassName="[--kol-menu-r:var(--kol-radius-13)] [--kol-menu-row-h:40px] [--kol-menu-row-r:var(--kol-radius-6)] [--kol-menu-rule-my:7px] [&_.kol-menu-lead-icon]:w-6 [&_.kol-menu-row[data-active]]:bg-(--fxr-accent-selected)! [&_.kol-menu-row[data-active]]:text-text!"
-              /* audit 2026-12-03, inline until KOL's ticket: the lit row is Figma's dim selected fill (image 12: 59 67 94 on
-                 the menu's 30; `--fxr-accent-selected` 57 67 96), not kolbox's solid accent, which swallowed the blue file
-                 tile. The header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
+              size="lg" minWidth={208}
+              /* audit 2026-12-03: the header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
               offset={({ rects: { reference: r } }) => ({ mainAxis: 4 + Math.round(r.y + r.height) - (r.y + r.height), crossAxis: Math.round(r.x) - r.x })}
               /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
               groups={[[
-                { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create },
-                { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
+                { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create, pill: true },
+                { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
                 { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
-                { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument },
-                { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType },
+                { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
+                { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
                 { label: 'New tuned form', icon: <IconFrame {...kindTile('tune')} />, run: createTune },
-                { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck },
-              ],
+                { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck, pill: true },
+              /* under More the five kinds the pills make are left out */
+              ].filter((r) => !(listTop && r.pill)),
                 /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
                 /* the three as one group, as before plan 91 4.1 (audit 2026-12-03: no line Figma lacks) */
                 [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
-            <Button variant="kolbox" tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>
+            {!listTop && <Button variant="kolbox" tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>}
+            {!listTop && !allFolders && <>
             <span ref={adjustRef} className="flex">
               <Tooltip variant="kolbox" label="View options"><Button variant="kolbox" tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
             </span>
             <Menu variant="kolbox" aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
               groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
             <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-accent-secondary" /></Button></Tooltip>
+            </>}
           </>
         )}
       />
+      {/* a list's top (plan 93 2.2, pictures 09 and 10): no folder glyph, no large title; one 24 row 20 under the bar,
+          the filters and the view buttons at its right (no tabs, his ruling 2026-12-04: fxr has no shared lists) */}
+      {listTop ? (
+        <div className="mt-5 flex h-6 shrink-0 items-center justify-end gap-2 pl-8 pr-[34px] max-md:h-auto max-md:flex-wrap max-md:px-4" data-browser-list-row>
+          {/* Trash's tabs (plan 94 1.4, Figma's Files and Folders, read in Chrome: 24 high from the row's left edge) */}
+          {place === 'trash' && <div className="mr-auto flex" data-trash-tabs><TabsRow variant="chip" size="xs" value={trashTab} onChange={(t) => { setTrashTab(t); setSel(new Set()) }} tabs={[{ id: 'files', label: 'Files' }, { id: 'folders', label: 'Folders' }]} /></div>}
+          {filters}
+        </div>
+      ) : (
       <SectionText variant="kolbox"
-        headline={title}
+        /* All folders (Figma's page read in Chrome, his picture 16): headed by the workspace's mark in a 40 square with
+           corners 4, its name large and its plan in a tag 12 after the name; fxr's are its own mark, Home (the rail
+           head's name) and the account's plan, signed in */
+        headline={allFolders ? <span className="flex items-center gap-3">Home{user?.plan && <Tag variant="tertiary" hash={false}>{user.plan}</Tag>}</span> : title}
         /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
            should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder (kol-icons 0.75.0, FolderSolidIcon) */
-        glyph={folder && (
+        glyph={allFolders ? <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border bg-field text-text" data-home-mark><IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" /></span> : folder && (
           <>
             <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
               className="flex shrink-0 rounded-control text-text">
@@ -559,23 +629,15 @@ function Screen() {
           </>
         )}
         menu={folder && <Button variant="kolbox" iconOnly="chevron-down" aria-label={`${title} menu`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ folder, anchor: at(r.left, r.bottom) }) }}/>}
-        actions={(
-          <>
-            {place !== 'folders' && tags.length > 0 && <Dropdown variant="kolbox" size="xs" ariaLabel="Tags" value={tagFilter} onChange={setTagFilter} options={[{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))]} />}
-            {place !== 'folders' && <Dropdown variant="kolbox" size="xs" ariaLabel="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))]} />}
-            <Dropdown variant="kolbox" size="xs" ariaLabel="Sort" value={sort} onChange={setSort} options={SORTS} />
-            <ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={[
-              { icon: 'grid', ariaLabel: 'Grid view', pressed: view === 'grid', onPress: () => setView('grid') },
-              { icon: 'list-bullet', ariaLabel: 'List view', pressed: view === 'list', onPress: () => setView('list') },
-            ]}/>
-          </>
-        )}
+        actions={filters}
       />
+      )}
       <div ref={boxRef} className="relative flex min-h-0 flex-1 flex-col [&_[data-file-card][data-selected]]:border-accent [&_[data-file-card][data-selected]]:outline-1 [&_[data-file-card][data-selected]]:outline-accent [&_[data-file-card][data-selected]]:outline-solid [&_[data-file-card][data-drop-over]]:border-accent [&_[data-file-card][data-drop-over]]:bg-accent-tint [&_[data-file-row][data-selected]]:bg-accent-tint"
         onClick={onBoxClick} onPointerDown={onBoxDown} onDragStart={onBoxDragStart} onDragOver={onBoxDragOver} onDragLeave={() => setDropOver(null)} onDrop={onBoxDrop} data-file-box>
       {view === 'grid'
-        ? <CatalogGrid variant="kolbox">{files.map((f) => <FileCard key={f.id} file={f} {...cardProps} />)}</CatalogGrid>
-        : <Table variant="kolbox" rows={files} sort={sort} {...cardProps} />}
+        /* All folders' grid ends 66 from the window's edge where the file grid ends 34 (Figma's page, plan 94 1.2) */
+        ? <CatalogGrid variant="kolbox" className={allFolders ? 'pr-8' : undefined}>{files.map((f) => (f.folder ? <FolderCard key={f.id} folder={f} {...cardProps} /> : <FileCard key={f.id} file={f} {...cardProps} />))}</CatalogGrid>
+        : <Table variant="kolbox" rows={files} sort={place === 'trash' ? trashSort : sort} {...cardProps} />}
       {band?.moved && <div aria-hidden className="pointer-events-none fixed z-30 border border-accent bg-accent-tint" style={{ left: band.left, top: band.top, width: band.right - band.left, height: band.bottom - band.top }} data-select-band />}
       </div>
       {railFile && (
@@ -598,7 +660,10 @@ function Screen() {
         open={!!menu}
         onClose={() => setMenu(null)}
         onSelect={(row) => row.run?.()}
-        groups={menu?.folder ? folderRows(menu.folder) : menu?.file?.folder ? folderRows(menu.file) : menu?.file?.trashed ? [[
+        groups={menu?.folder ? folderRows(menu.folder) : menu?.file?.trashedFolder ? [[
+          { label: 'Restore', icon: 'undo', run: () => { menu.files.forEach((d) => restoreFolder(d.id)); setSel(new Set()) } },
+          { label: 'Permanently delete', icon: 'trash', run: () => purgeFolders(menu.files) },
+        ]] : menu?.file?.folder ? folderRows(menu.file) : menu?.file?.trashed ? [[
           /* each verb on every selected file (W3.2) */
           { label: 'Restore', icon: 'undo', run: () => { menu.files.forEach(verbs.restore); setSel(new Set()) } },
           { label: 'Permanently delete', icon: 'trash', run: () => purgeAll(menu.files) },

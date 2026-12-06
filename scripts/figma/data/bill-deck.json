@@ -1,0 +1,1783 @@
+{
+ "screen": "deck",
+ "errs": [],
+ "url": "http://localhost:4194/node_modules/.pnpm/@kolkrabbi+kol-component@0.413.0_@kolkrabbi+kol-icons@0.82.0_react-dom@19.2.8_react@19._dff3f0a562ffb36f6396cf68cb2b4b34/node_modules/@kolkrabbi/kol-component/src/index.js?v=0cb2a71a",
+ "parts": [
+  {
+   "name": "RailSwitcher (fxr copy)",
+   "props": {
+    "variant": "kolbox",
+    "markOpen": false,
+    "value": "/editor"
+   },
+   "box": [
+    0,
+    0,
+    49,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 0,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Main menu"
+   },
+   "box": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 1,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "wave",
+    "size": 18
+   },
+   "box": [
+    15,
+    15,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 2,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "File"
+   },
+   "box": [
+    0,
+    56,
+    48,
+    40
+   ],
+   "color": "rgb(124, 196, 248)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 3,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "file",
+    "size": 18
+   },
+   "box": [
+    15,
+    67,
+    18,
+    18
+   ],
+   "color": "rgb(124, 196, 248)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 4,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Home"
+   },
+   "box": [
+    0,
+    96,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 5,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "home-01",
+    "size": 18
+   },
+   "box": [
+    15,
+    107,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 5,
+   "i": 6,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Settings"
+   },
+   "box": [
+    0,
+    856,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 7,
+   "depth": 1
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "nav-settings",
+    "size": 18
+   },
+   "box": [
+    15,
+    867,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 7,
+   "i": 8,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Text",
+    "shortcut": "⇧T"
+   },
+   "box": [
+    0,
+    136,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 9,
+   "depth": 0
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "tool-text",
+    "size": 18
+   },
+   "box": [
+    15,
+    147,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 10,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Shapes",
+    "shortcut": "⇧R"
+   },
+   "box": [
+    0,
+    176,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 11,
+   "depth": 0
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "square",
+    "size": 18
+   },
+   "box": [
+    15,
+    187,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 12,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "placement": "right",
+    "label": "Inserts",
+    "shortcut": "⇧I"
+   },
+   "box": [
+    0,
+    216,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 13,
+   "depth": 0
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "plus-square",
+    "size": 18
+   },
+   "box": [
+    15,
+    227,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 13,
+   "i": 14,
+   "depth": 1
+  },
+  {
+   "name": "EditorShell (fxr copy)",
+   "props": {
+    "left": "<node>",
+    "right": "<node>"
+   },
+   "box": [
+    49,
+    0,
+    1391,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 15,
+   "depth": 0
+  },
+  {
+   "name": "Rail (fxr copy)",
+   "props": {
+    "side": "left",
+    "aria-label": "Slides",
+    "header": "<node>"
+   },
+   "box": [
+    49,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 16,
+   "depth": 1
+  },
+  {
+   "name": "RailHeader (fxr copy)",
+   "props": {
+    "size": "sm",
+    "title": "<node>",
+    "subtitle": "<node>",
+    "actions": "<node>"
+   },
+   "box": [
+    49,
+    0,
+    240,
+    64
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 17,
+   "depth": 2
+  },
+  {
+   "name": "ButtonSplit",
+   "props": {
+    "variant": "kolbox",
+    "tone": "ghost",
+    "menuLabel": "Project menu",
+    "aria-expanded": false,
+    "className": "min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 "
+   },
+   "box": [
+    59,
+    12,
+    94.4,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 17,
+   "i": 18,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "tone": "ghost",
+    "className": "rounded-r-none"
+   },
+   "box": [
+    59,
+    12,
+    69.4,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 18,
+   "i": 19,
+   "depth": 4
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Project menu"
+   },
+   "box": [
+    129.4,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 18,
+   "i": 20,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "tone": "ghost",
+    "iconLeft": "chevron-down",
+    "aria-label": "Project menu",
+    "className": "rounded-l-none px-1"
+   },
+   "box": [
+    129.4,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 20,
+   "i": 21,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-btn-chevron, var(--kol-btn-icon, 16px))",
+    "className": "kol-btn-svg kol-btn-chevron"
+   },
+   "box": [
+    135.4,
+    18,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 21,
+   "i": 22,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Grid view",
+    "triggerClassName": "mt-1 mr-2 inline-flex"
+   },
+   "box": [
+    249,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 17,
+   "i": 23,
+   "depth": 3
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    249,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 23,
+   "i": 24,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "iconOnly": "grid-two-by-two",
+    "aria-label": "Grid view",
+    "pressed": false,
+    "iconSize": 16,
+    "data-head-grid": true
+   },
+   "box": [
+    249,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 24,
+   "i": 25,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "grid-two-by-two",
+    "size": 16,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    253,
+    16,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 25,
+   "i": 26,
+   "depth": 6
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "tone": "ghost",
+    "iconRight": "chevron-down",
+    "className": "h-full! min-w-0 flex-1 rounded-none! [--kol-btn-ghost-fg:var(--kol-surface-on-primary)]",
+    "aria-expanded": false,
+    "children": "New slide"
+   },
+   "box": [
+    66,
+    81,
+    181,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 27,
+   "depth": 2
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-btn-chevron, var(--kol-btn-icon, 16px))",
+    "className": "kol-btn-svg kol-btn-chevron"
+   },
+   "box": [
+    180.3,
+    86,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 27,
+   "i": 28,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "tone": "ghost",
+    "iconOnly": "plus",
+    "aria-label": "Add a blank slide",
+    "className": "h-full! w-6! shrink-0 rounded-none!",
+    "data-add-slide": true
+   },
+   "box": [
+    248,
+    81,
+    24,
+    22
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 29,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Add a blank slide"
+   },
+   "box": [
+    248,
+    81,
+    24,
+    22
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 29,
+   "i": 30,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "plus",
+    "size": "var(--kol-btn-icon, 20px)",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    252,
+    84,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 30,
+   "i": 31,
+   "depth": 4
+  },
+  {
+   "name": "MediaTile",
+   "props": {
+    "variant": "pick",
+    "aspect": "16/9",
+    "aria-label": "Slide 1",
+    "aria-current": true,
+    "className": "min-w-0 flex-1 p-0!",
+    "data-slide-thumb": 0,
+    "preview": "<node>"
+   },
+   "box": [
+    85,
+    128,
+    188,
+    105.8
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 32,
+   "depth": 2
+  },
+  {
+   "name": "Textarea",
+   "props": {
+    "variant": "kolbox",
+    "aria-label": "Presenter notes",
+    "placeholder": "Add presenter notes...",
+    "value": "",
+    "data-notes": true,
+    "className": "mt-[13px] min-h-0 w-full flex-1 overflow-hidden border-0! rounded-[var(--kol-radius-8)] bg-(--kol-surface-tertiary) [&_textarea]:h-full [&_textarea]:resize-none! [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-5 [&_textarea]:pt-[18px] [&_textarea]:pb-4 [&_textarea]:font-sans [&_textarea]:text-[13px] [&_textarea]:leading-5"
+   },
+   "box": [
+    321,
+    732,
+    847,
+    96
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 33,
+   "depth": 1
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "pointer",
+    "label": "Select",
+    "kbd": "V",
+    "active": true
+   },
+   "box": [
+    626,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 34,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "<node>"
+   },
+   "box": [
+    626,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 34,
+   "i": 35,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    626,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 35,
+   "i": 36,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "pointer",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    631,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 36,
+   "i": 37,
+   "depth": 4
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "square",
+    "label": "Shape",
+    "kbd": "R",
+    "active": false
+   },
+   "box": [
+    666,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 38,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "<node>"
+   },
+   "box": [
+    666,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 38,
+   "i": 39,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    666,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 39,
+   "i": 40,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "square",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    671,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 40,
+   "i": 41,
+   "depth": 4
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "tool-text",
+    "label": "Text",
+    "kbd": "T",
+    "active": false
+   },
+   "box": [
+    706,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 42,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "<node>"
+   },
+   "box": [
+    706,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 42,
+   "i": 43,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    706,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 43,
+   "i": 44,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "tool-text",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    711,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 44,
+   "i": 45,
+   "depth": 4
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "image",
+    "label": "Image",
+    "active": false
+   },
+   "box": [
+    746,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 46,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Image"
+   },
+   "box": [
+    746,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 46,
+   "i": 47,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    746,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 47,
+   "i": 48,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "image",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    751,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 48,
+   "i": 49,
+   "depth": 4
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "rectangle",
+    "label": "Slide view",
+    "lit": true,
+    "data-view": "slide"
+   },
+   "box": [
+    795,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 50,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Slide view"
+   },
+   "box": [
+    795,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 50,
+   "i": 51,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    795,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 51,
+   "i": 52,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "rectangle",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    800,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 53,
+   "depth": 4
+  },
+  {
+   "name": "ToolRailSlot",
+   "props": {
+    "icon": "grid-two-by-two",
+    "label": "Grid view",
+    "lit": false,
+    "data-view": "grid"
+   },
+   "box": [
+    831,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 54,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Grid view"
+   },
+   "box": [
+    831,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 55,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    831,
+    848,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 55,
+   "i": 56,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "grid-two-by-two",
+    "size": 22,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    836,
+    853,
+    22,
+    22
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 56,
+   "i": 57,
+   "depth": 4
+  },
+  {
+   "name": "Rail (fxr copy)",
+   "props": {
+    "variant": "kolbox",
+    "side": "right",
+    "aria-label": "Properties",
+    "header": "<node>"
+   },
+   "box": [
+    1200,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 58,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "asChild": true,
+    "label": "Account"
+   },
+   "box": [
+    1212,
+    12,
+    47,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 59,
+   "depth": 2
+  },
+  {
+   "name": "AccountMenu",
+   "props": {
+    "compact": true,
+    "initial": "<node>",
+    "name": "Account"
+   },
+   "box": [
+    1212,
+    12,
+    47,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 59,
+   "i": 60,
+   "depth": 3
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "initial": "<node>",
+    "size": "xs"
+   },
+   "box": [
+    1212,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 60,
+   "i": 61,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "user",
+    "size": 14,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    1217,
+    17,
+    14,
+    14
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 61,
+   "i": 62,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    1241,
+    18,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 60,
+   "i": 63,
+   "depth": 4
+  },
+  {
+   "name": "ButtonSplit",
+   "props": {
+    "variant": "action",
+    "iconOnly": "play",
+    "iconSize": 32,
+    "aria-label": "Present",
+    "tooltip": "Present",
+    "menuLabel": "Present options"
+   },
+   "box": [
+    1326.5,
+    8,
+    49,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 64,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Present"
+   },
+   "box": [
+    1326.5,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 64,
+   "i": 65,
+   "depth": 3
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1326.5,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 65,
+   "i": 66,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "play",
+    "size": 32,
+    "className": "kol-icon-hairline shrink-0"
+   },
+   "box": [
+    1326.5,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 66,
+   "i": 67,
+   "depth": 5
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Present options"
+   },
+   "box": [
+    1359.5,
+    8,
+    16,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 64,
+   "i": 68,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    1361.5,
+    18,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 68,
+   "i": 69,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "tone": "primary",
+    "size": "lg",
+    "narrow": true,
+    "children": "Export"
+   },
+   "box": [
+    1379.5,
+    8,
+    52.5,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 70,
+   "depth": 2
+  },
+  {
+   "name": "TabsRow",
+   "props": {
+    "variant": "kolbox",
+    "size": "md",
+    "value": "design",
+    "className": "bg-transparent!"
+   },
+   "box": [
+    1204,
+    48,
+    125.9,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 71,
+   "depth": 2
+  },
+  {
+   "name": "Dropdown",
+   "props": {
+    "variant": "kolbox",
+    "tone": "grey",
+    "ariaLabel": "Zoom",
+    "value": "44%",
+    "className": "font-sans bg-transparent hover:bg-field [&_.kol-dd-caret--kolbox]:text-text aria-expanded:bg-(--fxr-accent-selected) aria-expanded:text-(--fxr-accent-on-selected) aria-expanded:[&_.kol-dd-caret--kolbox]:text-(--fxr-accent-on-selected) shrink-0 pl-1!"
+   },
+   "box": [
+    1382.6,
+    52,
+    49.4,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 72,
+   "depth": 2
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1416,
+    58,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 72,
+   "i": 73,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControlSection (fxr copy)",
+   "props": {
+    "label": "Template style",
+    "end": "<node>"
+   },
+   "box": [
+    1200,
+    137,
+    240,
+    109
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 74,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "kolbox",
+    "iconOnly": "settings-sliders",
+    "aria-label": "Edit template style",
+    "data-open-template": true,
+    "className": "size-4! rounded-xs "
+   },
+   "box": [
+    1408,
+    146,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 74,
+   "i": 75,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Edit template style"
+   },
+   "box": [
+    1408,
+    146,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 75,
+   "i": 76,
+   "depth": 4
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "settings-sliders",
+    "size": "var(--kol-btn-icon, 20px)",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1412,
+    150,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 77,
+   "depth": 5
+  },
+  {
+   "name": "LabeledControlSection (fxr copy)",
+   "props": {
+    "label": "Background"
+   },
+   "box": [
+    1200,
+    246,
+    240,
+    117
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 78,
+   "depth": 2
+  },
+  {
+   "name": "ButtonGroup",
+   "props": {
+    "layout": "joined",
+    "variant": "kolbox",
+    "ariaLabel": "Background",
+    "className": "h-6 w-full p-0! [&>button]:px-0 [--kol-tabs-track-active:var(--color-panel)] [&>.is-active]:shadow-[inset_0_0_0_1px_var(--kol-ui-line)]",
+    "value": "solid"
+   },
+   "box": [
+    1216,
+    291,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 78,
+   "i": 79,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "label": "Solid"
+   },
+   "box": [
+    1242.3,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 79,
+   "i": 80,
+   "depth": 4
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1242.3,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 80,
+   "i": 81,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "paint-bucket",
+    "size": 16
+   },
+   "box": [
+    1242.3,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 81,
+   "i": 82,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "label": "Gradient"
+   },
+   "box": [
+    1312,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 79,
+   "i": 83,
+   "depth": 4
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1312,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 83,
+   "i": 84,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "paint-gradient",
+    "size": 16
+   },
+   "box": [
+    1312,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 84,
+   "i": 85,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "variant": "kolbox",
+    "label": "Image"
+   },
+   "box": [
+    1381.7,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 79,
+   "i": 86,
+   "depth": 4
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1381.7,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 86,
+   "i": 87,
+   "depth": 5
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "paint-image",
+    "size": 16
+   },
+   "box": [
+    1381.7,
+    295,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 87,
+   "i": 88,
+   "depth": 6
+  },
+  {
+   "name": "Dropdown",
+   "props": {
+    "variant": "kolbox",
+    "ariaLabel": "Colour",
+    "className": "min-w-0 flex-1 font-sans",
+    "value": "var(--kol-color-absolute-black)",
+    "data-bg-colour": true
+   },
+   "box": [
+    1216,
+    323,
+    208,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 78,
+   "i": 89,
+   "depth": 3
+  },
+  {
+   "name": "Icon",
+   "props": {
+    "name": "chevron-down",
+    "size": 12,
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1403,
+    329,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 89,
+   "i": 90,
+   "depth": 4
+  },
+  {
+   "name": "LabeledControlSection (fxr copy)",
+   "props": {
+    "label": "Selection colours"
+   },
+   "box": [
+    1200,
+    363,
+    240,
+    85
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 91,
+   "depth": 2
+  },
+  {
+   "name": "ColorInputRow",
+   "props": {
+    "variant": "kolbox",
+    "clearable": false,
+    "label": "Selection colour",
+    "value": "#000000",
+    "resolved": "#000000"
+   },
+   "box": [
+    1216,
+    408,
+    216,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 91,
+   "i": 92,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Selection colour"
+   },
+   "box": [
+    1222,
+    413,
+    14,
+    14
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 92,
+   "i": 93,
+   "depth": 4
+  }
+ ],
+ "icons": []
+}

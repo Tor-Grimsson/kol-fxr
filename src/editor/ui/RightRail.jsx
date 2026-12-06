@@ -29,7 +29,7 @@ export default function RightRail({ variant = 'editor', title, titleMenu, meta, 
   const editorHead = variant === 'editor' && (title || actions) && (
     /* plan 91 5.1 (Figma measured, 2x halved): a line under the tabs, then the title row 48 high, the control row
        centred in it (12 above and below) */
-    <div className="border-t border-(--kol-ui-line) px-4 py-3 font-normal" data-rail-header>
+    <div className="border-t border-(--kol-ui-line) px-4 py-3 font-normal" data-rail-header data-rail-head>
       <div className="flex h-(--kol-kolbox-ctl) items-center">
         {/* audit 2026-12-03: every selection's title 13 at KOL's title weight (550): image 18's "Frame" reads 550's ink
             exactly, drawn antialiased. The dropdown's label took MenuTrigger's 11 / 450 before.
@@ -100,7 +100,7 @@ export function RightRailTop({ zoom = false, row, onPreview, onExport, preview =
   return (
     /* plan 91 5.1, made one cause in the audit 2026-12-03: every tab row in the rail's top hugs its labels and stands 6
        from the next, the File screen's zoom row and the row Type and Deck hand in alike (they touched there) */
-    <div className={`${zoom || row ? 'pb-2' : ''} [&_.kol-tabs-track]:gap-1.5 [&_.kol-tabs-track]:bg-transparent! [&_.kol-tabs-tab]:flex-none [&_.kol-tabs-tab]:px-2`} data-rail-top>
+    <div className={`${zoom || row ? 'pb-2' : ''} [&_.kol-tabs-track]:gap-1.5 [&_.kol-tabs-track]:bg-transparent! [&_.kol-tabs-tab]:flex-none [&_.kol-tabs-tab]:px-2`} data-rail-top data-rail-head>
       <div className="flex h-12 items-center gap-1 pr-2 pl-3">
         <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu compact initial={(user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
         <span className="ml-auto flex items-center gap-1">

@@ -2,7 +2,11 @@
  * frame's, the layers carrying its `frameId`; a group's, its children; in list order, bottom first: Figma's first
  * child) out as a stack, in its own turned box when it is turned:
  *
- *   autoLayout: { direction: 'horizontal' | 'vertical' | 'wrap', gap, lineGap (wrap's gap between lines; unset is gap), padding: { top, right, bottom, left },
+ *   autoLayout: { direction: 'horizontal' | 'vertical' | 'wrap' | 'grid' (plan 95 1.7: `cols` columns, row-major, each
+ *                 column as wide as its widest member and each row as tall as its tallest; a fixed size shares the
+ *                 room evenly), gapMode: 'auto' (Figma's Auto gap: the members spread over a fixed main size, first
+ *                 and last at the padding), stacking: 'first' (Figma's First on top: the list's top member is laid
+ *                 first), gap, lineGap (wrap's gap between lines; unset is gap), padding: { top, right, bottom, left },
  *                 alignX, alignY: 0 | 0.5 | 1 (the nine-dot grid, left or top first), sizeW, sizeH: 'fixed' | 'hug' }
  *   a member:   layoutW, layoutH: 'fixed' | 'hug' | 'fill' (unset is fixed)
  *
@@ -19,6 +23,7 @@ export const autoLayoutOf = (f) => ((f?.type === 'frame' || f?.type === 'group')
    x and y relative to the container's top left */
 export function layoutStack(box, al, kids) {
   const p = al.padding
+  if (al.direction === 'grid') return layoutGrid(box, al, kids)
   const horiz = al.direction !== 'vertical'
   /* main and cross, read as the horizontal case */
   const M = horiz ? 'w' : 'h', C = horiz ? 'h' : 'w'
@@ -52,7 +57,13 @@ export function layoutStack(box, al, kids) {
     const fixed = line.reduce((t, s) => t + (fills.includes(s) ? 0 : s.m), 0) + gap * Math.max(0, line.length - 1)
     const share = fills.length ? Math.max(0, innerM - fixed) / fills.length : 0
     for (const s of fills) s.m = share
-    line.used = fixed + share * fills.length
+    /* Auto gap: a fixed main size, more than one member, none filling: the leftover is the gap */
+    line.gap = gap
+    if (al.gapMode === 'auto' && !mainHug && al.direction !== 'wrap' && !fills.length && line.length > 1) {
+      const own = line.reduce((t, s) => t + s.m, 0)
+      line.gap = Math.max(0, (innerM - own) / (line.length - 1))
+      line.used = own + line.gap * (line.length - 1)
+    } else line.used = fixed + share * fills.length
     line.cross = Math.max(0, ...line.filter((s) => !fillC(s.k)).map((s) => s.c))
   }
   const contentM = Math.max(0, ...lines.map((l) => l.used))
@@ -71,11 +82,32 @@ export function layoutStack(box, al, kids) {
       const cs = fillC(s.k) ? line.cross : s.c
       const cc = c + (line.cross - cs) * alignC
       boxes.set(s, horiz ? { x: m, y: cc, w: s.m, h: cs } : { x: cc, y: m, w: cs, h: s.m })
-      m += s.m + gap
+      m += s.m + line.gap
     }
     c += line.cross + lineGap
   }
   return { w: horiz ? outM : outC, h: horiz ? outC : outM, kids: sized.map((s) => boxes.get(s)) }
+}
+
+/* the grid: `cols` columns, members row-major; a hugging axis takes its tracks' own sizes, a fixed one shares its room
+   evenly; each member keeps its size (fill takes its cell) and sits in its cell by the alignment */
+function layoutGrid(box, al, kids) {
+  const p = al.padding, gap = al.gap ?? 0, rowGap = al.lineGap ?? gap
+  const cols = Math.max(1, Math.round(al.cols ?? 2)), rows = Math.max(1, Math.ceil(kids.length / cols))
+  const hugW = al.sizeW === 'hug', hugH = al.sizeH === 'hug'
+  const colW = Array.from({ length: cols }, (_, c) => (hugW ? Math.max(0, ...kids.filter((_, i) => i % cols === c).map((k) => k.w ?? 0)) : Math.max(0, (box.w - p.left - p.right - gap * (cols - 1)) / cols)))
+  const rowH = Array.from({ length: rows }, (_, r) => (hugH ? Math.max(0, ...kids.slice(r * cols, r * cols + cols).map((k) => k.h ?? 0)) : Math.max(0, (box.h - p.top - p.bottom - rowGap * (rows - 1)) / rows)))
+  const at = (sizes, g, i) => sizes.slice(0, i).reduce((t, v) => t + v + g, 0)
+  const out = kids.map((k, i) => {
+    const c = i % cols, r = Math.floor(i / cols)
+    const w = k.layoutW === 'fill' ? colW[c] : k.w ?? 0, h = k.layoutH === 'fill' ? rowH[r] : k.h ?? 0
+    return { x: p.left + at(colW, gap, c) + (colW[c] - w) * al.alignX, y: p.top + at(rowH, rowGap, r) + (rowH[r] - h) * al.alignY, w, h }
+  })
+  return {
+    w: hugW ? p.left + at(colW, gap, cols) - (cols ? gap : 0) + p.right : box.w,
+    h: hugH ? p.top + at(rowH, rowGap, rows) - (rows ? rowGap : 0) + p.bottom : box.h,
+    kids: out,
+  }
 }
 
 const near = (a, b) => Math.abs((a ?? 0) - (b ?? 0)) < 1e-6
@@ -133,6 +165,7 @@ function settle(f, pf, members, prevOf, existed, live) {
     if (moved.length + joined.length === 1) {
       const k = al.direction === 'vertical' ? 'y' : 'x'
       members = members.map((m, i) => ({ m, i, c: centre(m)[k] })).sort((a, b) => a.c - b.c || a.i - b.i).map((e) => e.m)
+      if (al.stacking === 'first') members.reverse()
       if (live) free = moved[0] ?? joined[0]
     }
   }
@@ -145,7 +178,9 @@ function settle(f, pf, members, prevOf, existed, live) {
     const r = (rel(m) * Math.PI) / 180, cos = Math.abs(Math.cos(r)), sin = Math.abs(Math.sin(r))
     return sin < 1e-9 ? m : { w: m.w * cos + m.h * sin, h: m.w * sin + m.h * cos }
   }
-  const out = layoutStack(f, al, stack.map(foot))
+  /* First on top: the list's last (top) member is laid first */
+  const order = al.stacking === 'first' ? [...stack].reverse() : stack
+  const out = layoutStack(f, al, order.map(foot))
   /* a turned container grows from its own top left corner, as it lies on the page */
   let fNext = f
   if (!near(f.w, out.w) || !near(f.h, out.h)) {
@@ -159,7 +194,7 @@ function settle(f, pf, members, prevOf, existed, live) {
   const t1 = group || !fNext.rotation ? null : turnOf(fNext)
   const ox1 = group ? 0 : fNext.x, oy1 = group ? 0 : fNext.y
   const laid = members.map((m) => {
-    const i = stack.indexOf(m)
+    const i = order.indexOf(m)
     if (m === free) return m
     const k = out.kids[i], x = ox1 + k.x, y = oy1 + k.y
     const c = t1 ? returnTo(t1, x + k.w / 2, y + k.h / 2) : null

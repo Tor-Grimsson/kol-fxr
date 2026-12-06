@@ -44,8 +44,8 @@ setSettingsStore(hostStore('kolbox-editor'))
 
 /* the type icon of a Layers row, by the layer's real type (the engine's LayerStack map, then by meaning): a shape by its
    kind, a boolean by its operation, a photo by its source, a generative layer (loop, misc) as sparkles */
-/* a frame is Figma's # (audit 2026-12-03, image 26: KOL's `hash`) */
-const TYPE_ICONS = { frame: 'hash', background: 'square', pattern: 'ptrn-dot', photo: 'image', text: 'type', group: 'layers', bool: 'boolean-unite', path: 'pen', loop: 'sparkles', misc: 'sparkles', kinetic: 'type' }
+/* a frame draws the dock's Frame tool icon, `frame` (plan 95 1.2, his word: one frame icon; it was KOL's `hash`) */
+const TYPE_ICONS = { frame: 'frame', background: 'square', pattern: 'ptrn-dot', photo: 'image', text: 'type', group: 'layers', bool: 'boolean-unite', path: 'pen', loop: 'sparkles', misc: 'sparkles', kinetic: 'type' }
 const SHAPE_ICONS = { logo: 'shapes', rect: 'rectangle', ellipse: 'circle', triangle: 'triangle', polygon: 'polygon', star: 'star', line: 'line', flatten: 'vector-nodes' }
 const iconFor = (l) => {
   if (l.type === 'shape') return SHAPE_ICONS[l.kind ?? 'logo'] ?? 'rectangle'

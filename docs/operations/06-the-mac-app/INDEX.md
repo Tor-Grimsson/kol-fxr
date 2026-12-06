@@ -56,7 +56,7 @@ fxr in a window of its own, so a render writes its frames to a folder instead of
 | Build it | `pnpm mac:build`, lands in `src-tauri/target/release/bundle/macos/FXR.app` |
 | Install it | Drag `FXR.app` from that folder into Applications |
 | Add ffmpeg for .mov and .mp4 | `pnpm mac:ffmpeg <path to a static arm64 ffmpeg>`, then `pnpm mac:build` |
-| Remake the icon | `pnpm mac:icon`, then `pnpm mac:build`: KOL's `fxr-app-icon.svg` (kol-icons identity) on Apple's grid (the tile 824 in 1024, corners 185.4, transparent round it) into every size in `src-tauri/icons/`. A full-bleed square stands smaller than other apps, because macOS shrinks it onto the grid |
+| Remake the icon | `pnpm mac:icon`, then `pnpm mac:build`: KOL's `fxr-app-icon.svg` (kol-identity) on Apple's grid (the tile 824 in 1024, corners 185.4, transparent round it) into every size in `src-tauri/icons/`. A full-bleed square stands smaller than other apps, because macOS shrinks it onto the grid |
 | Window | FXR, 1440 by 900, at least 1024 by 700, identifier `io.kolkrabbi.fxr`, bundle target `app` only |
 | Title bar | An overlay title bar, the title hidden, the traffic lights at 14, 20: the tabs' strip is the title bar, its empty parts move the window ([[../../documentation/01-frame/08-tabs\|tabs]]) |
 

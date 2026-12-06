@@ -2,7 +2,7 @@
 title: The Type screen
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 description: "The Type screen part by part: the tabs, the Font tab, the edit view and its info boxes, the left bar in its two states, the right rail's sections by depth and tab, the letter's layers, Transformations and Stroke, the Font window, the zoom menu with Construction, and holding Space."
 tags:
   - project/kol-fxr
@@ -57,7 +57,7 @@ Type is one canvas with a left rail, a right rail and a dock, on the frame every
 | Left rail, header | The project's name as a split button with the project menu, the saved line ("Not saved yet", "Saved 2m ago", "Not saved"), the rail's hide button | `[` |
 | Tabs | Across the top of the canvas: Font, then one edit tab per string, each titled by its string. The plus opens an empty edit tab; a tab's cross closes it and the tab before it is selected; a tab dragged before another moves there. Kept in the file with the selected tab | a press on a tab |
 | Left rail, in an edit tab | Glyphs' left bar: the choice of grid or list, the title naming the set shown (the Font tab's pick, else All), every glyph in four columns drawn large with its name under it (the live one a filled block), search at the foot. A press puts the glyph in the string at the caret (at the end with no caret) and makes it live; the view does not change | |
-| Left rail, in the Font tab | Search, All, then Categories (Letter, Figures, Separator, Punctuation, Symbol, Mark, Other), Languages (real scripts only: a figure, a mark or a sign has no language) and Filters (Drawn, Empty, Stroke, Outline), each row with its icon and count; a press narrows the grid. Under them the selected glyph: its name, L, R and W (typed, they are that glyph's own), its Unicode value and a colour label. Their boundary drags; the height is kept across reloads | |
+| Left rail, in the Font tab | Search, All, then Categories (Letter, Figures, Separator, Punctuation, Symbol, Mark, Other), Languages (real scripts only: a figure, a mark or a sign has no language) and Filters (Drawn, Empty, Stroke, Outline), each row with its icon and count; a press narrows the grid. Under them the selected glyph: its name, L, R and W (typed, they are that glyph's own), its Unicode value and a colour label, one of Glyphs' 12 in Glyphs' order. Their boundary drags; the height is kept across reloads | |
 | Canvas, Font tab | Every glyph as a cell, in the font's order, its colour label as its fill. A press selects a cell, a double press opens a new edit tab holding its glyph. Under it: add and remove (remove only for a glyph the file took in), the count ("1 selected 207/207 glyphs"), the cells' size | Font home in the switcher |
 | Canvas, edit tab | The tab's string on the metric lines, one glyph live with its points, the rest drawn round it | |
 | Info boxes | At the foot of the edit view: the live glyph's name, Unicode value, L, W and R; then the origin picker, X and Y of the selection (or the glyph) at that origin, W and H, the points and the points selected, and the distance between two picked points. L, W, R, X, Y, W and H are typed into | |
@@ -80,7 +80,7 @@ A new file opens with the Font tab and one edit tab holding its word, `hello`, s
 
 Escape lets the selection go, then puts a point tool back to Select; the view stays. The ruler's two bars are in font units, zero on the origin and the baseline, one em (1000 units) wide.
 
-The 26 lowercase are stroke letters, drawn from a centre line; every other glyph TG Dylgjur has (capitals, figures, accented letters, signs) is drawn by its outline. Any other character is drawn as an empty box in the word, and is taken into the font as a glyph with its name and Unicode value. A press on the box goes straight into it with the Pen tool on, to be drawn; what you draw is kept as that letter's outline.
+The 26 lowercase are stroke letters, drawn from a centre line; every other glyph TG Dylgjur has (capitals, figures, accented letters, signs) is drawn by its outline. Any other character is drawn as an empty box in the word, and is taken into the font as a glyph with its name and Unicode value. A press on the box goes straight into it with the Draw tool on, to be drawn; what you draw is kept as that letter's outline.
 
 Zoom to fit (`⇧1`) shows the live glyph alone, filling the canvas. The Knot tool picks knots on the live stroke letter's centre line in the same view; the right rail's Knot section sets their nibs.
 
@@ -93,7 +93,7 @@ The rail holds only what acts on what is picked, as Glyphs keeps its Transformat
 | Layers | A letter is picked or in work, in Design | The letter's versions. See below |
 | Transformations | Inside a letter, in Design | Glyphs' Transformations: origin, scale, rotate, slant, flip, align, combine. See below |
 | Stroke | Inside a stroke letter, in Design | Width, height, side, ends, corners of the selected lines. See below |
-| Stroke letter, or Outline letter | A glyph is selected or live, in Design | Its own Weight, Contrast and Width; in an edit tab also the Tune row and Expand stroke |
+| Stroke letter, or Outline letter | A stroke letter selected or live, or an outline letter live in an edit tab, in Design | On a stroke letter its own Weight, Contrast and Width; in an edit tab also the Tune row and Expand stroke |
 | Knot, or "N knots" | The Knot tool has knots picked, in Design | Nib width, height, angle, named nib, End, Join, Reset nib. See [[05-knots-ends-and-corners|knots, ends and corners]] |
 
 Reset to spline and Reset to generated are rows of the Tools menu. The glyph's L, R and W are the info boxes'.

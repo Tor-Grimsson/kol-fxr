@@ -686,7 +686,7 @@ export default function TypeScreen() {
         if (!pressed.current && !tuning && !document.querySelector('[role=menu]')) setHeld(true)
         return
       }
-      if (e.code === 'KeyS') { e.preventDefault(); setKeysOpen((o) => !o); return }
+      if (e.key === '?') { e.preventDefault(); setKeysOpen((o) => !o); return }
       if (e.code === 'BracketLeft') { e.preventDefault(); setLeft((v) => !v); return }
       if (e.code === 'BracketRight') { e.preventDefault(); setRight((v) => !v); return }
       const k = e.key.toLowerCase()
@@ -704,7 +704,7 @@ export default function TypeScreen() {
     }
   }
 
-  /* ⌘K: fxr's search modal with the lab's commands (plan 68 2.4), sent as Home sends it; S: fxr's sheet with the
+  /* ⌘K: fxr's search modal with the lab's commands (plan 68 2.4), sent as Home sends it; ?: fxr's sheet with the
      screen's keys under their own heading (the key above; the app's own ask, kol:show-shortcuts, answered here as Write
      answers it) */
   const [keysOpen, setKeysOpen] = useState(false)
@@ -903,7 +903,7 @@ export default function TypeScreen() {
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Tooltip label="Hide the left rail" shortcut="[" placement="bottom" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
+      actions={<Tooltip label="Hide the left rail" shortcut="[" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
   )
   /* the Font tab's selected glyph's numbers, for the left bar's foot (as letterNums is for the letter in work) */
   const fontGlyph = fontSel ? glyphOf(fontSel) ?? emptyGlyph(paramsFor(fontSel, params, locks, own)) : null

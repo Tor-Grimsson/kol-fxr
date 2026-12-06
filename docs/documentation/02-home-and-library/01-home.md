@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-04
 verified: 2026-12-03
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
 tags:
@@ -38,7 +38,7 @@ Home is the screen of your own files, and what fxr opens on when you are signed 
 
 ## The Home menu
 
-The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name in the file title's type (13, weight 550) and a chevron (KOL's `MenuTrigger` with an `Avatar`). At rest it has no fill; on hover and while its menu is open it takes one rounded fill. An icon button (Inbox) sits at the row's right end, 8 from the rail's edge, where Figma has its bell; it does nothing yet. The menu is 224 wide, 4 under the button, radius 13, headed by the mark at 40 in its ring with the name under it (KOL's `Menu` with `MenuHead`); rows 24, the label 44 from the menu's edge, the lines across its whole width with 7 above and below, as Figma's menu measures (plan 91 2.2 to 2.5). It holds what is not a file:
+The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name in the file title's type (13, weight 550) and a chevron (KOL's `MenuTrigger` with an `Avatar`). At rest it has no fill; on hover and while its menu is open it takes one rounded fill. The button fills the row: 8 from the rail's edge to 8 before the Inbox button, 184 wide in the 240 rail, the mark, the name and the chevron at its left; a long name is cut inside it (plan 93 1.1). An icon button (Inbox) sits at the row's right end, 8 from the rail's edge, where Figma has its bell; it does nothing yet. The menu is 224 wide, 4 under the button, radius 13, headed by the mark at 40 in its ring with the name under it (KOL's `Menu` with `MenuHead`); rows 24, the label 44 from the menu's edge, the lines across its whole width with 7 above and below, as Figma's menu measures (plan 91 2.2 to 2.5). The row under the pointer is lit in a quiet fill (the text at 5 percent) in the row's own ink, not the accent; the lines are the text at 12 percent; the circle's ring lies inside its 40 (plan 93 1.2). It holds what is not a file:
 
 | Group | Rows |
 |---|---|
@@ -53,7 +53,7 @@ A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner 
 
 ## The places
 
-The rail's 11 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders.
+The rail's 12 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5).
 
 | Place | Lists | The rule |
 |---|---|---|
@@ -66,8 +66,8 @@ The rail's 11 rows, top to bottom. Each is a view over your files, except the fo
 | Tuner | 0 | Tuner files |
 | Decks | 0 | Deck files |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
-| All folders | 0 | Your folders, as cards. Last modified of a folder is its newest file's |
-| Trash | 0 | Files you deleted, until you restore or delete them for good |
+| All folders | 0 | Your folders, as cards of three covers in grid view, 4 a row at 1680 wide. Last modified of a folder is its newest file's |
+| Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good |
 
 The counts are what a fresh browser shows (read from the running app on 2026-11-29): the first visit seeds 14 example files, 8 designs and 6 motion. They are real files, stored like any other and marked as samples so they never sync. They are seeded once: a flag in the browser is set the moment the seed runs, or when your library already holds a file, so an emptied library is not seeded again.
 
@@ -79,7 +79,7 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A design file draws a pen nib, never a monitor.
 
-A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: design blue (fxr's accent blue, since KOL's kolbox palette draws its `blue` key grey green), motion and randomiser purple, morph teal, patch green, document neutral, type project the palette's `blue` (grey green), tuned form orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
+A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: a key of KOL's palette: design `blue` (kolbox's is Figma's blue, `#0c8ce9`, since kol-theme 0.252.0), motion and randomiser purple, morph teal, patch green, document neutral, type project yellow (plan 95 3.1: `blue` was kolbox's grey green until that bump made it the design file's blue), tuned form orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
 
 | Kind label | Icon | Place | Opens in |
 |---|---|---|---|
@@ -97,13 +97,18 @@ Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, 
 
 ## The top bar and the title row
 
+Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, the kinds Designs, Motion, Patches, Documents, Type, Tuner and Decks, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
+
+The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Motion, Document, Deck, Type; a press makes that kind's file. More, the sixth, opens the rest of Create's rows: New patch, New tuned form, New folder, Open file, From a Glyphs package folder. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
+
 | Control | What it does |
 |---|---|
-| Breadcrumb | The place on screen |
-| Create | Menu of 9 rows, see [[03-create-and-open-file\|Create and Open file]] |
-| Share | Copies the page's address to the clipboard |
-| View options (the sliders icon) | Menu: Grid view, List view, then the three sorts |
-| Star | Stars the folder on screen. Disabled when the place is not a folder |
+| Back and Forward (the two arrows before the breadcrumb) | Walk the places you have been to in this visit, on every place. Each is dimmed when there is nowhere to go |
+| Breadcrumb | The place on screen; in a folder, Home, with the folder's name large under it |
+| Create (a folder's top) | Menu of 9 rows, see [[03-create-and-open-file\|Create and Open file]] |
+| Share | Copies the page's address to the clipboard. Not on a list's top |
+| View options (the sliders icon) | Menu: Grid view, List view, then the three sorts. Not on a list's top |
+| Star | Stars the folder on screen. Disabled when the place is not a folder. Not on a list's top |
 | Tags | Dropdown, shown only when a file has a tag. Filters by tag |
 | Type | Dropdown: All types and each kind present in your files. Not shown in All folders |
 | Sort | Last modified, Created, Name. Default Last modified |
