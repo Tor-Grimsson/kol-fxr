@@ -64,9 +64,9 @@ Write is a document editor with two formats: Text, a word processor page saved a
 |---|---|
 | `src/editor/pages/Write.jsx` | The route: sets the client and the theme |
 | `src/writer/Writer.jsx` | The screen: formats, menus, save, convert, the right rail, Markdown's surface |
-| `src/writer/Rich.jsx` | Text: the tool row, the page, views, zoom, ruler, images, fonts |
+| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text: the tool row, the page, views, zoom, ruler, images, fonts |
 | `src/writer/CodeEditor.jsx` | Code: CodeMirror 6 with folding, a minimap and format document |
-| `src/writer/EditorChrome.jsx` | Tool row and More tools, find row, footer, library rail, command list |
+| `src/writer/EditorChrome.jsx` | Library rail and `mainMenus`; passes on kol-folio's tool row, More tools and command list, and kol-component's find row and footer |
 | `src/writer/Media.jsx` | The image picker and Markdown's image embeds |
 | `src/writer/fxrClient.js` | A document as a library file; the image buckets |
 | `src/writer/settings.js` | Per viewer settings in this browser |

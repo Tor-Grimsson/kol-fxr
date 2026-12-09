@@ -2,7 +2,7 @@
 title: Dock, transport and timeline
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-09
 verified: 2026-11-29
 description: The three bars that float at the foot of a canvas, the tool dock, the transport and the timeline, what each holds, and which screen mounts which.
 tags:
@@ -15,10 +15,10 @@ aliases:
   - transport
   - timeline-dock
 sources:
-  - src/editor/shell/frame/ToolRail.jsx
-  - src/editor/shell/frame/TimelineDock.jsx
-  - src/editor/shell/frame/EditorShell.jsx
-  - src/editor/nav/Transport.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx
   - src/editor/shell/tools/ToolDockEditor.jsx
   - src/editor/shell/tools/ToolDockMonitor.jsx
   - src/editor/labs/Transport.jsx
@@ -116,7 +116,7 @@ Under the header a ruler 24 high ("Layers" over the names column, the seconds ov
 
 ## Build notes
 
-The three bars are fxr's own copies of the shared ones, in `src/editor/shell/frame/` and `src/editor/nav/`. The tool dock is `ToolRail` and `ToolRailSlot` (`src/editor/shell/frame/ToolRail.jsx`) in the shell's `toolbar` slot, on `--color-panel` with corners `--kol-radius-13`, on `kol-kolbox-surface` (`--shadow-dock`); the slot floor is `--kol-kolbox-ctl`; states are `lit` and `active`; tooltips are `KbdKeys`; `end` starts a second group; a one-shot is `{ id, icon, label, kbd, onClick }`. Labs' transport leaves out Output under 768 (plan 79 1.1). The transport is `AppFloatNav` (`src/editor/nav/Transport.jsx`). The timeline is `TimelineDock` (`src/editor/shell/frame/TimelineDock.jsx`) in the `canvasFooter` slot, with `--kol-kolbox-timeline-h` and `--kol-kolbox-timeline-h-expanded`; its time fields are `s` and `ms`.
+The dock and the transport are KOL's (kol-shell's `ToolRail variant="dock"` and `AppFloatNav variant="toolbar"`); the timeline dock is KOL's `TimelineDock layers` (kol-component 0.421.0). The tool dock is `ToolRail` and `ToolRailSlot` (`node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx`) in the shell's `toolbar` slot, on `surface-secondary` with corners `--kol-radius-13`, on `kol-kolbox-surface` (`--shadow-dock`); the slot floor is `--kol-kolbox-ctl`; states are `lit` and `active`; tooltips are `KbdKeys`; `end` starts a second group; a one-shot is `{ id, icon, label, kbd, onClick }`. Labs' transport leaves out Output under 768 (plan 79 1.1). The transport is `AppFloatNav` (`node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx`). The timeline is `TimelineDock` (`node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx`) in the `canvasFooter` slot, with `--kol-kolbox-timeline-h` and `--kol-kolbox-timeline-h-expanded`; its time fields are `s` and `ms`.
 
 Who builds each dock: the Editor's is `src/editor/shell/tools/ToolDockEditor.jsx`, Monitor's is `src/editor/shell/tools/ToolDockMonitor.jsx`, Type's is in `src/typelab/TypeScreen.jsx`, the Deck's is in `src/deck/DeckScreen.jsx`, Labs' transport is `src/editor/labs/Transport.jsx`, Morph's is in `src/editor/pages/Morph.jsx`.
 
@@ -124,10 +124,10 @@ Who builds each dock: the Editor's is `src/editor/shell/tools/ToolDockEditor.jsx
 
 | File | What it holds |
 |---|---|
-| `src/editor/shell/frame/ToolRail.jsx` | `ToolRail` and `ToolRailSlot` |
-| `src/editor/shell/frame/TimelineDock.jsx` | the timeline |
-| `src/editor/shell/frame/EditorShell.jsx` | the `toolbar` and `canvasFooter` slots |
-| `src/editor/nav/Transport.jsx` | the transport (`AppFloatNav`) |
+| `node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx` | `ToolRail` and `ToolRailSlot` |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` | the timeline |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | the `toolbar` and `canvasFooter` slots |
+| `node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx` | the transport (`AppFloatNav`) |
 | `src/editor/shell/tools/ToolDockEditor.jsx` | the Editor's dock |
 | `src/editor/shell/tools/ToolDockMonitor.jsx` | Monitor's dock |
 | `src/editor/labs/Transport.jsx` | Labs' transport and its extras |

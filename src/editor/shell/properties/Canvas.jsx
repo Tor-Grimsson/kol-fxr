@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button, ColorInputRow, FieldPair, ToggleCheckbox } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Button, ColorInputRow, FieldPair, LabeledControlSection, ToggleCheckbox } from '@kolkrabbi/kol-component'
 import { BLEND_MODES, effectDef, LAYER_EFFECTS, layerEffectsOf, makeEffect, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import RightRail from '../../ui/RightRail.jsx'
 import MenuBlendMode from '../../ui/MenuBlendMode.jsx'
@@ -74,7 +73,7 @@ function PageProperties() {
   const [painting, setPainting] = useState(false)
   return (
     <RightRail variant="editor">
-      <LabeledControlSection variant="kolbox" label="Page" end={(
+      <LabeledControlSection variant="editor" label="Page" end={(
         <span ref={styleRef} className="inline-flex"><Act icon="circles-grid" label="Styles" lit={picking} onClick={() => setPicking((o) => !o)} /></span>
       )}>
         <StylesPopover kind="color" anchor={styleAnchor} open={picking} onClose={() => setPicking(false)} current={pageStyle}
@@ -100,7 +99,7 @@ function PageProperties() {
           color={resolved?.toUpperCase()} opacity={alpha} onChange={({ value, opacity: o }) => write(withAlpha(value.toLowerCase(), o))} />
       </LabeledControlSection>
       {/* the file's styles (W7): its text and color styles, each opening its settings; the plus saves the page color */}
-      <LabeledControlSection variant="kolbox" label="Styles" end={pageStyles.end}>{pageStyles.body}</LabeledControlSection>
+      <LabeledControlSection variant="editor" label="Styles" end={pageStyles.end}>{pageStyles.body}</LabeledControlSection>
       <ExportSection page />
     </RightRail>
   )
@@ -182,7 +181,7 @@ function FrameProperties({ frame }) {
       <RightRail variant="editor" title="Frame">
         <PositionSection x={canvasX} y={canvasY} onX={(n) => setCanvasPos(n, canvasY)} onY={(n) => setCanvasPos(canvasX, n)} rotatable={false} alignReason={BUILT_IN} />
         <LayoutSection w={canvasW} h={canvasH} onW={(n) => setCanvasSize(size(n, canvasW), canvasH)} onH={(n) => setCanvasSize(canvasW, size(n, canvasH))} lockReason={BUILT_IN} />
-        <LabeledControlSection variant="kolbox" label="Fill" end={<Act icon="plus" label="Add fill" onClick={add} />}>
+        <LabeledControlSection variant="editor" label="Fill" end={<Act icon="plus" label="Add fill" onClick={add} />}>
           {fillShown != null && <ColorInputRow variant="kolbox" picker={PopoverSolid} label="Fill" value={shown(fillShown, palette) ?? fillShown} resolved={shown(fillShown, palette)} onChange={setFill} />}
         </LabeledControlSection>
         <TailSections />
@@ -207,7 +206,7 @@ function FrameProperties({ frame }) {
         const clip = (
           <div className="flex items-center gap-2" data-clip-content>
             <ToggleCheckbox variant="kolbox" checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
-            <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-text" onClick={() => set('clip', f.clip === false)}>Clip content</span>
+            <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-surface-on-primary" onClick={() => set('clip', f.clip === false)}>Clip content</span>
           </div>
         )
         return f.autoLayout
@@ -224,7 +223,7 @@ function FrameProperties({ frame }) {
         radius={radii ? f.radii[0] ?? 0 : r0} radii={radii ? f.radii : null}
         onRadius={(n) => (radii ? set('radii', [n, n, n, n]) : set('radius', n))}
         onRadii={(i, n) => { const next = radii ? [...f.radii] : [r0, r0, r0, r0]; next[i] = n; set('radii', next) }} />
-      <LabeledControlSection variant="kolbox" label="Fill" end={<><ColorStylesButton layers={[f]} slot={topSlot(f, 'fill')} value={valueAt(f, topSlot(f, 'fill'))} write={(_, patch) => edit.patch(patch)} /><Act icon="plus" label="Add fill" onClick={() => (fillShown != null ? set('fills', [...(f.fills ?? []), NEW_FILL]) : add())} /></>}>
+      <LabeledControlSection variant="editor" label="Fill" end={<><ColorStylesButton layers={[f]} slot={topSlot(f, 'fill')} value={valueAt(f, topSlot(f, 'fill'))} write={(_, patch) => edit.patch(patch)} /><Act icon="plus" label="Add fill" onClick={() => (fillShown != null ? set('fills', [...(f.fills ?? []), NEW_FILL]) : add())} /></>}>
         <PaintRows kind="Fill" rows={f.fills} palette={palette} onRows={(fills) => set('fills', fills)} layer={f} />
         {f.fillStyle && f.color != null && (
           <StyledSlot layer={f} slot="fill" hidden={!!f.fillHidden} write={edit.patch}
@@ -241,7 +240,7 @@ function FrameProperties({ frame }) {
               : <><Act icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? 'Show fill' : 'Hide fill'} onClick={hide} /><Act icon="minus" label="Remove fill" onClick={f.fills?.length ? () => edit.patch(promoteFill(f)) : remove} /></>} />
         )}
       </LabeledControlSection>
-      <LabeledControlSection variant="kolbox" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[f]} slot={topSlot(f, 'stroke')} value={valueAt(f, topSlot(f, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}<Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(f.strokes ?? []), NEW_STROKE] } : { stroke: f.stroke ?? 'palette:dark', strokeWidth: 1 })} /></>}>
+      <LabeledControlSection variant="editor" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[f]} slot={topSlot(f, 'stroke')} value={valueAt(f, topSlot(f, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}<Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(f.strokes ?? []), NEW_STROKE] } : { stroke: f.stroke ?? 'palette:dark', strokeWidth: 1 })} /></>}>
         {hasStroke && (
           <>
             <PaintRows kind="Stroke" rows={f.strokes} palette={palette} onRows={(strokes) => set('strokes', strokes)} layer={f} />
@@ -256,7 +255,7 @@ function FrameProperties({ frame }) {
           </>
         )}
       </LabeledControlSection>
-      <LabeledControlSection variant="kolbox" label="Effects" end={<span ref={fxPlusRef} className="inline-flex"><Act icon="plus" label="Add effect" lit={open === 'effects-menu'} onClick={() => toggle('effects-menu')} /></span>}>
+      <LabeledControlSection variant="editor" label="Effects" end={<span ref={fxPlusRef} className="inline-flex"><Act icon="plus" label="Add effect" lit={open === 'effects-menu'} onClick={() => toggle('effects-menu')} /></span>}>
         {effects.length > 0 && (
           <div className="flex flex-col gap-2">
             {effects.map((e) => {
@@ -270,7 +269,7 @@ function FrameProperties({ frame }) {
                     </>
                   )} first={(
                     <Button variant="field" onClick={() => toggle(`fx:${e.key}`)} pressed={open === `fx:${e.key}`} muted={!on}
-                      iconComponent={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-muted" />}>
+                      iconComponent={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-oq-64" />}>
                       {effectDef(e.id)?.label ?? e.id}
                     </Button>
                   )} />

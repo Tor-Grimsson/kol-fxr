@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { findLayerDeep, pathD, rowLabelForLayer, setHoverLayer, shapeOutlineD, useComposeState, useHoverLayer } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { openLayerMenu } from './LayerMenu.jsx'
-import { Button, IconToggle, Input, TreeRow } from '@kolkrabbi/kol-component'
+import { Button, LayerRow as KolLayerRow } from '@kolkrabbi/kol-component'
 import { isTyping, matchCombo } from '../../state/keymap.js'
 
 /* The Layers list (round 4, W1), the real LayerStack's behaviour (design-editor compose/LayerStackView.jsx) on kolbox's
@@ -45,94 +45,39 @@ function OutlineGlyph({ layer, d, className = '' }) {
   )
 }
 
-/* the eye and the lock: KOL's IconToggle at 20 in the 24 row, 12 glyphs as the real toggles */
-function Toggle({ icon, label, pinned, on, onClick }) {
-  return <IconToggle size="2xs" tone="accent" icon={icon} label={label} pressed={!!on} onClick={onClick} className={pinned ? 'focus-visible:opacity-100' : 'opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'} />
-}
-
+/* a layer's row is KOL's LayerRow (kol-component 0.429.0): rename in place, the drop marks, the tint, the eye and the lock
+   are its own; fxr gives it the layer, the compose store, the hover store and the drag. fxr's row is in
+   `_local/retired/102-fxr-48-to-kol/`. */
 function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, drag, drop }) {
   const { select, toggleSelection, toggleLayer, toggleLayerLock, updateLayer } = useComposeState()
-  const [renaming, setRenaming] = useState(false)
-  const cancel = useRef(false)
-  const hidden = layer.visible === false
-  const hovered = useHoverLayer() === layer.id && !selected
   const outline = outlineOf(layer)
-  const commit = (value) => {
-    if (!cancel.current) updateLayer(layer.id, { name: value.trim() || null })
-    cancel.current = false
-    setRenaming(false)
-  }
   return (
-    <div
+    <KolLayerRow
       data-layer-id={layer.id}
       data-layers-row={layer.id}
-      onPointerDown={renaming ? undefined : (e) => drag.down(e, layer.id)}
       onClickCapture={drag.swallowClick}
+      name={layer.name ?? ''}
+      placeholder={rowLabelForLayer({ ...layer, name: null })}
+      icon={iconFor(layer)}
+      glyph={outline ? <OutlineGlyph layer={layer} d={outline} /> : undefined}
+      depth={depth}
+      selected={selected}
+      tinted={tinted && !selected}
+      visible={layer.visible !== false}
+      onToggleVisible={() => toggleLayer(layer.id)}
+      locked={!!layer.locked}
+      onToggleLock={() => toggleLayerLock(layer.id)}
+      expanded={open}
+      onToggle={onToggle}
+      onRename={(v) => updateLayer(layer.id, { name: v || null })}
+      hovered={useHoverLayer() === layer.id && !selected}
+      onHover={(on) => setHoverLayer(on ? layer.id : null)}
+      drop={drop ?? undefined}
+      dragging={drag.dragging === layer.id}
+      onPointerDown={(e) => drag.down(e, layer.id)}
       onContextMenu={(e) => { e.preventDefault(); openLayerMenu(layer.id, e.clientX, e.clientY) }}
-      onPointerEnter={() => setHoverLayer(layer.id)}
-      onPointerLeave={() => setHoverLayer(null)}
-      data-hover={hovered || undefined}
-      className={`group/row relative rounded-control ${tinted && !selected ? 'rounded-none! bg-(--fxr-layer-tint) shadow-[0_-8px_0_var(--fxr-layer-tint)]' : ''} ${drag.dragging === layer.id ? 'opacity-40' : ''}
-        ${drop === 'above' ? 'before:absolute before:inset-x-1 before:-top-px before:z-10 before:h-0.5 before:bg-accent' : ''}
-        ${drop === 'below' ? 'after:absolute after:inset-x-1 after:-bottom-px after:z-10 after:h-0.5 after:bg-accent' : ''}
-        ${drop === 'into' ? 'outline-1 -outline-offset-1 outline-accent outline-solid' : ''}`}
-    >
-      {renaming ? (
-        /* the field in the row's own place: the lead kept, the name a field; its keys stop here (no tool key, no
-           canvas verb sees them) */
-        <div className="flex h-6 items-center gap-2 rounded-control bg-field pr-2" style={{ paddingLeft: `calc(var(--kol-spacing-1) + ${depth} * var(--spacing-6))` }}>
-          <span className="relative h-4 w-8 shrink-0">{outline ? <OutlineGlyph layer={layer} d={outline} className="absolute top-0 right-0" /> : <Icon name={iconFor(layer)} className="absolute top-0 right-0" />}</span>
-          <Input
-            variant="bare"
-            autoFocus
-            aria-label="Layer name"
-            defaultValue={layer.name ?? ''}
-            placeholder={rowLabelForLayer({ ...layer, name: null })}
-            onFocus={(e) => e.target.select()}
-            onBlur={(e) => commit(e.target.value)}
-            onKeyDown={(e) => {
-              e.stopPropagation()
-              if (e.key === 'Enter') e.currentTarget.blur()
-              else if (e.key === 'Escape') { cancel.current = true; e.currentTarget.blur() }
-            }}
-            className="min-w-0 flex-1 text-section text-text"
-            inputClassName="placeholder:text-muted"
-          />
-        </div>
-      ) : (
-        <TreeRow
-          list
-          tree
-          icon={outline ? undefined : iconFor(layer)}
-          label={rowLabelForLayer(layer)}
-          depth={depth}
-          expanded={open}
-          onToggle={onToggle}
-          active={selected}
-          dimmed={hidden}
-          /* audit 2026-12-03 (images 18, 20, 26, re-measured antialiased): the name at KOL's row weight (450, also the
-             selected one's), the selected row Figma's selected fill (59 67 94; `--fxr-accent-selected` 57 67 96), its
-             bottom square when its open children carry the tint below it */
-          className={`h-6! [--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)] [--kol-tree-row-field:var(--fxr-accent-selected)] ${selected && open ? 'rounded-b-none!' : ''} ${hovered ? 'bg-field' : ''}`}
-          style={{ paddingLeft: `calc(${depth} * var(--kol-spacing-6))` }}
-          onClick={(e) => (e.shiftKey || e.metaKey ? toggleSelection(layer.id) : select(layer.id))}
-          onDoubleClick={() => setRenaming(true)}
-          trailing={<span className="w-10 shrink-0" />}
-        />
-      )}
-      {!renaming && outline && (
-        /* the glyph in TreeRow's type place: the lead (36 wide, the 16 glyph at its right) after the row's indent */
-        <span className={`pointer-events-none absolute top-1 ${selected ? 'text-text' : 'text-oq-48'} ${hidden ? 'opacity-40' : ''}`} style={{ left: `calc(${depth} * var(--kol-spacing-6) + 20px)` }}>
-          <OutlineGlyph layer={layer} d={outline} />
-        </span>
-      )}
-      {!renaming && (
-        <span className="absolute inset-y-0 right-0.5 flex items-center">
-          <Toggle icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? 'Show' : 'Hide'} on={false} pinned={hidden} onClick={() => toggleLayer(layer.id)} />
-          <Toggle icon={layer.locked ? 'lock' : 'unlock'} label={layer.locked ? 'Unlock' : 'Lock'} on={!!layer.locked} pinned={!!layer.locked} onClick={() => toggleLayerLock(layer.id)} />
-        </span>
-      )}
-    </div>
+      onClick={(e) => (e.shiftKey || e.metaKey ? toggleSelection(layer.id) : select(layer.id))}
+    />
   )
 }
 
@@ -295,10 +240,10 @@ export default function LayersList({ iconFor }) {
     /* audit 2026-12-03 (6.4, images 20, 26): a parent's chevron shows at rest, as Figma's; every row under the selected
        one, its children's children too (plan 94 2.2), carries Figma's lighter tint (52 57 76: the selected fill at 60% on the rail), unbroken through the 8 between
        rows (each tinted row's shadow fills the gap above it) */
-    <div ref={listRef} className="flex flex-col gap-2 px-2 pt-1 [--fxr-layer-tint:color-mix(in_srgb,var(--fxr-accent-selected)_60%,transparent)]" data-layers-list>
+    <div ref={listRef} className="flex flex-col gap-2 px-2 pt-1" data-layers-list>
       {list}
       {picked.length >= 2 && (
-        <div className="relative mt-3 pt-3 before:absolute before:-inset-x-4 before:top-0 before:h-px before:bg-border">
+        <div className="relative mt-3 pt-3 before:absolute before:-inset-x-4 before:top-0 before:h-px before:bg-ui-line">
           <Button variant="kolbox" iconLeft="layers" onClick={() => groupLayers(picked)}>Group {picked.length}</Button>
         </div>
       )}

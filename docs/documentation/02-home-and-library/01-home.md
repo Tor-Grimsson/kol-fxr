@@ -21,7 +21,7 @@ sources:
   - src/editor/pages/Home.jsx
   - src/editor/files/kindIcon.js
   - src/editor/ui/HomeRail.jsx
-  - src/editor/ui/FileCard.jsx
+  - node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx
   - src/editor/home/liveCovers.js
   - src/editor/home/docCover.js
   - src/editor/home/samples.js
@@ -197,7 +197,7 @@ Keys: left and right arrows step, Enter opens the centre card, Escape goes back 
 
 The landing page is `src/landing/Landing.jsx` and the door before it `src/landing/boot.js`, loaded by `src/main.jsx`; see [[../01-frame/01-app-strip-and-addresses|switcher and addresses]] for the rule and the demo's sandbox. Home at the plain address: `KolboxView.jsx` routes an empty hash to `/home` and `tidy()` writes `#/home` back as the plain address.
 
-The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monitor`, `write`, `type` and `tune`. The stored vector cover is `coverSvg`, captured for the Editor by `src/editor/compose/useComposeFile.js`; the stored raster is `thumb`. The card is `src/editor/ui/FileCard.jsx`. The download is `<name>.kol.json`. `?open=<id>` is read once on mount. The screen is `src/editor/pages/Home.jsx`.
+The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monitor`, `write`, `type` and `tune`. The stored vector cover is `coverSvg`, captured for the Editor by `src/editor/compose/useComposeFile.js`; the stored raster is `thumb`. The card is `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx`. The download is `<name>.kol.json`. `?open=<id>` is read once on mount. The screen is `src/editor/pages/Home.jsx`.
 
 ### Code map
 
@@ -206,8 +206,8 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
 | `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
 | `src/editor/ui/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
-| `src/editor/ui/FileCard.jsx` | The card |
-| `src/editor/layout/Table.jsx` | The list view |
+| `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
+| `src/editor/layout/Table.jsx` | The list view: KOL's `FileTable`, a file's kind drawn as its colour tile |
 | `src/editor/home/RailFile.jsx` | The file rail Settings opens |
 | `src/editor/home/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions |
 | `src/editor/home/samples.js` | The 14 example files seeded once |

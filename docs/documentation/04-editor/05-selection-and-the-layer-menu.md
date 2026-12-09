@@ -106,4 +106,4 @@ The one menu host is `LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`.
 | `src/editor/compose/snap.js` | Snap targets and the 6 px threshold |
 | `src/editor/compose/clipboard.js` | The in-app clipboard |
 | `src/editor/shell/layers/LayerMenu.jsx` | `useRows` (every row), `LayerMenuHost`, Copy and Paste properties, Copy as SVG |
-| `src/editor/shell/layers/LayersList.jsx` | Row click, rename, drag |
+| `src/editor/shell/layers/LayersList.jsx` | Row click and drag; each row is kol-component's `LayerRow` (rename in place, eye, lock, drop marks) |

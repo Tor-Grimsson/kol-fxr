@@ -11,8 +11,7 @@ import KineticBody from '../../labs/Kinetic.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import { ParamList } from '../../labs/Params.jsx'
 import PatternSurface from './Pattern.jsx'
-import { Button, Dropdown, FieldPair, LabeledControl, Slider, TabsRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Button, Dropdown, FieldPair, LabeledControl, LabeledControlSection, Slider, TabsRow } from '@kolkrabbi/kol-component'
 
 /* The selected layer's Parameters (the real ParametersPanel, round 3, 2.1) and the type's own inspector panes (the real
    LayerInspector's Image, Path, Parameters and Group). For the layers that keep tabs (paramTabs) the rail's tabs are the
@@ -64,18 +63,18 @@ export function TypePanes({ layer, edit, onParams }) {
     <>
       {layer.type === 'photo' && <ImageSource layer={layer} patch={edit.patch} />}
       {layer.type === 'path' && (
-        <LabeledControlSection variant="kolbox" label="Path">
+        <LabeledControlSection variant="editor" label="Path">
           <TabsRow variant="kolbox" className="w-full" tabs={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} value={layer.closed ? 'closed' : 'open'} onChange={(v) => edit.setProp('closed', v === 'closed')} />
         </LabeledControlSection>
       )}
       {label && (
-        <LabeledControlSection variant="kolbox" label="Parameters">
+        <LabeledControlSection variant="editor" label="Parameters">
           <Button variant="kolbox" className="w-full" aria-label={layer.type === 'pattern' ? 'Open the Pattern tab' : 'Open the Parameters tab'} onClick={onParams}>{label(layer)}</Button>
         </LabeledControlSection>
       )}
       {layer.type === 'group' && (
-        <LabeledControlSection variant="kolbox" label="Group">
-          <LabeledControl variant="kolbox" horizontal label="Children"><span className="font-mono text-value text-text">{kids} layer{kids === 1 ? '' : 's'}</span></LabeledControl>
+        <LabeledControlSection variant="editor" label="Group">
+          <LabeledControl variant="kolbox" horizontal label="Children"><span className="font-mono text-value text-surface-on-primary">{kids} layer{kids === 1 ? '' : 's'}</span></LabeledControl>
           <Button variant="kolbox" className="w-full" onClick={() => ungroupLayer(layer.id)}>Ungroup</Button>
         </LabeledControlSection>
       )}
@@ -94,7 +93,7 @@ function ImageSource({ layer, patch }) {
     stillToDataUrl(file).then((src) => patch({ src, srcType: 'image' }))
   }
   return (
-    <LabeledControlSection variant="kolbox" label="Image">
+    <LabeledControlSection variant="editor" label="Image">
       <input ref={fileRef} type="file" accept="image/*" onChange={onPick} className="hidden" />
       {layer.src && (layer.srcType === 'video'
         ? <video src={layer.src} muted preload="metadata" aria-label="Video preview" className="aspect-video w-full rounded-well" style={{ objectFit: layer.fit ?? 'cover' }} />
@@ -140,7 +139,7 @@ export function ParametersBody({ layer, tab, edit, fill = false }) {
     case 'repeat':
       /* the generator window opens on the real mechanism: generate/store's editLayer, as the real Parameters tab fires it */
       return (
-        <LabeledControlSection variant="kolbox">
+        <LabeledControlSection variant="editor">
           <Button variant="kolbox" className="w-full" onClick={() => editLayer(layer.type, layer)}>{layer.type === 'generate' ? 'Generate settings…' : 'Repeat settings…'}</Button>
           <Button variant="kolbox" className="w-full" onClick={() => (layer.type === 'generate' ? flattenGenerate : flattenRepeat)(layer.id)}>Expand</Button>
         </LabeledControlSection>
@@ -166,7 +165,7 @@ function TextActions({ layer }) {
   }
   if (!specs.length && !isOutlineFamily(layerFamily(layer))) return null
   return (
-    <LabeledControlSection variant="kolbox">
+    <LabeledControlSection variant="editor">
       {specs.length > 0 && (
         <LabeledControl variant="kolbox" horizontal label="Apply saved spec">
           <Dropdown variant="kolbox" ariaLabel="Apply saved spec" className="min-w-0 flex-1" value="" onChange={pick}
@@ -194,7 +193,7 @@ function PatternActions({ layer, fill }) {
   }
   if (fill && !patterns.length) return null
   return (
-    <LabeledControlSection variant="kolbox">
+    <LabeledControlSection variant="editor">
       {patterns.length > 0 && (
         <LabeledControl variant="kolbox" horizontal label="Apply saved pattern">
           <Dropdown variant="kolbox" ariaLabel="Apply saved pattern" className="min-w-0 flex-1" value="" onChange={pick}
@@ -211,7 +210,7 @@ function PatternActions({ layer, fill }) {
 const AXIS_CURVE_OPTIONS = CURVE_OPTIONS.map((o) => (o.value === 'custom' ? { ...o, label: 'Custom' } : o))
 export function MorphSettings({ layer, setProp }) {
   const family = layerFamily(layer)
-  if (!isOutlineFamily(family)) return <p className="text-help text-muted">Morph needs an outline font — switch the Family to Inter or Malromur.</p>
+  if (!isOutlineFamily(family)) return <p className="text-help text-oq-64">Morph needs an outline font — switch the Family to Inter or Malromur.</p>
   const mode = layer.axisMode ?? 'morph'
   const range = weightRange(family)
   const blend = TEXT_SCHEMA.find((p) => p.key === 'axisBlend')
@@ -242,7 +241,7 @@ export function MorphSettings({ layer, setProp }) {
       {mode === 'morph' && (layer.axisCurve ?? 'flat') === 'custom' && [cp('P1 X', 'curveCp1', 'x'), cp('P1 Y', 'curveCp1', 'y'), cp('P2 X', 'curveCp2', 'x'), cp('P2 Y', 'curveCp2', 'y')]}
       <LabeledControl variant="kolbox" horizontal label={mode === 'random' ? 'Seed' : 'Blend'}>
         {isBinding(layer.axisBlend)
-          ? <span className="text-help text-muted italic">animated</span>
+          ? <span className="text-help text-oq-64 italic">animated</span>
           : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)} />}
       </LabeledControl>
     </>

@@ -1,12 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
-import MobileScreen from '../MobileScreen.jsx'
-import MobileNavBar from '../MobileNavBar.jsx'
-import MobileProfileRow from '../MobileProfileRow.jsx'
-import MobileSectionHeader from '../MobileSectionHeader.jsx'
-import MobileSettingsRow from '../MobileSettingsRow.jsx'
-import MobileSwitch from '../MobileSwitch.jsx'
-import MobileChoice from '../MobileChoice.jsx'
-import ButtonMobile from '../ButtonMobile.jsx'
+import { useEffect, useRef, useState } from 'react'
+import { Button, Dropdown, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { MobileSettingsRow, ScreenSettings as KolScreenSettings } from '@kolkrabbi/kol-shell'
 import { PhoneControls, useHubSections } from '../../shell/windows/WindowSettings.jsx'
 import { inviteFromRequest, listInviteRequests, mintInvite, updateAccount, useAccount } from '../../library/libraryApi.js'
 
@@ -14,12 +8,18 @@ import { inviteFromRequest, listInviteRequests, mintInvite, updateAccount, useAc
    account (MobileProfileRow, or Not signed in), then the desktop Settings' own sections in its order (the same list,
    WindowSettings useHubSections), each a MobileSectionHeader over MobileSettingsRow, the control at the right; the
    account's rows last, as drawn: the desktop's Profile and Invites rows, signed in only. Done closes it, back to the
-   screen it was opened from. `tab` 'invites' (the file view's Invite) opens it on the account's rows. */
+   screen it was opened from. `tab` 'invites' (the file view's Invite) opens it on the account's rows.
+   The screen is kol-shell's `ScreenSettings` (fxr-48); this file keeps the sections, the account and its rows, and hands
+   the rows KOL's controls at the finger's size. fxr's screen is in `_local/retired/102-fxr-48-to-kol/`. */
 
-/* every control is a phone part (44 high to the finger): the sections' through PhoneControls, the account's below */
-const CONTROLS = { Switch: MobileSwitch, Choice: MobileChoice }
-const FIELD = 'h-11 w-44 min-w-0 rounded-[10px] bg-(--kol-oq-08) px-3 text-[15px] leading-[18px] text-text outline-none'
-const Press = (props) => <ButtonMobile variant="tonal" className="text-[15px]!" {...props} />
+/* every control is KOL's at the finger's size: the sections' through PhoneControls, the account's below */
+const opts = (options) => options.map((o) => (typeof o === 'object' ? o : { value: o, label: String(o) }))
+const CONTROLS = {
+  Switch: ({ label, on, onChange, disabled }) => <ToggleSwitch size="touch" aria-label={label} checked={on} onChange={onChange} disabled={disabled} />,
+  Choice: ({ label, options, value, onChange }) => { const list = opts(options); return <Dropdown ariaLabel={label} options={list} value={value} onChange={(v) => onChange?.(list.find((o) => String(o.value) === String(v))?.value ?? v)} /> },
+}
+const FIELD = 'h-11 w-44 min-w-0 rounded-[10px] bg-(--kol-oq-08) px-3 text-[15px] leading-[18px] text-surface-on-primary outline-none'
+const Press = (props) => <Button size="lg" {...props} />
 
 /* a picked photo → a 256 square webp (the desktop Profile's own) */
 function toAvatar(file) {
@@ -63,7 +63,7 @@ function AccountRows({ account }) {
       <MobileSettingsRow label="Name">
         <input aria-label="Name" className={FIELD} value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
       </MobileSettingsRow>
-      <MobileSettingsRow label="Email"><span className="truncate text-[15px] leading-[18px] text-muted">{account.email}</span></MobileSettingsRow>
+      <MobileSettingsRow label="Email"><span className="truncate text-[15px] leading-[18px] text-oq-64">{account.email}</span></MobileSettingsRow>
       <MobileSettingsRow label="Invite"><Press onClick={() => run(async () => setLink((await mintInvite()).url))}>New invite link</Press></MobileSettingsRow>
       {link && <MobileSettingsRow label="Link">{linkField(link)}</MobileSettingsRow>}
       {requests.map((r) => (
@@ -71,7 +71,7 @@ function AccountRows({ account }) {
           {links[r.id] ? linkField(links[r.id]) : <Press onClick={() => run(async () => { const l = await inviteFromRequest(r.id); setLinks((m) => ({ ...m, [r.id]: l.url })) })}>Invite</Press>}
         </MobileSettingsRow>
       ))}
-      {error && <p className="m-0 text-[13px] leading-[16px] text-error" role="alert">{error}</p>}
+      {error && <p className="m-0 text-[13px] leading-[16px] text-ui-error" role="alert">{error}</p>}
     </>
   )
 }
@@ -79,36 +79,12 @@ function AccountRows({ account }) {
 export default function ScreenSettings({ onClose, tab }) {
   const account = useAccount()
   const sections = useHubSections()
-  const accountRef = useRef(null)
-  useEffect(() => { if (tab === 'invites') accountRef.current?.scrollIntoView() }, [tab])
+  /* with an account, to its rows; signed out, fxr's sign-in (the shell's own event, app/SettingsHost) */
+  const onProfile = (rows) => (account ? rows?.scrollIntoView({ behavior: 'smooth' }) : window.dispatchEvent(new CustomEvent('kolbox:sign-in', { detail: {} })))
   return (
-    <MobileScreen className="z-50" data-screen="settings">
-      <div className="absolute inset-0 flex flex-col">
-        <div className="mt-px shrink-0"><MobileNavBar title="Settings" onDone={onClose} /></div>
-        <div className="min-h-0 flex-1 overflow-y-auto pb-8" data-mobile-scroll>
-          <div className="mt-[27px] pr-[17px] pl-5">
-            <MobileProfileRow name={account ? account.name || account.email : 'Not signed in'} email={account?.email} initial={(account?.name || account?.email)?.[0]?.toUpperCase()} picture={account?.avatar}
-              /* with an account, to its rows; signed out, fxr's sign-in (the shell's own event, app/SettingsHost) */
-              onClick={() => (account ? accountRef.current?.scrollIntoView({ behavior: 'smooth' }) : window.dispatchEvent(new CustomEvent('kolbox:sign-in', { detail: {} })))} />
-          </div>
-          <PhoneControls.Provider value={CONTROLS}>
-          {sections.map(([title, rows]) => (
-            <section key={title} className="mt-[37px] flex flex-col gap-4" data-settings-section={title}>
-              <div className="pl-4"><MobileSectionHeader large>{title}</MobileSectionHeader></div>
-              <div className="flex flex-col gap-4 pr-[17px] pl-[33px]">
-                {rows.map(([label, control]) => <Fragment key={label}><MobileSettingsRow label={label}>{control}</MobileSettingsRow></Fragment>)}
-              </div>
-            </section>
-          ))}
-          </PhoneControls.Provider>
-          {account && (
-            <section ref={accountRef} className="mt-[37px] flex flex-col gap-4" data-settings-section="Account">
-              <div className="pl-4"><MobileSectionHeader large>Account</MobileSectionHeader></div>
-              <div className="flex flex-col gap-4 pr-[17px] pl-[33px]"><AccountRows account={account} /></div>
-            </section>
-          )}
-        </div>
-      </div>
-    </MobileScreen>
+    <PhoneControls.Provider value={CONTROLS}>
+      <KolScreenSettings account={account} sections={sections} accountRows={account && <AccountRows account={account} />}
+        onClose={onClose} onProfile={onProfile} toAccount={tab === 'invites'} />
+    </PhoneControls.Provider>
   )
 }

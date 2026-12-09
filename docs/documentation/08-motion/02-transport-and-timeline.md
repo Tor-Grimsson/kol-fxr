@@ -17,8 +17,8 @@ verified: 2026-11-29
 sources:
   - src/editor/params/transport.js
   - src/editor/params/clock.js
-  - src/editor/nav/Transport.jsx
-  - src/editor/shell/frame/TimelineDock.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx
   - src/editor/pages/Editor.jsx
   - src/editor/pages/Morph.jsx
   - src/editor/pages/Labs.jsx
@@ -30,7 +30,7 @@ sources:
   - src/editor/params/Timeline.jsx
   - src/editor/state/keymap.js
   - src/editor/shell/Canvas.jsx
-  - src/editor/shell/CanvasView.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx
   - src/editor/shell/export/render.js
 covers:
   - the transport bar, each control, its key, the loop length and its default
@@ -152,7 +152,7 @@ A render drives the transport frame by frame. The clock steps exactly one frame 
 
 ### The bar, as built
 
-`AppFloatNav` in `src/editor/nav/Transport.jsx`. In the Editor Space is handled in `src/editor/shell/CanvasView.jsx` (`onSpaceTap` set in `src/editor/shell/Canvas.jsx`); in Labs and Morph in `src/editor/pages/Labs.jsx` and `src/editor/pages/Morph.jsx`.
+`AppFloatNav` in `node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx`. In the Editor Space is handled in `node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx` (`onSpaceTap` set in `src/editor/shell/Canvas.jsx`); in Labs and Morph in `src/editor/pages/Labs.jsx` and `src/editor/pages/Morph.jsx`.
 
 ### Where each is mounted, as built
 
@@ -168,7 +168,7 @@ The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a laye
 
 ### The dock, as built
 
-`TimelineDock` in `src/editor/shell/frame/TimelineDock.jsx`. A track is read by `layerTracks` in `src/editor/params/resolve.js`.
+`TimelineDock` in `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx`. A track is read by `layerTracks` in `src/editor/params/resolve.js`.
 
 ### The reset, as built
 
@@ -186,12 +186,12 @@ The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a laye
 |---|---|
 | `src/editor/params/transport.js` | The clock, its hooks, the epoch, the pointer inputs, `renderSteps` |
 | `src/editor/params/clock.js` | The time source: `now`, `dt`, `frame`, and the render's `beginRender`, `step`, `endRender` |
-| `src/editor/nav/Transport.jsx` | The transport bar |
-| `src/editor/shell/frame/TimelineDock.jsx` | The timeline dock |
+| `node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx` | The transport bar |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` | The timeline dock |
 | `src/editor/labs/Transport.jsx` | Labs' bar and `useClock`, the clock as the screens read it |
 | `src/editor/pages/Editor.jsx` | `EditorTimeline`: the dock fed with the layers, and the bar over it |
 | `src/editor/pages/Morph.jsx` | The Morph dock and the bar that stands in while it is hidden |
-| `src/editor/randomiser/RailRandomiser.jsx` | The Randomiser's transport row and loop chips |
+| `src/editor/randomiser/RailRandomiser.jsx` | The Randomiser's clock (`useClock`) handed to KOL's `RailRandomiser`, which draws the transport row and loop chips |
 | `src/typelab/TypeScreen.jsx` | Type's own clock, bar and dock in Animate |
 | `src/editor/params/timelinePinned.js` | The pin, stored and shared |
 | `src/editor/params/Timeline.jsx` | `useTimelineUp`, the gate |

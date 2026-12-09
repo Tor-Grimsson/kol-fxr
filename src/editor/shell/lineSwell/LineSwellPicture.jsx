@@ -29,7 +29,7 @@ export default function LineSwellPicture({ form, values, className = '' }) {
     return () => { live = false }
   }, [form, values])
   return (
-    <svg viewBox="0 0 1200 800" aria-hidden className={`block w-full rounded-control bg-field text-text ${className}`}>
+    <svg viewBox="0 0 1200 800" aria-hidden className={`block w-full rounded-control bg-ui-field text-surface-on-primary ${className}`}>
       {v && <g transform={v.rot}><path d={v.d} fill="currentColor" /></g>}
     </svg>
   )

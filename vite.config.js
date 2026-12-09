@@ -60,6 +60,8 @@ export default defineConfig({
       '@kolkrabbi/kol-framework',
       '@kolkrabbi/kol-brand',
       '@kolkrabbi/kol-theme',
+      /* raw source like the rest (ticket SettingsWindowFromKol): pre-bundled it would carry its own kol-component */
+      '@kolkrabbi/kol-shell',
     ],
     include: [
       '@kolkrabbi/kol-component > react-syntax-highlighter',

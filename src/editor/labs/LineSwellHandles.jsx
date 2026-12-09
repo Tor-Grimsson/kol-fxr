@@ -70,7 +70,7 @@ export default function LineSwellHandles({ layerId, form, values, onValues, targ
     const p = drag?.id === h.id && drag.pointer ? drag.pointer : at(h.x, h.y)
     return (
       <span key={h.id} data-line-swell-handle={h.id} data-layer-id={layerId} role="slider" aria-label={h.id} tabIndex={-1}
-        className="fixed z-30 size-3 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-full bg-accent shadow active:cursor-grabbing"
+        className="fixed z-30 size-3 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-full bg-accent-primary shadow active:cursor-grabbing"
         style={{ left: p.left, top: p.top }}
         onPointerDown={(e) => {
           e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId)

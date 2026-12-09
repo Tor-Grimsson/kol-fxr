@@ -3,9 +3,7 @@ import ExportSection from './Export.jsx'
 import { Act, Dim, Field, HeadAct, HeadSplit, ModeField, shown, useBeside } from './parts.jsx'
 import { useComposeState } from '../engine.js'
 import { StyledSlot } from './Styles.jsx'
-import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
-import AlignmentGrid from './AlignmentGrid.jsx'
+import { AlignmentGrid, Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, LabeledControlSection } from '@kolkrabbi/kol-component'
 import PopoverPaint, { paintKindOf } from '../../ui/PopoverPaint.jsx'
 import { paintAt } from '../../compose/paintSlot'
 import { paintBackground } from '../../compose/paintFill'
@@ -23,7 +21,7 @@ const ALIGN_V = [['start', 'align-vertical-top-solid', 'Align top'], ['center', 
 /* AlignmentRow (Figma 27:9345): the package's AlignmentGrid in its kolbox look, the two strips each filling its cell */
 const ALIGN_ITEMS = [...ALIGN_H.map(([mode, icon, title]) => ({ axis: 'h', mode, icon, title })), ...ALIGN_V.map(([mode, icon, title]) => ({ axis: 'v', mode, icon, title }))]
 export function AlignmentRow({ onAlign, reason }) {
-  const grid = <AlignmentGrid variant="kolbox" items={ALIGN_ITEMS} onAlign={onAlign}/>
+  const grid = <AlignmentGrid layout="strips" items={ALIGN_ITEMS} onAlign={onAlign}/>
   return reason || !onAlign ? <Dim reason={reason ?? 'Nothing to align to'}>{grid}</Dim> : grid
 }
 
@@ -38,7 +36,7 @@ export function PositionSection({ x, y, rotation = 0, onX, onY, onRotation, onAl
     { icon: 'flip-vertical', ariaLabel: 'Flip vertical', pressed: flipY, onPress: () => onFlip?.('v') },
   ]
   return (
-    <LabeledControlSection variant="kolbox" label="Position">
+    <LabeledControlSection variant="editor" label="Position">
       {alignable && <AlignmentRow onAlign={onAlign} reason={alignReason} />}
       <FieldPair variant="kolbox"
         first={<Field lead="X" aria-label="X position" value={Math.round(x ?? 0)} onCommit={(n) => onX(Math.round(n))} />}
@@ -66,7 +64,7 @@ export function SizeRow({ w, h, onW, onH, sizing, trailing }) {
 }
 export function LayoutSection({ w, h, onW, onH, locked = false, onLock, lockReason, sizing, children }) {
   return (
-    <LabeledControlSection variant="kolbox" label="Layout">
+    <LabeledControlSection variant="editor" label="Layout">
       <SizeRow w={w} h={h} onW={onW} onH={onH} sizing={sizing}
         trailing={<Act icon="expand" label="Constrain proportions" lit={locked} onClick={onLock} reason={onLock ? undefined : lockReason ?? 'This layer has no size to keep'} />} />
       {children}
@@ -86,7 +84,7 @@ export function AppearanceSection({ visible = true, onVisible, blendRef, blendLi
   const cornerField = ([i, icon, label]) => <Field icon={icon} aria-label={label} value={corner(i)} onCommit={(n) => onRadii?.(i, Math.max(0, Math.round(n)))} />
   const radiusField = <Field icon="corner-independent" aria-label="Corner radius" value={mixed ? '' : Math.round(radius)} placeholder={mixed ? 'Mixed' : undefined} onCommit={(n) => onRadius?.(Math.max(0, Math.round(n)))} disabled={!onRadius} />
   return (
-    <LabeledControlSection variant="kolbox"
+    <LabeledControlSection variant="editor"
       label="Appearance"
       end={(
         <>

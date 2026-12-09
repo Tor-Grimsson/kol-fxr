@@ -12,7 +12,7 @@ import { pointAnchor } from './layers/LayerMenu.jsx'
 import { editContentAll } from './generate/GeneratorWindow.jsx'
 import ContentScopeAll from './generate/ContentScopeAll.jsx'
 import { pickMedia } from './windows/WindowMediaPicker.jsx'
-import { Menu } from '@kolkrabbi/kol-component'
+import { LabeledControlSection, Menu } from '@kolkrabbi/kol-component'
 import { paramTab } from '../labs/engine.js'
 import { FX_TABS, StageHead, StageRolls } from './properties/Effects.jsx'
 import { SweepStack } from '../labs/Parts.jsx'
@@ -45,7 +45,6 @@ import LineSwellSettings from './lineSwell/LineSwellSettings.jsx'
 import LineSwellHandles from '../labs/LineSwellHandles.jsx'
 import { lineSwellLabel, valuesOn, SPEC as LINE_SWELL } from '../../generate/lineSwell/index.js'
 import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
 
 /* RightRail editor (his design 149:26890, W19.1): with a layer selected, the header (its name; Use
    as mask, the boolean operation and its chevron, Edit object), then Position, Layout, Appearance, Fill, Stroke,
@@ -104,7 +103,7 @@ export function EffectRow({ rowRef, icon, label, on, lit, onOpen, onEye, onRemov
         </>
       )} first={(
       <Button variant="field" onClick={onOpen} disabled={!onOpen} pressed={lit} muted={!on}
-        iconComponent={icon ? <Icon name={icon} className="text-muted" /> : <span className="size-4 shrink-0" />}>
+        iconComponent={icon ? <Icon name={icon} className="text-oq-64" /> : <span className="size-4 shrink-0" />}>
         {label}
       </Button>
       )} />
@@ -151,7 +150,7 @@ export default function Properties() {
   }, [none, canvas])
   if (multi) return <MultiProperties ids={ids} />
   if (none && hint) {
-    return <RightRail variant="editor"><LabeledControlSection variant="kolbox"><p className="text-help text-muted" data-rail-hint>{hint}</p></LabeledControlSection></RightRail>
+    return <RightRail variant="editor"><LabeledControlSection variant="editor"><p className="text-help text-oq-64" data-rail-hint>{hint}</p></LabeledControlSection></RightRail>
   }
   if (!layer) return <CanvasProperties frame={canvas} />
   /* a frame is a layer you draw (C1): its own inspector, the one the built-in frame had */
@@ -298,7 +297,7 @@ const sameLists = (ls, slot) => ls.every((l) => listKey(l, slot) === listKey(ls[
 const FILL_REPLACE = { color: NEW_FILL.color, fillOpacity: 1, fillHidden: false, fillStyle: undefined, fill: null, fills: [] }
 const strokeReplace = (l) => ({ stroke: NEW_STROKE.color, strokeOpacity: 1, strokeHidden: false, strokeStyle: undefined, strokes: [], strokeWidth: (l.strokeWidth ?? 0) > 0 ? l.strokeWidth : 1 })
 /* Figma's words where the layers' rows differ */
-const MixedContent = () => <p data-mixed-content className="text-help text-muted">Click + to replace mixed content</p>
+const MixedContent = () => <p data-mixed-content className="text-help text-oq-64">Click + to replace mixed content</p>
 function MultiProperties({ ids }) {
   const state = useComposeState()
   const { layers, palette, groupLayers, updateLayer, alignSelected, booleanSelected, beginTransaction, commitTransaction, addFilter, addContent } = state
@@ -445,7 +444,7 @@ function MultiProperties({ ids }) {
         </span>
       )}
     >
-      <LabeledControlSection variant="kolbox" label="Position">
+      <LabeledControlSection variant="editor" label="Position">
         <AlignmentRow onAlign={alignSelected} />
         <FieldPair variant="kolbox"
           first={<Field lead="X" aria-label="X position" {...num((l) => l.x)} onCommit={(n) => writeAll({ x: Math.round(n) })} />}
@@ -463,7 +462,7 @@ function MultiProperties({ ids }) {
           })()}
         />
       </LabeledControlSection>
-      <LabeledControlSection variant="kolbox" label="Layout">
+      <LabeledControlSection variant="editor" label="Layout">
         <FieldPair variant="kolbox"
           first={<Field lead="W" aria-label="Width" {...num((l) => l.w)} onCommit={(n) => writeAll({ w: Math.max(8, Math.round(n)) })} />}
           second={<Field lead="H" aria-label="Height" {...num((l) => l.h)} onCommit={(n) => writeAll({ h: Math.max(8, Math.round(n)) })} />}
@@ -484,7 +483,7 @@ function MultiProperties({ ids }) {
         onRadii={(i, n) => writeAll((l) => { const r0 = Math.round(l.radius ?? 0); const next = Array.isArray(l.radii) ? [...l.radii] : [r0, r0, r0, r0]; next[i] = n; return { radii: next } })}
       />
       {painted.length > 0 && (
-        <LabeledControlSection variant="kolbox" label="Fill" end={(
+        <LabeledControlSection variant="editor" label="Fill" end={(
           <>
             {fillTop && <ColorStylesButton layers={filled} slot={topSlot(fillTop, 'fill')} value={valueAt(fillTop, topSlot(fillTop, 'fill'))} write={(l, patch) => updateLayer(l.id, patch)} />}
             <Act icon="plus" label="Add fill" onClick={() => writeTo(painted, !filled.length || fillTop ? (l) => (l.color == null ? { fill: null, color: 'palette:primary' } : STACKS.includes(l.type) ? { fills: [...(l.fills ?? []), NEW_FILL] } : {}) : FILL_REPLACE)} />
@@ -511,7 +510,7 @@ function MultiProperties({ ids }) {
         </LabeledControlSection>
       )}
       {painted.length > 0 && (
-        <LabeledControlSection variant="kolbox" label="Stroke" end={(
+        <LabeledControlSection variant="editor" label="Stroke" end={(
           <>
             {strokeTop && <ColorStylesButton layers={stroked} slot={topSlot(strokeTop, 'stroke')} value={valueAt(strokeTop, topSlot(strokeTop, 'stroke'))} write={(l, patch) => updateLayer(l.id, patch)} />}
             <Act icon="plus" label="Add stroke" onClick={() => writeTo(painted, !stroked.length || strokeTop ? (l) => (!paintsOf(l, 'stroke').length ? { stroke: l.stroke ?? 'palette:dark', strokeWidth: 1 } : STACKS.includes(l.type) ? { strokes: [...(l.strokes ?? []), NEW_STROKE] } : {}) : strokeReplace)} />
@@ -541,7 +540,7 @@ function MultiProperties({ ids }) {
           )}
         </LabeledControlSection>
       )}
-      <LabeledControlSection variant="kolbox" label="Effects" end={<span ref={fxPlusRef} className="inline-flex"><Act icon="plus" label="Add effect" lit={open === 'effects-menu'} onClick={() => toggle('effects-menu')} /></span>}>
+      <LabeledControlSection variant="editor" label="Effects" end={<span ref={fxPlusRef} className="inline-flex"><Act icon="plus" label="Add effect" lit={open === 'effects-menu'} onClick={() => toggle('effects-menu')} /></span>}>
         {fxMixed && <MixedContent />}
         {!fxMixed && fxRows.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -997,7 +996,7 @@ function LayerProperties({ layer }) {
       {layer.type === 'group' && !vectorSel && <AutoLayoutSection frame={layer} edit={edit} />}
       {/* text: the real Transform pane's resizing row (fixed keeps the box; the auto modes measure the text) */}
       {positioned && layer.type === 'text' && (
-        <LabeledControlSection variant="kolbox">
+        <LabeledControlSection variant="editor">
           <FieldPair variant="kolbox"
             first={<ButtonGroup layout="joined" variant="kolbox" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
               .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
@@ -1018,12 +1017,12 @@ function LayerProperties({ layer }) {
       >{layer.type === 'shape' && <ShapeFields layer={layer} edit={edit} />}</AppearanceSection>
 
       {hasPaint && (
-        <LabeledControlSection variant="kolbox"
+        <LabeledControlSection variant="editor"
           label="Fill"
           end={(
             <>
               {(layer.color != null || layer.fills?.length > 0) && !paintFill && <ColorStylesButton layers={[layer]} slot={topSlot(layer, 'fill')} value={valueAt(layer, topSlot(layer, 'fill'))} write={(_, patch) => edit.patch(patch)} />}
-              <span ref={fillPlusRef} className="inline-flex"><Act icon="plus" label="Add fill" lit={open === 'fill-menu'} onClick={() => toggle('fill-menu')} /></span>
+              <span ref={fillPlusRef} className="inline-flex"><Act icon="plus" label="Add fill" lit={open === 'fill-surface-primary'} onClick={() => toggle('fill-surface-primary')} /></span>
             </>
           )}
         >
@@ -1079,7 +1078,7 @@ function LayerProperties({ layer }) {
       )}
 
       {hasPaint && (
-        <LabeledControlSection variant="kolbox" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[layer]} slot={topSlot(layer, 'stroke')} value={valueAt(layer, topSlot(layer, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}{(!hasStroke || STACKS.includes(layer.type)) && <Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(layer.strokes ?? []), NEW_STROKE] } : { stroke: layer.stroke ?? 'palette:dark', strokeWidth: 1 })} />}</>}>
+        <LabeledControlSection variant="editor" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[layer]} slot={topSlot(layer, 'stroke')} value={valueAt(layer, topSlot(layer, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}{(!hasStroke || STACKS.includes(layer.type)) && <Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(layer.strokes ?? []), NEW_STROKE] } : { stroke: layer.stroke ?? 'palette:dark', strokeWidth: 1 })} />}</>}>
           {hasStroke && STACKS.includes(layer.type) && <PaintRows kind="Stroke" rows={layer.strokes} palette={palette} onRows={(strokes) => set('strokes', strokes)} layer={layer} />}
           {hasStroke && layer.strokeStyle && (
             <StyledSlot layer={layer} slot="stroke" hidden={!!layer.strokeHidden} write={edit.patch} actions={(
@@ -1136,7 +1135,7 @@ function LayerProperties({ layer }) {
       <TypePanes layer={layer} edit={edit} onParams={() => { close(); if (tabs) setTab('style'); else reveal('params') }} />
       {tabs ? <ParametersBody layer={layer} tab={tab} edit={edit} /> : <InlineParams layer={layer} edit={edit} />}
 
-      <LabeledControlSection variant="kolbox"
+      <LabeledControlSection variant="editor"
         label="Effects"
         end={<span ref={fxPlusRef} className="inline-flex"><Act icon="plus" label="Add effect" lit={open === 'effects-menu'} onClick={() => toggle('effects-menu')} /></span>}
       >
@@ -1166,7 +1165,7 @@ function LayerProperties({ layer }) {
       </>)}
 
       <MenuBoolean anchor={boolRef} open={open === 'bool'} onClose={closeIf('bool')} value={boolLayer?.op ?? 'unite'} onChange={(op) => boolLayer && updateLayer(boolLayer.id, { op })} disabled={!boolLayer} />
-      <Menu variant="kolbox" aria-label="Add fill" anchor={fillPlusRef} open={open === 'fill-menu'} onClose={closeIf('fill-menu')}
+      <Menu variant="kolbox" aria-label="Add fill" anchor={fillPlusRef} open={open === 'fill-surface-primary'} onClose={closeIf('fill-surface-primary')}
         groups={[[{ label: 'Solid', value: 'solid', icon: 'paint-solid' }, { label: 'Image', value: 'image', icon: 'image' }]]}
         onSelect={(row) => { close(); if (row.value === 'image') pickImage(); else if (paintFill || layer.color == null) edit.patch({ fill: null, ...(layer.color == null ? { color: 'palette:primary' } : {}) }); else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL]) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={layer.blend ?? 'normal'} onChange={(v) => set('blend', v)} />

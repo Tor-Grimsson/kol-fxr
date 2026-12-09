@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Button, Input, LabeledControl, Tag, Textarea, Tooltip } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
-import Rail from '../nav/Rail.jsx'
-import RailHeader from '../nav/RailHeader.jsx'
+import { Button, Input, LabeledControl, LabeledControlSection, Rail, RailHeader, Tag, Textarea, Tooltip } from '@kolkrabbi/kol-component'
 
 /* The FILE rail (round 4, W13): the real file rail (kol-component AppItemMenuProvider, the drawer a card's cog opens)
    on kolbox's Rail shell at the right edge, over the dim, as the real one sits over its scrim. Read mode first: Name,
@@ -14,7 +11,7 @@ import RailHeader from '../nav/RailHeader.jsx'
    press on the dim close it.
    file: { id, name, tags, note, details: [{ label, value }] }; onRename(name), onTags(tags), onNote(text),
    onCover(), onDownload(), onDuplicate(), onRemove() → true when it happened; onClose(). */
-const Value = ({ children }) => <span className="min-w-0 flex-1 truncate text-right font-mono text-value text-text">{children}</span>
+const Value = ({ children }) => <span className="min-w-0 flex-1 truncate text-right font-mono text-value text-surface-on-primary">{children}</span>
 
 export default function RailFile({ file, onClose, onRename, onTags, onNote, onCover, onDownload, onDuplicate, onRemove }) {
   const [editing, setEditing] = useState(false)
@@ -43,15 +40,15 @@ export default function RailFile({ file, onClose, onRename, onTags, onNote, onCo
     <div
       ref={layer}
       data-kolbox-overlay="rail"
-      className="fixed inset-0 z-40 flex justify-end bg-dim"
+      className="fixed inset-0 z-40 flex justify-end bg-(--kol-fg-ab-24)"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <Rail variant="kolbox"
+      <Rail mode="docked"
         side="right"
         aria-label="File"
-        header={<RailHeader variant="kolbox" title="File" actions={<Button variant="kolbox" iconOnly="x" aria-label="Close" onClick={onClose}/>} />}
+        header={<RailHeader docked title="File" actions={<Button variant="kolbox" iconOnly="x" aria-label="Close" onClick={onClose}/>} />}
         footer={(
-          <div className="relative flex h-12 items-center justify-end gap-1 px-4 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-border" data-rail-file-foot>
+          <div className="relative flex h-12 items-center justify-end gap-1 px-4 before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-ui-line" data-rail-file-foot>
             {verb('edit', editing ? 'Done editing' : 'Edit', () => setEditing((v) => !v))}
             {verb('download', 'Download', onDownload)}
             {verb('copy', 'Duplicate', onDuplicate)}
@@ -60,7 +57,7 @@ export default function RailFile({ file, onClose, onRename, onTags, onNote, onCo
         )}
       >
         <div data-rail-file={file.id}>
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <LabeledControl variant="kolbox" horizontal label="Name">
               {editing
                 ? <Input variant="kolbox" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} onBlur={commitName} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} className="flex-1" />
@@ -80,7 +77,7 @@ export default function RailFile({ file, onClose, onRename, onTags, onNote, onCo
               <LabeledControl variant="kolbox" horizontal={!(editing)} label="Note">
                 {editing
                   ? <Textarea aria-label="Note" rows={3} placeholder="Add a note" value={note} onChange={(e) => setNote(e.target.value)} onBlur={commitNote} />
-                  : <span className="min-w-0 flex-1 text-right font-mono text-value whitespace-pre-wrap text-text">{note.trim()}</span>}
+                  : <span className="min-w-0 flex-1 text-right font-mono text-value whitespace-pre-wrap text-surface-on-primary">{note.trim()}</span>}
               </LabeledControl>
             )}
             {editing && (
@@ -89,7 +86,7 @@ export default function RailFile({ file, onClose, onRename, onTags, onNote, onCo
               </LabeledControl>
             )}
           </LabeledControlSection>
-          <LabeledControlSection variant="kolbox" label="Details">
+          <LabeledControlSection variant="editor" label="Details">
             {(file.details ?? []).map((d) => (
               <LabeledControl variant="kolbox" horizontal key={d.label} label={d.label}><Value>{d.value}</Value></LabeledControl>
             ))}

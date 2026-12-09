@@ -91,7 +91,7 @@ The play button in the right rail opens the form's SVG in a new browser tab: the
 
 | File | What it holds |
 |---|---|
-| `src/tune/WindowExportFrame.jsx` | The window: controls, preview, Reset, Cancel, Export |
+| `src/tune/WindowExportFrame.jsx` | The window, KOL's `WindowExportFrame` on fxr's `exportFrame.js`: controls, preview, Reset, Cancel, Export |
 | `src/tune/exportFrame.js` | `RATIOS` (the 9), `FRAME_SPEC`, `FRAME_START`, `frameSvg`, `framePng`, `boxOf` |
 | `src/tune/tunerFiles.js` | `formSvg`: the Preview's and the cover's SVG |
 | `src/tune/TunerScreen.jsx` | `exportSvg`: opens the window on the form's result |

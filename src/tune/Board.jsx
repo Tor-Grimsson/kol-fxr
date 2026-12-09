@@ -182,7 +182,7 @@ export default function Board({ s, solid = false, onDrag, onDragReset, onFile })
           {show('dimension') && dimsAt.map((d, i) => <Dimension key={`d${i}`} {...d} style={mark} />)}
           {handleOn && v.handlePts.map((h) => (
             <circle key={h.k} data-mark="handle" data-handle={h.k} cx={h.p[0]} cy={h.p[1]} r="9"
-              className="cursor-grab fill-accent stroke-on-accent"
+              className="cursor-grab fill-accent-primary stroke-(--kol-accent-on-primary)"
               onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); dragging.current = h.k; e.currentTarget.setPointerCapture(e.pointerId) }}
               onPointerMove={move} onPointerUp={() => { dragging.current = null }} onDoubleClick={(e) => { e.preventDefault(); dragging.current = null; onDragReset?.(h.k) }} />
           ))}

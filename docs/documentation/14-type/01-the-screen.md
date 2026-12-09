@@ -24,7 +24,6 @@ sources:
   - src/typelab/LeftBar.jsx
   - src/typelab/views/FontView.jsx
   - src/typelab/views/InfoBoxes.jsx
-  - src/typelab/views/GlyphCell.jsx
   - src/typelab/views/Editor.jsx
   - src/typelab/views/CodeEditor.jsx
 covers:
@@ -190,18 +189,18 @@ The Construction value is stored with the canvas layers in `kol-typelab-layers`,
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Type.jsx` | The route's box; lazy-loads the screen |
-| `src/typelab/TypeScreen.jsx` | The screen: state, keys, menus, the dock, autosave, undo, Expand, Tune, Space |
+| `src/typelab/TypeScreen.jsx` | The screen: state, keys, menus, the dock, autosave, undo, Expand, Tune, Space; its frame is KOL's `TypeScreenChrome` |
 | `src/typelab/RailSections.jsx` | The right rail's sections, and the rows the Font window shares |
-| `src/typelab/FontWindow.jsx` | The Font window |
+| `src/typelab/FontWindow.jsx` | The Font window: KOL's `FontWindow` with fxr's parameter rows |
 | `src/typelab/letterState.js` | Layers (duplicate, switch, ghost, rename, remove) |
-| `src/typelab/LayersPanel.jsx`, `TransformationsPanel.jsx`, `StrokePanel.jsx` | The right rail's three panels at its head |
+| `src/typelab/LayersPanel.jsx`, `TransformationsPanel.jsx`, `StrokePanel.jsx` | The right rail's three panels at its head (Transformations and Stroke are KOL's, with fxr's letter writes) |
 | `src/typelab/letterTools.js` | The Transformations, Align, Stroke, Knife, Lasso, Pencil and Measurement maths |
 | `src/typelab/letterView.js` | The origin and the hidden ink, shared by the panel and the canvas |
 | `src/typelab/canvas/Canvas.jsx`, `Cards.jsx` | The string's old canvas and its card: drawn only on /dev/type now, never in Type |
-| `src/typelab/LeftBar.jsx` | The left bar in its two states |
+| `src/typelab/LeftBar.jsx` | The left bar in its two states: KOL's `EditBar` and `FontBar` |
 | `src/typelab/views/FontView.jsx` | The Font tab's grid and its foot |
 | `src/typelab/views/InfoBoxes.jsx` | The edit view's two info boxes |
-| `src/typelab/views/GlyphCell.jsx` | A glyph's cell, shared by the grid and the left bar |
+| KOL's `GlyphCell` (kol-component) | A glyph's cell, shared by the grid and the left bar |
 | `src/typelab/views/Editor.jsx` | Inside a letter: the points canvas (nodes, handles, pen, shapes, the selection box, the node menu), opened in the word's place |
 | `src/typelab/views/GlyphWorld.jsx`, `src/typelab/views/Frame.jsx` | The old 16:9 letter frame; no longer on the screen since plan 83 |
 | `src/typelab/views/CodeEditor.jsx` | The Code rail |

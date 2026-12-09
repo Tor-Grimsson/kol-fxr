@@ -1,5 +1,9 @@
-/* the canvas is the editor's own since plan 37 § 8.10 (`./CanvasView`, taken in from kol-component) */
-import BaseCanvas, { CanvasZoomContext, CANVAS_VIRTUAL_W, CANVAS_DEFAULTS as BASE_CANVAS_DEFAULTS, CanvasFrame, useFps } from './CanvasView'
+/* the canvas is KOL's `CanvasEditor` again (ticket CanvasEditorFxrViewport, kol-component 0.419.0); fxr's copy
+   (`./CanvasView.jsx`) is in `_local/retired/099-fxr-forks-of-kol/`. fxr passes what is its own: the fps key, no ⌘-drag pan
+   (⌘ held belongs to the tools), its pinch tuning, and the view kept per tab. */
+import { useState } from 'react'
+import { CanvasEditor as BaseCanvas, CanvasZoomContext, CANVAS_VIRTUAL_W, CANVAS_DEFAULTS as BASE_CANVAS_DEFAULTS, CanvasFrame, useFps } from '@kolkrabbi/kol-component'
+import { keepView, viewOf } from '../tabs/tabs.js'
 import { ASPECTS } from './aspects'
 import { transport } from '../params/transport'
 import { pack } from '../packs'
@@ -21,10 +25,20 @@ export const CANVAS_DEFAULTS = { ...BASE_CANVAS_DEFAULTS, bgColor: '#0E0E11' }
 /* Oversized so practical panning never reveals an edge */
 const GRID = <div className="kol-grid-bg absolute" style={{ left: '-200%', top: '-200%', width: '500%', height: '500%' }} />
 
+/* Settings › pinch strength, read at each draw */
+const pinchTuning = () => { try { return Number(localStorage.getItem('kol.editor.pinchStrength')) || 1 } catch { return 1 } }
+
 export default function Canvas({ showGrid = true, showRulers = true, ...props }) {
+  /* the open tab's pan and zoom, back where it was left */
+  const [view, setView] = useState(() => viewOf()?.pan ?? { zoom: 1, x: 0, y: 0 })
   return (
     <BaseCanvas
       aspects={ASPECTS}
+      fpsKey="Shift+F"
+      cmdDragPan={false}
+      pinchStrength={pinchTuning()}
+      view={view}
+      onViewChange={(v) => { setView(v); keepView({ pan: v }) }}
       backdrop={showGrid ? GRID : undefined}
       rulers={showRulers}
       onSpaceTap={pack('motion') ? () => transport.toggle() : undefined}

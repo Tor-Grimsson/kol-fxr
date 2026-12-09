@@ -11,8 +11,7 @@ import { StackCards } from './Effect.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
 import { useState } from 'react'
-import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, Tooltip } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
+import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
 /* The generator's settings (the package's GenerativeSurface, LoopPicker and LoopFields), as
@@ -65,7 +64,7 @@ function Picker({ layer, tree = PICKER_TREE }) {
                     onStep={(d) => toType(next(tree, parent, d))} prevLabel="Previous type" nextLabel="Next type" />
                 </div>
               )
-              : <span className="text-label text-muted">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
+              : <span className="text-label text-oq-64">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
             {parent && parent.groups.length > 1 && (
               <Dropdown variant="kolbox" className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
             )}
@@ -174,10 +173,10 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   if (tab === 'generate') {
     return (
       <>
-        {picker && <LabeledControlSection variant="kolbox"><Picker layer={layer} tree={tree} /></LabeledControlSection>}
+        {picker && <LabeledControlSection variant="editor"><Picker layer={layer} tree={tree} /></LabeledControlSection>}
         {/* Soft Forms' per-form editing, above Look and Theme as the real one has it */}
         {(layer.loopId === 'softforms' || layer.loopId === 'softforms3d') && <SoftformsLayers layer={layer} />}
-        <LabeledControlSection variant="kolbox">
+        <LabeledControlSection variant="editor">
           {looks && (
             <LabeledControl variant="kolbox" horizontal label={mixedLabel('Look', mixedLook)}>
               <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
@@ -211,11 +210,11 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {loopBgToggleable(loop) && (
             <LabeledControl variant="kolbox" horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
           )}
-          {cameraHint && <p className="text-help text-muted" data-camera-hint>{cameraHint}</p>}
+          {cameraHint && <p className="text-help text-oq-64" data-camera-hint>{cameraHint}</p>}
         </LabeledControlSection>
         <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="generate" />
         {/* the randomise block as the real rail has it; untitled (Figma plan, left for later) */}
-        <LabeledControlSection variant="kolbox">
+        <LabeledControlSection variant="editor">
           {/* the roll's seed, as an effect page draws it (plan 77 1.22): a roll is replayed by typing its seed back */}
           {allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
             <LabeledControl variant="kolbox" horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
@@ -266,7 +265,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         {loop?.group === 'penrose' && layer.loopId?.startsWith('penrose-') && <PenroseLayers layer={layer} setProp={setParam} patch={edit.patch} />}
         {/* the oscilloscope's view: Fit snaps min and max to the curve, Reset puts the View section back */}
         {layer.loopId === 'math-expression' && (
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <ButtonGroup layout="grid">
               <Button variant="kolbox" tone="secondary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
               <Button variant="kolbox" tone="secondary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
@@ -284,7 +283,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
     <>
       <InputList schema={schema} layer={layer} setProp={setProp} inputs={loop?.inputs} />
       {tables && (
-        <LabeledControlSection variant="kolbox" label="Motion">
+        <LabeledControlSection variant="editor" label="Motion">
           <LabeledControl variant="kolbox" horizontal label="Frame">
             <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
           </LabeledControl>
@@ -296,12 +295,12 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
       {/* the real LoopFields' order: the Modulation card, Interaction or 3D, the params, the camera, its poses */}
       <ModulationList layer={layer} schema={schema} setProp={setParam} />
       {hasRig && !loop?.is3D && (
-        <LabeledControlSection variant="kolbox" label="Interaction">
+        <LabeledControlSection variant="editor" label="Interaction">
           <LabeledControl variant="kolbox" horizontal label="Drag (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
         </LabeledControlSection>
       )}
       {loop?.is3D && (
-        <LabeledControlSection variant="kolbox" label="3D">
+        <LabeledControlSection variant="editor" label="3D">
           <LabeledControl variant="kolbox" horizontal label="Orbit (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
           {loop.zoom3dKey && <ParamList flat schema={schema.filter((p) => p.key === loop.zoom3dKey).map(({ section: _s, ...p }) => ({ ...p, tab: 'anim' }))} layer={layer} setProp={setParam} palette={palette} />}
         </LabeledControlSection>
@@ -322,7 +321,7 @@ function PostList({ layer, edit }) {
   const bare = chain.map(({ def: _def, ...s }) => s)
   const setStagePropAt = (idx) => (k, v) => edit.patch({ filters: bare.map((s, i) => (i === idx ? { ...s, params: { ...s.params, [k]: v } } : s)) })
   return (
-    <LabeledControlSection variant="kolbox" label="Post-Processing">
+    <LabeledControlSection variant="editor" label="Post-Processing">
       <StackCards chain={chain} from={0} layer={layer} hostView={layer} toggleFilter={toggleFilter} removeFilter={removeFilter} setStagePropAt={setStagePropAt} palette={palette} />
       {chain.length < MAX_FILTERS && (
         <ParamSelect value="" options={[{ value: '', label: 'Add FX…' }, ...GEN_POST.map((f) => ({ value: f.id, label: f.label ?? f.id }))]} onChange={(id) => { if (id) addFilter(layer.id, id) }} />

@@ -74,5 +74,5 @@ async function next() {
 export function RenderingLine() {
   const list = useRenders()
   if (!list.some((j) => j.state === 'running')) return null
-  return <p className="kol-kolbox-surface pointer-events-none absolute top-8 left-1/2 z-10 flex h-8 -translate-x-1/2 items-center rounded-[var(--kol-radius-12)] bg-panel px-3 text-help text-text" data-rendering>Rendering…</p>
+  return <p className="kol-kolbox-surface pointer-events-none absolute top-8 left-1/2 z-10 flex h-8 -translate-x-1/2 items-center rounded-[var(--kol-radius-12)] bg-surface-secondary px-3 text-help text-surface-on-primary" data-rendering>Rendering…</p>
 }

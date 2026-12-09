@@ -1,7 +1,7 @@
+import { CatalogGrid, CatalogPage } from '@kolkrabbi/kol-shell'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
 import { FRAME_MODEL, GeneratorLibraryProvider, LAYER_MODEL, downloadBlob, formatSize, getAppSettings, pickImage, useGeneratorLibrary } from '../home/engine.js'
-import HomeRail, { FILES_TYPE } from '../ui/HomeRail.jsx'
 import Icon from '../ui/Icon.jsx'
 import { IconIdentity } from '@kolkrabbi/kol-identity'
 import { askPrompt } from '../ui/ask.js'
@@ -19,16 +19,30 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ButtonGroup, Dropdown, IconFrame, Menu, TabsRow, Tag, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
-import SectionText from '../layout/SectionText.jsx'
+import { Button, ButtonGroup, ContentCard, Dropdown, HomeRail, IconFrame, Menu, SectionText, TabsRow, Tag, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
-import FileCard from '../ui/FileCard.jsx'
-import FolderCard from '../ui/FolderCard.jsx'
+import { FolderCard } from '@kolkrabbi/kol-component'
 import { useLiveCovers } from '../home/liveCovers.js'
-import CatalogGrid from '../layout/CatalogGrid.jsx'
-import CatalogPage from '../layout/CatalogPage.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 import { colord } from 'colord'
+
+/* the files' drag type: a rail row with `onDrop` takes it, lit while it is over the row */
+const FILES_TYPE = 'application/x-kolbox-files'
+/* the recent searches, newest first, five kept in this browser (none when storage is blocked) */
+const SEARCHES = 'kol.editor.home.searches'
+const readSearches = () => { try { return JSON.parse(localStorage.getItem(SEARCHES)) ?? [] } catch { return [] } }
+const keepSearch = (q) => {
+  const next = [q, ...readSearches().filter((x) => x !== q)].slice(0, 5)
+  try { localStorage.setItem(SEARCHES, JSON.stringify(next)) } catch { /* storage blocked: not kept */ }
+}
+const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+const STEPS = [[60, 'second'], [60, 'minute'], [24, 'hour'], [7, 'day'], [4.35, 'week'], [12, 'month'], [Infinity, 'year']]
+const ago = (t) => {
+  let v = (t - Date.now()) / 1000
+  for (const [n, unit] of STEPS) { if (Math.abs(v) < n) return rtf.format(Math.round(v), unit); v /= n }
+}
+/* fxr's mark in Home's head (16 in the trigger, 24 in the menu head) */
+const MARK = (size) => <IconIdentity name="fxr" size={size} className="kol-icon-hairline shrink-0" />
 
 /* Home (round 3 plan 5.1): HomeRail beside the file browser, grid or list, on the engine's own file library (the
    Files window's). Recents lists every live file; Drafts, the folders, Starred and Trash are files/places.js (C8 and
@@ -336,7 +350,8 @@ function Screen() {
   const onBoxClick = (e) => {
     if (e.target.closest('button, input')) return
     const el = itemOf(e.target)
-    if (el) pick(idOf(el), e)
+    /* a file card picks itself (KOL's onSelect); a folder card and a row are picked here */
+    if (el) { const id = idOf(el); if (el.hasAttribute('data-file-row') || files.find((f) => f.id === id)?.folder) pick(id, e) }
     else if (!band?.moved) setSel(new Set())
   }
   /* the band over the empty ground: what it crosses is selected (⌘ or ⇧ adds to the selection there was) */
@@ -465,7 +480,9 @@ function Screen() {
     files: live
       .filter((f) => (type === 'all' || f.type === type) && (VIEWS.includes(place) ? (KIND[place]?.(f) ?? true) : placeOf(f.id) === place) && (!q || f.name.toLowerCase().includes(q)))
       .sort(BY.modified).slice(0, 5)
-      .map((f) => ({ id: f.id, name: f.name, icon: f.mark.icon, kind: f.type, folder: folderOf(placeOf(f.id)).name, modified: f.modified, onOpen: () => open(f.id, f.type) })),
+      .map((f) => ({ id: f.id, name: f.name, tile: kindTile(f.type), folder: folderOf(placeOf(f.id)).name, edited: `Edited ${ago(f.modified)}`, onOpen: () => open(f.id, f.type) })),
+    searches: readSearches(),
+    onSearch: keepSearch,
     filters: [
       { id: 'type', label: 'Type:', hint: 'Filter by resource type', value: type !== 'all' && (TYPE_LABEL[type] ?? type),
         groups: [[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))].map((o) => ({ label: o.label, check: type === o.value, run: () => setType(o.value) }))] },
@@ -539,15 +556,20 @@ function Screen() {
     </>
   )
   return (
-    <CatalogPage variant="kolbox"
+    <CatalogPage browser
       sidebar={!railHidden && (
+        /* KOL's HomeRail and SearchPopover (ticket MediaKolboxDrawFromKol); fxr's own is in
+           _local/retired/098-kolbox-css-before-media-kolbox/ */
         <HomeRail
+          mark={MARK}
+          headAction={{ icon: 'bell', label: 'Inbox' }}
+          dropType={FILES_TYPE}
           account={{ name: user?.name || user?.email || 'Not signed in', initial: (user?.name || user?.email)?.[0], picture: user?.picture ?? user?.avatar }}
           accountMenu={accountMenu}
           homeMenu={homeMenu}
           starred={starred}
-          search={query}
-          onSearch={setQuery}
+          query={query}
+          onQueryChange={setQuery}
           recent={recent}
           items={PLACES.map((p) => ({ ...p, selected: p.id === place, onClick: p.run ?? (() => setPlace(p.id)), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: create } : undefined }))}
         />
@@ -596,7 +618,7 @@ function Screen() {
             </span>
             <Menu variant="kolbox" aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
               groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
-            <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-accent-secondary" /></Button></Tooltip>
+            <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /></Button></Tooltip>
             </>}
           </>
         )}
@@ -610,35 +632,36 @@ function Screen() {
           {filters}
         </div>
       ) : (
-      <SectionText variant="kolbox"
+      <SectionText pageHeader
         /* All folders (Figma's page read in Chrome, his picture 16): headed by the workspace's mark in a 40 square with
            corners 4, its name large and its plan in a tag 12 after the name; fxr's are its own mark, Home (the rail
            head's name) and the account's plan, signed in */
         headline={allFolders ? <span className="flex items-center gap-3">Home{user?.plan && <Tag variant="tertiary" hash={false}>{user.plan}</Tag>}</span> : title}
         /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
            should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder (kol-icons 0.75.0, FolderSolidIcon) */
-        glyph={allFolders ? <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-border bg-field text-text" data-home-mark><IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" /></span> : folder && (
+        glyph={allFolders ? <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-ui-line bg-ui-field text-surface-on-primary" data-home-mark><IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" /></span> : folder ? (
           <>
             <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
-              className="flex shrink-0 rounded-control text-text">
+              className="flex shrink-0 rounded-control text-surface-on-primary">
               <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
             </Button>
             <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
               color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
               onChange={({ value }) => setFolderColor(folder.id, value)} />
           </>
-        )}
+        /* no folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */
+        ) : undefined}
         menu={folder && <Button variant="kolbox" iconOnly="chevron-down" aria-label={`${title} menu`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ folder, anchor: at(r.left, r.bottom) }) }}/>}
         actions={filters}
       />
       )}
-      <div ref={boxRef} className="relative flex min-h-0 flex-1 flex-col [&_[data-file-card][data-selected]]:border-accent [&_[data-file-card][data-selected]]:outline-1 [&_[data-file-card][data-selected]]:outline-accent [&_[data-file-card][data-selected]]:outline-solid [&_[data-file-card][data-drop-over]]:border-accent [&_[data-file-card][data-drop-over]]:bg-accent-tint [&_[data-file-row][data-selected]]:bg-accent-tint"
+      <div ref={boxRef} className="relative flex min-h-0 flex-1 flex-col [&_[data-file-card][data-selected]]:border-accent-primary [&_[data-file-card][data-selected]]:outline-1 [&_[data-file-card][data-selected]]:outline-accent-primary [&_[data-file-card][data-selected]]:outline-solid [&_[data-file-card][data-drop-over]]:border-accent-primary [&_[data-file-card][data-drop-over]]:bg-accent-tint [&_[data-file-row][data-selected]]:bg-accent-tint"
         onClick={onBoxClick} onPointerDown={onBoxDown} onDragStart={onBoxDragStart} onDragOver={onBoxDragOver} onDragLeave={() => setDropOver(null)} onDrop={onBoxDrop} data-file-box>
       {view === 'grid'
         /* All folders' grid ends 66 from the window's edge where the file grid ends 34 (Figma's page, plan 94 1.2) */
-        ? <CatalogGrid variant="kolbox" className={allFolders ? 'pr-8' : undefined}>{files.map((f) => (f.folder ? <FolderCard key={f.id} folder={f} {...cardProps} /> : <FileCard key={f.id} file={f} {...cardProps} />))}</CatalogGrid>
-        : <Table variant="kolbox" rows={files} sort={place === 'trash' ? trashSort : sort} {...cardProps} />}
-      {band?.moved && <div aria-hidden className="pointer-events-none fixed z-30 border border-accent bg-accent-tint" style={{ left: band.left, top: band.top, width: band.right - band.left, height: band.bottom - band.top }} data-select-band />}
+        ? <CatalogGrid browser className={allFolders ? 'pr-8' : undefined}>{files.map((f) => (f.folder ? <FolderCard key={f.id} folder={f} {...cardProps} /> : <ContentCard key={f.id} file={{ ...f, icon: <IconFrame {...kindTile(f.kind)} /> }} fit="cover" selected={sel.has(f.id)} onSelect={(x, e) => pick(x.id, e)} {...cardProps} />))}</CatalogGrid>
+        : <Table rows={files} sort={place === 'trash' ? trashSort : sort} {...cardProps} />}
+      {band?.moved && <div aria-hidden className="pointer-events-none fixed z-30 border border-accent-primary bg-accent-tint" style={{ left: band.left, top: band.top, width: band.right - band.left, height: band.bottom - band.top }} data-select-band />}
       </div>
       {railFile && (
         <RailFile

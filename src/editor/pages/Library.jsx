@@ -1,3 +1,4 @@
+import { CatalogGrid, CatalogPage } from '@kolkrabbi/kol-shell'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { downloadBlob, formatSize, pickImage } from '../home/engine.js'
 import { GeneratorLibraryProvider, removeShipped, renameShipped, subscribeShipped, useGeneratorLibrary } from '../library/engine.js'
@@ -11,13 +12,10 @@ import RailFile from '../home/RailFile.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { getMediaClient } from '../shell/engine.js'
 import { SAMPLE_LINE } from '../app/sampleMedia.js'
-import { Button, ButtonGroup, Dropdown, Input, Menu, TabsRow } from '@kolkrabbi/kol-component'
-import SectionText from '../layout/SectionText.jsx'
+import { Button, ButtonGroup, ContentCard, Dropdown, IconFrame, Input, Menu, SectionText, TabsRow } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
-import FileCard from '../ui/FileCard.jsx'
 import { level } from '../shell/windows/WindowMediaPicker.jsx'
-import CatalogGrid from '../layout/CatalogGrid.jsx'
-import CatalogPage from '../layout/CatalogPage.jsx'
+import { kindTile } from '../files/kindIcon.js'
 
 /* The Library (round 4, W10): the real Library page (apps/editor-hub pages/Library.jsx on kol-shell's CatalogPage) in
    kolbox's kit. "Library", "Everything the app ships with, by chrome.", the view strip EDITOR, LABS, RANDOMISER, MORPH
@@ -84,13 +82,13 @@ function MediaView({ prefix = '', onPrefix }) {
     <>
       <div className="flex h-12 shrink-0 items-center gap-2 px-8 max-md:px-4" data-library-media>
         <Dropdown variant="kolbox" ariaLabel="Bucket" value={bucket} options={buckets.map((b) => ({ value: b.id, label: b.label ?? b.id }))} onChange={(b) => { setBucket(b); onPrefix?.('') }} className="w-44" />
-        <span aria-hidden className="mx-2 h-4 w-px bg-border" />
+        <span aria-hidden className="mx-2 h-4 w-px bg-ui-line" />
         {searching || query
           /* the 24 field, as the bucket dropdown beside it; its value in sans (the small field is mono, for numbers) */
           ? <Input variant="kolbox" iconLeft="search" aria-label="Search" autoFocus={!query} value={query} onChange={(e) => setQuery(e.target.value)} onBlur={() => !query && setSearching(false)} onKeyDown={(e) => { if (e.key === 'Escape') { setQuery(''); setSearching(false) } }} className="w-56 max-md:w-auto max-md:min-w-0 max-md:flex-1 [&_.kol-input-value]:font-sans"/>
           : <Button variant="kolbox" iconOnly="search" aria-label="Search" onClick={() => setSearching(true)}/>}
-        {client.sample && <span className="truncate text-help text-muted" data-media-sample>{SAMPLE_LINE}</span>}
-        <span className="ml-auto font-mono text-meta text-muted" data-file-count>{folders.length ? `${count(folders.length, 'folder')}, ` : ''}{count(files.length, 'file')}</span>
+        {client.sample && <span className="truncate text-help text-oq-64" data-media-sample>{SAMPLE_LINE}</span>}
+        <span className="ml-auto font-mono text-meta text-oq-64" data-file-count>{folders.length ? `${count(folders.length, 'folder')}, ` : ''}{count(files.length, 'file')}</span>
         <ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={[
           { icon: 'grid', ariaLabel: 'Grid view', pressed: view === 'grid', onPress: () => setView('grid') },
           { icon: 'list-bullet', ariaLabel: 'List view', pressed: view === 'list', onPress: () => setView('list') },
@@ -98,8 +96,8 @@ function MediaView({ prefix = '', onPrefix }) {
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         {view === 'grid'
-          ? <CatalogGrid variant="kolbox">{cards.map((f) => <FileCard key={f.id} file={f} onOpen={openCard} />)}</CatalogGrid>
-          : <Table variant="kolbox" rows={cards} sort="modified" onOpen={openCard} />}
+          ? <CatalogGrid browser>{cards.map((f) => <ContentCard key={f.id} file={f.kind ? { ...f, icon: <IconFrame {...kindTile(f.kind)} /> } : f} fit="cover" onOpen={openCard} />)}</CatalogGrid>
+          : <Table rows={cards} sort="modified" onOpen={openCard} />}
       </div>
     </>
   )
@@ -154,7 +152,7 @@ function Screen() {
     const x = extras.get(f.id) ?? {}
     return {
       ...f, ...x,
-      /* FileCard's and FileListRow's fields */
+      /* ContentCard's and FileListRow's fields */
       thumb: x.cover ?? f.cover, modified: f.date, created: f.date, size: formatSize(f.bytes),
       mark: { icon: CHROMES[f.chrome].icon, label: CHROMES[f.chrome].label },
       kind: f.chrome,
@@ -207,7 +205,7 @@ function Screen() {
   const toggleGroup = (g) => set({ groups: s.groups.includes(g) ? s.groups.filter((x) => x !== g) : [...s.groups, g] })
 
   return (
-    <CatalogPage variant="kolbox">
+    <CatalogPage browser>
       <BrowserTopBar
         crumbs={['Library', ...(slug != null ? [file?.name ?? 'File not found'] : [])]}
       />
@@ -221,21 +219,21 @@ function Screen() {
         />
       ) : (
         <>
-          <SectionText variant="kolbox"
+          <SectionText pageHeader
             headline="Library"
-            menu={<span className="ml-3 truncate text-value text-muted max-md:ml-0 max-md:basis-full max-md:whitespace-normal">Everything the app ships with, by chrome.</span>}
+            menu={<span className="ml-3 truncate text-value text-oq-64 max-md:ml-0 max-md:basis-full max-md:whitespace-normal">Everything the app ships with, by chrome.</span>}
             actions={<TabsRow variant="kolbox" tabs={VIEWS} value={tab} onChange={setTab} className="w-136 max-md:w-full max-md:overflow-x-auto [&>.kol-tabs-tab]:flex-auto max-md:[&>.kol-tabs-tab]:shrink-0" />}
           />
           {(<>
           <div className="flex h-12 shrink-0 items-center gap-2 px-8 max-md:px-4" data-library-filters>
-            <span className="text-label text-text">{`All ${CHROMES[tab].label}`}</span>
-            <span aria-hidden className="mx-2 h-4 w-px bg-border" />
+            <span className="text-label text-surface-on-primary">{`All ${CHROMES[tab].label}`}</span>
+            <span aria-hidden className="mx-2 h-4 w-px bg-ui-line" />
             <Button variant="kolbox" iconOnly="filter" aria-label="Toggle filters" pressed={s.filters} onClick={() => set({ filters: !s.filters })}/>
             {s.searching || s.query
               /* the 24 field, as the buttons beside it; its value in sans (the small field is mono, for numbers) */
               ? <Input variant="kolbox" iconLeft="search" aria-label="Search" autoFocus={!s.query} value={s.query} onChange={(e) => set({ query: e.target.value })} onBlur={() => !s.query && set({ searching: false })} onKeyDown={(e) => e.key === 'Escape' && set({ query: '', searching: false })} className="w-56 max-md:w-auto max-md:min-w-0 max-md:flex-1 [&_.kol-input-value]:font-sans"/>
               : <Button variant="kolbox" iconOnly="search" aria-label="Search" onClick={() => set({ searching: true })}/>}
-            <span className="ml-auto font-mono text-meta text-muted" data-file-count>{s.filters && `${files.length} of ${all.length}`}</span>
+            <span className="ml-auto font-mono text-meta text-oq-64" data-file-count>{s.filters && `${files.length} of ${all.length}`}</span>
             <ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={[
               { icon: 'grid', ariaLabel: 'Grid view', pressed: s.view === 'grid', onPress: () => { kept.scroll = 0; set({ view: 'grid' }) } },
               { icon: 'list-bullet', ariaLabel: 'List view', pressed: s.view === 'list', onPress: () => { kept.scroll = 0; set({ view: 'list' }) } },
@@ -243,7 +241,7 @@ function Screen() {
           </div>
           {s.filters && (
             <div className="flex shrink-0 items-start gap-3 px-8 pb-3 max-md:px-4" data-library-groups>
-              <span className="flex h-control shrink-0 items-center text-help text-muted">Group</span>
+              <span className="flex h-control shrink-0 items-center text-help text-oq-64">Group</span>
               <div className="flex flex-wrap gap-1">
                 {groups.map((g) => {
                   const on = s.groups.includes(g)
@@ -254,8 +252,8 @@ function Screen() {
           )}
           <div ref={listRef} className="flex min-h-0 flex-1 flex-col" onScrollCapture={(e) => { if (e.target.matches?.('[data-file-grid], [data-file-list]')) kept.scroll = e.target.scrollTop }}>
             {s.view === 'grid'
-              ? <CatalogGrid variant="kolbox">{files.map((f) => <FileCard key={f.id} file={f} onOpen={page} onDownload={verbs.download} onSettings={(x) => setRailId(x.id)} onRemove={verbs.remove} onMenu={onMenu} />)}</CatalogGrid>
-              : <Table variant="kolbox" rows={files} sort="modified" onOpen={page} onSettings={(f) => setRailId(f.id)} onRemove={verbs.remove} onMenu={onMenu} />}
+              ? <CatalogGrid browser>{files.map((f) => <ContentCard key={f.id} file={f.kind ? { ...f, icon: <IconFrame {...kindTile(f.kind)} /> } : f} fit="cover" onOpen={page} onDownload={verbs.download} onSettings={(x) => setRailId(x.id)} onRemove={verbs.remove} onMenu={onMenu} />)}</CatalogGrid>
+              : <Table rows={files} sort="modified" onOpen={page} onSettings={(f) => setRailId(f.id)} onRemove={verbs.remove} onMenu={onMenu} />}
           </div>
           </>)}
         </>
@@ -300,9 +298,9 @@ export function Media() {
   const parts = prefix.split('/').filter(Boolean)
   const crumbs = [{ label: 'Media', onPress: () => setPrefix('') }, ...parts.map((p, i) => ({ label: p, onPress: () => setPrefix(`${parts.slice(0, i + 1).join('/')}/`) }))]
   return (
-    <CatalogPage variant="kolbox">
+    <CatalogPage browser>
       <BrowserTopBar crumbs={crumbs} />
-      <SectionText variant="kolbox" headline={parts.at(-1) ?? 'Media'} />
+      <SectionText pageHeader headline={parts.at(-1) ?? 'Media'} />
       <MediaView prefix={prefix} onPrefix={setPrefix} />
     </CatalogPage>
   )

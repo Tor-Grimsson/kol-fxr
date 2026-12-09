@@ -19,7 +19,7 @@ sources:
   - src/landing/boot.js
   - src/landing/Landing.jsx
   - src/editor/KolboxView.jsx
-  - src/editor/nav/RailSwitcher.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/RailSwitcher.jsx
   - src/editor/nav/spaces.js
   - src/editor/files/kindIcon.js
   - src/editor/app/chrome.js
@@ -69,7 +69,7 @@ The File tile is the open editor whatever kind of file is in it. It is lit on ev
 
 From a screen that holds a file (File is lit), one press on Home does not leave: it opens a small menu beside the button with one row, Home, and a press on that row goes to Home (plan 91 8.3). Escape, a press away or a second press on the button closes it and nothing moves. On Library, Media and Dev, Home is one press.
 
-Under File and Home the switcher draws the open screen's own tools, as Figma gives each file kind its own (plan 91 8.2, in place of plan 90's three tiles only). A screen draws them by rendering `SwitcherTools` (`src/editor/nav/RailSwitcher.jsx`) anywhere in its tree; the rows land in the switcher's `[data-switcher-tools]` slot. Each tool's tooltip opens to the right of its button, as every switcher tooltip does. A press on a tool swaps the left rail's body, below its head, for the tool's panel; a press on it again, or on File, brings the rail's own sections back. A screen with no tools shows File, Home and Settings only.
+Under File and Home the switcher draws the open screen's own tools, as Figma gives each file kind its own (plan 91 8.2, in place of plan 90's three tiles only). A screen draws them by rendering `SwitcherTools` (`node_modules/@kolkrabbi/kol-component/src/organisms/RailSwitcher.jsx`) anywhere in its tree; the rows land in the switcher's `[data-switcher-tools]` slot. Each tool's tooltip opens to the right of its button, as every switcher tooltip does. A press on a tool swaps the left rail's body, below its head, for the tool's panel; a press on it again, or on File, brings the rail's own sections back. A screen with no tools shows File, Home and Settings only.
 
 | Screen | Tool | Icon | Key | Its panel |
 |---|---|---|---|---|
@@ -190,7 +190,7 @@ A path that is not in the first row (for example `/library/media`) is not rewrit
 
 ## Build notes
 
-The switcher and the hash both live in `src/editor/KolboxView.jsx`; the switcher itself is `src/editor/nav/RailSwitcher.jsx`. The selected tile uses `--fxr-accent-selected` and `--fxr-accent-on-selected`. The Settings tile calls `openSettings()`. The switcher's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`; its controls are the app's (plan 88): KOL's Input, Button, TabsRow and Kbd, and fxr's NavRow and LabeledControlSection, in `src/docs/Rails.jsx`, while `src/docs/docs.css` styles only the markdown body, the page head and the front page's cards. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
+The switcher and the hash both live in `src/editor/KolboxView.jsx`; the switcher itself is `node_modules/@kolkrabbi/kol-component/src/organisms/RailSwitcher.jsx`. The selected tile uses `--kol-ui-selected` and `--kol-ui-selected-ink`. The Settings tile calls `openSettings()`. The switcher's hidden state and the Editor's docked, undocked and hidden states are one `localStorage` key, `kolbox.chrome` (`src/editor/app/chrome.js`). The phone's bottom bar is `src/editor/app/PhoneNav.jsx`; the Editor's width gate is `src/editor/app/GateNarrow.jsx`. The router is in `src/App.jsx`; `/docs` is read by `src/docs/DocsPage.jsx`, fxr's own reader taken from kol-atlas (plan 85), on `@kolkrabbi/kol-markdown`; its controls are the app's (plan 88): KOL's Input, Button, TabsRow and Kbd, and fxr's NavRow and LabeledControlSection, in `src/docs/Rails.jsx`, while `src/docs/docs.css` styles only the markdown body, the page head and the front page's cards. The frame's rules are applied by `tidy()` in `src/editor/KolboxView.jsx`; old paths are rewritten by `tidyOldAddress()` in `src/landing/boot.js` with `history.replaceState`, called from `src/main.jsx` before the landing or the app loads.
 
 ### The landing and the demo (plan 86)
 
@@ -209,7 +209,7 @@ The document tab bar is drawn only when `window.__TAURI_INTERNALS__` exists (pla
 | `src/landing/Landing.jsx` | the landing page, its Sign in window, the demo and its bar |
 | `src/App.jsx` | the router split (`/output`, `/docs` or the frame), the host's pages (`/home`, `/library`, `/media`, `/monitor`, `/write`, `/type`, `/tune`, `/dev`) |
 | `src/editor/KolboxView.jsx` | the hash reader, `tidy()`, the `SPACES` list of screens, the Option + digit keys, the Cmd+K key for the Editor, Labs and Morph |
-| `src/editor/nav/RailSwitcher.jsx` | the switcher: mark, rule, the `switcher` rows, foot |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/RailSwitcher.jsx` | the switcher: mark, rule, the `switcher` rows, foot |
 | `src/editor/nav/spaces.js` | the one list of screens (`SPACES`; the switcher's two are listed in `KolboxView.jsx`), the phone's places |
 | `src/editor/files/kindIcon.js` | the one list of file kind icons |
 | `src/editor/app/chrome.js` | switcher and Editor chrome state, `\` and § keys, the screen's published main menu |

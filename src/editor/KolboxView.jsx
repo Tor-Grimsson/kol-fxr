@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, ModalProvider, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
-import RailSwitcher from './nav/RailSwitcher.jsx'
+import { Menu, ModalProvider, RailSwitcher, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
 import { SPACES, spaceWord } from './nav/spaces.js'
 import { VariantContext } from './variant.js'
 import Editor from './pages/Editor.jsx'

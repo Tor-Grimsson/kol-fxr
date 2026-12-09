@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { findLayerDeep, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
-import WindowPane from './WindowPane.jsx'
 import { eyedrop } from './eyedrop.jsx'
-import { Button, Dropdown, Input, LabeledControl, Slider, SwatchStack, WheelTriangle, SBSquare, HueStrip, hexToHsva, hsvaToHex } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, hexToHsva, hsvaToHex, HueStrip, Input, LabeledControl, SBSquare, Slider, SwatchStack, WheelTriangle, WindowPane } from '@kolkrabbi/kol-component'
 
 /* the window's own hsv (h 0..360, s and v 0..1) on KOL's color math (W31.2 batch 5: kolbox's ColorField helpers moved) */
 const hexToHsv = (hex) => { const c = hexToHsva(hex) ?? { hue: 0, sat: 0, val: 0 }; return { h: c.hue, s: c.sat / 100, v: c.val / 100 } }
@@ -42,7 +41,7 @@ function OpacityField() {
   const onChange = isCanvas ? (v) => setCanvasFillOpacity(v / 100) : layer ? (v) => edit.setProp('opacity', v / 100) : setLocal
   return (
     <label className="ml-auto flex items-center gap-2">
-      <span className="text-help text-muted">Opacity</span>
+      <span className="text-help text-oq-64">Opacity</span>
       <Input variant="kolbox" key={value} aria-label="Opacity" defaultValue={`${value}%`} className="w-16"
         onBlur={(e) => { const v = Math.round(parseFloat(e.target.value)); if (Number.isFinite(v)) onChange(Math.max(0, Math.min(100, v))); else e.target.value = `${value}%` }}
         onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />

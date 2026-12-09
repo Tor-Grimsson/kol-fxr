@@ -1,6 +1,5 @@
-import NavRow from '../../ui/NavRow.jsx'
+import { WindowHistory as KolWindowHistory } from '@kolkrabbi/kol-component'
 import { rowLabelForLayer, useComposeState } from '../engine.js'
-import WindowPane from './WindowPane.jsx'
 
 /* What changed between two snapshots, in one line: HistoryPanel's own `describe`, carried verbatim (the real file keeps
    it private). */
@@ -22,9 +21,9 @@ function describe(a, b) {
   return 'Select'
 }
 
-/* History, as the real HistoryPanel (compose/HistoryPanel.jsx): the undo stack as rows, oldest at the top, the current
-   state lit, undone steps dimmed below it; a press steps back or forward to that row through the engine's own undo and
-   redo, so the stacks stay one truth. "No history yet." while there is only the open state. */
+/* History is KOL's `WindowHistory` (kol-component 0.422.0): fxr hands it the rows, oldest first ("Open", then `describe`'s
+   line for each step), the current step and a step back or forward through the engine's undo and redo, so the stacks stay
+   one truth. fxr's window is in `_local/retired/102-fxr-48-to-kol/`. */
 export default function WindowHistory({ onClose }) {
   const { historyPast: past, historyFuture: future, layers, selectedIds, undo, redo } = useComposeState()
   const states = [...past, { layers, selectedIds }, ...future]
@@ -33,19 +32,6 @@ export default function WindowHistory({ onClose }) {
     for (let k = current; k > i; k--) undo()
     for (let k = current; k < i; k++) redo()
   }
-  return (
-    <WindowPane title="History" name="history" onClose={onClose}>
-      {states.length === 1 ? (
-        <p className="text-help text-muted">No history yet.</p>
-      ) : (
-        <div className="-mx-2 flex max-h-96 flex-col overflow-y-auto" data-history>
-          {states.map((st, i) => (
-            <span key={i} className={i > current ? 'opacity-60' : ''}>
-              <NavRow size="xs" label={i === 0 ? 'Open' : describe(states[i - 1], st)} selected={i === current} onClick={() => goTo(i)} data-history-row={i} />
-            </span>
-          ))}
-        </div>
-      )}
-    </WindowPane>
-  )
+  const rows = states.map((st, i) => (i === 0 ? 'Open' : describe(states[i - 1], st)))
+  return <KolWindowHistory rows={rows} current={current} onGoTo={goTo} onClose={onClose} />
 }

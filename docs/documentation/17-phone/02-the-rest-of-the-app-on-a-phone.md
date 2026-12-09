@@ -16,7 +16,7 @@ sources:
   - src/editor/KolboxView.jsx
   - src/editor/app/PhoneNav.jsx
   - src/editor/app/GateNarrow.jsx
-  - src/editor/shell/frame/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
   - src/editor/pages/Labs.jsx
   - src/editor/pages/Morph.jsx
   - src/editor/randomiser/Screens.jsx
@@ -28,7 +28,7 @@ related:
 
 # The rest of the app on a phone
 
-Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs, Morph and the Randomiser draw folded for the phone (below). Monitor, Write, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
+Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs, Morph and the Randomiser draw folded for the phone (below). Write opens on a phone too. Monitor, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
 
 ## Screen by screen at 390
 
@@ -42,7 +42,7 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 | Morph | `#/morph` | Draws stacked; the timeline starts closed | No |
 | Randomiser | `#/randomiser` | Draws: the stage, then a bottom rail "Randomiser" with the rows Generate and Effects; the wave mark top left | No |
 | Monitor | `#/monitor` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
-| Write | `#/write` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
+| Write | `#/write` | Opens (his ruling 2026-12-09); More in the tab bar lists it, and on Write More ends with Main menu (`src/editor/app/PhoneNav.jsx` `MENU_IN_MORE`) | Yes; the screen ends above it |
 | Type | `#/type` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
 | Tuner | `#/tune` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
 
@@ -86,16 +86,16 @@ Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They dr
 | `src/editor/KolboxView.jsx` | Switcher hidden under 768, the bare address going to `#/home/start` on a phone's first visit only, Recents at the plain address after (plan 86) |
 | `src/editor/app/PhoneNav.jsx` | Where the bar is and is not drawn |
 | `src/editor/app/GateNarrow.jsx` | The 1024 gate |
-| `src/editor/shell/frame/EditorShell.jsx` | The stacked frame |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The stacked frame |
 | `src/editor/pages/Labs.jsx` | The phone start picker (line 85) |
 | `src/editor/pages/Morph.jsx` | Timeline closed under 768 (line 209) |
-| `src/editor/randomiser/Screens.jsx` | The Randomiser's bottom rails |
+| `src/editor/randomiser/Screens.jsx` | The Randomiser's cards, KOL's `RandomiserScreens` with fxr's cap, way out and lists |
 
 ### Details moved from above
 
 - The desk-only card is `src/editor/app/GatePhone.jsx`; the phone's places are `PHONE_SPACES` in `src/editor/nav/spaces.js` (plan 80 1.2, his word 2026-12-02). In the table, the card rows are drawn by `GatePhone`.
 - "Draws" meant `scrollWidth` 390 in the 390 by 844 run.
 - The bar's strip: `src/editor/kolbox.css`, `body:has([data-mobile-tab-bar])`. The switcher: `Switcher` returns null, `src/editor/KolboxView.jsx:101`.
-- Stacked frame: `src/editor/shell/frame/EditorShell.jsx:16`, rails up to `max-h-[50dvh]` (plan 79 1.1). Touch size: `--kol-kolbox-ctl` set on body, UI text `--kol-ui-text` set on the root where kol-theme resolves it, both in `src/editor/kolbox.css` (plan 79 1.2). One card over the canvas (plan 79 1.3).
-- Randomiser layout: `src/editor/randomiser/Screens.jsx:24`, `(max-width: 767px), (pointer: coarse)`.
+- Stacked frame: `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx (EditorShellDocked)`, rails up to `max-h-[50dvh]` (plan 79 1.1). Touch size: `--kol-kolbox-ctl` set on body, UI text `--kol-ui-text` set on the root where kol-theme resolves it, both in `src/editor/kolbox.css` (plan 79 1.2). One card over the canvas (plan 79 1.3).
+- Randomiser layout: KOL's `useSheetFrame` (kol-component `organisms/RandomiserScreens.jsx`), `(max-width: 767px), (pointer: coarse)`; the cards end `--kol-phone-nav-clear` above the bottom while the tab bar shows.
 - The 768 to 1023 card: `GateNarrow.jsx`. The view-only file is `ScreenFile`.

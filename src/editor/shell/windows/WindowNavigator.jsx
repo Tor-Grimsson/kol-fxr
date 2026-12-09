@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { buildLayersSvg, resolveColor, useComposeState, useZoom } from '../engine.js'
-import WindowPane from './WindowPane.jsx'
-import { Button, Slider } from '@kolkrabbi/kol-component'
+import { WindowNavigator as KolWindowNavigator } from '@kolkrabbi/kol-component'
 
 /* the canvas column: the real one's `main.kol-editor-canvas` is the real shell's; kolbox's is the Shell's canvas region */
 const PANE = 'main[data-canvas]'
@@ -23,10 +22,9 @@ function zoomBy(factor) {
   window.dispatchEvent(new CustomEvent('kol:zoom-at', { detail: { clientX: pane.left + pane.width / 2, clientY: pane.top + pane.height / 2, factor } }))
 }
 
-/* Navigator, as the real NavigatorPanel (shell/NavigatorPanel.jsx): the zoom row (out, the zoom 10 to 800 %, in) over the
-   whole frame as a thumbnail in a 200 stage, the canvas fill behind it, the visible viewport as a rectangle in the
-   accent; dragging the rectangle pans as wheel deltas, the Hand tool's way. The thumbnail re-takes every 500 ms, the
-   viewport every 100 ms, as the real one. */
+/* Navigator is KOL's `WindowNavigator` (kol-component 0.422.0). fxr keeps the reads: the thumbnail re-taken every 500 ms,
+   the visible region every 100 ms, the zoom through `kol:zoom-at`, and a pan (fractions of the frame's width) sent to the
+   stage as wheel deltas, the Hand tool's way. fxr's window is in `_local/retired/102-fxr-48-to-kol/`. */
 export default function WindowNavigator({ onClose }) {
   const { layers, palette, aspect, canvasRatio, canvasW, canvasH, canvasFill, canvasFillOpacity } = useComposeState()
   const zoom = useZoom()
@@ -50,45 +48,10 @@ export default function WindowNavigator({ onClose }) {
     return () => clearInterval(id)
   }, [])
 
-  const box = useRef(null)
-  const drag = useRef(null)
-  const onDown = (e) => {
-    e.preventDefault()
-    drag.current = { x: e.clientX, y: e.clientY }
-    const stage = document.querySelector(`${PANE} [data-tool]`)
-    const move = (ev) => {
-      const r = visibleRegion()
-      const bw = box.current?.getBoundingClientRect().width
-      if (!r || !drag.current || !bw) return
-      const k = r.fw / bw
-      const dx = (ev.clientX - drag.current.x) * k, dy = (ev.clientY - drag.current.y) * k
-      drag.current = { x: ev.clientX, y: ev.clientY }
-      stage?.dispatchEvent(new WheelEvent('wheel', { deltaX: dx, deltaY: dy, bubbles: true, cancelable: true }))
-    }
-    const up = () => { drag.current = null; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up) }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
+  const onPan = (dx, dy) => {
+    const r = visibleRegion()
+    if (!r) return
+    document.querySelector(`${PANE} [data-tool]`)?.dispatchEvent(new WheelEvent('wheel', { deltaX: dx * r.fw, deltaY: dy * r.fw, bubbles: true, cancelable: true }))
   }
-
-  const pct = Math.round(zoom * 100)
-  return (
-    <WindowPane title="Navigator" name="navigator" onClose={onClose}>
-      <div className="flex items-center gap-1">
-        <Button variant="kolbox" iconOnly="minus" aria-label="Zoom out" onClick={() => zoomBy(0.8)}/>
-        <Slider variant="kolbox" className="min-w-0 flex-1" aria-label="Zoom" min={10} max={800} step={1} value={Math.min(800, Math.max(10, pct))} formatValue={(v) => `${v}%`} onChange={(next) => zoomBy(next / pct)} />
-        <Button variant="kolbox" iconOnly="plus" aria-label="Zoom in" onClick={() => zoomBy(1.25)}/>
-      </div>
-      <div className="flex h-50 items-center justify-center">
-        <div ref={box} className="relative overflow-hidden rounded-control ring-1 ring-border" data-navigator-frame
-          style={{ aspectRatio: ratio, width: `min(100%, ${Math.round(200 * ratio)}px)`, background: fill }}>
-          {src && <img src={src} alt="" className="block h-full w-full" draggable={false} />}
-          {view && (
-            <div role="presentation" onPointerDown={onDown} data-navigator-view
-              className="absolute cursor-grab bg-accent-tint-soft outline-[1.5px] outline-accent outline-solid active:cursor-grabbing"
-              style={{ left: `${view.x * 100}%`, top: `${view.y * 100}%`, width: `${view.w * 100}%`, height: `${view.h * 100}%` }} />
-          )}
-        </div>
-      </div>
-    </WindowPane>
-  )
+  return <KolWindowNavigator zoom={Math.round(zoom * 100)} onZoomBy={zoomBy} src={src} ratio={ratio} fill={fill} view={view} onPan={onPan} onClose={onClose} />
 }

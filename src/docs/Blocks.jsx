@@ -67,7 +67,7 @@ function Feature({ id }) {
   if (!f) return null
   return (
     <p data-docs-feature={id} data-label={f.label} data-icon={f.icon} className="flex flex-wrap items-center gap-3">
-      <IconLoader name={f.icon} size={18} className="text-text" /><strong>{f.label}</strong><code>{f.address}</code><code>{f.icon}</code>
+      <IconLoader name={f.icon} size={18} className="text-surface-on-primary" /><strong>{f.label}</strong><code>{f.address}</code><code>{f.icon}</code>
     </p>
   )
 }

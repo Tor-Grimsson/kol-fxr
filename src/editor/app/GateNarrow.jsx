@@ -26,12 +26,12 @@ export default function GateNarrow({ children }) {
   if (!narrow || anyway) return children
   if (phone) return <ScreenFile onAnyway={() => setAnyway(true)} />
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-dim p-6" data-gate-narrow>
-      <section role="dialog" aria-label="Editor" className="flex w-full max-w-sm flex-col gap-6 rounded-modal bg-panel p-8 kol-kolbox-surface">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-(--kol-fg-ab-24) p-6" data-gate-narrow>
+      <section role="dialog" aria-label="Editor" className="flex w-full max-w-sm flex-col gap-6 rounded-modal bg-surface-secondary p-8 kol-kolbox-surface">
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-meta text-muted uppercase">Editor</span>
-          <span className="font-mono text-title text-text">Needs a window at least {EDITOR_BELOW} wide</span>
-          <span className="font-mono text-value text-muted">Labs and the randomiser work at this size.</span>
+          <span className="font-mono text-meta text-oq-64 uppercase">Editor</span>
+          <span className="font-mono text-title text-surface-on-primary">Needs a window at least {EDITOR_BELOW} wide</span>
+          <span className="font-mono text-value text-oq-64">Labs and the randomiser work at this size.</span>
         </div>
         <div className="flex flex-col gap-2">
           <Door icon="globe" label="Labs" onClick={go('#/labs')} />

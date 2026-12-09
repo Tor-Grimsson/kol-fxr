@@ -1,5 +1,5 @@
+import { EditorShell } from '@kolkrabbi/kol-component'
 import { useRef, useState, useEffect, useCallback } from 'react'
-import EditorShell from '../../editor/shell/frame/EditorShell.jsx'
 import usePersistedState from '../hooks/usePersistedState'
 import { usePatchRouting } from '../hooks/usePatchRouting.jsx'
 import { useCasePower } from '../hooks/useCasePower.jsx'
@@ -108,7 +108,7 @@ function VideoModuloInner() {
   ]
 
   return (
-    <EditorShell variant="kolbox"
+    <EditorShell docked
       toolbar={<ToolDockMonitor tools={tools} />}
       left={!displayHidden && (
         <RailModules

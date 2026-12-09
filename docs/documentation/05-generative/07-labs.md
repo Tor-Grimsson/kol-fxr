@@ -156,7 +156,7 @@ Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key 
 | `src/editor/labs/Generative.jsx` | the loop rail: Picker, `GenerativeBody`, the three tabs |
 | `src/editor/labs/Generate.jsx` | the generate style rail |
 | `src/editor/labs/LineSwellLabs.jsx` | a Line Swell board's page |
-| `src/editor/labs/Effect.jsx` | the effect rail, source card |
+| `src/editor/labs/Effect.jsx` | the effect rail and source card: KOL's `EffectBody` and `EffectSourceCard` on fxr's engine; `effectTitle` |
 | `src/editor/labs/Kinetic.jsx` | the kinetic type rail |
 | `src/editor/labs/Params.jsx`, `Parts.jsx` | `ParamList`, bind dot, modulation list, roll scopes, camera poses, Penrose and Soft forms parts |
 | `src/editor/labs/Stage.jsx` | the stage view and on-canvas editors |

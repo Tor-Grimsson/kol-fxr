@@ -5,8 +5,7 @@
  * right. The eye: on an inactive layer it shows that layer faint behind the letter (its ghost); on the active one it
  * hides the letter's own ink in the edit view (letterView.js). Replaces the rail's "Layers of <letter>" (the old section
  * is in _local/retired/088-type-right-rail-before-12.2-12.4-12.11/). */
-import { IconToggle, TreeRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import { IconToggle, LabeledControlSection, TreeRow } from '@kolkrabbi/kol-component'
 import { Act } from '../editor/shell/properties/parts.jsx'
 import { duplicateLayer } from './letterState.js'
 import { toggleHidden, useLetterView } from './letterView.js'
@@ -24,7 +23,7 @@ export default function LayersPanel({ ch, ops, onAdd }) {
   const { hidden } = useLetterView()
   const active = ops.list.find((l) => l.active)
   return (
-    <LabeledControlSection label="Layers">
+    <LabeledControlSection variant="editor" label="Layers">
       <div className="-mx-2 flex flex-col" data-layers={ch}>
         {ops.list.map((l) => {
           const shown = l.active ? !hidden.includes(ch) : !!l.ghost

@@ -1,7 +1,5 @@
-import { Button, ButtonGroup, Dropdown, LabeledControl, SettingsRow, Slider, Textarea } from '../../controls'
-import { Fragment, useEffect, useState } from 'react'
-import { Menu, ToggleCheckbox, Tooltip } from '@kolkrabbi/kol-component'
-import BezierPathEditor from './BezierPathEditor'
+import { useEffect, useState } from 'react'
+import { KineticPanel as KolKineticPanel } from '@kolkrabbi/kol-component'
 import { ColorField } from './ColorField'
 import { TreePicker } from './TreePicker'
 import { resolveColor } from '../state'
@@ -46,6 +44,10 @@ import { useControlSize, RAIL_LABEL_W } from '../../params/controlSize'
  * selector — the single-motion knobs edit the SELECTED motion layer via a
  * swap-in/swap-out view over the comp (MOTION_KEYS below).
  *
+ * Drawn by KOL's `KineticPanel` (kol-component 0.423.0), fully controlled: fxr keeps the comp, its presets, knobs,
+ * rolls, groups and motion stack here and hands the panel their values and writes. fxr's panel is in
+ * `_local/retired/102-fxr-48-to-kol/`.
+ *
  * Plus ONE flat bindable prop: `morphBlend` (the Animation tab, gated on any
  * element having morph on). The knob writes `layer.morphBlend` write-through
  * — KineticLayer resolves it into every morph-on instance's `morph.blend`
@@ -69,7 +71,6 @@ const GROUP_KEYS = new Set(['align', 'italic', 'fill', 'fontSize', 'vfWght', 'of
 
 
 /* short group tag (a·b·c…) so grouped rows read as a set (labs groupTag) */
-const groupTag = (gid, groups) => (gid ? String.fromCharCode(97 + (groups.indexOf(gid) % 26)) : null)
 
 export default function KineticPanel({ layer, setProp, updateLayer, palette, renderAnimate, tab, tabStrip, picker = true }) {
   const cs = useControlSize()
@@ -228,412 +229,99 @@ export default function KineticPanel({ layer, setProp, updateLayer, palette, ren
   /* labs-effect (LabsParams) = Generate + Style as one flow; the knob
    * catalog only knows the three editor tabs, so it reads as 'style'. */
   const knobTab = tab === 'labs-effect' ? 'style' : tab
-  const knobs = KINETIC_KNOBS.filter((k) => k.tab === knobTab && (!k.when || k.when(viewFor(k), idx)))
   const anyMorph = insts.some((x) => x?.morph?.on)
   const selInst = insts[idx]
 
-  return (
-    <>
-      {/* the strip first (spec R3.2, the user's 19) */}
-      {tabStrip}
-
-      {picker && <KineticPicker layer={layer} onPreset={applyPreset} />}
-
-      {/* ELEMENTS ON GENERATE ONLY (plan 40 § 4.1, user 2026-10-24: *"Elements is in both GENERATE and STYLE and
-          ANIMATE? why?"*) — Style and Animation act on the element picked here, and say which */}
-      {(tab === 'generate' || tab === 'labs-effect') ? (
-      <div className="flex flex-col gap-1">
-        <span className="kol-eyebrow text-fg-80">Elements</span>
-        <ElementList
-          insts={insts} idx={idx} onSelect={selectElement} onWrite={writeInstances}
-          marked={marked} onMark={toggleMark} onGroup={groupMarked} onUngroup={ungroupMarked}
-        />
-        <Button aria-label="Edit elements on the canvas (click to select, drag to move, corners to scale)"
-          tone="primary" size={cs} className="w-full"
-          onClick={() => window.dispatchEvent(new CustomEvent('kol:kinetic-edit', { detail: { id: layer.id, index: idx } }))}
-        >
-          Edit on canvas
-        </Button>
-      </div>
-      ) : insts.length > 1 && (
-        <span className="kol-helper-12 text-meta truncate">Element {idx + 1}, {selInst?.text || '—'}</span>
-      )}
-
-      {(tab === 'generate' || tab === 'labs-effect') && (
-        <>
-          {/* a textarea cannot share a line: label above, uppercased at render (spec R5.7) */}
-          <LabeledControl label={'Text'.toUpperCase()}>
-            <Textarea
-              variant="filled" size={cs} rows={2} axis="y"
-              value={insts[idx]?.text ?? ''}
-              onChange={(e) => patchInstance(idx, { text: e.target.value })}
-            />
-          </LabeledControl>
-          <div className="flex flex-col gap-2">
-            <SettingsRow label="Theme" align="fill" labelWidth={RAIL_LABEL_W}>
-              <Dropdown
-                variant="subtle" size={cs} className="w-full"
-                options={THEME_OPTIONS}
-                value={layer.themeId ?? DEFAULT_THEME}
-                onChange={(id) => applyTheme(id, !!layer.themeInvert)}
-              />
-            </SettingsRow>
-            <SettingsRow label="Invert" align="fill" labelWidth={RAIL_LABEL_W}>
-              <ButtonGroup layout="joined" size={cs} className="w-full"
-                options={[{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]}
-                value={layer.themeInvert ? 'on' : 'off'}
-                onChange={(v) => applyTheme(layer.themeId ?? DEFAULT_THEME, v === 'on')}
-              />
-            </SettingsRow>
-          </div>
-          <ColorField
-            inline
-            label="Text color"
-            value={insts[0]?.fill}
-            onChange={(v) => onAllFill(resolveColor(v, palette) ?? v)}
-            palette={palette}
-          />
-          <Button tone="primary" size={cs} className="w-full" onClick={onRollPreset}>Randomize preset</Button>
-          <div className="flex gap-2">
-            <Button tone="primary" size={cs} className="flex-1 min-w-0" onClick={() => onRandomise()}>Randomize all</Button>
-            <Tooltip label="Reset to defaults"><Button tone="primary" size={cs} iconOnly="refresh" aria-label="Reset to defaults" onClick={onReset} className="shrink-0" /></Tooltip>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button tone="primary" size={cs} onClick={onRollColor}>Color</Button>
-            <Button tone="primary" size={cs} onClick={() => onRandomise(['style'])}>Type</Button>
-            <Button tone="primary" size={cs} onClick={() => onRandomise(['anim'])}>Motion</Button>
-            <Button tone="primary" size={cs} onClick={onRandomiseAll}>All elements</Button>
-          </div>
-          <SeedField seed={seed} />
-        </>
-      )}
-
-      {tab === 'anim' && (
-        <MotionStack
-          motions={motions} mIdx={mIdx} onSelect={setMotionSel}
-          onAdd={() => {
-            writeInstances(insts.map((x, j) => (j === idx ? { ...x, motions: [...motions, { ...NEW_MOTION }] } : x)))
-            setMotionSel(motions.length + 1)
-          }}
-          onRemove={() => {
-            if (mIdx === 0) return
-            writeInstances(insts.map((x, j) => (j === idx ? { ...x, motions: motions.filter((_, m) => m !== mIdx - 1) } : x)))
-            setMotionSel(mIdx - 1)
-          }}
-        />
-      )}
-
-      {tab !== 'generate' && knobs.map((k, i) => (
-        <Fragment key={k.key}>
-          {/* OpenType features sit between the Axes and Arrangement sections
-              (labs EditControls order) — injected at the arrangement anchor. */}
-          {k.key === 'arrangement' && (
-            <>
-              <span className="kol-eyebrow text-fg-80">OpenType</span>
-              <OpenTypeMenu
-                value={selInst?.opentype ?? {}}
-                onToggle={(tag, on) => patchInstance(idx, { opentype: { ...(selInst?.opentype ?? {}), [tag]: on } })}
-              />
-            </>
-          )}
-          {k.section && k.section !== knobs[i - 1]?.section && (
-            <span className="kol-eyebrow text-fg-80">{k.section}</span>
-          )}
-          <KineticKnob knob={k} comp={viewFor(k)} idx={idx} palette={palette} onWrite={writeKnob}
-            /* a motion-layer view (stack entry 2+) is a swap-in over the comp — no flat key can address it */
-            bridge={MOTION_KEYS.has(k.key) && mIdx > 0 ? null : { layer, setProp, renderAnimate, key: knobBridgeKey(idx, k.key) }} />
-          {/* custom-arrangement point editor — the labs CustomPathEditor as a
-              rail mini editor, anchored under the arrangement toggles. */}
-          {k.key === 'showPath' && selInst?.path?.type === 'custom' && (
-            <CustomPathPoints
-              inst={selInst} layer={layer}
-              onPoints={(pts) => patchInstance(idx, { path: { ...(selInst?.path ?? {}), points: pts } })}
-            />
-          )}
-        </Fragment>
-      ))}
-
-      {tab === 'anim' && anyMorph && (
-        <MorphBlendKnob layer={layer} setProp={setProp} insts={insts} renderAnimate={renderAnimate} />
-      )}
-    </>
-  )
-}
-
-/**
- * KineticPicker — the shared TreePicker stack (TYPE > CATEGORY > PRESET,
- * docs/documentation/01-hierarchy.md) over the kinetic preset catalog:
- * Type = Type · Kinetic (KINETIC_TREE), Category = the type's subs, Preset =
- * plain names. Type/category hops land on their first preset.
- */
-function KineticPicker({ layer, onPreset }) {
-  const current = KINETIC_PRESETS.find((p) => p.id === layer.presetId) ?? KINETIC_PRESETS[0]
-  return <TreePicker tree={KINETIC_TREE} presets={KINETIC_PRESETS} current={current} onPick={onPreset} inline />
-}
-
-/**
- * ElementList — the comp's instances as selectable rows (the labs Layout tab's
- * interaction model in editor chrome): click selects, per-row duplicate/remove,
- * footer Add + up/down move the selection. Selected row takes the layers-panel
- * accent. The last element can't be removed (labs rule). Tick checkboxes mark
- * rows for Group/Ungroup (labs LayoutControls); grouped rows show a tag chip.
- */
-function ElementList({ insts, idx, onSelect, onWrite, marked, onMark, onGroup, onUngroup }) {
-  const cs = useControlSize()
+  /* the element rows' writes (labs Layout tab): add, duplicate, remove (never the last), move the selection */
   const uid = () => {
     let n = insts.length
     while (insts.some((x) => x.id === `i${n}`)) n++
     return `i${n}`
   }
-  const add = () => {
-    const seed = { id: uid(), text: 'Text' }
-    if (insts[idx]?.fill) seed.fill = insts[idx].fill
-    onWrite([...insts, mergeInstance(seed, insts.length)])
-    onSelect(insts.length)
+  const onAdd = () => {
+    const s = { id: uid(), text: 'Text' }
+    if (insts[idx]?.fill) s.fill = insts[idx].fill
+    writeInstances([...insts, mergeInstance(s, insts.length)])
+    selectElement(insts.length)
   }
-  const duplicate = (i) => {
-    const clone = { ...structuredClone(insts[i]), id: uid() }
+  const onDuplicate = (i) => {
     const next = [...insts]
-    next.splice(i + 1, 0, clone)
-    onWrite(next)
-    onSelect(i + 1)
+    next.splice(i + 1, 0, { ...structuredClone(insts[i]), id: uid() })
+    writeInstances(next)
+    selectElement(i + 1)
   }
-  const remove = (i) => {
+  const onRemove = (i) => {
     if (insts.length <= 1) return
-    onWrite(insts.filter((_, j) => j !== i))
-    onSelect(Math.min(i, insts.length - 2))
+    writeInstances(insts.filter((_, j) => j !== i))
+    selectElement(Math.min(i, insts.length - 2))
   }
-  const move = (d) => {
+  const onMove = (d) => {
     const to = idx + d
     if (to < 0 || to >= insts.length) return
     const next = [...insts]
     const [m] = next.splice(idx, 1)
     next.splice(to, 0, m)
-    onWrite(next)
-    onSelect(to)
+    writeInstances(next)
+    selectElement(to)
   }
 
-  const groupIds = [...new Set(insts.map((x) => x.group).filter(Boolean))]
+  /* each knob of the tab, resolved: its value through the motion-layer view, a bound flat key read-only, the slider
+     writing the flat key while one is set (an unbind's number), else the comp */
+  const knobs = KINETIC_KNOBS.filter((k) => k.tab === knobTab && (!k.when || k.when(viewFor(k), idx))).map((k) => {
+    const view = viewFor(k)
+    const value = k.get(view, idx)
+    const write = (v) => writeKnob(k, v)
+    if (k.type === 'color') return { key: k.key, label: k.label, section: k.section, type: 'color', value, onChange: (v) => write(resolveColor(v, palette) ?? v) }
+    if (k.type === 'select') return { key: k.key, label: k.label, section: k.section, type: 'select', value, options: knobOptions(k, view, idx), onChange: write }
+    const { min, max } = knobRange(k, view, idx)
+    const flat = MOTION_KEYS.has(k.key) && mIdx > 0 ? null : knobBridgeKey(idx, k.key)
+    const raw = flat && layer[flat]
+    return {
+      key: k.key, label: k.label, section: k.section, type: 'range', min, max, step: k.step ?? 1,
+      value: typeof raw === 'number' ? raw : value, bound: isBinding(raw),
+      onChange: typeof raw === 'number' ? (v) => setProp(flat, v) : write,
+      animate: flat && renderAnimate?.({ key: flat, label: k.label, type: 'range', min, max, step: k.step ?? 1, default: typeof value === 'number' ? value : min }),
+    }
+  })
 
+  const stored = selInst?.path?.points
+  const blendRaw = layer[MORPH_BLEND_PARAM.key]
   return (
-    <>
-      <div className="flex flex-col gap-1">
-        {insts.map((ins, i) => {
-          const tag = groupTag(ins.group, groupIds)
-          return (
-            <div
-              key={ins.id ?? i}
-              onClick={() => onSelect(i)}
-              className={`flex items-center gap-2 pl-2 pr-1 py-1 rounded cursor-pointer kol-helper-12 ${
-                i === idx
-                  ? 'bg-oq-08 text-emphasis'
-                  : 'text-body hover:bg-oq-04 hover:text-emphasis'
-              }`}
-            >
-              <span onClick={(e) => e.stopPropagation()} className="shrink-0" style={{ lineHeight: 0 }}>
-                <ToggleCheckbox checked={marked.includes(ins.id)} onChange={() => onMark(ins.id)} />
-              </span>
-              <span className="kol-helper-10 text-meta shrink-0">{i + 1}</span>
-              <span className="truncate flex-1 min-w-0">{ins.text || '—'}</span>
-              {tag && <span className="shrink-0 kol-helper-10 text-meta">grp {tag}</span>}
-              <Tooltip label="Duplicate element"><Button
-                tone="ghost" size={cs} quiet iconOnly="copy" iconSize={12}
-                aria-label="Duplicate element"
-                onClick={(e) => { e.stopPropagation(); duplicate(i) }}
-              /></Tooltip>
-              <span className={(insts.length <= 1) ? 'invisible pointer-events-none' : 'contents'} aria-hidden={(insts.length <= 1) || undefined}><Tooltip label="Delete element"><Button
-                tone="ghost" size={cs} quiet iconOnly="x" iconSize={10}
-                aria-label="Delete element"
-                onClick={(e) => { e.stopPropagation(); remove(i) }}
-              /></Tooltip></span>
-            </div>
-          )
-        })}
-      </div>
-      {marked.length > 0 && ( /* not drawn when it cannot act (plan 51 3.1) */
-        <div className="grid grid-cols-2 gap-1">
-          {marked.length >= 2 && (
-            <Button tone="primary" size={cs} onClick={onGroup}>
-              Group
-            </Button>
-          )}
-          <Button tone="primary" size={cs} onClick={onUngroup}>
-            Ungroup
-          </Button>
-        </div>
-      )}
-      <div className="flex items-center gap-1">
-        <Button tone="primary" size={cs} className="flex-1" iconLeft="plus" iconSize={12} onClick={add}>
-          Add element
-        </Button>
-        {/* the DS icon button on the rail's rung (R6.7) — a hand-styled glyph child sat at 22 */}
-        <span className={(idx <= 0) ? 'invisible pointer-events-none' : 'contents'} aria-hidden={(idx <= 0) || undefined}><Tooltip label="Move element up"><Button
-          tone="ghost" size={cs} quiet iconOnly="chevron-down" className="rotate-180"
-          aria-label="Move element up"
-          onClick={() => move(-1)}
-        /></Tooltip></span>
-        <span className={(idx >= insts.length - 1) ? 'invisible pointer-events-none' : 'contents'} aria-hidden={(idx >= insts.length - 1) || undefined}><Tooltip label="Move element down"><Button
-          tone="ghost" size={cs} quiet iconOnly="chevron-down"
-          aria-label="Move element down"
-          onClick={() => move(1)}
-        /></Tooltip></span>
-      </div>
-    </>
-  )
-}
-
-/* One kinetic knob → the matching KOL control, targeting the selected
- * element. Writes go through the panel's writeKnob (motion-stack retarget +
- * group fan-out + the knob's pure comp transform); palette refs resolve to
- * literal hex at write time — the SVG engine paints raw fill strings (same
- * trade-off as "Edit in Pattern mode"). min/max resolve via knobRange (the
- * VF axis knobs track the instance font's real fvar range). */
-function KineticKnob({ knob: k, comp, idx, palette, onWrite, bridge }) {
-  const cs = useControlSize()
-  const value = k.get(comp, idx)
-  const write = (v) => onWrite(k, v)
-  if (k.type === 'color') {
-    return <ColorField label={k.label} value={value} onChange={(v) => write(resolveColor(v, palette) ?? v)} palette={palette} inline />
-  }
-  if (k.type === 'select') {
-    return (
-      <SettingsRow label={k.label} align="fill" labelWidth={RAIL_LABEL_W}>
-        <Dropdown variant="subtle" size={cs} className="w-full" options={knobOptions(k, comp, idx)} value={value} onChange={write} />
-      </SettingsRow>
-    )
-  }
-  const { min, max } = knobRange(k, comp, idx)
-  /* the modulate dot (plan 40 § 5.1): bound → graph-driven, read-only (the AutoControls convention); a number left by
-     an unbind is the knob's value until the next edit moves it back into the comp */
-  const raw = bridge && bridge.layer[bridge.key]
-  const bound = isBinding(raw)
-  const shown = typeof raw === 'number' ? raw : value
-  const slide = typeof raw === 'number' ? (v) => bridge.setProp(bridge.key, v) : write
-  return (
-    <SettingsRow label={k.label} align="fill" labelWidth={RAIL_LABEL_W}>
-      <div className="flex flex-1 items-center gap-2">
-        <div className="flex-1 min-w-0">
-          {bound
-            ? <div className="kol-helper-12 text-meta italic px-1">animated</div>
-            : <Slider min={min} max={max} step={k.step ?? 1} value={typeof shown === 'number' ? shown : min} onChange={slide} displayWidth={String(max).length} className="flex-1" />}
-        </div>
-        {bridge?.renderAnimate?.({ key: bridge.key, label: k.label, type: 'range', min, max, step: k.step ?? 1, default: typeof value === 'number' ? value : min })}
-      </div>
-    </SettingsRow>
-  )
-}
-
-/* MotionStack — the motion-layer selector (labs MotionControls' stack model):
- * segment per layer (1 = the primary `motion`, 2.. = the `motions` extras),
- * plus add/remove. The single-motion knobs below edit the selected layer. */
-function MotionStack({ motions, mIdx, onSelect, onAdd, onRemove }) {
-  const cs = useControlSize()
-  const options = [
-    { value: '0', label: '1' },
-    ...motions.map((_, i) => ({ value: String(i + 1), label: String(i + 2) })),
-  ]
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="kol-eyebrow text-fg-80">Motion layers</span>
-      <div className="flex items-center gap-1">
-        <div className="flex-1 min-w-0">
-          <ButtonGroup layout="joined" size={cs} value={String(mIdx)} onChange={(v) => onSelect(Number(v))} options={options} />
-        </div>
-        <Tooltip label="Add motion layer"><Button
-          tone="ghost" size={cs} quiet iconOnly="plus" iconSize={12}
-          aria-label="Add motion layer" onClick={onAdd}
-        /></Tooltip>
-        <span className={(mIdx === 0) ? 'invisible pointer-events-none' : 'contents'} aria-hidden={(mIdx === 0) || undefined}><Tooltip label="Delete motion layer (the primary can only be set to None)"><Button
-          tone="ghost" size={cs} quiet iconOnly="x" iconSize={10}
-          aria-label="Delete motion layer"
-          onClick={onRemove}
-        /></Tooltip></span>
-      </div>
-    </div>
-  )
-}
-
-/* OpenTypeMenu — multi-select stay-open popover over OPENTYPE_FEATURES (the
- * labs OpenTypeMenu, on KOL's Menu). One row
- * per feature with a check when on; clicking toggles and keeps the menu open
- * (no single-pick close); the trigger shows the active count. */
-function OpenTypeMenu({ value = {}, onToggle }) {
-  const cs = useControlSize()
-  const count = OPENTYPE_FEATURES.filter((f) => value[f.tag]).length
-
-  /* KOL's Menu, fused to its trigger, open while rows toggle (plan 90 2.1) */
-  return (
-    <div className="relative w-full">
-      <Menu
-        fused closeOnSelect={false} role="listbox" className="w-full" panelClassName="max-h-[300px] overflow-y-auto"
-        items={OPENTYPE_FEATURES.map((f) => ({ key: f.tag, label: f.label, checked: !!value[f.tag], onClick: () => onToggle(f.tag, !value[f.tag]) }))}
-        trigger={({ open, props }) => (
-          <Button
-            {...props}
-            tone="primary" size={cs} className="w-full justify-between" iconRight="chevron-down"
-            aria-haspopup="listbox" aria-expanded={open}
-          >
-            {count ? `${count} feature${count > 1 ? 's' : ''}` : 'None'}
-          </Button>
-        )}
-      />
-    </div>
-  )
-}
-
-/* CustomPathPoints — the labs CustomPathEditor as a rail mini editor: the
- * custom arrangement's normalized control points in a frame-proportioned box
- * (aspect = the layer's w:h), draggable handles + add/remove (labs
- * PathControls' Points actions). The preview curve is the same Catmull-Rom
- * build the engine walks (buildPath 'custom'). */
-function CustomPathPoints({ inst, layer, onPoints }) {
-  const cs = useControlSize()
-  const stored = inst?.path?.points
-  const points = Array.isArray(stored) && stored.length >= 2 ? stored : DEFAULT_POINTS
-  const ratio = layer.w > 0 && layer.h > 0 ? layer.w / layer.h : 1
-
-  return (
-    <div className="flex flex-col gap-2">
-      {/* the editor is KOL's BezierPathEditor (kol-component 0.330, plan 51 4.4): the custom path's points as corner nodes */}
-      <BezierPathEditor
-        value={points.map(([x, y]) => ({ x, y }))}
-        onChange={(pts) => onPoints(pts.map((p) => [Number(p.x.toFixed(3)), Number(p.y.toFixed(3))]))}
-        aspect={ratio} size={cs} minPoints={2} ariaLabel="Custom path points"
-      />
-      <div className="grid grid-cols-2 gap-2">
-        <Button tone="primary" size={cs} onClick={() => onPoints([...points, [0.5, 0.5]])}>
-          Add point
-        </Button>
-        {points.length > 2 && ( /* not drawn when it cannot act (plan 51 3.1) */
-          <Button tone="primary" size={cs} onClick={() => onPoints(points.slice(0, -1))}>
-            Remove point
-          </Button>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/* The morphBlend bridge knob — the kinetic layer's one FLAT bindable prop.
- * Reads/writes `layer.morphBlend` (falling back to the first morph-on
- * element's stored blend for display); the BindDot beside it binds the flat
- * prop exactly like any schema range param. A bound prop is graph-driven —
- * read-only here (the AutoControls convention). */
-function MorphBlendKnob({ layer, setProp, insts, renderAnimate }) {
-  const p = MORPH_BLEND_PARAM
-  const raw = layer[p.key]
-  const bound = isBinding(raw)
-  const fallback = insts.find((x) => x?.morph?.on)?.morph?.blend ?? p.default
-  const value = typeof raw === 'number' ? raw : fallback
-  const control = bound
-    ? <div className="kol-helper-12 text-meta italic px-1">animated</div>
-    : <Slider min={p.min} max={p.max} step={p.step} value={value} onChange={(v) => setProp(p.key, v)} />
-  return (
-    <SettingsRow label={p.label} align="fill" labelWidth={RAIL_LABEL_W}>
-      <div className="flex flex-1 items-center gap-2">
-        <div className="flex-1 min-w-0">{control}</div>
-        {renderAnimate(p)}
-      </div>
-    </SettingsRow>
+    <KolKineticPanel
+      tab={tab} tabStrip={tabStrip} size={cs} labelWidth={RAIL_LABEL_W}
+      picker={picker && <TreePicker tree={KINETIC_TREE} presets={KINETIC_PRESETS} current={KINETIC_PRESETS.find((p) => p.id === layer.presetId) ?? KINETIC_PRESETS[0]} onPick={applyPreset} inline />}
+      elements={insts} selected={idx} marked={marked} onSelect={selectElement} onMark={toggleMark} onGroup={groupMarked} onUngroup={ungroupMarked}
+      onAdd={onAdd} onDuplicate={onDuplicate} onRemove={onRemove} onMove={onMove}
+      onEditOnCanvas={() => window.dispatchEvent(new CustomEvent('kol:kinetic-edit', { detail: { id: layer.id, index: idx } }))}
+      onText={(text) => patchInstance(idx, { text })}
+      theme={{ options: THEME_OPTIONS, value: layer.themeId ?? DEFAULT_THEME, invert: !!layer.themeInvert, onChange: applyTheme }}
+      textColor={{ value: insts[0]?.fill, onChange: (v) => onAllFill(resolveColor(v, palette) ?? v) }}
+      renderColor={({ label, value, onChange }) => <ColorField inline label={label} value={value} onChange={onChange} palette={palette} />}
+      rolls={{ onPreset: onRollPreset, onRandomise, onReset, onColor: onRollColor, onAllElements: onRandomiseAll }}
+      seed={<SeedField seed={seed} />}
+      motion={{
+        count: motions.length, selected: mIdx, onSelect: setMotionSel,
+        onAdd: () => {
+          writeInstances(insts.map((x, j) => (j === idx ? { ...x, motions: [...motions, { ...NEW_MOTION }] } : x)))
+          setMotionSel(motions.length + 1)
+        },
+        onRemove: () => {
+          if (mIdx === 0) return
+          writeInstances(insts.map((x, j) => (j === idx ? { ...x, motions: motions.filter((_, m) => m !== mIdx - 1) } : x)))
+          setMotionSel(mIdx - 1)
+        },
+      }}
+      knobs={knobs}
+      openType={{ features: OPENTYPE_FEATURES, value: selInst?.opentype ?? {}, onToggle: (tag, on) => patchInstance(idx, { opentype: { ...(selInst?.opentype ?? {}), [tag]: on } }) }}
+      path={selInst?.path?.type === 'custom' ? {
+        points: Array.isArray(stored) && stored.length >= 2 ? stored : DEFAULT_POINTS,
+        aspect: layer.w > 0 && layer.h > 0 ? layer.w / layer.h : 1,
+        onPoints: (pts) => patchInstance(idx, { path: { ...(selInst?.path ?? {}), points: pts } }),
+      } : null}
+      morphBlend={anyMorph ? {
+        value: typeof blendRaw === 'number' ? blendRaw : insts.find((x) => x?.morph?.on)?.morph?.blend ?? MORPH_BLEND_PARAM.default,
+        bound: isBinding(blendRaw), onChange: (v) => setProp(MORPH_BLEND_PARAM.key, v), animate: renderAnimate?.(MORPH_BLEND_PARAM),
+      } : null}
+    />
   )
 }

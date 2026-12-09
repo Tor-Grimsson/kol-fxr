@@ -10,27 +10,24 @@
    Pen, Add point, Rectangle, Ellipse) turns on the points canvas. Animate opens the timeline under the canvas; Code is a
    panel at the canvas's right edge. The state below is the lab's Workspace's, carried over.
    A project is a library file of kind type (plan 68 3.1, typeFiles.js): autosaved a second after the last change, with
-   versions, on Home and in the account as any file. */
+   versions, on Home and in the account as any file.
+   THE FRAME IS KOL's `TypeScreenChrome` (kol-component 0.424.0): the rails, the tabs, the ruler, the bar under the canvas,
+   the timeline's place. This file keeps the project, the engines, the keys, the menus and every window, and hands them
+   in. fxr's own frame is in `_local/retired/102-fxr-48-to-kol/`. */
+import { AppFloatNav as Transport } from '@kolkrabbi/kol-shell'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { Button, ButtonSplit, Dropdown, TabsDocument, TabsRow, Tooltip, toast } from '@kolkrabbi/kol-component'
-import EditorShell from '../editor/shell/frame/EditorShell.jsx'
+import { toast, TypeScreenChrome } from '@kolkrabbi/kol-component'
 import { TOOLS, toolForKey } from './tools.js'
 import TypeDock from './TypeDock.jsx'
-import Rail from '../editor/nav/Rail.jsx'
-import RailHeader from '../editor/nav/RailHeader.jsx'
-import RailResize from '../editor/app/RailResize.jsx'
-import { SwitcherTools } from '../editor/nav/RailSwitcher.jsx'
 import { RailTop, RightRailTop } from '../editor/ui/RightRail.jsx'
 import MenuZoom from '../editor/ui/MenuZoom.jsx'
 import MenuFile from '../editor/ui/MenuFile.jsx'
 import { appRows } from '../editor/ui/MenuMain.jsx'
 import { useMainMenu } from '../editor/app/chrome.js'
 import { askConfirm, askPrompt } from '../editor/ui/ask.js'
-import { CanvasRuler } from '../editor/shell/CanvasView.jsx'
 import { mainMenus } from '../writer/EditorChrome.jsx'
 import { ago } from '../writer/settings.js'
-import { Icon } from '../writer/parts.jsx'
 import { PARAMS, defaults, clampParam, randomParams } from './params.js'
 import { buildGlyph, canDraw, letterNib, emptyGlyph, glyphName, letterKind, centreLine, strokesOf } from './engine/index.js'
 import './unite.js'
@@ -51,8 +48,6 @@ import { EditBar, FontBar, narrow } from './LeftBar.jsx'
 import FontView from './views/FontView.jsx'
 import FontWindow from './FontWindow.jsx'
 import { layersOf, stateOf, duplicateLayer, activateLayer, removeLayer, renameLayer, toggleGhost, ghostsOf, transformContours, transformStrokes, alignContours } from './letterState.js'
-import TimelineDock from '../editor/shell/frame/TimelineDock.jsx'
-import Transport from '../editor/nav/Transport.jsx'
 import ModalSearchHost from '../editor/search/ModalSearchHost.jsx'
 import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
 import { createTuneStore } from '../tune/tune.js'
@@ -68,8 +63,7 @@ const tune = createTuneStore()
 const CODE_KEY = '3'
 /* the canvas's 7 layers (the lab's LAYER_LIST, word for word): the zoom menu's show and hide rows (plan 68 2.3) */
 const LAYER_LIST = [['grid', 'Grid', 'G'], ['metrics', 'Metrics', 'M'], ['fill', 'Fill'], ['outline', 'Outline'], ['skeleton', 'Skeleton'], ['sections', 'Cross-sections'], ['handles', 'Handles']]
-/* the zoom's look in the rail's second row, lit while its menu is open (Write's RAIL_ZOOM_LIT, plan 66 1.2) */
-const RAIL_ZOOM_LIT = 'font-sans bg-transparent hover:bg-field [&_.kol-dd-caret--kolbox]:text-text aria-expanded:bg-(--fxr-accent-selected) aria-expanded:text-(--fxr-accent-on-selected) aria-expanded:[&_.kol-dd-caret--kolbox]:text-(--fxr-accent-on-selected)'
+
 
 /* the project on the address: #/type/<id>, a file of kind type or one of the Library's samples (ship:type:<slug>). A
    sample, the bare #/type and an unknown id open a project that is not a file yet: its first change makes it one (a
@@ -102,18 +96,9 @@ function MainMenu({ menus }) {
    an em (1000 units) wide from the letter's origin, its zero on the baseline. `font` { z, x, y } is the view's
    transform. The view sits inside the bars (18, CanvasView's RULER), so nothing it draws runs under them. Decided for
    review: the zero on the origin and the baseline, as Glyphs measures */
-const RULER = 18
+const RULER = 18 /* KOL's TypeScreenChrome draws the ruler (TypeRuler); the view's fit reads its bars here */
 /* the info boxes' foot above the canvas's bottom: clear of the dock (plan 91 12.10) */
 const INFO_BOTTOM = 72
-function TypeRuler({ font }) {
-  const box = useRef(null)
-  return (
-    <div ref={box} className="kol-design-editor pointer-events-none absolute inset-0 z-10" data-type-ruler>
-      {font && <div data-canvas-frame className="absolute" style={{ left: RULER + font.x, top: RULER + font.y, width: 1000 * font.z, height: 0 }} />}
-      {font && <CanvasRuler containerRef={box} virtualWidth={1000} view={font} />}
-    </div>
-  )
-}
 
 export default function TypeScreen() {
   const [opened] = useState(openProject)
@@ -795,7 +780,7 @@ export default function TypeScreen() {
   const caretMark = tool === 'type' && caretOn && font && ctxItem ? (() => {
     const c = caretAt(layout, caret), z = font.z
     const x = font.x + (c.x - ctxItem.x) * z, y0 = font.y - (baseParams.ascender + c.y - ctxItem.y) * z, y1 = font.y - (baseParams.descender + c.y - ctxItem.y) * z
-    return <span aria-hidden data-caret className="pointer-events-none absolute w-px bg-accent" style={{ left: x, top: y0, height: y1 - y0 }} />
+    return <span aria-hidden data-caret className="pointer-events-none absolute w-px bg-accent-primary" style={{ left: x, top: y0, height: y1 - y0 }} />
   })() : null
   /* THE ONE STAGE (plan 91 12.14): the edit view for every tool (Node and Knot pick points as Select does) and in Animate,
      where it draws at the playhead; a tab with no glyph yet draws it empty, its caret waiting */
@@ -804,7 +789,7 @@ export default function TypeScreen() {
       onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} ghosts={ghosts[edCh]} onPen={setEdPen} infoBottom={INFO_BOTTOM} numbers={letterNums} />
     {/* the Text tool over the edit view: a press places the caret in the string */}
     {tool === 'type' && <div className="absolute inset-0 cursor-text" data-text-layer onPointerDown={placeCaret}>{caretMark}</div>}
-  </div><TypeRuler font={font} /></>
+  </div></>
 
   /* the zoom (the rail's second row): the canvas's own at either depth, through the Editor's zoom menu, under its button */
   const zoomSet = (z) => setZoomTo((v) => ({ n: (v?.n || 0) + 1, z }))
@@ -821,14 +806,7 @@ export default function TypeScreen() {
   const showRows = [...layerRows, { label: 'Code', shortcut: CODE_KEY, check: codeOn, run: () => setCodeOn((o) => !o) }]
   /* CONSTRUCTION (plan 73 5.2, moved here from the rail by plan 87 3.3): every construction mark's opacity, the viewer's own */
   const constructionRows = [100, 50, 25, 0].map((v) => ({ label: v ? `Construction ${v}%` : 'Construction off', check: (layers.construction ?? 100) === v, run: () => setLayers((l) => ({ ...l, construction: v })) }))
-  const railRow = <>
-    {/* Design and Animate, always (plan 70 1.3): Animate opens the timeline under the canvas, Design closes it */}
-    <TabsRow variant="kolbox" size="md" tabs={[{ value: 'design', label: 'Design' }, { value: 'animate', label: 'Animate' }]} value={propTab} onChange={setPropTab} className="bg-transparent!" />
-    <span className="flex-1" />
-    <Dropdown variant="kolbox" tone="grey" ariaLabel="Zoom" value={`${Math.round(zoom * 100)}%`}
-      menu={(z) => <MenuZoom {...z} zoom={zoom} onZoom={zoomSet} rows={zoomRows} groups={[showRows, constructionRows]} under select />}
-      className={`${RAIL_ZOOM_LIT} shrink-0 pl-1!`} />
-  </>
+  const zoomMenu = (z) => <MenuZoom {...z} zoom={zoom} onZoom={zoomSet} rows={zoomRows} groups={[showRows, constructionRows]} under select />
 
   /* ANIMATE'S TIMELINE (plan 68 2.3, plan 70 1.3): fxr's timeline dock under the canvas, the lab's tracks on it (a track a
      parameter, its keys in seconds), and fxr's transport with the lab's To the start, Stop and Loop on its top edge at
@@ -836,21 +814,19 @@ export default function TypeScreen() {
   const dur = motion.duration
   const setLoop = (on) => setMotion((m) => ({ ...(m || newMotion()), loop: on }))
   const writeKeys = (id, keys) => setMotion((m) => ({ ...m, tracks: m.tracks.map((x) => (x.id === id ? { ...x, keys } : x)) }))
-  const timeline = inMotion && (
-    <div className="relative" data-type-timeline>
-      <div className="absolute bottom-full left-2 mb-2" data-transport>
-        <Transport variant="kolbox" transport playing={playing} time={t * dur} loop={motion.loop} loopLength={dur} rewindLabel="To the start"
-          onPlay={setPlaying} onRewind={() => setT(0)} onStop={() => { setPlaying(false); setT(0) }} onLoop={setLoop}
-          onLoopLength={(n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))} timeline />
-      </div>
-      <TimelineDock variant="kolbox" title={project.name} time={t * dur} duration={dur} playing={playing} loop={motion.loop}
-        tracks={motion.tracks.map((x) => ({ id: x.id, name: x.label, keyframes: x.keys.map((k) => k.t * dur) }))}
-        onSeek={(s) => setT(Math.min(1, Math.max(0, s / dur)))} onPlay={setPlaying} onLoop={setLoop}
-        onKeyMove={(tr, i, s) => writeKeys(tr.id, motion.tracks.find((x) => x.id === tr.id).keys.map((k, j) => (j === i ? { ...k, t: Math.round(Math.min(1, Math.max(0, s / dur)) * 1000) / 1000 } : k)).sort((a, b) => a.t - b.t))}
-        onKeyDelete={(tr, i) => writeKeys(tr.id, motion.tracks.find((x) => x.id === tr.id).keys.filter((_, j) => j !== i))}
-        onClose={() => setPropTab('design')} />
-    </div>
+  const transport = (
+    <Transport variant="toolbar" playing={playing} time={t * dur} loop={motion.loop} loopLength={dur} rewindLabel="To the start"
+      onPlay={setPlaying} onRewind={() => setT(0)} onStop={() => { setPlaying(false); setT(0) }} onLoop={setLoop}
+      onLoopLength={(n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))} timeline />
   )
+  const timeline = {
+    title: project.name, time: t * dur, duration: dur, playing, loop: motion.loop,
+    tracks: motion.tracks.map((x) => ({ id: x.id, name: x.label, keyframes: x.keys.map((k) => k.t * dur) })),
+    onSeek: (s) => setT(Math.min(1, Math.max(0, s / dur))), onPlay: setPlaying, onLoop: setLoop,
+    onKeyMove: (tr, i, s) => writeKeys(tr.id, motion.tracks.find((x) => x.id === tr.id).keys.map((k, j) => (j === i ? { ...k, t: Math.round(Math.min(1, Math.max(0, s / dur)) * 1000) / 1000 } : k)).sort((a, b) => a.t - b.t)),
+    onKeyDelete: (tr, i) => writeKeys(tr.id, motion.tracks.find((x) => x.id === tr.id).keys.filter((_, j) => j !== i)),
+    onClose: () => setPropTab('design'),
+  }
 
   /* THE DOCK (plan 91 12.16): Glyphs' six groups, TypeDock.jsx */
   const dock = <TypeDock tool={tool} onPick={pickTool} />
@@ -891,20 +867,6 @@ export default function TypeScreen() {
   ]
   const fileAt = useRef(null)
   const [fileOpen, setFileOpen] = useState(false)
-  const header = (
-    <RailHeader size="sm"
-      title={(
-        <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="kolbox" tone="ghost" menuLabel="Project menu" aria-expanded={fileOpen}
-            onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
-            className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
-            <span className="truncate">{project.name}</span>
-          </ButtonSplit>
-        </span>
-      )}
-      subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      actions={<Tooltip label="Hide the left rail" shortcut="[" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
-  )
   /* the Font tab's selected glyph's numbers, for the left bar's foot (as letterNums is for the letter in work) */
   const fontGlyph = fontSel ? glyphOf(fontSel) ?? emptyGlyph(paramsFor(fontSel, params, locks, own)) : null
   const fontNums = fontGlyph ? {
@@ -913,87 +875,25 @@ export default function TypeScreen() {
     setRsb: (v) => setOwnOf(fontSel, { sbR: Math.round(v) }),
     setWidth: (v) => setOwnOf(fontSel, { sbR: Math.round(v - fontGlyph.advance + fontGlyph.rsb) }),
   } : null
-  /* GLYPHS' TABS (plan 91 12.14): fxr's own bar across the top of the canvas, KOL's TabsDocument, kept in the file. Font
-     first and never closed; each edit tab titled by its string. Measured from Glyphs (12.14's table): the bar 28, the
-     tabs sharing its width, the type 10, no glyph */
-  const tabDrag = useRef(null)
-  const tabBar = (
-    <div onDragOver={(e) => tabDrag.current && e.preventDefault()}
-      onDrop={(e) => { const id = tabDrag.current; tabDrag.current = null; const at = [...e.currentTarget.querySelectorAll('[role=tab]')].indexOf(e.target.closest?.('[role=presentation]')?.querySelector('[role=tab]')); const over = at > 0 ? tabs[at - 1]?.id : null; if (id) update((p) => moveTab(p, id, over)) }}
-      data-type-tabs>
-      <TabsDocument ariaLabel="Type tabs" value={tab} onChange={(v) => update((p) => selectTab(p, v))}
-        tabs={[{ value: FONT_TAB, label: 'Font' }, ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ' }))]}
-        onClose={(v) => v !== FONT_TAB && update((p) => closeTab(p, v))} closeLabel="Close tab" onNew={() => update((p) => openTab(p, ''))} newLabel="New tab"
-        onTabDragStart={(e, t) => { tabDrag.current = t.value; e.dataTransfer.effectAllowed = 'move' }}
-        className="h-7! [--kol-doctabs-size:10px] [&_.kol-tabs-document-glyph]:hidden [&>.kol-tabs-document-tab]:flex-1 [&>.kol-tabs-document-tab]:justify-center [&>.kol-tabs-document-tab:first-child_.kol-tabs-document-slot]:invisible" />
-    </div>
-  )
   /* THE BAR UNDER THE CANVAS (plan 91 12.10, his ruling 5): of Glyphs' bar only what Type owns: the preview at the left
      (Space held, kept on), the size as a stepper at the right; both 24, 8 off the canvas's foot, 12 in (the preview
      12 past the ruler). The construction's numbers (Dimension, mono) take the UI sans here: no mono in Type (12.10) */
   const [previewOn, setPreviewOn] = useState(false)
   const showOnly = held || previewOn
-  const editBar = !inFont && !inMotion && (
-    <>
-      <span className="absolute bottom-2 left-[30px] z-20" data-edit-bar="preview">
-        <Tooltip label="Preview" shortcut="Space"><Button variant="kolbox" iconOnly="eye-on" aria-label="Preview" aria-pressed={previewOn} onClick={() => setPreviewOn((v) => !v)}
-          className={previewOn ? 'bg-(--fxr-accent-selected)! text-(--fxr-accent-on-selected)!' : ''} /></Tooltip>
-      </span>
-      <span className="absolute right-3 bottom-2 z-20 flex h-6 items-center rounded-[6px] bg-panel" data-edit-bar="size">
-        <Button variant="kolbox" iconOnly="minus" aria-label="Zoom out" onClick={() => zoomSet(zoom / 1.2)} />
-        <span className="min-w-10 text-center font-sans text-[11px] leading-4 text-text" data-zoom-value>{Math.round(zoom * 100)}%</span>
-        <Button variant="kolbox" iconOnly="plus" aria-label="Zoom in" onClick={() => zoomSet(zoom * 1.2)} />
-      </span>
-    </>
-  )
 
+  const preview = () => window.open(URL.createObjectURL(new Blob([stringToSVG(layout, params)], { type: 'image/svg+xml' })), '_blank', 'noopener')
   return (
-    <div className="h-full overflow-hidden [&_[data-canvas]]:min-w-[200px]" data-type-screen>
-      <MainMenu menus={menus} />
-      <SwitcherTools items={[{ value: FONT_TAB, icon: 'font', label: 'Font home' }]} value={inFont ? FONT_TAB : null}
-        onSelect={() => update((p) => (tabsOf(p).tab === FONT_TAB ? backToEdit(p) : selectTab(p, FONT_TAB)))} />
-      <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
-      {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
-      {/* THE FONT WINDOW (plan 87 3.3): what describes the whole font, Glyphs' Font Info */}
-      {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock }} />}
-      <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', projectRows]])[0].groups} />
-      {/* File › Version history… (plan 77 W1): the versions saveProject keeps; Restore puts one back, which autosave writes */}
-      <VersionsHost fileId={saved ? project.id : null} onRestore={(v) => setProject({ ...projectOf(v.item), updated: Date.now() })} />
-      <EditorShell
-        left={left && (
-          <RailResize token="kol-kolbox-rail-left" side="left">
-            <Rail side="left" aria-label="Glyphs" header={header}>
-              {/* GLYPHS' LEFT BAR (plan 91 12.12): the overview's sets and the selected glyph in the Font tab, the glyphs to
-                  put in the string in an edit tab (LeftBar.jsx) */}
-              {inFont
-                ? <FontBar list={glyphs} pick={barPick} onPick={setBarPick} search={barSearch} onSearch={setBarSearch}
-                  glyph={glyphs.find((g) => g.char === fontSel)} nums={fontNums} label={labels[fontSel]} onLabel={(k) => fontSel && setLabel(fontSel, k)} />
-                : <EditBar list={glyphs} tiles={tiles} params={baseParams} pick={barPick} search={barSearch} onSearch={setBarSearch}
-                  view={barView} onView={setBarView} live={liveCh} onPress={putGlyph} />}
-            </Rail>
-          </RailResize>
-        )}
-        right={(codeOn || right || tuning) && (
-          <>
-            {/* CODE (plan 70 1.4, plan 71 1.2): the recipe in a rail beside the canvas at its right edge, its edge dragged as
-                the other rails' are (its own token, kept across reloads); it gives way before the canvas goes under 200 */}
-            {codeOn && (
-              <div data-code-editor className="flex min-w-0 shrink [&>[data-rail-size]]:min-w-0 [&>[data-rail-size]]:shrink">
-                <RailResize token="kol-kolbox-rail-code" side="right"><CodeEditor name={codeCh} recipe={recipe} /></RailResize>
-              </div>
-            )}
-            {/* in the tune mode its rail takes the parameters' place, under the rail's top (account, Preview, Export) */}
-            {tuning && (
-              <RailResize token="kol-kolbox-rail-right" side="right">
-                <RailTop.Provider value={<RightRailTop onPreview={() => window.open(URL.createObjectURL(new Blob([stringToSVG(layout, params)], { type: 'image/svg+xml' })), '_blank', 'noopener')} onExport={exportSvg} />}>
-                  <TuneRail store={tune} onDone={tuneDone} onCancel={tune.end} />
-                </RailTop.Provider>
-              </RailResize>
-            )}
-            {right && !tuning && (
-              <RailResize token="kol-kolbox-rail-right" side="right">
-                <Rail side="right" aria-label="Parameters" header={<RightRailTop row={railRow} onPreview={() => window.open(URL.createObjectURL(new Blob([stringToSVG(layout, params)], { type: 'image/svg+xml' })), '_blank', 'noopener')} onExport={exportSvg} />}>
-                  {/* the sections under the two top rows: plan 68 2.2 (RailSections.jsx) */}
+    <TypeScreenChrome
+      projectName={project.name} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)} projectMenuRef={fileAt}
+      savedAgo={saved ? ago(saved) : null} saveFailed={failed}
+      left={left} onLeft={setLeft} right={right}
+      leftBar={inFont
+        ? <FontBar list={glyphs} pick={barPick} onPick={setBarPick} search={barSearch} onSearch={setBarSearch}
+          glyph={glyphs.find((g) => g.char === fontSel)} nums={fontNums} label={labels[fontSel]} onLabel={(k) => fontSel && setLabel(fontSel, k)} />
+        : <EditBar list={glyphs} tiles={tiles} params={baseParams} pick={barPick} search={barSearch} onSearch={setBarSearch}
+          view={barView} onView={setBarView} live={liveCh} onPress={putGlyph} />}
+      rightTop={(row) => <RightRailTop row={row} onPreview={preview} onExport={exportSvg} />}
+      rightRail={(
                   <RailSections lab={{
                     inside: !inFont && !!liveCh, kind: target ? letterKind(target, overrides[target]) : null, propTab, params, baseParams, setParam, randomise, resetParams, locks, lockOn, toggleLock, target, focus,
                     project, update, motion, setMotion, keyed, keyParam, t, setT, playing, setPlaying, layers, setLayers, toggleLayer,
@@ -1002,31 +902,34 @@ export default function TypeScreen() {
                     knotPick, nibs, addNib, setNamed, removeNib, openTune, expandStroke: expandable(target) ? expandStroke : null,
                     letterCh, letterNums, transform, align, layerOps, openFont: () => setFontOpen(true),
                   }} />
-                </Rail>
-              </RailResize>
-            )}
-          </>
-        )}
-        canvasFooter={timeline}
-        /* the dock holds the toolbar slot at both depths in Design. Animate shows the transport and the timeline only, as
-           the Editor does with its timeline open: its tools are design tools (plan 71 1.1) */
-        toolbar={inMotion || inFont ? null : dock}>
-        <div className="flex h-full min-h-0 flex-col">
-        {tabBar}
-        <div ref={stageRef} className={`relative min-h-0 flex-1 overflow-hidden [&_[data-mark=dimension]_text]:font-sans! ${inMotion ? 'pb-(--kol-kolbox-timeline-h)' : ''}`} data-type-stage={inFont ? 'font' : 'edit'}>
-          {/* the Font tab: the overview (plan 91 12.9) */}
-          {inFont && <FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
+      )}
+      tuning={tuning}
+      tuneRail={(
+        <RailTop.Provider value={<RightRailTop onPreview={preview} onExport={exportSvg} />}>
+          <TuneRail store={tune} onDone={tuneDone} onCancel={tune.end} />
+        </RailTop.Provider>
+      )}
+      code={codeOn && <CodeEditor name={codeCh} recipe={recipe} />}
+      tabs={[{ value: FONT_TAB, label: 'Font' }, ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ' }))]}
+      tab={tab} onTab={(v) => update((p) => selectTab(p, v))} onCloseTab={(v) => update((p) => closeTab(p, v))}
+      onNewTab={() => update((p) => openTab(p, ''))} onMoveTab={(id, over) => update((p) => moveTab(p, id, over))}
+      inFont={inFont} inMotion={inMotion} propTab={propTab} onPropTab={setPropTab}
+      zoom={zoom} zoomMenu={zoomMenu} onZoomIn={() => zoomSet(zoom * 1.2)} onZoomOut={() => zoomSet(zoom / 1.2)}
+      stageRef={stageRef} font={font} construction={layers.construction ?? 100} showOnly={showOnly} previewOn={previewOn} onPreview={setPreviewOn}
+      fontView={<FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
             onSelect={setFontSel} onOpen={openGlyph} size={cellSize} onSize={setCellSize} onAdd={addGlyph} onRemove={removable(fontSel) ? () => removeGlyph(fontSel) : null} />}
-          {/* the construction's opacity on every mark but the letters (plan 73 5.2); Space held hides all but the letters and
-              fills them (the frame's line too), controls included; the ruler is chrome and stays */}
-          {!inFont && <div className={`relative isolate h-full [&_[data-mark]:not([data-mark=form])]:opacity-(--kol-type-construction) ${showOnly ? '[&_svg]:invisible [&_[data-type-ruler]_svg]:visible [&_[data-mark=form]]:visible [&_[data-mark=form]]:fill-(--color-construction-form) [&_[data-mark=form]]:[fill-opacity:1] [&_[data-mark=form]]:stroke-none [&_[data-frame]]:border-transparent' : ''}`}
-            style={{ '--kol-type-construction': (layers.construction ?? 100) / 100 }} data-space-held={showOnly || undefined}>{stage}</div>}
-          {editBar}
-          {/* mounted only while a visit is open: its board's Space is its own, Type's Space is Type's (plan 73 5.2) */}
-          {tuning && <TuneStage store={tune} onCancel={tune.end} />}
-        </div>
-        </div>
-      </EditorShell>
-    </div>
+      stageOverlay={tuning && <TuneStage store={tune} onCancel={tune.end} />}
+      timeline={timeline} transport={transport} dock={dock}
+      onFontHome={() => update((p) => (tabsOf(p).tab === FONT_TAB ? backToEdit(p) : selectTab(p, FONT_TAB)))}
+      hosts={<>
+        <MainMenu menus={menus} />
+        <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
+        {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
+        {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock }} />}
+        <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', projectRows]])[0].groups} />
+        <VersionsHost fileId={saved ? project.id : null} onRestore={(v) => setProject({ ...projectOf(v.item), updated: Date.now() })} />
+      </>}>
+      {stage}
+    </TypeScreenChrome>
   )
 }

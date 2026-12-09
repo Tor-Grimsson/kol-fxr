@@ -15,8 +15,6 @@ aliases:
   - panes
 sources:
   - src/editor/shell/Windows.jsx
-  - src/editor/shell/windows/WindowPane.jsx
-  - src/editor/shell/windows/WindowFrame.jsx
   - src/editor/app/SettingsHost.jsx
   - src/editor/app/Providers.jsx
   - src/editor/labs/LabsWindows.jsx

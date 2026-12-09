@@ -1,3 +1,4 @@
+import { AppFloatNav } from '@kolkrabbi/kol-shell'
 import { useEffect, useRef, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
@@ -11,17 +12,12 @@ import StepPicker from '../morphScreen/StepPicker.jsx'
 import { appRows, labsAction, LABS_MENUS } from '../ui/MenuMain.jsx'
 import { useMainMenu } from '../app/chrome.js'
 import LeftRail from '../ui/LeftRail.jsx'
-import RailResize from '../app/RailResize.jsx'
-import NavRow from '../ui/NavRow.jsx'
+import { RailResize } from '@kolkrabbi/kol-component'
 import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
-import { Button, Dropdown, LabeledControl, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
-import EditorShell from '../shell/frame/EditorShell.jsx'
-import TimelineDock from '../shell/frame/TimelineDock.jsx'
-import AppFloatNav from '../nav/Transport.jsx'
+import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, NavRow, Slider, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
    store, presets and stage rule through ../morph/. LeftRail labs picks (the Morph section of the real Labs picker: the
@@ -54,7 +50,7 @@ function MorphTimeline({ morph, onClose }) {
     updateLayer(target.layerId, { [target.key]: { bind: 'track', keys: [...target.keys, { t, v: sampleTrack(target.keys, t), easing: 'linear' }].sort((a, b) => a.t - b.t) } })
   }
   return (
-    <TimelineDock variant="kolbox"
+    <TimelineDock layers
       tracks={rows}
       title={currentPresetName || 'Untitled'}
       count={count}
@@ -80,7 +76,7 @@ function MorphTimeline({ morph, onClose }) {
 function MorphTransport({ onTimeline }) {
   const c = useClock()
   return (
-    <AppFloatNav variant="kolbox" transport
+    <AppFloatNav variant="toolbar"
       playing={c.playing}
       time={c.time}
       loop={c.loop}
@@ -241,7 +237,7 @@ function Screen() {
   /* the switcher's mark opens Morph's menus (the retired top rail's, W1.2) */
   useMainMenu({ menus, app: appRows({ mode: 'morph' }) })
   return (
-    <EditorShell variant="kolbox"
+    <EditorShell docked
       canvasFooter={timelineOn && <MorphTimeline morph={morph} onClose={() => setTimelineOn(false)} />}
       toolbar={!timelineOn && <MorphTransport onTimeline={() => setTimelineOn(true)} />}
       left={<RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={rows} onPick={(r) => r.run?.()} /></RailResize>}
@@ -258,11 +254,11 @@ function Screen() {
           onTab={setEditTab}
         >
           <GenerativeBody key={layer.id} layer={layer} tab={editTab} picker={false} />
-          <LabeledControlSection variant="kolbox"><p className="text-help text-muted">Editing step {editing + 1} — press Play to run the morph.</p></LabeledControlSection>
+          <LabeledControlSection variant="editor"><p className="text-help text-oq-64">Editing step {editing + 1} — press Play to run the morph.</p></LabeledControlSection>
         </RightRail>
       ) : (
         <RightRail variant="labs" title="Morph" meta={morph.fileName} tabs={modeTabs(blocked)} tab={mode} onTab={(v) => !blocked[v] && setMorph({ mode: v })}>
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <LabeledControl variant="kolbox" horizontal label="Type">
               <Dropdown variant="kolbox" className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
             </LabeledControl>
@@ -273,12 +269,12 @@ function Screen() {
               <Dropdown variant="kolbox" className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
             </LabeledControl>
           </LabeledControlSection>
-          <LabeledControlSection variant="kolbox" label="Steps" end={<Button variant="kolbox" iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
+          <LabeledControlSection variant="editor" label="Steps" end={<Button variant="kolbox" iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
             <StepRows steps={steps} editing={editing} onEdit={editStep} />
-            {steps.length < 2 && <p className="text-help text-muted">Two steps or more and the stage plays the morph.</p>}
-            {steps.length >= 2 && blocked[mode] && <p className="text-help text-muted">{blocked[mode]}</p>}
+            {steps.length < 2 && <p className="text-help text-oq-64">Two steps or more and the stage plays the morph.</p>}
+            {steps.length >= 2 && blocked[mode] && <p className="text-help text-oq-64">{blocked[mode]}</p>}
           </LabeledControlSection>
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <LabeledControl variant="kolbox" horizontal label="Curve"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
             <LabeledControl variant="kolbox" horizontal label="Cycle"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
             <LabeledControl variant="kolbox" horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
@@ -290,7 +286,7 @@ function Screen() {
           </LabeledControlSection>
           {/* a morph needs two steps to save; until then the button is not drawn */}
           {steps.length >= 2 && (
-            <LabeledControlSection variant="kolbox">
+            <LabeledControlSection variant="editor">
               <Button variant="kolbox" tone="primary" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
             </LabeledControlSection>
           )}

@@ -18,14 +18,15 @@ related:
   - "[[07-paints-and-stroke|paints and stroke]]"
   - "[[09-booleans-groups-and-masks|booleans, groups and masks]]"
 sources:
-  - src/editor/compose/vector/PathNodeOverlay.jsx
-  - src/editor/compose/vector/VectorStrip.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (VectorStrip)
+  - src/editor/compose/vector/engine.js
   - src/editor/compose/vector/editStore.js
   - src/editor/compose/vector/pathMath.js
   - src/editor/compose/vector/pathMath.check.mjs
   - src/editor/compose/vector/regions.js
-  - src/editor/compose/vector/PaintLayer.jsx
-  - src/editor/compose/vector/WidthLayer.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (PaintLayer)
+  - node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (WidthLayer)
   - src/editor/compose/vector/widthOutline.js
   - src/editor/compose/vector/ShapeBuilder.jsx
   - src/editor/shell/properties/Vector.jsx
@@ -122,14 +123,15 @@ A check asserts: the box of a path is the drawn curve's (20 random paths, open a
 
 | File | What it holds |
 |---|---|
-| `src/editor/compose/vector/PathNodeOverlay.jsx` | The overlay: anchors, handles, every tool's gestures, the keys |
-| `src/editor/compose/vector/VectorStrip.jsx` | The strip and its More menu |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx` | The overlay: anchors, handles, every tool's gestures, the keys |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (VectorStrip)` | The strip and its More menu |
+| `src/editor/compose/vector/engine.js` | fxr's engine object handed to KOL's `PathNodeOverlay` as `engine`: the edit store, bend, cut, erase, regions and widths |
 | `src/editor/compose/vector/editStore.js` | The edit state (`layerId`, `tool`, `sel`, `handle`), `HANDLE_MODES`, `otherHandle` |
 | `src/editor/compose/vector/pathMath.js` | `pathD`, `pathBounds`, `splitSegment`, `smoothNode`, `bendSegment`, `cutPath`, `eraseSegment`, `normalizePathRings` |
 | `src/editor/compose/vector/pathMath.check.mjs` | The maths as assertions |
 | `src/editor/compose/vector/regions.js` | `loopsOf`, `toggleRegion`, the painted areas |
-| `src/editor/compose/vector/PaintLayer.jsx` | The Paint tool's overlay |
-| `src/editor/compose/vector/WidthLayer.jsx`, `widthOutline.js` | The Variable width tool, the width outline, `PROFILES` |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (PaintLayer)` | The Paint tool's overlay |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (WidthLayer)`, `widthOutline.js` | The Variable width tool, the width outline, `PROFILES` |
 | `src/editor/compose/vector/ShapeBuilder.jsx` | The shape builder |
 | `src/editor/shell/properties/Vector.jsx` | The Vector section |
 | `src/editor/compose/CanvasArea.jsx` | `enterNodeEdit`, `directSelect`, the A and Enter keys, the shape builder host |

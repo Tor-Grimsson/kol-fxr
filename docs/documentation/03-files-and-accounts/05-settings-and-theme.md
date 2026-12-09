@@ -2,7 +2,7 @@
 title: Settings and theme
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-09
 verified: 2026-11-29
 description: The Settings window's tabs and rows, the app settings store (kol-editor-settings, every field and default), and the theme keys (kol-theme for light and dark, kolbox-theme-variant for the four themes).
 tags:
@@ -44,15 +44,14 @@ Settings is one window, reached with ⌘, from every screen, from the wave mark'
 ![[settings-window-defaults.png]]
 *The Settings window opened on Home with ⌘, : the shorter row set, Display, Defaults, Transport and Write.*
 
-The title is Display settings on the Editor and Settings elsewhere. There are three tabs: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one button, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
+The window is KOL's, kol-shell's settings window (`HubSettingsRail frame="window"`); fxr hands it its rows. The title is Display settings on the Editor and Settings elsewhere. There are three tabs: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one key, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
 
 Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|the account]]). Then the rows. The Editor shows the editor's rows; every other screen, Labs and Morph included, shows the shorter set, plus Write.
 
 | Section | Row | Editor | Other screens |
 |---|---|---|---|
-| Display | Theme | Yes | Yes |
-| Display | Mode | Yes | Yes |
-| Display | Style (Default, Kolbox) | Yes | Yes |
+| Display | Mode (the window's own) | Yes | Yes |
+| Display | Style (Default, Kolbox; the window's own, the skin) | Yes | Yes |
 | Display | Preview resolution (Full, Half) | Yes | No |
 | Defaults | Default aspect | Yes | Yes |
 | Defaults | Loop theme | When the generators are loaded | When the generators are loaded |
@@ -61,14 +60,14 @@ Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|th
 | Canvas | Grab (C) | Yes | No |
 | Canvas | Interactions | Yes | No |
 | Canvas | Zoom lock (Z) | Yes | No |
+| Canvas | Show grid | Yes, the document's grid | No |
 | Transport | Autoplay | Yes | Yes |
 | Transport | Loop length (2, 4, 8, 12, 16 s) | Yes | Yes |
-| Canvas | Show grid | Yes, the document's grid | No |
 | Write | Paper, Ink, Left, Right, Top, Bottom | No | Yes |
 
 Default aspect offers every aspect but Custom: 1:1, 4:5, 3:5, 9:16, 5:4, 5:3, 16:9. Write's four margins take 0 to 400 and show 80 as the placeholder; Paper and Ink can be cleared to fall back to the app's ground and text. An existing document keeps its own page.
 
-**Reset to defaults** writes the default aspect 4:5, loop theme kol, autoplay off, clip to frame on and loop length 4 back; on the shorter set it also resets the modulation dots and the Write page. It does not touch the theme, the mode or the other switches.
+**Reset to defaults** writes the default aspect 4:5, loop theme kol, autoplay off, clip to frame on and loop length 4 back; on the shorter set it also resets the modulation dots and the Write page. The window then puts Mode back to System and Style back to Kolbox. It does not touch the other switches.
 
 ## The settings store
 
@@ -89,18 +88,19 @@ The settings are one object kept in the browser, read once at load and written o
 | `grab` | false | Grab is C's state, as a switch |
 | `interactions` | true | Off: the pointer reaches no generator |
 | `zoomLock` | false | Freezes the stage zoom |
-| `style` | `default` | `default` or `kolbox` |
+| `style` | `default` | `default` or `kolbox`; read by nothing, the phone's Style row still writes it |
 | `writePage` | null | What a new document's page starts with: `{ paper, ink, margins: { l, r, t, b } }` |
 
 While signed in, the account keeps a copy (plan 77 1.5): at sign-in the account's copy lands and wins, an account with none takes this browser's, and every change goes up. Signed out, the browser's copy is the only copy.
 
 ## The theme
 
-One key, written by the Settings window and read before first paint so the page does not flash. The theme variant is always `kolbox` (the Theme row left with plan 77 1.19).
+Two keys, written by the Settings window and read before first paint so the page does not flash.
 
 | Key | Values | Set by |
 |---|---|---|
 | `kol-theme` | `dark`, `light`, `system` | The Mode row; `system` follows the operating system |
+| `kol-style` | `default`, `kolbox` | The Style row, the skin (`data-theme-variant` on `<html>`); unset is Kolbox |
 
 The page starts dark. Write's own palette, accent and reading size are Write's viewer state, not these keys ([[06-storage-map|the storage map]]).
 
@@ -114,9 +114,8 @@ Stored as:
 
 | Row | Stored as |
 |---|---|
-| Theme | `kolbox-theme-variant` |
 | Mode | `kol-theme` |
-| Style | `style` in `kol-editor-settings` |
+| Style | `kol-style` |
 | Preview resolution | `previewRes` |
 | Default aspect | `defaultAspect` |
 | Loop theme | `defaultTheme` |
@@ -132,20 +131,20 @@ Stored as:
 
 ### The store, in code
 
-`src/editor/lib/appSettings.js`, one object under `kol-editor-settings`. A reactive hook (`useAppSettings`) and plain reads (`getAppSettings`, `setAppSetting`) share it. A different `version` is dropped in `load`. `labsModDots` is read by nothing; the Modulation dots row writes `kol-editor-show-dots`. `previewRes` is `lib/previewScale.js`. `style` is read by the host.
+`src/editor/lib/appSettings.js`, one object under `kol-editor-settings`. A reactive hook (`useAppSettings`) and plain reads (`getAppSettings`, `setAppSetting`) share it. A different `version` is dropped in `load`. `labsModDots` is read by nothing; the Modulation dots row writes `kol-editor-show-dots`. `previewRes` is `lib/previewScale.js`. `style` is read by nothing.
 
 A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins when it arrives and every later write goes through to it. `src/App.jsx` attaches the account's `prefs.settings` while signed in.
 
 ### The theme, in code
 
-`src/main.jsx` stamps `data-theme-variant` on `<html>`. Mode sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system. Read by the boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`), and the line after it that drops `data-theme` for a saved `system`. `<html>` starts as `data-theme="dark"` (`index.html` line 2). Write's viewer state is under `folio-demo-4`.
+`src/main.jsx` stamps the saved Style (`kol-style`, or Kolbox) as `data-theme-variant` on `<html>` before the sheet loads, and `src/App.jsx`'s `useStyle('kolbox')` (kol-shell) keeps it after. Mode sets `data-theme` on `<html>`, and `system` removes the attribute so the theme package follows the operating system. Read by the boot script `index.html` injects from `@kolkrabbi/kol-framework` (`vite.config.js`, `kol-theme-boot`), and the line after it that drops `data-theme` for a saved `system`. `<html>` starts as `data-theme="dark"` (`index.html` line 2). Write's viewer state is under `folio-demo-4`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
 | `src/editor/lib/appSettings.js` | The store, defaults, the host store seam |
-| `src/editor/shell/windows/WindowSettings.jsx` | The window, every row, the theme setters, Reset |
+| `src/editor/shell/windows/WindowSettings.jsx` | fxr's rows as data for kol-shell's window, what Reset writes, the phone's rows |
 | `src/editor/app/SettingsHost.jsx` | Opens it: ⌘, `#/settings`, the phone screen |
 | `src/editor/lib/previewScale.js` | `previewRes` |
 | `src/editor/variant.js` | `STYLE_OPTIONS` |

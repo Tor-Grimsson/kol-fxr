@@ -19,7 +19,7 @@ export function StageHead({ layer, stage, presetParam, onPreset, onCameraDrag })
             onChange={(v) => onPreset((presetParam.options ?? []).map((o) => (typeof o === 'object' ? o.value : o)).find((x) => String(x) === v) ?? v)} />
         </LabeledControl>
       )}
-      {layer.imgW != null && <span className="text-help text-muted">Filters don't apply to cropped photos.</span>}
+      {layer.imgW != null && <span className="text-help text-oq-64">Filters don't apply to cropped photos.</span>}
       {stage.def.orbit && <LabeledControl variant="kolbox" horizontal label="Camera drag"><OffOn on={!!layer.cameraDrag} onChange={onCameraDrag} /></LabeledControl>}
     </>
   )

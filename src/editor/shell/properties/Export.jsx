@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { findLayerDeep, useComposeState } from '../engine.js'
 import { regionFile, regionsOf, SCALES, STILL_FORMATS, writeFiles } from '../export/render.js'
 import { Act } from './parts.jsx'
-import { Button, Dropdown, FieldPair, Input } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Button, Dropdown, FieldPair, Input, LabeledControlSection } from '@kolkrabbi/kol-component'
 
 /* THE INSPECTOR'S EXPORT (plan-2026-11-19-kolbox-whats-left C8, W30.2): the Export window's settings, kept per layer or
    frame in the document (`layer.exports`, a list of { format, scale, suffix }, saved with the file and undone like any
@@ -47,7 +46,7 @@ export default function ExportSection({ page = false }) {
     } finally { setBusy(false) }
   }
   return (
-    <LabeledControlSection variant="kolbox" label="Export" end={<Act icon="plus" label="Add export" onClick={add} />}>
+    <LabeledControlSection variant="editor" label="Export" end={<Act icon="plus" label="Add export" onClick={add} />}>
       {rows.length > 0 && (
         <div className="flex flex-col gap-2" data-export-rows>
           {rows.map((r, i) => {

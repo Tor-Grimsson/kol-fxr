@@ -4,8 +4,7 @@
    everything that can be placed, those two and a picture. A press places the thing at the slide's centre; a drag drops it
    where it lands on the slide (`application/x-deck-insert`, DeckScreen's stage). The rows are the File screen's
    (editor/ui/RailInserts.jsx): KOL's TreeRow list, 24 high, 8 apart, 8 in, the name at 400. */
-import { TreeRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import { LabeledControlSection, TreeRow } from '@kolkrabbi/kol-component'
 import { CHROME, DISPLAY, rule, text } from './slideDoc.js'
 
 const G = (n) => `var(--grey-${n})`
@@ -30,7 +29,7 @@ const PANEL = { text: ['Text', [TEXT_STYLES]], shapes: ['Shapes', [SHAPES]], ins
 export default function RailDeckInserts({ which, onPlace }) {
   const [label, groups] = PANEL[which]
   return (
-    <LabeledControlSection variant="kolbox" label={label}>
+    <LabeledControlSection variant="editor" label={label}>
       <div className="-mr-2 -ml-4 flex flex-col gap-4 px-2 pt-1" data-rail-inserts={which}>
         {groups.map((g) => (
           <div key={g[0].id} className="flex flex-col gap-2" data-inserts-group>

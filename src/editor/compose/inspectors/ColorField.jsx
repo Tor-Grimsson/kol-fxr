@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { Button, ColorPickerPopover, ColorSwatch, Input, LabeledControl } from '@kolkrabbi/kol-component'
+import { ColorInputRow, ColorPickerPopover } from '@kolkrabbi/kol-component'
 import { resolveColor } from '../state'
 import { useControlSize } from '../../params/controlSize'
 
@@ -13,141 +12,14 @@ export const PALETTE_REFS = [
   { value: 'palette:bg',        label: 'Background' },
 ]
 
-/**
- * ColorField — swatch button + inline hex input. The swatch shows the
- * resolved color; the hex input lets the user type a literal hex without
- * opening anything. Click the swatch to open a popover with the palette-ref
- * grid. Extracted from LayerInspector so both it and the schema-driven
- * AutoControls can consume it without an import cycle.
- */
+/* A colour as swatch and hex: KOL's ColorInputRow (kol-component 0.429.0) with KOL's picker, fxr's palette references
+   resolved against the file's palette, and the rail's control size. `inline` + `hideLabel` is the paint bar, `inline`
+   alone the Labs row (swatch, label, hex). The hex commits on blur or Enter. fxr's own field is in
+   `_local/retired/102-fxr-48-to-kol/`. */
 export function ColorField({ value, onChange, palette, label = 'Color', hideLabel = false, autoValue = null, inline = false }) {
-  const cs = useControlSize()
-  const isPaletteRef = typeof value === 'string' && value.startsWith('palette:')
-  const isNone       = value == null
-  /* A `var(--kol-*)` value is a themed token that flips with light/dark — the
-   * swatch renders it live, but there's no meaningful hex to show. */
-  const isVar        = typeof value === 'string' && value.startsWith('var(')
-  const resolved     = resolveColor(value, palette) ?? '#FFFFFF'
-  const subtitle     = isNone
-    ? 'None'
-    : isVar
-      ? 'Theme'
-      : isPaletteRef
-        ? (PALETTE_REFS.find((r) => r.value === value)?.label ?? value)
-        : resolved.toUpperCase()
-  const isStroke     = label === 'Stroke'
-
-
-  /* Hex typing commits on blur / Enter (the CanvasInspector SizeField idiom)
-   * — a per-keystroke write would push a partial hex ('#F') into layer +
-   * paint state and flood undo with one entry per character. Invalid drafts
-   * revert to the current value; 3-digit shorthand expands. */
-  const hexValue = (isNone || isVar) ? '' : resolved.replace(/^#/, '').toUpperCase()
-  const [draft, setDraft] = useState(hexValue)
-  useEffect(() => { setDraft(hexValue) }, [hexValue])
-  const commitHex = () => {
-    const clean = draft.replace(/^#/, '').trim().toUpperCase()
-    const full  = /^[0-9A-F]{6}$/.test(clean)
-      ? clean
-      : /^[0-9A-F]{3}$/.test(clean)
-        ? clean.split('').map((c) => c + c).join('')
-        : null
-    if (full) { onChange('#' + full); setDraft(full) }
-    else      setDraft(hexValue)
-  }
-
-  /* Swatch opens the palette popover; hex commits on blur/Enter. Inline
-   * (labs row) = [24px swatch] LABEL ……… #hex — the reference's exact order
-   * and size (labs: 24×24 rounded-[2px], swatch leads the row). */
-  /* In the paint bar (inline+hideLabel) the swatch BLEEDS the shell's
-   * padding so the full-height 'control-sm' chip sits flush at the box
-   * edge — the one-container anatomy. */
-  const inBar = inline && hideLabel
-  /* THE PICKER IS KOL's ColorPickerPopover (kol-component 0.330, plan 51 4.4): its square, hue and hex, with fxr's
-     palette references and Theme / None in its footer — the hand-built popover is retired */
-  const swatchBtn = (
-    <span className={inBar ? 'inline-flex items-center shrink-0 -ml-3 -my-1' : 'inline-flex items-center shrink-0'}>
-      <ColorPickerPopover
-        color={/^#[0-9a-f]{6}/i.test(resolved) ? resolved.slice(0, 7) : '#808080'}
-        onChange={(hex) => onChange(hex.slice(0, 7))}
-        alpha={false} placement="bottom-start" label={`${label}: ${subtitle}`}
-        trigger={(
-          <ColorSwatch
-            hex={resolved}
-            size={inBar ? 'control-sm' : (inline ? 24 : 32)}
-            showTransparent={isNone}
-            transparentTone={isStroke ? 'error' : 'warning'}
-            hoverable={false}
-            className="border border-oq-08"
-          />
-        )}
-        footer={({ close }) => (
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-6 gap-1">
-              {PALETTE_REFS.map((ref) => (
-                <ColorSwatch
-                  key={ref.value}
-                  hex={resolveColor(ref.value, palette) ?? '#000000'}
-                  size="fill"
-                  selected={value === ref.value}
-                  title={ref.label}
-                  onClick={() => { onChange(ref.value); close() }}
-                />
-              ))}
-            </div>
-            <div className="flex gap-2">
-              {autoValue && (
-                <Button tone="sunken" size="sm" className="flex-1 min-w-0" pressed={isVar} onClick={() => { onChange(autoValue); close() }}>Theme</Button>
-              )}
-              <Button tone="sunken" size="sm" className="flex-1 min-w-0" pressed={isNone} onClick={() => { onChange(null); close() }}>None</Button>
-            </div>
-          </div>
-        )}
-      />
-    </span>
-  )
-  /* None / themed show an empty field ('# –' via placeholder), not a
-   * hex — a disabled fill claiming #FFFFFF reads as white, and a themed
-   * token has no single hex. The sectioned-inspector bar (inline+hideLabel)
-   * mounts the SWATCH INSIDE the shell via `slotLeft` (kol-component 0.35 —
-   * the ColorSwatchFieldSizing anatomy: ONE container, Figma's paint bar). */
-  const hexInput = (
-    <Input
-      variant="filled"
-      size={cs}
-      slotLeft={inline && hideLabel ? swatchBtn : undefined}
-      prefix="#"
-      chars={6}
-      placeholder={isVar ? 'auto' : '–'}
-      value={draft}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commitHex}
-      onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-    />
-  )
-
-  const row = inline ? (
-    <div className={hideLabel ? 'flex items-center gap-2' : 'flex items-center gap-3'}>
-      {!hideLabel && swatchBtn}
-      {/* the labs row: uppercase like every SettingsRow beside it (the
-          editor's paint bar hides the label; its inspector is label-above) */}
-      {!hideLabel && (
-        <span className="kol-eyebrow text-meta whitespace-nowrap">{label}</span>
-      )}
-      {!hideLabel && <div className="flex-1" />}
-      {hexInput}
-      {hideLabel && <div className="flex-1" />}
-    </div>
-  ) : (
-    <div className="flex items-center gap-2">
-      {swatchBtn}
-      {hexInput}
-    </div>
-  )
-
   return (
-    <LabeledControl label={inline || hideLabel ? null : label}>
-      {row}
-    </LabeledControl>
+    <ColorInputRow value={value} onChange={onChange} picker={ColorPickerPopover} refs={PALETTE_REFS}
+      resolveRef={(v) => resolveColor(v, palette)} autoValue={autoValue ?? undefined} label={label} hideLabel={hideLabel}
+      inline={inline} size={useControlSize()} transparentTone={label === 'Stroke' ? 'error' : 'warning'} />
   )
 }

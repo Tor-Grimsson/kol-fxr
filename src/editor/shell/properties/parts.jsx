@@ -82,7 +82,7 @@ export const Narrow = ({ className = '', icon, label, lit, ...props }) => <Butto
 /* a cell with its name over it, for a two-up row whose fields need their words (the real RuleRow's Section labels) */
 export const Cell = ({ label, children }) => (
   <div className="flex min-w-0 flex-1 flex-col gap-1">
-    <span className="truncate text-help text-muted">{label}</span>
+    <span className="truncate text-help text-oq-64">{label}</span>
     {children}
   </div>
 )

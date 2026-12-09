@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Menu } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import { Button, LabeledControlSection, Menu } from '@kolkrabbi/kol-component'
 import Board from './Board.jsx'
 import LibraryPicker from './LibraryPicker.jsx'
 import RightRail from '../editor/ui/RightRail.jsx'
@@ -53,7 +52,7 @@ export function TuneBoard({ store, className = 'absolute inset-0 z-[6]' }) {
   const loadRef = (f) => readFile(f, (src) => imageOf(src, (img) => { const t = store.get(); if (t) store.start({ ...t, reference: { src: src.src, w: img.naturalWidth, h: img.naturalHeight } }) })) || refuse()
   const pickRef = () => { const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); input.onchange = () => loadRef(input.files[0]); input.click() }
   return (
-    <div data-tune-stage data-peek={s.peek ? '' : undefined} data-solid={solid ? '' : undefined} data-theme="dark" className={`${className} bg-canvas p-6`}>
+    <div data-tune-stage data-peek={s.peek ? '' : undefined} data-solid={solid ? '' : undefined} data-theme="dark" className={`${className} bg-(--kol-kolbox-canvas) p-6`}>
       <Board s={s} solid={solid} onDrag={drag} onDragReset={(k) => store.set((t) => ({ gen: systemDragWrite(t.gen, k, SYSTEM_START[k]) }))} onFile={s.tab === 'generate' ? loadRef : load} />
       {s.tab === 'generate' && s.gen.upload && !s.peek && !solid && (
         <Button variant="kolbox" tone="primary" className="absolute right-10 bottom-10" onClick={pickRef}>Add a reference image</Button>
@@ -90,8 +89,8 @@ function Readout({ s }) {
   const rows = readoutOf(s)
   if (!rows.length) return null
   return (
-    <LabeledControlSection variant="kolbox" label="Readout">
-      {rows.map((t) => <p key={t} className="text-help text-muted" data-readout-row>{t}</p>)}
+    <LabeledControlSection variant="editor" label="Readout">
+      {rows.map((t) => <p key={t} className="text-help text-oq-64" data-readout-row>{t}</p>)}
     </LabeledControlSection>
   )
 }

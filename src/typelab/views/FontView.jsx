@@ -5,7 +5,7 @@
    right. Measured from Glyphs (12.10's table, 1 point to 1 px): the cell 92 by 90 at the default size, the cells
    touching, the glyph's cap 45, the name 10. No run of wide glyphs: fxr's font has no ligatures. */
 import { Button, Slider } from '@kolkrabbi/kol-component'
-import GlyphCell from './GlyphCell.jsx'
+import { GlyphCell } from '@kolkrabbi/kol-component'
 
 export default function FontView({ shown, total, tiles, params, labels, selected, onSelect, onOpen, size, onSize, onAdd, onRemove }) {
   const w = Math.round(92 * size), h = Math.round(90 * size)
@@ -22,7 +22,7 @@ export default function FontView({ shown, total, tiles, params, labels, selected
       <div className="relative flex h-10 shrink-0 items-center gap-1 px-3" data-font-foot>
         <Button variant="kolbox" iconOnly="plus" aria-label="Add a glyph" onClick={onAdd} />
         <Button variant="kolbox" iconOnly="minus" aria-label="Remove the glyph" onClick={onRemove ?? undefined} disabled={!onRemove} />
-        <span className="pointer-events-none absolute inset-x-0 text-center font-sans text-[11px] leading-4 text-text" data-font-count>{selected ? 1 : 0} selected {shown.length}/{total} glyphs</span>
+        <span className="pointer-events-none absolute inset-x-0 text-center font-sans text-[11px] leading-4 text-surface-on-primary" data-font-count>{selected ? 1 : 0} selected {shown.length}/{total} glyphs</span>
         <span className="ml-auto w-24"><Slider variant="kolbox" aria-label="Cell size" min={0.5} max={2} step={0.05} value={size} onChange={onSize} readout="none" /></span>
       </div>
     </div>

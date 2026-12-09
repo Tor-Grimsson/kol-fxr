@@ -17,7 +17,7 @@ sources:
   - src/editor/params/resolve.js
   - src/editor/params/easing.js
   - src/editor/pages/Editor.jsx
-  - src/editor/shell/frame/TimelineDock.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx
   - src/editor/labs/Params.jsx
   - src/editor/morphScreen/stage.js
   - src/loops/gl/phase.js
@@ -141,7 +141,7 @@ The 3D scene is `scene3d`, Ribbon is `ribbon`. The cycles are `max(1, round(loop
 | `src/editor/params/resolve.js` | `resolveTrack`, `resolveValue`, how a binding becomes a value |
 | `src/editor/params/easing.js` | The six easing names and their curves |
 | `src/editor/pages/Editor.jsx` | The Editor's rows, Add a key, lane press, key move and delete |
-| `src/editor/shell/frame/TimelineDock.jsx` | The drawing of keys and the gestures it reports |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` | The drawing of keys and the gestures it reports |
 | `src/editor/labs/Params.jsx` | The bind dot and its Keyframes row |
 | `src/editor/morphScreen/stage.js` | `morphTimeline`, Morph's rows |
 | `src/loops/gl/phase.js` | `layerCycles`, `layerPhase` |

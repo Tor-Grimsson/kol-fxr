@@ -20,7 +20,7 @@ related:
   - "[[06-vector-editing|vector editing]]"
 sources:
   - src/editor/shell/tools/ToolDockEditor.jsx
-  - src/editor/shell/frame/ToolRail.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx
   - src/editor/state/tools.jsx
   - src/editor/state/keymap.js
   - src/editor/compose/CanvasArea.jsx
@@ -98,7 +98,7 @@ The 15 rows are read from `useTools` in `src/editor/shell/tools/ToolDockEditor.j
 | File | What it holds |
 |---|---|
 | `src/editor/shell/tools/ToolDockEditor.jsx` | The dock's tools, folds and the two actions |
-| `src/editor/shell/frame/ToolRail.jsx` | The cells and split buttons |
+| `node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx` | The cells and split buttons |
 | `src/editor/state/tools.jsx` | `TOOLS`, `TOOL_META` (label, glyph, key), the active tool, `canOrbit` |
 | `src/editor/state/keymap.js` | `SHORTCUTS`, the one source of every key |
 | `src/editor/compose/CanvasArea.jsx` | The key handler (`onCommand`), the pen, line, frame and hand gestures |

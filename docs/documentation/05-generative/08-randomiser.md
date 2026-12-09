@@ -102,8 +102,8 @@ Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. Th
 |---|---|
 | `src/editor/pages/Randomiser.jsx` | the screen: providers, the three steps, the stage's pinch and tap |
 | `src/editor/randomiser/engine.js` | re-exports from the engine, as Labs' does |
-| `src/editor/randomiser/Screens.jsx` | `EntryScreen`, `CategoryScreen`, `EffectScreen`, `SourceScreen`, the card frame and the phone's bottom rail |
-| `src/editor/randomiser/RailRandomiser.jsx` | the live panel: header, four tabs, collapsed pills |
+| `src/editor/randomiser/Screens.jsx` | `EntryScreen`, `CategoryScreen`, `EffectScreen`, `SourceScreen` over KOL's `RandomiserScreens`, with the rail cap and the way out |
+| `src/editor/randomiser/RailRandomiser.jsx` | the live panel's `engine` (rolls, chain, clock, save, download) for KOL's `RailRandomiser`, which draws the header, four tabs and collapsed pills |
 | `src/editor/labs/ModalRollScopes.jsx` | the Randomize all rolls window, shared with Labs |
 | `src/editor/generate/labsGenerate.js` | `randomGenerate`, `rollGenerate`, `generatePatch` |
 | `src/editor/params/rolls.jsx` | the roll functions the buttons call |

@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  Button, ButtonGroup, Dropdown, Input, ModalDialog, LabeledControl, LabeledControlSection, SettingsDisclosure, Slider, TabsRow, ToggleSwitch,
-} from '@kolkrabbi/kol-component'
-import { SettingsGrid, SettingsPoint, SettingsRamp, SettingsRampHead, SettingsLights, SettingsFieldMap } from './settingsParts.jsx'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSection, ModalDialog, SettingsDisclosure, SettingsFieldMap, SettingsGrid, SettingsLights, SettingsPoint, SettingsRamp, SettingsRampHead, Slider, TabsRow, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { CURVES, splitSection, stepId, familyOf, familyStyles, rememberStyle, paramsForFamily } from './windows'
 import { useGeneratorTool, ToolPreview } from './tool'
 import { useToolUi, openTool, setUi, getTool, setTool } from './store'

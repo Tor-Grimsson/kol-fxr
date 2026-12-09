@@ -102,31 +102,8 @@
   --font-sans: var(--kol-font-family-sans, 'Inter', system-ui, sans-serif);
   --font-mono: var(--kol-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
 
-  /* the roles, each its DS variable (_tmp/2026-11-18-kolbox-system/color-map.md, table 1): bg-ground, text-text,
-     border-border, ... In kolbox dark every one resolves to the hex it was. */
-  --color-ground: var(--kol-surface-primary);
-  --color-panel: var(--kol-surface-secondary);
-  --color-canvas: var(--kol-kolbox-canvas);
-  --color-field: var(--kol-kolbox-field);
-  --color-border: var(--kol-kolbox-line); /* THE ONE EDGE (W4b, 2026-11-23) */
-  --color-text: var(--kol-surface-on-primary);
-  --color-muted: var(--kol-oq-64);
-  --color-accent: var(--kol-accent-primary);
-  --color-on-accent: var(--kol-accent-on-primary);
-  /* the second accent, the yellow (stars, and what should read warm): bg-accent-secondary, text-accent-secondary */
-  --color-accent-secondary: var(--kol-accent-secondary);
-  --color-on-accent-secondary: var(--kol-accent-on-secondary);
-  --color-info: var(--ui-info);
-  --color-success: var(--ui-success);
-  --color-error: var(--ui-error);
-  /* the darker menu surface (13.1), the lit tint (13.5) and the selected-tile tint (13.5) */
-  --color-menu: var(--kol-surface-primary);
-  --color-accent-tint: var(--kol-accent-tint);
-  --color-accent-tint-soft: var(--kol-accent-tint-soft);
-  /* the hover fill: fg/04 (the map's color/hover, was the text at 5%). bg-hover */
-  --color-hover: var(--kol-fg-04);
-  /* the dim behind a Modal: fg-ab/24 (the map's color/dim, was black at 50%). bg-dim */
-  --color-dim: var(--kol-fg-ab-24);
+  /* fxr's colour role names (--color-ground, --color-panel and the rest) retired 2026-12-09 to
+     _local/retired/095-fxr-colour-role-names/ (ticket SurfaceNamesFromKol): every use reads KOL's utility or variable */
 
   /* space: KOL's scale, registered by kol-design-tokens.css (p-1 4, p-2 8, p-3 12, p-4 16, p-6 24, p-8 32 and the rest) */
 
@@ -197,30 +174,10 @@
 }
 
 /* A part of the screen can name its own theme (Write's stage: View › Light canvas, Dark canvas). With the variant and
-   the theme on one element the theme package sets kolbox's colours for that theme there; the colour roles above are
-   declared on the root, where they are already resolved, so they are read again on that element. Keep the list in step
-   with the roles above. */
+   the theme on one element the theme package sets kolbox's colours for that theme there; KOL's colour utilities are
+   `@theme inline`, so they read them on that element. Its text takes the ink. */
 [data-theme-variant="kolbox"][data-theme]:not(:root) {
-  --color-ground: var(--kol-surface-primary);
-  --color-panel: var(--kol-surface-secondary);
-  --color-canvas: var(--kol-kolbox-canvas);
-  --color-field: var(--kol-kolbox-field);
-  --color-border: var(--kol-kolbox-line);
-  --color-text: var(--kol-surface-on-primary);
-  --color-muted: var(--kol-oq-64);
-  --color-accent: var(--kol-accent-primary);
-  --color-on-accent: var(--kol-accent-on-primary);
-  --color-accent-secondary: var(--kol-accent-secondary);
-  --color-on-accent-secondary: var(--kol-accent-on-secondary);
-  --color-info: var(--ui-info);
-  --color-success: var(--ui-success);
-  --color-error: var(--ui-error);
-  --color-menu: var(--kol-surface-primary);
-  --color-accent-tint: var(--kol-accent-tint);
-  --color-accent-tint-soft: var(--kol-accent-tint-soft);
-  --color-hover: var(--kol-fg-04);
-  --color-dim: var(--kol-fg-ab-24);
-  color: var(--color-text);
+  color: var(--kol-surface-on-primary);
 }
 
 html,
@@ -231,8 +188,8 @@ body,
 }
 
 body {
-  background-color: var(--color-ground);
-  color: var(--color-text);
+  background-color: var(--kol-surface-primary);
+  color: var(--kol-surface-on-primary);
   font-family: var(--font-sans);
 }
 
@@ -272,23 +229,16 @@ body {
 [data-theme-variant="kolbox"][data-theme="dark"]:not(:root) {
   --kol-accent-primary: #0c8ce9;
   --kol-accent-on-primary: #ffffff;
-  /* Figma's selected tile and the glyph on it (its --color-bg-selected and --color-icon-brand), exact */
-  --fxr-accent-selected: #394360;
-  --fxr-accent-on-selected: #7cc4f8;
 }
 :root[data-theme-variant="kolbox"][data-theme="light"],
 [data-theme-variant="kolbox"][data-theme="light"]:not(:root) {
   --kol-accent-primary: #0d99ff;
   --kol-accent-on-primary: #ffffff;
-  --fxr-accent-selected: #e5f4ff;
-  --fxr-accent-on-selected: #007be5;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme-variant="kolbox"]:not([data-theme]) {
     --kol-accent-primary: #0d99ff;
     --kol-accent-on-primary: #ffffff;
-    --fxr-accent-selected: #e5f4ff;
-    --fxr-accent-on-selected: #007be5;
   }
 }
 /* THE CONSTRUCTION STYLE'S ROLES (plan 73 1.1): the Atlas lockup sheet's ground, form, grey line and rust accent
@@ -297,9 +247,9 @@ body {
    guide (and the anchor's line) is the form's ink at 64% in both. */
 :root[data-theme-variant="kolbox"],
 [data-theme-variant="kolbox"][data-theme="dark"]:not(:root) {
-  --color-construction-ground: var(--color-canvas);
-  --color-construction-form: var(--color-text);
-  --color-construction-line: color-mix(in srgb, var(--color-text) var(--kol-kolbox-ruler-ink, 32%), transparent);
+  --color-construction-ground: var(--kol-kolbox-canvas);
+  --color-construction-form: var(--kol-surface-on-primary);
+  --color-construction-line: color-mix(in srgb, var(--kol-surface-on-primary) var(--kol-kolbox-ruler-ink, 32%), transparent);
   --color-construction-accent: #d98a5f;
   --color-construction-guide: color-mix(in srgb, var(--color-construction-form) 64%, transparent);
 }
@@ -325,12 +275,11 @@ body {
   --kol-font-family-sans: 'Inter', system-ui, sans-serif;
   --kol-font-family-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-
 /* The editor's canvas ground (round 2, 3.1): the engine paints the area round the artboard with its infinite fill,
    which defaults to var(--kol-surface-secondary) (state.jsx, set inline by CanvasArea). Inside the kolbox canvas that
    token is kolbox's canvas color, as Labs and Morph sit on it. Unlayered, so it beats the engine's layered theme. */
 [data-canvas] > .kol-design-editor {
-  --kol-surface-secondary: var(--color-canvas);
+  --kol-surface-secondary: var(--kol-kolbox-canvas);
 }
 
 /* Icons: the stroke lift (.kol-kolbox-icon) is kol-theme's now (kol-components-atoms.css, W31.2 batch 2), since the
@@ -340,7 +289,7 @@ body {
    batch 3). */
 /* The transparency checker behind OpacitySlider's run and a swatch with alpha: a pattern utilities cannot say. */
 .kol-kolbox-checker {
-  background: repeating-conic-gradient(var(--color-border) 0 25%, var(--color-field) 0 50%) 0 0 / 8px 8px;
+  background: repeating-conic-gradient(var(--kol-ui-line) 0 25%, var(--kol-ui-field) 0 50%) 0 0 / 8px 8px;
 }
 
 
@@ -448,15 +397,15 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
    take the rail's panel and the rails' edge line (field), from kolbox's side; the engine is not edited. */
 [data-canvas] .kol-design-editor svg[height="18"][style*="row-resize"],
 [data-canvas] .kol-design-editor svg[width="18"][style*="col-resize"] {
-  background-color: var(--color-panel);
+  background-color: var(--kol-ui-ruler-ground);
   font-weight: 300; /* the engine sets none, so the numbers took the canvas wrapper's 500; his 300, 2026-11-18 */
   letter-spacing: 0.2px; /* his 2 percent of the numbers' 10px, 2026-11-18 (an em here would resolve on the svg's 12) */
   /* the ticks and labels ride the fg ramp of the engine's fixed dark scope; on the panel band the numbers are the text ink
      at 32 percent (his ruling 2026-11-18: "its 32% white on top of the background so like we would put fg-32"), the
      ticks at 24 and 12; light raises the numbers to the theme's `--kol-kolbox-ruler-ink` (W15.1, 54) */
-  --kol-fg-24: color-mix(in srgb, var(--color-text) 12%, transparent);
-  --kol-fg-48: color-mix(in srgb, var(--color-text) 24%, transparent);
-  --kol-fg-64: color-mix(in srgb, var(--color-text) var(--kol-kolbox-ruler-ink, 32%), transparent);
+  --kol-fg-24: color-mix(in srgb, var(--kol-surface-on-primary) 12%, transparent);
+  --kol-fg-48: color-mix(in srgb, var(--kol-surface-on-primary) 24%, transparent);
+  --kol-fg-64: color-mix(in srgb, var(--kol-surface-on-primary) var(--kol-kolbox-ruler-ink, 32%), transparent);
 }
 /* no ticks, and each number centred on its position, as Figma's ruler (his ruling 2026-11-18: "figma doesnt use ticks
    and centers text on"). The engine draws a tick and a number 3 to the side of it in one group per step: the tick is
@@ -485,7 +434,7 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
 [data-rail="left"] [data-rail-section="Pages"]:has(.kol-tree-row--kolbox) { min-height: 165px; }
 [data-rail="left"] [data-rail-section="Layers"] > div { padding-inline: 0; }
 
-/* THE SIZES A DRAG SETS (plan-2026-11-20 W2.3, app/RailResize.jsx on the kit's useDragResize): each rail's width and the
+/* THE SIZES A DRAG SETS (plan-2026-11-20 W2.3, KOL's RailResize on the kit's useDragResize): each rail's width and the
    Pages list's height, their default, their floor (`-snap`: Figma's rails stop at 240, its default) and the keyboard
    step. The drag writes the size inline on the root; these are what it starts from and goes back to. */
 :root {
@@ -508,7 +457,7 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
   --kol-kolbox-notes-step: var(--kol-spacing-4);
 }
 /* Pages, once it lists pages, is the dragged height and Layers takes the rest: plan 91 12.3 moved that layout inline into
-   nav/SectionSplit.jsx, which reads the three sizes above */
+   KOL's RailResizeSplit, which reads the three sizes above */
 
 /* right rail */
 /* The selection's name in the right rail's header (Figma RightRail 147:21543, W11.1): Inter Medium 14 on a 20 line,
@@ -529,11 +478,6 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
 /* THE ONE FLOATING SURFACE (plan-2026-11-18-kolbox-system 28.3, 24.1) is kol-theme's `.kol-kolbox-surface` now
    (kol-components-atoms.css, W31.2 batch 4), on every floating part kolbox takes from kol-component and on the dock. */
 
-/* THE FOCUS RING IS NOT YELLOW (fxr, 2026-11-28; the user: "why is this yellow focus everywhere popping up? … I can
-   really do without it"). Every focus ring in the frame, KOL's parts and the editor's own (~70 rings drawn in the
-   accent), draws in the muted ink instead: keyboard focus stays visible, only its colour changes. One rule at the
-   cascade, not seventy edits. */
-[data-theme-variant] :focus-visible { outline-color: var(--color-muted) !important; }
 
 /* ONE LAYER OVER THE CANVAS (plan 79 1.3): while the media browser is up, the source card it was opened from stands aside,
    so only one card is over the canvas; it is back when the browser closes without a pick */
@@ -546,15 +490,15 @@ body:has([data-window="media-picker"]) [data-source-card] {
 /* A row's icons (FieldPair's trailing cell): each 16 icon centred in its 24 column, 12 between two (Figma's centres at
    192 and 220 of the 240 rail). A row with two icons takes a 52 column: two fields 74 wide, or one field over both
    (Fill's colour row, 156 wide, as Figma's). */
-[data-rail] .kol-section--kolbox [data-property-row] > .col-start-3 { justify-content: center; gap: var(--kol-spacing-3); }
-[data-rail] .kol-section--kolbox [data-property-row]:has(> .col-start-3 > :nth-child(2)) { --kol-kolbox-row-cols: minmax(0, 1fr) minmax(0, 1fr) 52px; }
-[data-rail] .kol-section--kolbox [data-property-row]:has(> .col-span-2):has(> .col-start-3 > :nth-child(2)) { --kol-kolbox-row-cols: minmax(0, 1fr) 0px 52px; }
+[data-rail] .kol-section--rail [data-property-row] > .col-start-3 { justify-content: center; gap: var(--kol-spacing-3); }
+[data-rail] .kol-section--rail [data-property-row]:has(> .col-start-3 > :nth-child(2)) { --kol-field-pair-cols: minmax(0, 1fr) minmax(0, 1fr) 52px; }
+[data-rail] .kol-section--rail [data-property-row]:has(> .col-span-2):has(> .col-start-3 > :nth-child(2)) { --kol-field-pair-cols: minmax(0, 1fr) 0px 52px; }
 /* the layer row's chevron, centred 20 from the rail's edge (TreeRow's toggle sits 4 left of its lead) */
 [data-layers-list] .kol-tree-row-toggle { left: var(--kol-spacing-0-5); }
 /* the Layers rows' inset is the list's own (LayersList.jsx), not the section's */
 
 /* TYPE'S LEFT BAR (plan 91 12.3, 12.9; the type views' block): the Font tab's sets over its selected glyph's fields,
-   their boundary dragged (nav/SectionSplit.jsx): the sets' height, its floor (Search and All, 76) and the keys' step */
+   their boundary dragged (KOL's RailResizeSplit): the sets' height, its floor (Search and All, 76) and the keys' step */
 :root {
   --kol-type-filters-h: 560px;
   --kol-type-filters-snap: 76px;
@@ -579,17 +523,5 @@ body:has([data-window="media-picker"]) [data-source-card] {
 
 /* AUDIT FIXES, 2026-12-03 (plan 91, the audit against his words; `_local/tmp/034-audit-fixes-frame/`). Local stand-ins
    until KOL ships them; take each out on that bump.
-   2.2, 13.1, 5.1: a control's corner is Figma's 5 (images 67 and 18, the rail head's hover fill and the right rail's
-   field, read off the corner's antialiased profile: both 5.0). kol-theme's kolbox block sets `--kol-btn-r` and
-   `--kol-input-r` to 4; every kolbox Button (its hover fill, icon buttons included) and every kolbox Input reads these
-   two, so the switcher's buttons, the dock's, the menus' text buttons and every field move with them. Dropdown's field,
-   ColorInputRow's joined field and TreeRow list draw a literal 4 in KOL (no variable) and stay 4. Home's trigger keeps
-   4 inline: Figma's header fill measures 4 (image 4). */
-[data-theme-variant="kolbox"] {
-  --kol-btn-r: var(--kol-radius-5);
-  --kol-input-r: var(--kol-radius-5);
-}
-/* 9.1: a menu whose rows carry icons and a tick keeps the tick's column on every row, so icons and labels share columns
-   (image 31: Present ticked, Preview not; kol-theme's kolbox block drops the empty tick on a row with an icon, so
-   Preview's icon fell into the tick column) */
-.kol-menu-panel:has(.kol-menu-check:not(:empty)) .kol-menu-row:has(> .kol-menu-lead-icon) > .kol-menu-check:empty { display: inline-flex; }
+   The selected pair, the focus ring, the corner 5 and the menu's check column are kol-theme's since 0.265.0
+   (ticket MediaKolboxDrawFromKol); fxr's rules are in _local/retired/098-kolbox-css-before-media-kolbox/. */

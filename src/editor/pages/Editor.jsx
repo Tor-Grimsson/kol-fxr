@@ -1,7 +1,5 @@
-import { Button, ButtonSplit, Menu } from '@kolkrabbi/kol-component'
-import EditorShell from '../shell/frame/EditorShell.jsx'
-import TimelineDock from '../shell/frame/TimelineDock.jsx'
-import AppFloatNav from '../nav/Transport.jsx'
+import { AppFloatNav } from '@kolkrabbi/kol-shell'
+import { Button, ButtonSplit, EditorShell, Menu, TimelineDock } from '@kolkrabbi/kol-component'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
@@ -17,7 +15,7 @@ import Properties from '../shell/Properties.jsx'
 import LeftRail, { RailPill } from '../ui/LeftRail.jsx'
 import { RailPillRight, RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import MenuMain from '../ui/MenuMain.jsx'
-import RailResize from '../app/RailResize.jsx'
+import { RailResize } from '@kolkrabbi/kol-component'
 import { toggleFloat, toggleHidden, toggleMinimize, toggleSwitcher, useChrome, useMainMenu } from '../app/chrome.js'
 import { comboLabel, shortcutById } from '../state/keymap.js'
 import ToolDockEditor from '../shell/tools/ToolDockEditor.jsx'
@@ -145,7 +143,7 @@ function EditorTimeline({ withTransport }) {
     <div className="relative h-full" data-motion-target={target?.layerId}>
       {withTransport && (
         <div className="absolute bottom-full left-2 mb-2" data-transport>
-          <AppFloatNav variant="kolbox" transport
+          <AppFloatNav variant="toolbar"
             playing={c.playing}
             time={c.t * c.loopSeconds}
             loop={loop}
@@ -158,7 +156,7 @@ function EditorTimeline({ withTransport }) {
           />
         </div>
       )}
-      <TimelineDock variant="kolbox"
+      <TimelineDock layers
         tracks={rows}
         time={c.t * c.loopSeconds}
         duration={c.loopSeconds}
@@ -377,7 +375,7 @@ function Screen() {
   )
 
   return (
-    <EditorShell variant="kolbox"
+    <EditorShell docked
       left={(
         <>
         {/* the layer menu on a row and on the canvas (round 4, W1); mounted with the rail so a collapsed rail keeps it */}

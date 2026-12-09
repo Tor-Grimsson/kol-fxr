@@ -174,7 +174,7 @@ A Brush stroke hides Style, End points and Join, which it does not draw. A path'
 | File | What it holds |
 |---|---|
 | `src/editor/ui/PopoverPaint.jsx` | The one picker: kinds, Solid, Gradient, Pattern, Image, Video bodies, Libraries tab |
-| `src/editor/ui/PopoverStroke.jsx` | The stroke settings window |
+| `src/editor/ui/PopoverStroke.jsx` | The stroke settings window: KOL's `PopoverStroke`, with fxr's brush drawings |
 | `src/editor/shell/properties/Sections.jsx` | `PaintSlotRow`, `PaintRows`, `PaintField`, `StrokeLine`, `promoteFill`, `promoteStroke` |
 | `src/editor/shell/properties/strokeSettings.js` | The window's value and its writes |
 | `src/editor/shell/properties/Shape.jsx` | Star, polygon and ellipse arc fields |

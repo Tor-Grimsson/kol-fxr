@@ -3,8 +3,7 @@ import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, Menu, OptionRow, ParamBindDot, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
+import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 
@@ -154,7 +153,7 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
 function Collapsible({ title, children }) {
   const [open, setOpen] = useState(false)
   return (
-    <LabeledControlSection variant="kolbox" label={title} end={<Button variant="kolbox" iconOnly={open ? 'chevron-down' : 'chevron-right'} aria-label={open ? `Collapse ${title}` : `Expand ${title}`} onClick={() => setOpen(!open)}/>}>
+    <LabeledControlSection variant="editor" label={title} end={<Button variant="kolbox" iconOnly={open ? 'chevron-down' : 'chevron-right'} aria-label={open ? `Collapse ${title}` : `Expand ${title}`} onClick={() => setOpen(!open)}/>}>
       {open && children}
     </LabeledControlSection>
   )
@@ -166,7 +165,7 @@ function Collapsible({ title, children }) {
 export function ParamList({ schema, layer, setProp, palette, tab, emptyHint, flat = false, wide = false }) {
   let params = visibleParams(schema ?? [], layer)
   if (tab) params = params.filter((p) => paramTab(p) === tab)
-  if (!params.length) return emptyHint ? <LabeledControlSection variant="kolbox"><p className="text-help text-muted">{emptyHint}</p></LabeledControlSection> : null
+  if (!params.length) return emptyHint ? <LabeledControlSection variant="editor"><p className="text-help text-oq-64">{emptyHint}</p></LabeledControlSection> : null
   const groups = []
   for (const p of params) {
     const section = paramSection(p)
@@ -180,7 +179,7 @@ export function ParamList({ schema, layer, setProp, palette, tab, emptyHint, fla
     if (flat) return <div key={g.params[0].key} className="flex flex-col gap-2">{rows}</div>
     if (g.section && g.params.some((p) => p.collapsed)) return <Collapsible key={g.params[0].key} title={g.section}>{rows}</Collapsible>
     const label = g.section && g.section !== g.params[0].label ? g.section : undefined
-    return <LabeledControlSection variant="kolbox" key={g.params[0].key} label={label}>{rows}</LabeledControlSection>
+    return <LabeledControlSection variant="editor" key={g.params[0].key} label={label}>{rows}</LabeledControlSection>
   })
 }
 
@@ -212,7 +211,7 @@ export function ModulateList({ schema, layer, setProp }) {
     setProp(p.key, { bind: 'mod', source: m.source, transform: { range: [Math.max(p.min, cur - span), Math.min(p.max, cur + span)], rate: m.rate } })
   }
   return (
-    <LabeledControlSection variant="kolbox" label="Modulate">
+    <LabeledControlSection variant="editor" label="Modulate">
       {params.map((p) => {
         const mode = modeOf(layer[p.key])
         const options = [{ value: 'off', label: 'Off' }, ...MOTIONS.map(({ value, label }) => ({ value, label })), ...(mode === 'custom' ? [{ value: 'custom', label: 'Custom' }] : [])]
@@ -247,7 +246,7 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
   const unbind = (k) => setProp(k, isBinding(layer[k]) ? layer[k].transform?.base ?? now(k) : now(k))
   const next = best.find((k) => !bound(k)) ?? order.find((k) => !bound(k))
   return (
-    <LabeledControlSection variant="kolbox" label="Inputs" end={next && <Button variant="kolbox" iconOnly="plus" aria-label="Add input" onClick={() => bind(next, 'mouseX')}/>}>
+    <LabeledControlSection variant="editor" label="Inputs" end={next && <Button variant="kolbox" iconOnly="plus" aria-label="Add input" onClick={() => bind(next, 'mouseX')}/>}>
       {order.filter(bound).map((k) => (
         <FieldPair variant="kolbox"
           key={k}
@@ -274,8 +273,8 @@ export function AboutButton({ about }) {
   return (
     <>
       <Button variant="kolbox" iconOnly="info" aria-label="About this preset" popoverTarget={id}/>
-      <div id={id} popover="auto" className="m-auto w-80 rounded-modal bg-menu p-4 text-label text-text">
-        <p className="text-help text-muted">{[about.kind, about.engine, about.dimension].filter(Boolean).join(', ')}</p>
+      <div id={id} popover="auto" className="m-auto w-80 rounded-modal bg-surface-primary p-4 text-label text-surface-on-primary">
+        <p className="text-help text-oq-64">{[about.kind, about.engine, about.dimension].filter(Boolean).join(', ')}</p>
         {about.basis && <p className="mt-2 text-help">{about.basis}</p>}
       </div>
     </>
@@ -322,12 +321,12 @@ export function ModulationList({ layer, schema, setProp }) {
   const bound = (schema ?? []).filter((p) => { const v = layer[p.key]; return isBinding(v) && v.bind === 'mod' })
   if (!bound.length) return null
   return (
-    <LabeledControlSection variant="kolbox" label="Modulation">
+    <LabeledControlSection variant="editor" label="Modulation">
       {bound.map((p) => (
         <div key={p.key} className="flex flex-col gap-2 pb-2" data-modulation={p.key}>
           <div className="flex h-6 items-center gap-2">
-            <span className="min-w-0 flex-1 truncate text-label text-text">{p.label ?? p.key}</span>
-            <span className="shrink-0 font-mono text-meta text-muted">{sourceLabel(layer[p.key].source)}</span>
+            <span className="min-w-0 flex-1 truncate text-label text-surface-on-primary">{p.label ?? p.key}</span>
+            <span className="shrink-0 font-mono text-meta text-oq-64">{sourceLabel(layer[p.key].source)}</span>
           </div>
           <ModulationEditor layer={layer} param={p} setProp={setProp} />
         </div>
@@ -355,7 +354,7 @@ function ModulationEditor({ layer, param, setProp }) {
     <>
       <LabeledControl variant="kolbox" horizontal label="Range">
         <CommitInput value={range[0]} aria-label="Range from" onCommit={(s) => patchTransform({ range: [num(s, range[0]), range[1]] })} />
-        <span className="shrink-0 text-meta text-muted">to</span>
+        <span className="shrink-0 text-meta text-oq-64">to</span>
         <CommitInput value={range[1]} aria-label="Range to" onCommit={(s) => patchTransform({ range: [range[0], num(s, range[1])] })} />
       </LabeledControl>
       <LabeledControl variant="kolbox" horizontal label="Invert"><OffOn on={!!tr.invert} onChange={(v) => patchTransform({ invert: v })} /></LabeledControl>
@@ -414,11 +413,11 @@ function ExprPlot({ expr }) {
   /* the transport's t is the loop's phase, 0 to 1 */
   const cursor = (u % 1) * N
   return (
-    <svg viewBox={`0 0 ${N} 64`} preserveAspectRatio="none" className="h-16 w-full rounded-well bg-field" role="img" aria-label="Expression plot over one loop">
-      <line x1="0" x2={N} y1={y(0)} y2={y(0)} className="stroke-border" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-      <line x1="0" x2={N} y1={y(1)} y2={y(1)} className="stroke-border" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-      <polyline fill="none" className="stroke-text" strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={samples.map((v, i) => `${i},${y(v)}`).join(' ')} />
-      <line x1={cursor} x2={cursor} y1="0" y2="64" className="stroke-accent" vectorEffect="non-scaling-stroke" />
+    <svg viewBox={`0 0 ${N} 64`} preserveAspectRatio="none" className="h-16 w-full rounded-well bg-ui-field" role="img" aria-label="Expression plot over one loop">
+      <line x1="0" x2={N} y1={y(0)} y2={y(0)} className="stroke-ui-line" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      <line x1="0" x2={N} y1={y(1)} y2={y(1)} className="stroke-ui-line" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+      <polyline fill="none" className="stroke-surface-on-primary" strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={samples.map((v, i) => `${i},${y(v)}`).join(' ')} />
+      <line x1={cursor} x2={cursor} y1="0" y2="64" className="stroke-accent-primary" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

@@ -2,7 +2,7 @@
 title: Frame
 type: index
 status: active
-updated: 2026-12-04
+updated: 2026-12-09
 description: What every screen shares: the tabs, the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
@@ -72,8 +72,8 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 
 | Rule | Where it is stated |
 |---|---|
-| One ground colour: a screen's page is `--color-ground`; rails and the dock are `--color-panel`; the stage is `--color-canvas`; a fill is a tint | [[02-rails#The house rules, as the code does them\|rails]], [[07-themes-and-roles#The house rules, as the colours do them\|themes and roles]] |
-| Edges are lines: a docked surface ends in one 1 px `--color-border` line; only floating surfaces carry a shadow | [[02-rails#The house rules, as the code does them\|rails]] |
+| One ground colour: a screen's page, rails and the dock are `surface-secondary`; the ground under a canvas is `surface-primary`; the stage is `--kol-kolbox-canvas`; a fill is a tint | [[02-rails#The house rules, as the code does them\|rails]], [[07-themes-and-roles#The house rules, as the colours do them\|themes and roles]] |
+| Edges are lines: a docked surface ends in one 1 px `ui-line` line; only floating surfaces carry a shadow | [[02-rails#The house rules, as the code does them\|rails]] |
 | No fill at rest in a rail: a row fills on hover; the place on screen is `aria-current`, and in Home's rail it is lit in the selected fill | [[02-rails#Rows in a rail\|rails]] |
 | A menu opens under its button, 4 below, left edges together; the Editor's zoom menu opens over its field | [[04-wave-mark-menus#Where a menu opens\|the wave mark's menus]] |
 
@@ -87,9 +87,9 @@ The frame lives in `src/editor/` (its parts are fxr's own copies of the design s
 |---|---|
 | `src/App.jsx` | the router split, redirects, the pages handed to the frame |
 | `src/editor/KolboxView.jsx` | the frame: the hash, the switcher, the screens |
-| `src/editor/nav/` | `RailSwitcher` (the switcher), `Rail`, `RailHeader`, `LabeledControlSection`, `Transport`, `MenuBar` |
+| `src/editor/nav/` | `RailSwitcher` (the switcher), `LabeledControlSection`, `Transport` |
 | `src/editor/shell/frame/` | `EditorShell`, `ToolRail`, `TimelineDock` |
-| `src/editor/ui/` | `LeftRail`, `RightRail`, `HomeRail`, `MenuMain`, `MenuZoom`, `NavRow`, `Tip` |
+| `src/editor/ui/` | `LeftRail`, `RightRail`, `MenuMain`, `MenuZoom`, `Tip` |
 | `src/editor/search/` | the Cmd+K window and its rows |
 | `src/editor/shell/Windows.jsx`, `src/editor/shell/windows/` | the window registry and the windows |
 | `src/editor/tabs/` | `tabs.js` (the open files), `TabsDocument` (the strip and its search panel) |

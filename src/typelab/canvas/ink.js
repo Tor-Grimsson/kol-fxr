@@ -3,8 +3,8 @@
    box and the pen are fxr's vector editor's (src/editor/compose/vector/PathNodeOverlay.jsx, CanvasArea.jsx), read off
    #/editor; every colour is one of kolbox's roles (src/editor/kolbox.css @theme), so a theme change redraws it. */
 
-export const accent = 'var(--color-accent)'
-export const accentTint = (p) => `color-mix(in srgb, var(--color-accent) ${p}%, transparent)`
+export const accent = 'var(--kol-accent-primary)'
+export const accentTint = (p) => `color-mix(in srgb, var(--kol-accent-primary) ${p}%, transparent)`
 
 /* fxr's vector editor: an anchor is a 9 round, a handle's end a 7 diamond, both a 1 line in the accent on white (the
    accent filled when picked), the leash the accent at 0.7; the selection box a 1 accent line on the accent at 8; the

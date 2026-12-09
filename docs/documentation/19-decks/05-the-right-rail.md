@@ -35,5 +35,5 @@ The top: the account, **Present** (from the slide on screen) and **Export** (the
 
 | File | Holds |
 |---|---|
-| `src/deck/DeckSections.jsx` | The sections and the Template style window |
+| `src/deck/DeckSections.jsx` | The sections and the Template style window: KOL's `DeckSections` and `TemplateWindow` on fxr's deck engine |
 | `src/deck/deckOps.js` | `setDeckFont`, `colorsOf`, `recolorLayers`, `deckColors`, `recolorDeck`, `bgOf` and `bgString` (a background stays one CSS value) |

@@ -113,7 +113,7 @@ Screen file `src/editor/pages/Morph.jsx`, with `src/editor/morph/` (the store an
 |---|---|
 | `src/editor/pages/Morph.jsx` | the screen: rails, steps list, timeline, save |
 | `src/editor/morphScreen/stage.js` | `useMorphStage`: builds the stage from the steps, the blocked-mode rule, `morphTimeline` |
-| `src/editor/morphScreen/StepPicker.jsx` | the add-step picker |
+| `src/editor/morphScreen/StepPicker.jsx` | the add-step picker's rows and the step it makes; KOL's `StepPicker` draws it |
 | `src/editor/morphScreen/engine.js` | re-exports for the screen |
 | `src/editor/morph/morphStore.js` | the store: steps, mode, curve, cycle, picker, file |
 | `src/editor/morph/presets.js` | `MORPH_TYPES`, the runs, `morphPresets`, `loadMorphPreset` |

@@ -18,7 +18,7 @@ export function useMixed(get) {
   return views.some((v) => JSON.stringify(get(v)) !== first)
 }
 /* a control's name with Mixed beside it */
-export const mixedLabel = (label, mixed) => (mixed ? <>{label}<span className="ml-2 text-muted">Mixed</span></> : label)
+export const mixedLabel = (label, mixed) => (mixed ? <>{label}<span className="ml-2 text-oq-64">Mixed</span></> : label)
 
 export default function ContentScopeAll({ hits, children }) {
   const state = useComposeState()

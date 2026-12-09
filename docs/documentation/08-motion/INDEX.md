@@ -15,8 +15,8 @@ aliases:
 verified: 2026-11-29
 sources:
   - src/editor/params/transport.js
-  - src/editor/nav/Transport.jsx
-  - src/editor/shell/frame/TimelineDock.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx
   - src/editor/lib/viewport.js
   - src/editor/state/tools.jsx
 related:
@@ -51,8 +51,8 @@ The Type screen keeps its own clock in Animate. It uses the same two parts (the 
 | Folder or file | What it holds |
 |---|---|
 | `src/editor/params/` | The clock (`transport.js`), bindings (`resolve.js`), easings (`easing.js`) |
-| `src/editor/nav/Transport.jsx` | The transport bar |
-| `src/editor/shell/frame/TimelineDock.jsx` | The timeline dock |
+| `node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx` | The transport bar |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` | The timeline dock |
 | `src/editor/lib/viewport.js` | The viewport camera and the time shape |
 | `src/loops/gl/` | The 3D engines' host, and the per-layer cycle maths |
 | `src/editor/pages/` | `Editor.jsx`, `Morph.jsx` and `Labs.jsx`, which mount the transport and the dock |

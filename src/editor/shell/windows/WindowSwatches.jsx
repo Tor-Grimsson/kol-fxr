@@ -1,7 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from 'react'
 import { resolveCssVar, useColorTarget } from '../engine.js'
-import WindowPane from './WindowPane.jsx'
-import { Button, ColorSwatch, Dropdown, Input, SwatchGrid } from '@kolkrabbi/kol-component'
+import { Button, ColorSwatch, Dropdown, Input, SwatchGrid, WindowPane } from '@kolkrabbi/kol-component'
 
 /* Swatches, as the real SwatchesBody (color/SwatchesPanel.jsx) bound to the engine's colour target as the real
    SwatchesTab binds it: Recent (this session's last eight picks), the palette picker (AC, Standard, Custom) with Add
@@ -73,8 +72,8 @@ export default function WindowSwatches({ onClose }) {
   return (
     <WindowPane title="Swatches" name="swatches" onClose={onClose}>
       <div className="flex items-center gap-2">
-        <span className="shrink-0 text-help text-muted">Recent</span>
-        <div className="flex h-5 min-w-0 flex-1 items-center gap-1 rounded-xs bg-field px-0.5" data-swatch-recent>
+        <span className="shrink-0 text-help text-oq-64">Recent</span>
+        <div className="flex h-5 min-w-0 flex-1 items-center gap-1 rounded-xs bg-ui-field px-0.5" data-swatch-recent>
           {recent.map((hex) => <Chip key={hex} hex={hex} name={hex} onClick={() => pick(hex)} />)}
         </div>
       </div>
@@ -86,7 +85,7 @@ export default function WindowSwatches({ onClose }) {
         {FIXED.map((f) => <Chip key={f.name} hex={f.hex} name={f.name} onClick={() => pick(f.hex)} />)}
       </div>
       <SwatchGrid colors={[...new Set(shown.map((x) => x.hex))]} value={currentHex?.toUpperCase()} onChange={pick} />
-      {palette === 'custom' && custom.length === 0 && <span className="text-help text-muted">Add the current colour with +</span>}
+      {palette === 'custom' && custom.length === 0 && <span className="text-help text-oq-64">Add the current colour with +</span>}
       <Input variant="kolbox" size="md" iconLeft="search" type="search" aria-label="Search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)}/>
     </WindowPane>
   )

@@ -5,8 +5,7 @@ import {
   useComposeState, useLabsKeys, useLabsLayer, useLayerEdit, useRollSeed,
 } from './engine.js'
 import { CommitInput, OffOn } from './Params.jsx'
-import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, Menu, Slider, TabsRow, Textarea, ToggleCheckbox, ColorInputRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
+import { Button, ButtonGroup, ColorInputRow, Dropdown, DropdownStepper, LabeledControl, LabeledControlSection, Menu, Slider, TabsRow, Textarea, ToggleCheckbox } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 
@@ -177,13 +176,13 @@ export default function KineticBody({ layer, tab, editor = false }) {
 
   return (
     <>
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <KineticPicker current={current} onPick={applyPreset} mixed={mixedPreset} />
       </LabeledControlSection>
 
       {tab === 'generate' ? (
         <>
-          <LabeledControlSection variant="kolbox" label="Elements">
+          <LabeledControlSection variant="editor" label="Elements">
             <ElementList insts={insts} idx={idx} onSelect={selectElement} onWrite={writeInstances} marked={marked} onMark={toggleMark} onGroup={groupMarked} onUngroup={ungroupMarked} />
             {/* the real button: it toggles the engine's element editor on the stage (labs/Stage.jsx, the editor's own canvas) */}
             <Button variant="kolbox" tone="primary" className="w-full" aria-label={EDIT_TIP}
@@ -191,7 +190,7 @@ export default function KineticBody({ layer, tab, editor = false }) {
               Edit on canvas
             </Button>
           </LabeledControlSection>
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <LabeledControl variant="kolbox" label={mixedLabel('Text', mixedText)}>
               <Textarea variant="kolbox"
                 rows={2}
@@ -211,7 +210,7 @@ export default function KineticBody({ layer, tab, editor = false }) {
                 onChange={(v) => writeComp({ ...comp, instances: insts.map((x) => ({ ...x, fill: resolveColor(v, palette) ?? v })) })} />
             </LabeledControl>
           </LabeledControlSection>
-          <LabeledControlSection variant="kolbox">
+          <LabeledControlSection variant="editor">
             <Button variant="kolbox" tone="secondary" className="w-full" onClick={onRollPreset}>Randomize preset</Button>
             <div className="flex gap-2">
               <Button variant="kolbox" tone="secondary" className="min-w-0 flex-1" onClick={() => onRandomise()}>Randomize all</Button>
@@ -229,11 +228,11 @@ export default function KineticBody({ layer, tab, editor = false }) {
           </LabeledControlSection>
         </>
       ) : insts.length > 1 && (
-        <p className="truncate px-4 pb-2 text-help text-muted">{`Element ${idx + 1}: ${selInst?.text || '—'}`}</p>
+        <p className="truncate px-4 pb-2 text-help text-oq-64">{`Element ${idx + 1}: ${selInst?.text || '—'}`}</p>
       )}
 
       {tab === 'anim' && (
-        <LabeledControlSection variant="kolbox" label="Motion layers">
+        <LabeledControlSection variant="editor" label="Motion layers">
           <div className="flex items-center gap-1">
             <TabsRow variant="kolbox" className="min-w-0 flex-1" value={String(mIdx)} onChange={(v) => setMotionSel(Number(v))}
               tabs={[{ value: '0', label: '1' }, ...motions.map((_, i) => ({ value: String(i + 1), label: String(i + 2) }))]} />
@@ -252,10 +251,10 @@ export default function KineticBody({ layer, tab, editor = false }) {
         </LabeledControlSection>
       )}
 
-      {sections.map((s, i) => <LabeledControlSection variant="kolbox" key={`${s.title ?? ''}-${i}`} label={s.title}>{s.rows}</LabeledControlSection>)}
+      {sections.map((s, i) => <LabeledControlSection variant="editor" key={`${s.title ?? ''}-${i}`} label={s.title}>{s.rows}</LabeledControlSection>)}
 
       {tab === 'anim' && anyMorph && (
-        <LabeledControlSection variant="kolbox">
+        <LabeledControlSection variant="editor">
           <MorphBlend layer={layer} setProp={setProp} insts={insts} />
         </LabeledControlSection>
       )}
@@ -318,11 +317,11 @@ function ElementList({ insts, idx, onSelect, onWrite, marked, onMark, onGroup, o
           const tag = groupTag(ins.group, groupIds)
           return (
             <div key={ins.id ?? i} onClick={() => onSelect(i)}
-              className={`flex h-control cursor-pointer items-center gap-1 rounded-control pr-1 text-label ${i === idx ? 'bg-field text-text' : 'text-muted hover:bg-hover hover:text-text'}`}>
+              className={`flex h-control cursor-pointer items-center gap-1 rounded-control pr-1 text-label ${i === idx ? 'bg-ui-field text-surface-on-primary' : 'text-oq-64 hover:bg-(--kol-fg-04) hover:text-surface-on-primary'}`}>
               <span onClick={(e) => e.stopPropagation()} className="contents"><ToggleCheckbox variant="kolbox" aria-label={`Mark element ${i + 1}`} checked={marked.includes(ins.id)} onChange={() => onMark(ins.id)} /></span>
-              <span className="w-4 shrink-0 font-mono text-meta text-muted">{i + 1}</span>
+              <span className="w-4 shrink-0 font-mono text-meta text-oq-64">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{ins.text || '—'}</span>
-              {tag && <span className="shrink-0 font-mono text-meta text-muted">grp {tag}</span>}
+              {tag && <span className="shrink-0 font-mono text-meta text-oq-64">grp {tag}</span>}
               <Button variant="kolbox" iconOnly="copy" aria-label="Duplicate element" onClick={(e) => { e.stopPropagation(); duplicate(i) }}/>
               <span className={insts.length <= 1 ? 'invisible pointer-events-none' : 'contents'} aria-hidden={insts.length <= 1 || undefined}>
                 <Button variant="kolbox" iconOnly="x" aria-label="Delete element" onClick={(e) => { e.stopPropagation(); remove(i) }}/>
@@ -371,7 +370,7 @@ function KineticKnob({ knob: k, comp, viewOf, idx, palette, onWrite, bridge }) {
   return (
     <LabeledControl variant="kolbox" horizontal label={label}>
       {isBinding(raw)
-        ? <span className="flex-1 px-1 text-help text-muted italic">animated</span>
+        ? <span className="flex-1 px-1 text-help text-oq-64 italic">animated</span>
         : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" min={min} max={max} step={k.step ?? 1} value={dec ? Number(num.toFixed(dec)) : num} aria-label={k.label} onChange={slide} />}
     </LabeledControl>
   )
@@ -421,13 +420,13 @@ function CustomPathPoints({ inst, onPoints }) {
   }
   return (
     <div className="flex flex-col gap-2">
-      <svg ref={box} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label={`Path, ${points.length} points`} className="h-24 w-full touch-none overflow-visible rounded-well bg-field" data-path-points>
-        <polyline points={points.map(([x, y]) => `${x * 100},${y * 100}`).join(' ')} fill="none" stroke="var(--color-muted)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <svg ref={box} viewBox="0 0 100 100" preserveAspectRatio="none" aria-label={`Path, ${points.length} points`} className="h-24 w-full touch-none overflow-visible rounded-well bg-ui-field" data-path-points>
+        <polyline points={points.map(([x, y]) => `${x * 100},${y * 100}`).join(' ')} fill="none" stroke="var(--kol-oq-64)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="pointer-events-none relative -mt-26 h-24 w-full">
         {points.map(([x, y], i) => (
           <span key={i} onPointerDown={down(i)} data-path-point={i} aria-label={`Point ${i + 1}`}
-            className="pointer-events-auto absolute size-2.5 -translate-1/2 cursor-grab rounded-full bg-accent active:cursor-grabbing" style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
+            className="pointer-events-auto absolute size-2.5 -translate-1/2 cursor-grab rounded-full bg-accent-primary active:cursor-grabbing" style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
         ))}
       </div>
       <ButtonGroup layout="grid">
@@ -446,7 +445,7 @@ function MorphBlend({ layer, setProp, insts }) {
   return (
     <LabeledControl variant="kolbox" horizontal label={p.label}>
       {isBinding(raw)
-        ? <span className="flex-1 px-1 text-help text-muted italic">animated</span>
+        ? <span className="flex-1 px-1 text-help text-oq-64 italic">animated</span>
         : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" min={p.min} max={p.max} step={p.step} value={Number(value.toFixed(2))} aria-label={p.label} onChange={(v) => setProp(p.key, v)} />}
     </LabeledControl>
   )

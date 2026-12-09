@@ -2,7 +2,7 @@
 title: Construction
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-09
 verified: 2026-11-29
 description: The construction style, six SVG marks drawn from the Atlas lockup sheet: what each mark is, its numbers and colour roles in Light and Dark, how a screen draws a construction, and who does.
 tags:
@@ -110,9 +110,9 @@ The five roles are the only colours the marks read. Light is the Atlas sheet exa
 
 | Role | Dark | Light | Dark is defined as |
 |---|---|---|---|
-| `--color-construction-ground` | `#393939` | `#eeede8` | `var(--color-canvas)` |
-| `--color-construction-form` | `#ffffff` | `#0b0d11` | `var(--color-text)` |
-| `--color-construction-line` | `#ffffff at 32%` | `#bdbcb5` | `color-mix(in srgb, var(--color-text) var(--kol-kolbox-ruler-ink, 32%), transparent)` |
+| `--color-construction-ground` | `#393939` | `#eeede8` | `var(--kol-kolbox-canvas)` |
+| `--color-construction-form` | `#ffffff` | `#0b0d11` | `var(--kol-surface-on-primary)` |
+| `--color-construction-line` | `#ffffff at 32%` | `#bdbcb5` | `color-mix(in srgb, var(--kol-surface-on-primary) var(--kol-kolbox-ruler-ink, 32%), transparent)` |
 | `--color-construction-accent` | `#d98a5f` | `#a9532e` | `#d98a5f` |
 | `--color-construction-guide` | `#ffffff at 64%` | `#0b0d11 at 64%` | `color-mix(in srgb, var(--color-construction-form) 64%, transparent)` |
 

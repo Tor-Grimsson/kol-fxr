@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { createMediaClient } from '@kolkrabbi/kol-media-client'
+import { useStyle } from '@kolkrabbi/kol-shell/src/style.js'
 import { DesignEditor, OutputView, setLibraryApi, useAccount, signOutLibrary } from './index.jsx'
 import { Home, Library, Media } from './kolbox-pages.js'
 import { getAppSettings } from './editor/lib/appSettings.js'
@@ -81,6 +82,9 @@ function LegacyOutput({ children }) {
 }
 
 export default function App() {
+  /* THE SKIN (ticket SettingsWindowFromKol): kol-shell's root reader; fxr's default is Kolbox, the settings window's Style
+     row changes it, saved as `kol-style` */
+  useStyle('kolbox')
   return (
     <BrowserRouter>
       <LegacyOutput>

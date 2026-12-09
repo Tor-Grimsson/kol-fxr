@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Avatar, Button, Input, LabeledControl } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Avatar, Button, Input, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
 import Icon from '../../ui/Icon.jsx'
 import { useAccount, updateAccount, mintInvite, listInviteRequests, inviteFromRequest } from '../../library/libraryApi.js'
 
@@ -38,7 +37,7 @@ export default function Profile() {
   const pickAvatar = (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) run(async () => updateAccount({ avatar: await toAvatar(f) })) }
   return (
     <>
-    <LabeledControlSection variant="kolbox" label="Profile">
+    <LabeledControlSection variant="editor" label="Profile">
       <LabeledControl variant="kolbox" horizontal label="Picture" labelWidth={160}>
         <div className="flex min-w-0 flex-1 items-center gap-2" data-profile-picture>
           {account.avatar
@@ -53,9 +52,9 @@ export default function Profile() {
         <Input variant="kolbox" aria-label="Name" className="min-w-0 flex-1 [&_.kol-input-value]:font-sans" value={name} onChange={(e) => setName(e.target.value)} onBlur={saveName} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} />
       </LabeledControl>
       <LabeledControl variant="kolbox" horizontal label="Email" labelWidth={160}>
-        <span className="min-w-0 flex-1 truncate text-label text-text">{account.email}</span>
+        <span className="min-w-0 flex-1 truncate text-label text-surface-on-primary">{account.email}</span>
       </LabeledControl>
-      {error && <p className="text-help text-error" role="alert">{error}</p>}
+      {error && <p className="text-help text-ui-error" role="alert">{error}</p>}
     </LabeledControlSection>
     <Invites />
     </>
@@ -75,7 +74,7 @@ function Invites() {
   const run = async (fn) => { setError(''); try { await fn() } catch (err) { setError(err.message) } }
   const linkField = (url) => <Input variant="kolbox" aria-label="Invite link" readOnly value={url} onFocus={(e) => e.target.select()} className="min-w-0 flex-1 [&_.kol-input-value]:font-sans" />
   return (
-    <LabeledControlSection variant="kolbox" label="Invites">
+    <LabeledControlSection variant="editor" label="Invites">
       <LabeledControl variant="kolbox" horizontal label="Invite" labelWidth={160}>
         <Button variant="kolbox" className="min-w-0 flex-1" onClick={() => run(async () => setLink((await mintInvite()).url))}>New invite link</Button>
       </LabeledControl>
@@ -86,13 +85,13 @@ function Invites() {
             ? linkField(links[r.id])
             : (
               <span className="flex min-w-0 flex-1 items-center gap-2">
-                {r.name && <span className="min-w-0 truncate text-help text-muted">{r.email}</span>}
+                {r.name && <span className="min-w-0 truncate text-help text-oq-64">{r.email}</span>}
                 <Button variant="kolbox" className="ml-auto" onClick={() => run(async () => { const l = await inviteFromRequest(r.id); setLinks((m) => ({ ...m, [r.id]: l.url })) })}>Invite</Button>
               </span>
             )}
         </LabeledControl>
       ))}
-      {error && <p className="text-help text-error" role="alert">{error}</p>}
+      {error && <p className="text-help text-ui-error" role="alert">{error}</p>}
     </LabeledControlSection>
   )
 }

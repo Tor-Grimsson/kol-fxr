@@ -11,7 +11,7 @@ import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
    style, a row's edit button opens it here (its name, its value, Delete style). The styles are the file's own
    (compose/styles.js), so an edit reaches every layer that uses one, one undo step. */
 
-const swatch = (s, palette) => <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-border" style={{ background: shown(s.color, palette) ?? s.color, opacity: s.opacity ?? 1 }} />
+const swatch = (s, palette) => <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-ui-line" style={{ background: shown(s.color, palette) ?? s.color, opacity: s.opacity ?? 1 }} />
 const textMeta = (v) => `${Math.round(v.size ?? 0)}/${Math.round((v.lineHeight ?? 1) * 100)}%`
 
 /* one style row: the press applies (KOL's OptionRow, the one in use selected), the edit button opens it */
@@ -80,7 +80,7 @@ export default function StylesPopover({ kind, anchor, open, onClose, current = n
         ? <StyleEdit kind={kind} style={edited} palette={palette} onBack={() => setEditing(null)} />
         : (
           <div className="flex flex-col pb-2" data-styles-list={kind}>
-            {list.length === 0 && <p className="px-4 pb-2 text-help text-muted">No styles in this file. The plus saves this one.</p>}
+            {list.length === 0 && <p className="px-4 pb-2 text-help text-oq-64">No styles in this file. The plus saves this one.</p>}
             {list.map((s) => (
               <StyleRow key={s.id} kind={kind} style={s} palette={palette} on={s.id === current}
                 onApply={() => { onApply(s); close() }} onEdit={() => setEditing(s.id)} />
@@ -190,7 +190,7 @@ export function usePageStyles(pageColor) {
   const [edit, setEdit] = useState(null)
   const group = (kind, list, title) => list.length > 0 && (
     <div className="flex flex-col" data-styles-group={kind}>
-      <span className="pb-1 text-help text-muted">{title}</span>
+      <span className="pb-1 text-help text-oq-64">{title}</span>
       {list.map((s) => (
         <OptionRow key={s.id} as="button" size="xs" onClick={() => setEdit({ kind, id: s.id })} data-style-row={s.name} label={s.name}
           leading={kind === 'text' ? <span className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(s.value), fontWeight: s.value.weight }}>Ag</span> : swatch(s, palette)} />

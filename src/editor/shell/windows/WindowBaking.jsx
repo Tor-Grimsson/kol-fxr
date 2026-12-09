@@ -1,23 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { downloadBlob, useComposeState } from '../engine.js'
 import { regionsOf, render, webmSink } from '../export/render.js'
-import { ModalDialog, useModal } from '@kolkrabbi/kol-component'
+import { useModal, WindowBaking } from '@kolkrabbi/kol-component'
 
-/* Baking loop… (round 3, 3.1): the real EditorFooter's bake overlay in kolbox's Modal. While the engine's
-   Export loop bakes (render.js render, plan 75 1.3), "Baking loop…", the frames "done / total" and a bar filling in the accent; it closes when the
-   bake ends. Not dismissible, as the real one (ruled 2026-08-27): no close, Escape and the dim do nothing, and the
-   engine's bake has no cancel to call. */
-export default function WindowBaking({ done = 0, total = 1 }) {
-  return (
-    <ModalDialog variant="kolbox" open title="Baking loop…" actions={<span className="pr-2 font-mono text-meta text-muted" data-bake-count>{done} / {total}</span>}>
-      <div className="px-4 pb-4" data-window="baking">
-        <div className="h-1.5 overflow-hidden rounded-control bg-field">
-          <div className="h-full bg-accent transition-[width] duration-75 ease-linear" style={{ width: `${Math.round((done / Math.max(1, total)) * 100)}%` }} />
-        </div>
-      </div>
-    </ModalDialog>
-  )
-}
+/* the bake window is KOL's `WindowBaking` (kol-component 0.422.0); fxr's copy is in `_local/retired/102-fxr-48-to-kol/`. */
 
 /* `bakeLoop(scale)` bakes one loop of the frame (the export's 'frame' target) at 30 frames a second through the one render
    (render.js) into a WebM and downloads it: progress from render's onProgress, the window up from the first frame to

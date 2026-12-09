@@ -15,17 +15,13 @@ import { Icon } from './parts'
 import { SHELVES, findDoc } from './fxrClient'
 import { ago, useSKey, useSettings, setSettings, CanvasTheme } from './settings'
 import { fenceOf, CodeLine, CODE_LANGS, prismOf, useCodeTheme } from './Fence'
-import { Button, ButtonSplit, CodeBlock, ColorInputRow, Dropdown, Figure, Input, LabeledControl, Menu, TabsRow, Textarea, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, CodeBlock, ColorInputRow, Dropdown, EditorShell, Figure, Input, LabeledControl, LabeledControlSection, Menu, Rail, RailHeader, TabsRow, Textarea, Tooltip } from '@kolkrabbi/kol-component'
 import MenuZoom from '../editor/ui/MenuZoom.jsx'
 import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
 import { Act, Field as NumberField } from '../editor/shell/properties/parts.jsx'
 import { useAppSettings } from '../editor/lib/appSettings.js'
 import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
-import EditorShell from '../editor/shell/frame/EditorShell.jsx'
-import Rail from '../editor/nav/Rail.jsx'
-import RailHeader from '../editor/nav/RailHeader.jsx'
-import RailResize from '../editor/app/RailResize.jsx'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import { RailResize } from '@kolkrabbi/kol-component'
 import { RightRailTop, RAIL_ZOOM } from '../editor/ui/RightRail.jsx'
 import MenuFile from '../editor/ui/MenuFile.jsx'
 import { appRows } from '../editor/ui/MenuMain.jsx'
@@ -35,7 +31,10 @@ import CodeEditor, { formatDocument } from './CodeEditor'
 import { undo as cmUndo, redo as cmRedo, toggleComment, selectAll as cmSelectAll } from '@codemirror/commands'
 import { foldAll, unfoldAll } from '@codemirror/language'
 import { nextDiagnostic, openLintPanel } from '@codemirror/lint'
-import { figureOf, ImagePicker, embeds, pastedImage, MEDIA_LISTED } from './Media'
+import { ImagePicker, embeds, pastedImage, MEDIA_LISTED } from './Media'
+/* the image's figure is kol-framework's (ticket FolioHomeFromKol); fxr's copy, with Player and mediaKind, is in
+   _local/retired/097-writer-figure-and-player/ */
+import { figureOf } from '@kolkrabbi/kol-framework'
 import { urlOf } from './fxrClient'
 import { client } from './client'
 import { createFolder, listFolders, usePlaces } from '../editor/files/places.js'
@@ -50,7 +49,7 @@ const post = (verb, body) => client()[verb](body)
 const MARKED = /^(#{1,6}\s|>|```|\[.*\]\(.*\)\s*$)/
 /* inside a line: `code`, **bold**, *italic*, [links](…) — same characters, only coloured, so the caret stays aligned */
 const TOKEN = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)]*\))/g
-const Tokens = ({ line }) => line.split(TOKEN).map((part, i) => (i % 2 ? <span key={i} className="text-accent">{part}</span> : part))
+const Tokens = ({ line }) => line.split(TOKEN).map((part, i) => (i % 2 ? <span key={i} className="text-accent-primary">{part}</span> : part))
 const STARTER = '# Untitled\n\nA first line.\n'
 /* three formats (user, 2026-11-04: "Markdown, Text, Code"); Text is rich or plain, switched any time like TextEdit's
    Make Plain Text ⇧⌘T — not a choice made once */
@@ -100,22 +99,22 @@ const SHORTCUTS = [
 /* the preview, set as the frame's right pane */
 const PREVIEW = {
   /* headings and body are writer.css `.write-type`, the styleset Text's page shares (plan 65 W7) */
-  p: ({ node, children }) => (node?.children?.length === 1 && node.children[0].tagName === 'img' ? <>{children}</> : <p className="[h1+&]:text-muted">{children}</p>),
-  ul: ({ children }) => <ul className="flex flex-col pl-4.5 marker:text-text">{children}</ul>,
+  p: ({ node, children }) => (node?.children?.length === 1 && node.children[0].tagName === 'img' ? <>{children}</> : <p className="[h1+&]:text-oq-64">{children}</p>),
+  ul: ({ children }) => <ul className="flex flex-col pl-4.5 marker:text-surface-on-primary">{children}</ul>,
   ol: ({ children }) => <ol className="flex flex-col pl-4.5">{children}</ol>,
   strong: ({ children }) => <b className="font-semibold">{children}</b>,
-  blockquote: ({ children }) => <blockquote className="border-l-2 border-accent bg-accent-tint px-5 py-3.25 text-sm leading-5.5 text-accent [&_p]:text-accent">{children}</blockquote>,
+  blockquote: ({ children }) => <blockquote className="border-l-2 border-accent-primary bg-accent-tint px-5 py-3.25 text-sm leading-5.5 text-accent-primary [&_p]:text-accent-primary">{children}</blockquote>,
   pre: ({ children }) => {
     const dark = useCodeTheme() === 'dark'
     const fence = fenceOf(children)
-    return fence ? <CodeBlock variant="folio" {...fence} dark={dark} /> : <pre className="overflow-x-auto bg-field px-4 py-3 font-mono text-value leading-6 [&_code]:bg-transparent [&_code]:p-0">{children}</pre>
+    return fence ? <CodeBlock variant="folio" {...fence} dark={dark} /> : <pre className="overflow-x-auto bg-ui-field px-4 py-3 font-mono text-value leading-6 [&_code]:bg-transparent [&_code]:p-0">{children}</pre>
   },
-  code: ({ children }) => <code className="rounded-xs bg-field px-1.25 py-px font-mono text-value">{children}</code>,
-  a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer" className="text-accent underline">{children}</a>,
+  code: ({ children }) => <code className="rounded-xs bg-ui-field px-1.25 py-px font-mono text-value">{children}</code>,
+  a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer" className="text-accent-primary underline">{children}</a>,
   table: ({ children }) => <table className="w-full border-collapse text-document">{children}</table>,
-  th: ({ children }) => <th className="border-b border-text py-1.5 pr-3 text-left">{children}</th>,
-  td: ({ children }) => <td className="border-b border-border py-1.5 pr-3 align-top">{children}</td>,
-  hr: () => <hr className="border-border" />,
+  th: ({ children }) => <th className="border-b border-surface-on-primary py-1.5 pr-3 text-left">{children}</th>,
+  td: ({ children }) => <td className="border-b border-ui-line py-1.5 pr-3 align-top">{children}</td>,
+  hr: () => <hr className="border-ui-line" />,
   img: (props) => <Figure variant="folio" {...figureOf(props)} />,
 }
 
@@ -197,12 +196,12 @@ function DocumentSections({ source, onApply, isMd, shelf, onShelf, format, fileN
   const set = (fields) => onApply(writeFm(source, { date: fm.date ?? '', lang: langs.join(', '), description: fm.description ?? '', ...fields }))
   /* a bare value starts where a field's text does (plan 66 6.1): the kolbox field's 1 of line and 8 of padding, the
      line unseen */
-  const Value = ({ children }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-text">{children}</span>
+  const Value = ({ children }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-surface-on-primary">{children}</span>
   usePlaces()
   const folders = listFolders()
   return (
     <>
-      <LabeledControlSection label="Document">
+      <LabeledControlSection variant="editor" label="Document">
         {/* the document's folder (plan 66 6.2): Home's word and Home's folders, ending with New folder… as Save as and
             Home's Move to do; a new one is made with Home's prompt and the document moved into it */}
         <LabeledControl variant="kolbox" horizontal label="Folder">
@@ -219,7 +218,7 @@ function DocumentSections({ source, onApply, isMd, shelf, onShelf, format, fileN
         <LabeledControl variant="kolbox" horizontal label="Length"><Value>{words} words, {lines} lines</Value></LabeledControl>
       </LabeledControlSection>
       {isMd && (
-        <LabeledControlSection label="Details">
+        <LabeledControlSection variant="editor" label="Details">
           <LabeledControl variant="kolbox" label="Date">
             <Field type="date" value={/^\d{4}-\d{2}-\d{2}$/.test(fm.date ?? '') ? fm.date : ''} onChange={(e) => set({ date: e.target.value })} className="min-w-0 flex-1" />
           </LabeledControl>
@@ -241,7 +240,7 @@ function DocumentSections({ source, onApply, isMd, shelf, onShelf, format, fileN
 
 /* the zoom's look in the rail's second row (RightRail's RAIL_ZOOM), lit while its menu is open: the selected tile and its
    text (plan 66 1.2, Figma's open zoom, the split button's arrow) in place of the field's fill */
-const RAIL_ZOOM_LIT = 'font-sans bg-transparent hover:bg-field [&_.kol-dd-caret--kolbox]:text-text aria-expanded:bg-(--fxr-accent-selected) aria-expanded:text-(--fxr-accent-on-selected) aria-expanded:[&_.kol-dd-caret--kolbox]:text-(--fxr-accent-on-selected)'
+const RAIL_ZOOM_LIT = 'font-sans bg-transparent hover:bg-ui-field [&_.kol-dd-caret--kolbox]:text-surface-on-primary aria-expanded:bg-(--kol-ui-selected) aria-expanded:text-(--kol-ui-selected-ink) aria-expanded:[&_.kol-dd-caret--kolbox]:text-(--kol-ui-selected-ink)'
 
 /* the page's own section (plan 66 3.1, 7.1), under Document: Paper and Ink at its head, each the Editor's Page row
    (Canvas.jsx: the kolbox ColorInputRow opening fxr's one picker, PopoverSolid) under its name, then in Text the four
@@ -263,7 +262,7 @@ export const MARGINS = [['l', 'Left'], ['r', 'Right'], ['t', 'Top'], ['b', 'Bott
 function PageSection({ page, onPage, margins, defaults }) {
   const set = (k) => (v) => onPage((p) => { const n = { ...p }; if (v) n[k] = v; else delete n[k]; return n })
   return (
-    <LabeledControlSection label="Page" end={margins && <Act icon="refresh" label="Reset margins" onClick={() => onPage((p) => { const { margins: _m, ...rest } = p; return defaults ? { ...rest, margins: { ...defaults } } : rest })} />}>
+    <LabeledControlSection variant="editor" label="Page" end={margins && <Act icon="refresh" label="Reset margins" onClick={() => onPage((p) => { const { margins: _m, ...rest } = p; return defaults ? { ...rest, margins: { ...defaults } } : rest })} />}>
       <ColorRow label="Paper" value={page.paper} onChange={set('paper')} />
       <ColorRow label="Ink" value={page.ink} onChange={set('ink')} />
       {margins && MARGINS.map(([k, label]) => (
@@ -790,7 +789,7 @@ function FolioWrite({ routeKey }) {
        that opens the file's own menu, the saved line under it, the rail's toggle at the right. A new file is named
        from its title; Rename… names it before its first save, as the field it replaces did */
     const fileHeader = (
-      <RailHeader size="sm"
+      <RailHeader docked size="sm"
         title={(
           <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
             <ButtonSplit variant="kolbox" tone="ghost" menuLabel="File menu" aria-expanded={fileOpen}
@@ -834,7 +833,7 @@ function FolioWrite({ routeKey }) {
         className={`${RAIL_ZOOM} shrink-0 pl-1!`} />}
     </>
     return (
-      <EditorShell
+      <EditorShell docked
         left={tree && (
           <RailResize token="kol-kolbox-rail-left" side="left">
             <LibraryTree current={location.pathname} header={fileHeader} onNew={() => navigate('/new')} onContext={(e, path, label) => openCtx(e, [['Open', () => openTab(path)], ['Open beside', path === here ? null : () => openBeside(path, label)]])} />
@@ -842,7 +841,7 @@ function FolioWrite({ routeKey }) {
         )}
         right={rail && (
           <RailResize token="kol-kolbox-rail-right" side="right">
-            <Rail side="right" aria-label="Document" header={<RightRailTop row={railRow} onPreview={preview} onExport={exportMd} />}>
+            <Rail mode="docked" side="right" aria-label="Document" header={<RightRailTop row={railRow} onPreview={preview} onExport={exportMd} />}>
               {m.rail}
               <DocumentSections source={source} onApply={(next) => edit(next)} isMd={isMd} shelf={shelf} onShelf={(v) => { dirty.current = true; setShelf(v) }}
                 format={formatLabel} fileName={file ? file.split('/').pop() : fileName} words={m.stats.words} lines={m.stats.lines} />
@@ -865,13 +864,13 @@ function FolioWrite({ routeKey }) {
               {m.toolbar}
             </ToolRow>
           )}
-          {finding && <FindBar find={find} setFind={(v) => { setFind(v); setHit(0) }} repl={repl} setRepl={setRepl} matchCase={matchCase} setMatchCase={setMatchCase}
+          {finding && <FindBar query={find} onQueryChange={(v) => { setFind(v); setHit(0) }} replacement={repl} onReplacementChange={setRepl} matchCase={matchCase} onMatchCase={setMatchCase}
             count={m.find.count} onPrev={m.find.prev} onNext={m.find.next} onReplace={m.find.replaceOne} onReplaceAll={m.find.replaceAll} onClose={() => setFinding(false)} />}
           {/* the ground round the page, the page's own colour (the user, 2026-11-28: "it shoud be same color but keep the padding"); View › Canvas flips it alone */}
           <CanvasTheme.Provider value={canvasTheme}>
             <div className="flex min-h-0 flex-1 flex-col">{m.surface}</div>
           </CanvasTheme.Provider>
-          {!hidden.foot && <StatusBar left={`${m.stats.words} words      ${m.stats.chars} characters      ${m.stats.lines} ${isRich ? 'paragraphs' : 'lines'}`}>
+          {!hidden.foot && <StatusBar variant="page" left={`${m.stats.words} words      ${m.stats.chars} characters      ${m.stats.lines} ${isRich ? 'paragraphs' : 'lines'}`}>
             {kindOf(format) === 'code' && <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Language" value={isMd ? 'md' : ext} disabled={!canConvert} onChange={(e) => convertTo('code', e)} options={LANGUAGES.map(([value, label]) => ({ value, label }))} />}
             {m.status}
           </StatusBar>}
@@ -914,21 +913,21 @@ function FolioWrite({ routeKey }) {
       <Tool icon="image" onClick={() => setPicking(true)}>Image</Tool>
     </> : format === 'txt' ? <>
       <Tool onClick={switchText}>Make Rich Text</Tool>
-      <p className="ml-2 text-help text-muted">Plain text — no formatting, nothing to preview.</p>
+      <p className="ml-2 text-help text-oq-64">Plain text — no formatting, nothing to preview.</p>
     </> : <>
       {codeTools.map(([label, fn]) => <Button variant="kolbox" key={label} onClick={fn}>{label}</Button>)}
-      <span className="mx-1 h-5 w-px shrink-0 bg-border" />
+      <span className="mx-1 h-5 w-px shrink-0 bg-ui-line" />
       <Button variant="kolbox" iconLeft="search" onClick={() => setCommands(true)}>Commands</Button>
     </>,
     status: isCode ? <>
       <Button variant="kolbox" tone="ghost" onClick={cm((v) => { openLintPanel(v); nextDiagnostic(v) })} title="Go to the next problem">
-        <span className="flex items-center gap-2.5 tabular-nums"><span className={problems.errors ? 'text-error' : ''}>ⓧ {problems.errors}</span><span className={problems.warnings ? 'text-[#b7791f]' : ''}>⚠ {problems.warnings}</span></span>
+        <span className="flex items-center gap-2.5 tabular-nums"><span className={problems.errors ? 'text-ui-error' : ''}>ⓧ {problems.errors}</span><span className={problems.warnings ? 'text-[#b7791f]' : ''}>⚠ {problems.warnings}</span></span>
       </Button>
-      <span className="text-muted">{'UTF-8      LF'}</span>
-    </> : <span className="text-muted">{'UTF-8      LF'}</span>,
+      <span className="text-oq-64">{'UTF-8      LF'}</span>
+    </> : <span className="text-oq-64">{'UTF-8      LF'}</span>,
     surface: isCode ? (
       /* the page on the stage: the stage's 24 round it, the page its own ground (one step off the stage) */
-      <div {...ground} className="flex min-h-0 flex-1 bg-ground p-6 text-text"><section className="flex min-h-0 min-w-0 flex-1 flex-col bg-ground pt-6" onKeyDown={(e) => {
+      <div {...ground} className="flex min-h-0 flex-1 bg-surface-primary p-6 text-surface-on-primary"><section className="flex min-h-0 min-w-0 flex-1 flex-col bg-surface-primary pt-6" onKeyDown={(e) => {
         if (e.code === 'KeyF' && e.altKey && e.shiftKey && !e.metaKey) { e.preventDefault(); cm(formatDocument)(); return }
         if (!(e.metaKey || e.ctrlKey)) return
         const k = e.key.toLowerCase()
@@ -936,39 +935,39 @@ function FolioWrite({ routeKey }) {
         if (k === 'f') { e.preventDefault(); setFinding(true) }
       }}>
         <div className="flex items-baseline justify-between px-14 pb-4.5">
-          <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-muted">Source</p>
-          <p className="text-help text-muted">{tabLabel}</p>
+          <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-oq-64">Source</p>
+          <p className="text-help text-oq-64">{tabLabel}</p>
         </div>
         <CodeEditor value={source} onChange={(v) => { if (v === source) return; dirty.current = true; setSource(v) }} ext={ext} dark={canvasTheme === 'dark'} zoom={codeZoom} minimap={codeMap} viewRef={codeView} onProblems={setProblems} />
       </section></div>
     ) : (
-      <div {...ground} className="flex min-h-0 flex-1 bg-ground p-6 text-text"><div className="grid min-h-0 flex-1 bg-ground" style={{ gridTemplateColumns: showSource && showPreview ? '1fr 1fr' : '1fr' }}>
+      <div {...ground} className="flex min-h-0 flex-1 bg-surface-primary p-6 text-surface-on-primary"><div className="grid min-h-0 flex-1 bg-surface-primary" style={{ gridTemplateColumns: showSource && showPreview ? '1fr 1fr' : '1fr' }}>
         {showSource && (
           <section className="flex min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain px-14 pt-6 pb-10">
             <div className="flex items-baseline justify-between pb-8.5">
-              <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-muted">Source</p>
-              <p className="text-help text-muted">{isMd ? 'Plain text, with a little structure.' : tabLabel}</p>
+              <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-oq-64">Source</p>
+              <p className="text-help text-oq-64">{isMd ? 'Plain text, with a little structure.' : tabLabel}</p>
             </div>
             {/* the highlighted lines sit under a transparent textarea with the same metrics, so the caret writes on them */}
             <div ref={scroller} className="relative font-mono text-sm/6">
               <div aria-hidden className="pointer-events-none">
                 {lines.map((line, n) => (
                   <div key={n} className="grid grid-cols-[3rem_1fr]">
-                    <span className="select-none text-xs/6 tabular-nums text-muted">{String(n + 1).padStart(2, ' ')}</span>
-                    <span className={`whitespace-pre-wrap break-words ${isMd && MARKED.test(line) ? 'text-accent' : ''}`}>{line ? (finding && finder && line.search(finder) >= 0 ? <Found line={line} finder={finder} /> : format === 'code' ? <CodeLine language={prismOf(ext)} line={line} /> : !isMd ? line : MARKED.test(line) ? line : <Tokens line={line} />) : '​'}</span>
+                    <span className="select-none text-xs/6 tabular-nums text-oq-64">{String(n + 1).padStart(2, ' ')}</span>
+                    <span className={`whitespace-pre-wrap break-words ${isMd && MARKED.test(line) ? 'text-accent-primary' : ''}`}>{line ? (finding && finder && line.search(finder) >= 0 ? <Found line={line} finder={finder} /> : format === 'code' ? <CodeLine language={prismOf(ext)} line={line} /> : !isMd ? line : MARKED.test(line) ? line : <Tokens line={line} />) : '​'}</span>
                   </div>
                 ))}
               </div>
               <textarea ref={area} data-source value={source} onChange={(e) => edit(e.target.value)} onKeyDown={onKey} onPaste={onPaste} spellCheck={format !== 'code'} aria-label="Source"
-                className="absolute inset-y-0 right-0 left-12 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent p-0 text-transparent caret-text outline-none selection:bg-accent-tint selection:text-transparent" />
+                className="absolute inset-y-0 right-0 left-12 resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent p-0 text-transparent caret-surface-on-primary outline-none selection:bg-accent-tint selection:text-transparent" />
             </div>
           </section>
         )}
         {showPreview && (
-          <section className="min-h-0 min-w-0 overflow-y-auto overscroll-contain border-l border-border px-14 pt-6 pb-10">
+          <section className="min-h-0 min-w-0 overflow-y-auto overscroll-contain border-l border-ui-line px-14 pt-6 pb-10">
             <div className="flex items-baseline justify-between pb-7.5">
-              <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-muted">Preview</p>
-              <p className="text-help text-muted">How your document reads</p>
+              <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-oq-64">Preview</p>
+              <p className="text-help text-oq-64">How your document reads</p>
             </div>
             <div className="write-type flex max-w-152 flex-col gap-5">
               <Markdown remarkPlugins={[remarkGfm]} components={PREVIEW}>{body}</Markdown>
@@ -1012,17 +1011,17 @@ function FolioWrite({ routeKey }) {
           <div className="flex min-w-0 flex-1 flex-col">{editor}</div>
           {/* ponytail: the second document is the same editor in a frame — its own state, the library and settings shared
               through storage; one component tree holding two documents when a frame gets in the way */}
-          <iframe title="The document beside" src={hrefOf(`${paired}${paired.includes('?') ? '&' : '?'}pane`)} className="min-w-0 flex-1 border-l border-border bg-ground" />
+          <iframe title="The document beside" src={hrefOf(`${paired}${paired.includes('?') ? '&' : '?'}pane`)} className="min-w-0 flex-1 border-l border-ui-line bg-surface-primary" />
         </div>
       ) : editor}
-      {drop && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-40 w-1/2 border-2 border-accent bg-accent-tint" />}
+      {drop && <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-40 w-1/2 border-2 border-accent-primary bg-accent-tint" />}
       </div>
 
       <VersionsHost fileId={file ? where?.id : null} onRestore={restore} />
       {picking && <ImagePicker urlOf={urlOf} onPick={insertImage} onClose={() => setPicking(false)} />}
 
       {keysOpen && <WindowShortcuts sections={sheetOf(formatLabel)} onClose={() => setKeysOpen(false)} />}
-      {ctx && <Menu variant="kolbox" open anchor={ctx} aria-label="Context" items={menuItems(ctx.items)} onClose={closeCtx} />}
+      {ctx && <Menu open anchor={ctx} aria-label="Context" items={menuItems(ctx.items)} onClose={closeCtx} />}
       </div>
     </>
   )

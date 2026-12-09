@@ -58,9 +58,9 @@ On a deck the switcher carries **Text** (⇧T), **Shapes** (⇧R) and **Inserts*
 
 | File | Holds |
 |---|---|
-| `src/deck/DeckScreen.jsx` | The rail, its menus and the drag |
+| `src/deck/DeckScreen.jsx` | The rail's rows and menus, handed to KOL's `DeckScreenChrome` (kol-shell), which draws the rail and owns the drag and the slide's right-press menu |
 | `src/deck/deckOps.js` | `addSlide`, `moveSlide`, `removeSlide`, `railRows` (a section is `section` on the slide that starts it, and moves with that slide) |
 | `src/deck/deckOps.check.mjs` | Add, move, sections, fonts, colours and backgrounds |
 | `src/deck/sets.js` | The Basic sets, his sets from the library, the plus's slide, Recents |
-| `src/deck/WindowNewSlide.jsx` | New slide's window |
+| `src/deck/WindowNewSlide.jsx` | New slide's window: KOL's `WindowNewSlide` on fxr's sets |
 | `src/deck/RailDeckInserts.jsx` | The Text, Shapes and Inserts panels |

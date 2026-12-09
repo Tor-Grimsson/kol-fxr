@@ -152,7 +152,7 @@ Not in the document, but in this browser (held in local storage):
 
 | File | What it holds |
 |---|---|
-| `src/writer/Rich.jsx` | `VIEWS`, the sheet sizes (794, 1123, 24), zoom and fit, the ruler (`PageRuler`, `RulerSpan`), `CANVASES`, `groundOf` |
+| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | `VIEWS`, the sheet sizes (794, 1123, 24), zoom and fit, the ruler (`PageRuler`, `RulerSpan`), `CANVASES`, `groundOf` |
 | `src/writer/Writer.jsx` | `PageSection`, `ColorRow`, `MARGINS`, the zoom menu rows, the band keys |
 | `src/writer/settings.js` | Per browser settings |
 | `src/editor/lib/appSettings.js` | `writePage` default |

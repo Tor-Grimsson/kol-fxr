@@ -129,7 +129,7 @@ The renderer applies shader effects by tier whatever the list order says ([[01-f
 
 ### The card, as built
 
-The card is `PopoverEffect` in `src/editor/ui/PopoverEffect.jsx`. A shader effect's settings are split by the `tab` each param declares. Param kinds: `range`, `select`, `segmented`, `toggle`, `color`.
+The card is KOL's `PopoverEffect`, wrapped in `src/editor/ui/PopoverEffect.jsx` with fxr's colour picker. A shader effect's settings are split by the `tab` each param declares. Param kinds: `range`, `select`, `segmented`, `toggle`, `color`.
 
 ### What the writes do
 
@@ -142,7 +142,7 @@ Every add, switch, remove, move and param edit goes through the layer's edit pat
 | `src/editor/shell/Properties.jsx` | The Effects section: `fxRowsOf`, `menuGroups`, `multiFxGroups`, the row actions, the card's per-kind settings |
 | `src/editor/shell/properties/Effects.jsx` | `StageHead` (Preset, note, Camera drag), `StageRolls` (the rolls), `FX_TABS` |
 | `src/editor/ui/MenuEffects.jsx` | The menu, and the seven vector rows |
-| `src/editor/ui/PopoverEffect.jsx` | The card |
+| `src/editor/ui/PopoverEffect.jsx` | The card (KOL's, with fxr's colour picker) |
 | `src/editor/shell/properties/Canvas.jsx` | A frame's Effects section |
 | `src/editor/shell/MenuBar.jsx`, `src/editor/shell/LiveFilterRows.jsx` | Live Filters, and which layer a pick lands on |
 | `src/editor/shell/windows/WindowLayerEffects.jsx` | The Layer Effects window |

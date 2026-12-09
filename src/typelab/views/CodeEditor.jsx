@@ -2,9 +2,9 @@
  * edge): beside the canvas at its right edge, full height. The text is the letter's recipe, regenerated live; edits are
  * kept as a draft and not parsed yet. */
 
+import { Rail } from '@kolkrabbi/kol-component'
 import { useState } from 'react'
 import { StatusBar } from '../../writer/EditorChrome.jsx'
-import Rail from '../../editor/nav/Rail.jsx'
 
 /* number, string, key: enough colour to read the shape of the recipe, in fxr's roles (plan 69 1.1: was three fixed hexes) */
 const TOKEN = /("[^"]*")|(-?\d+(?:\.\d+)?)|([A-Za-z_][\w.]*)(?=\s*[:(])/g
@@ -14,7 +14,7 @@ function highlight(line) {
   let at = 0
   for (const m of line.matchAll(TOKEN)) {
     if (m.index > at) out.push(line.slice(at, m.index))
-    const cls = m[1] ? 'text-muted' : m[2] ? 'text-accent-secondary' : 'text-accent'
+    const cls = m[1] ? 'text-oq-64' : m[2] ? 'text-(--kol-accent-secondary)' : 'text-accent-primary'
     out.push(<span key={m.index} className={cls}>{m[0]}</span>)
     at = m.index + m[0].length
   }
@@ -38,24 +38,24 @@ export default function CodeEditor({ name, recipe }) {
        the canvas 200 wide, so its body still scrolls sideways.
        Plan 69 1.1: the header is Write's Code header (its Source label and the help beside it, Writer.jsx) and the foot
        Write's status bar (EditorChrome.jsx StatusBar), same parts, same numbers */
-    <Rail side="right" aria-label="Code" className="max-w-full pt-6 text-text"
+    <Rail mode="docked" side="right" aria-label="Code" className="max-w-full pt-6 text-surface-on-primary"
       header={(
         <header data-code-editor-head className="flex items-baseline justify-between px-14 pb-4.5">
-          <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-muted">{name}.recipe</p>
-          <p className="text-help text-muted">{draft == null ? 'Live' : 'Edited'}</p>
+          <p className="font-mono text-value/3 font-medium uppercase tracking-wider text-oq-64">{name}.recipe</p>
+          <p className="text-help text-oq-64">{draft == null ? 'Live' : 'Edited'}</p>
         </header>
       )}
       footer={(
         <div data-recipe-status>
-          <StatusBar left={draft == null ? 'Recipe live, follows the parameters' : 'Edited, the recipe is not parsed yet'} />
+          <StatusBar variant="page" left={draft == null ? 'Recipe live, follows the parameters' : 'Edited, the recipe is not parsed yet'} />
         </div>
       )}>
       <div data-code-body className="flex min-h-full overflow-x-auto py-5">
-        <div aria-hidden className={`${font} select-none pl-6 pr-5 text-right text-muted`}>{lines.map((_, i) => <div key={i}>{i + 1}</div>)}</div>
+        <div aria-hidden className={`${font} select-none pl-6 pr-5 text-right text-oq-64`}>{lines.map((_, i) => <div key={i}>{i + 1}</div>)}</div>
         <div className="relative min-w-0 flex-1 pr-6">
-          <pre aria-hidden className={`${font} m-0 text-text`}>{lines.map((l, i) => <div key={i}>{l ? highlight(l) : ' '}</div>)}</pre>
+          <pre aria-hidden className={`${font} m-0 text-surface-on-primary`}>{lines.map((l, i) => <div key={i}>{l ? highlight(l) : ' '}</div>)}</pre>
           <textarea data-recipe spellCheck={false} value={text} onChange={(e) => setDraft(e.target.value)}
-            className={`${font} absolute inset-0 resize-none overflow-hidden border-0 bg-transparent p-0 pr-6 text-transparent caret-text outline-none`} />
+            className={`${font} absolute inset-0 resize-none overflow-hidden border-0 bg-transparent p-0 pr-6 text-transparent caret-surface-on-primary outline-none`} />
         </div>
       </div>
     </Rail>

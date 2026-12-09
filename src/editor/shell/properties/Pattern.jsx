@@ -6,8 +6,7 @@ import {
 import { CommitInput, ParamList } from '../../labs/Params.jsx'
 import { mixedLabel, useMixed } from '../generate/ContentScopeAll.jsx'
 import { Cell, Field } from './parts.jsx'
-import { Button, Dropdown, FieldPair, Input, LabeledControl, Slider, SwatchGrid, TabsRow, ColorInputRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Button, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Slider, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The pattern layer's own surface (the real PatternPanel, the Pattern tab, E209), in the Style tab: Randomize all and
@@ -52,7 +51,7 @@ export default function PatternSurface({ layer, edit }) {
 
   return (
     <>
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <Button variant="kolbox" className="w-full" onClick={() => updateLayer(layer.id, computeRoll(layer, allScopeParams(PATTERN_TAB_SCHEMA, layer), seed.take()))}>Randomize all</Button>
         <LabeledControl variant="kolbox" horizontal label="Seed">
           <CommitInput value={seed.value} aria-label="Seed" onCommit={(s) => { const n = Math.floor(Number(s)); if (Number.isFinite(n) && n >= 0) seed.commit(n) }} />
@@ -60,7 +59,7 @@ export default function PatternSurface({ layer, edit }) {
       </LabeledControlSection>
       <ParamList schema={PATTERN_TAB_SCHEMA} layer={layer} setProp={setProp} palette={palette} />
       {/* the real title reads "Rules" and the count with a middot between; here a space (no middots) */}
-      <LabeledControlSection variant="kolbox" label={mixedLabel(`Rules ${rules.length}`, mixedRules)}>
+      <LabeledControlSection variant="editor" label={mixedLabel(`Rules ${rules.length}`, mixedRules)}>
         {rules.map((rule, i) => (
           <RuleRow
             key={rule.id}
@@ -75,7 +74,7 @@ export default function PatternSurface({ layer, edit }) {
           second={<Button variant="kolbox" className="w-full" onClick={() => setRules(Array.from({ length: Math.floor(Math.random() * 3) + 1 }, randomRule))}>Randomize</Button>}
         />
       </LabeledControlSection>
-      <LabeledControlSection variant="kolbox" label={mixedLabel('Color', mixedColor)}>
+      <LabeledControlSection variant="editor" label={mixedLabel('Color', mixedColor)}>
         <TabsRow variant="kolbox" className="w-full" tabs={COLOR_TABS} value={tab} onChange={setTab} />
         <SwatchGrid colors={swatches} value={current?.toUpperCase?.()} onChange={onColor} />
         <ColorInputRow variant="kolbox" picker={PopoverSolid} label={tab === 'color' ? 'Pattern color' : 'Pattern background'} value={current ?? ''} onChange={onColor} />
@@ -84,7 +83,7 @@ export default function PatternSurface({ layer, edit }) {
           second={<Button variant="kolbox" className="w-full" onClick={resetColors}>Reset</Button>}
         />
       </LabeledControlSection>
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <Button variant="kolbox" className="w-full" aria-label="Save current pattern params to the shared library" onClick={onSave}>Save pattern to library</Button>
       </LabeledControlSection>
     </>
@@ -122,7 +121,7 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
       {rule.selectKind === 'expression' && (
         <Cell label="Expression, matches when > 0">
           <Input variant="kolbox" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
-          <span className="font-mono text-meta text-muted">vars: i, col, row, cols, rows, Math.* in scope</span>
+          <span className="font-mono text-meta text-oq-64">vars: i, col, row, cols, rows, Math.* in scope</span>
         </Cell>
       )}
       <FieldPair variant="kolbox"

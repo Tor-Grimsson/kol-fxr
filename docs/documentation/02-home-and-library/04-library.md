@@ -137,5 +137,5 @@ Where each tab's examples are defined: Editor in `src/editor/library/shipped.js`
 | `src/editor/library/shipped.js` | The Editor and Morph examples; the rename and remove overrides |
 | `src/editor/library/covers.js` | The generated cover pictures |
 | `src/editor/library/LibraryFile.jsx` | An example's own page |
-| `src/editor/ui/FileCard.jsx` | The card |
+| `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
 | `src/editor/library/starters.js` | The starter presets (the File menu's Templates; used by Home's example files) |

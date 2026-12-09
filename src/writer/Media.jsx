@@ -4,8 +4,7 @@
    caption. In dev the private files come through record's dev server (shelf.js urlOf). */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { client } from './client'
-import { Input, MediaPlayer, ModalShell, TabsRow } from '@kolkrabbi/kol-component'
-import FileCard from '../editor/ui/FileCard.jsx'
+import { ContentCard, Input, ModalShell, TabsRow } from '@kolkrabbi/kol-component'
 
 const IMAGE = /\.(png|jpe?g|webp|gif|svg)$/i
 const BUCKET = client().read('bucket')
@@ -36,13 +35,6 @@ export function embeds(md, urlOf) {
 
 /* a pasted image link (a bucket or any image URL) becomes Markdown */
 export const pastedImage = (text) => (/^https?:\/\/\S+$/.test(text.trim()) && (IMAGE.test(text.trim().split('?')[0]) || BUCKETS.some((b) => b.host && text.includes(`//${b.host}/`))) ? `![](${text.trim()})` : null)
-
-/* the image as a figure (KOL's Figure variant="folio" since Folio batch E): the caption from the alt text, a width from
-   `"w=300"` */
-export function figureOf({ src, alt, title }) {
-  const width = /^w=(\d+)$/.exec(title ?? '')?.[1]
-  return { src, alt, width, caption: alt || (width ? undefined : title) }
-}
 
 /* the editor's Image picker — the four buckets, named (user, 2026-11-04: "what bucket? I have 4"). Private comes from
    record's own index of kol-private and inserts `![[key]]` (resolved through the sign-in); the three public buckets are
@@ -78,39 +70,20 @@ export function ImagePicker({ urlOf, onPick, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/32 px-4 pt-[10vh]" onMouseDown={onClose}>
       {/* kolbox's window (plan-2026-11-23 W8.2): the bucket tabs (TabsRow, plan 65 1.2) in its header row beside the close, the
-          bucket's note moved into the find row; the tiles are fxr's FileCard (double-click or Enter inserts, as a card opens) */}
+          bucket's note moved into the find row; the tiles are KOL's ContentCard (double-click or Enter inserts, as a card opens) */}
       <ModalShell variant="kolbox" aria-label="Insert an image" width={820} onClose={onClose} onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === 'Escape' && onClose()} className="max-h-[75vh] max-w-full"
         leading={<TabsRow variant="kolbox" tabs={BUCKETS.map((b) => ({ value: b.id, label: b.label }))} value={bucket} onChange={setBucket} className="mr-auto" />}>
-        <div className="flex h-13 shrink-0 items-center gap-3 border-y border-border px-4">
+        <div className="flex h-13 shrink-0 items-center gap-3 border-y border-ui-line px-4">
           <Input variant="kolbox" size="md" ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Find an image in ${here.label}`} className="min-w-0 flex-1" />
-          <span className="text-help text-muted">{here.note}</span>
-          <span className="text-help text-muted">{state || `${list.length} images${list.length > SHOWN ? `, first ${SHOWN} shown — search to narrow` : ''}, esc`}</span>
+          <span className="text-help text-oq-64">{here.note}</span>
+          <span className="text-help text-oq-64">{state || `${list.length} images${list.length > SHOWN ? `, first ${SHOWN} shown — search to narrow` : ''}, esc`}</span>
         </div>
         <div role="list" className="grid auto-rows-max grid-cols-4 gap-3 overflow-y-auto p-4">
-          {list.slice(0, SHOWN).map((f) => /* one click picks (a FileCard alone opens on a double click, as on Home); `contents` keeps the card the grid's cell */
-            <span key={f.key} className="contents" onClick={() => onPick(f)}><FileCard file={{ id: f.key, name: f.name, thumb: src(f), icon: 'image' }} meta="" onOpen={() => onPick(f)} /></span>)}
-          {!state && !list.length && <p className="col-span-4 py-6 text-label text-muted">No image matches “{q}” in {here.label}.</p>}
+          {list.slice(0, SHOWN).map((f) => /* one click picks (a ContentCard alone opens on a double click, as on Home); `contents` keeps the card the grid's cell */
+            <span key={f.key} className="contents" onClick={() => onPick(f)}><ContentCard fit="cover" file={{ id: f.key, name: f.name, thumb: src(f), icon: 'image' }} meta="" onOpen={() => onPick(f)} /></span>)}
+          {!state && !list.length && <p className="col-span-4 py-6 text-label text-oq-64">No image matches “{q}” in {here.label}.</p>}
         </div>
       </ModalShell>
     </div>
-  )
-}
-
-/* Sound and video in Folio's documents (user, 2026-11-05: "implement video/audio media player in the folio ebook reader.
-   just take something from media"): a link to an audio or video file plays where it stands, in media's own player —
-   kol-component `MediaPlayer`, the one Quick Look uses. The link's text stays above it as its name. */
-const AUDIO = /\.(mp3|wav|m4a|flac|aac|ogg)$/i
-const VIDEO = /\.(mp4|mov|webm|m4v)$/i
-export const mediaKind = (href = '') => {
-  const path = href.split(/[?#]/)[0]
-  return AUDIO.test(path) ? 'audio' : VIDEO.test(path) ? 'video' : null
-}
-export function Player({ href, children }) {
-  const kind = mediaKind(href)
-  return (
-    <span className="my-[0.5em] flex flex-col gap-1.5">
-      <span className="text-muted text-[0.8em]">{children}</span>
-      <MediaPlayer variant={kind} src={href} ext={href.split(/[?#]/)[0].split('.').pop()} preload={kind === 'video' ? 'metadata' : 'none'} className={kind === 'video' ? 'w-full overflow-hidden rounded-lg' : 'w-full'} />
-    </span>
   )
 }

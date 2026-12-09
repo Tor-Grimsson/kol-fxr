@@ -1,10 +1,5 @@
-import { Button, Dropdown, Input, LabeledControl } from '@kolkrabbi/kol-component'
-import EditorShell from '../editor/shell/frame/EditorShell.jsx'
-import { ToolRail } from '../editor/shell/frame/ToolRail.jsx'
-import Rail from '../editor/nav/Rail.jsx'
-import RailHeader from '../editor/nav/RailHeader.jsx'
-import MenuBar from '../editor/nav/MenuBar.jsx'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
+import { MenuBar, ToolRail } from '@kolkrabbi/kol-shell'
+import { Button, Dropdown, EditorShell, Input, LabeledControl, LabeledControlSection, Rail, RailHeader } from '@kolkrabbi/kol-component'
 import { RightRailTop } from '../editor/ui/RightRail.jsx'
 
 /* #/dev/write-top/b and #/dev/write-top/c: the two other arrangements of Write's top (plan 65 2.1), as pictures for his
@@ -26,24 +21,24 @@ function Tools() {
 export default function DevWriteTop() {
   const c = window.location.hash.startsWith('#/dev/write-top/c')
   const left = (
-    <Rail side="left" aria-label="Library" header={<RailHeader size="sm" title={<Input variant="kolbox" size="md" text iconLeft="file" aria-label="File name" value="a-first-page.html" readOnly className="-my-1.25 -ml-1 min-w-0 flex-1" />} subtitle="Saved just now" />}>
+    <Rail mode="docked" side="left" aria-label="Library" header={<RailHeader docked size="sm" title={<Input variant="kolbox" size="md" text iconLeft="file" aria-label="File name" value="a-first-page.html" readOnly className="-my-1.25 -ml-1 min-w-0 flex-1" />} subtitle="Saved just now" />}>
       <div className="px-4 pt-1 pb-2"><Input variant="kolbox" size="md" text iconLeft="search" aria-label="Filter the library" placeholder="Filter" className="w-full" /></div>
     </Rail>
   )
   const right = (
-    <Rail side="right" aria-label="Document" header={<RightRailTop onPreview={none} onExport={none} />}>
-      <LabeledControlSection label="Document">
-        <LabeledControl variant="kolbox" horizontal label="Format"><span className="min-w-0 flex-1 truncate text-text">Rich text</span></LabeledControl>
-        <LabeledControl variant="kolbox" horizontal label="File"><span className="min-w-0 flex-1 truncate text-text">a-first-page.html</span></LabeledControl>
+    <Rail mode="docked" side="right" aria-label="Document" header={<RightRailTop onPreview={none} onExport={none} />}>
+      <LabeledControlSection variant="editor" label="Document">
+        <LabeledControl variant="kolbox" horizontal label="Format"><span className="min-w-0 flex-1 truncate text-surface-on-primary">Rich text</span></LabeledControl>
+        <LabeledControl variant="kolbox" horizontal label="File"><span className="min-w-0 flex-1 truncate text-surface-on-primary">a-first-page.html</span></LabeledControl>
       </LabeledControlSection>
     </Rail>
   )
   return (
-    <EditorShell left={left} right={right} toolbar={c && <ToolRail><div className="flex items-center gap-2"><Tools /></div></ToolRail>}>
+    <EditorShell docked left={left} right={right} toolbar={c && <ToolRail variant="dock"><div className="flex items-center gap-2"><Tools /></div></ToolRail>}>
       <div className="flex h-full flex-col">
-        {!c && <MenuBar menus={MENUS}><Tools /></MenuBar>}
+        {!c && <MenuBar variant="rail" menus={MENUS}><Tools /></MenuBar>}
         <div className="min-h-0 flex-1 p-6">
-          <div className="write-type h-full bg-ground px-14 py-8 text-text">
+          <div className="write-type h-full bg-surface-primary px-14 py-8 text-surface-on-primary">
             <h1>A first page</h1>
             <p>{c ? 'C: the toolbar floats over the page as the Editor\'s tool dock; nothing sits over the page.' : 'B: the seven menus stay a bar, the toolbar on the same row; one row over the page.'}</p>
           </div>

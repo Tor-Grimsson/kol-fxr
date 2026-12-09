@@ -56,7 +56,7 @@ The deck file is `{ kind: 'kol.deck', version: 1, name, exported, slides }`, kol
 
 | File | What it holds |
 |---|---|
-| `src/deck/Present.jsx` | `Present({ deck, start, onExit })`; `onExit(index)` gets the slide it ended on, from 0 |
+| `src/deck/Present.jsx` | `Present({ deck, start, onExit })`, KOL's `PresentChrome` with fxr's SlideThumb; `onExit(index)` gets the slide it ended on, from 0 |
 | `src/deck/exportRows.js` | `exportRows(deck, { active })`, `deckFileText`, `deckFromFile`, `safeSlug` |
 | `src/deck/slideExport.js` | The renderers the rows call |
 | `src/editor/files/portable.js` | `readPortable` hands a `kol.deck` file to `deckFromFile` and `fileSpec` |

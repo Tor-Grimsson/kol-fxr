@@ -2,7 +2,7 @@
 title: Rails
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-09
 verified: 2026-11-29
 description: The shell every working screen sits in, the left and right rails on it, what a rail header and a rail section hold, how a rail is resized, and which screen mounts which rail.
 tags:
@@ -14,15 +14,11 @@ aliases:
   - editor-shell
   - rail-header
 sources:
-  - src/editor/shell/frame/EditorShell.jsx
-  - src/editor/nav/Rail.jsx
-  - src/editor/nav/RailHeader.jsx
-  - src/editor/nav/LabeledControlSection.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx
   - src/editor/ui/LeftRail.jsx
   - src/editor/ui/RightRail.jsx
-  - src/editor/ui/HomeRail.jsx
-  - src/editor/ui/NavRow.jsx
-  - src/editor/app/RailResize.jsx
+  - src/editor/pages/Home.jsx
   - src/editor/app/chrome.js
 related:
   - "[[INDEX|frame]]"
@@ -116,7 +112,7 @@ Pages and Layers in the Editor's left rail are two of these: Pages opens closed 
 
 ## Rows in a rail
 
-A rail row fills with the hover colour (the text at 4 percent) on hover. In Home's rail (`sm`) the row of the place on screen is lit: Figma's selected fill (`--fxr-accent-selected`, 57 67 96 in the dark theme), a colour of its own and never the hover's, on exactly one row (plan 93 2.1). In the other sizes the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
+A rail row fills with the hover colour (the text at 4 percent) on hover. In Home's rail (`sm`) the row of the place on screen is lit: Figma's selected fill (`--kol-ui-selected`, 57 67 96 in the dark theme), a colour of its own and never the hover's, on exactly one row (plan 93 2.1). In the other sizes the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
 
 Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`, 32 square, corners 4) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu wears KOL's pressed look on the tile and the selected pair on the split's arrow.
 
@@ -145,25 +141,25 @@ Undocked, the two rails become two pills at the canvas's top corners on the one 
 
 ## Build notes
 
-The shell is `EditorShell` (`src/editor/shell/frame/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--color-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `--color-ground`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `--color-panel`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is Inter 13 at `--kol-ui-label-weight` (plan 91 5.1). `LabeledControlSection` is `src/editor/nav/LabeledControlSection.jsx` (`end` actions, `collapsible`, `data-rail-section="<label>"`, `data-collapsed`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--color-hover`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
+The shell is `EditorShell` (`node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--kol-kolbox-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `surface-primary`. `Rail` is `src/editor/nav/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `surface-secondary`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `src/editor/nav/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is Inter 13 at `--kol-ui-label-weight` (plan 91 5.1). `LabeledControlSection` is `node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx` (`end` actions, `collapsible`, `data-rail-section="<label>"`, `data-collapsed`). `NavRow` is `src/editor/ui/NavRow.jsx` (`--kol-fg-04`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
 
-Width drag is `RailResize` (`src/editor/app/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`, drawn by `SectionSplit` (`src/editor/nav/SectionSplit.jsx`, any two stacked sections, one token per screen); the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (the block under the slide, dragged by the grab bar on its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
+Width drag is KOL's `RailResize` (kol-component `utilities/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`, drawn by `SectionSplit` (`src/editor/nav/SectionSplit.jsx`, any two stacked sections, one token per screen); the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (the block under the slide, dragged by the grab bar on its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
 
-House rules in code: the page is `--color-ground` (`body`, `EditorShell`), rails, dock and pills `--color-panel`, the stage `--color-canvas`, a control `--color-field`; Write's page may set `--color-ground` to its paper (`src/writer/Rich.jsx`); edges are `--color-border`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
+House rules in code: a page (Home, Recents), rails, dock and pills are `surface-secondary`; the Editor's shell under the canvas (`EditorShell`) and a window's well are `surface-primary`; the stage is `--kol-kolbox-canvas`, a control `ui-field`; Write's page may set `--kol-surface-primary` and `--kol-surface-on-primary` to its paper and ink (`src/writer/Rich.jsx`); edges are `ui-line`, floating surfaces carry `--shadow-dock` and `--shadow-menu`; the place on screen is `aria-current`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/editor/shell/frame/EditorShell.jsx` | the shell: regions, the phone stacking |
-| `src/editor/nav/Rail.jsx` | the rail: sides, slots, width, edge line |
-| `src/editor/nav/RailHeader.jsx` | the header: `md` and `sm` |
-| `src/editor/nav/LabeledControlSection.jsx` | a rail section |
-| `src/editor/ui/LeftRail.jsx` | the Editor's left rail (file header, Pages, Layers), the lab picker, `RailPill` |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | the shell: regions, the phone stacking |
+| KOL's `Rail mode="docked"` | the rail: sides, slots, width (`--kol-rail-docked-w`, set by KOL's `RailResize`), edge line |
+| KOL's `RailHeader docked` | the header: `md` and `sm` |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx` | a rail section |
+| `src/editor/ui/LeftRail.jsx` | the Editor's left rail, the lab picker and `RailPill`: KOL's `LeftRail` and `RailPill`, with fxr's file place, page move, find, layer keys and Inserts keys |
 | `src/editor/ui/RightRail.jsx` | the right rail, `RightRailTop`, `ZoomField`, `RailPillRight` |
-| `src/editor/ui/HomeRail.jsx` | Home's rail |
+| `src/editor/pages/Home.jsx` | Home's rail: KOL's `HomeRail` and `SearchPopover`, fed Home's data |
 | `src/editor/home/RailFile.jsx` | the File rail over Home and Library |
-| `src/editor/ui/NavRow.jsx` | the navigation rows (the trees draw KOL's `TreeRow list`) |
-| `src/editor/app/RailResize.jsx` | the width drag |
+| KOL's `NavRow` | the navigation rows, selected in `--kol-ui-selected` at every size (the trees draw KOL's `TreeRow list`) |
+| KOL's `RailResize` | the width drag; `RailResizeSplit` drags the boundary between two stacked sections |
 | `src/editor/app/chrome.js` | docked, undocked, hidden; the floats |
 | `src/editor/kolbox.css` | rail widths and their drag defaults (`--kol-kolbox-rail-*`) |

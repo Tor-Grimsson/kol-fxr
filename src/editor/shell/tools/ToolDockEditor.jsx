@@ -1,8 +1,8 @@
+import { ToolRail } from '@kolkrabbi/kol-shell'
 import { useState } from 'react'
 import { canOrbit, comboLabel, findLayerDeep, hasImageFill, ORBIT_REASON, pack, shortcutById, TOOL_META, useComposeState, useTool } from '../engine.js'
 import { insertImage } from '../windows/InsertImage.jsx'
 import { Menu, Tooltip } from '@kolkrabbi/kol-component'
-import { ToolRail } from '../frame/ToolRail.jsx'
 
 /* The editor's dock, as the editor design 149:26890 draws it (W19.2): select, pen, rectangle and text, each with its
    chevron; a divider; hand with its chevron; a divider; image and crop. The real ToolStrip's tools and
@@ -60,7 +60,7 @@ export default function ToolDockEditor() {
 
   return (
     <>
-      <ToolRail variant="kolbox" tools={[...tools, ...actions]} value={current} onChange={setTool} onVariants={(t, el) => setVariants({ t, el })} variantsOpen={variants?.t.id} />
+      <ToolRail variant="dock" tools={[...tools, ...actions]} value={current} onChange={setTool} onVariants={(t, el) => setVariants({ t, el })} variantsOpen={variants?.t.id} />
       <Menu variant="kolbox"
         aria-label="Tool variants"
         anchor={variants?.el}

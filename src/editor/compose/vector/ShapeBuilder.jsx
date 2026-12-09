@@ -1,5 +1,5 @@
+import { CanvasZoomContext } from '@kolkrabbi/kol-component'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { CanvasZoomContext } from '../../shell/frame/CanvasZoomContext.js'
 import { partitionLayers, uniteGeos } from '../boolean-ops.js'
 
 /* SHAPE BUILDER (plan 58 W5.2, 2026-11-28; Figma's More › Shape builder, M). With two or more overlapping shapes or

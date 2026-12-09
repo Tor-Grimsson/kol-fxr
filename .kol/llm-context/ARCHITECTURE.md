@@ -23,13 +23,15 @@ There are ~5 half-finished editor prototypes under `kol-apparat/kol-editors/` (`
 
 ## §2 — The editor is this repo's source, consuming the published DS
 
-The DOM/SVG compositor — canvas + frames, layers, generators, effects, the three chromes — is source in `src/` (`src/index.jsx` and below). It lived in kol-ds-ui as `@kolkrabbi/design-editor` from 2026-09-03 to 2026-10-08 and **came back by user ruling** (plan 06): editor work happens here, with no round-trip tickets. The DS tier (`@kolkrabbi/kol-*`) is still consumed as a **normal external npm consumer** — no workspace linking, no symlinks, exact pins.
+The DOM/SVG compositor — canvas + frames, layers, generators, effects, the three chromes — is source in `src/` (`src/index.jsx` and below). It lived in kol-ds-ui as `@kolkrabbi/design-editor` from 2026-09-03 to 2026-10-08 and **came back by user ruling** (plan 06): editor work happens here. The DS tier (`@kolkrabbi/kol-*`) is still consumed as a **normal external npm consumer** — no workspace linking, no symlinks, exact pins.
 
 **Consequence:** stack is **React 19 + Vite + Tailwind 4 + pnpm**. DS updates arrive via npm version bumps; editor changes are commits here. kol-ds-ui's `packages/design-editor` still exists and publishes for its own apps — the two trees diverge from the first edit, and its fate is an open ruling.
 
 **Do not revisit** unless the editor is moved out again by ruling.
 
 **Suspended and restored 2026-11-27 (plans 55 and 56).** For a few hours the editor ran from the published `@kolkrabbi/design-editor` under its kolbox style; plan 56 copied that source (0.49.1) back into `src/` and dropped the package, so §2 holds again. The pre-kolbox editor waits in `_local/retired/061-local-editor/` for plan 56 W3.
+
+**The DS owns the UI; fxr owns the editor's engines (2026-12-08, kol-ds-ui ARCHITECTURE §10, ticket DsOwnsTheUi).** His words: "I thought DS owned the chrome fxr ownedd the engine?", then "that is fucked up, yes it needs to be documented!". Every part fxr draws (a window, rail, menu, control, its frame) is the DS's; fxr owns the editor's engines (state, stores, render loops, its data) and the wiring that hands them to DS parts. A part fxr needs and the DS lacks is a ticket to kol-ds-ui, built there, then consumed; fxr's own copy of a DS part, or its own window built from DS atoms, is a defect. This supersedes plan 06's "no round-trip tickets" and the 2026-10-08 "no DS tickets for editor work"; the text before it is in `_local/retired/094-architecture-before-ds-owns-the-ui/`.
 
 ---
 

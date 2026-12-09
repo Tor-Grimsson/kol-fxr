@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { MediaTile } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
+import { LabeledControlSection, MediaTile } from '@kolkrabbi/kol-component'
 import { loopById, presetLayerPatch, presetParams, presetsInGroup, transport, useComposeState, useLayerEdit } from './engine.js'
 import { boardValues, keyOf, spanOf } from '../../generate/lineSwell/labs.js'
 import LineSwellSettings from '../shell/lineSwell/LineSwellSettings.jsx'
@@ -27,7 +26,7 @@ function Tile({ preset }) {
     })))
     return () => { live = false }
   }, [preset])
-  return <canvas ref={ref} width={480} height={320} aria-hidden className="block aspect-[3/2] w-full rounded-control bg-field" />
+  return <canvas ref={ref} width={480} height={320} aria-hidden className="block aspect-[3/2] w-full rounded-control bg-ui-field" />
 }
 
 export default function LineSwellLabs({ layer }) {
@@ -49,7 +48,7 @@ export default function LineSwellLabs({ layer }) {
   const slotStore = { slots: lineSwellSlots[form] ?? [], setSlots: (list) => setAppSetting('lineSwellSlots', { ...lineSwellSlots, [form]: list }) }
   return (
     <>
-      <LabeledControlSection variant="kolbox" label={sub}>
+      <LabeledControlSection variant="editor" label={sub}>
         <div className="grid grid-cols-2 gap-2" data-line-swell-tiles={sub}>
           {presets.filter((p) => p.sub === sub).map((p) => (
             <MediaTile variant="pick" key={p.id} aspect="3/2" nameWrap data-tile={p.id} selected={p.id === layer.presetId}

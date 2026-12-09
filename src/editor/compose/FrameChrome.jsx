@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react'
-import { Input } from '@kolkrabbi/kol-component'
+import { Input, SelectionOverlay } from '@kolkrabbi/kol-component'
 import { useZoom } from '../shell/zoomStore'
-import SelectionOverlay from './SelectionOverlay.jsx'
 import { useVariant as useChrome } from '../variant.js'
 
 /* THE FRAME'S CHROME (plan-2026-11-18-kolbox-system 28.1, 28.2; his design 149:26890, SelectionBox 28:9356): the
@@ -58,7 +57,7 @@ export default function FrameChrome({ stageRef, selected, hover, name, onRename,
       data-ruler-origin={origin ? '' : undefined}
     >
       {kolbox && (lit || hover) && (
-        <SelectionOverlay variant="kolbox" box={{ x: 0, y: 0, w: box.w, h: box.h }} scale={s} showHandles={lit} showRotate={lit} showLabel={lit} />
+        <SelectionOverlay variant="corners" box={{ x: 0, y: 0, w: box.w, h: box.h }} scale={s} showHandles={lit} showRotate={lit} showLabel={lit} />
       )}
       {!kolbox && (lit || hover) && (
         /* a spread shadow, not an outline: the browser rounds an outline's width to whole layout px before the

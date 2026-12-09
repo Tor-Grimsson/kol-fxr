@@ -10,8 +10,7 @@ import { Act, Field, Narrow, useBeside } from './parts.jsx'
 import { TextStylesButton } from './Styles.jsx'
 import { TEXT_STYLE_KEYS } from '../../compose/styles.js'
 import { useComposeState } from '../engine.js'
-import { Button, ButtonGroup, ColorInputRow, DividerLabel, Dropdown, FieldPair, LabeledControl, Menu, PopoverPanel, Slider, TabsRow, Tooltip } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { Button, ButtonGroup, ColorInputRow, DividerLabel, Dropdown, FieldPair, LabeledControl, LabeledControlSection, Menu, PopoverPanel, Slider, TabsRow, Tooltip } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* Typography, as Figma's text inspector: the styles action in the title, then four rows with no labels: the font; the
@@ -21,7 +20,7 @@ import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
    do yet is drawn in its place, dimmed, with its reason. A metric bound to motion reads "animated". */
 
 function Metric({ layer, k, ...rest }) {
-  if (isBinding(layer[k])) return <span className="flex h-control items-center text-help text-muted italic">animated</span>
+  if (isBinding(layer[k])) return <span className="flex h-control items-center text-help text-oq-64 italic">animated</span>
   return <Field {...rest} />
 }
 
@@ -99,8 +98,8 @@ const SETTING_TABS = ['Basics', 'Details', 'Variable']
 /* the layer's text in its own font, weight, slant, case, spacing and features, on one line */
 function Preview({ layer }) {
   return (
-    <div data-type-preview="" className="flex h-20 items-center justify-center overflow-hidden rounded-control bg-field px-3">
-      <span className="truncate text-2xl text-text"
+    <div data-type-preview="" className="flex h-20 items-center justify-center overflow-hidden rounded-control bg-ui-field px-3">
+      <span className="truncate text-2xl text-surface-on-primary"
         style={{ fontFamily: familyCssFor(layer), fontWeight: layerWeight(layer), fontStyle: fontStyleFor(layer), letterSpacing: `${layer.tracking ?? 0}em`, ...textCss(layer), textWrap: undefined }}>
         {applyCase(layer.text ?? '', layer.case)}
       </span>
@@ -168,7 +167,7 @@ function Basics({ layer, set, feats, onMore }) {
       <Row label="Case">
         <TabsRow variant="kolbox" className="w-full min-w-0 [&_button]:px-0" tabs={caseTabs(feats)} value={layer.case ?? 'original'} onChange={(v) => set('case', v)} />
       </Row>
-      <hr className="border-border" />
+      <hr className="border-ui-line" />
       <Row label="Vertical trim" stacked>
         <TabsRow variant="kolbox" className={TABS} tabs={[{ value: 'standard', label: 'Standard' }, { value: 'cap', label: 'Cap height' }]} value={layer.trim ?? 'standard'} onChange={(v) => set('trim', v === 'standard' ? undefined : v)} />
       </Row>
@@ -249,7 +248,7 @@ function Details({ layer, set, edit, feats }) {
 function Variable({ layer, edit }) {
   const family = layerFamily(layer)
   const vf = VARIABLE_FAMILIES[family]
-  if (!vf) return <p className="text-help text-muted">No variable axes</p>
+  if (!vf) return <p className="text-help text-oq-64">No variable axes</p>
   return (
     <>
       {vf.slnt != null && (
@@ -286,14 +285,14 @@ export default function Typography({ layer, edit: own }) {
   const toggle = (k) => setOpen((o) => (o === k ? null : k))
   const close = (k) => setOpen((o) => (o === k ? null : o))
   return (
-    <LabeledControlSection variant="kolbox"
+    <LabeledControlSection variant="editor"
       label="Typography"
       end={<TextStylesButton layer={layer} write={own.patch} />}
     >
       {/* the style in use, as Figma's: its name and size over the rows, detach beside it */}
       {textStyle && (
         <FieldPair variant="kolbox" span data-text-style={textStyle.name}
-          first={<span className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-field px-2 text-help text-text"><span aria-hidden style={{ fontFamily: familyCssFor(textStyle.value), fontWeight: textStyle.value.weight }}>Ag</span><span className="min-w-0 flex-1 truncate">{textStyle.name}</span><span className="shrink-0 text-muted">{Math.round(textStyle.value.size ?? 0)}</span></span>}
+          first={<span className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-ui-field px-2 text-help text-surface-on-primary"><span aria-hidden style={{ fontFamily: familyCssFor(textStyle.value), fontWeight: textStyle.value.weight }}>Ag</span><span className="min-w-0 flex-1 truncate">{textStyle.name}</span><span className="shrink-0 text-oq-64">{Math.round(textStyle.value.size ?? 0)}</span></span>}
           trailing={<Act icon="link" label="Detach style" onClick={() => own.patch({ textStyle: undefined })} />} />
       )}
       <FieldPair variant="kolbox" span className={FULL}
@@ -335,7 +334,7 @@ export default function Typography({ layer, edit: own }) {
           ? (
             <span className="flex min-w-0 items-center gap-1 text-help">
               <Button variant="kolbox" iconOnly="arrow-left" aria-label="Back to Basics" onClick={() => setUnderline(false)} />
-              <span className="text-muted">Basics</span><span className="text-muted">/</span><span className="text-text">Underline</span>
+              <span className="text-oq-64">Basics</span><span className="text-oq-64">/</span><span className="text-surface-on-primary">Underline</span>
             </span>
           )
           : <TabsRow variant="kolbox" tabs={SETTING_TABS} value={tab} onChange={setTab} />}>

@@ -46,7 +46,7 @@ export default function DevType() {
         ))}
         <Button variant="kolbox" pressed={playing} aria-pressed={playing} onClick={() => setPlaying((p) => !p)} data-play>{playing ? 'Pause' : 'Play'}</Button>
       </div>
-      <div className="relative min-w-0 flex-1 bg-canvas">
+      <div className="relative min-w-0 flex-1 bg-(--kol-kolbox-canvas)">
         <Canvas layout={layout} params={params} view={LAYERS} tool="select" mode="generate" caret={0} edited={-1} sel={null}
           fit={{ l: 24, r: 24 }} onSelect={() => {}} onEdit={() => {}} />
       </div>

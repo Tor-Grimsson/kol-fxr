@@ -338,7 +338,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       data-pen-close={canClose || undefined} style={{ cursor: lt.cursor ?? (tool === 'select' ? 'default' : canClose ? 'pointer' : 'crosshair') }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
       {t && size && (
-        <svg width={size.w} height={size.h} className="block text-text">
+        <svg width={size.w} height={size.h} className="block text-surface-on-primary">
           {/* the metric lines and their names: Frame lines (plan 73 5.1) */}
           {/* plan 83: in its word the lines run over the letter alone, their names in the margin left of it (as the
               string's picked letter has them); alone they run the canvas's width */}

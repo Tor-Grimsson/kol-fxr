@@ -44,14 +44,15 @@
 .docs-prose ol > li::marker { color: var(--d-meta); font: 400 13px var(--d-mono); }
 
 /* headings: h2 22/28 top 40, h3 17/24 top 32, h4 15/22 top 24, each with its anchor */
-.docs-prose .docs-h { position: relative; color: var(--d-ink); scroll-margin-top: 96px; text-wrap: balance; }
+.docs-prose .docs-h { position: relative; color: var(--d-ink); scroll-margin-top: 24px; text-wrap: balance; }
 .docs-prose h2.docs-h { margin: 40px 0 12px; font: 500 22px/28px var(--d-display); }
 .docs-prose h3.docs-h { margin: 32px 0 8px; font: 500 17px/24px var(--d-display); }
 .docs-prose h4.docs-h { margin: 24px 0 6px; font: 600 15px/22px var(--d-sans); }
 .docs-prose .docs-h code { font-size: 0.85em; }
 .docs-anchor { display: inline-flex; margin-left: 8px; vertical-align: middle; color: var(--d-meta) !important; text-decoration: none !important; opacity: 0; transition: opacity 150ms; }
 .docs-h:hover .docs-anchor, .docs-anchor:focus-visible { opacity: 1; }
-@media (max-width: 1279px) { .docs-prose .docs-h { scroll-margin-top: 136px; } }
+/* the page scrolls its own column under the top rail (ReaderPage); under 1024 its On this page bar is sticky over it */
+@media (max-width: 1023px) { .docs-prose .docs-h { scroll-margin-top: 72px; } }
 
 /* inline code and keys: mono 13 */
 .docs-prose :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: var(--d-fill-2); font: 400 13px/20px var(--d-mono); color: var(--d-ink); overflow-wrap: anywhere; }

@@ -14,13 +14,13 @@ import { Input, OriginPicker } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 
 const n = (v) => Math.round(v)
-const BOX = 'pointer-events-auto rounded-[8px] bg-panel px-3 font-sans text-[11px] leading-4 font-normal text-text'
+const BOX = 'pointer-events-auto rounded-[8px] bg-surface-secondary px-3 font-sans text-[11px] leading-4 font-normal text-surface-on-primary'
 const Key = ({ children }) => <span className="text-(--kol-oq-48)">{children}</span>
 /* a figure that takes a caret: the value commits on Enter or leaving, Escape puts it back (KOL's field commit) */
 function Num({ value, onCommit, align = 'left', ...rest }) {
   const on = (t) => { const v = Number(String(t).replace(',', '.')); if (t !== '' && Number.isFinite(v)) onCommit(v) }
   return <Input variant="bare" value={String(n(value))} onCommit={on} minChars={2} disabled={!onCommit}
-    inputClassName={`h-4 w-full min-w-0 rounded-[2px] hover:bg-hover focus:bg-field ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : ''}`}
+    inputClassName={`h-4 w-full min-w-0 rounded-[2px] hover:bg-(--kol-fg-04) focus:bg-ui-field ${align === 'center' ? 'text-center' : align === 'right' ? 'text-right' : ''}`}
     className="w-full" {...rest} />
 }
 

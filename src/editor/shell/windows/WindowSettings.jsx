@@ -1,14 +1,19 @@
 import { createContext, useContext, useState } from 'react'
 import { ASPECTS, pack, setAppSetting, toggleDots, transport, useAppSettings, useBindDots, useComposeState } from '../engine.js'
-import { ShortcutsList } from './WindowShortcuts.jsx'
+import { keymap } from './WindowShortcuts.jsx'
 import Profile from './Profile.jsx'
+import { useAccount } from '../../library/libraryApi.js'
 import { STYLE_OPTIONS, useVariant } from '../../variant.js'
-import { Button, ColorInputRow, Dropdown, LabeledControl, ModalDialog, TabsRow, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { ColorInputRow, Dropdown, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { HubSettingsRail } from '@kolkrabbi/kol-shell'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 import { Field } from '../properties/parts.jsx'
 
-/* Display settings, as the real AppSettings drawer with the editor's host section: Display, Defaults, Canvas,
+/* THE WINDOW IS KOL'S (ticket SettingsWindowFromKol, 2026-12-09): kol-shell's `HubSettingsRail frame="window"` draws the
+   frame, the tabs, the Display section (Mode and Style, the skin, saved as `kol-style`), the Shortcuts and About tabs
+   and the reset key; fxr hands it its rows as data. fxr's own frame is in _local/retired/096-window-settings-own-frame/.
+   The notes below describe the rows, which are fxr's.
+   Display settings, as the real AppSettings drawer with the editor's host section: Display, Defaults, Canvas,
    Transport, then the editor's own Canvas (Show grid); the reset foot. Every row reads and writes the engine's
    appSettings store (localStorage and the host's settings store), so a change outlives a reload. Display holds Mode (dark,
    light, system); the Theme row left with plan 77 1.19.
@@ -66,7 +71,6 @@ const APP = {
     { label: 'Vercel', url: 'https://vercel.com/tor-grimssons-projects/kol-fxr' },
   ],
 }
-const TABS = [{ value: 'settings', label: 'Settings' }, { value: 'shortcuts', label: 'Shortcuts' }, { value: 'about', label: 'About' }]
 
 /* THE PHONE'S CONTROLS: the phone's Settings (mobile/screens/ScreenSettings.jsx) hands in its own Switch and Choice at
    the phone's sizes, so a row's control is a phone part there and KOL's desk part here, on the same value and call */
@@ -81,72 +85,71 @@ const Choice = ({ label, options, value, onChange }) => {
   if (phone) return <phone.Choice label={label} options={options} value={value} onChange={onChange} />
   return <Dropdown variant="kolbox" ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
 }
-const Sections = ({ sections }) => sections.map(([title, rows], n) => (
-  <LabeledControlSection variant="kolbox" key={`${title}-${n}`} label={title}>
-    {rows.map(([label, control]) => <LabeledControl variant="kolbox" horizontal key={label} label={label} labelWidth={160}>{control}</LabeledControl>)}
-  </LabeledControlSection>
-))
+/* a row as KOL's data: a choice hands back the option's own value (a number stays a number) */
+const choice = (label, options, value, set) => ({ id: label, label, type: 'choice', options, value, onChange: (v) => set(options.find((o) => String(o.value) === String(v))?.value ?? v) })
+const toggle = (label, on, set) => ({ id: label, label, type: 'switch', on: !!on, onChange: set })
 
-/* the editor's own rows, as before; Show grid reads the compose state, so this part mounts only under its providers */
-function EditorRows() {
+/* the hub's Defaults and Transport, once: the window reads them as data, the phone (useHubSections) as its own controls */
+function useHubData() {
+  const s = useAppSettings()
+  const gen = pack('generators')
+  const dots = useBindDots()
+  return [
+    { label: 'Defaults', rows: [
+      choice('Default aspect', ASPECT_OPTIONS, s.defaultAspect, (v) => setAppSetting('defaultAspect', v)),
+      ...(gen ? [choice('Loop theme', gen.THEME_OPTIONS, s.defaultTheme, (v) => setAppSetting('defaultTheme', v))] : []),
+      toggle('Clip to frame', s.clipToFrame, (v) => setAppSetting('clipToFrame', v)),
+      /* one switch with M (plan 77 W1): the row wrote `labsModDots`, which nothing read */
+      toggle('Modulation dots', dots, (v) => { if (v !== dots) toggleDots() }),
+    ] },
+    { label: 'Transport', rows: [
+      toggle('Autoplay', s.autoplay, (v) => setAppSetting('autoplay', v)),
+      choice('Loop length', LOOP_LENGTH_OPTIONS, s.defaultLoopSeconds, (n) => { setAppSetting('defaultLoopSeconds', n); transport.setLoopSeconds(n) }),
+    ] },
+  ]
+}
+
+/* the editor's own rows, as before; Show grid reads the compose state, so this mounts only under its providers. Mode and
+   Style are the window's, at the top of Display */
+function useEditorData() {
   const s = useAppSettings()
   const dots = useBindDots()
   const { showGrid, toggleGrid } = useComposeState()
   const gen = pack('generators')
-  const style = useStyleRow()
-  return (
-    <Sections sections={[
-      ['Display', [
-        ['Mode', <ModeChoice />],
-        ...style,
-        ['Preview resolution', <Choice label="Preview resolution" options={PREVIEW_RES_OPTIONS} value={s.previewRes} onChange={(v) => setAppSetting('previewRes', v)} />],
-      ]],
-      ['Defaults', [
-        ['Default aspect', <Choice label="Default aspect" options={ASPECT_OPTIONS} value={s.defaultAspect} onChange={(v) => setAppSetting('defaultAspect', v)} />],
-        ...(gen ? [['Loop theme', <Choice label="Loop theme" options={gen.THEME_OPTIONS} value={s.defaultTheme} onChange={(v) => setAppSetting('defaultTheme', v)} />]] : []),
-        ['Clip to frame', <Switch label="Clip to frame" on={s.clipToFrame} onChange={(v) => setAppSetting('clipToFrame', v)} />],
-        ['Modulation dots', <Switch label="Modulation dots" on={dots} onChange={(v) => { if (v !== dots) toggleDots() }} />],
-      ]],
-      ['Canvas', [
-        ['Grab (C)', <Switch label="Grab (C)" on={s.grab} onChange={(v) => setAppSetting('grab', v)} />],
-        ['Interactions', <Switch label="Interactions" on={s.interactions !== false} onChange={(v) => setAppSetting('interactions', v)} />],
-        ['Zoom lock (Z)', <Switch label="Zoom lock (Z)" on={s.zoomLock} onChange={(v) => setAppSetting('zoomLock', v)} />],
-      ]],
-      ['Transport', [
-        ['Autoplay', <Switch label="Autoplay" on={s.autoplay} onChange={(v) => setAppSetting('autoplay', v)} />],
-        ['Loop length', <Choice label="Loop length" options={LOOP_LENGTH_OPTIONS} value={s.defaultLoopSeconds} onChange={(n) => { setAppSetting('defaultLoopSeconds', n); transport.setLoopSeconds(n) }} />],
-      ]],
-      /* the editor's host section: Show grid is compose state, not an app default */
-      ['Canvas', [
-        ['Show grid', <Switch label="Show grid" on={showGrid} onChange={toggleGrid} />],
-      ]],
-    ]} />
-  )
+  return [
+    { label: 'Display', rows: [choice('Preview resolution', PREVIEW_RES_OPTIONS, s.previewRes, (v) => setAppSetting('previewRes', v))] },
+    { label: 'Defaults', rows: [
+      choice('Default aspect', ASPECT_OPTIONS, s.defaultAspect, (v) => setAppSetting('defaultAspect', v)),
+      ...(gen ? [choice('Loop theme', gen.THEME_OPTIONS, s.defaultTheme, (v) => setAppSetting('defaultTheme', v))] : []),
+      toggle('Clip to frame', s.clipToFrame, (v) => setAppSetting('clipToFrame', v)),
+      toggle('Modulation dots', dots, (v) => { if (v !== dots) toggleDots() }),
+    ] },
+    { label: 'Canvas', rows: [
+      toggle('Grab (C)', s.grab, (v) => setAppSetting('grab', v)),
+      toggle('Interactions', s.interactions !== false, (v) => setAppSetting('interactions', v)),
+      toggle('Zoom lock (Z)', s.zoomLock, (v) => setAppSetting('zoomLock', v)),
+      /* the editor's host row: Show grid is compose state, not an app default (it was a second Canvas section; KOL keys
+         a section by its label) */
+      toggle('Show grid', showGrid, toggleGrid),
+    ] },
+    { label: 'Transport', rows: [
+      toggle('Autoplay', s.autoplay, (v) => setAppSetting('autoplay', v)),
+      choice('Loop length', LOOP_LENGTH_OPTIONS, s.defaultLoopSeconds, (n) => { setAppSetting('defaultLoopSeconds', n); transport.setLoopSeconds(n) }),
+    ] },
+  ]
 }
 
 /* the hub's six (editor-hub AppLayout useSettings), in its order; the phone's Settings (plan 63 6.1) draws the same
    sections, so they are one list */
 export function useHubSections() {
-  const s = useAppSettings()
-  const gen = pack('generators')
   const style = useStyleRow()
-  const dots = useBindDots()
+  const asControl = (r) => (r.type === 'switch' ? <Switch label={r.label} on={r.on} onChange={r.onChange} /> : <Choice label={r.label} options={r.options} value={r.value} onChange={r.onChange} />)
   return [
     ['Display', [
       ['Mode', <ModeChoice />],
       ...style,
     ]],
-    ['Defaults', [
-      ['Default aspect', <Choice label="Default aspect" options={ASPECT_OPTIONS} value={s.defaultAspect} onChange={(v) => setAppSetting('defaultAspect', v)} />],
-      ...(gen ? [['Loop theme', <Choice label="Loop theme" options={gen.THEME_OPTIONS} value={s.defaultTheme} onChange={(v) => setAppSetting('defaultTheme', v)} />]] : []),
-      ['Clip to frame', <Switch label="Clip to frame" on={s.clipToFrame} onChange={(v) => setAppSetting('clipToFrame', v)} />],
-      /* one switch with M (plan 77 W1): the row wrote `labsModDots`, which nothing read */
-      ['Modulation dots', <Switch label="Modulation dots" on={dots} onChange={(v) => { if (v !== dots) toggleDots() }} />],
-    ]],
-    ['Transport', [
-      ['Autoplay', <Switch label="Autoplay" on={s.autoplay} onChange={(v) => setAppSetting('autoplay', v)} />],
-      ['Loop length', <Choice label="Loop length" options={LOOP_LENGTH_OPTIONS} value={s.defaultLoopSeconds} onChange={(n) => { setAppSetting('defaultLoopSeconds', n); transport.setLoopSeconds(n) }} />],
-    ]],
+    ...useHubData().map((sec) => [sec.label, sec.rows.map((r) => [r.label, asControl(r)])]),
   ]
 }
 /* Write's defaults (plan 66 7.2): the Paper, Ink and four margins a new document starts with (`writePage`, the same
@@ -157,54 +160,36 @@ const WRITE_MARGINS = [['l', 'Left'], ['r', 'Right'], ['t', 'Top'], ['b', 'Botto
 function useWriteSection() {
   const w = useAppSettings().writePage ?? {}
   const put = (patch) => setAppSetting('writePage', { ...w, ...patch })
-  const color = (k, label) => [label, <span className="min-w-0 flex-1"><ColorInputRow variant="kolbox" picker={PopoverSolid} clearable label={label} value={w[k] ?? null} resolved={w[k] ?? null} opacity={null} onChange={(v) => put({ [k]: v ? `#${String(v).replace('#', '').toUpperCase()}` : undefined })} /></span>]
-  return ['Write', [
+  const color = (k, label) => ({ id: label, label, align: 'fill', render: () => <span className="min-w-0 flex-1"><ColorInputRow variant="kolbox" picker={PopoverSolid} clearable label={label} value={w[k] ?? null} resolved={w[k] ?? null} opacity={null} onChange={(v) => put({ [k]: v ? `#${String(v).replace('#', '').toUpperCase()}` : undefined })} /></span> })
+  return { label: 'Write', rows: [
     color('paper', 'Paper'),
     color('ink', 'Ink'),
-    ...WRITE_MARGINS.map(([k, label]) => [label, <Field aria-label={`${label} margin`} value={w.margins?.[k] ?? ''} placeholder="80" onCommit={(n) => put({ margins: { ...w.margins, [k]: Math.max(0, Math.min(400, Math.round(n))) } })} />]),
-  ]]
+    ...WRITE_MARGINS.map(([k, label]) => ({ id: label, label, align: 'fill', render: () => <Field aria-label={`${label} margin`} value={w.margins?.[k] ?? ''} placeholder="80" onCommit={(n) => put({ margins: { ...w.margins, [k]: Math.max(0, Math.min(400, Math.round(n))) } })} /> })),
+  ] }
 }
-function HubRows() {
-  return <Sections sections={[...useHubSections(), useWriteSection()]} />
-}
+/* Profile stays fxr's: the first section while signed in, one stacked row (signed out it draws nothing, so no section) */
+const PROFILE = { rows: [{ id: 'profile', stack: true, render: () => <Profile /> }] }
 
-/* the hub's About tab: the app's name over its text, Links, then the colophon (SettingsColophon) */
-function About() {
+/* the editor's sections need its providers; the shell's own window (app/SettingsHost) has none, so it draws the hub's */
+const EditorWindow = (props) => <SettingsWindow {...props} data={useEditorData()} defaults={DEFAULTS} />
+const HubWindow = (props) => <SettingsWindow {...props} data={[...useHubData(), useWriteSection()]} defaults={HUB_DEFAULTS} />
+
+function SettingsWindow({ onClose, view, first, title, data, defaults }) {
+  const [tab, setTab] = useState(first)
+  /* the Shortcuts tab draws a key's `combo` as caps: hand it the drawn keys (⌘Z), not the keymap's grammar (Mod+Z) */
+  const user = useAccount()
+  const shortcuts = keymap(view).map(({ section, items }) => ({ section, items: items.map((k) => ({ id: k.id, label: k.label, combo: k.keys })) }))
   return (
-    <div data-window="about">
-      <LabeledControlSection variant="kolbox" label={APP.name}><p className="text-help text-muted">{APP.about}</p></LabeledControlSection>
-      <LabeledControlSection variant="kolbox" label="Links">
-        {APP.links.map((l) => (
-          <LabeledControl variant="kolbox" horizontal key={l.label} label={l.label}>
-            <a href={l.url} target="_blank" rel="noopener noreferrer" className="min-w-0 text-label break-all text-text hover:underline">{l.url}</a>
-          </LabeledControl>
-        ))}
-      </LabeledControlSection>
-      <LabeledControlSection variant="kolbox">
-        <span className="flex flex-col pt-4 text-help text-muted"><span>Kolkrabbi Vinnustofa</span><span>{new Date().getFullYear()}</span></span>
-      </LabeledControlSection>
-    </div>
+    <HubSettingsRail frame="window" open onClose={onClose} title={title} tab={tab} onTabChange={setTab}
+      sections={[...(user ? [PROFILE] : []), ...data]} shortcuts={shortcuts} app={APP} onReset={resetTo(defaults)} />
   )
 }
 
 /* hubRows: the shell's own window (app/SettingsHost) opens only when no chrome answered, so no editor providers are
    around it; it always draws the hub's rows, the keymap still the screen's (the narrow gate over #/editor, 2026-11-27) */
 export default function WindowSettings({ onClose, view = 'editor', tab: first = 'settings', hubRows = false }) {
-  const [tab, setTab] = useState(first)
   const editor = view === 'editor' && !hubRows
-  return (
-    <ModalDialog variant="kolbox"
-      open
-      onClose={onClose}
-      title={editor ? 'Display settings' : 'Settings'}
-      /* one height for the three tabs, so a tab never moves the window (the media picker's, the tallest window kolbox has) */
-      className="h-modal-generator-height"
-      footer={<Tooltip variant="kolbox" label="Reset to defaults"><Button variant="kolbox" iconOnly="refresh" aria-label="Reset to defaults" onClick={resetTo(editor ? DEFAULTS : HUB_DEFAULTS)}/></Tooltip>}
-    >
-      <div className="shrink-0 px-4 pb-2"><TabsRow variant="kolbox" tabs={TABS} value={tab} onChange={setTab} className="w-full" /></div>
-      <div data-window="settings" data-tab={tab}>
-        {tab === 'settings' ? <><Profile />{editor ? <EditorRows /> : <HubRows />}</> : tab === 'shortcuts' ? <ShortcutsList view={view} /> : <About />}
-      </div>
-    </ModalDialog>
-  )
+  return editor
+    ? <EditorWindow onClose={onClose} view={view} first={first} title="Display settings" />
+    : <HubWindow onClose={onClose} view={view} first={first} title="Settings" />
 }

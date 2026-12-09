@@ -7,3 +7,6 @@
 @import "./monitor/monitor.css";
 /* the writer's (plan 61): see the file */
 @import "./writer/writer.css";
+/* the rich editor is kol-folio's Rich (fxr-48): its own rules, and its source for Tailwind */
+@import "@kolkrabbi/kol-folio/kol-folio.css";
+@source "../node_modules/@kolkrabbi/kol-folio/src";

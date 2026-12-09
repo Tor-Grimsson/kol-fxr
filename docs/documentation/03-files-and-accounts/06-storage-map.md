@@ -2,7 +2,7 @@
 title: Storage map
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-09
 verified: 2026-11-29
 description: Every key the app keeps in the browser, counted from the code with a script: 35 localStorage keys, 5 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
 tags:
@@ -78,6 +78,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.generator.library.v2._backup` | localStorage | A copy of v2 written once before migrating | legacy |
 | `kol-editor-settings` | localStorage | The app settings object, version 1 ([[05-settings-and-theme\|settings and theme]]) | live |
 | `kol-theme` | localStorage | Light, dark or system; read before first paint by the boot script | live |
+| `kol-style` | localStorage | The skin, `default` or `kolbox` (unset is Kolbox); stamped before first paint by `src/main.jsx` | live |
 | `kolbox.chrome` | localStorage | Which rails and the switcher show: `{ switcher, ui, back, floats }` | live |
 | `kol.editor.workspace` | localStorage | The engine's pane arrangement: tabs in panes, collapsed panes, heights | live |
 | `kol.editor.workspaces` | localStorage | Saved pane arrangements by name | live |
@@ -146,7 +147,8 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `kol.generator.library.v2` | `src/editor/library/LibraryProvider.jsx` |
 | `kol.generator.library.v2._backup` | `src/editor/library/LibraryProvider.jsx` |
 | `kol-editor-settings` | `src/editor/lib/appSettings.js` |
-| `kol-theme` | `src/editor/shell/windows/WindowSettings.jsx` |
+| `kol-theme` | kol-shell's settings window (kol-framework's theme), opened by `src/editor/shell/windows/WindowSettings.jsx` |
+| `kol-style` | kol-shell's `useStyle` (`src/App.jsx`, `src/main.jsx`) |
 | `kolbox.chrome` | `src/editor/app/chrome.js` |
 | `kol.editor.workspace` | `src/editor/state/workspace.js` |
 | `kol.editor.workspaces` | `src/editor/state/workspace.js` |
@@ -156,13 +158,13 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `kol-editor-show-dots` | `src/editor/params/dotVisibility.js` |
 | `kol-editor-timeline-pinned` | `src/editor/params/timelinePinned.js` |
 | `kol-fxr:dock-h` | `src/editor/params/Timeline.jsx` |
-| `kol.editor.pinchStrength` | `src/editor/shell/CanvasView.jsx` |
+| `kol.editor.pinchStrength` | `node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx` |
 | `kol.editor.home.searches` | `src/editor/ui/HomeRail.jsx` |
 | `fxr.phone.opened` | `src/editor/KolboxView.jsx` |
 | `kolbox.phone.got-it` | `src/editor/mobile/screens/HomePhone.jsx` |
 | `folio-demo-4` | `src/writer/settings.js` |
-| `folio-rich-view` | `src/writer/Rich.jsx` |
-| `write-rich-margins` | `src/writer/Rich.jsx` |
+| `folio-rich-view` | kol-folio's `Rich`, via `src/writer/Rich.jsx` |
+| `write-rich-margins` | kol-folio's `Rich`, via `src/writer/Rich.jsx` |
 | `kol-typelab-layers` | `src/typelab/TypeScreen.jsx` |
 
 ### Owners: sessionStorage

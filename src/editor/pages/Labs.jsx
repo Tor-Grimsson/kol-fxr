@@ -16,7 +16,7 @@ import LabsStage from '../labs/Stage.jsx'
 import LabsWindows from '../labs/LabsWindows.jsx'
 import LineSwellLabs from '../labs/LineSwellLabs.jsx'
 import LeftRail from '../ui/LeftRail.jsx'
-import RailResize from '../app/RailResize.jsx'
+import { RailResize } from '@kolkrabbi/kol-component'
 import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { appRows, labsAction, LABS_MENUS } from '../ui/MenuMain.jsx'
 import { useMainMenu } from '../app/chrome.js'
@@ -24,8 +24,7 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
 import LabsStartPicker from '../app/LabsStartPicker.jsx'
 import { useLabsAddress } from '../app/labsAddress.js'
-import { Button } from '@kolkrabbi/kol-component'
-import EditorShell from '../shell/frame/EditorShell.jsx'
+import { Button, EditorShell } from '@kolkrabbi/kol-component'
 
 /* Labs (plan 4.1): the Shell with Labs lit; LeftRail labs is the lab picker, RightRail labs the open lab's title, tabs
    and settings; the canvas is the engine's output. State, catalog and every write are the package's own, through
@@ -155,7 +154,7 @@ function Screen() {
   /* the switcher's mark opens Labs' menus (the retired top rail's, W1.2) */
   useMainMenu({ menus: LABS_MENUS, app: appRows({ mode: 'labs' }) })
   return (
-    <EditorShell variant="kolbox"
+    <EditorShell docked
       toolbar={<LabsTransport railsHidden={railsHidden} onRails={() => setRailsHidden((v) => !v)} />}
       /* the rails take the Editor's resize edges (his, 2026-11-28: "why cant i grab to resize the rails?"), on the same
          two sizes, so a width set on one screen holds on the others */

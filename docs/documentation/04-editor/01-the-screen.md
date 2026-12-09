@@ -21,8 +21,8 @@ related:
   - "[[07-paints-and-stroke|paints and stroke]]"
 sources:
   - src/editor/pages/Editor.jsx
-  - src/editor/shell/frame/EditorShell.jsx
-  - src/editor/shell/frame/ToolRail.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx
   - src/editor/shell/Properties.jsx
   - src/editor/shell/properties/Canvas.jsx
   - src/editor/shell/MenuBar.jsx
@@ -119,8 +119,8 @@ The state is one store: the pages, the layers, the selection, the undo history. 
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Editor.jsx` | The screen: rails, pages menu, file menu, floating pieces, timeline host |
-| `src/editor/shell/frame/EditorShell.jsx` | The frame layout: left, canvas, right, toolbar, canvasFooter, the phone stack |
-| `src/editor/shell/frame/ToolRail.jsx` | The dock's look: slots, split buttons, rules |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The frame layout: left, canvas, right, toolbar, canvasFooter, the phone stack |
+| `node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx` | The dock's look: slots, split buttons, rules |
 | `src/editor/shell/Properties.jsx` | The right rail for a layer and for several layers |
 | `src/editor/shell/properties/Canvas.jsx` | The right rail for the page and for a frame |
 | `src/editor/shell/properties/Sections.jsx` | Position, Layout, Appearance, paint rows, the stroke line |

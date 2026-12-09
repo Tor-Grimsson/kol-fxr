@@ -190,8 +190,8 @@ Format › Make Plain Text (`⇧⌘T`) turns a Text document into plain text, an
 
 | File | What it holds |
 |---|---|
-| `src/writer/Rich.jsx` | The page, the tool row, menus, the ruler, views and zoom, lists, spacing, images, the Fonts window |
+| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | The page, the tool row, menus, the ruler, views and zoom, lists, spacing, images, the Fonts window |
 | `src/writer/Media.jsx` | `ImagePicker`, the image embeds Markdown reads |
 | `src/writer/writer.css` | `.write-type`: Body and Heading 1 to 4, list marks, the colour glyph |
 | `src/writer/google-fonts.json` | The Google families, their category and styles |
-| `src/writer/EditorChrome.jsx` | `ToolRow` and More tools |
+| `src/writer/EditorChrome.jsx` | Passes on kol-folio's `ToolRow` and More tools |

@@ -19,7 +19,7 @@ related:
 sources:
   - src/typelab/TypeScreen.jsx
   - src/deck/DeckScreen.jsx
-  - src/editor/shell/frame/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
   - src/typelab/LayersPanel.jsx
   - scripts/figma/check.mjs
 ---
@@ -38,7 +38,7 @@ The library is KOL's, and a fault in one of its parts goes to kol-ds-ui as a tic
 | type, deck | the pressed icon-only Buttons (Type 4, Deck 1) | the glyph's ink bound to `button/icon-pressed-fg`, per instance | the pressed ink of KOL's Button | yes: a glyph swap drops the ink binding, so each instance is rebound |
 | deck | the New slide Button at 66,81 | label and chevron ink bound to `kol-color/surface/on-primary` | `src/deck/DeckScreen.jsx`, the ghost foreground set from `--kol-surface-on-primary` | no: the code sets it |
 | home-menu, all-folders | the Menu instances `I350:11220;3130:31985;350:11240` and `I353:10000;3130:31985;353:10020`, 23 row glyphs each | the glyph ink bound to `menu/icon-ink`, per instance | KOL's MenuRow ink | yes: the same swap drops the binding |
-| editor-frame, editor-export | EditorShell `323:17760` and `339:4295` | `showCanvasFooter` set to false | the editor draws no canvas footer on the File screen (`src/editor/shell/frame/EditorShell.jsx`) | no |
+| editor-frame, editor-export | EditorShell `323:17760` and `339:4295` | `showCanvasFooter` set to false | the editor draws no canvas footer on the File screen (`node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx`) | no |
 | editor-frame, editor-export | the two LayerRow instances at 57,154 and 57,186 | the TreeRow inside swapped to the freshly published one, its lead gap set to 2, so the glyph sits at 77 | `src/editor/shell/layers/LayersList.jsx`, KOL's TreeRow list | yes: a published update does not reach a TreeRow nested in a LayerRow |
 | type, deck | Inter width boxes: Type 5, Deck 4 | none; accepted | the font the code sets | no: Figma's Inter sets a little wider (title button 72 against 69.4, zoom dropdown 47 against 49.1) |
 

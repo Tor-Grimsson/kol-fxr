@@ -61,4 +61,4 @@ How a file is stored, its nine kinds, versions and the account are in [[../03-fi
 | `src/editor/library/` | The Library's lists, the stored library, the shipped files, starters |
 | `src/editor/files/` | Places (folders, Trash, stars), Open file, versions, account |
 | `src/editor/files/kindIcon.js` | The one list of file kind icons, read by Home, the document tab and the Library's marks |
-| `src/editor/ui/FileCard.jsx` | The card both screens use |
+| `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card both screens use |

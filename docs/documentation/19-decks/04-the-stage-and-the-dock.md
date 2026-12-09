@@ -55,4 +55,4 @@ The zoom's menu (the right rail's second row) is Type's: Zoom in, Zoom out, Zoom
 | File | Holds |
 |---|---|
 | `src/deck/DeckStage.jsx` | kol-deck's SlideStage behaviour on fxr's SelectionOverlay, the add tools, typing on the slide |
-| `src/deck/DeckScreen.jsx` | The fit, the zoom, the dock, the grid view, the keys |
+| `src/deck/DeckScreen.jsx` | The fit, the zoom and the keys; the dock and the grid view are drawn by KOL's `DeckScreenChrome` |

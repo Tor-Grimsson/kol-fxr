@@ -1,5 +1,4 @@
-import { Button, Dropdown, LabeledControl } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
+import { Button, Dropdown, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
 import { randomSeed, useComposeState, useLabsKeys, useLabsLayer, useLayerEdit } from './engine.js'
 import { ParamList } from './Params.jsx'
 import { LISTED_STYLES, styleById, presetsOf } from '../../generate/index.js'
@@ -26,7 +25,7 @@ export default function GenerateLabs({ layer }) {
   const pickPreset = (id) => setOnly('generate', generatePatch(layer, style.id, id))
   return (
     <>
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <LabeledControl variant="kolbox" horizontal label="Style">
           <Dropdown variant="kolbox" className="min-w-0 flex-1" value={style.id} options={LISTED_STYLES.map((s) => ({ value: s.id, label: s.label }))} onChange={pickStyle} />
         </LabeledControl>
@@ -35,7 +34,7 @@ export default function GenerateLabs({ layer }) {
         </LabeledControl>
       </LabeledControlSection>
       <ParamList schema={labsSchema(style.id)} layer={layer} setProp={edit.setProp} palette={palette} />
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <div className="flex gap-2">
           <Button variant="kolbox" tone="primary" className="flex-1" onClick={roll}>Randomize</Button>
           <Button variant="kolbox" onClick={reset}>Reset</Button>

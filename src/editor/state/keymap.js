@@ -132,7 +132,7 @@ export const SHORTCUTS = [
    * (`usePlaceholders().toggle`, kol-component 0.46.0). No longer `passive`:
    * it was passive because components/Hint.jsx bound its own window listener,
    * and that duplicate listener is gone. */
-  /* `I` is the eyedropper (the user's 17, 2026-10-09) — it was the placeholder-text dev toggle,
+  /* `I` is the eyedropper (the user's 17, 2026-10-09) — it was the placeholder-surface-on-primary dev toggle,
      which keeps a hidden chord so nothing is lost: Shift+Alt+I since the audit 2026-12-03, Shift+I being Figma's
      Inserts (plan 91 8.2, 10.4) */
   { id: 'eyedrop',        combo: 'I',         label: 'Eyedropper — sample a color from the canvas', section: 'Color', views: ['editor'] },

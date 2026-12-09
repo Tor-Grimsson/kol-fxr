@@ -153,41 +153,36 @@ The avatar on Recents is the way in. Signed out it shows a person glyph and open
 | A design opens in the view-only file | `src/editor/app/GateNarrow.jsx:24` |
 | The Editor stands down under | `src/editor/app/GateNarrow.jsx:11` |
 | Controls take the 44 touch size | `src/editor/kolbox.css:399` |
-| Screen: Landing | `ScreenLanding.jsx` |
-| Screen: App carousel | `AppCarousel.jsx` |
-| Screen: Recents | `HomePhone.jsx` |
-| Screen: Search | `ScreenSearch.jsx` |
-| Screen: Activity | `ScreenActivity.jsx` |
-| Screen: Mirror | `ScreenMirror.jsx` |
-| Screen: Settings | `ScreenSettings.jsx` |
-| Screen: Log in | `ScreenLogIn.jsx` |
-| Screen: File | `ScreenFile.jsx` |
+| Screen: Landing | `ScreenLanding.jsx` (kol-shell's `ScreenLanding`) |
+| Screen: App carousel | kol-shell's `AppCarousel`, inside its `ScreenLanding` |
+| Screen: Recents | `HomePhone.jsx` (kol-shell's `HomePhone`) |
+| Screen: Search | kol-shell's `ScreenSearch`, through `HomePhone.jsx` |
+| Screen: Activity | kol-shell's `ScreenActivity`, through `HomePhone.jsx` |
+| Screen: Mirror | kol-shell's `ScreenMirror`, through `HomePhone.jsx` |
+| Screen: Settings | `ScreenSettings.jsx` (kol-shell's `ScreenSettings`) |
+| Screen: Log in | kol-shell's `ScreenLogIn`, through `HomePhone.jsx` |
+| Screen: File | `ScreenFile.jsx` (kol-shell's `ScreenFile`) |
 | Screen: Dev mobile | `DevMobile.jsx` |
 
 ### Details moved from above
 
-- The screens live in `src/editor/mobile/screens/`: 10 files, 9 screens and `DevMobile.jsx`. Count read: 10 files, 10 rows.
+- fxr's screen files live in `src/editor/mobile/screens/`: 5 files, 4 wrappers over kol-shell's screens and `DevMobile.jsx`; the carousel, Search, Activity, Mirror and Log in are kol-shell's alone (fxr-48).
 - The landing: `KolboxView.jsx` and the `fxr.phone.opened` flag (plan 79 0.1). The card stills: `public/previews/apps/phone/` (phone, plan 79 1.4) and `public/previews/apps/` (desk). `pnpm stills` (`scripts/stills.mjs`) reshoots both from a running `vite preview` (`pnpm build && pnpm preview` first; give it the address if it is not `http://localhost:4173/`). It shoots the phone set for the 4 only; the other phone stills stay on disk.
 - The cards: `PHONE_APPS` in `AppCarousel.jsx` (plan 80 1.1) on a phone, `APPS` on a desk. The desk landing is `ScreenLanding desk`.
 - Recents: `[...files].sort(modified)`, the files handed in by `Home.jsx`. The Got it flag is `kolbox.phone.got-it` in localStorage.
 - The view-only file: `ScreenFile`, drawn by `MobileCanvasContent`, with `persistDraft={false}`. Copy link is `/?open=<id>#/editor`; View prototypes opens `/output?open=<id>`. No Hide comments and no comment hint (plan 77 W1).
 - Signing in: `signIn()` and `signIn('up')` in `SettingsHost.jsx`.
-- The bar: `PhoneNav.jsx` draws `MobileTabBar`; `NO_BAR` lists the screens without it.
+- The bar: `PhoneNav.jsx` draws kol-shell's `AppFloatNav variant="phone" labels`; `NO_BAR` lists the screens without it.
 
 ### Code map
 
 | File | Holds |
 |---|---|
 | `src/editor/app/PhoneNav.jsx` | The bar, `HASH` (the four addresses), `NO_BAR` |
-| `src/editor/mobile/screens/HomePhone.jsx` | Recents, the tab switch (`tabOf`), Create and long-press menus, Got it |
-| `src/editor/mobile/screens/ScreenLanding.jsx` | The landing and its controls |
-| `src/editor/mobile/screens/AppCarousel.jsx` | The looping row, `APPS` |
+| `src/editor/mobile/screens/HomePhone.jsx` | The tab switch (`tabOf`), Got it, the login gate and Designs; Recents, Search, Activity, Mirror and Log in are kol-shell's screens |
+| `src/editor/mobile/screens/ScreenLanding.jsx` | What the landing's row holds (`APPS`, the Library's lists) and its menu, over kol-shell's `ScreenLanding` |
 | `scripts/stills.mjs` | `pnpm stills`: reshoots the cards' phone and desk stills |
-| `src/editor/mobile/screens/ScreenSearch.jsx` | Search and the list places |
-| `src/editor/mobile/screens/ScreenActivity.jsx` | Activity |
-| `src/editor/mobile/screens/ScreenMirror.jsx` | Mirror |
-| `src/editor/mobile/screens/ScreenSettings.jsx` | Settings and the account rows |
-| `src/editor/mobile/screens/ScreenLogIn.jsx` | Log in |
-| `src/editor/mobile/screens/ScreenFile.jsx` | The view-only file |
-| `src/editor/mobile/screens/DevMobile.jsx` | The kit's dev page |
+| `src/editor/mobile/screens/ScreenSettings.jsx` | The sections, the account rows and the phone's controls, over kol-shell's `ScreenSettings` |
+| `src/editor/mobile/screens/ScreenFile.jsx` | The view-only file's state and More's rows, over kol-shell's `ScreenFile` |
+| `src/editor/mobile/screens/DevMobile.jsx` | The dev page of KOL's phone parts |
 | `src/editor/app/GateNarrow.jsx` | The Editor gate and the file hand-off |

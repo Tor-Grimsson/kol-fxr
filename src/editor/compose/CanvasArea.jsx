@@ -4,7 +4,7 @@ import { contentOf, DRAWN_FILL, hasImageFill, photoOf } from './layerModel'
 import Canvas, { CANVAS_VIRTUAL_W } from '../shell/Canvas'
 import { useComposeState, resolveColor, COVER_TYPES, CANVAS_W } from './state'
 import LayerRenderer from './LayerRenderer'
-import PathNodeOverlay from './vector/PathNodeOverlay.jsx'
+import VECTOR_ENGINE from './vector/engine.js'
 import { scaleRegions } from './vector/regions.js'
 import ShapeBuilder from './vector/ShapeBuilder.jsx'
 import ShapeHandles from './ShapeHandles.jsx'
@@ -12,10 +12,8 @@ import GradientHandles from './GradientHandles.jsx'
 import { paintBackground } from './paintFill'
 import { paintDraws } from './paintSlot'
 import { isBooleanable } from './boolean-ops.js'
-import { toast } from '@kolkrabbi/kol-component'
+import { CropOverlay, PathNodeOverlay, SelectionOverlay, toast } from '@kolkrabbi/kol-component'
 import { MenuDropdownItem, MenuDropdownDivider, ContextMenu, useContextMenu, useModal } from '@kolkrabbi/kol-component'
-import SelectionOverlay from './SelectionOverlay.jsx'
-import CropOverlay from './CropOverlay.jsx'
 import { pathD, normalizePath, normalizePathRings, rotatePathNodes, scalePathNodes, dist, nearestSegmentT, splitSegment } from './path-math'
 import { scaleBoolChildren } from './boolean-ops'
 import { findLayerDeep } from './helpers'
@@ -2019,11 +2017,11 @@ export default function CanvasArea() {
           {kolboxSel && !drag && hoverId && !selectedIds.includes(hoverId) && (() => {
             const l = layers.find((m) => m.id === hoverId)
             return l && l.type !== 'frame' && !COVER_TYPES.includes(l.type) && typeof l.x === 'number'
-              ? <SelectionOverlay variant="kolbox" box={l} scale={screenScale} showHandles={false} showRotate={false} showLabel={false} />
+              ? <SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={false} showRotate={false} showLabel={false} />
               : null
           })()}
           {kolboxSel && groupBox && (
-            <SelectionOverlay variant="kolbox" box={groupBox} scale={screenScale} showRotate={false} />
+            <SelectionOverlay variant="corners" box={groupBox} scale={screenScale} showRotate={false} />
           )}
           {selectedPositionedLayers.map((l) => (
             /* The path being node-edited / photo being cropped / kinetic
@@ -2032,7 +2030,7 @@ export default function CanvasArea() {
             nodeEditId === l.id || cropId === l.id || kineticEdit?.id === l.id || softformsEdit?.id === l.id ? null : (
               kolboxSel ? (
                 /* R2: the one selection drawing */
-                <SelectionOverlay key={l.id} variant="kolbox" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel} />
+                <SelectionOverlay key={l.id} variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel} />
               ) : <SelectionOverlay
                 key={l.id}
                 box={l}
@@ -2046,7 +2044,7 @@ export default function CanvasArea() {
               round what it fills: its frame, else the page. It always fills that, so its handles size nothing. */}
           {kolboxSel && selectedIds.length === 1 && selectedLayer && COVER_TYPES.includes(selectedLayer.type) && (() => {
             const f = layers.find((l) => l.id === selectedLayer.frameId)
-            return <SelectionOverlay variant="kolbox" box={f ? { x: f.x, y: f.y, w: f.w, h: f.h, rotation: f.rotation } : { x: 0, y: 0, w: CANVAS_VIRTUAL_W, h: viewH }} scale={screenScale} />
+            return <SelectionOverlay variant="corners" box={f ? { x: f.x, y: f.y, w: f.w, h: f.h, rotation: f.rotation } : { x: 0, y: 0, w: CANVAS_VIRTUAL_W, h: viewH }} scale={screenScale} />
           })()}
           {/* a selected star, polygon or ellipse carries its dots (plan 59 W1.2, W1.3) */}
           {kolboxSel && !drag && selectedLayer && !isMultiSel && selectedLayer.type === 'shape' && ['star', 'polygon', 'ellipse'].includes(selectedLayer.kind)
@@ -2109,6 +2107,7 @@ export default function CanvasArea() {
               addLayer={addLayer}
               select={select}
               onExit={() => setNodeEditId(null)}
+              engine={VECTOR_ENGINE}
             />
           )}
           {/* the frame's outline, corner handles and name label (28.1, 28.2): outlined on the edge band's or the label's

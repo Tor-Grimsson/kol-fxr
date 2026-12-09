@@ -108,6 +108,6 @@ A cable is stored as `{ fromModuleId, fromPort, toModuleId, toPort }`. It names 
 | `src/monitor/hooks/signals.js` | The four types, `scalar`, `color`, `points`, `pen`, `readScalar`, `readCv` |
 | `src/monitor/hooks/usePatchRouting.jsx` | Cables: add, remove, load, pending output, the per-module connected inputs |
 | `src/monitor/hooks/transport.js` | `toggleTransport`: what a tap of `Space` flips |
-| `src/monitor/rack/RailRack.jsx` | The Patch table |
+| `src/monitor/rack/RailRack.jsx` | The Patch table's registry and routing, handed to KOL's `RailRack` |
 | `src/monitor/modules/utility/JackSocket.jsx` | A jack |
 | `src/monitor/modules/utility/PatchCableOverlay.jsx` | Drawing the cables over the rack |

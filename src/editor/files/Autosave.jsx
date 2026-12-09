@@ -78,14 +78,14 @@ function WindowVersions({ fileId, onRestore, onClose }) {
     <ModalDialog variant="kolbox" open movable="versions" onClose={onClose} title="Version history"
       footer={<><span className="flex-1" /><Button variant="kolbox" onClick={onClose}>Close</Button></>}>
       <div className="flex max-h-[420px] flex-col gap-1 overflow-y-auto px-4 pb-4" data-window="versions">
-        {!fileId && <p className="text-help text-muted">Save the file first; its versions are kept from then on.</p>}
-        {fileId && rows && rows.length === 0 && <p className="text-help text-muted">No earlier versions yet. One is kept every few minutes while you edit.</p>}
+        {!fileId && <p className="text-help text-oq-64">Save the file first; its versions are kept from then on.</p>}
+        {fileId && rows && rows.length === 0 && <p className="text-help text-oq-64">No earlier versions yet. One is kept every few minutes while you edit.</p>}
         {rows?.map((v) => (
           <div key={v.key} className="flex items-center gap-3 py-1" data-version={v.key}>
             {v.item.thumb ? <img src={v.item.thumb} alt="" className="size-10 shrink-0 rounded-[4px] object-cover" /> : <span className="size-10 shrink-0" />}
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-label text-text truncate">{v.item.name || 'Untitled'}</span>
-              <span className="text-help text-muted">{ago(v.at)}</span>
+              <span className="text-label text-surface-on-primary truncate">{v.item.name || 'Untitled'}</span>
+              <span className="text-help text-oq-64">{ago(v.at)}</span>
             </span>
             <Button variant="kolbox" onClick={() => restore(v)}>Restore</Button>
           </div>

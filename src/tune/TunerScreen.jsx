@@ -7,16 +7,12 @@
    Generate the 24 rolls, in Modify the file the form is read from. No Done and Cancel: the screen is the form's own
    place and saves as it goes. H shows the shape alone. The effect keeps its word, Tune; the screen is the Tuner.
    A form is a library file of kind tune (./tunerFiles.js): autosaved a second after the last change, with versions,
-   on Home and in the account as any file. */
+   on Home and in the account as any file.
+   THE FRAME IS KOL's `TunerScreenChrome` (kol-component 0.425.0); this file keeps the form, the store, the menus and the
+   windows, and hands in the rolls, the panels and the board. fxr's own frame is in `_local/retired/102-fxr-48-to-kol/`. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { Button, ButtonSplit, TabsRow, Tooltip } from '@kolkrabbi/kol-component'
-import EditorShell from '../editor/shell/frame/EditorShell.jsx'
-import Rail from '../editor/nav/Rail.jsx'
-import RailHeader from '../editor/nav/RailHeader.jsx'
-import RailResize from '../editor/app/RailResize.jsx'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
-import NavRow from '../editor/ui/NavRow.jsx'
+import { RailResize, TunerScreenChrome } from '@kolkrabbi/kol-component'
 import { RightRailTop } from '../editor/ui/RightRail.jsx'
 import MenuFile from '../editor/ui/MenuFile.jsx'
 import { appRows } from '../editor/ui/MenuMain.jsx'
@@ -27,7 +23,6 @@ import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
 import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import { mainMenus } from '../writer/EditorChrome.jsx'
 import { ago } from '../writer/settings.js'
-import { Icon } from '../writer/parts.jsx'
 import { TABS, createTuneStore, libraryImage, resultOf } from './tune.js'
 import WindowExportFrame from './WindowExportFrame.jsx'
 import LibraryPicker from './LibraryPicker.jsx'
@@ -183,28 +178,22 @@ export default function TunerScreen() {
 
   const fileAt = useRef(null)
   const [fileOpen, setFileOpen] = useState(false)
-  const header = (
-    <RailHeader size="sm"
-      title={(
-        <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="kolbox" tone="ghost" menuLabel="Form menu" aria-expanded={fileOpen}
-            onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
-            className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
-            <span className="truncate">{form.name}</span>
-          </ButtonSplit>
-        </span>
-      )}
-      subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      /* plan 91 13.1 (audit 2026-12-03, as the File, Type and Deck heads): KOL's 24 button 12 down and 16 in, its tooltip
-         under it with its key */
-      actions={<Tooltip label="Hide the left rail" shortcut="[" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
-  )
-  /* the section actions are bare 16 glyphs, as LeftRail's are */
-  const action = (icon, label, onClick) => <Button variant="kolbox" iconOnly={icon} aria-label={label} onClick={onClick} className="size-4!" />
   const source = s?.source?.kind === 'file' || s?.source?.kind === 'library' ? s.source : null
 
+  const preview = () => s && window.open(URL.createObjectURL(new Blob([formSvg(s)], { type: 'image/svg+xml' })), '_blank', 'noopener')
   return (
-    <div className="h-full overflow-hidden" data-tuner-screen>
+    <TunerScreenChrome
+      name={form.name} failed={failed} savedAgo={saved ? ago(saved) : null}
+      formMenuRef={fileAt} formMenuOpen={fileOpen} onFormMenu={() => setFileOpen((o) => !o)}
+      left={left} right={right} onHideLeft={() => setLeft(false)}
+      tab={s ? tab : null} tabs={TABS} onTab={setTab}
+      source={source} onReplace={replace} onLibrary={() => setLibraryOpen(true)}
+      rolls={s && <SystemRolls values={s.gen} onPick={(n) => store.set((t) => ({ gen: systemWrite(t.gen, 'random', n) }))} />}
+      panels={<TunePanels store={store} rolls={false} />}
+      board={<TuneBoard store={store} className="absolute inset-0" />}
+      rightHeader={(row) => <RightRailTop row={row} onPreview={preview} onExport={exportSvg} />}
+      wrapLeft={(rail) => <RailResize token="kol-kolbox-rail-left" side="left">{rail}</RailResize>}
+      wrapRight={(rail) => <RailResize token="kol-kolbox-rail-right" side="right">{rail}</RailResize>}>
       <MainMenu menus={menus} />
       <ModalSearchHost mode="tune" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'tune' })] }]} />
       {exporting && <WindowExportFrame form={exporting} name={form.name} onClose={() => setExporting(null)} />}
@@ -213,37 +202,6 @@ export default function TunerScreen() {
       <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', formRows]])[0].groups} />
       {/* File › Version history… (plan 77 W1): the versions saveForm keeps; Restore opens one and writes it in place */}
       <VersionsHost fileId={saved ? form.id : null} onRestore={(v) => { const f = { id: form.id, name: v.item.name || form.name, tune: v.item.tune }; setForm(f); visit(f); saveNow(f) }} />
-      <EditorShell
-        left={left && (
-          <RailResize token="kol-kolbox-rail-left" side="left">
-            <Rail side="left" aria-label="Form" header={header}>
-              {s && (tab === 'generate'
-                /* Generate: the 24 rolls to pick from (the panel's own section, moved to this rail) */
-                ? <SystemRolls values={s.gen} onPick={(n) => store.set((t) => ({ gen: systemWrite(t.gen, 'random', n) }))} />
-                /* Modify: the file the form is read from, Replace… beside it; with none, the board is the drop target */
-                : (
-                  <LabeledControlSection label="Source" end={action('upload', 'Replace…', replace)}>
-                    {source
-                      ? <nav className="-mx-1.5 flex flex-col"><NavRow size="xs" label={source.name} onClick={replace} data-tune-source /></nav>
-                      : <p className="text-help text-muted" data-tune-source-none>Choose a logo: an SVG or a black and white image</p>}
-                    <nav className="-mx-1.5 flex flex-col"><NavRow size="xs" label="From the library…" onClick={() => setLibraryOpen(true)} data-tune-library /></nav>
-                  </LabeledControlSection>
-                ))}
-            </Rail>
-          </RailResize>
-        )}
-        right={right && (
-          <RailResize token="kol-kolbox-rail-right" side="right">
-            <Rail side="right" aria-label="Tuner" header={<RightRailTop row={<TabsRow variant="kolbox" size="md" tabs={TABS} value={tab} onChange={setTab} className="bg-transparent!" />}
-              onPreview={() => s && window.open(URL.createObjectURL(new Blob([formSvg(s)], { type: 'image/svg+xml' })), '_blank', 'noopener')} onExport={exportSvg} />}>
-              <TunePanels store={store} rolls={false} />
-            </Rail>
-          </RailResize>
-        )}>
-        <div className="relative h-full" data-tuner-stage>
-          <TuneBoard store={store} className="absolute inset-0" />
-        </div>
-      </EditorShell>
-    </div>
+    </TunerScreenChrome>
   )
 }

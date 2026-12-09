@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { CANVAS_H, CANVAS_W, formatSize, getMediaClient, findLayerDeep, proxied, useComposeState } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { SAMPLE_LINE } from '../../app/sampleMedia.js'
-import { Breadcrumb, Button, ButtonGroup, Dropdown, Input, MediaTile, ModalDialog, OptionRow, Slider, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
-import NavRow from '../../ui/NavRow.jsx'
+import { Breadcrumb, Button, ButtonGroup, Dropdown, Input, MediaTile, ModalDialog, NavRow, OptionRow, Slider, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
 
 /* The media picker (round 3, 3.1): the real MediaPickerDialog (library/MediaPickerDialog.jsx, MediaLibrary
    variant="browse") in kolbox's Modal, on the media client the screen set (the fixture library). Its parts, in its
@@ -82,15 +81,15 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
 
   const thumb = (o, cls) => (kindOf(o) === 'image'
     ? <img src={client.mediaUrl(o.key, bucket)} alt="" loading="lazy" className={`object-cover ${cls}`} />
-    : <span className={`flex items-center justify-center bg-field text-muted ${cls}`}><Icon name={kindOf(o) === 'video' ? 'video' : 'file'} /></span>)
+    : <span className={`flex items-center justify-center bg-ui-field text-oq-64 ${cls}`}><Icon name={kindOf(o) === 'video' ? 'video' : 'file'} /></span>)
   const fileRow = (o) => (
     <NavRow size="xs" key={o.key} icon={kindOf(o) === 'image' ? 'image' : kindOf(o) === 'video' ? 'video' : 'file'} label={nameOf(o.key)} selected={file?.key === o.key}
       onClick={() => setFile(o)} onDoubleClick={() => (typeof accept === 'function' ? accept(o) : accept.includes(kindOf(o))) && use(o)}
-      trailing={<span className="shrink-0 font-mono text-meta text-muted">{formatSize?.(o.size) ?? o.size}</span>} data-media-file={o.key} />
+      trailing={<span className="shrink-0 font-mono text-meta text-oq-64">{formatSize?.(o.size) ?? o.size}</span>} data-media-file={o.key} />
   )
   const folderRow = (f, selected) => (
     <NavRow size="xs" key={f} icon="folder" label={nameOf(f)} selected={selected} onClick={() => { setPrefix(f); setFile(null) }}
-      trailing={<Icon name="chevron-right" size={12} className="text-muted" />} data-media-folder={f} />
+      trailing={<Icon name="chevron-right" size={12} className="text-oq-64" />} data-media-folder={f} />
   )
 
   const listing = () => {
@@ -101,12 +100,12 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       )
       return (
         <div className="flex flex-col gap-1 p-2" data-media-column={prefix}>
-          {up != null && !q && <div data-media-up>{row('..', () => { setPrefix(up); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center text-muted"><Icon name="arrow-left" /></span>, 'Back')}</div>}
-          {here.folders.map((f) => <div key={f} data-media-folder={f}>{row(f, () => { setPrefix(f); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-field text-muted"><Icon name="folder" /></span>, nameOf(f), <Icon name="chevron-right" size={12} className="text-muted" />)}</div>)}
+          {up != null && !q && <div data-media-up>{row('..', () => { setPrefix(up); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center text-oq-64"><Icon name="arrow-left" /></span>, 'Back')}</div>}
+          {here.folders.map((f) => <div key={f} data-media-folder={f}>{row(f, () => { setPrefix(f); setFile(null) }, false, <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-ui-field text-oq-64"><Icon name="folder" /></span>, nameOf(f), <Icon name="chevron-right" size={12} className="text-oq-64" />)}</div>)}
           {here.files.map((o) => (
             <div key={o.key} data-media-file={o.key} data-picked={file?.key === o.key || undefined}>
               {row(o.key, () => (file?.key === o.key && ok ? use(o) : setFile(o)), file?.key === o.key, thumb(o, 'size-10 shrink-0 rounded-control'), nameOf(o.key),
-                <span className="shrink-0 font-mono text-meta text-muted">{formatSize?.(o.size) ?? o.size}</span>)}
+                <span className="shrink-0 font-mono text-meta text-oq-64">{formatSize?.(o.size) ?? o.size}</span>)}
             </div>
           ))}
         </div>
@@ -117,7 +116,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
         <div className="grid gap-2 p-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
           {here.folders.map((f) => (
             <MediaTile variant="pick" key={f} onClick={() => { setPrefix(f); setFile(null) }}
-              preview={<span className="flex size-full items-center justify-center bg-field text-muted"><Icon name="folder" /></span>} name={nameOf(f)} />
+              preview={<span className="flex size-full items-center justify-center bg-ui-field text-oq-64"><Icon name="folder" /></span>} name={nameOf(f)} />
           ))}
           {here.files.map((o) => (
             /* a double press uses the file: MediaTile's pick has no second-press open, so the cell that places it hears it */
@@ -141,7 +140,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
         ))}
         <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 p-4" data-media-preview>
           {file && thumb(file, 'max-h-64 w-full rounded-well object-contain')}
-          {file && <span className="font-mono text-meta text-muted">{formatSize?.(file.size) ?? file.size}</span>}
+          {file && <span className="font-mono text-meta text-oq-64">{formatSize?.(file.size) ?? file.size}</span>}
         </div>
       </div>
     )
@@ -162,7 +161,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       )}
       footer={(
         <>
-          <span className="mr-auto min-w-0 truncate font-mono text-meta text-muted" data-media-picked>{file ? file.key : 'Select a file'}</span>
+          <span className="mr-auto min-w-0 truncate font-mono text-meta text-oq-64" data-media-picked>{file ? file.key : 'Select a file'}</span>
           <Button variant="kolbox" tone="ghost" onClick={onClose}>Cancel</Button>
           {ok ? <Button variant="kolbox" tone="primary" onClick={() => use()} data-media-use>Use</Button> : (
             <Why label={file ? 'This file is not a kind this place takes' : 'Select a file first'}><Button variant="kolbox" tone="primary" disabled data-media-use>Use</Button></Why>
@@ -171,7 +170,7 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-4" data-window="media-picker">
-        {client.sample && <p className="shrink-0 text-help text-muted" data-media-sample>{SAMPLE_LINE}</p>}
+        {client.sample && <p className="shrink-0 text-help text-oq-64" data-media-sample>{SAMPLE_LINE}</p>}
         <div className="flex h-control shrink-0 items-center gap-2">
           <div className="flex min-w-0 flex-1" data-media-crumbs>
             <Breadcrumb size="lg" items={[{ label: 'Media' }, ...[[bucketLabel, ''], ...crumbs.map((c, i) => [c, `${crumbs.slice(0, i + 1).join('/')}/`])].map(([label, p]) => ({ label, onPress: () => { setPrefix(p); setFile(null) } }))]} />
@@ -181,12 +180,12 @@ export default function WindowMediaPicker({ open, accept = ['image', 'video'], o
           <Button variant="kolbox" iconOnly="search" aria-label="Search" pressed={searching} onClick={() => { setSearching((s) => !s); setQuery('') }}/>
           {!phone && <ButtonGroup layout="joined" variant="kolbox" options={VIEWS.map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: view === v, onPress: () => setView(v) }))}/>}
         </div>
-        <div className="min-h-0 flex-1 overflow-auto rounded-well bg-ground" data-media-listing={phone ? 'phone' : view}>{listing()}</div>
+        <div className="min-h-0 flex-1 overflow-auto rounded-well bg-surface-primary" data-media-listing={phone ? 'phone' : view}>{listing()}</div>
         {phone && file && (
-          <div className="flex h-[22dvh] shrink-0 items-center justify-center rounded-well bg-ground p-2" data-media-preview>{thumb(file, 'h-full w-full rounded-control object-contain')}</div>
+          <div className="flex h-[22dvh] shrink-0 items-center justify-center rounded-well bg-surface-primary p-2" data-media-preview>{thumb(file, 'h-full w-full rounded-control object-contain')}</div>
         )}
         <div className="flex h-control shrink-0 items-center gap-2">
-          <span className="min-w-0 flex-1 truncate font-mono text-meta text-muted" data-media-count>
+          <span className="min-w-0 flex-1 truncate font-mono text-meta text-oq-64" data-media-count>
             {`${here.folders.length} ${here.folders.length === 1 ? 'folder' : 'folders'}, ${here.files.length} ${here.files.length === 1 ? 'file' : 'files'}, ${formatSize?.(totalBytes) ?? totalBytes}`}
           </span>
           {!phone && <Slider variant="kolbox" aria-label="Row size" value={size} min={48} max={192} step={8} onChange={setSize} formatValue={(v) => `${v}`} className="w-40" />}

@@ -11,10 +11,9 @@
    Reset to spline are rows of the Tools menu. In Animate: Tracks and Clip, then the parameters (a keyed one's slider
    writes a key at the playhead). `lab` is the screen's state.
    The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/. */
-import { Button, ButtonGroup, Dropdown, Input, LabeledControl, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSection, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
-import SectionSplit from '../editor/nav/SectionSplit.jsx'
+import { RailResizeSplit } from '@kolkrabbi/kol-component'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
 import { EffectRow } from '../editor/shell/Properties.jsx'
 import { PARAMS, GROUPS } from './params.js'
@@ -38,13 +37,13 @@ const one = (vs) => (vs.length && vs.every((v) => v === vs[0]) ? vs[0] : '')
 export const decOf = (k) => (PARAMS[k].step && PARAMS[k].step < 1 ? String(PARAMS[k].step).split('.')[1].length : 0)
 const fmt = (k, v) => (decOf(k) ? v.toFixed(decOf(k)) : String(Math.round(v)))
 /* a value in the row, Write's Document row */
-const Value = ({ children, ...rest }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-text" {...rest}>{children}</span>
+const Value = ({ children, ...rest }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-surface-on-primary" {...rest}>{children}</span>
 export const Switch = ({ label, ...rest }) => <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label={label} {...rest} /></span>
 
 /* LIVE OR DRAWN (plan 87 3.2b): a letter (or one of its layers) drawn from its centre line by the parameters, or frozen
    as a drawn outline; on its layer row and its glyph tile */
 export const Mark = ({ state }) => (
-  <span title={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} aria-label={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} data-letter-state={state} className="inline-flex text-muted">
+  <span title={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} aria-label={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} data-letter-state={state} className="inline-flex text-oq-64">
     <IconLoader name={state === 'drawn' ? 'bezier' : 'pen-nib'} size={10} />
   </span>
 )
@@ -113,7 +112,7 @@ export default function RailSections({ lab }) {
   const letter = !animate && letterNums && (kind === 'stroke' || inside) && (() => {
     const n = letterNums
     return (
-      <LabeledControlSection label={kind === 'stroke' ? 'Stroke letter' : 'Outline letter'}>
+      <LabeledControlSection variant="editor" label={kind === 'stroke' ? 'Stroke letter' : 'Outline letter'}>
         {/* an outline letter has no centre line for the three to act on: only what moves it is drawn (plan 94 3.1) */}
         {kind === 'stroke' && OWN_SHAPE.map((k) => {
           const mine = n.own[k]
@@ -149,7 +148,7 @@ export default function RailSections({ lab }) {
     const id = common((x) => x.id ?? '')
     const named = id ? nibs.find((x) => x.id === id) : null
     return (
-      <LabeledControlSection label={knotPick.picks.length > 1 ? `${knotPick.picks.length} knots` : 'Knot'}>
+      <LabeledControlSection variant="editor" label={knotPick.picks.length > 1 ? `${knotPick.picks.length} knots` : 'Knot'}>
         {nibField('w', 'Width')}
         {nibField('h', 'Height')}
         {nibField('a', 'Angle')}
@@ -176,7 +175,7 @@ export default function RailSections({ lab }) {
      parameters themselves (plan 70 1.3: without them a keyed value could not be changed) */
   const animateRows = animate && (
     <>
-      <LabeledControlSection label="Tracks">
+      <LabeledControlSection variant="editor" label="Tracks">
         {Object.keys(PARAMS).map((k) => (
           <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label}>
             <Value>{fmt(k, params[k])}</Value>
@@ -185,7 +184,7 @@ export default function RailSections({ lab }) {
           </LabeledControl>
         ))}
       </LabeledControlSection>
-      <LabeledControlSection label="Clip">
+      <LabeledControlSection variant="editor" label="Clip">
         <LabeledControl variant="kolbox" horizontal label="Seconds">
           <Field aria-label="Seconds" value={String(motion.duration)} data-duration onCommit={setDuration} />
         </LabeledControl>
@@ -193,7 +192,7 @@ export default function RailSections({ lab }) {
           <Switch label="Loop" checked={motion.loop} onChange={(on) => setMotion((m) => ({ ...(m || newMotion()), loop: on }))} />
         </LabeledControl>
       </LabeledControlSection>
-      {GROUPS.map((g) => <LabeledControlSection key={g} label={g}>{groupRows(lab, g)}</LabeledControlSection>)}
+      {GROUPS.map((g) => <LabeledControlSection variant="editor" key={g} label={g}>{groupRows(lab, g)}</LabeledControlSection>)}
     </>
   )
 
@@ -203,7 +202,7 @@ export default function RailSections({ lab }) {
      Knot. Layers' height is dragged against the panels under it (12.3, SectionSplit), kept across reloads. History and
      Font settings left the rail (plan 91 12.11); the "<letter> is drawn" section's resets are the Tools menu's */
   return (
-    <SectionSplit token="kol-type-layers">
+    <RailResizeSplit token="kol-type-layers">
       {layerOps && <LayersPanel ch={letterCh} ops={layerOps} onAdd={() => lab.update((p) => addLayer(p, letterCh))} />}
       <div data-rail-under-layers>
         {inside && <TransformationsPanel lab={lab} />}
@@ -211,6 +210,6 @@ export default function RailSections({ lab }) {
         {letter}
         {knotSection}
       </div>
-    </SectionSplit>
+    </RailResizeSplit>
   )
 }

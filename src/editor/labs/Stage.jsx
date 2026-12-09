@@ -158,7 +158,7 @@ export default function Stage() {
       </div>
       {showFps && (
         <div className="absolute right-3 bottom-3 flex items-center gap-2" data-fps>
-          <span className="rounded-control bg-panel px-2 py-1 font-mono text-meta text-text tabular-nums">{fps} fps</span>
+          <span className="rounded-control bg-surface-secondary px-2 py-1 font-mono text-meta text-surface-on-primary tabular-nums">{fps} fps</span>
         </div>
       )}
     </div>

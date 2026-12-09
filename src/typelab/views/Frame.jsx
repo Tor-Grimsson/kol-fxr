@@ -20,12 +20,12 @@ export default function Frame({ w, h, layout, params, locks, overrides, canvasPr
    * the canvas's ground, no second surface (was the lab's sunken surface). Plan 69 1.1: the companions in the muted
    * ink, their caption in fxr's label type */
   return (
-    <div className="relative overflow-hidden border border-border" style={{ width: w, height: h }} {...rest}>
+    <div className="relative overflow-hidden border border-ui-line" style={{ width: w, height: h }} {...rest}>
       <Canvas {...canvasProps} layout={layout} params={params} frameT={{ z: s, x: w / 2 - 290 * s, y: base }} specFull />
       {companions && (
         <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center gap-1" style={{ top: base + band * 0.16 }} data-companions>
-          <Specimen text={companions} params={params} locks={locks} overrides={overrides} className="text-muted" style={{ height: band * 0.5 }} />
-          <span className="text-label text-muted">companions</span>
+          <Specimen text={companions} params={params} locks={locks} overrides={overrides} className="text-oq-64" style={{ height: band * 0.5 }} />
+          <span className="text-label text-oq-64">companions</span>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 /* MORPH'S ENGINE for kolbox: the package's morph (store, presets, the tween and the outline pairing), reached through the
  * same SOURCE alias as ../labs/engine.js (plan W5), so these are the package's own instances. */
 export { useMorph, getMorph, setMorph, resetMorph, addStep, updateStep, removeStep, reorderStep, pickParams, stepLabel } from '../morph/morphStore.js'
-export { stepFromPreset, stepFromLayer } from '../morph/StepPicker.jsx'
+export { stepFromPreset, stepFromLayer } from '../morph/steps.js'
 export { MORPH_TYPES, morphPresets, morphPresetById, firstMorphPreset } from '../morph/presets.js'
 export { buildMorph, keysFor, loopSnapshot, CURVES, CYCLES } from '../morph/buildMorph.js'
 export { hasOutline, canCrossfade, morphKeys } from '../morph/shape.js'

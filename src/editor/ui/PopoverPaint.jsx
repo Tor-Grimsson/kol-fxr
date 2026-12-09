@@ -207,7 +207,7 @@ function LibraryBody({ value, onPick }) {
             const hex = resolveColor(st.color, file.palette) ?? st.color
             return (
               <OptionRow as="button" size="xs" key={st.id} type="button" data-library-style={st.name} selected={String(hex).toUpperCase() === value?.toUpperCase()} aria-pressed={String(hex).toUpperCase() === value?.toUpperCase()} onClick={() => onPick(String(hex).toUpperCase(), Math.round((st.opacity ?? 1) * 100))}
-                leading={<span className="size-4 shrink-0 rounded-xs ring-1 ring-border" style={{ background: hex, opacity: st.opacity ?? 1 }} />}
+                leading={<span className="size-4 shrink-0 rounded-xs ring-1 ring-ui-line" style={{ background: hex, opacity: st.opacity ?? 1 }} />}
                 label={st.name} />
             )
           })}

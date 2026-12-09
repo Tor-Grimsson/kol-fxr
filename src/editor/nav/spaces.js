@@ -25,9 +25,9 @@ export const SPACES = [
 ]
 export const spaceWord = (path) => path.replace(/^\//, '')
 /* THE PHONE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then
-   labs and randomiser"): under 768 these and nothing else; Morph is reached from Labs' picker, File is the view-only
+   labs and randomiser"; his ruling 2026-12-09: Write opens on a phone): under 768 these and nothing else; Morph is reached from Labs' picker, File is the view-only
    file. Every other place draws GatePhone's card on a phone (app/GatePhone.jsx) */
-export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev'])
+export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/randomiser', '/write', '/settings', '/dev'])
 export const phoneNow = () => window.matchMedia('(max-width: 767px)').matches
 /* the place an address is in: '/write/abc' → '/write' */
 export const screenOf = (path) => `/${path.replace(/^\//, '').split(/[/?]/)[0]}`

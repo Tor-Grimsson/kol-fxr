@@ -9,7 +9,7 @@ import { drawLoopFrame } from '../editor/lib/viewport'
 import { GENERATIVE_TREE, MISC_TREE } from '../loops/taxonomy'
 import { THEME_OPTIONS } from '../editor/lib/themes'
 import { buildParatypeFlattenGroup } from '../loops/paratype/flatten.js'
-import { stepFromPreset } from '../editor/morph/StepPicker'
+import { stepFromPreset } from '../editor/morph/steps.js'
 /* fxr's generate engine (W7.6) — the `generate` layer type is this pack's: its params, marks, SVG body and canvas render */
 import { paramsFor as generateParamsFor } from '../generate/index.js'
 import { generateMarks, generateBody } from '../editor/generate/generateCore'

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Button, ButtonGroup, Dropdown, Input, Link, Menu, TreeRow } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../nav/LabeledControlSection.jsx'
-import NavRow from './NavRow.jsx'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControlSection, Link, Menu, NavRow, TreeRow } from '@kolkrabbi/kol-component'
 import { matchCombo, rowLabelForLayer, useComposeState } from '../shell/engine.js'
 import { setLayout } from '../shell/windows/workspace.js'
 
@@ -72,7 +70,7 @@ function Marked({ text, re }) {
   re.lastIndex = 0
   const m = re.exec(text)
   if (!m) return text
-  return <>{text.slice(0, m.index)}<b className="font-semibold text-accent">{m[0]}</b>{text.slice(m.index + m[0].length)}</>
+  return <>{text.slice(0, m.index)}<b className="font-semibold text-accent-primary">{m[0]}</b>{text.slice(m.index + m[0].length)}</>
 }
 
 export default function Find({ iconFor }) {
@@ -134,7 +132,7 @@ export default function Find({ iconFor }) {
 
   return (
     <>
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <div className="flex items-center gap-2">
           <Input variant="kolbox" size="md" iconLeft="search" autoFocus aria-label="Find" placeholder="Find" className="min-w-0 flex-1"
             value={query} onChange={(e) => setFind({ query: e.target.value, cursor: 0 })} onKeyDown={onKeyDown} />
@@ -154,8 +152,8 @@ export default function Find({ iconFor }) {
         <Menu variant="kolbox" aria-label="Find options" anchor={optsRef} open={menu} onClose={() => setMenu(false)} onSelect={pick} groups={menuGroups} />
       </LabeledControlSection>
       {query.trim() && (
-        <LabeledControlSection variant="kolbox">
-          <div className="flex items-center gap-1 text-row text-muted" data-find-count>
+        <LabeledControlSection variant="editor">
+          <div className="flex items-center gap-1 text-row text-oq-64" data-find-count>
             <span className="shrink-0">{hits.length} result{hits.length === 1 ? '' : 's'},</span>
             <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Find in" options={['This page', 'All pages']} value={all ? 'All pages' : 'This page'} onChange={(v) => { setFind({ all: v === 'All pages', cursor: 0 }); setShut(new Set()) }} />
             <span className="ml-auto flex items-center gap-2">

@@ -8,18 +8,16 @@
    in a rail under the canvas, its top edge dragged (2.4). The editing is kol-deck's (./DeckStage.jsx), undo is
    ./useDeckHistory.js over `{ deck, active, selectedIds }`. A deck is a library file of kind deck (./deckFiles.js):
    autosaved a second after the last change; a new deck is not a file until its first change, and the address then
-   names it. Present (./Present.jsx) and the exports (./exportRows.js) are plan 89 W3's. */
+   names it. Present (./Present.jsx) and the exports (./exportRows.js) are plan 89 W3's.
+   THE FRAME IS KOL's `DeckScreenChrome` (kol-shell): the rails' heads, the slides list with its menu and drag, the stage,
+   the notes and the dock. This file keeps the deck, its history, the keys, the menus and the windows, and hands them in.
+   fxr's own frame is in `_local/retired/102-fxr-48-to-kol/`. */
+import { DeckScreenChrome, DECK_TOOLS } from '@kolkrabbi/kol-shell'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, ButtonSplit, Dropdown, MediaTile, Menu, Textarea, TabsRow, ToolRailSlot, Tooltip } from '@kolkrabbi/kol-component'
-import { SwitcherTools } from '../editor/nav/RailSwitcher.jsx'
+import { Menu } from '@kolkrabbi/kol-component'
 import RightRail, { RailTop } from '../editor/ui/RightRail.jsx'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import EditorShell from '../editor/shell/frame/EditorShell.jsx'
-import { ToolRail } from '../editor/shell/frame/ToolRail.jsx'
-import Rail from '../editor/nav/Rail.jsx'
-import RailHeader from '../editor/nav/RailHeader.jsx'
-import RailResize, { useRailResize } from '../editor/app/RailResize.jsx'
-import NavRow from '../editor/ui/NavRow.jsx'
+import { RailResize, useRailResize } from '@kolkrabbi/kol-component'
 import { RightRailTop } from '../editor/ui/RightRail.jsx'
 import WindowNewSlide from './WindowNewSlide.jsx'
 import RailDeckInserts, { INSERTS } from './RailDeckInserts.jsx'
@@ -34,7 +32,6 @@ import ModalSearchHost from '../editor/search/ModalSearchHost.jsx'
 import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
 import { mainMenus } from '../writer/EditorChrome.jsx'
 import { ago } from '../writer/settings.js'
-import { Icon } from '../writer/parts.jsx'
 import SlideThumb from './SlideThumb.jsx'
 import DeckStage from './DeckStage.jsx'
 import DeckSections, { TemplateWindow } from './DeckSections.jsx'
@@ -56,26 +53,9 @@ const openDeck = () => {
 
 /* the dock (Figma Slides' Select, shapes, Text and image; a shape here is the deck's rule, a line or a box), then the
    slide and grid views after its rule */
-const T = {
-  select: { id: 'select', icon: 'pointer', label: 'Select', kbd: 'V' },
-  rule: { id: 'rule', icon: 'square', label: 'Shape', kbd: 'R' },
-  text: { id: 'text', icon: 'tool-text', label: 'Text', kbd: 'T' },
-  image: { id: 'image', icon: 'image', label: 'Image' },
-}
-const TOOLS = Object.values(T)
 /* the slide's room on the stage: 32 round it (p-8, Figma Slides' measured margin, plan 91 10.1); the notes and the dock
    sit under the stage's slide area, not over it */
 const PAD = 32
-/* the screen's own buttons in the switcher, under File (plan 91 10.4), each opening its panel in the left rail. Inserts
-   is Shift+I, as Figma's (audit 2026-12-03: the hidden placeholder-text toggle moved to Shift+Alt+I, state/keymap.js) */
-const SWITCHER_TOOLS = [
-  { value: 'text', icon: 'tool-text', label: 'Text', shortcut: '⇧T' },
-  { value: 'shapes', icon: 'square', label: 'Shapes', shortcut: '⇧R' },
-  { value: 'inserts', icon: 'plus-square', label: 'Inserts', shortcut: '⇧I' },
-]
-/* the zoom's look in the rail's second row, lit while its menu is open (Type's RAIL_ZOOM_LIT) */
-const RAIL_ZOOM_LIT = 'font-sans bg-transparent hover:bg-field [&_.kol-dd-caret--kolbox]:text-text aria-expanded:bg-(--fxr-accent-selected) aria-expanded:text-(--fxr-accent-on-selected) aria-expanded:[&_.kol-dd-caret--kolbox]:text-(--fxr-accent-on-selected)'
-
 /* a picture from disk as a data URL, no wider than the slide (it lives in the file).
    ponytail: kept in the library's local storage; a deck of many large pictures can outgrow it, the media store then */
 const readImage = (file) => new Promise((resolve, reject) => {
@@ -96,22 +76,6 @@ const readImage = (file) => new Promise((resolve, reject) => {
 function MainMenu({ menus }) {
   useMainMenu({ menus: mainMenus(menus), app: appRows({ mode: 'deck' }) })
   return null
-}
-
-/* PRESENTER NOTES (plan 89 2.4; plan 91 10.1, Figma Slides measured): a dark rounded block under the slide, the slide's
-   width, no line round it, a grab bar above it (64 by 4, its middle 15 over the block) that drags the height, kept across
-   reloads (kolbox.css `--kol-kolbox-notes-*`: the bar, the 13 under it and the block's 96); the notes are the slide's own */
-function NotesBlock({ width, value, onChange, onFocus, onBlur }) {
-  const { ref, handle } = useRailResize('kol-kolbox-notes', 'bottom')
-  return (
-    <div ref={ref} className="relative mx-auto flex h-(--kol-kolbox-notes-h) shrink-0 flex-col" style={{ width }} data-notes-rail>
-      {handle}
-      <span aria-hidden className="h-1 w-16 shrink-0 self-center rounded-full bg-(--kol-oq-32)" data-notes-grab />
-      <Textarea variant="kolbox" aria-label="Presenter notes" placeholder="Add presenter notes..." value={value} data-notes
-        className="mt-[13px] min-h-0 w-full flex-1 overflow-hidden border-0! rounded-[var(--kol-radius-8)] bg-(--kol-surface-tertiary) [&_textarea]:h-full [&_textarea]:resize-none! [&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-5 [&_textarea]:pt-[18px] [&_textarea]:pb-4 [&_textarea]:font-sans [&_textarea]:text-[13px] [&_textarea]:leading-5"
-        onChange={(e) => onChange(e.target.value)} onFocus={onFocus} onBlur={onBlur} />
-    </div>
-  )
 }
 
 export default function DeckScreen() {
@@ -238,8 +202,6 @@ export default function DeckScreen() {
   const fold = (id) => setFolded((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const addSection = async (i) => { const name = (await askPrompt({ title: 'Add section', value: 'Section', action: 'Add' }))?.trim(); if (name) setSlides((s) => patchSlide(s, i, { section: name })) }
   const renameSection = async (i) => { const name = (await askPrompt({ title: 'Rename', value: deck.slides[i].section, action: 'Rename' }))?.trim(); if (name) setSlides((s) => patchSlide(s, i, { section: name })) }
-  const [drag, setDrag] = useState(null)
-  const [ctx, setCtx] = useState(null)
 
   /* LAYERS: delete, duplicate, copy and paste (kol-deck's keys) */
   const clip = useRef([])
@@ -282,7 +244,7 @@ export default function DeckScreen() {
     '-', ['Version history…', saved ? openVersions : null],
     '-', ['Back to library', () => { window.location.hash = '#/library' }],
   ]
-  const tools = [...TOOLS.map((x) => [x.label, () => setTool(x.id), x.kbd ?? '', tool === x.id])]
+  const tools = [...DECK_TOOLS.map((x) => [x.label, () => setTool(x.id), x.kbd ?? '', tool === x.id])]
   const menus = [
     ['File', projectRows],
     ['Edit', [['Undo', history.undo, '⌘Z'], ['Redo', history.redo, '⇧⌘Z'], '-', ['Duplicate', selectedIds.length ? duplicatePicked : null, '⌘D'], ['Copy', selectedIds.length ? copyPicked : null, '⌘C'], ['Paste', paste, '⌘V'], ['Delete', selectedIds.length ? removePicked : null, '⌫']]],
@@ -291,7 +253,7 @@ export default function DeckScreen() {
   ]
   const sheet = [{
     section: 'Deck',
-    items: [...TOOLS.filter((x) => x.kbd).map((x) => [x.label, x.kbd]), ['Left rail', '['], ['Right rail', ']'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Duplicate', '⌘D'], ['Delete', '⌫']]
+    items: [...DECK_TOOLS.filter((x) => x.kbd).map((x) => [x.label, x.kbd]), ['Left rail', '['], ['Right rail', ']'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z'], ['Duplicate', '⌘D'], ['Delete', '⌫']]
       .map(([label, key], i) => ({ id: `deck-${i}`, label, combo: key, keys: key })),
   }]
 
@@ -324,7 +286,7 @@ export default function DeckScreen() {
     if (e.code === 'BracketRight') { e.preventDefault(); setRight((v) => !v); return }
     if (e.shiftKey && (e.code === 'KeyT' || e.code === 'KeyR' || e.code === 'KeyI')) { e.preventDefault(); const p = { KeyT: 'text', KeyR: 'shapes', KeyI: 'inserts' }[e.code]; setPanel((x) => (x === p ? null : p)); return }
     if (e.code === 'KeyS') { e.preventDefault(); setKeysOpen((o) => !o); return }
-    const t = TOOLS.find((x) => x.kbd?.toLowerCase() === k)
+    const t = DECK_TOOLS.find((x) => x.kbd?.toLowerCase() === k)
     if (t) { e.preventDefault(); setTool(t.id) }
   }
   useEffect(() => {
@@ -335,72 +297,9 @@ export default function DeckScreen() {
     return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('kol:show-shortcuts', onSheet) }
   }, [])
 
-  /* THE LEFT RAIL'S HEAD: the project split button and the saved line, as Type's */
   const fileAt = useRef(null)
   const [fileOpen, setFileOpen] = useState(false)
-  const header = (
-    <RailHeader size="sm"
-      title={(
-        <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="kolbox" tone="ghost" menuLabel="Project menu" aria-expanded={fileOpen}
-            onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
-            className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
-            <span className="truncate">{deck.name}</span>
-          </ButtonSplit>
-        </span>
-      )}
-      subtitle={<span role="status" className="flex items-center gap-1">{failed ? 'Not saved' : saved ? <><Icon name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
-      /* plan 94 2.4 (his ruling), plan 95 3.2: the grid view toggle takes the head's end place, as Figma Slides'; the rail
-         hides with [ and View › Left rail, as Figma Slides has no button for it */
-      actions={<Tooltip label="Grid view" triggerClassName="mt-1 mr-2 inline-flex"><Button variant="kolbox" iconOnly="grid-two-by-two" aria-label="Grid view" pressed={view === 'grid'} onClick={() => setView((v) => (v === 'grid' ? 'slide' : 'grid'))} iconSize={16} data-head-grid /></Tooltip>} />
-  )
-
-  /* THE SLIDES (plan 91 10.1, Figma Slides measured): a section's head (a press folds it, a double press renames it),
-     then its slides, each a row 8 in from the rail's edges: the number in a 28 column at the thumbnail's left (the UI
-     sans at 13), the thumbnail 188 wide, the row 8 round it; the slide on screen sits on a grey rounded backing (8) */
-  const rows = railRows(deck.slides, folded)
-  const slidesList = (
-    <div className="flex flex-col px-2 pb-4" data-slides>
-      {rows.map((r) => (r.kind === 'section'
-        ? <NavRow key={`sec-${r.id}`} size="xs" icon={r.folded ? 'chevron-right' : 'chevron-down'} label={r.name} aria-expanded={!r.folded}
-            onClick={() => fold(r.id)} onDoubleClick={() => renameSection(r.at)} data-section={r.name} />
-        : (
-          <div key={r.id} className={`flex items-start rounded-[var(--kol-radius-8)] py-2 pr-2 ${r.at === active ? 'bg-(--kol-oq-40)' : ''} ${drag === r.at ? 'opacity-40' : ''}`} data-slide-row={r.at}
-            draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; setDrag(r.at) }} onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); if (drag != null) moveAt(drag, r.at); setDrag(null) }} onDragEnd={() => setDrag(null)}>
-            <span className={`w-7 shrink-0 text-center text-[13px] leading-4 font-normal tabular-nums ${r.at === active ? 'text-text' : 'text-(--kol-oq-72)'}`} data-slide-number>{r.at + 1}</span>
-            <MediaTile variant="pick" aspect="16/9" aria-label={`Slide ${r.at + 1}`} aria-current={r.at === active || undefined} onClick={() => go(r.at)}
-              onContextMenu={(e) => { e.preventDefault(); setCtx({ i: r.at, x: e.clientX, y: e.clientY }) }}
-              className="min-w-0 flex-1 p-0!" data-slide-thumb={r.at} preview={<SlideThumb doc={deck.slides[r.at].doc} />} />
-          </div>
-        )))}
-    </div>
-  )
-  const ctxRows = ctx ? [[
-    { label: 'Duplicate slide', run: () => duplicateAt(ctx.i) },
-    { label: 'Delete slide', run: () => removeAt(ctx.i), disabled: deck.slides.length < 2 },
-  ], [deck.slides[ctx.i]?.section != null
-    ? { label: 'Remove section', run: () => setSlides((s) => patchSlide(s, ctx.i, { section: undefined })) }
-    : { label: 'Add section', run: () => addSection(ctx.i) }]] : []
-  const ctxAnchor = ctx && { getBoundingClientRect: () => ({ left: ctx.x, right: ctx.x, top: ctx.y, bottom: ctx.y, width: 0, height: 0 }), contains: () => false }
-
-  /* THE DOCK (2.2): the Editor's ToolRail, the views in its end group */
-  const dock = (
-    <ToolRail variant="kolbox" tools={TOOLS} value={tool} onChange={(id) => { setTool(id); setView('slide') }}
-      end={<>
-        <ToolRailSlot icon="rectangle" label="Slide view" lit={view === 'slide'} onClick={() => setView('slide')} data-view="slide" />
-        <ToolRailSlot icon="grid-two-by-two" label="Grid view" lit={view === 'grid'} onClick={() => setView('grid')} data-view="grid" />
-      </>} />
-  )
-
-  /* the right rail's second row: Design, Animate dimmed (plan 89 2.5 PARKED), the zoom */
-  const railRow = <>
-    <TabsRow variant="kolbox" size="md" tabs={[{ value: 'design', label: 'Design' }, { value: 'animate', label: 'Animate', disabled: true }]} value="design" className="bg-transparent!" />
-    <span className="flex-1" />
-    <Dropdown variant="kolbox" tone="grey" ariaLabel="Zoom" value={`${Math.round(z * 100)}%`}
-      menu={(m) => <MenuZoom {...m} zoom={z} onZoom={zoomSet} rows={zoomRows} under select />}
-      className={`${RAIL_ZOOM_LIT} shrink-0 pl-1!`} />
-  </>
+  const notesResize = useRailResize('kol-kolbox-notes', 'bottom')
   const [exportAt, setExportAt] = useState(null)
   const ed = {
     deck, slide, layers: picked, setSlide, setDoc, patchLayers, pickImage,
@@ -411,82 +310,48 @@ export default function DeckScreen() {
   }
 
   return (
-    <div className="h-full overflow-hidden" data-deck-screen>
+    <DeckScreenChrome
+      name={deck.name} failed={failed} savedAgo={saved ? ago(saved) : null}
+      projectMenuRef={fileAt} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)}
+      view={view} onView={setView} left={left} right={right} tool={tool} onTool={setTool}
+      panel={panel} onPanel={setPanel} panelContent={<RailDeckInserts which={panel} onPlace={(item) => place(item)} />}
+      newSlideOpen={newOpen} onNewSlide={() => setNewOpen((o) => !o)} onAddBlank={addPlus}
+      newSlideWindow={<WindowNewSlide onPick={pickSlide} onSaveSet={saveSet} onClose={() => setNewOpen(false)} />}
+      slides={deck.slides} rows={railRows(deck.slides, folded)} active={active} onGo={go} onFold={fold} onRenameSection={renameSection}
+      onMoveSlide={moveAt} onDuplicateSlide={duplicateAt} onDeleteSlide={removeAt} onAddSection={addSection}
+      onRemoveSection={(i) => setSlides((s) => patchSlide(s, i, { section: undefined }))}
+      renderThumb={(doc) => <SlideThumb doc={doc} />}
+      zoom={z} zoomMenu={(m) => <MenuZoom {...m} zoom={z} onZoom={zoomSet} rows={zoomRows} under select />}
+      rightRail={(row) => (
+        /* the slide's name as the rail's title (plan 91 10.1, Figma Slides' "Slide 1"); a double press renames it */
+        <RailTop.Provider value={<RightRailTop row={row} preview="Present" onPreview={() => setPresentAt(active)} onExport={(e) => setExportAt(e.currentTarget)} />}>
+          <RightRail title={<span onDoubleClick={renameSlide} data-slide-title>{slide.name || `Slide ${active + 1}`}</span>}>
+            <DeckSections ed={ed} />
+          </RightRail>
+        </RailTop.Provider>
+      )}
+      stage={<DeckStage doc={slide.doc} fonts={fonts} onChange={setDoc} selectedIds={selectedIds} onSelect={select} z={z} tool={tool}
+        onEditStart={history.begin} onEditEnd={history.end} onAdd={addLayer} onImage={placeImage}
+        editing={editing} onEditing={(id) => (id ? startEdit(id) : endEdit())} />}
+      stageRef={stageBox}
+      stageProps={{ onDragOver: (e) => { if (e.dataTransfer.types.includes('application/x-deck-insert')) e.preventDefault() }, onDrop: onDropInsert }}
+      onStageDown={() => { endEdit(); select([]) }}
+      notes={slide.notes ?? ''} onNotes={(t) => setSlide({ notes: t || undefined })} onNotesFocus={history.begin} onNotesBlur={history.end}
+      notesWidth={SLIDE_W * fitZ} notesHeight="var(--kol-kolbox-notes-h)" notesResize={notesResize}
+      wrapLeft={(rail) => <RailResize token="kol-kolbox-rail-left" side="left">{rail}</RailResize>}
+      wrapRight={(rail) => <RailResize token="kol-kolbox-rail-right" side="right">{rail}</RailResize>}>
       <MainMenu menus={menus} />
       <ModalSearchHost mode="deck" shortcuts={sheet} menus={[...mainMenus(menus), { label: 'FXR', groups: [appRows({ mode: 'deck' })] }]} />
       {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
       {templateOpen && <TemplateWindow ed={ed} onClose={() => setTemplateOpen(false)} />}
       {presentAt != null && <Present deck={deck} start={presentAt} onExit={(i) => { setPresentAt(null); go(i) }} />}
       <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', projectRows]])[0].groups} />
-      <Menu variant="kolbox" aria-label="Export" anchor={exportAt} open={!!exportAt} onClose={() => setExportAt(null)} onSelect={(row) => row.run?.()}
+      <Menu aria-label="Export" anchor={exportAt} open={!!exportAt} onClose={() => setExportAt(null)} onSelect={(row) => row.run?.()}
         groups={[exports.map(([label, run]) => ({ label, run }))]} />
-      <SwitcherTools items={SWITCHER_TOOLS} value={panel} onSelect={(r) => setPanel((p) => (p === r.value ? null : r.value))} />
-      <Menu variant="kolbox" aria-label="Slide" anchor={ctxAnchor} open={!!ctx} onClose={() => setCtx(null)} onSelect={(row) => row.run?.()} groups={ctxRows} />
       <input ref={fileField} type="file" accept="image/*" hidden
         onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const { src, w, h } = await readImage(f); onPicked.current?.(src, w, h) }} />
       {/* File › Version history…: the versions saveDeck keeps; Restore puts one back, which autosave writes */}
       <VersionsHost fileId={saved ? deck.id : null} onRestore={(v) => set(() => ({ deck: deckOf(v.item), active: 0, selectedIds: [] }))} />
-      <EditorShell
-        left={left && (
-          <RailResize token="kol-kolbox-rail-left" side="left">
-            <Rail side="left" aria-label="Slides" header={<>
-              {header}
-              {/* NEW SLIDE (plan 91 10.1, Figma Slides measured): one outlined control the rail's width less 16 a side, 24
-                  high, 16 under the head; New slide opens its window (10.2), the plus at its end adds the current set's
-                  blank at once. KOL has no outlined split of two actions: two KOL Buttons in one 1 line. Its label in the full ink,
-                  as Figma's (audit 2026-12-03; ghost's is oq-64) */}
-              {!panel && (
-                <div className="mx-4 mt-4 mb-4 flex h-6 overflow-hidden rounded-[var(--kol-radius-5)] border border-(--kol-kolbox-line)" data-new-slide>
-                  <Button variant="kolbox" tone="ghost" iconRight="chevron-down" className="h-full! min-w-0 flex-1 rounded-none! [--kol-btn-ghost-fg:var(--kol-surface-on-primary)]" aria-expanded={newOpen} onClick={() => setNewOpen((o) => !o)}>New slide</Button>
-                  <span aria-hidden className="w-px shrink-0 bg-(--kol-kolbox-line)" />
-                  <Button variant="kolbox" tone="ghost" iconOnly="plus" aria-label="Add a blank slide" className="h-full! w-6! shrink-0 rounded-none!" onClick={addPlus} data-add-slide />
-                </div>
-              )}
-            </>}>
-              {panel ? <RailDeckInserts which={panel} onPlace={(item) => place(item)} /> : slidesList}
-            </Rail>
-          </RailResize>
-        )}
-        right={right && (
-          <RailResize token="kol-kolbox-rail-right" side="right">
-            {/* the slide's name as the rail's title (plan 91 10.1, Figma Slides' "Slide 1"); a double press renames it */}
-            <RailTop.Provider value={<RightRailTop row={railRow} preview="Present" onPreview={() => setPresentAt(active)} onExport={(e) => setExportAt(e.currentTarget)} />}>
-              <RightRail title={<span onDoubleClick={renameSlide} data-slide-title>{slide.name || `Slide ${active + 1}`}</span>}>
-                <DeckSections ed={ed} />
-              </RightRail>
-            </RailTop.Provider>
-          </RailResize>
-        )}>
-        {/* THE STAGE (plan 91 10.1, Figma Slides measured): a ground darker than the rails; the slide fitted 32 in, its
-            corners rounded; under it the notes at the slide's width, then the dock at the bottom centre, 12 over the
-            notes and 12 off the bottom. New slide's window stands over its left (10.2) */}
-        <div className="relative flex h-full flex-col bg-(--kol-surface-primary)" data-deck-ground>
-          <div ref={stageBox} className="relative min-h-0 flex-1" onDragOver={(e) => { if (e.dataTransfer.types.includes('application/x-deck-insert')) e.preventDefault() }} onDrop={onDropInsert}>
-            {view === 'slide' ? (
-              <div className="absolute inset-0 flex overflow-auto p-8" data-deck-stage onPointerDown={(e) => { if (e.target === e.currentTarget) { endEdit(); select([]) } }}>
-                <div className="m-auto shrink-0">
-                  <DeckStage doc={slide.doc} fonts={fonts} onChange={setDoc} selectedIds={selectedIds} onSelect={select} z={z} tool={tool}
-                    onEditStart={history.begin} onEditEnd={history.end} onAdd={addLayer} onImage={placeImage}
-                    editing={editing} onEditing={(id) => (id ? startEdit(id) : endEdit())} />
-                </div>
-              </div>
-            ) : (
-              /* THE GRID VIEW: every slide as a tile, a press opens it */
-              <div className="absolute inset-0 overflow-auto p-8" data-deck-grid>
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-6">
-                  {deck.slides.map((s, i) => (
-                    <MediaTile variant="pick" key={s.id} aspect="16/9" aria-label={`Slide ${i + 1}`} selected={i === active} onClick={() => { go(i); setView('slide') }} data-grid-tile={i}
-                      preview={<SlideThumb doc={s.doc} />} name={i + 1} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-          <NotesBlock width={SLIDE_W * fitZ} value={slide.notes ?? ''} onChange={(t) => setSlide({ notes: t || undefined })} onFocus={history.begin} onBlur={history.end} />
-          <div className="flex shrink-0 justify-center py-3" data-toolbar>{dock}</div>
-          {newOpen && <WindowNewSlide onPick={pickSlide} onSaveSet={saveSet} onClose={() => setNewOpen(false)} />}
-        </div>
-      </EditorShell>
-    </div>
+    </DeckScreenChrome>
   )
 }

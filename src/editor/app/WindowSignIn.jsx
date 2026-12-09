@@ -78,7 +78,7 @@ export default function WindowSignIn({ onClose: close, start }) {
       <ModalDialog variant="kolbox" open movable="sign-in" onClose={onClose} title="Sign in"
         footer={<><span className="flex-1" /><Button variant="kolbox" tone="primary" onClick={onClose}>OK</Button></>}>
         <div className="flex flex-col gap-3 px-4 pb-4" data-window="sign-in">
-          <p className="text-help text-muted">Accounts are not configured on this build.</p>
+          <p className="text-help text-oq-64">Accounts are not configured on this build.</p>
         </div>
       </ModalDialog>
     )
@@ -100,9 +100,9 @@ export default function WindowSignIn({ onClose: close, start }) {
             autoComplete={f.autoComplete} autoFocus={i === 0} value={vals[f.id] ?? ''}
             onChange={(e) => setVals((o) => ({ ...o, [f.id]: e.target.value }))} />
         ))}
-        {error && <p className="text-help text-error" role="alert">{error}</p>}
-        {done && <p className="text-help text-muted">{done}</p>}
-        <p className="text-help text-muted">
+        {error && <p className="text-help text-ui-error" role="alert">{error}</p>}
+        {done && <p className="text-help text-oq-64">{done}</p>}
+        <p className="text-help text-oq-64">
           {s.foot.text}{' '}
           <Link onClick={() => go(s.foot.to(invite))}>{s.foot.link}</Link>
         </p>

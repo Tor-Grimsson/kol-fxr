@@ -104,7 +104,7 @@ The recipe is read-only in effect: what you type is kept as a draft until the le
 
 ## Build notes
 
-The timeline dock is `src/editor/shell/frame/TimelineDock.jsx` and the transport `src/editor/nav/Transport.jsx`, both the Editor's.
+The timeline dock is `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` and the transport `node_modules/@kolkrabbi/kol-shell/src/AppFloatNav.jsx`, both the Editor's.
 
 ### Code map
 

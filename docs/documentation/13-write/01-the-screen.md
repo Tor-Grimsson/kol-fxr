@@ -147,8 +147,8 @@ The bare letter works outside a field; `⌥` and the letter works while writing.
 |---|---|
 | `src/editor/pages/Write.jsx` | The route; sets the client and follows the app's theme |
 | `src/writer/Writer.jsx` | The screen: the menus, the bands and their keys, the right rail, find, save |
-| `src/writer/EditorChrome.jsx` | `ToolRow`, `FindBar`, `StatusBar`, `LibraryTree`, `CommandPalette`, the menu helpers |
-| `src/writer/Rich.jsx` | Text's tool row, page and ruler |
+| `src/writer/EditorChrome.jsx` | `LibraryTree` and `mainMenus` (a `{ label, items }` row becomes a submenu); `ToolRow`, `menuItems` and `CommandPalette` are kol-folio's, `FindBar` and `StatusBar` kol-component's |
+| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text's tool row, page and ruler |
 | `src/writer/CodeEditor.jsx` | Code's surface |
 | `src/editor/ui/RightRail.jsx` | `RightRailTop`: account, Preview, Export |
 | `src/editor/shell/windows/WindowShortcuts.jsx` | The shortcuts sheet |

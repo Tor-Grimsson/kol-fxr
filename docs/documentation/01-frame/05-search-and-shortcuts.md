@@ -126,7 +126,7 @@ The search window is `ModalSearchHost` (`src/editor/search/ModalSearchHost.jsx`)
 |---|---|
 | `src/editor/search/ModalSearchHost.jsx` | the window: tabs, groups, the Editor's tools and layers |
 | `src/editor/search/rows.js` | the rows, the ranking, `press`, the folds, the recents |
-| `src/editor/shell/windows/WindowShortcuts.jsx` | the sheet, `keymap(view)`, `ShortcutsList` |
+| `src/editor/shell/windows/WindowShortcuts.jsx` | the sheet (KOL's `CommandOverlay mode="shortcuts"`, each key's `run` pressing it), `keymap(view)`, `ShortcutsList` |
 | `src/editor/state/keymap.js` | `SHORTCUTS`, `shortcutsBySection`, the combo grammar |
 | `src/editor/shell/engine.js` | the rebind of Settings to Cmd+, |
 | `src/editor/app/SettingsHost.jsx` | S, Cmd+, and Cmd+O on screens with no chrome |

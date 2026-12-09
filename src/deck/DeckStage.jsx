@@ -7,8 +7,8 @@
    The dock's add tools (`tool`): Text, Shape (a rule) and Image put kol-deck's new layer (SlideInspector's NEW) where the
    press lands; Text then opens it to typing. A double press on a text layer types in it, on the slide, in its own type;
    Escape or a press elsewhere ends it, and a text left empty goes. */
+import { SelectionOverlay } from '@kolkrabbi/kol-component'
 import { useEffect, useRef, useState } from 'react'
-import SelectionOverlay from '../editor/compose/SelectionOverlay.jsx'
 import SlideRenderer from './SlideRenderer.jsx'
 import { CHROME, SLIDE_H, SLIDE_W, image, rule, text } from './slideDoc.js'
 import { computeSnapTargets, findSnap } from './snap.js'
@@ -128,7 +128,7 @@ export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect,
       <div ref={box} style={{ width: SLIDE_W, height: SLIDE_H, zoom: z }}>
         <SlideRenderer doc={shown}>
           {picked.map((l) => (
-            <SelectionOverlay key={l.id} variant="kolbox" scale={z} showHandles={picked.length === 1} showLabel={picked.length === 1}
+            <SelectionOverlay key={l.id} variant="corners" scale={z} showHandles={picked.length === 1} showLabel={picked.length === 1}
               box={{ x: l.x, y: l.y, w: l.w, h: l.h, rotation: l.rotate ?? 0 }} />
           ))}
           {edited && <TextEdit l={edited} z={z} onText={(t, h) => patch(edited.id, { text: t, h: Math.max(edited.h, h) })} onDone={() => onEditing(null)} />}

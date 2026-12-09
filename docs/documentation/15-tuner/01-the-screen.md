@@ -105,7 +105,7 @@ What is a setting: everything in the panels. The form's name, its source file an
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Tuner.jsx` | The page box: loads the screen lazily |
-| `src/tune/TunerScreen.jsx` | The screen: address, rails, menus, keys, autosave, export and library windows |
+| `src/tune/TunerScreen.jsx` | The screen: address, menus, keys, autosave, export and library windows; its frame is KOL's `TunerScreenChrome` |
 | `src/tune/TuneMode.jsx` | `TuneBoard` (the stage), `TunePanels` (the panels and the Readout), and the Editor's `TuneStage` and `TuneRail` |
 | `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result of a visit, the effect scale stamp |
 | `src/tune/TunePanel.jsx` | System's and the Tuner's panels, the starts, the 24 rolls |

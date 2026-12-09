@@ -33,7 +33,7 @@ export default function WindowPreview({ onClose, onFull }) {
     head.addEventListener('pointerup', up)
   }
   return (
-    <div data-play-preview data-theme="dark" className="kol-kolbox-surface fixed z-30 flex flex-col overflow-hidden rounded-t-[14px] bg-panel" style={{ left: at.x, top: at.y }}>
+    <div data-play-preview data-theme="dark" className="kol-kolbox-surface fixed z-30 flex flex-col overflow-hidden rounded-t-[14px] bg-surface-secondary" style={{ left: at.x, top: at.y }}>
       <div className="flex h-10 shrink-0 cursor-grab touch-none items-center border-b border-(--kol-ui-line) pr-2 pl-3 active:cursor-grabbing" onPointerDown={drag} data-play-preview-head>
         <HeadButton icon="rotate-left" label="Restart" onClick={restart} />
         <span className="ml-auto flex items-center">

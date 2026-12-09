@@ -35,7 +35,7 @@ export default function LabsStartPicker({ rows, initialOpen = null, hasMedia = t
     return () => document.removeEventListener('keydown', key)
   }, [])
   return createPortal(
-    <div ref={ref} data-kolbox-overlay="modal" className="fixed inset-0 z-50 flex items-center justify-center bg-dim" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div ref={ref} data-kolbox-overlay="modal" className="fixed inset-0 z-50 flex items-center justify-center bg-(--kol-fg-ab-24)" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
       <ModalShell variant="kolbox" title={section ? section.label : 'Labs'} width="var(--spacing-modal)" aria-modal="true" data-labs-start-picker="">
         <div className="flex flex-col gap-2 px-4 pb-4">
           {list.map((row) => (

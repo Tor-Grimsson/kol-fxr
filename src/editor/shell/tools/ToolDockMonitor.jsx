@@ -1,5 +1,5 @@
+import { ToolRail } from '@kolkrabbi/kol-shell'
 import { ToolRailSlot } from '@kolkrabbi/kol-component'
-import { ToolRail } from '../frame/ToolRail.jsx'
 
 /* Monitor's dock (plan 61 W6, picture 08): the rack's keys and its loose buttons ([Show], [Lock], the Cables pair,
    [Modules]) as kolbox's tool dock, the Editor's (ToolDockEditor). Every tool is a one-shot `{ id, icon, label, kbd,
@@ -8,9 +8,9 @@ import { ToolRail } from '../frame/ToolRail.jsx'
 
 export default function ToolDockMonitor({ tools }) {
   return (
-    <ToolRail variant="kolbox">
+    <ToolRail variant="dock">
       {tools.map((t, i) => (t.divider
-        ? <span key={`d${i}`} className="h-6 w-px shrink-0 bg-border" />
+        ? <span key={`d${i}`} className="h-6 w-px shrink-0 bg-ui-line" />
         : <ToolRailSlot key={t.id} icon={t.icon} label={t.label} kbd={t.kbd} lit={!!t.lit} onClick={t.onClick} />))}
     </ToolRail>
   )

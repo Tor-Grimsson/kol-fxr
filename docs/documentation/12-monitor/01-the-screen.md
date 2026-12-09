@@ -138,8 +138,8 @@ The zoom, the pan, the cable lock and the cable visibility are held in session s
 |---|---|
 | `src/editor/pages/Monitor.jsx` | The route: modal and rack providers, the screen, patch autosave |
 | `src/monitor/rack/VideoModulo.jsx` | The screen: dock tools, address reading, loading a patch, the frame |
-| `src/monitor/rack/RailModules.jsx` | The left rail: Edit, Rack, Library |
-| `src/monitor/rack/RailRack.jsx` | The right rail: View, Patch table, Presets |
+| `src/monitor/rack/RailModules.jsx` | The left rail: KOL's `RailModules` (Edit, Rack, Library) on fxr's module catalog and menu |
+| `src/monitor/rack/RailRack.jsx` | The right rail: KOL's `RailRack` (View, Patch table, Presets) on fxr's registry, routing and patches |
 | `src/monitor/rack/RackViewport.jsx` | The stage: pan, zoom, snap, `F`, `Z`, `Space` |
 | `src/monitor/rack/ModalSearchModules.jsx` | The `⌘K` module search |
 | `src/monitor/rack/MenuModule.jsx` | The right-click menu on a module |

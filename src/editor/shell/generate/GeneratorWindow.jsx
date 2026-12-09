@@ -4,9 +4,8 @@ import { valueOf } from '../../generate/windows.js'
 import { stillToDataUrl } from '../../lib/stillUpload'
 import { CommitInput } from '../../labs/Params.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
-import WindowFrame from '../windows/WindowFrame.jsx'
 import { mixedLabel } from './ContentScopeAll.jsx'
-import { Button, ColorInputRow, Dropdown, LabeledControl, SettingsDisclosure, Slider, TabsRow, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, Dropdown, LabeledControl, SettingsDisclosure, Slider, TabsRow, ToggleSwitch, Tooltip, WindowFrame } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The generator window (round 3, 1.1): float's ModalSettings (packages/design-editor/src/editor/generate/ModalSettings.jsx,
@@ -91,7 +90,7 @@ function Lights({ value = [], onChange }) {
   return (
     <div className="flex flex-col gap-1">
       <div className={`${LIGHT_COLS} pb-0.5`} aria-hidden>
-        {['X', 'Y', 'Radius', 'Intensity'].map((h) => <span key={h} className="text-help text-muted uppercase">{h}</span>)}
+        {['X', 'Y', 'Radius', 'Intensity'].map((h) => <span key={h} className="text-help text-oq-64 uppercase">{h}</span>)}
         <span />
       </div>
       {value.map((l, i) => (
@@ -147,7 +146,7 @@ function Ramps({ ramps, t }) {
     <div className="flex flex-col gap-1">
       <LabeledControl variant="kolbox" horizontal label="">
         <div className={RAMP_COLS} aria-hidden>
-          {['Value A', 'Curve', 'Value B'].map((h) => <span key={h} className="text-center text-help text-muted uppercase">{h}</span>)}
+          {['Value A', 'Curve', 'Value B'].map((h) => <span key={h} className="text-center text-help text-oq-64 uppercase">{h}</span>)}
         </div>
       </LabeledControl>
       {ramps.map((x) => {
@@ -181,11 +180,11 @@ function Group({ g, t }) {
   const table = ramps.length > 0 && <Ramps ramps={ramps} t={t} />
   const grid = rest.length > 0 && <div className="grid grid-cols-2 gap-x-3 gap-y-2">{rest.map((x) => <Row key={x.id} x={x} t={t} />)}</div>
   return (
-    <section className="mb-5 flex flex-col gap-4 border-b border-border pb-6 last:mb-0 last:border-b-0 last:pb-0" data-group={g.title ?? ''}>
+    <section className="mb-5 flex flex-col gap-4 border-b border-ui-line pb-6 last:mb-0 last:border-b-0 last:pb-0" data-group={g.title ?? ''}>
       {(g.title || g.note) && (
         <header className="flex items-baseline justify-between gap-4">
-          {g.title && <h3 className="text-section text-text">{g.title}</h3>}
-          {g.note && <span className="text-help text-muted">{g.note}</span>}
+          {g.title && <h3 className="text-section text-surface-on-primary">{g.title}</h3>}
+          {g.note && <span className="text-help text-oq-64">{g.note}</span>}
         </header>
       )}
       {grid}{table && <div className={grid ? 'pt-3' : ''}>{table}</div>}
@@ -261,18 +260,18 @@ function PreviewPad({ t }) {
   }
   return (
     <div ref={box} onPointerDown={down} data-preview-pad
-      className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-well bg-ground ${centre || lightsCtl ? 'cursor-crosshair' : ''}`}>
+      className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-well bg-surface-primary ${centre || lightsCtl ? 'cursor-crosshair' : ''}`}>
       <ToolPreview t={t} className="size-full" />
       {(centre || lights.length > 0) && img.w > 0 && (
         <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
           {lightsCtl ? lights.map((l, i) => (
             <g key={i} data-light-handle={i}>
-              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r={Math.max(4, l.radius * img.h)} fill="none" stroke="var(--color-accent)" strokeWidth="1" strokeDasharray="3 3" />
-              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r="4" fill="var(--color-accent)" />
+              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r={Math.max(4, l.radius * img.h)} fill="none" stroke="var(--kol-accent-primary)" strokeWidth="1" strokeDasharray="3 3" />
+              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r="4" fill="var(--kol-accent-primary)" />
             </g>
           )) : centre && (
             <g data-centre-handle>
-              <circle cx={img.x + centre[0] * img.w} cy={img.y + centre[1] * img.h} r="5" fill="none" stroke="var(--color-accent)" strokeWidth="1.5" />
+              <circle cx={img.x + centre[0] * img.w} cy={img.y + centre[1] * img.h} r="5" fill="none" stroke="var(--kol-accent-primary)" strokeWidth="1.5" />
             </g>
           )}
         </svg>
@@ -293,28 +292,28 @@ function Aside({ t, caption, fieldMap, description }) {
   }
   return (
     /* the engine's previews and field map paint with the KOL ink variables: here they read kolbox's */
-    <div className="flex flex-col [--kol-fg-64:var(--color-muted)] [--kol-fg-96:var(--color-text)] [--kol-oq-16:var(--color-field)]" data-preview-column>
+    <div className="flex flex-col [--kol-fg-64:var(--kol-oq-64)] [--kol-fg-96:var(--kol-surface-on-primary)] [--kol-oq-16:var(--kol-ui-field)]" data-preview-column>
       <header className="flex items-baseline justify-between pb-4">
-        <h3 className="text-section text-text">Preview</h3>
-        <span className="text-help text-muted">{t.live ? '●  Live' : '○  Paused'}</span>
+        <h3 className="text-section text-surface-on-primary">Preview</h3>
+        <span className="text-help text-oq-64">{t.live ? '●  Live' : '○  Paused'}</span>
       </header>
       <PreviewPad t={t} />
-      <div className="flex justify-between border-b border-border pt-3 pb-5">
-        <span className="text-help text-muted">{caption}</span>
-        <span className="font-mono text-meta text-muted">512 × 512 px</span>
+      <div className="flex justify-between border-b border-ui-line pt-3 pb-5">
+        <span className="text-help text-oq-64">{caption}</span>
+        <span className="font-mono text-meta text-oq-64">512 × 512 px</span>
       </div>
       {fieldMap && (
         <div className="flex flex-col pt-4" data-field-map>
-          <span className="pb-2 text-help text-muted uppercase">Field map</span>
-          <div className={`h-6.5 rounded-control bg-ground ${centreCtl ? 'cursor-crosshair' : ''}`} style={{ background: fieldMap.background }} role="img" aria-label={`Field map: ${fieldMap.left ?? ''}`} onPointerDown={mapDown} data-field-map-strip />
+          <span className="pb-2 text-help text-oq-64 uppercase">Field map</span>
+          <div className={`h-6.5 rounded-control bg-surface-primary ${centreCtl ? 'cursor-crosshair' : ''}`} style={{ background: fieldMap.background }} role="img" aria-label={`Field map: ${fieldMap.left ?? ''}`} onPointerDown={mapDown} data-field-map-strip />
           <div className="flex justify-between gap-2 pt-2.5">
-            <span className="text-label text-text">{fieldMap.left}</span>
-            <span className="text-help text-muted">{fieldMap.right}</span>
+            <span className="text-label text-surface-on-primary">{fieldMap.left}</span>
+            <span className="text-help text-oq-64">{fieldMap.right}</span>
           </div>
         </div>
       )}
-      {description && <p className="pt-6 text-help text-muted" data-control="Description">{description}</p>}
-      <p className="pt-2 text-help text-muted">Updates as you adjust settings.</p>
+      {description && <p className="pt-6 text-help text-oq-64" data-control="Description">{description}</p>}
+      <p className="pt-2 text-help text-oq-64">Updates as you adjust settings.</p>
     </div>
   )
 }
@@ -441,7 +440,7 @@ export default function GeneratorWindow({ id, onClose }) {
     >
       <div>{simple.map((g, i) => <Group key={`${current.key}-${i}`} g={g} t={tm} />)}</div>
       {advCount > 0 && (
-        <section className={`flex flex-col gap-4 ${simple.length ? 'mt-5 border-t border-border pt-5' : ''}`} data-group="Advanced">
+        <section className={`flex flex-col gap-4 ${simple.length ? 'mt-5 border-t border-ui-line pt-5' : ''}`} data-group="Advanced">
           <SettingsDisclosure label="Advanced" note={`${advCount} more`} open={advOpen} onToggle={(v) => { ADVANCED.set(`${id}:${step}`, v); redraw((n) => n + 1) }}>
             <div className="flex flex-col">{advanced.map((g, i) => <Group key={`${current.key}-adv-${i}`} g={g} t={tm} />)}</div>
           </SettingsDisclosure>

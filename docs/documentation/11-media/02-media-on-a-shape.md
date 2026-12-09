@@ -117,7 +117,7 @@ In a still export a picture is written into the file as data, and a clip is writ
 
 - The photo is a rectangle with an Image or Video paint (`FILL_TYPES`, `layerModel.js`): `{ type: 'image' | 'video', src, srcType, mode, fit, imgX, imgY, imgW, imgH }`. The webcam paint is drawn by `paintSlot.js` (`paintDraws`).
 - `mediaBox` in `build.js` places the picture. Crop sends `kol:enter-crop`; `CanvasArea` opens `CropOverlay`.
-- Clip knobs are in `params/schemas/photo.js`; Labs lists `PHOTO_SCHEMA` in `labs/Effect.jsx`.
+- Clip knobs are in `params/schemas/photo.js`; Labs lists `PHOTO_SCHEMA` through KOL's `EffectBody`, on fxr's `labs/engine.js`.
 - Drawing paths: `FilteredPhotoLayer` and `EngineFilterLayer` in `LayerRenderer.jsx`.
 - The camera stream is `lib/webcam.js`: `ensureWebcam(id)`, `getWebcamStream(id)`, `stopWebcam(id)`; `LayerRenderer` starts and stops it above the drawing path.
 - A dropped picture is resized by `stillUpload.js`. A clip's bytes are in IndexedDB `kol-editor-clips`, store `clips`, keyed by the layer id (`<id>:<slot>` for a stroke or a fill row). `clipStore.js`: `saveClip`, `loadClip`, `deleteClip`, `gcClips`, `hydrateVideoClips`.

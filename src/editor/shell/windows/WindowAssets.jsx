@@ -3,9 +3,7 @@ import {
   bucketOptions, CANVAS_H, CANVAS_W, DEFAULT_BUCKET, isImageType, KOL_LOGO_NATURAL_DIMS, KOL_LOGO_VARIANTS, KolLogo, listMedia,
   mediaSrc, useComposeState,
 } from '../engine.js'
-import WindowPane from './WindowPane.jsx'
-import { ButtonGroup, MediaTile } from '@kolkrabbi/kol-component'
-import NavRow from '../../ui/NavRow.jsx'
+import { ButtonGroup, MediaTile, NavRow, WindowPane } from '@kolkrabbi/kol-component'
 
 /* Assets, as the real AssetsBody (compose/AssetsBody.jsx), in his words "its own window" (Figma plan W7): Logos with
    the list and grid views (list by default), a press inserts the logo as a shape at its natural size in the frame's
@@ -15,7 +13,7 @@ const THUMBS = 12
 const VIEWS = [['list', 'list-bullet', 'List view'], ['grid', 'grid', 'Grid view']]
 const Title = ({ children, actions }) => (
   <div className="flex h-6 items-center justify-between">
-    <h3 className="text-section text-text">{children}</h3>
+    <h3 className="text-section text-surface-on-primary">{children}</h3>
     {actions}
   </div>
 )
@@ -35,7 +33,7 @@ function ImageThumbs() {
   return (
     <section className="flex flex-col gap-2" data-assets-images>
       <Title>Images</Title>
-      {state.status === 'loading' ? <p className="text-help text-muted">Loading…</p> : (
+      {state.status === 'loading' ? <p className="text-help text-oq-64">Loading…</p> : (
         <div className="grid grid-cols-3 gap-2">
           {state.items.map((o) => (
             <MediaTile variant="pick" key={o.key} onClick={() => addLayer('photo', { src: mediaSrc(o.key, state.bucket), fit: 'cover' })}
@@ -54,7 +52,7 @@ export default function WindowAssets({ onClose }) {
     const dims = KOL_LOGO_NATURAL_DIMS[variant] ?? { w: 320, h: 320 }
     addLayer('shape', { variant, x: (CANVAS_W - dims.w) / 2, y: (CANVAS_H - dims.h) / 2, w: dims.w, h: dims.h })
   }
-  const logo = (variant, cls) => <span className={`block text-text ${cls}`}><KolLogo variant={variant} className="block h-full w-full" /></span>
+  const logo = (variant, cls) => <span className={`block text-surface-on-primary ${cls}`}><KolLogo variant={variant} className="block h-full w-full" /></span>
   return (
     <WindowPane title="Assets" name="assets" onClose={onClose}>
       <section className="flex flex-col gap-2" data-assets-logos>
@@ -63,7 +61,7 @@ export default function WindowAssets({ onClose }) {
           <div className="grid grid-cols-2 gap-2">
             {KOL_LOGO_VARIANTS.map((v) => (
               <MediaTile variant="pick" key={v} onClick={() => insertLogo(v)}
-                preview={<span className="flex size-full bg-field p-3">{logo(v, 'h-full w-full')}</span>} name={v} />
+                preview={<span className="flex size-full bg-ui-field p-3">{logo(v, 'h-full w-full')}</span>} name={v} />
             ))}
           </div>
         ) : (

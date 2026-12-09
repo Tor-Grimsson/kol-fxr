@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Input, MediaTile } from '@kolkrabbi/kol-component'
-import WindowPane from '../editor/shell/windows/WindowPane.jsx'
+import { Input, MediaTile, WindowPane } from '@kolkrabbi/kol-component'
 
 /* FROM THE LIBRARY… (plan 73 4.2, LogoShapesReorganized): the 151 marks of the reorganized canvas's svg-library.js
    (flow, piano, pshape, radial), copied as they are into public/tune/svg-library.json. Fetched the first time the
@@ -21,8 +20,8 @@ export default function LibraryPicker({ onPick, onClose }) {
   return (
     <WindowPane title="Library" name="tune-library" onClose={onClose}>
       <Input variant="kolbox" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
-      {failed ? <p className="text-help text-muted">The library could not be read.</p>
-        : !lib ? <p className="text-help text-muted">Loading…</p>
+      {failed ? <p className="text-help text-oq-64">The library could not be read.</p>
+        : !lib ? <p className="text-help text-oq-64">Loading…</p>
           : (
             <div className="grid grid-cols-3 gap-2" data-library-tiles>
               {names.map((n) => (

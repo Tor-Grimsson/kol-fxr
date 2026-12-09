@@ -21,7 +21,7 @@ sources:
   - src/editor/files/openFile.js
   - src/editor/library/UrlIntents.jsx
   - src/editor/files/Autosave.jsx
-  - src/editor/shell/CanvasView.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx
   - src/editor/files/useFileVerbs.js
   - src/typelab/canvas/Canvas.jsx
   - src/typelab/TypeScreen.jsx

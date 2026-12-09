@@ -193,4 +193,4 @@ A saved file carries `layerModel` 3. A model 3 file opens as it is; a heal pass 
 | `src/editor/compose/state.jsx` | `addLayer` (turns picture, clip, pattern, generator requests into the filled rectangle), `layerTypes`, load seams |
 | `src/editor/compose/labels.js` | Type labels and shape kind labels |
 | `src/editor/compose/paintSlot.js` | The four places a paint can sit |
-| `src/editor/shell/layers/LayersList.jsx` | The Layers tree |
+| `src/editor/shell/layers/LayersList.jsx` | The Layers tree; each row is kol-component's `LayerRow`, given the layer, the selection, the hover and the drag |

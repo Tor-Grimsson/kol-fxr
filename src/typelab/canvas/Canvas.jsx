@@ -173,7 +173,7 @@ export default function Canvas({
       style={{ cursor: tool === 'type' ? 'text' : 'default' }}
       onClick={() => picking && edited != null && onPick(null)}
     >
-      <svg width={size.w} height={size.h} className="block text-text">
+      <svg width={size.w} height={size.h} className="block text-surface-on-primary">
         <defs>
           {/* two levels (plan 06, 2.3): a minor line every 50 units, a major line every 250 */}
           {/* plan 73 5.1: the grid's lines are Frame lines, the style's one grey, the minor at a quarter of it and the major
@@ -408,7 +408,7 @@ export default function Canvas({
         {caretPos && (() => {
           const [x, y0] = S(caretPos.x, caretPos.y + params.ascender)
           const [, y1] = S(0, caretPos.y + params.descender)
-          return <line data-control="caret" data-caret x1={x} x2={x} y1={y0} y2={y1} stroke="var(--color-text)" strokeWidth="2">
+          return <line data-control="caret" data-caret x1={x} x2={x} y1={y0} y2={y1} stroke="var(--kol-surface-on-primary)" strokeWidth="2">
             <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1s" repeatCount="indefinite" />
           </line>
         })()}

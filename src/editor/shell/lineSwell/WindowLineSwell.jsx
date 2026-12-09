@@ -1,35 +1,10 @@
-import { useState } from 'react'
-import { DividerLabel, Input, MediaTile, PopoverPanel } from '@kolkrabbi/kol-component'
+import { WindowLineSwell as KolWindowLineSwell } from '@kolkrabbi/kol-component'
 import { SPEC } from '../../../generate/lineSwell/index.js'
 import LineSwellPicture from './LineSwellPicture.jsx'
 
-/* Effects › Line Swell: the picker docked beside the rail, its top on the anchor (the Effects row), as the shader
-   effects picker (ui/PopoverEffects.jsx): title and close, a search that filters by name, a rule per group, the tiles two
-   across with the name under each, each the form drawn by the board engine at that tile's values. The canvas stays
-   clear and live. onPick(tile). */
+/* Effects › Line Swell is KOL's `WindowLineSwell` (kol-component 0.423.0): the sheet's tiles, each drawn by the board engine
+   at its values (LineSwellPicture). fxr's window is in `_local/retired/102-fxr-48-to-kol/`. */
+const picture = (t) => <LineSwellPicture form={t.form} values={t.values} />
 export default function WindowLineSwell({ anchor, onPick, onClose }) {
-  const [q, setQ] = useState('')
-  const shown = SPEC.tiles
-    .map((g) => ({ ...g, items: g.items.filter((t) => t.label.toLowerCase().includes(q.trim().toLowerCase())) }))
-    .filter((g) => g.items.length)
-  return (
-    <PopoverPanel variant="kolbox" anchor={anchor} open onClose={onClose} title="Line Swell" aria-label="Line Swell" className="max-h-120">
-      <div className="sticky top-0 z-10 bg-panel px-4 pb-2">
-        <Input variant="kolbox" iconLeft="search" aria-label="Search Line Swell" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} autoFocus />
-      </div>
-      <div className="flex flex-col gap-3 px-4 pb-4" data-line-swell-picker>
-        {shown.map((g) => (
-          <section key={g.group} className="flex flex-col gap-2" aria-label={g.group}>
-            <DividerLabel>{g.group}</DividerLabel>
-            <div className="grid grid-cols-2 gap-2">
-              {g.items.map((t) => (
-                <MediaTile variant="pick" key={t.id} aspect="3/2" data-tile={t.id} onClick={() => onPick(t)}
-                  preview={<LineSwellPicture form={t.form} values={t.values} />} name={t.label} />
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-    </PopoverPanel>
-  )
+  return <KolWindowLineSwell anchor={anchor} groups={SPEC.tiles} picture={picture} onPick={onPick} onClose={onClose} />
 }

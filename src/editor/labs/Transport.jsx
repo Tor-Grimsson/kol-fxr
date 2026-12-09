@@ -1,7 +1,7 @@
+import { AppFloatNav } from '@kolkrabbi/kol-shell'
 import { transport, useComposeState, useTransport } from './engine.js'
 import { labsAction } from '../ui/MenuMain.jsx'
 import { ToolRailSlot } from '@kolkrabbi/kol-component'
-import AppFloatNav from '../nav/Transport.jsx'
 import { useMediaQuery } from '@kolkrabbi/kol-component'
 
 /* The engine's clock as kolbox's parts read it: the position in the loop in seconds, the loop's length and the loop
@@ -26,7 +26,7 @@ export default function LabsTransport({ railsHidden = false, onRails }) {
   const { canUndo, canRedo } = useComposeState()
   const phone = useMediaQuery('(max-width: 767px)')
   return (
-    <AppFloatNav variant="kolbox" transport
+    <AppFloatNav variant="toolbar"
       playing={c.playing}
       time={c.time}
       loop={c.loop}

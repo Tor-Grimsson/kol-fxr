@@ -11,7 +11,6 @@ aliases:
   - deck-notes
 sources:
   - src/deck/DeckScreen.jsx
-  - src/editor/app/RailResize.jsx
   - src/editor/kolbox.css
 related:
   - "[[INDEX|Decks]]"
@@ -32,6 +31,6 @@ related:
 
 | File | Holds |
 |---|---|
-| `src/deck/DeckScreen.jsx` | `NotesBlock` |
-| `src/editor/app/RailResize.jsx` | `useRailResize(token, 'bottom')`: the handle on the top edge |
+| `src/deck/DeckScreen.jsx` | The notes' value and their drag (`useRailResize('kol-kolbox-notes')`); KOL's `DeckScreenChrome` draws the block |
+| KOL's `RailResize` (kol-component) | `useRailResize(token, 'bottom')`: the handle on the top edge |
 | `src/editor/kolbox.css` | `--kol-kolbox-notes-h`, `-snap`, `-step` |

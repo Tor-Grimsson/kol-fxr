@@ -1,5 +1,5 @@
 import { GROUPS, presetsInGroup, isToolPreset } from '../../loops/registry'
-import { stepFromPreset } from './StepPicker'
+import { stepFromPreset } from './steps.js'
 import { resetMorph } from './morphStore'
 import { transport } from '../params/transport'
 import { navigateTo } from '../mode'

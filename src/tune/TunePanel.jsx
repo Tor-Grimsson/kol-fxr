@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
-import { LabeledControl, MediaTile, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { LabeledControl, LabeledControlSection, MediaTile, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { inksOf } from './inks.js'
-import LabeledControlSection from '../editor/nav/LabeledControlSection.jsx'
 import { systemHelp, systemMeasures, systemSeeds, systemSpec, tunerAdvancedSpec, tunerDefaults, tunerPresets } from './engine/index.js'
 import RailTweaks from '../editor/ui/RailTweaks.jsx'
 
@@ -95,8 +94,8 @@ export const systemWrite = (s, k, v) => {
 
 /* his board's note: the key for the form alone */
 export const PeekHint = () => (
-  <LabeledControlSection variant="kolbox">
-    <p className="text-help text-muted" data-peek-hint>H switches to the mark alone and back.</p>
+  <LabeledControlSection variant="editor">
+    <p className="text-help text-oq-64" data-peek-hint>H switches to the mark alone and back.</p>
   </LabeledControlSection>
 )
 
@@ -106,7 +105,7 @@ export function SystemRolls({ values, onPick }) {
   const value = values.random, inks = inksOf(values) ?? inksOf({ palette: 'ink on paper' })
   const items = useMemo(() => (seeds ??= systemSeeds({ construction: false, math: false, fill: 'ink' })), [])
   return (
-    <LabeledControlSection variant="kolbox" label="Systems, 24 rolls">
+    <LabeledControlSection variant="editor" label="Systems, 24 rolls">
       <div className="grid grid-cols-2 gap-2" data-system-rolls>
         {items.map((it, i) => (
           <MediaTile variant="pick" key={it.label} aspect="3/2" aria-label={it.label} selected={value === i + 1} onClick={() => onPick(i + 1)}
@@ -135,7 +134,7 @@ export function TunerPanel({ values, onChange, onReset, advanced, onAdvanced }) 
     <>
       <RailTweaks spec={TUNER_PANEL} keys={advanced ? null : SIMPLE} values={shownBoard(advanced ? shownTuner(values) : values)} labels={BOARD_LABELS}
         onChange={(k, x) => (k === 'reset' ? onReset() : onChange(k, keptBoard(k, x)))} />
-      <LabeledControlSection variant="kolbox">
+      <LabeledControlSection variant="editor">
         <LabeledControl variant="kolbox" horizontal label="advanced">
           <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label="advanced" checked={!!advanced} onChange={onAdvanced} /></span>
         </LabeledControl>

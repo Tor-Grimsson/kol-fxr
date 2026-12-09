@@ -1,5 +1,4 @@
-import { ButtonGroup, FieldPair } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { ButtonGroup, FieldPair, LabeledControlSection } from '@kolkrabbi/kol-component'
 import { AlignmentRow } from './Sections.jsx'
 import { Field } from './parts.jsx'
 import { normalizePathRings } from '../../compose/path-math.js'
@@ -59,7 +58,7 @@ export default function VectorSection({ layer, sel, edit }) {
   const r = (v) => Math.round(v * 100) / 100
   return (
     <div className="contents" data-vector-section>
-    <LabeledControlSection variant="kolbox" label="Vector">
+    <LabeledControlSection variant="editor" label="Vector">
       <AlignmentRow onAlign={picked.length >= 2 ? align : undefined} reason="Select two or more nodes" />
       <FieldPair variant="kolbox"
         first={<Field lead="X" aria-label="Node X" {...(one ? { value: r(layer.x + one.x) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => setAxis('x', n)} />}

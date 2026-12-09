@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { ButtonGroup, FieldPair, Menu, OriginPicker } from '@kolkrabbi/kol-component'
-import LabeledControlSection from '../../nav/LabeledControlSection.jsx'
+import { ButtonGroup, FieldPair, LabeledControlSection, Menu, OriginPicker } from '@kolkrabbi/kol-component'
 import { autoLayoutOf } from '../../compose/autoLayout.js'
 import { Act, Field, ModeField } from './parts.jsx'
 import { SizeRow } from './Sections.jsx'
@@ -38,7 +37,7 @@ export function AutoLayoutSection({ frame, edit, size, children }) {
     : <Act icon="layer-autolayout" label="Add auto layout" onClick={() => window.dispatchEvent(new CustomEvent('kol:command', { detail: { id: 'auto-layout' } }))} />
   return (
     <div className="contents" data-auto-layout-section={al ? 'on' : 'off'}>
-      <LabeledControlSection variant="kolbox" label="Auto layout" end={end}>
+      <LabeledControlSection variant="editor" label="Auto layout" end={end}>
         {al && (<>
           <FieldPair variant="kolbox" span
             first={<ButtonGroup layout="joined" variant="kolbox" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
