@@ -1,9 +1,10 @@
-// PatchCableOverlay — SVG catenary patch cables between jacks
+// PatchCableOverlay — the patch cables between jacks. The drawing (catenary, strokes, shadow, hit stroke) is KOL's
+// `PatchCableOverlay` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.3); the routing, the jack measuring,
+// the pointer and the Shift key stay here.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { PatchCableOverlay as KolPatchCableOverlay } from '@kolkrabbi/kol-hardware'
 import { usePatchRouting } from '../../hooks/usePatchRouting.jsx'
-
-const WIRE_COLOR = 'var(--kol-ctl-cable)'
 
 function getJackCenter(element, container) {
   if (!element || !container) return null
@@ -21,21 +22,8 @@ function getJackCenter(element, container) {
   }
 }
 
-function catenaryPath(x1, y1, x2, y2) {
-  const dx = x2 - x1
-  const dy = y2 - y1
-  const dist = Math.sqrt(dx * dx + dy * dy)
-  const sag = 30 + dist * 0.12
-  const cp1x = x1 + dx * 0.3
-  const cp1y = Math.max(y1, y2) + sag
-  const cp2x = x2 - dx * 0.3
-  const cp2y = Math.max(y1, y2) + sag
-  return `M${x1},${y1} C${cp1x},${cp1y} ${cp2x},${cp2y} ${x2},${y2}`
-}
-
 export default function PatchCableOverlay({ containerRef, cableVisibility = 'on', cableLocked = false, onCableUnlock }) {
   const routing = usePatchRouting()
-  const svgRef = useRef(null)
   const [mousePos, setMousePos] = useState(null)
   const [, forceUpdate] = useState(0)
   const [altDown, setAltDown] = useState(false)
@@ -89,82 +77,31 @@ export default function PatchCableOverlay({ containerRef, cableVisibility = 'on'
   const { connections, pendingOutput, jackRefs } = routing
   const container = containerRef?.current
 
-  const cables = connections.map((conn, i) => {
-    const fromEl = jackRefs.current[`${conn.fromModuleId}:out:${conn.fromPort}`]
-    const toEl = jackRefs.current[`${conn.toModuleId}:in:${conn.toPort}`]
-    const from = getJackCenter(fromEl, container)
-    const to = getJackCenter(toEl, container)
-    if (!from || !to) return null
-    return { path: catenaryPath(from.x, from.y, to.x, to.y), color: WIRE_COLOR, conn }
+  const cables = connections.map((conn) => {
+    const from = getJackCenter(jackRefs.current[`${conn.fromModuleId}:out:${conn.fromPort}`], container)
+    const to = getJackCenter(jackRefs.current[`${conn.toModuleId}:in:${conn.toPort}`], container)
+    return from && to ? { from, to, conn } : null
   }).filter(Boolean)
 
-  let pendingCable = null
-  if (pendingOutput && mousePos) {
-    const fromEl = jackRefs.current[`${pendingOutput.moduleId}:out:${pendingOutput.port}`]
-    const from = getJackCenter(fromEl, container)
-    if (from) {
-      pendingCable = catenaryPath(from.x, from.y, mousePos.x, mousePos.y)
-    }
+  let pending = null
+  if (!cableLocked && pendingOutput && mousePos) {
+    const from = getJackCenter(jackRefs.current[`${pendingOutput.moduleId}:out:${pendingOutput.port}`], container)
+    if (from) pending = { from, to: mousePos }
   }
 
-  const svgWidth = container ? container.scrollWidth : '100%'
-  const svgHeight = container ? container.clientHeight : '100%'
-
   return (
-    <svg
-      ref={svgRef}
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: svgWidth,
-        height: svgHeight,
-        pointerEvents: altDown ? 'auto' : 'none',
-        overflow: 'visible',
-        zIndex: altDown ? 50 : 10,
-      }}
-    >
-      <defs>
-        <filter id="vm-cable-shadow">
-          <feDropShadow dx="0" dy="1" stdDeviation="2" floodColor="rgba(0,0,0,0.4)" />
-        </filter>
-      </defs>
-
-      {cables.map((cable, i) => {
-        const isHovered = hoveredCable === i
-        const visible = cableVisibility !== 'off' || isHovered
-        const opacity = isHovered ? 1 : cableVisibility === 'trans' ? 0.2 : cableVisibility === 'off' ? 0 : 1
-        return (
-          <g key={i} opacity={visible ? opacity : 0}>
-            {/* Hit area — fat invisible stroke */}
-            <path
-              d={cable.path}
-              fill="none"
-              stroke="transparent"
-              strokeWidth="20"
-              strokeLinecap="round"
-              style={{ cursor: altDown ? 'pointer' : 'default', pointerEvents: altDown ? 'stroke' : 'none' }}
-              onMouseEnter={altDown ? () => setHoveredCable(i) : undefined}
-              onMouseLeave={() => setHoveredCable(null)}
-              onClick={altDown ? (e) => {
-                e.stopPropagation()
-                if (cableLocked && onCableUnlock) onCableUnlock()
-              } : undefined}
-              onDoubleClick={altDown ? (e) => {
-                e.stopPropagation()
-                routing?.removeConnection(cable.conn.toModuleId, cable.conn.toPort)
-              } : undefined}
-            />
-            {/* Visible cable */}
-            <path d={cable.path} fill="none" style={{ stroke: 'var(--kol-ctl-hw-shade)' }} strokeWidth="4" strokeLinecap="round" />
-            <path d={cable.path} fill="none" style={{ stroke: isHovered ? 'var(--kol-color-ab-white)' : cable.color }} strokeWidth="2.5" strokeLinecap="round" filter="url(#vm-cable-shadow)" />
-          </g>
-        )
-      })}
-
-      {!cableLocked && pendingCable && (
-        <path d={pendingCable} fill="none" style={{ stroke: 'color-mix(in srgb, var(--kol-ctl-led-red) 40%, transparent)' }} strokeWidth="2" strokeLinecap="round" strokeDasharray="6,4" />
-      )}
-    </svg>
+    <KolPatchCableOverlay
+      cables={cables}
+      pending={pending}
+      width={container ? container.scrollWidth : '100%'}
+      height={container ? container.clientHeight : '100%'}
+      visibility={cableVisibility}
+      interactive={altDown}
+      hovered={hoveredCable}
+      onCableEnter={setHoveredCable}
+      onCableLeave={() => setHoveredCable(null)}
+      onCableClick={(i, e) => { e.stopPropagation(); if (cableLocked && onCableUnlock) onCableUnlock() }}
+      onCableDoubleClick={(i, e) => { e.stopPropagation(); routing?.removeConnection(cables[i].conn.toModuleId, cables[i].conn.toPort) }}
+    />
   )
 }

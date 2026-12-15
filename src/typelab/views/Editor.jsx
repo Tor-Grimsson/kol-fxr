@@ -14,7 +14,7 @@ import { accent, accentTint, ANCHOR, MARK_FILL, diamond, PEN_NODE } from '../can
 import { NAME, NAME_FILL } from '../canvas/names.js'
 /* plan 91 12.16: the dock's Lasso, Pencil, Knife, Rotate, Scale, Hand, Zoom and Measurement, and the origin placed by hand */
 import { useLetterTool } from '../letterTool.jsx'
-import { Dimension, Form, FrameLine } from '../../construction/index.jsx'
+import { ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine } from '@kolkrabbi/kol-component'
 
 const LINES = [['ascender', 'Ascender'], ['capHeight', 'Cap height'], ['xHeight', 'x-height'], ['baseline', 'Baseline'], ['descender', 'Descender']]
 /* a rectangle (4 corners) or an ellipse (4 smooth nodes) between two points, in whole units */
@@ -350,8 +350,8 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
                 <FrameLine x1={inWord ? t.x : 0} y1={y} x2={inWord ? t.x + adv * t.z : size.w} y2={y} />
                 {/* plan 91 12.10: named at the line's right end in the line's own colour, as Glyphs names them */}
                 {inWord
-                  ? <text data-mark="frame" data-line-name={k} x={t.x + adv * t.z + 8} y={y + 3.5} textAnchor="start" style={NAME} fill="var(--color-construction-line)">{label} {lineY(k)}</text>
-                  : <text data-mark="frame" data-line-name={k} x={size.w - 12} y={y - 6} textAnchor="end" style={NAME} fill="var(--color-construction-line)">{label} {lineY(k)}</text>}
+                  ? <text data-mark="frame" data-line-name={k} x={t.x + adv * t.z + 8} y={y + 3.5} textAnchor="start" style={NAME} fill="var(--kol-construction-line)">{label} {lineY(k)}</text>
+                  : <text data-mark="frame" data-line-name={k} x={size.w - 12} y={y - 6} textAnchor="end" style={NAME} fill="var(--kol-construction-line)">{label} {lineY(k)}</text>}
               </g>
             )
           })}
@@ -375,13 +375,13 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
             {empty && ch && <FrameLine data-empty-box d={`M${params.sidebearing} 0H${adv - params.sidebearing}V${params.xHeight}H${params.sidebearing}Z`} />}
             {stroke ? <>
               {/* A STROKE (plan 91 12.6, as Glyphs draws a stroked path): the ink, its edge a plain thin line with no points */}
-              <Form d={inkNow?.d ?? ''} transform={inkNow?.dx ? `translate(${inkNow.dx} 0)` : undefined} fillOpacity={0.12} stroke="var(--color-construction-form)" strokeWidth={0.75} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-ink pointerEvents="none" visibility={lt.inkHidden ? 'hidden' : undefined} />
+              <Form d={inkNow?.d ?? ''} transform={inkNow?.dx ? `translate(${inkNow.dx} 0)` : undefined} fillOpacity={0.12} stroke="var(--kol-construction-form)" strokeWidth={0.75} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-ink pointerEvents="none" visibility={lt.inkHidden ? 'hidden' : undefined} />
               {/* the centre lines, the live line the points sit on */}
               {shown.map((c, ci) => c.length > 1 && <path key={`s${ci}`} data-centre-line={ci} d={isOpen(c) ? openD(c) : contourToD(c)} fill="none" stroke={accent} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
             </> : <>
-              <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={0.12} stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline visibility={lt.inkHidden ? 'hidden' : undefined} />
+              <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={0.12} stroke="var(--kol-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline visibility={lt.inkHidden ? 'hidden' : undefined} />
               {/* an open path is a line, never filled (plan 83) */}
-              {shown.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--color-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />)}
+              {shown.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--kol-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />)}
             </>}
             {penD && <path data-control="pen" d={penD} fill="none" stroke={accent} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" data-pen />}
           </g>
@@ -438,7 +438,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
           </div>
         )
       })()}
-      <Menu variant="kolbox" aria-label="Node" anchor={menu ? { x: menu.x, y: menu.y } : null} open={!!menu} onClose={() => setMenu(null)} onSelect={runRow}
+      <Menu aria-label="Node" anchor={menu ? { x: menu.x, y: menu.y } : null} open={!!menu} onClose={() => setMenu(null)} onSelect={runRow}
         groups={[menuRows.map(({ id, label, disabled }) => ({ id, label, disabled }))]} />
     </div>
   )

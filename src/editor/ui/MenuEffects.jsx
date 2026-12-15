@@ -24,5 +24,5 @@ export const EFFECT_GROUPS = [
 
 export default function MenuEffects({ anchor, open, onClose, onSelect, groups = EFFECT_GROUPS }) {
   /* 202 wide, the file's MenuEffects (W9 9.1); no KOL size sits at 202 */
-  return <Menu variant="kolbox" aria-label="Add effect" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => onSelect?.(row)} groups={groups} panelClassName="w-[202px]" />
+  return <Menu aria-label="Add effect" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => onSelect?.(row)} groups={groups} panelClassName="w-[202px]" />
 }

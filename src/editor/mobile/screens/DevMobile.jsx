@@ -53,7 +53,7 @@ export default function DevMobile() {
         <Button size="lg" tone="inverted" className="w-[350px]">Sign in</Button>
         <Button size="lg" variant="bare" className="w-[350px]">Sign up</Button>
         <Button size="lg" variant="accent" className="w-[312px]">Got it</Button>
-        <Button size="lg" tone="grey">Done</Button>
+        <Button size="lg" tone="primary">Done</Button>
       </Part>
       <Part name="Button iconOnly, radius full" className="flex gap-4 px-4">
         <Button iconOnly="plus" iconSize={20} radius="full" aria-label="Create" className="size-11" />

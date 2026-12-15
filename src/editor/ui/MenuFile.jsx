@@ -12,5 +12,5 @@ export const FILE_GROUPS = [
 ]
 
 export default function MenuFile({ anchor, open, onClose, onSelect, groups = FILE_GROUPS }) {
-  return <Menu variant="kolbox" aria-label="File" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => { row.run?.(); onSelect?.(row.label) }} groups={groups} />
+  return <Menu aria-label="File" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => { row.run?.(); onSelect?.(row.label) }} groups={groups} />
 }

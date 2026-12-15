@@ -20,7 +20,7 @@ related:
   - "[[09-booleans-groups-and-masks|booleans, groups and masks]]"
 sources:
   - src/editor/compose/CanvasArea.jsx
-  - src/editor/compose/SelectionOverlay.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/SelectionOverlay.jsx
   - src/editor/compose/snap.js
   - src/editor/compose/clipboard.js
   - src/editor/shell/layers/LayerMenu.jsx
@@ -102,7 +102,7 @@ The one menu host is `LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`.
 | File | What it holds |
 |---|---|
 | `src/editor/compose/CanvasArea.jsx` | The pointer router, marquee, nudge, delete, the key handler |
-| `src/editor/compose/SelectionOverlay.jsx` | The selection box and handles |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/SelectionOverlay.jsx` | The selection box and handles |
 | `src/editor/compose/snap.js` | Snap targets and the 6 px threshold |
 | `src/editor/compose/clipboard.js` | The in-app clipboard |
 | `src/editor/shell/layers/LayerMenu.jsx` | `useRows` (every row), `LayerMenuHost`, Copy and Paste properties, Copy as SVG |

@@ -7,31 +7,14 @@ import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleRingMod } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function RingModPanel({ depth, enabled, onToggle, bypass, onBypass, onDepthChange, id, aConnected, aRef, bConnected, bRef, depthCvConn, depthCvRef, outRef }) {
+function RingModPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Ring" enabled={enabled} onToggle={onToggle} u={1} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'center', height: '100%', gap: 8,
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="depthCV" moduleId={id} active={depthCvConn} signalRef={depthCvRef} size="sm" />
-          <Knob value={depth} onChange={onDepthChange} label="depth" variant="row-right" />
-        </div>
-        <Divider />
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-          <LabeledJack type="in" port="a" moduleId={id} active={aConnected} signalRef={aRef} label="a" />
-          <LabeledJack type="in" port="b" moduleId={id} active={bConnected} signalRef={bRef} label="b" />
-          <Divider variant="vertical" height="fill" className="py-1.5" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleRingMod {...face} {...KIT} />
     </Module>
   )
 }

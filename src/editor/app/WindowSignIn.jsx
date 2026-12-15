@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Button, Input, Link, ModalDialog } from '@kolkrabbi/kol-component'
+import { WindowSignIn as KolWindowSignIn } from '@kolkrabbi/kol-shell'
 import { getLibraryApi, signInLibrary, signUpLibrary, requestInvite, UnauthorizedError } from '../library/libraryApi'
 
-/* SIGN IN, in the kolbox look (plan 56 2.2, 2026-11-27): the window over the screen replaces fxr's old /signin and /join
+/* SIGN IN (plan 56 2.2, 2026-11-27; the window is KOL's WindowSignIn since kol-ds-ui plan-2026-12-09-fxr-forks-home 3.16): the window over the screen replaces fxr's old /signin and /join
    pages. Three sides, the old pages' words kept: Sign in (email, password), Create account (an invite link's `?invite=`:
    name, email, password twice), Request an invite (name, email). With no account server named (VITE_FXR_API unset) the
    window says so, as before. */
@@ -51,62 +51,23 @@ export default function WindowSignIn({ onClose: close, start }) {
   const invite = inviteInUrl()
   /* `start` 'up': the sign-up side, Create account from an invite link, else Request an invite (plan 63 6.2) */
   const [side, setSide] = useState(invite ? 'join' : start === 'up' || new URLSearchParams(window.location.search).get('signin') === 'join' ? 'request' : 'in')
-  const [vals, setVals] = useState({})
-  const [error, setError] = useState('')
   const [done, setDone] = useState('')
-  const [busy, setBusy] = useState(false)
   const s = SIDES[side]
-  const go = (next) => { setSide(next); setError(''); setDone('') }
+  const go = (next) => { setSide(next); setDone('') }
 
-  const submit = async (e) => {
-    e.preventDefault()
-    const v = Object.fromEntries(s.fields.map((f) => [f.id, vals[f.id] ?? '']))
-    const bad = s.check?.(v)
-    if (bad) { setError(bad); return }
-    setBusy(true); setError('')
+  if (!getLibraryApi()) return <KolWindowSignIn title="Sign in" notice="Accounts are not configured on this build." onClose={onClose} />
+
+  const submit = async (v) => {
     try {
       if (side === 'in') { await signInLibrary({ email: v.email.trim(), password: v.password }); onClose() }
       else if (side === 'join') { await signUpLibrary({ invite, name: v.name, email: v.email.trim(), password: v.password }); onClose() }
       else { await requestInvite({ name: v.name, email: v.email.trim() }); setDone('Request sent.') }
     } catch (err) {
-      setError(err instanceof UnauthorizedError ? 'Wrong email or password.' : err.message)
-    } finally { setBusy(false) }
+      throw err instanceof UnauthorizedError ? new Error('Wrong email or password.') : err
+    }
   }
-
-  if (!getLibraryApi()) {
-    return (
-      <ModalDialog variant="kolbox" open movable="sign-in" onClose={onClose} title="Sign in"
-        footer={<><span className="flex-1" /><Button variant="kolbox" tone="primary" onClick={onClose}>OK</Button></>}>
-        <div className="flex flex-col gap-3 px-4 pb-4" data-window="sign-in">
-          <p className="text-help text-oq-64">Accounts are not configured on this build.</p>
-        </div>
-      </ModalDialog>
-    )
-  }
-
   return (
-    <ModalDialog variant="kolbox" open movable="sign-in" onClose={onClose} title={s.title}
-      footer={(
-        <>
-          <span className="flex-1" />
-          <Button variant="kolbox" onClick={onClose}>Cancel</Button>
-          <Button variant="kolbox" tone="primary" type="submit" form="kolbox-sign-in" disabled={busy}>{s.ok}</Button>
-        </>
-      )}>
-      <form id="kolbox-sign-in" onSubmit={submit} className="flex flex-col gap-2 px-4 pb-4" data-window="sign-in" data-side={side}>
-        {s.fields.map((f, i) => (
-          /* md is the text field (sans; sm is the mono number field); the rail preset gives the 8 at the sides */
-          <Input variant="kolbox" size="md" preset="rail" key={`${side}-${f.id}`} aria-label={f.placeholder} placeholder={f.placeholder} type={f.type ?? 'text'}
-            autoComplete={f.autoComplete} autoFocus={i === 0} value={vals[f.id] ?? ''}
-            onChange={(e) => setVals((o) => ({ ...o, [f.id]: e.target.value }))} />
-        ))}
-        {error && <p className="text-help text-ui-error" role="alert">{error}</p>}
-        {done && <p className="text-help text-oq-64">{done}</p>}
-        <p className="text-help text-oq-64">
-          {s.foot.text}{' '}
-          <Link onClick={() => go(s.foot.to(invite))}>{s.foot.link}</Link>
-        </p>
-      </form>
-    </ModalDialog>
+    <KolWindowSignIn side={side} title={s.title} fields={s.fields} okLabel={s.ok} check={s.check} done={done} onSubmit={submit}
+      footer={{ text: s.foot.text, link: s.foot.link, onPress: () => go(s.foot.to(invite)) }} onClose={onClose} />
   )
 }

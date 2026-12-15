@@ -14,7 +14,7 @@ import { Button, ModalShell } from '@kolkrabbi/kol-component'
 const MEDIA_DOORS = new Set(['sec:effects'])
 
 const Row = ({ icon, label, tone = 'secondary', onClick }) => (
-  <Button variant="kolbox" tone={tone} className="w-full justify-between!" iconLeft={icon} onClick={onClick}>
+  <Button tone={tone} className="w-full justify-between!" iconLeft={icon} onClick={onClick}>
     {label}
     <Icon name={icon} />
   </Button>
@@ -36,7 +36,7 @@ export default function LabsStartPicker({ rows, initialOpen = null, hasMedia = t
   }, [])
   return createPortal(
     <div ref={ref} data-kolbox-overlay="modal" className="fixed inset-0 z-50 flex items-center justify-center bg-(--kol-fg-ab-24)" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
-      <ModalShell variant="kolbox" title={section ? section.label : 'Labs'} width="var(--spacing-modal)" aria-modal="true" data-labs-start-picker="">
+      <ModalShell title={section ? section.label : 'Labs'} width="var(--spacing-modal)" aria-modal="true" data-labs-start-picker="">
         <div className="flex flex-col gap-2 px-4 pb-4">
           {list.map((row) => (
             <Row

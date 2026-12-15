@@ -23,10 +23,10 @@ covers:
   - image placement and width
   - the Fonts window
 sources:
-  - src/writer/Rich.jsx
-  - src/writer/Media.jsx
-  - src/writer/writer.css
-  - src/writer/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Media.jsx
+  - node_modules/@kolkrabbi/kol-folio/kol-folio.css
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
 ---
 
 # Text
@@ -86,7 +86,7 @@ Rows that are not on the tool row, or that wrap out of it, are in the Format and
 
 ## Headings and body
 
-A paragraph style is the block's tag, so it survives a save and an export. Body, Heading 1 to 4 are drawn by the one styleset `.write-type`, which Markdown's preview shares.
+A paragraph style is the block's tag, so it survives a save and an export. Body, Heading 1 to 4 are drawn by the one styleset `.kol-folio-write`, which Markdown's preview shares.
 
 | Style | Tag | Size | Weight |
 |---|---|---|---|
@@ -182,16 +182,16 @@ Format › Make Plain Text (`⇧⌘T`) turns a Text document into plain text, an
 
 ### Detail moved from the text
 
-- The tool row is `toolbar` in `src/writer/Rich.jsx`.
-- The paragraph styleset `.write-type` is in `src/writer/writer.css`.
-- The Google family list is `src/writer/google-fonts.json`.
+- The tool row is `toolbar` in `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx`.
+- The paragraph styleset `.kol-folio-write` is in `node_modules/@kolkrabbi/kol-folio/kol-folio.css`.
+- The Google family list is `node_modules/@kolkrabbi/kol-folio/src/google-fonts.json`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | The page, the tool row, menus, the ruler, views and zoom, lists, spacing, images, the Fonts window |
-| `src/writer/Media.jsx` | `ImagePicker`, the image embeds Markdown reads |
-| `src/writer/writer.css` | `.write-type`: Body and Heading 1 to 4, list marks, the colour glyph |
-| `src/writer/google-fonts.json` | The Google families, their category and styles |
-| `src/writer/EditorChrome.jsx` | Passes on kol-folio's `ToolRow` and More tools |
+| `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | The page, the tool row, menus, the ruler, views and zoom, lists, spacing, images, the Fonts window |
+| `node_modules/@kolkrabbi/kol-folio/src/Media.jsx` | `ImagePicker`, the image embeds Markdown reads |
+| `node_modules/@kolkrabbi/kol-folio/kol-folio.css` | `.kol-folio-write`: Body and Heading 1 to 4, list marks, the colour glyph |
+| `node_modules/@kolkrabbi/kol-folio/src/google-fonts.json` | The Google families, their category and styles |
+| `node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx` | Passes on kol-folio's `ToolRow` and More tools |

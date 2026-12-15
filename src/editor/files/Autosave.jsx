@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, ModalDialog } from '@kolkrabbi/kol-component'
+import { WindowVersions as KolWindowVersions } from '@kolkrabbi/kol-component'
 import { docOf, isDirty, useComposeState, useGeneratorLibrary, useSavedMark } from '../shell/engine.js'
 import { useFileVerbs } from './useFileVerbs.js'
 import { listVersions, recordVersion } from './versions.js'
@@ -67,30 +67,15 @@ export function VersionsHost({ fileId, onRestore }) {
   return open && <WindowVersions fileId={fileId} onRestore={onRestore} onClose={() => setOpen(false)} />
 }
 
+/* the list is fxr's (files/versions.js); the window is KOL's WindowVersions (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.16) */
 function WindowVersions({ fileId, onRestore, onClose }) {
   const [rows, setRows] = useState(null)
   useEffect(() => {
     if (!fileId) { setRows([]); return }
     listVersions(fileId).then(setRows, () => setRows([]))
   }, [fileId])
-  const restore = (v) => { onRestore(v); onClose() }
   return (
-    <ModalDialog variant="kolbox" open movable="versions" onClose={onClose} title="Version history"
-      footer={<><span className="flex-1" /><Button variant="kolbox" onClick={onClose}>Close</Button></>}>
-      <div className="flex max-h-[420px] flex-col gap-1 overflow-y-auto px-4 pb-4" data-window="versions">
-        {!fileId && <p className="text-help text-oq-64">Save the file first; its versions are kept from then on.</p>}
-        {fileId && rows && rows.length === 0 && <p className="text-help text-oq-64">No earlier versions yet. One is kept every few minutes while you edit.</p>}
-        {rows?.map((v) => (
-          <div key={v.key} className="flex items-center gap-3 py-1" data-version={v.key}>
-            {v.item.thumb ? <img src={v.item.thumb} alt="" className="size-10 shrink-0 rounded-[4px] object-cover" /> : <span className="size-10 shrink-0" />}
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-label text-surface-on-primary truncate">{v.item.name || 'Untitled'}</span>
-              <span className="text-help text-oq-64">{ago(v.at)}</span>
-            </span>
-            <Button variant="kolbox" onClick={() => restore(v)}>Restore</Button>
-          </div>
-        ))}
-      </div>
-    </ModalDialog>
+    <KolWindowVersions saved={!!fileId} rows={rows?.map((v) => ({ key: v.key, thumb: v.item.thumb, name: v.item.name, when: ago(v.at) }))}
+      onRestore={(key) => onRestore(rows.find((v) => v.key === key))} onClose={onClose} />
   )
 }

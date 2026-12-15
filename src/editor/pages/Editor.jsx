@@ -347,7 +347,7 @@ function Screen() {
       onCollapse={toggleMinimize}
       file={(
         /* the file title is a SPLIT BUTTON (his words 2026-11-19: "this is a split button"), the DS's own
-           `ButtonSplit variant="kolbox"` in the ghost tone: no fill at rest, both halves take the field fill on hover
+           `ButtonSplit variant="joined"` in the ghost tone: no fill at rest, both halves take the field fill on hover
            and while the menu is open, the hovered half a step lighter. Both halves open the file menu. It is 24 high (his frame
            2386:62529), the name half padded 6, the chevron half 24 square; -ml-1.5 keeps the name on the rail's 16
            inset and -my-px lets the 24 button sit in the header's 22 title row (Figma's, W3). */
@@ -357,7 +357,7 @@ function Screen() {
           <Button ref={pillMark} variant="accent" iconOnly="wave" aria-label="Main menu" aria-haspopup="menu" onClick={() => setPillMenu((o) => !o)} data-mark />
         )}
         <span ref={fileRef} className="-ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="kolbox" tone="ghost" menuLabel="File menu" aria-expanded={fileOpen}
+          <ButtonSplit variant="joined" tone="ghost" menuLabel="File menu" aria-expanded={fileOpen}
             onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
             className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
             <span className="truncate">{currentPresetName || 'Untitled'}</span>
@@ -423,7 +423,7 @@ function Screen() {
       )}
       {/* the main menu on the undocked pill's mark, or on the rail header's when RailSwitcher is minimized */}
       <MenuMain anchor={pillMark} open={pillMenu} onClose={() => setPillMenu(false)} menus={shellMenus.filter((m) => m.label !== 'FXR')} app={shellMenus.find((m) => m.label === 'FXR').groups.flat()} />
-      <Menu variant="kolbox" aria-label="Page" anchor={pageMenu?.at} open={!!pageMenu} onClose={() => setPageMenu(null)} onSelect={(row) => row.run?.()} groups={pageMenu ? pageRows(pageMenu.p) : []} />
+      <Menu aria-label="Page" anchor={pageMenu?.at} open={!!pageMenu} onClose={() => setPageMenu(null)} onSelect={(row) => row.run?.()} groups={pageMenu ? pageRows(pageMenu.p) : []} />
       <MenuFile anchor={fileRef} open={fileOpen} onClose={() => setFileOpen(false)} groups={fileRows} />
       <Windows open={win} onClose={() => setWin(null)} />
       <AutosaveHost />

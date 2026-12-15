@@ -53,21 +53,21 @@ export default function ExportSection({ page = false }) {
             /* on the rail's grid (R3.1): scale and format in the field columns (an SVG's format over both), the minus on
                the icon column; the suffix under them over both */
             const raster = r.format !== 'svg'
-            const format = <Dropdown variant="kolbox" ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
+            const format = <Dropdown fused={false} ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
             return (
               <div key={i} className="flex flex-col gap-2" data-export-row={i}>
-                <FieldPair variant="kolbox" span={!raster}
-                  first={raster ? <Dropdown variant="kolbox" ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
+                <FieldPair size="sm" span={!raster}
+                  first={raster ? <Dropdown fused={false} ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
                   second={raster && format}
                   trailing={<Act icon="minus" label="Remove export" onClick={() => put(rows.filter((_, j) => j !== i))} />}
                 />
-                <FieldPair variant="kolbox" span
-                  first={<Input variant="kolbox" aria-label="Suffix" placeholder="Suffix" value={r.suffix ?? ''} onChange={(e) => set(i, { suffix: e.target.value })} className="min-w-0 flex-1" />}
+                <FieldPair size="sm" span
+                  first={<Input size="sm" aria-label="Suffix" placeholder="Suffix" value={r.suffix ?? ''} onChange={(e) => set(i, { suffix: e.target.value })} className="min-w-0 flex-1" />}
                 />
               </div>
             )
           })}
-          <Button variant="kolbox" iconLeft="download" className="w-full" disabled={busy} onClick={run} data-export-run>
+          <Button iconLeft="download" className="w-full" disabled={busy} onClick={run} data-export-run>
             {`Export ${item.name || (item.type === 'frame' ? 'Frame' : 'layer')}`}
           </Button>
         </div>

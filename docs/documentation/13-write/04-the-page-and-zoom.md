@@ -24,9 +24,9 @@ covers:
   - the zoom and its menu rows
   - Settings' Write section
 sources:
-  - src/writer/Rich.jsx
-  - src/writer/Writer.jsx
-  - src/writer/settings.js
+  - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/settings.js
   - src/editor/lib/appSettings.js
   - src/editor/shell/windows/WindowSettings.jsx
   - src/editor/ui/MenuZoom.jsx
@@ -146,15 +146,15 @@ Not in the document, but in this browser (held in local storage):
 
 ### Detail moved from the text
 
-- The settings are kept under `folio-demo-4` in local storage, read by `src/writer/settings.js`.
+- The settings are kept under `folio-demo-4` in local storage, read by `node_modules/@kolkrabbi/kol-folio/src/settings.js`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | `VIEWS`, the sheet sizes (794, 1123, 24), zoom and fit, the ruler (`PageRuler`, `RulerSpan`), `CANVASES`, `groundOf` |
-| `src/writer/Writer.jsx` | `PageSection`, `ColorRow`, `MARGINS`, the zoom menu rows, the band keys |
-| `src/writer/settings.js` | Per browser settings |
+| `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | `VIEWS`, the sheet sizes (794, 1123, 24), zoom and fit, the ruler (`PageRuler`, `RulerSpan`), `CANVASES`, `groundOf` |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | `PageSection`, `ColorRow`, `MARGINS`, the zoom menu rows, the band keys |
+| `node_modules/@kolkrabbi/kol-folio/src/settings.js` | Per browser settings |
 | `src/editor/lib/appSettings.js` | `writePage` default |
 | `src/editor/shell/windows/WindowSettings.jsx` | Settings' Write section |
 | `src/editor/ui/MenuZoom.jsx` | The zoom menu, shared with the Editor |

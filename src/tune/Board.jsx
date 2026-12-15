@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide, UnitBlock } from '../construction/index.jsx'
+import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 import { grid, keylines, systemDrag } from './engine/index.js'
 import { boardView, isSentence } from './tune.js'
 
 /* THE TUNER'S BOARD, DRAWN BY FXR (plan 73 3.1, 2026-11-29), in place of kol-component's LogoSystem and LogoTuner. One
    board for both: System in Generate, the Tuner in Modify, from fxr's engine (./engine/, its lines handed by kind in
-   `marks`) with the six marks of the construction style (src/construction/, the Atlas sheet's) and nothing else:
+   `marks`) with the six marks of the construction style (kol-component's Construction marks, the Atlas sheet's) and nothing else:
      Form       the form (as a line at Show's "outline only")
      FrameLine  the form's box, its edges run to the board's edges; the grid and the comb when they are switched on
      Guide      the construction circles, arcs and arms, the keylines, the traced original
@@ -95,7 +95,7 @@ function placeNumbers(dims, units, formD, fillRule, handles, k, hw, hh) {
   return [out, unitsOut]
 }
 
-const OUTLINE = { fill: 'var(--color-construction-ground)', stroke: 'var(--color-construction-form)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke', paintOrder: 'stroke' }
+const OUTLINE = { fill: 'var(--kol-construction-ground)', stroke: 'var(--kol-construction-form)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke', paintOrder: 'stroke' }
 
 export default function Board({ s, solid = false, onDrag, onDragReset, onFile }) {
   const svg = useRef(null), dragging = useRef(null)
@@ -166,7 +166,7 @@ export default function Board({ s, solid = false, onDrag, onDragReset, onFile })
   const board = (
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid meet" role="img" data-theme="light" data-theme-variant="kolbox" data-board
       aria-label={modify ? 'A form rebuilt from circles and lines' : 'Mark built from a few measures'}
-      className="block h-full w-full touch-none select-none" style={{ backgroundColor: 'var(--color-construction-ground)' }}>
+      className="block h-full w-full touch-none select-none" style={{ backgroundColor: 'var(--kol-construction-ground)' }}>
       <ConstructionScale value={k}>
         <g transform={`translate(${W / 2} ${H / 2})`}>
           {ref && <image data-mark="reference" href={s.reference.src} x={ref.x} y={ref.y} width={ref.w} height={ref.h} opacity={0.28} />}

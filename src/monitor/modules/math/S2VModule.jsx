@@ -8,18 +8,9 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readScalar } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import IconSelect from '../parametric/IconSelect'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
-
-const MODES = [
-  { value: 'bar', icon: 'gen-gradient', label: 'Bar' },
-  { value: 'gauge', icon: 'circle', label: 'Gauge' },
-  { value: 'plot', icon: 'wave-sin', label: 'Plot' },
-  { value: 'meter', icon: 'minus', label: 'Meter' },
-  { value: 'scatter', icon: 'ptrn-dot', label: 'Scatter' },
-]
+import { ModuleS2V } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 const PLOT_LEN = 64
 // ponytail: scratch reused across frames — plot mode was allocating 4× Float32Array
@@ -138,24 +129,10 @@ function generateScatter(vals) {
   return { pts, edges }
 }
 
-function S2VPanel({ mode, enabled, onToggle, onModeChange, id, aConn, aRef, bConn, bRef, cConn, cRef, dConn, dRef, outRef }) {
+function S2VPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="S2V" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'space-between', height: '100%', padding: '4px 0', gap: 4 }}>
-        <div style={{ paddingBottom: 2 }}>
-          <IconSelect value={mode} onChange={onModeChange} columns={5} items={MODES} />
-        </div>
-        <Divider />
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
-            <LabeledJack type="in" port="a" moduleId={id} active={aConn} signalRef={aRef} label="a" />
-            <LabeledJack type="in" port="b" moduleId={id} active={bConn} signalRef={bRef} label="b" />
-            <LabeledJack type="in" port="c" moduleId={id} active={cConn} signalRef={cRef} label="c" />
-            <LabeledJack type="in" port="d" moduleId={id} active={dConn} signalRef={dRef} label="d" />
-          </div>
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleS2V {...face} {...KIT} />
     </Module>
   )
 }

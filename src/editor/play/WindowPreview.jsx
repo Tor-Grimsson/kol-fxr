@@ -16,7 +16,7 @@ const start = () => {
 }
 
 const HeadButton = ({ icon, label, onClick }) => (
-  <Tooltip variant="kolbox" label={label}><Button variant="kolbox" iconOnly={icon} iconSize={16} aria-label={label} onClick={onClick} className="size-6!" /></Tooltip>
+  <Tooltip label={label}><Button iconOnly={icon} iconSize={16} aria-label={label} onClick={onClick} className="size-6!" /></Tooltip>
 )
 
 export default function WindowPreview({ onClose, onFull }) {

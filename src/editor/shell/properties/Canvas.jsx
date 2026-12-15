@@ -87,7 +87,7 @@ function PageProperties() {
             {pagePaint?.type
               ? <PaintField paint={pagePaint} palette={palette} box={{ w: 1000, h: 1000 }} kind="Page" lit={painting} onOpen={() => setPainting((o) => !o)}
                   actions={<Act icon={pagePaint.hidden ? 'eye-off' : 'eye-on'} label={pagePaint.hidden ? 'Show page color' : 'Hide page color'} onClick={() => setPagePaint({ ...pagePaint, hidden: !pagePaint.hidden })} />} />
-              : <ColorInputRow variant="kolbox" label="Page" value={hex} resolved={resolved}
+              : <ColorInputRow variant="joined" label="Page" value={hex} resolved={resolved}
                   hidden={hidden}
                   onChange={(v) => write(alpha < 100 ? withAlpha(v, alpha) : v)}
                   onSwatch={() => setPainting((o) => !o)} lit={painting}
@@ -182,7 +182,7 @@ function FrameProperties({ frame }) {
         <PositionSection x={canvasX} y={canvasY} onX={(n) => setCanvasPos(n, canvasY)} onY={(n) => setCanvasPos(canvasX, n)} rotatable={false} alignReason={BUILT_IN} />
         <LayoutSection w={canvasW} h={canvasH} onW={(n) => setCanvasSize(size(n, canvasW), canvasH)} onH={(n) => setCanvasSize(canvasW, size(n, canvasH))} lockReason={BUILT_IN} />
         <LabeledControlSection variant="editor" label="Fill" end={<Act icon="plus" label="Add fill" onClick={add} />}>
-          {fillShown != null && <ColorInputRow variant="kolbox" picker={PopoverSolid} label="Fill" value={shown(fillShown, palette) ?? fillShown} resolved={shown(fillShown, palette)} onChange={setFill} />}
+          {fillShown != null && <ColorInputRow variant="joined" picker={PopoverSolid} label="Fill" value={shown(fillShown, palette) ?? fillShown} resolved={shown(fillShown, palette)} onChange={setFill} />}
         </LabeledControlSection>
         <TailSections />
       </RightRail>
@@ -205,7 +205,7 @@ function FrameProperties({ frame }) {
         /* W5: Figma's Clip content; on unless turned off */
         const clip = (
           <div className="flex items-center gap-2" data-clip-content>
-            <ToggleCheckbox variant="kolbox" checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
+            <ToggleCheckbox checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
             <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-surface-on-primary" onClick={() => set('clip', f.clip === false)}>Clip content</span>
           </div>
         )
@@ -262,7 +262,7 @@ function FrameProperties({ frame }) {
               const on = e.enabled !== false
               return (
                 <div key={e.key} ref={openFx?.key === e.key ? fxRowRef : undefined} data-effect-row={effectDef(e.id)?.label ?? e.id}>
-                  <FieldPair variant="kolbox" span trailing={(
+                  <FieldPair size="sm" span trailing={(
                     <>
                       <Act icon={on ? 'eye-on' : 'eye-off'} label={on ? 'Hide effect' : 'Show effect'} onClick={() => writeFx(effects.map((x) => (x.key === e.key ? { ...x, enabled: !on } : x)))} />
                       <Act icon="minus" label="Remove effect" onClick={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />
@@ -282,7 +282,7 @@ function FrameProperties({ frame }) {
       <TailSections />
       {/* the title's menu, as Figma's (read 2026-11-20): what the layer is (a frame; section and group are not the
           engine's), then the size presets with the current one checked; a pick sets the size */}
-      <Menu variant="kolbox" aria-label="Frame" anchor={titleAnchor} open={open === 'title'} onClose={closeIf('title')}
+      <Menu aria-label="Frame" anchor={titleAnchor} open={open === 'title'} onClose={closeIf('title')}
         groups={[
           [{ label: 'Section', disabled: true }, { label: 'Frame', check: true }, { label: 'Group', disabled: true }],
           Object.entries(PRESET_SIZES).map(([id, sz]) => ({ label: id, value: id, tag: `${sz.w}×${sz.h}`, check: Math.round(canvasW) === sz.w && Math.round(canvasH) === sz.h })),

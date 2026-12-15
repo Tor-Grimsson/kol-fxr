@@ -5,16 +5,13 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
-import { points, readScalar, readCv } from '../../hooks/signals'
+import { points, readCv } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
 import { newClockSyncState, advanceClockSync } from '../../hooks/clockSync'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Knob from '../parametric/Knob'
-import Toggle from '../parametric/Toggle'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleKaleidoscope } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 // --- Pure geometry transform ---
 //
@@ -55,65 +52,10 @@ function canonicalWedge(srcPts, srcEdges, { zoom, fold, cut, halfWedge }) {
 
 // --- UI Panel ---
 
-function KaleidoscopePanel({
-  seg, rot, zm, ofs, spd, fold, opa, mir, ani, cut, fil,
-  enabled, onToggle, bypass, onBypass, id,
-  onSegChange, onRotChange, onZmChange, onOfsChange, onSpdChange, onFoldChange, onOpaChange,
-  onMirChange, onAniChange, onCutChange, onFilChange,
-  inConn, inRef, penConn, penInRef, clrConn, clrInRef, clkConn, clkInRef,
-  segCvConn, segCvRef, rotCvConn, rotCvRef, zmCvConn, zmCvRef,
-  outRef,
-}) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }
-
+function KaleidoscopePanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Kaleido" enabled={enabled} onToggle={onToggle} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0', gap: 2,
-      }}>
-        {/* Row 1 — seg + rot (both CV) */}
-        <div style={rowStyle}>
-          <CvKnob port="segCV" moduleId={id} active={segCvConn} signalRef={segCvRef} value={seg} onChange={onSegChange} label="seg" />
-          <CvKnob port="rotCV" moduleId={id} active={rotCvConn} signalRef={rotCvRef} value={rot} onChange={onRotChange} label="rot" />
-        </div>
-
-        {/* Row 2 — zm (CV) + ofs */}
-        <div style={rowStyle}>
-          <CvKnob port="zmCV" moduleId={id} active={zmCvConn} signalRef={zmCvRef} value={zm} onChange={onZmChange} label="zm" />
-          <Knob value={ofs} onChange={onOfsChange} label="ofs" bipolar />
-        </div>
-
-        {/* Row 3 — spd + fold + opa */}
-        <div style={rowStyle}>
-          <Knob value={spd} onChange={onSpdChange} label="spd" />
-          <Knob value={fold} onChange={onFoldChange} label="fold" />
-          <Knob value={opa} onChange={onOpaChange} label="opa" />
-        </div>
-
-        <Divider className="px-3" />
-
-        {/* Toggles 2x2 */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 12px', justifyItems: 'center' }}>
-          <Toggle value={mir} onChange={onMirChange} label="mir" size="sm" horizontal />
-          <Toggle value={cut} onChange={onCutChange} label="cut" size="sm" horizontal />
-          <Toggle value={fil} onChange={onFilChange} label="fil" size="sm" horizontal />
-          <Toggle value={ani} onChange={onAniChange} label="ani" size="sm" horizontal />
-        </div>
-
-        <Divider className="px-3" />
-
-        {/* Jacks */}
-        <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="in" port="pen" moduleId={id} active={penConn} signalRef={penInRef} label="pen" />
-          <LabeledJack type="in" port="clr" moduleId={id} active={clrConn} signalRef={clrInRef} label="clr" />
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkConn} signalRef={clkInRef} label="clk" />
-        </div>
-        <div style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleKaleidoscope {...face} {...KIT} />
     </Module>
   )
 }

@@ -9,22 +9,11 @@
 @import "@kolkrabbi/kol-theme/kol-animation.css" layer(components);
 /* Tailwind never scans node_modules: the hardware pack's own utilities (knobs, faders, jacks) */
 @source "../../node_modules/@kolkrabbi/kol-hardware/src";
+@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/FpsChip.jsx";
 
-/* MONITOR KEEPS ITS OWN COLOURS (2026-11-28, the user: "why is the panel different color?"): kolbox re-points KOL's
-   surfaces and palette for the whole page (its greys). The Monitor screen's root carries `data-theme="dark"`, so KOL's
-   default dark surfaces apply inside it; the palette kolbox changed is put back to KOL's values here. */
+/* the fence (Monitor forced dark, kolbox's palette put back) came out with kol-ds-ui plan-2026-12-09-fxr-forks-home 4.3:
+   kol-hardware reads the skin, so Monitor wears the app's theme and skin */
 [data-monitor] {
-  --kol-palette-blue: #3740D3;
-  --kol-palette-teal: #49a0a2;
-  --kol-palette-green: #66a44c;
-  --kol-palette-yellow: #ffe32e;
-  --kol-palette-red: #ce4646;
-  --kol-palette-orange: #db8000;
-  --kol-palette-purple: #9437FF;
-  --kol-accent-primary: var(--kol-palette-teal);
-  --kol-accent-on-primary: #1E1E21;
-  --kol-accent-primary-strong: var(--kol-palette-orange);
-  --kol-media-focus: top left;
   --sidebar-width: 20rem;
   -webkit-user-select: none;
   user-select: none;
@@ -32,6 +21,3 @@
 [data-monitor] .sidebar-width { width: var(--sidebar-width); }
 [data-monitor] .bg-accent-primary { background-color: var(--kol-accent-primary); color: var(--kol-accent-on-primary); }
 [data-monitor] :is(input, textarea, [contenteditable="true"], [contenteditable=""]) { -webkit-user-select: text; user-select: text; }
-
-/* Monitor's one below-floor helper (its kol-typography-mono.css): the 6px labels on the module faces */
-[data-monitor] .kol-helper-xxxxs { font-family: var(--kol-font-family-mono); font-size: 6px; line-height: 125%; font-weight: 500; }

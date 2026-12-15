@@ -135,8 +135,8 @@ export function TunerPanel({ values, onChange, onReset, advanced, onAdvanced }) 
       <RailTweaks spec={TUNER_PANEL} keys={advanced ? null : SIMPLE} values={shownBoard(advanced ? shownTuner(values) : values)} labels={BOARD_LABELS}
         onChange={(k, x) => (k === 'reset' ? onReset() : onChange(k, keptBoard(k, x)))} />
       <LabeledControlSection variant="editor">
-        <LabeledControl variant="kolbox" horizontal label="advanced">
-          <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label="advanced" checked={!!advanced} onChange={onAdvanced} /></span>
+        <LabeledControl horizontal label="advanced">
+          <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="advanced" checked={!!advanced} onChange={onAdvanced} /></span>
         </LabeledControl>
       </LabeledControlSection>
       <PeekHint />

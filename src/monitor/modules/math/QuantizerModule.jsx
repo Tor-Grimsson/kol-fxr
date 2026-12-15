@@ -6,25 +6,14 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleQuantizer } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function QuantizerPanel({ steps, enabled, onToggle, onStepsChange, id, inConnected, inRef, outputRef }) {
+function QuantizerPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Quant" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-
-        <Knob value={steps} onChange={onStepsChange} min={2} max={16} label="steps" />
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConnected} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outputRef} label="out" />
-        </div>
-      </div>
+      <ModuleQuantizer {...face} {...KIT} />
     </Module>
   )
 }

@@ -1,40 +1,20 @@
 // VCAModule — dual voltage-controlled amplifier
 // 8HP 1U. Two independent VCAs.
 
-import { useState, useRef } from 'react'
+import { useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleVCA } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function VCAPanel({ enabled, onToggle, bypass, onBypass, id,
-  in1Conn, in1Ref, cv1Conn, cv1Ref, out1Ref,
-  in2Conn, in2Ref, cv2Conn, cv2Ref, out2Ref,
-}) {
-  const rowStyle = { display: 'flex', alignItems: 'stretch', gap: 8 }
+function VCAPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="VCA" enabled={enabled} onToggle={onToggle} u={1} bypass={bypass} onBypass={onBypass}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={rowStyle}>
-            <LabeledJack type="in" port="in1" moduleId={id} active={in1Conn} signalRef={in1Ref} label="in" />
-            <LabeledJack type="in" port="cv1" moduleId={id} active={cv1Conn} signalRef={cv1Ref} label="cv" />
-            <Divider variant="vertical" height="fill" className="py-1.5" />
-            <LabeledJack type="out" port="out1" moduleId={id} signalRef={out1Ref} label="out" />
-          </div>
-          <Divider />
-          <div style={rowStyle}>
-            <LabeledJack type="in" port="in2" moduleId={id} active={in2Conn} signalRef={in2Ref} label="in" />
-            <LabeledJack type="in" port="cv2" moduleId={id} active={cv2Conn} signalRef={cv2Ref} label="cv" />
-            <Divider variant="vertical" height="fill" className="py-1.5" />
-            <LabeledJack type="out" port="out2" moduleId={id} signalRef={out2Ref} label="out" />
-          </div>
-        </div>
-      </div>
+      <ModuleVCA {...face} {...KIT} />
     </Module>
   )
 }

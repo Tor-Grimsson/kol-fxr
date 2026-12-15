@@ -7,10 +7,9 @@ import { useCanvasLoop } from '../../hooks/useCanvasLoop'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readScalar, readCv } from '../../hooks/signals'
+import { ModuleLife } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Toggle from '../parametric/Toggle'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 // --- Cellular automata rulesets ---
@@ -185,63 +184,13 @@ function drawLife(ctx, grid, cols, rows, w, h, color, zoom) {
 
 // --- UI ---
 
-function LifePanel({
-  canvasRef, wrap, show, density, size, speed, ruleVal, ruleName, zoom,
-  enabled, onToggle, id,
-  onWrapChange, onShowChange, onDensityChange, onSizeChange, onSpeedChange, onRuleChange, onZoomChange,
-  onSeedA, onSeedB,
-  zoomConn, zoomRef, dnsConn, dnsRef, resConn, resRef, spdConn, spdRef, ruleConn, ruleRef,
-  clkConn, clkRef, rstConn, rstRef, clrConn, clrRef, outRef,
-}) {
+const WORDS = { zoom: 'zoom', dns: 'dns', res: 'res', spd: 'spd', rule: 'rule', wrap: 'wrap', seda: 'seda', sedb: 'sedb', show: 'show', clk: 'clk', rst: 'rst', clr: 'clr', out: 'out' }
+
+/* the face is KOL's `ModuleLife` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function LifePanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Life" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 4, padding: '2px 4px' }}>
-
-        {/* Canvas preview */}
-        <canvas
-          ref={canvasRef}
-          width={160}
-          height={100}
-          onClick={onSeedA}
-          style={{
-            flex: 1,
-            width: '100%',
-            borderRadius: 2,
-            border: '1px solid var(--kol-fg-08)',
-            cursor: 'pointer',
-          }}
-        />
-
-        {/* Rule label */}
-        <div style={{ textAlign: 'center', fontSize: 9, opacity: 0.5, fontFamily: 'monospace', lineHeight: 1 }}>
-          {ruleName}
-        </div>
-
-        {/* Knobs */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-          <CvKnob port="zoom" moduleId={id} active={zoomConn} signalRef={zoomRef} value={zoom} onChange={onZoomChange} label="zoom" direction="vertical" />
-          <CvKnob port="dns" moduleId={id} active={dnsConn} signalRef={dnsRef} value={density} onChange={onDensityChange} label="dns" direction="vertical" />
-          <CvKnob port="res" moduleId={id} active={resConn} signalRef={resRef} value={size} onChange={onSizeChange} label="res" direction="vertical" />
-          <CvKnob port="spd" moduleId={id} active={spdConn} signalRef={spdRef} value={speed} onChange={onSpeedChange} label="spd" direction="vertical" />
-          <CvKnob port="rule" moduleId={id} active={ruleConn} signalRef={ruleRef} value={ruleVal} onChange={onRuleChange} label="rule" direction="vertical" />
-        </div>
-
-        {/* Toggles */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-          <Toggle value={wrap} onChange={onWrapChange} label="wrap" size="sm" horizontal />
-          <Toggle momentary onChange={onSeedA} label="seda" size="sm" horizontal />
-          <Toggle momentary onChange={onSeedB} label="sedb" size="sm" horizontal />
-          <Toggle value={show} onChange={onShowChange} label="show" size="sm" horizontal />
-        </div>
-
-        {/* I/O */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkConn} signalRef={clkRef} label="clk" />
-          <LabeledJack type="in" port="rst" moduleId={id} active={rstConn} signalRef={rstRef} label="rst" />
-          <LabeledJack type="in" port="clr" moduleId={id} active={clrConn} signalRef={clrRef} label="clr" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleLife {...face} jack={JackSocket} words={WORDS} />
     </Module>
   )
 }

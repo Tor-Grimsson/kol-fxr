@@ -7,10 +7,9 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readScalar, readCv } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
+import { ModuleLineGen } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 const SHAPES = ['line', 'grid', 'circle', 'spiral', 'lissa']
@@ -107,33 +106,17 @@ function generate(shape, freq, density, phase, t) {
   return { pts, edges }
 }
 
-function LineGenPanel({ shape, freq, density, speed, enabled, onToggle, onShapeChange, onFreqChange, onDensityChange, onSpeedChange, id, freqConn, freqInRef, densConn, densInRef, spdConn, spdInRef, outRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: '100%', padding: '0 2px' }
+const WORDS = { in: 'in', frq: 'frq', den: 'den', spd: 'spd', out: 'out' }
+const SHAPE_ITEMS = [
+  { value: 'line', icon: 'line' }, { value: 'grid', icon: 'line-grid' }, { value: 'circle', icon: 'line-circle' },
+  { value: 'spiral', icon: 'line-spiral' }, { value: 'lissa', icon: 'line-lissa', label: 'lissajous' },
+]
 
+/* the face is KOL's `ModuleLineGen` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function LineGenPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="LineGen" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <IconSelect value={shape} onChange={onShapeChange} columns={3} items={[
-          { value: 'line', icon: 'line' }, { value: 'grid', icon: 'line-grid' }, { value: 'circle', icon: 'line-circle' },
-          { value: 'spiral', icon: 'line-spiral' }, { value: 'lissa', icon: 'line-lissa', label: 'lissajous' },
-        ]} />
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="freq" moduleId={id} active={freqConn} signalRef={freqInRef} label="in" size="sm" />
-          <Knob value={freq} onChange={onFreqChange} label="frq" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="dens" moduleId={id} active={densConn} signalRef={densInRef} label="in" size="sm" />
-          <Knob value={density} onChange={onDensityChange} label="den" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="spd" moduleId={id} active={spdConn} signalRef={spdInRef} label="in" size="sm" />
-          <Knob value={speed} onChange={onSpeedChange} label="spd" />
-        </div>
-        <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-      </div>
+      <ModuleLineGen {...face} jack={JackSocket} words={WORDS} shapes={SHAPE_ITEMS} />
     </Module>
   )
 }

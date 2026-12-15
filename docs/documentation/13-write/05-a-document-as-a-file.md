@@ -27,7 +27,7 @@ covers:
   - known limits
 sources:
   - src/writer/fxrClient.js
-  - src/writer/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
   - src/editor/files/portable.js
   - src/editor/files/versions.js
   - src/editor/pages/Home.jsx
@@ -122,14 +122,14 @@ Each of these is read off the code and, where marked, seen in the app.
 
 - `src/writer/fxrClient.js` is the seam between the writer and the library; it writes the stored shape in `put` (line 32) and states it in its header (lines 3 to 5). `formatOf` decides the format from `ext`.
 - The validator keeps `write` whole in `src/editor/library/LibraryProvider.jsx`. The folder is held by file id in `src/editor/files/places.js`.
-- Known limits, by source: Check is `parseProblems` in `src/writer/CodeEditor.jsx`; embeds is `embeds` in `src/writer/Media.jsx`; Upload is `upload` in `src/writer/fxrClient.js`; Two up is in `src/writer/Rich.jsx`; no zoom for plain is `plain` in `src/writer/Writer.jsx`.
+- Known limits, by source: Check is `parseProblems` in `node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx`; embeds is `embeds` in `node_modules/@kolkrabbi/kol-folio/src/Media.jsx`; Upload is `upload` in `src/writer/fxrClient.js`; Two up is in `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx`; no zoom for plain is `plain` in `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
 | `src/writer/fxrClient.js` | `put`, `create`, `save`, `convert`, `meta`, `findDoc`, the document list, the three image stores |
-| `src/writer/Writer.jsx` | `save`, autosave, `convertTo`, export and preview, the document's session memory |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | `save`, autosave, `convertTo`, export and preview, the document's session memory |
 | `src/writer/route.jsx` | `#/write` and `#/write/<id>` for the writer's own links |
 | `src/editor/files/portable.js` | `readPortable`: `.md`, `.txt`, `.html` into a document |
 | `src/editor/files/versions.js` | `recordVersion`: the 5 minute gap and the 30 versions |

@@ -1,6 +1,5 @@
 import { comboLabel, shortcutsBySection } from '../engine.js'
 import { press, pressable } from '../../search/rows.js'
-import { KbdKeys, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
 import { CommandOverlay } from '@kolkrabbi/kol-component'
 
 /* Shortcuts: the engine's keymap grouped by section, each row its label and its combo, read from the engine, never typed
@@ -8,27 +7,12 @@ import { CommandOverlay } from '@kolkrabbi/kol-component'
    names (Home) gets the keys that hold everywhere.
    Round 4, W12, one source in two places, as the real hub has it: the S sheet (this window, the real CommandOverlay in
    its shortcuts mode: the search modal with no field, each section a fold that starts open, ↑↓ Navigate, ↵ Collapse,
-   Esc Close, ⌘↵ Collapse all) and Settings' Shortcuts tab (ShortcutsList, the real rail's tab: the sections as rows). */
+   Esc Close, ⌘↵ Collapse all) and Settings' Shortcuts tab (KOL's HubSettingsRail, handed `keymap` by WindowSettings).
+   fxr's own ShortcutsList, mounted nowhere, is in `_local/retired/118-windows-left/`. */
 export const keymap = (view) => shortcutsBySection(view).map(({ section, items }) => ({
   section,
   items: items.map((s) => ({ id: s.id, label: s.label, combo: s.combo, keys: comboLabel(s.combo) })),
 }))
-
-export function ShortcutsList({ view = 'editor' }) {
-  return (
-    <div data-window="shortcuts">
-      {keymap(view).map(({ section, items }) => (
-        <LabeledControlSection variant="editor" key={section} label={section}>
-          {items.map((s, i) => (
-            <LabeledControl variant="kolbox" horizontal key={`${s.id}-${i}`} label={s.label} labelWidth={160}>
-              <span className="flex flex-1 justify-end" data-combo><KbdKeys variant="kolbox" keys={s.keys} size="md" /></span>
-            </LabeledControl>
-          ))}
-        </LabeledControlSection>
-      ))}
-    </div>
-  )
-}
 
 /* THE SHEET HAS A SEARCH FIELD (his, 2026-11-28: "didnt we have search available in shortcuts?", "I dont see search"):
    KOL's CommandOverlay in its shortcuts mode (ticket ShortcutsSheetFromKol; fxr's own query, rows and folds are in

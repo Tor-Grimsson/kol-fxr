@@ -5,42 +5,16 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
-import { scalar, color, points, readScalar, readCv } from '../../hooks/signals'
+import { scalar, color, points, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleFilter } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-const FILTER_ITEMS = [
-  { value: 'lp', icon: 'filter-lp', label: 'low-pass' },
-  { value: 'hp', icon: 'filter-hp', label: 'high-pass' },
-  { value: 'bp', icon: 'filter-bp', label: 'band-pass' },
-  { value: 'notch', icon: 'filter-notch' },
-]
-
-function FilterPanel({ mode, cutoff, resonance, enabled, onToggle, bypass, onBypass, onModeChange, onCutoffChange, onResonanceChange, id, inConn, inRef, cutCvConn, cutCvRef, resCvConn, resCvRef, outRef }) {
+function FilterPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Filter" enabled={enabled} onToggle={onToggle} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <IconSelect value={mode} onChange={onModeChange} columns={2} items={FILTER_ITEMS} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="cutCV" moduleId={id} active={cutCvConn} signalRef={cutCvRef} size="sm" />
-          <Knob value={cutoff} onChange={onCutoffChange} label="cut" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="resCV" moduleId={id} active={resCvConn} signalRef={resCvRef} size="sm" />
-          <Knob value={resonance} onChange={onResonanceChange} label="res" />
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleFilter {...face} {...KIT} />
     </Module>
   )
 }

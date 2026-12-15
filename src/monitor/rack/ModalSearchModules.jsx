@@ -63,7 +63,7 @@ export default function ModalSearchModules({ open, onClose, rows, capacity, onAd
 
   const close = () => { setQuery(''); setScope(null); onClose() }
   return (
-    <CommandOverlay variant="kolbox"
+    <CommandOverlay
       open={open}
       onClose={close}
       query={query}

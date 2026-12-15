@@ -14,8 +14,6 @@ import { stepFromPreset } from '../editor/morph/steps.js'
 import { paramsFor as generateParamsFor } from '../generate/index.js'
 import { generateMarks, generateBody } from '../editor/generate/generateCore'
 import GenerateLayer from '../editor/generate/GenerateLayer'
-/* the generator tools (Generate, Repeat, the Paratype letter) and their settings dialog (W7) */
-import { GeneratorWindows } from '../editor/generate/ModalSettings'
 
 export const generators = {
   layerTypes: ['loop', 'misc', 'generate'],
@@ -23,7 +21,7 @@ export const generators = {
   presetsInGroup, presetsInSub, presetLayerPatch, isToolPreset, groupById,
   drawLoopFrame, GENERATIVE_TREE, MISC_TREE, THEME_OPTIONS, buildParatypeFlattenGroup,
   stepFromPreset,
-  generateParamsFor, generateMarks, generateBody, GenerateLayer, GeneratorWindows,
+  generateParamsFor, generateMarks, generateBody, GenerateLayer,
   /* the three.js engines stay lazy — loaded when an engine layer first renders */
   loadGlHost: () => import('../loops/gl/host.js'),
 }

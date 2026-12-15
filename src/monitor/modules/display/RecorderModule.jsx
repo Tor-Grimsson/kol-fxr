@@ -1,5 +1,7 @@
 // RecorderModule — video export with realtime and offline rendering
 // 20HP 3U, captures patch output to WebM video file
+// The face is KOL's `ModuleRecorder` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useRef, useState, useCallback, useEffect } from 'react'
 import { useCanvasLoop } from '../../hooks/useCanvasLoop'
@@ -11,13 +13,8 @@ import { drawSignal } from './drawSignal'
 import { setupLiveRecording, startLiveRecording, finalizeLiveRecording } from './recordLive'
 import { startOfflineRecording } from './recordOffline'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import Input from '@kolkrabbi/kol-component/atoms/Input'
-import Stepper from '@kolkrabbi/kol-component/molecules/Stepper'
-import FlipToggle from '../parametric/FlipToggle'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
-import Button from '@kolkrabbi/kol-component/atoms/Button'
+import JackSocket from '../utility/JackSocket'
+import { ModuleRecorder } from '@kolkrabbi/kol-hardware'
 
 const BUF_LEN = 128
 const CHANNELS = ['a', 'b', 'c', 'd']
@@ -41,112 +38,10 @@ function computeDimensions(resolution, aspect) {
   return { width: res, height: Math.round(res * ah / aw) }
 }
 
-function RecorderPanel({
-  canvasRef, enabled, onToggle, id, connected,
-  inputRefs, penConnected, penRef, bgConnected, bgInRef,
-  resolution, setResolution, fps, setFps, aspect, setAspect,
-  mode, setMode, duration, setDuration,
-  trails, setTrails,
-  fileName, setFileName,
-  status, progress, blobUrl, fileSize,
-  onRecord, onStop, onClear,
-}) {
-  const isActive = status === 'recording' || status === 'rendering'
-
+function RecorderPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Rec" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-
-        {/* 1. Canvas — fills available space */}
-        <canvas
-          ref={canvasRef}
-          width={240}
-          height={140}
-          style={{
-            flex: 1,
-            width: '100%',
-            minHeight: 0,
-            borderRadius: 2,
-            border: '1px solid var(--kol-fg-08)',
-          }}
-        />
-
-        {/* 2. Settings — fixed middle section, overflow hidden */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '4px 0', overflow: 'hidden' }}>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-            <Input size="xs" variant="outline" value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="filename" />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Stepper size="xs" layout="inline" className="uppercase" options={RES_OPTIONS} value={resolution} onChange={(e) => setResolution(e.target.value)} />
-            <Stepper size="xs" layout="inline" className="uppercase" options={FPS_OPTIONS} value={fps} onChange={(e) => setFps(e.target.value)} />
-            <Stepper size="xs" layout="inline" className="uppercase" options={ASPECT_OPTIONS} value={aspect} onChange={(e) => setAspect(e.target.value)} />
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Knob value={duration} onChange={setDuration} min={1} max={60} label="dur" size="sm" variant="row" />
-            <Knob value={trails} onChange={setTrails} label="trails" size="sm" variant="row" />
-            <FlipToggle
-              value={mode === 'offline'}
-              onChange={(v) => setMode(v ? 'offline' : 'rt')}
-              labelA="live"
-              labelB="rndr"
-              variant="horizontal"
-            />
-            {/* DS `Button` at the panel rung (plan 13 W3.2, 2026-10-15). The ruling named kol-hardware's
-              * `IconButton`, but that key is icon-only and these are text keys — REC · RENDER · STOP · CLR ·
-              * SAVE stay verbatim, so the DS Button carries them: REC on `danger`, SAVE a download link. */}
-            <Button variant="danger" size="xs" onClick={onRecord} disabled={isActive}>
-              {status === 'rendering' ? 'RENDER' : 'REC'}
-            </Button>
-            <Button tone="grey" size="xs" onClick={isActive ? onStop : onClear} disabled={!(isActive || status === 'done')}>
-              {isActive ? 'STOP' : status === 'done' ? 'CLR' : 'STOP'}
-            </Button>
-            {blobUrl && (
-              <Button tone="outline" size="xs" href={blobUrl} download={`${fileName || 'kol'}-${mode === 'offline' ? 'render' : 'realtime'}.webm`}>
-                SAVE
-              </Button>
-            )}
-            {status === 'done' && fileSize != null && (
-              <span className="kol-helper-8 text-fg-40">
-                {(fileSize / 1024 / 1024).toFixed(1)}MB
-              </span>
-            )}
-          </div>
-
-          {isActive && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <div className="bg-fg-04" style={{ flex: 1, height: 4, borderRadius: 2, overflow: 'hidden' }}>
-                <div style={{
-                  width: `${Math.round(progress * 100)}%`, height: '100%',
-                  background: status === 'rendering' ? 'var(--kol-ctl-led-red)' : 'var(--kol-ctl-led-green)',
-                  transition: 'width 0.1s',
-                }} />
-              </div>
-              <span className="kol-helper-8 text-fg-48" style={{ minWidth: 28, textAlign: 'right' }}>
-                {Math.round(progress * 100)}%
-              </span>
-            </div>
-          )}
-
-        </div>
-
-        {/* 3. Jacks — pinned to bottom */}
-        <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'center', gap: 6, padding: '4px 0' }}>
-          <LabeledJack type="in" port="bg" moduleId={id} active={bgConnected} signalRef={bgInRef} label="cv" size="sm" />
-          {CHANNELS.map(ch => (
-            <LabeledJack
-              key={ch} type="in" port={ch} moduleId={id}
-              active={connected[ch]}
-              signalRef={{ get current() { return inputRefs.current[ch] } }}
-              label={ch}
-            />
-          ))}
-          <LabeledJack type="in" port="pen" moduleId={id} active={penConnected} signalRef={penRef} label="pen" size="sm" />
-        </div>
-
-      </div>
+      <ModuleRecorder jack={JackSocket} resOptions={RES_OPTIONS} fpsOptions={FPS_OPTIONS} aspectOptions={ASPECT_OPTIONS} {...face} />
     </Module>
   )
 }

@@ -8,10 +8,9 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { color, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import Dropdown from '@kolkrabbi/kol-component/molecules/Dropdown'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleColorizer } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 // Piecewise-linear gradient stops, t 0→1
 const PALETTES = {
@@ -33,21 +32,10 @@ function sampleGradient(stops, t) {
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]
 }
 
-function ColorizerPanel({ palette, spread, ofs, enabled, onToggle, onPalette, onSpread, onOfs, id, inConn, inRef, outRef }) {
+function ColorizerPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Colorize" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0', gap: 4,
-      }}>
-        <Dropdown size="xs" variant="grey" value={palette} options={PALETTE_NAMES.map((o) => ({ value: o, label: o }))} onChange={onPalette} />
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-          <Knob value={spread} onChange={onSpread} label="sprd" />
-          <Knob value={ofs} onChange={onOfs} label="ofs" />
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleColorizer {...face} paletteNames={PALETTE_NAMES} {...KIT} />
     </Module>
   )
 }

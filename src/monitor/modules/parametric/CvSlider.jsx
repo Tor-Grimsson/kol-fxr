@@ -1,14 +1,7 @@
-// CvSlider — jack input + horizontal slider pair
-// Combines a CV input jack with a slider in a flex row
+// CvSlider — the face is KOL's `SliderCv` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the wired jack is this repo's.
+import { SliderCv } from '@kolkrabbi/kol-hardware'
+import JackSocket from '../utility/JackSocket'
 
-import LabeledJack from './LabeledJack'
-import Fader from './Fader'
-
-export default function CvSlider({ port, moduleId, active, signalRef, value, onChange, label, min = 0, max = 100, step = 1, jackSize = 'sm' }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 4, width: '100%' }}>
-      <LabeledJack type="in" port={port} moduleId={moduleId} active={active} signalRef={signalRef} size={jackSize} />
-      <Fader label={label} min={min} max={max} step={step} value={value} onChange={onChange} />
-    </div>
-  )
+export default function CvSlider(props) {
+  return <SliderCv jackComponent={JackSocket} {...props} />
 }

@@ -6,51 +6,16 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
-import { points, readScalar, readCv } from '../../hooks/signals'
+import { points, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleTransform } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function TransformPanel({ posX, posY, scale, rotX, rotY, rotZ, enabled, onToggle, bypass, onBypass, onPosXChange, onPosYChange, onScaleChange, onRotXChange, onRotYChange, onRotZChange, id, inConn, inRef, xConn, xInRef, yConn, yInRef, sConn, sInRef, rxConn, rxInRef, ryConn, ryInRef, rzConn, rzInRef, outRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: '100%', padding: '0 2px' }
-
+function TransformPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Xform" enabled={enabled} onToggle={onToggle} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="x" moduleId={id} active={xConn} signalRef={xInRef} size="sm" />
-          <Knob value={posX} onChange={onPosXChange} label="x" />
-        </div>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="y" moduleId={id} active={yConn} signalRef={yInRef} size="sm" />
-          <Knob value={posY} onChange={onPosYChange} label="y" />
-        </div>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="s" moduleId={id} active={sConn} signalRef={sInRef} size="sm" />
-          <Knob value={scale} onChange={onScaleChange} label="scl" />
-        </div>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="rx" moduleId={id} active={rxConn} signalRef={rxInRef} size="sm" />
-          <Knob value={rotX} onChange={onRotXChange} label="rX" />
-        </div>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="ry" moduleId={id} active={ryConn} signalRef={ryInRef} size="sm" />
-          <Knob value={rotY} onChange={onRotYChange} label="rY" />
-        </div>
-        <div style={rowStyle}>
-          <JackSocket type="in" port="rz" moduleId={id} active={rzConn} signalRef={rzInRef} size="sm" />
-          <Knob value={rotZ} onChange={onRotZChange} label="rZ" />
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleTransform {...face} {...KIT} />
     </Module>
   )
 }

@@ -8,14 +8,9 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, color, points, readScalar, readCv } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
 import { newClockSyncState, advanceClockSync } from '../../hooks/clockSync'
+import { ModuleGenHifi } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Knob from '../parametric/Knob'
-import IconButton from '../parametric/IconButton'
-import { PanelLabel } from '@kolkrabbi/kol-hardware'
-import Toggle from '../parametric/Toggle'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 const MODE_ITEMS = [
@@ -307,106 +302,13 @@ function hslToRgb(h, s, l) {
 
 // --- UI ---
 
-function Generator2Panel({
-  mode, subType, p1, p2, p3, p4, amp, duty, offset, animate, speed, lfoOn, lfoFreq, oscillate, enabled, onToggle, id,
-  colorH, colorS, colorL, colorSub, colorAni, onColorHChange, onColorSChange, onColorLChange, onColorSubChange, onColorAniChange,
-  onModeChange, onSubTypeChange, onP1Change, onP2Change, onP3Change, onP4Change, onAmpChange, onDutyChange, onOffsetChange,
-  onAnimateChange, onSpeedChange, onLfoOnChange, onLfoFreqChange, onOscillateChange,
-  p1Conn, p1Ref, p2Conn, p2Ref, p3Conn, p3Ref, p4Conn, p4Ref,
-  spdConn, spdRef, clkConn, clkRef, ampConn, ampCvRef, dtyConn, dtyCvRef, ofsConn, ofsCvRef,
-  pointsOutRef, colorOutRef, scalarOutRef, lfoOutRef,
-}) {
-  const isColor = mode === 'color'
-  const params = isColor
-    ? [{ key: 'ch', label: 'h' }, { key: 'cs', label: 's' }, { key: 'cl', label: 'l' }]
-    : (PARAM_DEFS[mode] || []).filter(p => {
-        if (p.key === 'p4' && subType !== 'sqr') return false
-        return true
-      })
-  const subs = isColor ? SUB_ITEMS.color : (SUB_ITEMS[mode] || [])
-  const paramMap = {
-    p1: { value: p1, onChange: onP1Change, conn: p1Conn, ref: p1Ref },
-    p2: { value: p2, onChange: onP2Change, conn: p2Conn, ref: p2Ref },
-    p3: { value: p3, onChange: onP3Change, conn: p3Conn, ref: p3Ref },
-    p4: { value: p4, onChange: onP4Change, conn: p4Conn, ref: p4Ref },
-    ch: { value: colorH, onChange: onColorHChange, conn: false, ref: { current: null } },
-    cs: { value: colorS, onChange: onColorSChange, conn: false, ref: { current: null } },
-    cl: { value: colorL, onChange: onColorLChange, conn: false, ref: { current: null } },
-  }
+const WORDS = { h: 'h', s: 's', l: 'l', dty: 'dty', ofs: 'ofs', amp: 'amp', frq: 'frq', rate: 'rate', ani: 'ani', lfo: 'lfo', dir: 'dir', clk: 'clk', clr: 'clr', val: 'val', out: 'out' }
 
+/* the face is KOL's `ModuleGenHifi` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function Generator2Panel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Gen Hifi" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: 4, padding: '2px 4px' }}>
-
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          {MODE_ITEMS.map((item, i) => (
-            <React.Fragment key={item.value}>
-              {i === 3 && <Divider variant="vertical" height="fill" className="py-1" />}
-              <PanelLabel label={item.text}>
-                <IconButton icon={item.icon} title={item.value} active={mode === item.value} onClick={() => onModeChange(item.value)} />
-              </PanelLabel>
-            </React.Fragment>
-          ))}
-        </div>
-
-        <Divider className="px-1" />
-
-        {subs.length > 0 && (
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
-            {subs.map(item => (
-              <PanelLabel key={item.value} label={item.text}>
-                <IconButton icon={item.icon} title={item.value} active={isColor ? colorSub === item.value : subType === item.value} onClick={() => isColor ? onColorSubChange(item.value) : onSubTypeChange(item.value)} />
-              </PanelLabel>
-            ))}
-          </div>
-        )}
-
-        <Divider className="px-1" />
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          {params.map(param => {
-            const m = paramMap[param.key]
-            return (
-              <CvKnob
-                key={param.key}
-                port={param.key}
-                moduleId={id}
-                active={m.conn}
-                signalRef={m.ref}
-                value={m.value}
-                onChange={m.onChange}
-                label={param.label}
-                direction="vertical"
-              />
-            )
-          })}
-          {mode === 'wave' && <CvKnob port="dty" moduleId={id} active={dtyConn} signalRef={dtyCvRef} value={duty} onChange={onDutyChange} label="dty" direction="vertical" />}
-          {mode === 'wave' && <CvKnob port="ofs" moduleId={id} active={ofsConn} signalRef={ofsCvRef} value={offset} onChange={onOffsetChange} label="ofs" direction="vertical" bipolar />}
-          {mode === 'wave' && <CvKnob port="amp" moduleId={id} active={ampConn} signalRef={ampCvRef} value={amp} onChange={onAmpChange} label="amp" direction="vertical" />}
-          {lfoOn && <Knob value={lfoFreq} onChange={onLfoFreqChange} label="frq" />}
-          {animate && <CvKnob port="spd" moduleId={id} active={spdConn} signalRef={spdRef} value={speed} onChange={onSpeedChange} label="rate" direction="vertical" />}
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-          {isColor
-            ? <Toggle value={colorAni} onChange={onColorAniChange} label="ani" size="sm" horizontal />
-            : <>
-                <Toggle value={animate} onChange={onAnimateChange} label="ani" size="sm" horizontal />
-                <Toggle value={lfoOn} onChange={onLfoOnChange} label="lfo" size="sm" horizontal />
-                {mode === 'gradient' && <Toggle value={oscillate} onChange={onOscillateChange} label="dir" size="sm" horizontal />}
-              </>
-          }
-        </div>
-
-        <Divider className="px-1" />
-
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkConn} signalRef={clkRef} label="clk" />
-          <LabeledJack type="out" port="color" moduleId={id} signalRef={colorOutRef} label="clr" />
-          <LabeledJack type="out" port="scalar" moduleId={id} signalRef={scalarOutRef} label="val" />
-          <LabeledJack type="out" port="lfo" moduleId={id} signalRef={lfoOutRef} label="lfo" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={pointsOutRef} label="out" />
-        </div>
-      </div>
+      <ModuleGenHifi {...face} jack={JackSocket} words={WORDS} modes={MODE_ITEMS} subItems={SUB_ITEMS} paramDefs={PARAM_DEFS} />
     </Module>
   )
 }

@@ -20,10 +20,10 @@ export default function FontView({ shown, total, tiles, params, labels, selected
         </div>
       </div>
       <div className="relative flex h-10 shrink-0 items-center gap-1 px-3" data-font-foot>
-        <Button variant="kolbox" iconOnly="plus" aria-label="Add a glyph" onClick={onAdd} />
-        <Button variant="kolbox" iconOnly="minus" aria-label="Remove the glyph" onClick={onRemove ?? undefined} disabled={!onRemove} />
+        <Button iconOnly="plus" aria-label="Add a glyph" onClick={onAdd} />
+        <Button iconOnly="minus" aria-label="Remove the glyph" onClick={onRemove ?? undefined} disabled={!onRemove} />
         <span className="pointer-events-none absolute inset-x-0 text-center font-sans text-[11px] leading-4 text-surface-on-primary" data-font-count>{selected ? 1 : 0} selected {shown.length}/{total} glyphs</span>
-        <span className="ml-auto w-24"><Slider variant="kolbox" aria-label="Cell size" min={0.5} max={2} step={0.05} value={size} onChange={onSize} readout="none" /></span>
+        <span className="ml-auto w-24"><Slider variant="minimal" aria-label="Cell size" min={0.5} max={2} step={0.05} value={size} onChange={onSize} readout="none" /></span>
       </div>
     </div>
   )

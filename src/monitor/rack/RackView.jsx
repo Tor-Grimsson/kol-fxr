@@ -3,55 +3,14 @@
 import { memo, useMemo, useState, useRef, useEffect } from 'react'
 import { ModuleInitContext } from '../hooks/useModuleEnabled'
 import { MODULE_DEFS } from '../modules/registry'
-import { hpToPx, ROW_HEIGHT } from '../modules/utility/eurorack'
 import { findFreeOffset } from '../hooks/useRackState'
-import Case, { RackRow } from '../modules/utility/Case.jsx'
+import { RackCase, RackRow, RackSlot, RackSlotArrows } from '@kolkrabbi/kol-hardware'
 import { ModuleEditContext } from '../modules/utility/Module.jsx'
-import Button from '@kolkrabbi/kol-component/atoms/Button'
-import { Tooltip } from '@kolkrabbi/kol-component/utilities/Popover'
 import { useModuleMenu } from './MenuModule.jsx'
 
-/* the edit-mode reposition key — a DS icon button at the panel rung (plan 13 W4.2): the hover ladder is
-   the DS's, which is what the hand-rolled hover state was standing in for (a momentary pulse does not
-   survive the remount when the module moves); the name is a DS tooltip */
-function ChevronButton({ icon, onClick, title }) {
-  return (
-    <Tooltip label={title} triggerClassName="inline-flex shrink-0">
-      <Button tone="outline" size="xs" iconOnly={icon} iconSize={10} aria-label={title} onClick={onClick} />
-    </Tooltip>
-  )
-}
-
-function ArrowOverlay({ onLeft, onRight, onUp, onDown }) {
-  if (!onLeft && !onRight && !onUp && !onDown) return null
-  // Chevron anchored at the panel edge, shifted outward by 25% of its own size —
-  // ~25% of the button sits outside the panel, ~75% inside.
-  const base = { position: 'absolute', zIndex: 3, pointerEvents: 'auto' }
-  return (
-    <div style={{ position: 'absolute', inset: 0, zIndex: 2, pointerEvents: 'none' }}>
-      {onLeft && (
-        <div style={{ ...base, left: 0, top: '50%', transform: 'translate(-25%, -50%)' }}>
-          <ChevronButton icon="chevron-left" onClick={onLeft} title="Move left" />
-        </div>
-      )}
-      {onRight && (
-        <div style={{ ...base, right: 0, top: '50%', transform: 'translate(25%, -50%)' }}>
-          <ChevronButton icon="chevron-right" onClick={onRight} title="Move right" />
-        </div>
-      )}
-      {onUp && (
-        <div style={{ ...base, top: 0, left: '50%', transform: 'translate(-50%, -25%)' }}>
-          <ChevronButton icon="chevron-up" onClick={onUp} title="Move up" />
-        </div>
-      )}
-      {onDown && (
-        <div style={{ ...base, bottom: 0, left: '50%', transform: 'translate(-50%, 25%)' }}>
-          <ChevronButton icon="chevron-down" onClick={onDown} title="Move down" />
-        </div>
-      )}
-    </div>
-  )
-}
+/* the case, its rows, the slots and their move keys are KOL's (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home
+   4.3); where a module may move, the dwell and the menu stay here */
+const ARROW_LABELS = { left: 'Move left', right: 'Move right', up: 'Move up', down: 'Move down' }
 
 // Minimum dwell before arrows SWITCH from one module to another. First hover
 // (no arrows visible yet) shows instantly — only the cross-module jump waits.
@@ -80,33 +39,25 @@ const ModuleSlot = memo(function ModuleSlot({ mod, row, rowIdx, rows, caseHp, ed
     }
   }
 
+  /* the clip lifts while the move keys show, so the edge-centred chevrons can overflow the panel */
   return (
-    <div
+    <RackSlot
+      hp={mod.hp}
+      u={u}
+      overflow={!!arrows}
       data-module-id={mod.id}
       /* right-click: the module menu (plan 16 W2) — in and out of edit mode */
       onContextMenu={(e) => onOpenMenu(e, { mod })}
       onMouseEnter={() => { if (editMode) requestActivate(mod.id) }}
       onMouseLeave={() => { if (editMode) cancelActivate(mod.id) }}
-      style={{
-        width: hpToPx(mod.hp),
-        /* a definite px height, not an aspect-ratio: WebKit does not resolve the
-           module's `height: 100%` against an aspect-ratio box, so on iOS a 3U
-           module sized to its content and ran past the rails (2026-09-02) */
-        height: ROW_HEIGHT[u === 1 ? '1u' : '3u'],
-        flexShrink: 0,
-        // Clip module internals by default; lift the clip while reposition arrows
-        // are showing so edge-centred chevrons can overflow the panel border.
-        overflow: arrows ? 'visible' : 'hidden',
-        position: 'relative',
-      }}
     >
       <ModuleEditContext.Provider value={editCtx}>
         <ModuleInitContext.Provider value={mod.state}>
           <Comp id={mod.id} init={mod.state} />
         </ModuleInitContext.Provider>
       </ModuleEditContext.Provider>
-      {arrows && <ArrowOverlay {...arrows} />}
-    </div>
+      {arrows && <RackSlotArrows {...arrows} labels={ARROW_LABELS} />}
+    </RackSlot>
   )
 })
 
@@ -213,7 +164,7 @@ export default memo(function RackView({ rows, caseHp, editMode, onSendToWorkbenc
       // another module takes over or edit mode is turned off.
       onMouseLeave={clearPending}
     >
-    <Case hp={caseHp}>
+    <RackCase hp={caseHp}>
       {rows.map((row, rowIdx) => (
         <RackRowContent
           key={row.id}
@@ -232,7 +183,7 @@ export default memo(function RackView({ rows, caseHp, editMode, onSendToWorkbenc
           rowRefs={rowRefs}
         />
       ))}
-    </Case>
+    </RackCase>
     {menu.element}
     </div>
   )

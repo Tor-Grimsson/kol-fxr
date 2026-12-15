@@ -33,7 +33,7 @@ sources:
   - src/editor/ui/PopoverPaint.jsx
   - src/editor/params/schemas/photo.js
   - src/editor/compose/LayerRenderer.jsx
-  - src/editor/compose/CropOverlay.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/CropOverlay.jsx
   - src/editor/compose/CanvasArea.jsx
   - src/editor/compose/paintSlot.js
   - src/editor/lib/clipStore.js
@@ -130,7 +130,7 @@ In a still export a picture is written into the file as data, and a clip is writ
 | `src/editor/ui/PopoverPaint.jsx` | The Fill picker: Image and Video bodies, `Choose…`, `Library…`, the modes |
 | `src/editor/params/schemas/photo.js` | The knobs above |
 | `src/editor/compose/LayerRenderer.jsx` | `PhotoLayer`, `VideoPhotoLayer`, `WebcamPhotoLayer`, `FilteredPhotoLayer`, `EngineFilterLayer` |
-| `src/editor/compose/CropOverlay.jsx`, `CanvasArea.jsx` | Crop mode (`enterCrop`) |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/CropOverlay.jsx`, `CanvasArea.jsx` | Crop mode (`enterCrop`) |
 | `src/editor/compose/build.js` | `mediaBox`, `photoLayerSvg` |
 | `src/editor/lib/clipStore.js` | Clip persistence in IndexedDB |
 | `src/editor/lib/stillUpload.js` | `stillToDataUrl`, `STILL_MAX` (2048) |

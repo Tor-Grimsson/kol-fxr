@@ -37,7 +37,7 @@ sources:
   - src/editor/library/mergeRemote.check.mjs
   - src/editor/library/LibraryProvider.jsx
   - src/editor/shell/windows/Profile.jsx
-  - src/editor/ui/HomeRail.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx
   - src/editor/pages/Home.jsx
   - src/editor/files/versions.js
   - src/editor/files/places.js
@@ -241,5 +241,5 @@ Push is `push` in `LibraryProvider.jsx`; pull is the effect on `session` there, 
 | `src/editor/library/mergeRemote.js` | The merge rule and `mergeVersions`; check beside it |
 | `src/editor/library/LibraryProvider.jsx` | Push on each verb, pull on a session |
 | `src/editor/shell/windows/Profile.jsx` | Profile and Invites |
-| `src/editor/ui/HomeRail.jsx` | The account chip (KOL's `AccountMenu`) and its menu |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The account chip (KOL's `AccountMenu`) and its menu |
 | `api/src/index.js`, `api/schema.sql`, `api/wrangler.toml` | The worker, its tables, its binding |

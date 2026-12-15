@@ -1,58 +1,23 @@
 // PenModule — visual style control for drawn signals
 // 6HP
+// The face is KOL's `ModulePen` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { pen, readScalar, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
-import Toggle from '../parametric/Toggle'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModulePen } from '@kolkrabbi/kol-hardware'
 
 const CAPS = ['round', 'square', 'butt']
 
-function PenPanel({ thickness, dash, gap, opacity, cap, lofi, fill, enabled, onToggle, onThicknessChange, onDashChange, onGapChange, onOpacityChange, onCapChange, onLofiChange, onFillChange, id, thkConn, thkInRef, dshConn, dshInRef, gapConn, gapInRef, opConn, opInRef, colorConn, colorInRef, outRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: '100%', padding: '0 2px' }
-
+function PenPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Pen" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-
-        <IconSelect value={cap} onChange={onCapChange} columns={3} items={[
-          { value: 'round', icon: 'cap-round' }, { value: 'square', icon: 'cap-square' }, { value: 'butt', icon: 'cap-butt' },
-        ]} />
-
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="tk" moduleId={id} active={thkConn} signalRef={thkInRef} label="in" size="sm" />
-          <Knob value={thickness} onChange={onThicknessChange} label="thk" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="ds" moduleId={id} active={dshConn} signalRef={dshInRef} label="in" size="sm" />
-          <Knob value={dash} onChange={onDashChange} label="dsh" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="gp" moduleId={id} active={gapConn} signalRef={gapInRef} label="in" size="sm" />
-          <Knob value={gap} onChange={onGapChange} label="gap" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="op" moduleId={id} active={opConn} signalRef={opInRef} label="in" size="sm" />
-          <Knob value={opacity} onChange={onOpacityChange} label="op" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%' }}>
-          <Knob value={lofi} onChange={onLofiChange} label="lofi" />
-          <Toggle value={fill} onChange={onFillChange} label="FILL" size="sm" />
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="clr" moduleId={id} active={colorConn} signalRef={colorInRef} label="color" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModulePen jack={JackSocket} {...face} />
     </Module>
   )
 }

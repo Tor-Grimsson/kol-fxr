@@ -12,8 +12,7 @@ import GradientHandles from './GradientHandles.jsx'
 import { paintBackground } from './paintFill'
 import { paintDraws } from './paintSlot'
 import { isBooleanable } from './boolean-ops.js'
-import { CropOverlay, PathNodeOverlay, SelectionOverlay, toast } from '@kolkrabbi/kol-component'
-import { MenuDropdownItem, MenuDropdownDivider, ContextMenu, useContextMenu, useModal } from '@kolkrabbi/kol-component'
+import { CropOverlay, OverlayCropChip, PathNodeOverlay, SelectionOverlay, toast } from '@kolkrabbi/kol-component'
 import { pathD, normalizePath, normalizePathRings, rotatePathNodes, scalePathNodes, dist, nearestSegmentT, splitSegment } from './path-math'
 import { scaleBoolChildren } from './boolean-ops'
 import { findLayerDeep } from './helpers'
@@ -29,7 +28,7 @@ import { transport } from '../params/transport'
 import { toggleDots } from '../params/dotVisibility'
 import { saveClip } from '../lib/clipStore'
 import { CURSORS } from './cursors'
-import { resolveMasks, canMask } from './masks'
+import { resolveMasks } from './masks'
 import { clipsContent, frameAt, frameOutline, placeInList } from './frame'
 import { CanvasZoomContext } from '../shell/Canvas'
 import { setZoom } from '../shell/zoomStore'
@@ -198,7 +197,7 @@ export default function CanvasArea() {
     selectedId, selectedIds, select, selectCanvas, toggleSelection, selectMany,
     addLayer,
     updateLayer, removeLayer, deleteSelected, duplicateLayer, toggleLayer, toggleLayerLock,
-    flipSelected, flattenSelected, releaseBoolean, flattenText, convertShapeToPath,
+    flipSelected, flattenSelected, convertShapeToPath,
     groupLayers, ungroupLayer, addAutoLayout,
     insertFromLibrary,
     activePaint, setActivePaint,
@@ -364,12 +363,6 @@ export default function CanvasArea() {
    * SoftformsLayers' "Edit forms on canvas" (kol:softform-edit, a toggle);
    * exited on Escape / Enter / deselect / tool switch (kinetic precedent). */
   const [softformsEdit, setSoftformsEdit] = useState(null)
-
-  /* Right-click context menu — { x, y, layerId } in client coords, or null.
-   * Closed by any action, click-away, Escape, or a new right-click. */
-  /* the DS context menu (audit E5): a popover anchored at the pointer — flip, shift, portal,
-     Escape and click-away are the DS's; `payload` carries the layer id under the cursor */
-  const ctxMenu = useContextMenu()
 
   /* Enter crop on a photo. First entry initializes the crop window
    * {imgX,imgY,imgW,imgH} (frame-local px) from the layer's current fit —
@@ -1348,37 +1341,6 @@ export default function CanvasArea() {
   }, [tool, selectedLayer, clientToVirtual, getScale])
   /* preview / work display (W) — see the keymap entry */
   const [preview, setPreview] = useState(false)
-  /* RIGHT-CLICK ON A LAYER ROW opens this same menu (the user's 23; the DS LayerStack has no
-   * onContextMenu — plan 17 #1 — so the Layers pane forwards the event). */
-  useEffect(() => {
-    const on = (e) => {
-      const { id, x, y } = e.detail ?? {}
-      if (!id) return
-      if (!selectedIds.includes(id)) select(id)
-      ctxMenu.openAt({ clientX: x, clientY: y, preventDefault() {}, stopPropagation() {} }, id)
-    }
-    window.addEventListener('kol:layer-context', on)
-    return () => window.removeEventListener('kol:layer-context', on)
-  }, [selectedIds, select, ctxMenu])
-  /* MASK OPS (G8) — the layer directly below a top-level layer, and the two writes */
-  const layerBelow = useCallback((id) => {
-    const i = layers.findIndex((l) => l.id === id)
-    return i > 0 ? layers[i - 1] : null
-  }, [layers])
-  const useAsMask = useCallback((id) => {
-    const below = layerBelow(id)
-    if (!below) return
-    beginTransaction()
-    updateLayer(id, { isMask: true })
-    updateLayer(below.id, { maskedBy: id })
-    commitTransaction()
-  }, [layerBelow, updateLayer, beginTransaction, commitTransaction])
-  const releaseMask = useCallback((id) => {
-    beginTransaction()
-    updateLayer(id, { isMask: false })
-    layers.filter((l) => l.maskedBy === id).forEach((l) => updateLayer(l.id, { maskedBy: null }))
-    commitTransaction()
-  }, [layers, updateLayer, beginTransaction, commitTransaction])
   /* ⌥ with the Zoom tool shows zoom-out (spec R8.2) */
   const [altHeld, setAltHeld] = useState(false)
   useEffect(() => {
@@ -1936,16 +1898,13 @@ export default function CanvasArea() {
           detail: { clientX: e.clientX, clientY: e.clientY, factor: e.altKey ? 0.5 : 2 },
         }))
       } : tool === 'hand' ? onHandDown : undefined}
-      /* Right-click → the selection-aware context menu (T7 2026-08-12).
-       * The system menu is suppressed over the canvas area ONLY — the rails
-       * and menus keep the browser default. A layer under the cursor gets
-       * selected first (Figma behavior); empty canvas gets the global ops. */
+      /* Right-click → the layer menu (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17: ONE list, the shell's
+       * layers/LayerMenu.jsx, which answers `kolbox:layer-menu`). The system menu is suppressed over the canvas area
+       * ONLY; the layer under the cursor is the menu's (it selects it first, Figma behavior), empty canvas its own. */
       onContextMenu={(e) => {
         e.preventDefault()
-        const hit = e.target.closest?.('[data-layer-id]')
-        const layerId = hit?.dataset?.layerId ?? null
-        if (layerId && !selectedIds.includes(layerId)) select(layerId)
-        ctxMenu.openAt(e, layerId)
+        const id = e.target.closest?.('[data-layer-id]')?.dataset?.layerId ?? null
+        window.dispatchEvent(new CustomEvent('kolbox:layer-menu', { detail: { id, x: e.clientX, y: e.clientY } }))
       }}
     >
       <Canvas
@@ -2066,9 +2025,7 @@ export default function CanvasArea() {
                 onExit={() => setCropId(null)}
               />
               {/* the mode chip — crop is invisible otherwise on a cover-fit photo (audit B4) */}
-              <div className="kol-helper-10 text-emphasis bg-surface-secondary border border-oq-08 rounded px-2 py-1 pointer-events-none select-none" style={{ position: 'absolute', left: cropLayer.x, top: Math.max(0, cropLayer.y - 28), transform: `scale(${1 / getScale()})`, transformOrigin: 'left bottom', whiteSpace: 'nowrap' }}>
-                Crop, drag to pan, scroll to zoom, handles crop, ⏎ done, esc
-              </div>
+              <OverlayCropChip x={cropLayer.x} y={cropLayer.y} scale={getScale()} label="Crop, drag to pan, scroll to zoom, handles crop, ⏎ done, esc" />
             </>
           )}
           {kineticEditLayer && (
@@ -2241,87 +2198,6 @@ export default function CanvasArea() {
           )}
         </div>
       </Canvas>
-      <ContextMenu menu={ctxMenu}>
-        {(layerId) => (
-          <CanvasMenuItems
-            layer={layerId ? findLayerDeep(layers, layerId) : null}
-            onClose={ctxMenu.close}
-            ops={{
-              select, duplicateLayer, removeLayer, toggleLayer, toggleLayerLock, updateLayer,
-              flattenSelected, releaseBoolean, flattenText, enterCrop, convertShapeToPath,
-              useAsMask, releaseMask, layerBelow,
-              undo, redo, canUndo, canRedo,
-            }}
-          />
-        )}
-      </ContextMenu>
-    </div>
-  )
-}
-
-/* ── right-click context menu (T7 2026-08-12; onto the DS `ContextMenu` 2026-10-09, audit E5) ──
- * Selection-aware ops for the layer under the cursor; global undo/redo on empty canvas. The
- * positioning, the click-away, Escape and the chrome are the DS popover's — this is the ROWS. */
-function CanvasMenuItems({ layer, onClose, ops }) {
-  const modal = useModal()
-  const run = (fn) => () => { onClose(); fn() }
-  const open = (event, detail) => () => { onClose(); window.dispatchEvent(new CustomEvent(event, detail !== undefined ? { detail } : undefined)) }
-
-  const items = []
-  if (layer) {
-    const t = layer.type
-    if (t === 'text') {
-      items.push({ label: 'Morph…', act: () => {
-        onClose()
-        window.dispatchEvent(new CustomEvent('kol:open-params'))
-        window.dispatchEvent(new CustomEvent('kol:params-subtab', { detail: { tab: 'style' } }))
-      } })
-      items.push({ label: 'Flatten text', act: run(() => ops.flattenText(layer.id)) })
-      /* from the right rail's retired ⋯ menu (spec R2.4) — the layer's own verbs live on the layer */
-      items.push({ label: 'Edit object…', act: async () => {
-        onClose()
-        const next = await modal.prompt('Edit text', layer.text ?? '')
-        if (next != null) ops.updateLayer(layer.id, { text: next })
-      } })
-      items.push({ label: 'Save type to library', act: open('kol:save-type', layer.id) })
-    }
-    if (t === 'bool') {
-      items.push({ label: 'Convert to path', act: run(() => ops.flattenSelected()) })
-      items.push({ label: 'Release boolean', act: run(() => ops.releaseBoolean()) })
-    }
-    if (t === 'shape' && CONVERTIBLE_KINDS.has(layer.kind)) {
-      items.push({ label: 'Convert to path', act: run(() => ops.convertShapeToPath(layer.id)) })
-    }
-    /* masks (G8): the layer clips the one directly below it */
-    if (layer.isMask) items.push({ label: 'Release mask', act: run(() => ops.releaseMask(layer.id)) })
-    else if (canMask(layer) && ops.layerBelow(layer.id)) items.push({ label: 'Use as mask', act: run(() => ops.useAsMask(layer.id)) })
-    if (t === 'photo') {
-      items.push({ label: 'Crop image', act: run(() => ops.enterCrop(layer)) })
-      items.push({ label: 'Replace image', act: open('kol:photo-replace', layer.id) })
-    }
-    if (t === 'pattern') items.push({ label: 'Pattern parameters', act: open('kol:open-pattern') })
-    if (['shape', 'loop', 'kinetic', 'misc', 'path'].includes(t)) {
-      items.push({ label: 'Parameters', act: open('kol:open-params') })
-    }
-    if (['shape', 'text', 'pattern', 'path', 'loop', 'photo'].includes(t)) {
-      items.push({ label: 'Add effect', act: open('kol:open-effects') })
-    }
-    items.push({ divider: true })
-    /* one lock rule: a locked layer refuses duplicate and delete here as it does on the toolbar */
-    items.push({ label: 'Duplicate', act: run(() => ops.duplicateLayer(layer.id)), disabled: !!layer.locked })
-    items.push({ label: layer.visible === false ? 'Show' : 'Hide', act: run(() => ops.toggleLayer(layer.id)) })
-    items.push({ label: layer.locked ? 'Unlock' : 'Lock', act: run(() => ops.toggleLayerLock(layer.id)) })
-    items.push({ label: 'Delete', act: run(() => ops.removeLayer(layer.id)), disabled: !!layer.locked })
-  } else {
-    items.push({ label: 'Undo', act: run(() => ops.undo()), disabled: !ops.canUndo })
-    items.push({ label: 'Redo', act: run(() => ops.redo()), disabled: !ops.canRedo })
-  }
-
-  return (
-    <div style={{ width: 192 }} onContextMenu={(e) => e.preventDefault()}>
-      {items.map((it, i) => it.divider
-        ? <MenuDropdownDivider key={`d${i}`} />
-        : <MenuDropdownItem key={it.label} disabled={it.disabled} onClick={it.act}>{it.label}</MenuDropdownItem>)}
     </div>
   )
 }

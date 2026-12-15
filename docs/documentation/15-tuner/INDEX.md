@@ -61,5 +61,5 @@ The six construction marks the board is drawn with are in [[../16-construction/I
 | `src/editor/pages/Tuner.jsx` | The page box that loads the screen |
 | `src/editor/shell/tune/` | The Editor's feed of the Tune effect |
 | `src/typelab/tuneLetter.js` | Type's feed of the Tune effect |
-| `src/construction/` | The six marks the board draws with |
+| `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` | The six marks the board draws with |
 | `public/tune/svg-library.json` | The 151 marks of From the library… |

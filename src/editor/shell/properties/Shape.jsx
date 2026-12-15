@@ -15,7 +15,7 @@ export default function ShapeFields({ layer, edit }) {
     const ratio = kind === 'star'
       ? <Field icon="angle" aria-label="Ratio" value={((layer.innerRatio ?? 0.5) * 100).toFixed(1)} trailing="%" onCommit={(n) => edit.setProp('innerRatio', Math.round(clamp(n / 100, 0.1, 0.95) * 1000) / 1000)} />
       : null
-    return <div className="contents" data-shape-fields={kind}><FieldPair variant="kolbox" first={count} second={ratio} /></div>
+    return <div className="contents" data-shape-fields={kind}><FieldPair size="sm" first={count} second={ratio} /></div>
   }
   if (kind !== 'ellipse') return null
   const start = layer.arcStart ?? 0
@@ -24,7 +24,7 @@ export default function ShapeFields({ layer, edit }) {
   const endOf = (s, sw) => (sw >= 360 ? s : Math.round(((s + sw) % 360) * 10) / 10)
   return (
     <div className="contents" data-shape-fields="ellipse">
-      <FieldPair variant="kolbox" span first={(
+      <FieldPair size="sm" span first={(
         <div className="flex w-full min-w-0 gap-px">
           <Field icon="pie-quarter" aria-label="Arc start" value={`${Math.round(start * 10) / 10}°`} onCommit={(n) => { const s = ((n % 360) + 360) % 360; edit.patch({ arcStart: s, arcEnd: endOf(s, sweep) }) }} />
           <Field aria-label="Arc sweep" value={Math.round((sweep / 3.6) * 10) / 10} trailing="%" onCommit={(n) => edit.patch({ arcEnd: endOf(start, clamp(n, 0.3, 100) * 3.6) })} />

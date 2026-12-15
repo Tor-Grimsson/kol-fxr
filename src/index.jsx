@@ -6,8 +6,6 @@ import { lazy, Suspense, useEffect } from 'react'
 import { useTheme } from '@kolkrabbi/kol-framework'
 import { setMediaClient, setMediaProxyBase, setSettingsStore } from './core'
 import { setKolboxHost } from './editor/host'
-/* the older Labs chrome's sheet, loaded where LabsView used to load it: its :root rail widths still reach every screen (plan 60 2.1) */
-import './editor/styles/kol-labs.css'
 
 export * from './core'
 

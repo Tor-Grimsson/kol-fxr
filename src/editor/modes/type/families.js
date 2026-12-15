@@ -79,6 +79,9 @@ const googleById = new Map(GOOGLE_FAMILIES.map((f) => [f.id, f]))
 export const FAMILY_INTER = 'inter'
 export const FAMILY_MALROMUR = 'malromur'
 export const FAMILY_JB = 'jetbrains-mono'
+/* TG Rot Mono: a render family like JetBrains, drawn from kol-theme's own face (the woff2 in public/fonts/tg-typefaces). */
+export const FAMILY_TGRM = 'tg-rot-mono'
+const TGRM = { label: 'TG Rot Mono', css: 'TG Rot Mono', weights: [100, 200, 300, 400, 500, 600, 700, 800] }
 export const DEFAULT_FAMILY = FAMILY_INTER
 
 /* The outline families — axis ranges read from each file's fvar (2026-11-18):
@@ -109,6 +112,7 @@ const OUTLINE_LABELS = new Set(Object.values(VARIABLE_FAMILIES).map((f) => f.lab
 export const FAMILY_OPTIONS = [
   ...Object.entries(VARIABLE_FAMILIES).map(([value, f]) => ({ value, label: f.label })),
   { value: FAMILY_JB, label: 'JetBrains Mono' },
+  { value: FAMILY_TGRM, label: TGRM.label },
   ...GOOGLE_FAMILIES.filter((f) => !OUTLINE_LABELS.has(f.label)).map((f) => ({ value: f.id, label: f.label })),
 ]
 
@@ -121,7 +125,7 @@ const ALIASES = { 'inter-tight': FAMILY_INTER, 'google:Inter': FAMILY_INTER }
  * every old caller that passes a cut id lands on Inter. */
 export function resolveFamily(id) {
   if (ALIASES[id]) return ALIASES[id]
-  if (id === FAMILY_JB || VARIABLE_FAMILIES[id] || googleById.has(id)) return id
+  if (id === FAMILY_JB || id === FAMILY_TGRM || VARIABLE_FAMILIES[id] || googleById.has(id)) return id
   return id === 'mono' ? FAMILY_JB : DEFAULT_FAMILY
 }
 
@@ -180,6 +184,7 @@ export function familyCssFor(value) {
   const fam = layerFamily(value)
   if (VARIABLE_FAMILIES[fam]) return `'${VARIABLE_FAMILIES[fam].css}', sans-serif`
   if (fam === FAMILY_JB) return `'JetBrains Mono', monospace`
+  if (fam === FAMILY_TGRM) return `'${TGRM.css}', monospace`
   const gf = googleById.get(fam)
   return gf ? `'${gf.css}', sans-serif` : 'sans-serif'
 }
@@ -207,7 +212,7 @@ export function stylesFor(familyId) {
       patch: { width: 'mono', weight: wt },
     }))
   }
-  const gf = googleById.get(familyId)
+  const gf = familyId === FAMILY_TGRM ? TGRM : googleById.get(familyId)
   if (!gf) return []
   return gf.weights.map((wt) => ({
     value: `g/${wt}`,
@@ -227,7 +232,7 @@ export function styleValueFor(layer) {
 /* Human name of the resolved font — the Inspector's Font line. */
 export function fontNameFor(layer) {
   const fam = layerFamily(layer)
-  const name = VARIABLE_FAMILIES[fam]?.label ?? (fam === FAMILY_JB ? 'JetBrains Mono' : (googleById.get(fam)?.label ?? fam))
+  const name = VARIABLE_FAMILIES[fam]?.label ?? (fam === FAMILY_JB ? 'JetBrains Mono' : fam === FAMILY_TGRM ? TGRM.label : (googleById.get(fam)?.label ?? fam))
   return `${name} ${weightLabel(layerWeight(layer))}${layer.italic ? ' Italic' : ''}`
 }
 

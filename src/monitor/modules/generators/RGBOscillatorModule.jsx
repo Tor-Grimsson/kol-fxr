@@ -6,53 +6,18 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { color, scalar, readScalar } from '../../hooks/signals'
 import { newClockSyncState, advanceClockSync } from '../../hooks/clockSync'
+import { ModuleRGBOscillator } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import Toggle from '../parametric/Toggle'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
-function RGBOscillatorPanel({ rRate, gRate, bRate, rOsc, gOsc, bOsc, rScl, gScl, bScl, enabled, onToggle, onRRateChange, onGRateChange, onBRateChange, onROscChange, onGOscChange, onBOscChange, onRSclChange, onGSclChange, onBSclChange, id, rConn, rInRef, gConn, gInRef, bConn, bInRef, clkConn, clkRef, rOutRef, gOutRef, bOutRef, outRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', padding: '0 2px' }
+const WORDS = { osc: 'osc', scl: 'scl', in: 'in', out: 'out', r: 'R', g: 'G', b: 'B', clk: 'clk', color: 'color' }
 
+/* the face is KOL's `ModuleRGBOscillator` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function RGBOscillatorPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="RGB" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <div style={rowStyle}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
-            <Toggle size="sm" value={rOsc} onChange={onROscChange} label="osc" />
-            <Toggle size="sm" value={rScl} onChange={onRSclChange} label="scl" />
-          </div>
-          <LabeledJack type="in" port="r" moduleId={id} active={rConn} signalRef={rInRef} label="in" size="sm" />
-          <Knob value={rRate} onChange={onRRateChange} label="R" />
-          <LabeledJack type="out" port="r" moduleId={id} signalRef={rOutRef} label="out" size="sm" />
-        </div>
-        <div style={rowStyle}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
-            <Toggle size="sm" value={gOsc} onChange={onGOscChange} label="osc" />
-            <Toggle size="sm" value={gScl} onChange={onGSclChange} label="scl" />
-          </div>
-          <LabeledJack type="in" port="g" moduleId={id} active={gConn} signalRef={gInRef} label="in" size="sm" />
-          <Knob value={gRate} onChange={onGRateChange} label="G" />
-          <LabeledJack type="out" port="g" moduleId={id} signalRef={gOutRef} label="out" size="sm" />
-        </div>
-        <div style={rowStyle}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
-            <Toggle size="sm" value={bOsc} onChange={onBOscChange} label="osc" />
-            <Toggle size="sm" value={bScl} onChange={onBSclChange} label="scl" />
-          </div>
-          <LabeledJack type="in" port="b" moduleId={id} active={bConn} signalRef={bInRef} label="in" size="sm" />
-          <Knob value={bRate} onChange={onBRateChange} label="B" />
-          <LabeledJack type="out" port="b" moduleId={id} signalRef={bOutRef} label="out" size="sm" />
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkConn} signalRef={clkRef} label="clk" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="color" />
-        </div>
-      </div>
+      <ModuleRGBOscillator {...face} jack={JackSocket} words={WORDS} />
     </Module>
   )
 }

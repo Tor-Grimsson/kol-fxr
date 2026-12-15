@@ -39,8 +39,8 @@ export function AutoLayoutSection({ frame, edit, size, children }) {
     <div className="contents" data-auto-layout-section={al ? 'on' : 'off'}>
       <LabeledControlSection variant="editor" label="Auto layout" end={end}>
         {al && (<>
-          <FieldPair variant="kolbox" span
-            first={<ButtonGroup layout="joined" variant="kolbox" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
+          <FieldPair size="sm" span
+            first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
               icon, ariaLabel: label, tooltip: label,
               pressed: v === 'horizontal' ? horiz : al.direction === v, onPress: () => flow(v),
             }))}/>}
@@ -48,28 +48,28 @@ export function AutoLayoutSection({ frame, edit, size, children }) {
           />
           {size && <SizeRow {...size} trailing={<Act icon="resize-to-fit" label="Resize to fit" onClick={() => write({ sizeW: 'hug', sizeH: 'hug' })} />} />}
           {/* the gap and its settings sit level with the alignment box's first row (picture 15) */}
-          <FieldPair variant="kolbox" className="items-start!"
+          <FieldPair size="sm" className="items-start!"
             first={<div className="flex w-full min-w-0"><OriginPicker flow={al.direction === 'vertical' ? 'vertical' : 'horizontal'} className="[--kol-tone-bg:var(--kol-kolbox-field)]" ariaLabel="Alignment" value={[al.alignX, al.alignY]} onChange={([x, y]) => write({ alignX: x, alignY: y })} /></div>}
             second={<ModeField iconLeft="gap-between" aria-label="Gap" value={round(al.gap)} onCommit={(n) => write({ gap: Math.max(0, n), gapMode: null })}
               sizing={{ modes: [{ value: 'fixed', label: String(round(al.gap)) }, { value: 'auto', label: 'Auto' }], mode: auto ? 'auto' : 'fixed', onMode: (v) => write({ gapMode: v === 'auto' ? 'auto' : null }) }} />}
             trailing={<span className="flex h-6 items-center"><Act icon="settings-sliders-vertical" label="Auto layout settings" lit={!!settings} onClick={(e) => setSettings(settings ? null : e.currentTarget)} /></span>}
           />
           {/* wrap's second gap, between its lines (plan 60 4.1, Figma's), under the gap */}
-          {(al.direction === 'wrap' || grid) && <FieldPair variant="kolbox"
+          {(al.direction === 'wrap' || grid) && <FieldPair size="sm"
             first={grid ? <Field icon="columns" aria-label="Columns" value={Math.max(1, Math.round(al.cols ?? 2))} onCommit={(n) => write({ cols: Math.max(1, Math.round(n)) })} /> : null}
             second={<Field icon="space-evenly-vertical" aria-label="Line gap" value={round(al.lineGap ?? al.gap)} onCommit={(n) => write({ lineGap: Math.max(0, n) })} />}
           />}
           {sides ? <div className="contents" data-padding-sides>
-            <FieldPair variant="kolbox" first={side(SIDES[0])} second={side(SIDES[1])}
+            <FieldPair size="sm" first={side(SIDES[0])} second={side(SIDES[1])}
               trailing={<Act icon="padding-individual" label="Individual padding" lit onClick={() => setSides(false)} />} />
-            <FieldPair variant="kolbox" first={side(SIDES[2])} second={side(SIDES[3])} />
-          </div> : <FieldPair variant="kolbox"
+            <FieldPair size="sm" first={side(SIDES[2])} second={side(SIDES[3])} />
+          </div> : <FieldPair size="sm"
             first={<Field icon="padding-horizontal" aria-label="Horizontal padding" {...(al.padding.left === al.padding.right ? { value: round(al.padding.left) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ left: Math.max(0, n), right: Math.max(0, n) })} />}
             second={<Field icon="padding-vertical" aria-label="Vertical padding" {...(al.padding.top === al.padding.bottom ? { value: round(al.padding.top) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => pad({ top: Math.max(0, n), bottom: Math.max(0, n) })} />}
             trailing={<Act icon="padding-individual" label="Individual padding" onClick={() => setSides(true)} />}
           />}
           {children}
-          <Menu variant="kolbox" aria-label="Auto layout settings" anchor={settings} open={!!settings} onClose={() => setSettings(null)}
+          <Menu aria-label="Auto layout settings" anchor={settings} open={!!settings} onClose={() => setSettings(null)}
             groups={[[{ label: 'First on top', value: 'first', check: al.stacking === 'first' }, { label: 'Last on top', value: 'last', check: al.stacking !== 'first' }]]}
             onSelect={(row) => { write({ stacking: row.value === 'first' ? 'first' : null }); setSettings(null) }} />
         </>)}

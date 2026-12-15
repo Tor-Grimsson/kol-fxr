@@ -19,7 +19,7 @@ related:
 sources:
   - src/editor/files/places.js
   - src/editor/pages/Home.jsx
-  - src/editor/ui/HomeRail.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx
 ---
 
 # Folders, Trash and search
@@ -99,5 +99,5 @@ Folders, each file's folder, Trash and stars live in the browser under the key `
 |---|---|
 | `src/editor/files/places.js` | Folders, each file's folder, Trash, stars, the `kolbox.places.v1` store |
 | `src/editor/pages/Home.jsx` | The verbs, the selection, drag and drop, the filters and sorts |
-| `src/editor/ui/HomeRail.jsx` | The rail, the Starred group, the search panel and its saved searches |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The rail, the Starred group, the search panel and its saved searches |
 | `src/editor/ui/ask.js` | The prompts and confirms: New folder, Rename, Delete, Permanently delete |

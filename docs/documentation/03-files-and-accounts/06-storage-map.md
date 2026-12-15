@@ -2,9 +2,9 @@
 title: Storage map
 type: reference
 status: active
-updated: 2026-12-09
+updated: 2026-12-15
 verified: 2026-11-29
-description: Every key the app keeps in the browser, counted from the code with a script: 35 localStorage keys, 5 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
+description: Every key the app keeps in the browser, counted from the code with a script: 34 localStorage keys, 5 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -44,20 +44,20 @@ sources:
   - src/editor/shell/windows/WindowSettings.jsx
   - src/editor/shell/export/WindowExport.jsx
   - src/editor/mode.js
-  - src/writer/settings.js
+  - node_modules/@kolkrabbi/kol-folio/src/settings.js
   - src/typelab/TypeScreen.jsx
   - src/monitor/hooks/usePersistedState.js
 ---
 
 # Storage map
 
-One table for every place the app keeps something in the browser: 35 `localStorage` keys, 5 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
+One table for every place the app keeps something in the browser: 34 `localStorage` keys, 5 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
 
 Status words: **live** is read and written today; **legacy** is only read to migrate or remove an old copy; **read only** is read and never written by the app; **dead** is declared with no caller.
 
 Nothing here syncs to the account except the library itself, `kol.editor.library.v3`, and the versions ([[04-the-account|the account]]).
 
-## localStorage: 35 keys
+## localStorage: 34 keys
 
 | Key | Store | Holds | Status |
 |---|---|---|---|
@@ -87,7 +87,6 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kolbox.editor.rulers` | localStorage | Rulers on or off, as `on` or `off` | live |
 | `kol-editor-show-dots` | localStorage | Bind dots visible, `1` or `0` | live |
 | `kol-editor-timeline-pinned` | localStorage | The timeline dock pinned, `1` or `0` | live |
-| `kol-fxr:dock-h` | localStorage | The dock's height in px, 128 to 480 | live |
 | `kol.editor.pinchStrength` | localStorage | A multiplier on trackpad pinch zoom, default 1. Set it by hand in the console | read only |
 | `kol.editor.home.searches` | localStorage | Home's last 5 searches, newest first | live |
 | `fxr.phone.opened` | localStorage | A phone has opened the app once; the bare address then goes to Recents, not the landing | live |
@@ -97,7 +96,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `write-rich-margins` | localStorage | An old margins key; Write removes it on mount | legacy |
 | `kol-typelab-layers` | localStorage | The Type canvas's 7 layer switches and the construction's opacity, this viewer's | live |
 
-Totals: 28 live, 5 legacy, 1 read only, 1 dead, 35 in all.
+Totals: 28 live, 5 legacy, 1 read only, 34 in all.
 
 ## sessionStorage: 5 keys
 
@@ -157,21 +156,20 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `kolbox.editor.rulers` | `src/editor/pages/Editor.jsx` |
 | `kol-editor-show-dots` | `src/editor/params/dotVisibility.js` |
 | `kol-editor-timeline-pinned` | `src/editor/params/timelinePinned.js` |
-| `kol-fxr:dock-h` | `src/editor/params/Timeline.jsx` |
 | `kol.editor.pinchStrength` | `node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx` |
-| `kol.editor.home.searches` | `src/editor/ui/HomeRail.jsx` |
+| `kol.editor.home.searches` | `src/editor/pages/Home.jsx` |
 | `fxr.phone.opened` | `src/editor/KolboxView.jsx` |
 | `kolbox.phone.got-it` | `src/editor/mobile/screens/HomePhone.jsx` |
-| `folio-demo-4` | `src/writer/settings.js` |
-| `folio-rich-view` | kol-folio's `Rich`, via `src/writer/Rich.jsx` |
-| `write-rich-margins` | kol-folio's `Rich`, via `src/writer/Rich.jsx` |
+| `folio-demo-4` | `node_modules/@kolkrabbi/kol-folio/src/settings.js` |
+| `folio-rich-view` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |
+| `write-rich-margins` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |
 | `kol-typelab-layers` | `src/typelab/TypeScreen.jsx` |
 
 ### Owners: sessionStorage
 
 | Key | Owner |
 |---|---|
-| `folio-write` | `src/writer/Writer.jsx` |
+| `folio-write` | `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` |
 | `kol-monitor-state` | `src/monitor/hooks/usePersistedState.js` |
 | `caseName` | `src/monitor/rack/VideoModulo.jsx` |
 | `caseDescription` | `src/monitor/rack/RailRack.jsx` |

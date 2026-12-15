@@ -5,51 +5,18 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
-import { scalar, color, points, readScalar, readCv } from '../../hooks/signals'
+import { scalar, color, points, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import ModuleLayout, { ModuleControls, ModuleRow, ModuleJacks } from '../utility/ModuleLayout'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import Toggle from '../parametric/Toggle'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleReverb } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 const TAP_PRIMES = [7, 13, 23, 37, 53, 71, 97, 113, 137, 157, 179, 199]
 
-function ReverbPanel({ size, decay, mix, freeze, srcOff, enabled, onToggle, bypass, onBypass, onSizeChange, onDecayChange, onMixChange, onFreezeChange, onSrcOffChange, id, sizeCvConn, sizeCvRef, decayCvConn, decayCvRef, inConnected, inRef, outRef }) {
+function ReverbPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Ghost" enabled={enabled} onToggle={onToggle} u={1} bypass={bypass} onBypass={onBypass}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-        <div style={{ display: 'flex', gap: 12 }}>
-          {/* Left: CV + knobs */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-start' }}>
-            <ModuleRow>
-              <Knob value={mix} onChange={onMixChange} label="mix" variant="row-right" />
-            </ModuleRow>
-            <ModuleRow>
-              <JackSocket type="in" port="sizeCV" moduleId={id} active={sizeCvConn} signalRef={sizeCvRef} size="sm" />
-              <Knob value={size} onChange={onSizeChange} label="size" variant="row-right" />
-            </ModuleRow>
-            <ModuleRow>
-              <JackSocket type="in" port="decayCV" moduleId={id} active={decayCvConn} signalRef={decayCvRef} size="sm" />
-              <Knob value={decay} onChange={onDecayChange} label="decay" variant="row-right" />
-            </ModuleRow>
-          </div>
-          {/* Right: toggles + jacks */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <Toggle horizontal value={freeze} onChange={onFreezeChange} label="frz" size="sm" />
-              <Toggle horizontal value={srcOff} onChange={onSrcOffChange} label="src" size="sm" />
-            </div>
-            <Divider className="pt-1" />
-            <ModuleJacks>
-              <LabeledJack type="in" port="in" moduleId={id} active={inConnected} signalRef={inRef} label="in" />
-              <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-            </ModuleJacks>
-          </div>
-        </div>
-      </div>
+      <ModuleReverb {...face} {...KIT} />
     </Module>
   )
 }

@@ -1,18 +1,16 @@
 // SequencerModule — 32-step sequencer with stepped faders, 3-state gates, pagination
 // 16HP
+// The face is KOL's `ModuleSequencer` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import IconSelect from '../parametric/IconSelect'
-import FlipToggle from '../parametric/FlipToggle'
-import LED from '../parametric/LED'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModuleSequencer } from '@kolkrabbi/kol-hardware'
 
 const STEPS_PER_PAGE = 8
 const TOTAL_PAGES = 4
@@ -24,120 +22,10 @@ function initSteps() {
   return Array.from({ length: TOTAL_STEPS }, () => Math.floor(Math.random() * NUM_STOPS))
 }
 
-function ledColor(gateVal, isActive) {
-  if (isActive) return 'red'
-  if (gateVal === 0) return 'green'
-  if (gateVal === 1) return 'yellow'
-  return 'red'
-}
-
-function StepGrid({ steps, gates, page, currentStep, onChange, onGateChange }) {
-  const offset = page * STEPS_PER_PAGE
-  const pageSteps = steps.slice(offset, offset + STEPS_PER_PAGE)
-
-  const handleDrag = (idx, e) => {
-    e.preventDefault()
-    const globalIdx = offset + idx
-    const startY = e.clientY
-    const startVal = steps[globalIdx]
-
-    const handleMove = (e) => {
-      const delta = (startY - e.clientY) * 0.8
-      const next = Math.round(Math.max(0, Math.min(NUM_STOPS - 1, startVal + delta / 10)))
-      const newSteps = [...steps]
-      newSteps[globalIdx] = next
-      onChange(newSteps)
-    }
-    const handleUp = () => {
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerup', handleUp)
-    }
-    window.addEventListener('pointermove', handleMove)
-    window.addEventListener('pointerup', handleUp)
-  }
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, gap: 4 }}>
-      <div style={{ flex: 1, padding: '8px 0' }}>
-        <div style={{ height: '100%', position: 'relative', padding: '0 4px' }}>
-          {Array.from({ length: NUM_STOPS }).map((_, t) => (
-            <div key={t} className="bg-fg-08" style={{
-              position: 'absolute',
-              bottom: `${((t + 1) / (NUM_STOPS + 1)) * 100}%`,
-              left: 4, right: 4, height: 1,
-            }} />
-          ))}
-          <div style={{ position: 'relative', display: 'flex', height: '100%', justifyContent: 'space-evenly', zIndex: 1 }}>
-            {pageSteps.map((val, i) => {
-              const globalIdx = offset + i
-              const norm = (val + 1) / (NUM_STOPS + 1)
-              const isActive = globalIdx === currentStep
-              return (
-                <div key={i}
-                  onPointerDown={(e) => handleDrag(i, e)}
-                  style={{ width: 8, height: '100%', position: 'relative', cursor: 'ns-resize', touchAction: 'none' }}
-                >
-                  <div style={{
-                    position: 'absolute', left: 0, right: 0, top: 0, bottom: 0,
-                    backgroundColor: 'var(--kol-ctl-hw-well)', borderRadius: 4,
-                    boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.5)', zIndex: 1,
-                  }} />
-                  <div style={{
-                    position: 'absolute',
-                    bottom: `calc(${norm * 100}% - 8px)`,
-                    left: -1, right: -1,
-                    height: 16, borderRadius: 1,
-                    backgroundColor: isActive ? 'var(--kol-ctl-led-red)' : 'var(--kol-ctl-hw-on-cap)',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.3)', zIndex: 2,
-                  }} />
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-evenly', padding: '0 4px' }}>
-        {pageSteps.map((_, i) => {
-          const globalIdx = offset + i
-          return (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-              <FlipToggle value={gates[globalIdx]} onChange={(v) => onGateChange(globalIdx, v)} positions={3} />
-              <LED active={true} size="sm" color={ledColor(gates[globalIdx], globalIdx === currentStep)} />
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-function SequencerPanel({ steps, gates, page, currentStep, length, enabled, onToggle, onStepsChange, onGateChange, onPageChange, onLengthChange, id, clockConnected, clockInRef, resetConnected, resetInRef, lenCvConnected, lenCvRef, gateOutRef, outRef }) {
+function SequencerPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Seq" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '4px 2px', gap: 4 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
-          <IconSelect value={page} onChange={onPageChange} columns={4} items={[
-            { value: 0, icon: 'seq-a' },
-            { value: 1, icon: 'seq-b' },
-            { value: 2, icon: 'seq-c' },
-            { value: 3, icon: 'seq-d' },
-          ]} />
-          <CvKnob port="lenCV" moduleId={id} active={lenCvConnected} signalRef={lenCvRef} value={length} onChange={onLengthChange} label={String(length)} variant="row-right" labelMinWidth={16} />
-        </div>
-
-        <Divider className="px-1 pt-2" />
-
-        <StepGrid steps={steps} gates={gates} page={page} currentStep={currentStep} onChange={onStepsChange} onGateChange={onGateChange} />
-
-        <Divider className="px-1 py-2" />
-
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="clock" moduleId={id} active={clockConnected} signalRef={clockInRef} label="clk" />
-          <LabeledJack type="in" port="reset" moduleId={id} active={resetConnected} signalRef={resetInRef} label="rst" />
-          <LabeledJack type="out" port="gate" moduleId={id} signalRef={gateOutRef} label="gte" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleSequencer jack={JackSocket} {...face} />
     </Module>
   )
 }

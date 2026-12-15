@@ -5,14 +5,11 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
-import { scalar, color, points, readScalar, readCv } from '../../hooks/signals'
+import { scalar, color, points, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
-import Toggle from '../parametric/Toggle'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleWaveshaper } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 const MODES = ['exp', 'log', 'scurve', 'clip', 'fold', 'wrap', 'step', 'sine']
 
@@ -47,37 +44,10 @@ function makeShaper(mode, sym) {
   }
 }
 
-function WaveshaperPanel({ mode, amount, symmetry, smooth, smoothFold, enabled, onToggle, bypass, onBypass, onModeChange, onAmountChange, onSymmetryChange, onSmoothChange, onSmoothFoldChange, id, inConnected, inRef, amtCvConn, amtCvRef, symCvConn, symCvRef, smCvConn, smCvRef, outRef }) {
+function WaveshaperPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="Shaper" enabled={enabled} onToggle={onToggle} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <IconSelect value={mode} onChange={onModeChange} columns={2} items={[
-          { value: 'exp', icon: 'shaper-exp' }, { value: 'log', icon: 'shaper-log' },
-          { value: 'scurve', icon: 'shaper-scurve', label: 's-curve' }, { value: 'clip', icon: 'shaper-clip' },
-          { value: 'fold', icon: 'shaper-fold' }, { value: 'wrap', icon: 'shaper-wrap' },
-          { value: 'step', icon: 'shaper-step' }, { value: 'sine', icon: 'shaper-sine' },
-        ]} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="amtCV" moduleId={id} active={amtCvConn} signalRef={amtCvRef} size="sm" />
-          <Knob value={amount} onChange={onAmountChange} label="amt" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="symCV" moduleId={id} active={symCvConn} signalRef={symCvRef} size="sm" />
-          <Knob value={symmetry} onChange={onSymmetryChange} label="sym" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-          <JackSocket type="in" port="smCV" moduleId={id} active={smCvConn} signalRef={smCvRef} size="sm" />
-          <Knob value={smooth} onChange={onSmoothChange} label="smo" />
-          <Toggle horizontal value={smoothFold} onChange={onSmoothFoldChange} label="hm" size="sm" />
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConnected} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleWaveshaper {...face} {...KIT} />
     </Module>
   )
 }

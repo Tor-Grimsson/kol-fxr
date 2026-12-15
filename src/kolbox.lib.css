@@ -5,8 +5,13 @@
 @import "./editor/kolbox.css";
 /* Monitor's class packs (plan 57): see the file */
 @import "./monitor/monitor.css";
-/* the writer's (plan 61): see the file */
-@import "./writer/writer.css";
+/* Tailwind never scans node_modules: the KOL parts kol-folio's writer draws that fxr's sheet does not already source
+   (they stood in writer/writer.css, retired with fxr's copy of the writer, plan-2026-12-09-fxr-forks-home 2.2b) */
+@source "../node_modules/@kolkrabbi/kol-component/src/molecules/CodeBlock.jsx";
+@source "../node_modules/@kolkrabbi/kol-component/src/atoms/Figure.jsx";
+@source "../node_modules/@kolkrabbi/kol-component/src/organisms/CommandOverlay.jsx";
+@source "../node_modules/@kolkrabbi/kol-component/src/molecules/QuantityInput.jsx";
+@source "../node_modules/@kolkrabbi/kol-component/src/molecules/MediaPlayer.jsx";
 /* the rich editor is kol-folio's Rich (fxr-48): its own rules, and its source for Tailwind */
 @import "@kolkrabbi/kol-folio/kol-folio.css";
 @source "../node_modules/@kolkrabbi/kol-folio/src";

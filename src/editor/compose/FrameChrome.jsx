@@ -34,7 +34,7 @@ export default function FrameChrome({ stageRef, selected, hover, name, onRename,
   const s = useScreenScale()
   const k = 1 / s /* virtual px per screen px */
   /* THE KOLBOX STYLE (plan-2026-11-19-kolbox-whats-left R2): a drawn frame's line, handles and size chip are the one
-     selection drawing every layer has (SelectionOverlay variant="kolbox"); only the name above stays the frame's */
+     selection drawing every layer has (SelectionOverlay); only the name above stays the frame's */
   const kolbox = useChrome() === 'kolbox' && !!box
 
   const [renaming, setRenaming] = useState(false)

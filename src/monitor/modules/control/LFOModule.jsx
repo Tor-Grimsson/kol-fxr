@@ -1,5 +1,7 @@
 // LFOModule — wave shape oscillator with sync input
 // 6HP
+// The face is KOL's `ModuleLFO` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
@@ -7,10 +9,9 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar } from '../../hooks/signals'
 import { newClockSyncState, advanceClockSync } from '../../hooks/clockSync'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModuleLFO } from '@kolkrabbi/kol-hardware'
 
 const SHAPES = ['sin', 'saw', 'tri', 'sqr']
 
@@ -26,25 +27,10 @@ function waveFn(phase, shape) {
   }
 }
 
-function LFOPanel({ rate, depth, offset, shape, enabled, onToggle, onRateChange, onDepthChange, onOffsetChange, onShapeChange, id, syncConnected, syncInRef, outRef }) {
+function LFOPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="LFO" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <IconSelect value={shape} onChange={onShapeChange} columns={2} items={[
-          { value: 'sin', icon: 'wave-sin' }, { value: 'saw', icon: 'wave-saw' },
-          { value: 'tri', icon: 'wave-tri' }, { value: 'sqr', icon: 'wave-sqr' },
-        ]} />
-        <Knob value={rate} onChange={onRateChange} label="rate" />
-        <Knob value={depth} onChange={onDepthChange} label="dep" />
-        <Knob value={offset} onChange={onOffsetChange} label="ofs" bipolar />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={syncConnected} signalRef={syncInRef} label="clk" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleLFO jack={JackSocket} {...face} />
     </Module>
   )
 }

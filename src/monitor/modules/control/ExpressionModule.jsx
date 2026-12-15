@@ -1,6 +1,8 @@
 // ExpressionModule — dual expression generator
 // 1U, 20HP. Two independent expressions share CV inputs a, b and a common clock.
 // Each expression compiles to a function of (t, f, min=-100, max=100, { a, b }).
+// The face is KOL's `ModuleExpression` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef, useEffect } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
@@ -9,41 +11,16 @@ import { scalar, readScalar } from '../../hooks/signals'
 import { compile } from '../../hooks/useExpressionValue'
 import { newClockSyncState, measureClockRate } from '../../hooks/clockSync'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Input from '@kolkrabbi/kol-component/atoms/Input'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModuleExpression } from '@kolkrabbi/kol-hardware'
 
 const BUS_KEYS = ['a', 'b']
 
-function ExprPanel({ expr1, expr2, onExpr1Change, onExpr2Change, enabled, onToggle, id, aConn, aRef, bConn, bRef, clkConn, clkRef, clkInConn, clkInRef, out1Ref, out2Ref }) {
+function ExprPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Expr" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'center', gap: 6, padding: '0 6px' }}>
-
-        {/* Row 1: A | expr1 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="a" moduleId={id} active={aConn} signalRef={aRef} label="a" labelPosition="left" />
-          <Input size="xs" variant="outline" className="flex-1" value={expr1} onCommit={onExpr1Change} placeholder="wave(t)" />
-        </div>
-
-        <Divider />
-
-        {/* Row 2: B | expr2 */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="b" moduleId={id} active={bConn} signalRef={bRef} label="b" labelPosition="left" />
-          <Input size="xs" variant="outline" className="flex-1" value={expr2} onCommit={onExpr2Change} placeholder="sin(t*PI)*100" />
-        </div>
-
-        {/* Row 3: Clk / rst + outputs on the right */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkInConn} signalRef={clkInRef} label="clk" labelPosition="left" />
-          <LabeledJack type="in" port="rst" moduleId={id} active={clkConn} signalRef={clkRef} label="rst" labelPosition="left" />
-          <LabeledJack type="out" port="out1" moduleId={id} signalRef={out1Ref} label="1" labelPosition="left" />
-          <LabeledJack type="out" port="out2" moduleId={id} signalRef={out2Ref} label="2" labelPosition="left" />
-        </div>
-
-      </div>
+      <ModuleExpression jack={JackSocket} {...face} />
     </Module>
   )
 }

@@ -14,7 +14,7 @@ aliases:
   - construction-marks
   - atlas-marks
 sources:
-  - src/construction/index.jsx
+  - node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx
   - src/editor/kolbox.css
   - src/pages/DevConstruction.jsx
   - src/tune/Board.jsx
@@ -135,7 +135,7 @@ What the proof page draws: 5 unit blocks (4 clear spaces and 1 gap), 13 frame li
 
 ### Detail moved from the text
 
-- Lives in `src/construction/index.jsx` (the marks) and `src/editor/kolbox.css` (the five colour roles); the roles are declared there.
+- Lives in `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` (the marks) and `src/editor/kolbox.css` (the five colour roles); the roles are declared there.
 - The Tuner's board is `src/tune/Board.jsx`; the Type canvas `src/typelab/canvas/Canvas.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
 - The proof page is `src/pages/DevConstruction.jsx`; its counts are taken from that source.
 
@@ -168,7 +168,7 @@ import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide } from '..
 
 | File | What it holds |
 |---|---|
-| `src/construction/index.jsx` | the six marks, `ConstructionScale`, `onLeft` |
+| `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` | the six marks, `ConstructionScale`, `onLeft` |
 | `src/editor/kolbox.css` | the five `--color-construction-*` roles, Dark and Light |
 | `src/pages/DevConstruction.jsx` | the proof page, `#/dev/construction` |
 | `src/pages/DevPage.jsx` | routes `#/dev/construction` to it |

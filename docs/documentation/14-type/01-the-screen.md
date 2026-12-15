@@ -182,7 +182,7 @@ Space does nothing while a pointer is down (a drag goes on as it was), while the
 
 ## Build notes
 
-The Construction value is stored with the canvas layers in `kol-typelab-layers`, not in the project file. The zoom menu's rows in `TypeScreen.jsx` write `layers.construction`; the rail's slider before plan 87 is kept in `_local/retired/002-type-rail-before-plan87/`. `TypeScreen.jsx` sets `--kol-type-construction` on the stage and keeps Space in its `held` state. `src/editor/pages/Type.jsx` only mounts `src/typelab/TypeScreen.jsx`, lazily, so the engine is not in the first load. Rails are sized by `src/editor/app/RailResize.jsx`. The zoom menu's rows are counted from `TypeScreen.jsx`.
+The Construction value is stored with the canvas layers in `kol-typelab-layers`, not in the project file. The zoom menu's rows in `TypeScreen.jsx` write `layers.construction`; the rail's slider before plan 87 is kept in `_local/retired/002-type-rail-before-plan87/`. `TypeScreen.jsx` sets `--kol-type-construction` on the stage and keeps Space in its `held` state. `src/editor/pages/Type.jsx` only mounts `src/typelab/TypeScreen.jsx`, lazily, so the engine is not in the first load. Rails are sized by `node_modules/@kolkrabbi/kol-component/src/utilities/RailResize.jsx`. The zoom menu's rows are counted from `TypeScreen.jsx`.
 
 ### Code map
 
@@ -202,6 +202,6 @@ The Construction value is stored with the canvas layers in `kol-typelab-layers`,
 | `src/typelab/views/InfoBoxes.jsx` | The edit view's two info boxes |
 | KOL's `GlyphCell` (kol-component) | A glyph's cell, shared by the grid and the left bar |
 | `src/typelab/views/Editor.jsx` | Inside a letter: the points canvas (nodes, handles, pen, shapes, the selection box, the node menu), opened in the word's place |
-| `src/typelab/views/GlyphWorld.jsx`, `src/typelab/views/Frame.jsx` | The old 16:9 letter frame; no longer on the screen since plan 83 |
+| `src/typelab/views/Frame.jsx` | The old 16:9 letter frame; no longer on the screen since plan 83 |
 | `src/typelab/views/CodeEditor.jsx` | The Code rail |
 | `src/typelab/canvas/ink.js`, `src/typelab/canvas/names.js` | The marks' sizes and the frame lines' name type |

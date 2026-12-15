@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { OverlayShapeHandles } from '@kolkrabbi/kol-component'
 import { arcSweep } from './shape-math'
 
 /**
@@ -6,14 +7,14 @@ import { arcSweep } from './shape-math'
  * 46). A star: corner radius, count and ratio; a polygon: corner radius and count; an ellipse: the Arc. Each drag is
  * ONE undo entry (`beginTransaction` / `commitTransaction`) and shows its tag ("Count 5", "Ratio 38.2%", "Arc"); the
  * Arc's tag shows on hover too. The dots sit on the geometry shape-math draws (the half-stroke inset included), in
- * the 1080-virtual stage space, screen-constant under zoom (`scale`, screen px per virtual px).
+ * the 1080-virtual stage space, screen-constant under zoom (`scale`, screen px per virtual px). The dots and tags are
+ * KOL's `OverlayShapeHandles` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
  *
  *   radius  under the top vertex, 12 screen px in at radius 0; dragging it down rounds every corner
  *   count   on the second outer vertex; its angle from the top is 360 / count (3 to 12, shape-math's clamp)
  *   ratio   on the first inner vertex of a star; its distance from the centre over the outer radius
  *   arc     on the ellipse's edge at the arc's end; dragging it round opens the sweep (start held)
  */
-const DOT = 10 /* screen px */
 const N_MIN = 3, N_MAX = 12
 
 export default function ShapeHandles({ layer, scale, toVirtual, updateLayer, beginTransaction, commitTransaction }) {
@@ -98,37 +99,12 @@ export default function ShapeHandles({ layer, scale, toVirtual, updateLayer, beg
     setDrag({ id, ang: (Math.atan2((p.y - cy) / ry, (p.x - cx) / rx) * 180) / Math.PI, sweep })
   }
 
-  return dots.map((d) => {
-    const s = toStage(d.at)
-    const tagged = drag?.id === d.id || (d.id === 'arc' && hover === d.id)
-    return (
-      <div key={d.id}>
-        <div
-          data-shape-handle={d.id}
-          onMouseDown={onDown(d.id)}
-          onMouseEnter={() => setHover(d.id)}
-          onMouseLeave={() => setHover(null)}
-          style={{
-            position: 'absolute', left: s.x - (DOT / 2) * px, top: s.y - (DOT / 2) * px, width: DOT * px, height: DOT * px,
-            borderRadius: '50%', background: '#fff', boxShadow: `inset 0 0 0 ${px}px var(--kol-accent-primary)`,
-            cursor: 'default', zIndex: 101,
-          }}
-        />
-        {tagged && (
-          <span
-            data-shape-tag={d.id}
-            style={{
-              /* the selection's size chip (SelectionOverlay kolbox), beside the dot */
-              position: 'absolute', left: s.x + (DOT / 2 + 6) * px, top: s.y - 9 * px, transform: `scale(${px})`, transformOrigin: 'top left',
-              display: 'flex', alignItems: 'center', height: 18, padding: '2px 8px', boxSizing: 'border-box', borderRadius: 4,
-              fontFamily: 'var(--kol-font-family-sans)', fontSize: 10, lineHeight: '14px', fontWeight: 500, whiteSpace: 'nowrap',
-              background: 'var(--kol-accent-primary)', color: 'var(--kol-accent-on-primary)', pointerEvents: 'none', zIndex: 101,
-            }}
-          >
-            {d.tag}
-          </span>
-        )}
-      </div>
-    )
-  })
+  return (
+    <OverlayShapeHandles
+      dots={dots.map((d) => ({ id: d.id, ...toStage(d.at), tag: d.tag, tagged: drag?.id === d.id || (d.id === 'arc' && hover === d.id) }))}
+      scale={scale}
+      onDotDown={(id, e) => onDown(id)(e)}
+      onHover={setHover}
+    />
+  )
 }

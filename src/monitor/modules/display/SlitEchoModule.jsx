@@ -6,6 +6,8 @@
 // filter / globalCompositeOperation — no getImageData in the loop.
 // Design doc: .kol/llm-plan/08-slit-echo-dev.md
 // 20HP 3U, display category.
+// The face is KOL's `ModuleSlitEcho` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useRef, useState } from 'react'
 import { useCanvasLoop } from '../../hooks/useCanvasLoop'
@@ -13,12 +15,10 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { readCv, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Knob from '../parametric/Knob'
-import FlipToggle from '../parametric/FlipToggle'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 import { drawSignal } from './drawSignal'
+import JackSocket from '../utility/JackSocket'
+import { ModuleSlitEcho } from '@kolkrabbi/kol-hardware'
 
 // Frame-indexed ring — deliberate: analog TV has no timestamps, a frame is a
 // field. Unlike Magneto's wall-clock tape, dropped FPS here degrades the
@@ -42,40 +42,10 @@ function makeCanvas(w, h) {
   return c
 }
 
-function SlitEchoPanel({ canvasRef, trail, echo, space, fade, slit, bands, axis, skew, roll, split, wob, spin, crt, vhs, enabled, onToggle, id,
-  onTrail, onEcho, onSpace, onFade, onSlit, onBands, onAxis, onSkew, onRoll, onSplit, onWob, onSpin, onCrt, onVhs,
-  inConn, inRef, penConn, penRef, trigConn, trigRef, sltConn, sltRef, skwConn, skwRef, rllConn, rllRef, splConn, splRef, wobConn, wobRef }) {
+function SlitEchoPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Slit-Echo" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 4 }}>
-        <canvas
-          ref={canvasRef}
-          width={320}
-          height={180}
-          style={{ flex: 1, width: '100%', borderRadius: 2, border: '1px solid var(--kol-fg-08)' }}
-        />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <Knob value={trail} onChange={onTrail} label="trail" />
-          <Knob value={echo} onChange={onEcho} label="echo" />
-          <Knob value={space} onChange={onSpace} label="space" />
-          <Knob value={fade} onChange={onFade} label="fade" />
-          <CvKnob port="slt" moduleId={id} active={sltConn} signalRef={sltRef} value={slit} onChange={onSlit} label="slit" />
-          <Knob value={bands} onChange={onBands} label="bands" />
-          <FlipToggle value={axis} onChange={onAxis} labelA="h" labelB="v" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <CvKnob port="skw" moduleId={id} active={skwConn} signalRef={skwRef} value={skew} onChange={onSkew} label="skew" />
-          <CvKnob port="wob" moduleId={id} active={wobConn} signalRef={wobRef} value={wob} onChange={onWob} label="wob" />
-          <CvKnob port="rll" moduleId={id} active={rllConn} signalRef={rllRef} value={roll} onChange={onRoll} label="roll" />
-          <CvKnob port="spl" moduleId={id} active={splConn} signalRef={splRef} value={split} onChange={onSplit} label="split" />
-          <Knob value={spin} onChange={onSpin} label="spin" bipolar />
-          <Knob value={crt} onChange={onCrt} label="crt" />
-          <Knob value={vhs} onChange={onVhs} label="vhs" />
-          <LabeledJack type="in" port="trig" moduleId={id} active={trigConn} signalRef={trigRef} label="tear" />
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="in" port="pen" moduleId={id} active={penConn} signalRef={penRef} label="pen" size="sm" />
-        </div>
-      </div>
+      <ModuleSlitEcho jack={JackSocket} {...face} />
     </Module>
   )
 }

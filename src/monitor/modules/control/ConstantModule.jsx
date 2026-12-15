@@ -1,5 +1,7 @@
 // ConstantModule — test source, outputs a fixed scalar value
 // 4HP 1U, one knob, one output jack
+// The face is KOL's `ModuleConstant` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
@@ -7,32 +9,12 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar } from '../../hooks/signals'
 import Module from '../utility/Module'
 import JackSocket from '../utility/JackSocket'
-import Knob from '../parametric/Knob'
+import { ModuleConstant } from '@kolkrabbi/kol-hardware'
 
-function ConstantPanel({ value, enabled, onToggle, onValueChange, id, outputRef }) {
+function ConstantPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Const" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        height: '100%',
-        padding: '4px 0',
-      }}>
-
-        {/* Knob */}
-        <Knob value={value} onChange={onValueChange} />
-
-        {/* Output jack */}
-        <JackSocket
-          type="out"
-          port="value"
-          moduleId={id}
-          signalRef={outputRef}
-          label="out"
-        />
-      </div>
+      <ModuleConstant jack={JackSocket} {...face} />
     </Module>
   )
 }

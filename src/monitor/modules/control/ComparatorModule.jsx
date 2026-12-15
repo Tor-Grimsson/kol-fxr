@@ -1,32 +1,21 @@
 // ComparatorModule — threshold comparator, outputs gate
 // 4HP
+// The face is KOL's `ModuleComparator` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import { ModuleRow } from '../utility/ModuleLayout'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModuleComparator } from '@kolkrabbi/kol-hardware'
 
-function ComparatorPanel({ threshold, enabled, onToggle, onThresholdChange, id, inConnected, inRef, thrCvConn, thrCvRef, outputRef }) {
+function ComparatorPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Cmp" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-          <ModuleRow>
-            <JackSocket type="in" port="thrCV" moduleId={id} active={thrCvConn} signalRef={thrCvRef} size="sm" />
-            <Knob value={threshold} onChange={onThresholdChange} label="thr" variant="row-right" />
-          </ModuleRow>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <LabeledJack type="in" port="in" moduleId={id} active={inConnected} signalRef={inRef} label="in" />
-            <LabeledJack type="out" port="out" moduleId={id} signalRef={outputRef} label="out" />
-          </div>
-        </div>
-      </div>
+      <ModuleComparator jack={JackSocket} {...face} />
     </Module>
   )
 }

@@ -12,7 +12,7 @@ const EDITOR_BELOW = 1024
 const go = (hash) => () => { window.location.hash = hash }
 
 const Door = ({ icon, label, onClick }) => (
-  <Button variant="kolbox" tone="primary" className="h-10 w-full justify-between!" iconLeft={icon} onClick={onClick}>
+  <Button tone="accent" className="h-10 w-full justify-between!" iconLeft={icon} onClick={onClick}>
     {label}
     <Icon name={icon} />
   </Button>
@@ -36,7 +36,7 @@ export default function GateNarrow({ children }) {
         <div className="flex flex-col gap-2">
           <Door icon="globe" label="Labs" onClick={go('#/labs')} />
           <Door icon="refresh" label="Randomiser" onClick={go('#/randomiser')} />
-          <Button variant="kolbox" tone="secondary" className="h-10 w-full" onClick={() => setAnyway(true)}>Open the editor anyway</Button>
+          <Button tone="primary" className="h-10 w-full" onClick={() => setAnyway(true)}>Open the editor anyway</Button>
         </div>
       </section>
     </div>

@@ -7,23 +7,14 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
-import LabeledJack from '../parametric/LabeledJack'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleV2S } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function V2SPanel({ enabled, onToggle, id, inConn, inRef, cntRef, xRef, yRef, areaRef }) {
+function V2SPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="V2S" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', padding: '4px 4px', gap: 4 }}>
-        <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" labelPosition="right" />
-        <Divider />
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 }}>
-          <LabeledJack type="out" port="cnt" moduleId={id} signalRef={cntRef} label="cnt" />
-          <LabeledJack type="out" port="x" moduleId={id} signalRef={xRef} label="x" />
-          <LabeledJack type="out" port="y" moduleId={id} signalRef={yRef} label="y" />
-          <LabeledJack type="out" port="area" moduleId={id} signalRef={areaRef} label="area" />
-        </div>
-      </div>
+      <ModuleV2S {...face} {...KIT} />
     </Module>
   )
 }

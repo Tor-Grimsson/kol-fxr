@@ -4,15 +4,15 @@
  * left open; Knife cuts across the paths it crosses; Rotate and Scale turn and size the selection (else the whole line)
  * round the origin by hand, the Transformations panel's maths; Hand pans; Zoom zooms in at the press (Option: out);
  * Measurement reads the ink's widths along a drag, the line kept until the next. Every edit is one commit (one undo
- * step). The maths is letterTools.js. */
+ * step). The maths is letterTools.js; the marks are KOL's `OverlayLetterTool` (kol-ds-ui plan-2026-12-09-fxr-forks-home
+ * 3.14). */
 import { useRef, useState } from 'react'
+import { OverlayLetterTool } from '@kolkrabbi/kol-component'
 import { addContour } from './glyph.js'
 import { M, fitPencil, inLoop, knifeCut, measureInk, moving, originOf, segmentsOf, segmentsOfD, transformAbout } from './letterTools.js'
 import { getView, setView, useLetterView } from './letterView.js'
-import { accent, accentTint } from './canvas/ink.js'
 
 const OWN = ['lasso', 'pencil', 'knife', 'rotate', 'scale', 'hand', 'zoom', 'measure']
-const LABEL = { fontSize: 11, fontFamily: 'var(--kol-font-family-ui, Inter, system-ui, sans-serif)' }
 
 /* `ed`: the Editor's own, { ch, tool, contours, sel, setSel, commit(contours), setDraft, t, setT, px, size, params, ink }
    with `ink` { d, dx } for a stroke letter's sweep, null for an outline (its closed contours are its ink) */
@@ -72,29 +72,25 @@ export function useLetterTool(ed) {
   }
 
   /* what the tools draw, in the canvas's pixels */
-  let overlay = null
+  let mark = null
   if (t && g) {
     const P = (q) => px(q)
-    const pts = (list) => list.map((q) => { const s = P(q); return `${s.x},${s.y}` }).join(' ')
-    if (g.kind === 'lasso') overlay = <polygon data-lasso points={pts(g.loop)} fill={accentTint(8)} stroke={accent} strokeWidth={1} strokeDasharray="3 3" pointerEvents="none" />
-    else if (g.kind === 'pencil') overlay = <polyline data-pencil points={pts(g.trail)} fill="none" stroke={accent} strokeWidth={1.5} pointerEvents="none" />
-    else if (g.kind === 'knife') { const a = P(g.a), b = P(g.b); overlay = <line data-knife x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={accent} strokeWidth={1} pointerEvents="none" /> }
+    if (g.kind === 'lasso') mark = { kind: 'lasso', points: g.loop.map(P) }
+    else if (g.kind === 'pencil') mark = { kind: 'pencil', points: g.trail.map(P) }
+    else if (g.kind === 'knife') mark = { kind: 'knife', a: P(g.a), b: P(g.b) }
     else if (g.kind === 'measure') {
       const segs = ink ? (ink.d ? segmentsOfD(ink.d).map((s) => s.map((q) => ({ x: q.x + (ink.dx || 0), y: q.y }))) : []) : segmentsOf(contours)
       const m = measureInk(segs, g.a, g.b)
-      const a = P(g.a), b = P(g.b)
-      overlay = (
-        <g data-measure={m.width == null ? '' : m.width.toFixed(1)} data-measure-gaps={m.gaps.map((x) => x.d.toFixed(1)).join(' ')} data-measure-u={m.hits.map((h) => h.u.toFixed(4)).join(' ')} pointerEvents="none">
-          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={accent} strokeWidth={1} />
-          {m.hits.map((h, i) => { const s = P(h); return <circle key={i} cx={s.x} cy={s.y} r={3} fill={accent} /> })}
-          {m.gaps.map((x, i) => { const s = P({ x: (x.from.x + x.to.x) / 2, y: (x.from.y + x.to.y) / 2 }); return <text key={i} x={s.x} y={s.y - 6} textAnchor="middle" fill={accent} style={LABEL}>{Math.round(x.d * 10) / 10}</text> })}
-        </g>
-      )
+      mark = {
+        kind: 'measure', a: P(g.a), b: P(g.b),
+        hits: m.hits.map(P),
+        gaps: m.gaps.map((x) => ({ ...P({ x: (x.from.x + x.to.x) / 2, y: (x.from.y + x.to.y) / 2 }), label: Math.round(x.d * 10) / 10 })),
+        data: { width: m.width == null ? '' : m.width.toFixed(1), gaps: m.gaps.map((x) => x.d.toFixed(1)).join(' '), u: m.hits.map((h) => h.u.toFixed(4)).join(' ') },
+      }
     }
   }
   /* the origin placed by hand: a cross where it is */
-  const at = view.origin.at && t ? px(view.origin.at) : null
-  const origin = at && <g data-origin-at pointerEvents="none" stroke={accent} strokeWidth={1}><line x1={at.x - 6} y1={at.y} x2={at.x + 6} y2={at.y} /><line x1={at.x} y1={at.y - 6} x2={at.x} y2={at.y + 6} /><circle cx={at.x} cy={at.y} r={3} fill="none" /></g>
+  const origin = view.origin.at && t ? px(view.origin.at) : null
   const cursor = view.placing ? 'crosshair' : tool === 'hand' ? (g ? 'grabbing' : 'grab') : tool === 'zoom' ? 'zoom-in' : null
-  return { down, move, up, overlay: <>{overlay}{origin}</>, cursor, inkHidden: view.hidden.includes(ch) }
+  return { down, move, up, overlay: <OverlayLetterTool mark={mark} origin={origin} />, cursor, inkHidden: view.hidden.includes(ch) }
 }

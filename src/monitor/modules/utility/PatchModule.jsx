@@ -9,62 +9,19 @@ import { savePatchFile, loadPatchFile, snapshotPatch } from '../../hooks/usePatc
 import { useLibrary, addToLibrary } from '../../hooks/useLibraryStore.js'
 import { patches } from '../../data/patches.js'
 import Module from './Module'
-
-import Dropdown from '@kolkrabbi/kol-component/molecules/Dropdown'
-import Button from '@kolkrabbi/kol-component/atoms/Button'
 import { useModal } from '@kolkrabbi/kol-component/molecules/Modal'
 
+import { ModulePatch } from '@kolkrabbi/kol-hardware'
+
+/* the face is KOL's `ModulePatch` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.3); the patches, the library, the files
+ * and the confirm are this repo's */
+const WORDS = { preset: 'Preset', file: 'File', load: 'Load', save: 'Save', clear: 'Clear', export: 'Export', import: 'Import' }
+
 function PatchPanel({ tab, onTabChange, current, options, cableCount, onCurrentChange, onLoad, onSave, onClear, onExport, onImport }) {
-  /* THE BUTTONS ARE THE DS BUTTON (user 2026-10-02: *"what buttons are these?"*). They were raw
-   * <button> tags with their own border, padding and type — about 17px tall beside the 22px
-   * dropdown. `Button size="xs"` is the panel rung, the same 22px box. */
   return (
     <Module label="Patch" enabled={true} onToggle={() => {}} u={1}>
-      <div style={{
-        display: 'flex', flexDirection: 'column',
-        /* gap 4 (was 6): the DS buttons are 22px, 5 taller than the hand-drawn ones, and the
-         * 1U plate has 101px — at 6 the cable count ran off the bottom */
-        height: '100%', padding: '4px 2px', gap: 4,
-      }}>
-
-        <div style={{ display: 'flex', gap: 8, padding: '0 2px' }}>
-          {['preset', 'file'].map(t => (
-            <span
-              key={t}
-              onClick={() => onTabChange(t)}
-              className={`kol-helper-8 cursor-pointer select-none ${tab === t ? 'text-fg-64' : 'text-fg-32'}`}
-              style={{ textTransform: 'uppercase' }}
-            >{t === 'preset' ? 'Preset' : 'File'}</span>
-          ))}
-        </div>
-
-        {tab === 'preset' && (
-          <>
-            {/* line-height 0: the dropdown's root is an inline-block around its trigger, so the
-              * wrapper's line strut made it 26–27px tall for a 22px trigger */}
-            <div style={{ display: 'flex', padding: '0 2px', lineHeight: 0 }}>
-              <Dropdown size="xs" tone="outline" value={current} options={options} onChange={onCurrentChange} />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '0 2px' }}>
-              <div style={{ display: 'flex', gap: 3 }}>
-                <Button tone="outline" size="xs" className="flex-1" onClick={onLoad}>Load</Button>
-                <Button tone="outline" size="xs" className="flex-1" onClick={onSave}>Save</Button>
-              </div>
-              <Button tone="outline" size="xs" className="flex-1" onClick={onClear}>Clear</Button>
-            </div>
-            <span className="kol-helper-xxxxs text-fg-24" style={{ padding: '0 4px' }}>
-              {cableCount} cables
-            </span>
-          </>
-        )}
-
-        {tab === 'file' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '0 2px' }}>
-            <Button tone="outline" size="xs" className="flex-1" onClick={onExport}>Export</Button>
-            <Button tone="outline" size="xs" className="flex-1" onClick={onImport}>Import</Button>
-          </div>
-        )}
-      </div>
+      <ModulePatch tab={tab} onTabChange={onTabChange} value={current} options={options} onValueChange={onCurrentChange}
+        count={`${cableCount} cables`} words={WORDS} onLoad={onLoad} onSave={onSave} onClear={onClear} onExport={onExport} onImport={onImport} />
     </Module>
   )
 }

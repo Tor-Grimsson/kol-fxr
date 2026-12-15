@@ -1,70 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CANVAS_H, CANVAS_W, contentOf, CURVES, familyOf, findLayerDeep, proxied, familyStyles, getTool, openTool, paramsForFamily, rememberStyle, setTool, setUi, splitSection, stepId, ToolPreview, useGeneratorTool, useToolUi, visibleGroups } from '../engine.js'
 import { valueOf } from '../../generate/windows.js'
 import { stillToDataUrl } from '../../lib/stillUpload'
-import { CommitInput } from '../../labs/Params.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
-import { mixedLabel } from './ContentScopeAll.jsx'
-import { Button, ColorInputRow, Dropdown, LabeledControl, SettingsDisclosure, Slider, TabsRow, ToggleSwitch, Tooltip, WindowFrame } from '@kolkrabbi/kol-component'
+import { WindowGenerator } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
-/* The generator window (round 3, 1.1): float's ModalSettings (packages/design-editor/src/editor/generate/ModalSettings.jsx,
-   on kol-component's ModalDialog variant="settings") flipped to kolbox's kit, on Modal. The tool, its state, previews,
-   Apply, Expand and Reset are the engine's own (generate/tool.jsx, generate/store.js); the sections and controls are
-   generate/windows.js's definitions for the open tool (Generate, Repeat, the Paratype letter), so a control added there
-   appears here. Header: the name and its kind, Expand, the style and the preset; left the SETTINGS list, one row per
-   section with its state; middle the lit row's groups; right the preview, its field map and the style's line; footer Live
-   preview and Reset, Cancel and Apply. */
-
-const num = (s, fallback) => { const n = parseFloat(String(s).replace(',', '.')); return Number.isFinite(n) ? n : fallback }
-/* a slider's number box: the definition's format, else the value at its step's decimals ("0.60", "4.0", "7") */
-const fmt = (x) => x.format ?? ((v) => Number(v).toFixed(String(x.step ?? 1).split('.')[1]?.length ?? 0))
-
-function Control({ x, t }) {
-  const value = t.valueOf(x)
-  const set = x.bind ? t.set(x) : () => {}
-  const aria = x.name
-  switch (x.type) {
-    case 'slider': return <Slider variant="kolbox" readout="input" aria-label={aria} value={Number(value)} min={x.min} max={x.max} step={x.step} formatValue={fmt(x)} onChange={set} className="w-full" />
-    /* two handles: kolbox has no two-handled slider, so its two ends are two number boxes (decided for review) */
-    case 'range': return (
-      <div className="grid w-full grid-cols-2 gap-2">
-        <CommitInput aria-label={`${aria} from`} value={(x.format ?? String)(value[0])} onCommit={(s) => set([Math.min(num(s, value[0]), value[1]), value[1]])} />
-        <CommitInput aria-label={`${aria} to`} value={(x.format ?? String)(value[1])} onCommit={(s) => set([value[0], Math.max(num(s, value[1]), value[0])])} />
-      </div>
-    )
-    case 'segmented': return <TabsRow variant="kolbox" tabs={x.options} value={value} onChange={set} className="w-full" />
-    case 'select': return <Dropdown variant="kolbox" ariaLabel={aria} value={value} options={x.options} onChange={set} className="w-full" />
-    case 'toggle': return <ToggleSwitch variant="kolbox" aria-label={aria} checked={!!value} onChange={set} />
-    case 'point': {
-      const clamp = (n) => Math.min(x.max ?? Infinity, Math.max(x.min ?? -Infinity, n))
-      return (
-        <div className="grid w-full grid-cols-2 gap-2">
-          <CommitInput lead="X" aria-label={`${aria} X`} value={String(value[0])} onCommit={(s) => set([clamp(num(s, value[0])), value[1]])} />
-          <CommitInput lead="Y" aria-label={`${aria} Y`} value={String(value[1])} onCommit={(s) => set([value[0], clamp(num(s, value[1]))])} />
-        </div>
-      )
-    }
-    case 'text': return <CommitInput aria-label={aria} value={value ?? ''} onCommit={set} />
-    case 'color': return <ColorInputRow variant="kolbox" picker={PopoverSolid} label={aria} value={value ?? ''} opacity={null} clearable={!x.def} onChange={set} />
-    case 'lights': return <Lights value={value} onChange={set} />
-    case 'picker': {
-      const list = <Dropdown variant="kolbox" ariaLabel={aria} value={value ?? ''} options={[{ value: '', label: 'None' }, ...t.layersFor(x)]} onChange={set} className="w-full" />
-      if (x.id !== 'photo-layer') return list
-      /* W23.5: an image from Media (the library this app's media client lists) becomes a photo layer over the frame and
-         the field; a file dropped on the window does the same (GeneratorWindow's onDrop) */
-      const fromMedia = async () => { const pick = await pickMedia({ place: false, accept: ['image'] }); if (pick?.url) set(placePhoto(t, proxied(pick.url))) }
-      return (
-        <div className="flex w-full min-w-0 items-center gap-1">
-          {list}
-          <Tooltip variant="kolbox" label="From Media…"><Button variant="kolbox" iconOnly="image" aria-label="From Media" data-control="From Media" onClick={fromMedia} /></Tooltip>
-        </div>
-      )
-    }
-    case 'button': return <Button variant="kolbox" onClick={() => t.run(x.act)} className="w-full">{x.name}</Button>
-    default: return null
-  }
-}
+/* The generator window is KOL's `WindowGenerator` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.8); fxr hands in the
+   engine's tool, its state and previews (generate/tool.jsx, generate/store.js) and the sections and controls of
+   generate/windows.js for the open tool (Generate, Repeat, the Paratype letter). fxr's own drawing of it and float's
+   unread ModalSettings are in `_local/retired/110-generator-window/`. */
 
 /* a photo layer over the whole frame, its id for the field's Photo layer (decided for review: the field samples the photo
    as placed, so it covers the frame; it is an ordinary layer the user can move or hide) */
@@ -82,121 +27,15 @@ const imageDrop = (t) => ({
   },
 })
 
-/* the Lights list: X, Y, Radius, Intensity per light, its remove, and "+ Add light" (kol-component's SettingsLights) */
-const LIGHT_COLS = 'grid grid-cols-[repeat(4,minmax(0,1fr))_var(--spacing-control)] items-center gap-x-2'
-function Lights({ value = [], onChange }) {
-  const set = (i, k, n) => onChange(value.map((l, j) => (j === i ? { ...l, [k]: n } : l)))
-  const cell = (i, k, v, label) => <CommitInput aria-label={`Light ${i + 1} ${label}`} value={String(v)} onCommit={(s) => set(i, k, num(s, v))} />
-  return (
-    <div className="flex flex-col gap-1">
-      <div className={`${LIGHT_COLS} pb-0.5`} aria-hidden>
-        {['X', 'Y', 'Radius', 'Intensity'].map((h) => <span key={h} className="text-help text-oq-64 uppercase">{h}</span>)}
-        <span />
-      </div>
-      {value.map((l, i) => (
-        <div key={i} className={LIGHT_COLS}>
-          {cell(i, 'x', l.x, 'X')}{cell(i, 'y', l.y, 'Y')}{cell(i, 'radius', l.radius, 'radius')}{cell(i, 'intensity', l.intensity, 'intensity')}
-          <Button variant="kolbox" iconOnly="trash" aria-label={`Delete light ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}/>
-        </div>
-      ))}
-      <Button variant="kolbox" tone="ghost" className="self-start" onClick={() => onChange([...value, { x: 0.5, y: 0.5, radius: 0.3, intensity: 1 }])}>+ Add light</Button>
-    </div>
-  )
-}
-
-/* a control's cell. One the engine has no param for (W21: Line Screen's Angle and Flare, Repeat's Align to path) is
-   drawn dimmed, out of reach, its tooltip saying why */
+/* a control the engine has no param for (W21: Line Screen's Angle and Flare, Repeat's Align to path) says why */
 const NO_PARAM = {
   'line-angle': 'Line Screen draws its lines level; no angle yet',
   flare: 'Line Screen draws each line one width along its run; no flare yet',
   'align-to-path': 'Copies keep their own turn; no align to path yet',
 }
-function Cell({ x, className = '', children }) {
-  if (x.bind) return <div className={`min-w-0 ${className}`}>{children}</div>
-  return (
-    <div className={`min-w-0 ${className}`} data-no-param={x.name}>
-      <Tooltip variant="kolbox" label={NO_PARAM[x.id] ?? 'The engine has no setting for this yet'}>
-        <div inert className="w-full opacity-40">{children}</div>
-      </Tooltip>
-    </div>
-  )
-}
+const noParam = (x) => NO_PARAM[x.id] ?? 'The engine has no setting for this yet'
 
-/* a control's name, and Mixed beside it where the layers it was opened on hold different values (W8) */
-const labelOf = (x, t) => mixedLabel(x.name, !!t.mixed?.(x))
-
-/* one cell of the two-across grid: the label above the control; a toggle's beside it; Lights takes the row */
-function Row({ x, t }) {
-  const control = <Control x={x} t={t} />
-  return (
-    <Cell x={x} className={x.type === 'lights' ? 'col-span-2' : ''}>
-      <div data-control={x.name}>
-        {x.type === 'lights' ? control
-          : x.type === 'toggle' ? <LabeledControl variant="kolbox" horizontal labelWidth={160} label={labelOf(x, t)}>{control}</LabeledControl>
-            : <LabeledControl variant="kolbox" label={labelOf(x, t)}>{control}</LabeledControl>}
-      </div>
-    </Cell>
-  )
-}
-
-/* the A to B table: its head, then a row per ramp of value A, the curve and value B */
-const RAMP_COLS = 'grid w-full grid-cols-[minmax(0,87fr)_minmax(0,122fr)_minmax(0,87fr)] items-center gap-x-2'
-function Ramps({ ramps, t }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <LabeledControl variant="kolbox" horizontal label="">
-        <div className={RAMP_COLS} aria-hidden>
-          {['Value A', 'Curve', 'Value B'].map((h) => <span key={h} className="text-center text-help text-oq-64 uppercase">{h}</span>)}
-        </div>
-      </LabeledControl>
-      {ramps.map((x) => {
-        const v = t.valueOf(x)
-        const set = x.bind ? t.set(x) : () => {}
-        const part = (k) => (n) => set({ ...v, [k]: n })
-        return (
-          <Cell key={x.id} x={x}>
-            <div data-control={x.name}>
-              <LabeledControl variant="kolbox" horizontal label={labelOf(x, t)}>
-                <div className={RAMP_COLS}>
-                  <CommitInput aria-label={`${x.name} value A`} value={String(v.a)} onCommit={(s) => part('a')(num(s, v.a))} />
-                  <Dropdown variant="kolbox" ariaLabel={`${x.name} curve`} value={v.curve} options={x.curves ?? CURVES} onChange={part('curve')} className="w-full" />
-                  <CommitInput aria-label={`${x.name} value B`} value={String(v.b)} onCommit={(s) => part('b')(num(s, v.b))} />
-                </div>
-              </LabeledControl>
-            </div>
-          </Cell>
-        )
-      })}
-    </div>
-  )
-}
-
-/* a group: the title with its note at the right, its rows two across, its ramps as one table after the grid; a hairline
-   under every group but the last. A closed "more" group (More geometry, Segments, Second source) is no longer its own
-   disclosure: it sits under the step's one Advanced row (W23.7) */
-function Group({ g, t }) {
-  const ramps = g.controls.filter((x) => x.type === 'ramp')
-  const rest = g.controls.filter((x) => x.type !== 'ramp')
-  const table = ramps.length > 0 && <Ramps ramps={ramps} t={t} />
-  const grid = rest.length > 0 && <div className="grid grid-cols-2 gap-x-3 gap-y-2">{rest.map((x) => <Row key={x.id} x={x} t={t} />)}</div>
-  return (
-    <section className="mb-5 flex flex-col gap-4 border-b border-ui-line pb-6 last:mb-0 last:border-b-0 last:pb-0" data-group={g.title ?? ''}>
-      {(g.title || g.note) && (
-        <header className="flex items-baseline justify-between gap-4">
-          {g.title && <h3 className="text-section text-surface-on-primary">{g.title}</h3>}
-          {g.note && <span className="text-help text-oq-64">{g.note}</span>}
-        </header>
-      )}
-      {grid}{table && <div className={grid ? 'pt-3' : ''}>{table}</div>}
-    </section>
-  )
-}
-
-/* WORK IN THE PICTURE (W23.4): a press or drag in the preview sets the field's centre (Radial Array without its field:
-   the array's centre); with Lights as the field each light is a handle, its middle moves it and its rim sets its radius.
-   Read on the picture as drawn (the frame's aspect inside the square), in the field's 0 to 1 units, to two places. */
-const CENTRE_KINDS = ['radial', 'ellipse', 'blob', 'diamond', 'conic', 'interfere']
-const r2 = (n) => Math.round(n * 100) / 100
+/* WORK IN THE PICTURE (W23.4): the field's centre (Radial Array without its field: the array's centre) and its lights */
 function useCanvasMap(t) {
   const field = t.sections.find((s) => s.key === 'field')
   const groups = field ? visibleGroups(field, t.params) : []
@@ -205,145 +44,25 @@ function useCanvasMap(t) {
   const radial = t.id === 'generate' && t.params.genStyle === 'radialArray' && !field
   return { lightsCtl, centreCtl, radial }
 }
-function PreviewPad({ t }) {
-  const box = useRef(null)
-  const { lightsCtl, centreCtl, radial } = useCanvasMap(t)
-  const ratio = t.state.canvasRatio || 1
-  const lights = lightsCtl ? t.valueOf(lightsCtl) : []
-  const centre = centreCtl ? t.valueOf(centreCtl) : radial ? [t.params.cx ?? 0.5, t.params.cy ?? 0.5] : null
-  const [size, setSize] = useState({ w: 0, h: 0 })
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return undefined
-    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  /* the drawn picture inside the square (the preview is drawn `meet`) */
-  const img = (() => {
-    const { w, h } = size
-    const iw = ratio >= 1 ? w : h * ratio, ih = ratio >= 1 ? w / ratio : h
-    return { x: (w - iw) / 2, y: (h - ih) / 2, w: iw, h: ih }
-  })()
-  const at = (e) => { const r = box.current.getBoundingClientRect(); return { px: e.clientX - r.left, py: e.clientY - r.top } }
-  const uv = ({ px, py }) => [r2((px - img.x) / img.w), r2((py - img.y) / img.h)]
-  const setCentre = (u, v) => {
-    if (centreCtl) t.set(centreCtl)([u, v])
-    else if (radial) t.setParams((p) => ({ ...p, cx: u, cy: v, genPreset: null }))
-  }
-  const down = (e) => {
-    if (e.button !== 0 || (!centre && !lightsCtl) || !img.w) return
-    const p0 = at(e)
-    let drag = null
-    lights.forEach((l, i) => {
-      const lx = img.x + l.x * img.w, ly = img.y + l.y * img.h, rr = l.radius * img.h
-      const d = Math.hypot(p0.px - lx, p0.py - ly)
-      if (!drag && Math.abs(d - rr) <= 6 && rr > 12) drag = { i, kind: 'radius' }
-      else if (!drag && d <= 10) drag = { i, kind: 'move', dx: l.x - (p0.px - img.x) / img.w, dy: l.y - (p0.py - img.y) / img.h }
-    })
-    if (!drag && !centre) return
-    e.preventDefault()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    const apply = (pt) => {
-      if (!drag) return setCentre(...uv(pt))
-      const list = lights.map((l) => ({ ...l }))
-      const l = list[drag.i]
-      if (drag.kind === 'move') { l.x = r2((pt.px - img.x) / img.w + drag.dx); l.y = r2((pt.py - img.y) / img.h + drag.dy) }
-      else l.radius = Math.max(0.02, r2(Math.hypot(pt.px - (img.x + l.x * img.w), pt.py - (img.y + l.y * img.h)) / img.h))
-      t.set(lightsCtl)(list)
-    }
-    apply(p0)
-    const el = e.currentTarget
-    const move = (ev) => apply(at(ev))
-    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up) }
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up)
-  }
-  return (
-    <div ref={box} onPointerDown={down} data-preview-pad
-      className={`relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-well bg-surface-primary ${centre || lightsCtl ? 'cursor-crosshair' : ''}`}>
-      <ToolPreview t={t} className="size-full" />
-      {(centre || lights.length > 0) && img.w > 0 && (
-        <svg aria-hidden className="pointer-events-none absolute inset-0 size-full overflow-visible">
-          {lightsCtl ? lights.map((l, i) => (
-            <g key={i} data-light-handle={i}>
-              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r={Math.max(4, l.radius * img.h)} fill="none" stroke="var(--kol-accent-primary)" strokeWidth="1" strokeDasharray="3 3" />
-              <circle cx={img.x + l.x * img.w} cy={img.y + l.y * img.h} r="4" fill="var(--kol-accent-primary)" />
-            </g>
-          )) : centre && (
-            <g data-centre-handle>
-              <circle cx={img.x + centre[0] * img.w} cy={img.y + centre[1] * img.h} r="5" fill="none" stroke="var(--kol-accent-primary)" strokeWidth="1.5" />
-            </g>
-          )}
-        </svg>
-      )}
-    </div>
-  )
-}
-
-/* the right column: Preview with its Live mark, the square, its caption and size; the field map; the style's line */
-function Aside({ t, caption, fieldMap, description }) {
-  const { centreCtl } = useCanvasMap(t)
-  /* the field map answers a click: the press along the strip sets the centre's X (W23.4) */
-  const mapDown = (e) => {
-    if (!centreCtl) return
-    const r = e.currentTarget.getBoundingClientRect()
-    const [, y] = t.valueOf(centreCtl)
-    t.set(centreCtl)([r2((e.clientX - r.left) / r.width), y])
-  }
-  return (
-    /* the engine's previews and field map paint with the KOL ink variables: here they read kolbox's */
-    <div className="flex flex-col [--kol-fg-64:var(--kol-oq-64)] [--kol-fg-96:var(--kol-surface-on-primary)] [--kol-oq-16:var(--kol-ui-field)]" data-preview-column>
-      <header className="flex items-baseline justify-between pb-4">
-        <h3 className="text-section text-surface-on-primary">Preview</h3>
-        <span className="text-help text-oq-64">{t.live ? '●  Live' : '○  Paused'}</span>
-      </header>
-      <PreviewPad t={t} />
-      <div className="flex justify-between border-b border-ui-line pt-3 pb-5">
-        <span className="text-help text-oq-64">{caption}</span>
-        <span className="font-mono text-meta text-oq-64">512 × 512 px</span>
-      </div>
-      {fieldMap && (
-        <div className="flex flex-col pt-4" data-field-map>
-          <span className="pb-2 text-help text-oq-64 uppercase">Field map</span>
-          <div className={`h-6.5 rounded-control bg-surface-primary ${centreCtl ? 'cursor-crosshair' : ''}`} style={{ background: fieldMap.background }} role="img" aria-label={`Field map: ${fieldMap.left ?? ''}`} onPointerDown={mapDown} data-field-map-strip />
-          <div className="flex justify-between gap-2 pt-2.5">
-            <span className="text-label text-surface-on-primary">{fieldMap.left}</span>
-            <span className="text-help text-oq-64">{fieldMap.right}</span>
-          </div>
-        </div>
-      )}
-      {description && <p className="pt-6 text-help text-oq-64" data-control="Description">{description}</p>}
-      <p className="pt-2 text-help text-oq-64">Updates as you adjust settings.</p>
-    </div>
-  )
-}
-
-/* SIMPLE FIRST (W23.7): a step shows its few main controls; the rest fold under one Advanced row, closed by default, its
-   state kept per step while the app is open */
-const ADVANCED = new Map()
 
 export default function GeneratorWindow({ id, onClose }) {
   const t = useGeneratorTool(id)
   const { win, params, sections } = t
   const [section, setSection] = useState(sections[0].key)
-  const [, redraw] = useState(0)
   const current = sections.find((s) => s.key === section) ?? sections[0]
   const styleCtl = win.header.find((x) => x.id === 'style')
   const description = win.header.find((x) => x.id === 'description')
   const expandCtl = win.header.find((x) => x.id === 'expand')
-  const fieldMap = win.fieldMap?.(params)
   const step = stepId(current, params)
   const { simple, advanced } = splitSection(current, params, step)
-  const advOpen = !!ADVANCED.get(`${id}:${step}`)
-  const advCount = advanced.reduce((n, g) => n + g.controls.length, 0)
+  const { lightsCtl, centreCtl, radial } = useCanvasMap(t)
   /* W23.0: the Generate window is its family's: the style list holds only the family's styles, and the family's name
      stands beside the style's in the title */
   const family = id === 'generate' ? familyOf(params) : null
   useEffect(() => { if (id === 'generate') rememberStyle(params) }, [id, params.genStyle]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* Live preview: while on, an edit also lands on the layer the tool drew (the real Rail form's live update, which
-     kolbox has no Rail for); off, the preview holds and only Apply writes. Cancel puts back what the window opened on,
-     on the tool and on that layer (decided for review: float's dialog only closes). */
+  /* Live preview: while on, an edit also lands on the layer the tool drew; off, the preview holds and only Apply writes.
+     Cancel puts back what the window opened on, on the tool and on that layer (decided for review: float's dialog only closes). */
   const opened = useRef(getTool(id))
   const touched = useRef(false)
   /* W8: opened on several layers' rows (editContentAll), every row takes the window's settings, each its own copy, one
@@ -392,61 +111,50 @@ export default function GeneratorWindow({ id, onClose }) {
   }
 
   const name = win.title(params)
+  const fieldMap = win.fieldMap?.(params)
   return (
-    <WindowFrame
-      movable="generator"
-      dock={[family?.label, win.kind, name].filter(Boolean)}
-      {...imageDrop(t)}
-      onClose={cancel}
+    <WindowGenerator
+      tool={tm}
       title={name}
       kind={family?.label ?? win.kind}
-      dataWindow="generator"
-      tool={id}
+      dock={[family?.label, win.kind, name].filter(Boolean)}
+      {...imageDrop(t)}
       steps={sections}
       step={current.key}
       onStep={setSection}
       params={params}
-      bodyKey={current.key}
-      aside={<Aside t={t} caption={current.state?.(params) ?? ''} fieldMap={fieldMap} description={description && t.valueOf(description)} />}
-      actions={(
-        <div className="mr-1 flex items-center gap-3">
-          {expandCtl && (
-            <Button variant="kolbox" tone="ghost" disabled={!t.canApply} data-control="Expand" onClick={() => { expandAll(); onClose() }}>Expand</Button>
-          )}
-          {styleCtl && (
-            <LabeledControl variant="kolbox" horizontal labelWidth="auto" label="Style">
-              <Dropdown variant="kolbox" ariaLabel="Style" data-control="Style" value={t.valueOf(styleCtl)} options={familyStyles(params)} onChange={(v) => { t.set(styleCtl)(v); setSection('style') }} className="w-35" />
-            </LabeledControl>
-          )}
-          {t.presets && (
-            <LabeledControl variant="kolbox" horizontal labelWidth="auto" label="Preset">
-              <Dropdown variant="kolbox" ariaLabel="Preset" data-control="Preset" value={params.genPreset ?? 'custom'} options={t.presets} onChange={t.setPreset} className="w-35" />
-            </LabeledControl>
-          )}
-        </div>
-      )}
-      footer={(
-        <>
-          <LabeledControl variant="kolbox" horizontal label="Live preview"><ToggleSwitch variant="kolbox" aria-label="Live preview" checked={t.live} onChange={t.setLive} /></LabeledControl>
-          <Button variant="kolbox" onClick={t.reset}>Reset</Button>
-          <Button variant="kolbox" onClick={t.randomise} data-control="Randomise">Randomise</Button>
-          <span className="flex-1" />
-          <Button variant="kolbox" onClick={cancel}>Cancel</Button>
-          <Tooltip variant="kolbox" label={t.canApply ? null : t.id === 'repeat' ? 'Select a layer to repeat' : 'Nothing to apply yet'}>
-            <Button variant="kolbox" tone="primary" disabled={!t.canApply} onClick={() => { applyAll(); onClose() }}>Apply</Button>
-          </Tooltip>
-        </>
-      )}
-    >
-      <div>{simple.map((g, i) => <Group key={`${current.key}-${i}`} g={g} t={tm} />)}</div>
-      {advCount > 0 && (
-        <section className={`flex flex-col gap-4 ${simple.length ? 'mt-5 border-t border-ui-line pt-5' : ''}`} data-group="Advanced">
-          <SettingsDisclosure label="Advanced" note={`${advCount} more`} open={advOpen} onToggle={(v) => { ADVANCED.set(`${id}:${step}`, v); redraw((n) => n + 1) }}>
-            <div className="flex flex-col">{advanced.map((g, i) => <Group key={`${current.key}-adv-${i}`} g={g} t={tm} />)}</div>
-          </SettingsDisclosure>
-        </section>
-      )}
-    </WindowFrame>
+      groups={simple}
+      advanced={advanced}
+      advancedKey={`${id}:${step}`}
+      curves={CURVES}
+      onExpand={expandCtl ? () => { expandAll(); onClose() } : undefined}
+      canApply={t.canApply}
+      applyHint={t.id === 'repeat' ? 'Select a layer to repeat' : 'Nothing to apply yet'}
+      style={styleCtl && { value: t.valueOf(styleCtl), options: familyStyles(params), onChange: (v) => { t.set(styleCtl)(v); setSection('style') } }}
+      preset={t.presets && { value: params.genPreset ?? 'custom', options: t.presets, onChange: t.setPreset }}
+      live={t.live}
+      onLive={t.setLive}
+      onReset={t.reset}
+      onRandomise={t.randomise}
+      onCancel={cancel}
+      onApply={() => { applyAll(); onClose() }}
+      preview={<ToolPreview t={t} className="size-full" />}
+      ratio={t.state.canvasRatio || 1}
+      centre={centreCtl ? t.valueOf(centreCtl) : radial ? [t.params.cx ?? 0.5, t.params.cy ?? 0.5] : null}
+      onCentre={(u, v) => { if (centreCtl) t.set(centreCtl)([u, v]); else if (radial) t.setParams((p) => ({ ...p, cx: u, cy: v, genPreset: null })) }}
+      lights={lightsCtl ? t.valueOf(lightsCtl) : undefined}
+      onLights={(list) => t.set(lightsCtl)(list)}
+      caption={current.state?.(params) ?? ''}
+      fieldMap={fieldMap}
+      onFieldMap={centreCtl ? (u) => t.set(centreCtl)([u, t.valueOf(centreCtl)[1]]) : undefined}
+      description={description && t.valueOf(description)}
+      picker={PopoverSolid}
+      mediaControl="photo-layer"
+      /* W23.5: an image from Media (the library this app's media client lists) becomes a photo layer over the frame and
+         the field; a file dropped on the window does the same (imageDrop) */
+      onFromMedia={async (x) => { const pick = await pickMedia({ place: false, accept: ['image'] }); if (pick?.url && x.bind) t.set(x)(placePhoto(t, proxied(pick.url))) }}
+      noParam={noParam}
+    />
   )
 }
 

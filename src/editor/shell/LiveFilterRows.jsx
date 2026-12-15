@@ -1,5 +1,5 @@
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import { MenuDropdownItem, MenuDropdownDivider, MenuDropdownNest } from '@kolkrabbi/kol-component'
+import { MenuRow, MenuDivider, MenuFlyout } from '@kolkrabbi/kol-component'
 import { useComposeState } from '../compose/state'
 import { findLayerDeep } from '../compose/helpers'
 import { bareChain } from '../compose/filterChain'
@@ -45,14 +45,14 @@ export function LiveFilterRows() {
   if (!fx()) return null
   return (
     <>
-      <MenuDropdownItem onClick={t.clear} disabled={t.chain.length === 0}>None</MenuDropdownItem>
-      <MenuDropdownDivider />
-      {fx().liveFilterGroups(t.options).map((g, i) => (g.divider ? <MenuDropdownDivider key={`d${i}`} /> : (
-        <MenuDropdownNest flyout key={g.label} label={g.label} disabled={!t.target} scroll>
+      <MenuRow onClick={t.clear} disabled={t.chain.length === 0}>None</MenuRow>
+      <MenuDivider />
+      {fx().liveFilterGroups(t.options).map((g, i) => (g.divider ? <MenuDivider key={`d${i}`} /> : (
+        <MenuFlyout flyout key={g.label} label={g.label} disabled={!t.target} scroll>
           {g.filters.map((f) => (
-            <MenuDropdownItem key={f.id} onClick={() => t.apply(f)} shortcut={check(t.inChain(f.id))}>{fx().liveFilterLabel(f)}…</MenuDropdownItem>
+            <MenuRow key={f.id} onClick={() => t.apply(f)} shortcut={check(t.inChain(f.id))}>{fx().liveFilterLabel(f)}…</MenuRow>
           ))}
-        </MenuDropdownNest>
+        </MenuFlyout>
       )))}
     </>
   )
@@ -66,6 +66,6 @@ export function AdjustmentRows() {
   const t = useEffectTarget()
   if (!fx()) return null
   return ADJUSTMENTS.map(filterById).filter((f) => f && t.options.includes(f)).map((f) => (
-    <MenuDropdownItem key={f.id} onClick={() => t.apply(f)} disabled={!t.target} shortcut={check(t.inChain(f.id))}>{fx().liveFilterLabel(f)}…</MenuDropdownItem>
+    <MenuRow key={f.id} onClick={() => t.apply(f)} disabled={!t.target} shortcut={check(t.inChain(f.id))}>{fx().liveFilterLabel(f)}…</MenuRow>
   ))
 }

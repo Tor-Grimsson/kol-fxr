@@ -64,18 +64,18 @@ export function TypePanes({ layer, edit, onParams }) {
       {layer.type === 'photo' && <ImageSource layer={layer} patch={edit.patch} />}
       {layer.type === 'path' && (
         <LabeledControlSection variant="editor" label="Path">
-          <TabsRow variant="kolbox" className="w-full" tabs={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} value={layer.closed ? 'closed' : 'open'} onChange={(v) => edit.setProp('closed', v === 'closed')} />
+          <TabsRow variant="track" className="w-full" tabs={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} value={layer.closed ? 'closed' : 'open'} onChange={(v) => edit.setProp('closed', v === 'closed')} />
         </LabeledControlSection>
       )}
       {label && (
         <LabeledControlSection variant="editor" label="Parameters">
-          <Button variant="kolbox" className="w-full" aria-label={layer.type === 'pattern' ? 'Open the Pattern tab' : 'Open the Parameters tab'} onClick={onParams}>{label(layer)}</Button>
+          <Button className="w-full" aria-label={layer.type === 'pattern' ? 'Open the Pattern tab' : 'Open the Parameters tab'} onClick={onParams}>{label(layer)}</Button>
         </LabeledControlSection>
       )}
       {layer.type === 'group' && (
         <LabeledControlSection variant="editor" label="Group">
-          <LabeledControl variant="kolbox" horizontal label="Children"><span className="font-mono text-value text-surface-on-primary">{kids} layer{kids === 1 ? '' : 's'}</span></LabeledControl>
-          <Button variant="kolbox" className="w-full" onClick={() => ungroupLayer(layer.id)}>Ungroup</Button>
+          <LabeledControl horizontal label="Children"><span className="font-mono text-value text-surface-on-primary">{kids} layer{kids === 1 ? '' : 's'}</span></LabeledControl>
+          <Button className="w-full" onClick={() => ungroupLayer(layer.id)}>Ungroup</Button>
         </LabeledControlSection>
       )}
     </>
@@ -99,10 +99,10 @@ function ImageSource({ layer, patch }) {
         ? <video src={layer.src} muted preload="metadata" aria-label="Video preview" className="aspect-video w-full rounded-well" style={{ objectFit: layer.fit ?? 'cover' }} />
         : <div aria-label="Image preview" className="aspect-video w-full rounded-well bg-center bg-no-repeat" style={{ backgroundImage: `url("${layer.src}")`, backgroundSize: layer.fit ?? 'cover' }} />)}
       <div className="flex items-center gap-2">
-        <Button variant="kolbox" iconLeft="upload" className="min-w-0 flex-1" onClick={() => fileRef.current?.click()}>{layer.src ? 'Replace' : 'Upload image'}</Button>
+        <Button iconLeft="upload" className="min-w-0 flex-1" onClick={() => fileRef.current?.click()}>{layer.src ? 'Replace' : 'Upload image'}</Button>
         {/* the media picker (round 3, 3.1), the pick into this photo's source */}
-        <Button variant="kolbox" onClick={() => pickMedia({ layerId: layer.id })}>Library</Button>
-        {layer.src && <Button variant="kolbox" iconOnly="trash" aria-label="Delete image" onClick={() => { patch({ src: null, srcType: 'image' }); if (fileRef.current) fileRef.current.value = '' }}/>}
+        <Button onClick={() => pickMedia({ layerId: layer.id })}>Library</Button>
+        {layer.src && <Button iconOnly="trash" aria-label="Delete image" onClick={() => { patch({ src: null, srcType: 'image' }); if (fileRef.current) fileRef.current.value = '' }}/>}
       </div>
     </LabeledControlSection>
   )
@@ -140,8 +140,8 @@ export function ParametersBody({ layer, tab, edit, fill = false }) {
       /* the generator window opens on the real mechanism: generate/store's editLayer, as the real Parameters tab fires it */
       return (
         <LabeledControlSection variant="editor">
-          <Button variant="kolbox" className="w-full" onClick={() => editLayer(layer.type, layer)}>{layer.type === 'generate' ? 'Generate settings…' : 'Repeat settings…'}</Button>
-          <Button variant="kolbox" className="w-full" onClick={() => (layer.type === 'generate' ? flattenGenerate : flattenRepeat)(layer.id)}>Expand</Button>
+          <Button className="w-full" onClick={() => editLayer(layer.type, layer)}>{layer.type === 'generate' ? 'Generate settings…' : 'Repeat settings…'}</Button>
+          <Button className="w-full" onClick={() => (layer.type === 'generate' ? flattenGenerate : flattenRepeat)(layer.id)}>Expand</Button>
         </LabeledControlSection>
       )
     case 'kinetic':
@@ -167,13 +167,13 @@ function TextActions({ layer }) {
   return (
     <LabeledControlSection variant="editor">
       {specs.length > 0 && (
-        <LabeledControl variant="kolbox" horizontal label="Apply saved spec">
-          <Dropdown variant="kolbox" ariaLabel="Apply saved spec" className="min-w-0 flex-1" value="" onChange={pick}
+        <LabeledControl horizontal label="Apply saved spec">
+          <Dropdown fused={false} ariaLabel="Apply saved spec" className="min-w-0 flex-1" value="" onChange={pick}
             options={[{ value: '', label: '— free-form' }, ...specs.map((t, i) => ({ value: t.id, label: t.text?.slice(0, 24) || `Spec ${i + 1}` }))]} />
         </LabeledControl>
       )}
       {isOutlineFamily(layerFamily(layer)) && (
-        <FieldPair variant="kolbox" span first={<Button variant="kolbox" className="w-full" aria-label="Flatten the text to glyph-outline shapes (one-way)" onClick={() => flattenText(layer.id)}>Flatten</Button>} />
+        <FieldPair size="sm" span first={<Button className="w-full" aria-label="Flatten the text to glyph-outline shapes (one-way)" onClick={() => flattenText(layer.id)}>Flatten</Button>} />
       )}
     </LabeledControlSection>
   )
@@ -195,12 +195,12 @@ function PatternActions({ layer, fill }) {
   return (
     <LabeledControlSection variant="editor">
       {patterns.length > 0 && (
-        <LabeledControl variant="kolbox" horizontal label="Apply saved pattern">
-          <Dropdown variant="kolbox" ariaLabel="Apply saved pattern" className="min-w-0 flex-1" value="" onChange={pick}
+        <LabeledControl horizontal label="Apply saved pattern">
+          <Dropdown fused={false} ariaLabel="Apply saved pattern" className="min-w-0 flex-1" value="" onChange={pick}
             options={[{ value: '', label: '— pick spec' }, ...patterns.map((p, i) => ({ value: p.id, label: `Pattern ${i + 1}` }))]} />
         </LabeledControl>
       )}
-      {!fill && <Button variant="kolbox" className="w-full" aria-label="Flatten the pattern to static SVG shapes (one-way)" onClick={() => flattenPattern(layer.id)}>Flatten</Button>}
+      {!fill && <Button className="w-full" aria-label="Flatten the pattern to static SVG shapes (one-way)" onClick={() => flattenPattern(layer.id)}>Flatten</Button>}
     </LabeledControlSection>
   )
 }
@@ -217,32 +217,32 @@ export function MorphSettings({ layer, setProp }) {
   const cp = (label, key, axis) => {
     const d = key === 'curveCp1' ? 0.33 : 0.66
     return (
-      <LabeledControl variant="kolbox" horizontal key={label} label={label}>
-        <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d}
+      <LabeledControl horizontal key={label} label={label}>
+        <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d}
           onChange={(v) => setProp(key, { ...(layer[key] ?? { x: d, y: d }), [axis]: v })} />
       </LabeledControl>
     )
   }
   return (
     <>
-      <LabeledControl variant="kolbox" horizontal label="Mode">
-        <Dropdown variant="kolbox" ariaLabel="Mode" className="min-w-0 flex-1" value={mode} options={[{ value: 'morph', label: 'Morph' }, { value: 'fade', label: 'Fade' }, { value: 'random', label: 'Random' }]} onChange={(v) => setProp('axisMode', v)} />
+      <LabeledControl horizontal label="Mode">
+        <Dropdown fused={false} ariaLabel="Mode" className="min-w-0 flex-1" value={mode} options={[{ value: 'morph', label: 'Morph' }, { value: 'fade', label: 'Fade' }, { value: 'random', label: 'Random' }]} onChange={(v) => setProp('axisMode', v)} />
       </LabeledControl>
       {(mode === 'morph' || mode === 'fade') && (
-        <LabeledControl variant="kolbox" horizontal label="Weight B">
-          <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))} />
+        <LabeledControl horizontal label="Weight B">
+          <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))} />
         </LabeledControl>
       )}
       {mode === 'morph' && (
-        <LabeledControl variant="kolbox" horizontal label="Curve">
-          <Dropdown variant="kolbox" ariaLabel="Curve" className="min-w-0 flex-1" value={layer.axisCurve ?? 'flat'} options={AXIS_CURVE_OPTIONS} onChange={(v) => setProp('axisCurve', v)} />
+        <LabeledControl horizontal label="Curve">
+          <Dropdown fused={false} ariaLabel="Curve" className="min-w-0 flex-1" value={layer.axisCurve ?? 'flat'} options={AXIS_CURVE_OPTIONS} onChange={(v) => setProp('axisCurve', v)} />
         </LabeledControl>
       )}
       {mode === 'morph' && (layer.axisCurve ?? 'flat') === 'custom' && [cp('P1 X', 'curveCp1', 'x'), cp('P1 Y', 'curveCp1', 'y'), cp('P2 X', 'curveCp2', 'x'), cp('P2 Y', 'curveCp2', 'y')]}
-      <LabeledControl variant="kolbox" horizontal label={mode === 'random' ? 'Seed' : 'Blend'}>
+      <LabeledControl horizontal label={mode === 'random' ? 'Seed' : 'Blend'}>
         {isBinding(layer.axisBlend)
           ? <span className="text-help text-oq-64 italic">animated</span>
-          : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)} />}
+          : <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)} />}
       </LabeledControl>
     </>
   )

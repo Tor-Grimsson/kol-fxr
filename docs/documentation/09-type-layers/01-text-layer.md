@@ -2,7 +2,7 @@
 title: Text layer
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-15
 description: "A text layer as the Editor has it: every control in its Typography section and Type settings, the families and how they load, and how text leaves as outlines."
 tags:
   - project/kol-fxr
@@ -154,9 +154,10 @@ A layer's font is a family, a weight and an italic switch.
 | Inter | Outline family, one variable file with a slant axis | 100 to 900, any value; italic is the slant axis at -10 | Loaded when the family is picked |
 | Malromur | Outline family, a roman and an italic variable file | 300 to 900, any value | Loaded when the family is picked |
 | JetBrains Mono | Render family | Regular, Medium, Semi Bold (400, 500, 600), and italic | Ships with the app |
+| TG Rot Mono | Render family | Thin to Extra Bold (100 to 800), and italic | Ships with the app |
 | 44 Google families | Render families | Each family's own list, 1 to 7 weights | Fetched from Google Fonts the first time a family is used, with all its weights and italics |
 
-The picker has 47 rows: Inter, Malromur, JetBrains Mono and 44 Google families. The curated list holds 45; Inter is among them and is shown only as the Inter row. It is a fixed list, not the full Google catalogue.
+The picker has 48 rows: Inter, Malromur, JetBrains Mono, TG Rot Mono and 44 Google families. The curated list holds 45; Inter is among them and is shown only as the Inter row. It is a fixed list, not the full Google catalogue.
 
 An outline family has real glyph outlines, because its font file is read and fixed at the layer's weight. A render family draws live with CSS only. Morph, Flatten and vector export need the outline.
 
@@ -169,7 +170,7 @@ Export builds one SVG.
 | Font | Result |
 |---|---|
 | Inter, Malromur | Real outlines: one path for each line, one for each underline, laid out to match the canvas (wrap, align, case, tracking, list markers, hanging punctuation, balanced wrap, truncation) |
-| JetBrains Mono, a Google family | A `foreignObject` holding styled HTML. It draws in a browser and not in a vector tool |
+| JetBrains Mono, TG Rot Mono, a Google family | A `foreignObject` holding styled HTML. It draws in a browser and not in a vector tool |
 | Any family, before its font has loaded | The same fallback |
 
 Before a build, export waits for the layers' fonts. A fill that is a gradient or an image is cut by the glyphs as a mask, and the stroke goes on top of it.
@@ -184,7 +185,7 @@ Before a build, export waits for the layers' fonts. A fill that is a gradient or
 - Fill on a new layer is the token `palette:dark`.
 - A style holds the keys in `TEXT_STYLE_KEYS` (`src/editor/compose/styles.js`).
 - The Text menu's Case and the rail's Case read one list, `caseTabs` in `src/editor/shell/properties/Typography.jsx`.
-- Inter loads as a `FontFace` from `/fonts/inter/Inter-VariableFont_slnt,wght.ttf`. Malromur loads from `/fonts/TG/TGMalromurRomanVF.ttf` and `TGMalromurItalicVF.ttf`. JetBrains Mono is the `@font-face` in `src/editor/kolbox.css`, files in `public/fonts/jetbrains-mono/`. The 44 Google families get one stylesheet link each, added once.
+- Inter loads as a `FontFace` from `/fonts/inter/Inter-VariableFont_slnt,wght.ttf`. Malromur loads from `/fonts/TG/TGMalromurRomanVF.ttf` and `TGMalromurItalicVF.ttf`. JetBrains Mono is the `@font-face` in `src/editor/kolbox.css`, files in `public/fonts/jetbrains-mono/`. TG Rot Mono is kol-theme's `@font-face`, files `TGRotMonoVF.woff2` and `TGRotMonoItalicVF.woff2` in `public/fonts/tg-typefaces/`. The 44 Google families get one stylesheet link each, added once.
 - The list is `GOOGLE_FAMILIES` in `src/editor/modes/type/families.js`. An outline family is parsed with `opentype.js` in `src/editor/modes/type/fontLoader.js`.
 - Export is `textLayerSvg` in `src/editor/compose/build.js`; outlines are laid out by `src/editor/modes/type/textOutline.js`; export waits on `warmTextFonts`.
 - Code: `src/editor/shell/properties/Typography.jsx`, `src/editor/modes/type/`.

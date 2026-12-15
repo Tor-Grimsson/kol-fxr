@@ -13,20 +13,15 @@ For chronological detail see `session-log/`. For load-bearing decisions see `ARC
 
 **Cloud sessions:** start at `docs/operations/02-cloud-sessions/INDEX.md` (authorship, branch + handoff, deploy, house rules). No active cloud brief — plan 22's audit was built locally (plans 23–24).
 
-**Last updated:** 2026-12-09 (**THE 48 MOVE TO KOL**). Every part KOL lifted from fxr (windows, base parts and rails, type lab, deck, tuner, writer, phone kit) is now KOL's in fxr through thin wrappers; fxr's copies are in `_local/retired/102-fxr-48-to-kol/`. kol-component 0.427.0, kol-folio 0.2.3. Write opens on a phone with Main menu in the bar's More. Open: Write's Size, weight and colour unreachable at 390 (kol-folio); gates not run. Log: `session-log/2026-12-09-fxr-48-to-kol.md` Since: the writer's chrome, the Layers rows and ColorField are KOL's too (kol-component 0.429.0, kol-folio 0.3.2, kol-shell 0.149.0); the docs page is now kol-shell's ReaderPage (0.150.0, kol-theme 0.272.1); the plan is closed with kol-ds-ui.
+**Last updated:** 2026-12-15 (**PLAN 100: THE THREE TICKETS AND THE BUMP**). Every KOL package at latest (kol-component 0.450.0, kol-shell 0.168.0, kol-theme 0.288.0); old names gone; TG Rot Mono is the mono and in the text picker; Home's search is KOL's `createSearch`/`useSearch` with results at `/?q=`; `pnpm docs:check` passes. Log `session-log/2026-12-15-three-tickets-and-the-bump.md`.
+
+**Prior:** 2026-12-09 (**W4: MONITOR'S RACK AND FACES ARE KOL'S**). Every module panel mounts kol-hardware's face around its engine; Monitor wears the app's skin. Log `session-log/2026-12-09-fxr-forks-w4.md`.
+
+**Prior:** 2026-12-09 (**W3: FXR'S OWN DRAWING IS KOL'S**). The parts fxr still drew go home to KOL; fxr keeps engines and wiring; Monitor's rack and faces next. Log `session-log/2026-12-09-fxr-forks-w3.md`.
+
+**Prior:** 2026-12-09 (**THE 48 MOVE TO KOL**). Every part KOL lifted from fxr (windows, base parts and rails, type lab, deck, tuner, writer, phone kit) is now KOL's in fxr through thin wrappers; fxr's copies are in `_local/retired/102-fxr-48-to-kol/`. kol-component 0.427.0, kol-folio 0.2.3. Write opens on a phone with Main menu in the bar's More. Open: Write's Size, weight and colour unreachable at 390 (kol-folio); gates not run. Log: `session-log/2026-12-09-fxr-48-to-kol.md` Since: the writer's chrome, the Layers rows and ColorField are KOL's too (kol-component 0.429.0, kol-folio 0.3.2, kol-shell 0.149.0); the docs page is now kol-shell's ReaderPage (0.150.0, kol-theme 0.272.1); the plan is closed with kol-ds-ui.
 
 **Prior:** 2026-12-06 (**PLAN 96: EVERY FIGMA SCREEN READS 0**). All nine fxr screens in fxr--kol read 0 on `_local/tmp/050-plan-96/check.mjs`; only Inter width boxes remain on Type and Deck, which he accepted. One library ticket was allowed and is spent: never file another for this. Type's RailHeader subtitle row is an fxr override (library still pads it). Ruler (Writer vs Editor) is parked. The Figma file now has its docs (`docs/operations/08-the-figma-file/`, plan 98) and the check lives in `scripts/figma/`. Log: `session-log/2026-12-06-plan-96-figma-screens-read-zero.md`.
-
-**Prior:** 2026-12-04 (**PLANS 93, 94 AND NINE MEASURED TICKETS**). Plan 93 is built; plan 94 (`.kol/llm-plan/94-outstanding-before-tickets.md`) W1 to W3 are built, W6 (his File-screen walk) and W5 (Figma sync) wait. Nine tickets went to kol-ds-ui on his word, each row measured against Figma (receipts in `lobby/outbox/`, reviewed copies in `_local/tmp/046-tickets-for-review/`); on each return delete the local patch it names. Known wrong in fxr and listed in the log: the Home menu's lit row, the Home label weight, the align icons, the search field's corners. `_local/screenshots/` holds only pictures he asked to see. Never edit dotfiles. Log: `session-log/2026-12-04-plans-93-94-and-nine-tickets-to-kol.md`.
-
-**Prior:** 2026-12-04 (**FOLLOW THE REFERENCE AND FIGMA FOLLOWS THE CODE: PLANS 91, 92**). Plan 91 (Figma for the frame, Figma Slides for decks, Glyphs for Type) is built locally, double checked against his words and closed; its fixes to KOL controls are inline and listed at the plan's foot, with no ticket filed until he approves. Type is one view with tabs and a Font tab over 217 Dylgjur glyphs; a screen puts its own buttons in the switcher with `SwitcherTools`. Plan 92 redrew the `fxr--kol` Figma file from the code (Home, File, Type, plus new Deck, play, Preview and Present screens) and is closed; library masters wait on tickets, and three Figma law conflicts wait on his ruling. Log: `session-log/2026-12-04-follow-the-reference-plans-91-92.md`.
-
-**Prior:** 2026-12-03 (**BAD ROBOT: THE `_local/` SORT AND THE ARCHIVE RECORD**). Plan 90 is closed and the lobby is empty. `_local/tmp/` was sorted with `/arc` and `retired/` left in two zips, recorded in `docs/operations/07-archive/`. Mine to correct on his word: the docs say the next retired folder takes 085 (the rule says 037), and three paths still point at folders now inside the second zip. For any `_local/` or archive step, re-read `~/.dotfiles/docs/operations/systems/claude-harness/09-local-folder.md` first and write the record only: never look at or touch the archive volume. Log: `session-log/2026-12-03-bad-robot-local-folder-archive.md`.
-
-
-
-
-
 
 *(Older entries trimmed to the 5-entry cap 2026-10-22 — each keeps its detail in its own `session-log/…md`.)*
 

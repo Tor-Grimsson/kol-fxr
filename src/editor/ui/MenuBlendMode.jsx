@@ -7,7 +7,7 @@ export const BLEND_SPECIMEN = [{ value: 'normal', label: 'Normal' }, { value: 'm
 
 export default function MenuBlendMode({ anchor, open, onClose, modes = BLEND_SPECIMEN, value = 'normal', onChange }) {
   return (
-    <Menu variant="kolbox"
+    <Menu
       aria-label="Blend mode"
       anchor={anchor}
       open={open}

@@ -11,30 +11,18 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 import { drawSignal } from '../display/drawSignal'
+import { ModuleRuttEtra } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
 const COLS = 64
 const DUMMY_HIST = new Float32Array(2)
 
-function RuttEtraPanel({ amt, res, gain, enabled, onToggle, onAmt, onRes, onGain, id, inConn, inRef, amtConn, amtRef, outRef }) {
+function RuttEtraPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Rutt/Etra" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '6px 0',
-      }}>
-        <CvKnob port="amt" moduleId={id} active={amtConn} signalRef={amtRef} value={amt} onChange={onAmt} label="amt" />
-        <Knob value={res} onChange={onRes} label="lines" />
-        <Knob value={gain} onChange={onGain} label="gain" />
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleRuttEtra {...face} {...KIT} />
     </Module>
   )
 }

@@ -15,7 +15,7 @@ import { Button, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSec
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { RailResizeSplit } from '@kolkrabbi/kol-component'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
-import { EffectRow } from '../editor/shell/Properties.jsx'
+import { RailEffectRow as EffectRow } from '@kolkrabbi/kol-component'
 import { PARAMS, GROUPS } from './params.js'
 import { newMotion, dropTrack } from './motion.js'
 import LayersPanel, { addLayer } from './LayersPanel.jsx'
@@ -27,7 +27,7 @@ import StrokePanel from './StrokePanel.jsx'
 export const ENDS = [['flat', 'cap-butt', 'Flat'], ['round', 'cap-round', 'Round'], ['square', 'cap-square', 'Square']]
 export const JOINS = [['miter', 'join-miter', 'Miter'], ['round', 'join-round', 'Round'], ['bevel', 'join-bevel', 'Bevel']]
 export const Pick = ({ label, set, value, onChange }) => (
-  <ButtonGroup layout="joined" variant="kolbox" ariaLabel={label} className="w-full" value={value} onChange={onChange}
+  <ButtonGroup layout="joined" variant="track" ariaLabel={label} className="w-full" value={value} onChange={onChange}
     options={set.map(([v, icon, word]) => ({ value: v, label: <><IconLoader name={icon} size={16} /><span className="sr-only">{word}</span></> }))} />
 )
 /* the one value several share, else none lit */
@@ -38,7 +38,7 @@ export const decOf = (k) => (PARAMS[k].step && PARAMS[k].step < 1 ? String(PARAM
 const fmt = (k, v) => (decOf(k) ? v.toFixed(decOf(k)) : String(Math.round(v)))
 /* a value in the row, Write's Document row */
 const Value = ({ children, ...rest }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-surface-on-primary" {...rest}>{children}</span>
-export const Switch = ({ label, ...rest }) => <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label={label} {...rest} /></span>
+export const Switch = ({ label, ...rest }) => <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={label} {...rest} /></span>
 
 /* LIVE OR DRAWN (plan 87 3.2b): a letter (or one of its layers) drawn from its centre line by the parameters, or frozen
    as a drawn outline; on its layer row and its glyph tile */
@@ -53,8 +53,8 @@ export function paramRow(lab, k, { locks = false } = {}) {
   const { params, setParam, paramLocks, toggleParamLock } = lab
   const d = PARAMS[k], dec = decOf(k), held = !!paramLocks?.[k]
   return (
-    <LabeledControl key={k} variant="kolbox" horizontal label={d.label} data-param-row={k}>
-      <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" value={dec ? Number(params[k].toFixed(dec)) : Math.round(params[k])}
+    <LabeledControl key={k} horizontal label={d.label} data-param-row={k}>
+      <Slider variant="minimal" readout="input" className="min-w-0 flex-1" value={dec ? Number(params[k].toFixed(dec)) : Math.round(params[k])}
         min={d.min} max={d.max} step={d.step || 1} aria-label={d.label} onChange={(v) => setParam(k, v)} />
       {locks && <Act icon={held ? 'lock' : 'unlock'} label={held ? `Unlock ${d.label}` : `Lock ${d.label}`} lit={held} aria-pressed={held} onClick={() => toggleParamLock(k)} data-param-lock={k} />}
     </LabeledControl>
@@ -63,7 +63,7 @@ export function paramRow(lab, k, { locks = false } = {}) {
 
 /* a parameter group's rows: Shape carries the nib switch over its three numbers and the ends under them */
 export const groupRows = (lab, g, opts) => Object.keys(PARAMS).filter((k) => PARAMS[k].group === g).flatMap((k) => (k === 'nibW' ? [
-  <LabeledControl key="nib" variant="kolbox" horizontal label="Nib" data-nib-switch>
+  <LabeledControl key="nib" horizontal label="Nib" data-nib-switch>
     <Switch label="Nib" checked={!!lab.params.nib} onChange={lab.setNib} />
   </LabeledControl>,
   paramRow(lab, k, opts),
@@ -71,7 +71,7 @@ export const groupRows = (lab, g, opts) => Object.keys(PARAMS).filter((k) => PAR
   paramRow(lab, k, opts),
   /* the letter's end (plan 71 3.1): every end knot without its own; unset, the nib's own outline while the nib is on,
      the flat cut while the pen draws */
-  <LabeledControl key="ends" variant="kolbox" horizontal label="Ends" data-ends-row>
+  <LabeledControl key="ends" horizontal label="Ends" data-ends-row>
     <Pick label="Ends" set={ENDS} value={lab.params.ends ?? (lab.params.nib ? 'round' : 'flat')} onChange={lab.setEnds} />
   </LabeledControl>,
 ] : [paramRow(lab, k, opts)]))
@@ -85,7 +85,7 @@ export function NibsRows({ lab }) {
   return nibs.map((x) => (
     <div key={x.id} className="flex flex-col gap-2" data-named-nib={x.name}>
       <div className="flex items-center gap-2">
-        <Input variant="kolbox" className="min-w-0 flex-1" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
+        <Input size="sm" className="min-w-0 flex-1" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
         <Act icon="trash" label={`Remove ${x.name}`} onClick={() => removeNib(x.id)} data-remove-nib />
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -117,7 +117,7 @@ export default function RailSections({ lab }) {
         {kind === 'stroke' && OWN_SHAPE.map((k) => {
           const mine = n.own[k]
           return (
-            <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label[0].toUpperCase() + PARAMS[k].label.slice(1)} data-own-row={k}>
+            <LabeledControl key={k} horizontal label={PARAMS[k].label[0].toUpperCase() + PARAMS[k].label.slice(1)} data-own-row={k}>
               <Field aria-label={`${letterCh}'s own ${PARAMS[k].label}`} value={mine != null ? fmt(k, mine) : ''} placeholder={fmt(k, params[k])} data-own={k} onCommit={(v) => n.setShape(k, v)} />
               {mine != null && <Act icon="rotate-left" label={`${letterCh} takes the font's ${PARAMS[k].label}`} onClick={() => n.setShape(k, null)} data-own-reset={k} />}
             </LabeledControl>
@@ -127,7 +127,7 @@ export default function RailSections({ lab }) {
           {/* TUNE (plan 72 3.2): the Editor's effect row (Tune, its glyph), with no eye or minus: it opens the mode on the letter */}
           <EffectRow icon="bezier" label="Tune" on onOpen={openTune} />
           {/* EXPAND STROKE (plan 73 7.1): the stroke as drawn, frozen to an outline with its points; gone once it is drawn */}
-          {expandStroke && <Button variant="kolbox" tone="secondary" className="w-full" onClick={expandStroke} data-expand-stroke>Expand stroke</Button>}
+          {expandStroke && <Button tone="primary" className="w-full" onClick={expandStroke} data-expand-stroke>Expand stroke</Button>}
         </>}
       </LabeledControlSection>
     )
@@ -139,7 +139,7 @@ export default function RailSections({ lab }) {
   const nibField = (key, label) => {
     const v = common((x) => r1(x[key]))
     return (
-      <LabeledControl key={key} variant="kolbox" horizontal label={label}>
+      <LabeledControl key={key} horizontal label={label}>
         <Field aria-label={`Nib ${label.toLowerCase()}`} data-knot-nib={key} {...(v != null ? { value: String(v) } : { value: '', placeholder: 'Mixed' })} onCommit={(x) => knotPick.setNum(key, x)} />
       </LabeledControl>
     )
@@ -152,21 +152,21 @@ export default function RailSections({ lab }) {
         {nibField('w', 'Width')}
         {nibField('h', 'Height')}
         {nibField('a', 'Angle')}
-        <LabeledControl variant="kolbox" horizontal label="Nib">
-          <Dropdown variant="kolbox" ariaLabel="Named nib" className="min-w-0 flex-1" data-knot-named
+        <LabeledControl horizontal label="Nib">
+          <Dropdown fused={false} ariaLabel="Named nib" className="min-w-0 flex-1" data-knot-named
             options={nibs.map((x) => ({ value: x.id, label: x.name }))} value={named ? named.id : id == null ? 'Mixed' : 'None'} onChange={knotPick.give} />
         </LabeledControl>
         {knotPick.ends.length > 0 && (
-          <LabeledControl variant="kolbox" horizontal label="End" data-knot-end>
+          <LabeledControl horizontal label="End" data-knot-end>
             <Pick label="End" set={ENDS} value={one(knotPick.ends)} onChange={knotPick.setEnd} />
           </LabeledControl>
         )}
         {knotPick.joins.length > 0 && (
-          <LabeledControl variant="kolbox" horizontal label="Join" data-knot-join>
+          <LabeledControl horizontal label="Join" data-knot-join>
             <Pick label="Join" set={JOINS} value={one(knotPick.joins)} onChange={knotPick.setJoin} />
           </LabeledControl>
         )}
-        <Button variant="kolbox" tone="secondary" className="w-full" disabled={!knotPick.knots.some((k) => k.nib)} onClick={knotPick.reset} data-reset-nib>Reset nib</Button>
+        <Button tone="primary" className="w-full" disabled={!knotPick.knots.some((k) => k.nib)} onClick={knotPick.reset} data-reset-nib>Reset nib</Button>
       </LabeledControlSection>
     )
   })()
@@ -177,7 +177,7 @@ export default function RailSections({ lab }) {
     <>
       <LabeledControlSection variant="editor" label="Tracks">
         {Object.keys(PARAMS).map((k) => (
-          <LabeledControl key={k} variant="kolbox" horizontal label={PARAMS[k].label}>
+          <LabeledControl key={k} horizontal label={PARAMS[k].label}>
             <Value>{fmt(k, params[k])}</Value>
             {keyed(k) && <Act icon="trash" label={`Remove the ${PARAMS[k].label} track`} onClick={() => setMotion((m) => dropTrack(m, k))} data-drop={k} />}
             <Act icon="diamond" label={`Key ${PARAMS[k].label} at the playhead`} lit={keyed(k)} onClick={() => keyParam(k)} data-key={k} />
@@ -185,10 +185,10 @@ export default function RailSections({ lab }) {
         ))}
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Clip">
-        <LabeledControl variant="kolbox" horizontal label="Seconds">
+        <LabeledControl horizontal label="Seconds">
           <Field aria-label="Seconds" value={String(motion.duration)} data-duration onCommit={setDuration} />
         </LabeledControl>
-        <LabeledControl variant="kolbox" horizontal label="Loop">
+        <LabeledControl horizontal label="Loop">
           <Switch label="Loop" checked={motion.loop} onChange={(on) => setMotion((m) => ({ ...(m || newMotion()), loop: on }))} />
         </LabeledControl>
       </LabeledControlSection>

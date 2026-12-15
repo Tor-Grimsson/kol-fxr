@@ -38,7 +38,7 @@ sources:
   - src/editor/EditorErrorBoundary.jsx
   - src/editor/labs/useLabsBoot.js
   - src/monitor/rack/PatchAutosave.jsx
-  - src/writer/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
   - src/writer/fxrClient.js
   - src/typelab/TypeScreen.jsx
   - src/typelab/typeFiles.js
@@ -157,7 +157,7 @@ Type and the Tuner open the same window from File, Version history…; Restore p
 
 ### Where the numbers are
 
-Where the numbers are: the draft's timer is `}, 500)` in `src/editor/compose/state.jsx` (line 2482); `AUTOSAVE_MS = 3000` is `src/editor/files/Autosave.jsx` line 14, used by `PatchAutosave.jsx` line 49 as well; Write's is `setTimeout(save, 1000)` in `src/writer/Writer.jsx` line 454; Type's is `src/typelab/TypeScreen.jsx` line 151; the Tuner's is `src/tune/TunerScreen.jsx` line 92. Morph, the Randomiser, the Output tab and a file opened on a phone mount with `persistDraft={false}` (`pages/Morph.jsx`, `pages/Randomiser.jsx`, `OutputView.jsx`, `mobile/screens/ScreenFile.jsx`), so they write no draft.
+Where the numbers are: the draft's timer is `}, 500)` in `src/editor/compose/state.jsx` (line 2482); `AUTOSAVE_MS = 3000` is `src/editor/files/Autosave.jsx` line 14, used by `PatchAutosave.jsx` line 49 as well; Write's is `setTimeout(save, 1000)` in `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` line 454; Type's is `src/typelab/TypeScreen.jsx` line 151; the Tuner's is `src/tune/TunerScreen.jsx` line 92. Morph, the Randomiser, the Output tab and a file opened on a phone mount with `persistDraft={false}` (`pages/Morph.jsx`, `pages/Randomiser.jsx`, `OutputView.jsx`, `mobile/screens/ScreenFile.jsx`), so they write no draft.
 
 ### The draft, in code
 
@@ -220,4 +220,4 @@ The window is enabled in `MenuBar.jsx` line 234 and `PatchAutosave.jsx` line 55.
 | `src/editor/app/draft.js` | `hasDraft`, `firstVisit` |
 | `src/editor/lib/clipStore.js` | Video clips in IndexedDB |
 | `src/monitor/rack/PatchAutosave.jsx` | Monitor's autosave and versions |
-| `src/writer/Writer.jsx`, `src/typelab/TypeScreen.jsx`, `src/tune/TunerScreen.jsx` | Their own autosave timers |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`, `src/typelab/TypeScreen.jsx`, `src/tune/TunerScreen.jsx` | Their own autosave timers |

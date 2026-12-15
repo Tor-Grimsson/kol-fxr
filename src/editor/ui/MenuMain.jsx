@@ -56,5 +56,5 @@ export default function MenuMain({ anchor, open, onClose, menus = [], app = [] }
     menus.map((m) => ({ label: m.label, submenu: m.groups })),
     app.filter((r) => r.label !== 'Home'),
   ].filter((g) => g.length)
-  return <Menu variant="kolbox" aria-label="Main menu" minWidth={196} anchor={anchor} open={open} onClose={onClose} onSelect={(row) => row.run?.()} groups={groups} />
+  return <Menu aria-label="Main menu" minWidth={196} anchor={anchor} open={open} onClose={onClose} onSelect={(row) => row.run?.()} groups={groups} />
 }

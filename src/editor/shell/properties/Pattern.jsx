@@ -52,8 +52,8 @@ export default function PatternSurface({ layer, edit }) {
   return (
     <>
       <LabeledControlSection variant="editor">
-        <Button variant="kolbox" className="w-full" onClick={() => updateLayer(layer.id, computeRoll(layer, allScopeParams(PATTERN_TAB_SCHEMA, layer), seed.take()))}>Randomize all</Button>
-        <LabeledControl variant="kolbox" horizontal label="Seed">
+        <Button className="w-full" onClick={() => updateLayer(layer.id, computeRoll(layer, allScopeParams(PATTERN_TAB_SCHEMA, layer), seed.take()))}>Randomize all</Button>
+        <LabeledControl horizontal label="Seed">
           <CommitInput value={seed.value} aria-label="Seed" onCommit={(s) => { const n = Math.floor(Number(s)); if (Number.isFinite(n) && n >= 0) seed.commit(n) }} />
         </LabeledControl>
       </LabeledControlSection>
@@ -69,22 +69,22 @@ export default function PatternSurface({ layer, edit }) {
             onReroll={() => setRules(rules.map((x, k) => (k === i ? { ...randomRule(), id: x.id } : x)))}
           />
         ))}
-        <FieldPair variant="kolbox"
-          first={<Button variant="kolbox" iconLeft="plus" className="w-full" onClick={() => setRules([...rules, newRule()])}>Add rule</Button>}
-          second={<Button variant="kolbox" className="w-full" onClick={() => setRules(Array.from({ length: Math.floor(Math.random() * 3) + 1 }, randomRule))}>Randomize</Button>}
+        <FieldPair size="sm"
+          first={<Button iconLeft="plus" className="w-full" onClick={() => setRules([...rules, newRule()])}>Add rule</Button>}
+          second={<Button className="w-full" onClick={() => setRules(Array.from({ length: Math.floor(Math.random() * 3) + 1 }, randomRule))}>Randomize</Button>}
         />
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label={mixedLabel('Color', mixedColor)}>
-        <TabsRow variant="kolbox" className="w-full" tabs={COLOR_TABS} value={tab} onChange={setTab} />
+        <TabsRow variant="track" className="w-full" tabs={COLOR_TABS} value={tab} onChange={setTab} />
         <SwatchGrid colors={swatches} value={current?.toUpperCase?.()} onChange={onColor} />
-        <ColorInputRow variant="kolbox" picker={PopoverSolid} label={tab === 'color' ? 'Pattern color' : 'Pattern background'} value={current ?? ''} onChange={onColor} />
-        <FieldPair variant="kolbox"
-          first={<Button variant="kolbox" className="w-full" onClick={copyCss}>Copy CSS</Button>}
-          second={<Button variant="kolbox" className="w-full" onClick={resetColors}>Reset</Button>}
+        <ColorInputRow variant="joined" picker={PopoverSolid} label={tab === 'color' ? 'Pattern color' : 'Pattern background'} value={current ?? ''} onChange={onColor} />
+        <FieldPair size="sm"
+          first={<Button className="w-full" onClick={copyCss}>Copy CSS</Button>}
+          second={<Button className="w-full" onClick={resetColors}>Reset</Button>}
         />
       </LabeledControlSection>
       <LabeledControlSection variant="editor">
-        <Button variant="kolbox" className="w-full" aria-label="Save current pattern params to the shared library" onClick={onSave}>Save pattern to library</Button>
+        <Button className="w-full" aria-label="Save current pattern params to the shared library" onClick={onSave}>Save pattern to library</Button>
       </LabeledControlSection>
     </>
   )
@@ -97,45 +97,45 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
   const showN = ['every-col', 'every-row', 'every-nth', 'both'].includes(rule.selectKind)
   const int = (n, min) => Math.max(min, Math.round(n))
   const chip = (key, label, title) => (
-    <Button variant="kolbox" tone={rule[key] ? 'primary' : 'secondary'} aria-label={title} aria-pressed={!!rule[key]} onClick={() => set({ [key]: !rule[key] })}>{label}</Button>
+    <Button tone={rule[key] ? 'primary' : 'secondary'} aria-label={title} aria-pressed={!!rule[key]} onClick={() => set({ [key]: !rule[key] })}>{label}</Button>
   )
   return (
     <div className="flex flex-col gap-2" data-rule>
       <div className="flex items-center gap-1">
-        <Dropdown variant="kolbox" ariaLabel="Select cells" className="min-w-0 flex-1" value={rule.selectKind} options={SELECT_OPTIONS} onChange={(v) => set({ selectKind: v })} />
-        <Button variant="kolbox" iconOnly="refresh" aria-label="Re-randomize rule" onClick={onReroll}/>
-        <Button variant="kolbox" iconOnly="x" aria-label="Delete rule" onClick={onRemove}/>
+        <Dropdown fused={false} ariaLabel="Select cells" className="min-w-0 flex-1" value={rule.selectKind} options={SELECT_OPTIONS} onChange={(v) => set({ selectKind: v })} />
+        <Button iconOnly="refresh" aria-label="Re-randomize rule" onClick={onReroll}/>
+        <Button iconOnly="x" aria-label="Delete rule" onClick={onRemove}/>
       </div>
       {showN && (
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           first={<Cell label="N"><Field aria-label="N" value={rule.n} onCommit={(n) => set({ n: int(n, 1) })} /></Cell>}
           second={<Cell label="Offset"><Field aria-label="Offset" value={rule.offset} onCommit={(n) => set({ offset: int(n, 0) })} /></Cell>}
         />
       )}
       {rule.selectKind === 'both' && (
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           first={<Cell label="Row N"><Field aria-label="Row N" value={rule.n2} onCommit={(n) => set({ n2: int(n, 1) })} /></Cell>}
           second={<Cell label="Row offset"><Field aria-label="Row offset" value={rule.offset2} onCommit={(n) => set({ offset2: int(n, 0) })} /></Cell>}
         />
       )}
       {rule.selectKind === 'expression' && (
         <Cell label="Expression, matches when > 0">
-          <Input variant="kolbox" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
+          <Input size="sm" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
           <span className="font-mono text-meta text-oq-64">vars: i, col, row, cols, rows, Math.* in scope</span>
         </Cell>
       )}
-      <FieldPair variant="kolbox"
+      <FieldPair size="sm"
         first={<Cell label="Group W"><Field aria-label="Group W" value={rule.groupW} onCommit={(n) => set({ groupW: int(n, 1) })} /></Cell>}
         second={<Cell label="Group H"><Field aria-label="Group H" value={rule.groupH} onCommit={(n) => set({ groupH: int(n, 1) })} /></Cell>}
       />
       <div className="flex items-center gap-1">
-        <Dropdown variant="kolbox" ariaLabel="Rotate" className="min-w-0 flex-1" value={rule.rotate} options={ROTATE_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))} onChange={(v) => set({ rotate: Number(v) })} />
+        <Dropdown fused={false} ariaLabel="Rotate" className="min-w-0 flex-1" value={rule.rotate} options={ROTATE_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))} onChange={(v) => set({ rotate: Number(v) })} />
         {chip('flipH', '⇋', 'Flip horizontal')}
         {chip('flipV', '⇵', 'Flip vertical')}
         {chip('hide', 'hide', 'Hide cell')}
       </div>
-      <LabeledControl variant="kolbox" horizontal label="Opacity">
-        <Slider variant="kolbox" className="min-w-0 flex-1" aria-label="Rule opacity" min={0} max={100} value={Math.round(rule.opacity * 100)} formatValue={(v) => `${v}%`} onChange={(v) => set({ opacity: v / 100 })} />
+      <LabeledControl horizontal label="Opacity">
+        <Slider variant="minimal" readout="value" className="min-w-0 flex-1" aria-label="Rule opacity" min={0} max={100} value={Math.round(rule.opacity * 100)} formatValue={(v) => `${v}%`} onChange={(v) => set({ opacity: v / 100 })} />
       </LabeledControl>
     </div>
   )

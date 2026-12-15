@@ -1,20 +1,8 @@
-// IconSelect — reusable icon button grid for mode/type selection
-// Pass items array [{value, icon}] and columns count
+// IconSelect — the face is KOL's `IconButtonSelect` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); Monitor's icon
+// set rides in through `iconComponent`, as in `IconButton.jsx`.
+import { IconButtonSelect } from '@kolkrabbi/kol-hardware'
+import { IconLoader } from '@kolkrabbi/kol-icons'
 
-import IconButton from './IconButton'
-
-export default function IconSelect({ value, onChange, items, columns = 2 }) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${columns}, 1fr)`, gap: 6 }}>
-      {items.map(item => (
-        <IconButton
-          key={item.value}
-          icon={item.icon}
-          title={item.label || item.value}
-          active={value === item.value}
-          onClick={() => onChange(item.value)}
-        />
-      ))}
-    </div>
-  )
+export default function IconSelect(props) {
+  return <IconButtonSelect iconComponent={IconLoader} {...props} />
 }

@@ -11,7 +11,9 @@ import { stillToDataUrl } from '../../lib/stillUpload'
    capture phase so the engine's kol-component menu never opens under kolbox's. A layer not in the selection is
    selected first (the real rule). The rows the real one sends to its rail tabs (Parameters, Add effect, Pattern
    parameters, Morph…) ask kolbox's right rail for the tab, as MenuBar's Window › Right rail rows do. ONE LIST for the
-   canvas and the row, as Figma's (read 2026-11-19): the row's menu adds Rename, the canvas's does not. */
+   canvas and the row, as Figma's (read 2026-11-19): the row's menu adds Rename, the canvas's does not. The engine's own
+   copy (CanvasArea's CanvasMenuItems) is gone: its right click asks this host too (kol-ds-ui plan-2026-12-09-fxr-forks-home
+   3.17). The menu is KOL's Menu; the host draws nothing of its own. */
 const OPEN = 'kolbox:layer-menu'
 export const openLayerMenu = (id, x, y) => window.dispatchEvent(new CustomEvent(OPEN, { detail: { id, x, y, row: true } }))
 
@@ -173,29 +175,25 @@ export default function LayerMenuHost() {
     return () => { window.removeEventListener(OPEN, onRow); document.removeEventListener('contextmenu', onCanvas, true) }
   }, [select])
 
-  /* Replace image: LayerInspector's file input, which kolbox does not mount; the same write */
-  const file = useRef(null), target = useRef(null)
-  const onReplace = (id) => { target.current = id; file.current?.click() }
-  const onPick = (e) => {
-    const f = e.target.files?.[0]
-    e.target.value = ''
-    if (!f || !target.current) return
-    /* a model 3 picture keeps its fill and takes the new image in it; an old photo layer its own src; downscaled to
-       2048 webp as a drop is (plan 77 1.14) */
-    const id = target.current
-    stillToDataUrl(f).then((src) => {
-      const l = findLayerDeep(layers, id)
-      updateLayer(id, l && hasImageFill(l) ? { fill: { ...l.fill, src, srcType: 'image' } } : { src, srcType: 'image' })
-    })
+  /* Replace image: LayerInspector's file input, which kolbox does not mount; the same write. The browser's own picker,
+     from an input made for the press and never put in the page */
+  const onReplace = (id) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' })
+    input.onchange = () => {
+      const f = input.files?.[0]
+      if (!f) return
+      /* a model 3 picture keeps its fill and takes the new image in it; an old photo layer its own src; downscaled to
+         2048 webp as a drop is (plan 77 1.14) */
+      stillToDataUrl(f).then((src) => {
+        const l = findLayerDeep(layers, id)
+        updateLayer(id, l && hasImageFill(l) ? { fill: { ...l.fill, src, srcType: 'image' } } : { src, srcType: 'image' })
+      })
+    }
+    input.click()
   }
 
   const layer = at?.id ? findLayerDeep(layers, at.id) : null
   const rows = useRows(layer, onReplace, at, !!at?.row)
   const point = useMemo(() => at && pointAnchor(at.x, at.y), [at])
-  return (
-    <>
-      <Menu variant="kolbox" aria-label="Layer" anchor={point} open={!!at} onClose={() => setAt(null)} onSelect={(row) => row.run?.()} groups={rows} />
-      <input ref={file} type="file" accept="image/*" hidden onChange={onPick} />
-    </>
-  )
+  return <Menu aria-label="Layer" anchor={point} open={!!at} onClose={() => setAt(null)} onSelect={(row) => row.run?.()} groups={rows} />
 }

@@ -20,13 +20,10 @@ sources:
   - src/editor/pages/Home.jsx
   - src/editor/mobile/screens/HomePhone.jsx
   - src/editor/mobile/screens/ScreenLanding.jsx
-  - src/editor/mobile/screens/AppCarousel.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx
   - scripts/stills.mjs
-  - src/editor/mobile/screens/ScreenSearch.jsx
-  - src/editor/mobile/screens/ScreenActivity.jsx
-  - src/editor/mobile/screens/ScreenMirror.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/PhoneScreens.jsx
   - src/editor/mobile/screens/ScreenSettings.jsx
-  - src/editor/mobile/screens/ScreenLogIn.jsx
   - src/editor/mobile/screens/ScreenFile.jsx
   - src/editor/mobile/screens/DevMobile.jsx
 related:

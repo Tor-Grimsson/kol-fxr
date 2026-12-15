@@ -4,7 +4,7 @@ import { useModal } from '@kolkrabbi/kol-component'
 /* For code that is not a component (a menu row's action, the engine's useModal through ModalEngineProvider):
    `await askConfirm({ title, message, action, cancel })` resolves true or false (cancel null asks with the action alone),
    `await askPrompt({ title, value, placeholder, action, cancel })` the typed value or null. Both answer through
-   kol-component's `ModalProvider variant="kolbox"` (W31.2 batch 4: kolbox's ModalConfirm and ModalPrompt are its kolbox
+   kol-component's `ModalProvider` (W31.2 batch 4: kolbox's ModalConfirm and ModalPrompt are its kolbox
    look now), which App mounts with `ModalAskHost` inside it. A second ask while one is open cancels the first. */
 let host = null
 export const askConfirm = (ask) => new Promise((resolve) => (host ? host('confirm', ask, resolve) : resolve(false)))

@@ -15,7 +15,7 @@ sources:
   - src/tune/TunePanel.jsx
   - src/tune/TuneMode.jsx
   - src/tune/tune.js
-  - src/construction/index.jsx
+  - node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx
 related:
   - "[[INDEX|Tuner]]"
   - "[[01-the-screen|The Tuner screen]]"
@@ -100,4 +100,4 @@ The board is a drop target. In Modify, a dropped SVG or image is the form's sour
 | `src/tune/TunePanel.jsx` | `SHOW_STEPS`, the Show and Construction rows (`BOARD_ROWS`) |
 | `src/tune/tune.js` | `boardView`: the engine's view of a visit, cached for the last 4; `readoutOf`, `isSentence` |
 | `src/tune/TuneMode.jsx` | `TuneBoard`, the stage; Space held (`useSpaceHeld`) |
-| `src/construction/index.jsx` | The six marks |
+| `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` | The six marks |

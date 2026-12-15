@@ -2,9 +2,11 @@
    the size of the viewport, at its own size or scaled down to fit, drawn by OutputView's player (`OutputCanvas`), the one
    player. A bar along the top: the file's name as a menu at the centre; the account chip, settings and fullscreen at the
    right. The frame's number over the count of frames at the bottom centre, Restart and its key R at the bottom right.
-   Escape (outside fullscreen) calls `onExit`. Every key stops here while it is up, so the canvas under it is as it was. */
+   Escape (outside fullscreen) calls `onExit`. Every key stops here while it is up, so the canvas under it is as it was.
+   The drawing is KOL's `PresentFrame` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17); this file keeps the player, the
+   keys and the account. fxr's own drawing is in `_local/retired/120-panels-rows/`. */
 import { useEffect, useRef, useState } from 'react'
-import { AccountMenu, Button, MenuTrigger, Tooltip } from '@kolkrabbi/kol-component'
+import { PresentFrame } from '@kolkrabbi/kol-component'
 import { OutputCanvas } from '../OutputView.jsx'
 import { useComposeState } from '../compose/state'
 import { transport } from '../params/transport'
@@ -65,26 +67,10 @@ export default function Present({ onExit }) {
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen())?.catch?.(() => {})
 
   return (
-    <div ref={root} tabIndex={-1} data-theme="dark" data-play-present className="fixed inset-0 z-50 overflow-hidden outline-none" style={{ background: '#000' }}>
-      <div className="absolute inset-0 flex items-center justify-center" data-present-stage>
-        <div style={fitBox(w, h, view.w, view.h)} data-present-frame><OutputCanvas frame={frame} /></div>
-      </div>
-      {/* the bar, 48 with its line; the name centred on the window */}
-      <div className="absolute inset-x-0 top-0 flex h-12 items-center border-b border-(--kol-ui-line) bg-surface-secondary pr-2" data-present-bar>
-        <span className="absolute left-1/2 -translate-x-1/2">
-          <MenuTrigger chevron aria-haspopup="menu" className="text-[14px]" data-present-title>{currentPresetName || 'Untitled'}</MenuTrigger>
-        </span>
-        <span className="ml-auto flex items-center gap-4">
-          <Tooltip variant="kolbox" asChild label="Account"><span className="flex"><AccountMenu compact initial={(user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />} src={user?.picture ?? user?.avatar} name="Account" onClick={signIn} /></span></Tooltip>
-          <Tooltip variant="kolbox" label="Settings"><Button variant="kolbox" iconOnly="settings-sliders-vertical" iconSize={16} aria-label="Settings" onClick={() => openSettings()} className="size-8!" /></Tooltip>
-          <Tooltip variant="kolbox" label="Fullscreen"><Button variant="kolbox" iconOnly="expand" iconSize={16} aria-label="Fullscreen" onClick={fullscreen} className="size-8!" data-present-fullscreen /></Tooltip>
-        </span>
-      </div>
-      <div className="absolute bottom-2 left-1/2 flex h-10 w-[52px] -translate-x-1/2 items-center justify-center rounded-md bg-surface-secondary text-[12px] text-surface-on-primary tabular-nums" data-present-counter>{n} / {count}</div>
-      <Button variant="kolbox" iconLeft="rotate-left" iconSize={14} onClick={restart} data-present-restart
-        className="absolute! right-3 bottom-2 h-[30px]! gap-1.5! rounded-[10px]! bg-surface-secondary! px-3! text-[12px]! text-surface-on-primary!">
-        Restart<span className="ml-0.5 text-oq-64">R</span>
-      </Button>
-    </div>
+    <PresentFrame ref={root} name={currentPresetName} size={fitBox(w, h, view.w, view.h)} n={n} count={count}
+      account={{ initial: (user?.name || user?.email)?.[0]?.toUpperCase() ?? <Icon name="user" size={14} />, src: user?.picture ?? user?.avatar, onClick: signIn }}
+      onSettings={() => openSettings()} onFullscreen={fullscreen} onRestart={restart}>
+      <OutputCanvas frame={frame} />
+    </PresentFrame>
   )
 }

@@ -1,42 +1,19 @@
 // SwitchModule — dual CV-controlled A/B signal switch
 // 8HP 1U. Two independent switches.
 
-import { useState, useRef } from 'react'
+import { useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleSwitch } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function SwitchPanel({ enabled, onToggle, id,
-  a1Conn, a1Ref, b1Conn, b1Ref, cv1Conn, cv1Ref, out1Ref,
-  a2Conn, a2Ref, b2Conn, b2Ref, cv2Conn, cv2Ref, out2Ref,
-}) {
-  const rowStyle = { display: 'flex', alignItems: 'stretch', gap: 8 }
+function SwitchPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Switch" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={rowStyle}>
-            <LabeledJack type="in" port="a1" moduleId={id} active={a1Conn} signalRef={a1Ref} label="a" />
-            <LabeledJack type="in" port="b1" moduleId={id} active={b1Conn} signalRef={b1Ref} label="b" />
-            <LabeledJack type="in" port="cv1" moduleId={id} active={cv1Conn} signalRef={cv1Ref} label="cv" />
-            <Divider variant="vertical" height="fill" className="py-1.5" />
-            <LabeledJack type="out" port="out1" moduleId={id} signalRef={out1Ref} label="out" />
-          </div>
-          <Divider />
-          <div style={rowStyle}>
-            <LabeledJack type="in" port="a2" moduleId={id} active={a2Conn} signalRef={a2Ref} label="a" />
-            <LabeledJack type="in" port="b2" moduleId={id} active={b2Conn} signalRef={b2Ref} label="b" />
-            <LabeledJack type="in" port="cv2" moduleId={id} active={cv2Conn} signalRef={cv2Ref} label="cv" />
-            <Divider variant="vertical" height="fill" className="py-1.5" />
-            <LabeledJack type="out" port="out2" moduleId={id} signalRef={out2Ref} label="out" />
-          </div>
-        </div>
-      </div>
+      <ModuleSwitch {...face} {...KIT} />
     </Module>
   )
 }

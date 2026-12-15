@@ -4,6 +4,8 @@
 // Ops: fb (video feedback) · smr (smear) · blr (blur) · slit (slitscan) ·
 // dith (ordered dither) · ascii.
 // 12HP 3U, display category.
+// The face is KOL's `ModuleRaster` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useRef, useState } from 'react'
 import { useCanvasLoop } from '../../hooks/useCanvasLoop'
@@ -11,12 +13,10 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { readCv } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Knob from '../parametric/Knob'
-import Stepper from '@kolkrabbi/kol-component/molecules/Stepper'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 import { drawSignal } from './drawSignal'
+import JackSocket from '../utility/JackSocket'
+import { ModuleRaster } from '@kolkrabbi/kol-hardware'
 
 const MODES = ['fb', 'smr', 'blr', 'slit', 'dith', 'ascii']
 const SLIT_RING = 24
@@ -37,25 +37,10 @@ function makeCanvas(w, h) {
   return c
 }
 
-function RasterPanel({ canvasRef, mode, amt, res, fade, enabled, onToggle, onModeChange, onAmtChange, onResChange, onFadeChange, id, inConn, inRef, penConn, penRef, amtConn, amtInRef }) {
+function RasterPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Raster" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', gap: 4 }}>
-        <canvas
-          ref={canvasRef}
-          width={240}
-          height={140}
-          style={{ flex: 1, width: '100%', borderRadius: 2, border: '1px solid var(--kol-fg-08)' }}
-        />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <Stepper size="xs" layout="inline" className="uppercase" options={MODES} value={mode} onChange={(e) => onModeChange(e.target.value)} />
-          <CvKnob port="amt" moduleId={id} active={amtConn} signalRef={amtInRef} value={amt} onChange={onAmtChange} label="amt" />
-          <Knob value={res} onChange={onResChange} label="res" />
-          <Knob value={fade} onChange={onFadeChange} label="fade" />
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-          <LabeledJack type="in" port="pen" moduleId={id} active={penConn} signalRef={penRef} label="pen" size="sm" />
-        </div>
-      </div>
+      <ModuleRaster jack={JackSocket} modes={MODES} {...face} />
     </Module>
   )
 }

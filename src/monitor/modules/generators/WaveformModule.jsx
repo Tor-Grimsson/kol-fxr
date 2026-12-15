@@ -6,10 +6,9 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readScalar, readCv } from '../../hooks/signals'
 import { newClockSyncState, advanceClockSync } from '../../hooks/clockSync'
+import { ModuleWaveform } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import IconSelect from '../parametric/IconSelect'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 const SHAPES = ['sin', 'saw', 'tri', 'sqr']
@@ -26,36 +25,17 @@ function waveFn(x, shape) {
   }
 }
 
-function WaveformPanel({ freq, amp, speed, shape, enabled, onToggle, onFreqChange, onAmpChange, onSpeedChange, onShapeChange, id, freqConn, freqInRef, ampConn, ampInRef, spdConn, spdInRef, clkConn, clkInRef, outRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: '100%', padding: '0 2px' }
+const WORDS = { in: 'in', frq: 'frq', amp: 'amp', spd: 'spd', clk: 'clk', out: 'out' }
+const SHAPE_ITEMS = [
+  { value: 'sin', icon: 'wave-sin' }, { value: 'saw', icon: 'wave-saw' },
+  { value: 'tri', icon: 'wave-tri' }, { value: 'sqr', icon: 'wave-sqr' },
+]
 
+/* the face is KOL's `ModuleWaveform` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function WaveformPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Wave" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <IconSelect value={shape} onChange={onShapeChange} columns={2} items={[
-          { value: 'sin', icon: 'wave-sin' }, { value: 'saw', icon: 'wave-saw' },
-          { value: 'tri', icon: 'wave-tri' }, { value: 'sqr', icon: 'wave-sqr' },
-        ]} />
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="freq" moduleId={id} active={freqConn} signalRef={freqInRef} label="in" size="sm" />
-          <Knob value={freq} onChange={onFreqChange} label="frq" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="amp" moduleId={id} active={ampConn} signalRef={ampInRef} label="in" size="sm" />
-          <Knob value={amp} onChange={onAmpChange} label="amp" />
-        </div>
-        <div style={rowStyle}>
-          <LabeledJack type="in" port="spd" moduleId={id} active={spdConn} signalRef={spdInRef} label="in" size="sm" />
-          <Knob value={speed} onChange={onSpeedChange} label="spd" />
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkConn} signalRef={clkInRef} label="clk" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleWaveform {...face} jack={JackSocket} words={WORDS} shapes={SHAPE_ITEMS} />
     </Module>
   )
 }

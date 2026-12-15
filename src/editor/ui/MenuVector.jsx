@@ -23,5 +23,5 @@ export const SHAPE_PARAMS_EVENT = 'kolbox:shape-params'
 export const openShapeParams = () => window.dispatchEvent(new CustomEvent(SHAPE_PARAMS_EVENT))
 
 export default function MenuVector({ anchor, open, onClose, groups = vectorGroups() }) {
-  return <Menu variant="kolbox" aria-label="Vector" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => row.run?.()} groups={groups} />
+  return <Menu aria-label="Vector" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => row.run?.()} groups={groups} />
 }

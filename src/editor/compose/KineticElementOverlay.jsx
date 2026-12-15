@@ -1,5 +1,5 @@
-import { useContext, useEffect, useRef, useState } from 'react'
-import { CanvasZoomContext } from '../shell/Canvas'
+import { useEffect, useRef, useState } from 'react'
+import { OverlayKineticElement } from '@kolkrabbi/kol-component'
 import { frame as clockFrame, cancelFrame } from '../params/clock.js'
 
 /**
@@ -21,18 +21,11 @@ import { frame as clockFrame, cancelFrame } from '../params/clock.js'
  * selection frame is rAF-driven straight to the DOM (the glyph bbox animates
  * every transport tick — React re-render would fight the loop; labs
  * SelectionFrame precedent). Element selection syncs with KineticPanel both
- * ways via kol:kinetic-element.
+ * ways via kol:kinetic-element. The outline, frame and corners are KOL's `OverlayKineticElement` (kol-ds-ui
+ * plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
  */
 
-const HANDLE = 10 /* virtual px */
 const PAD = 6    /* frame padding around the glyph bbox, virtual px */
-
-const CORNERS = [
-  { key: 'nw', hx: 0, hy: 0, cursor: 'nwse-resize' },
-  { key: 'ne', hx: 1, hy: 0, cursor: 'nesw-resize' },
-  { key: 'sw', hx: 0, hy: 1, cursor: 'nesw-resize' },
-  { key: 'se', hx: 1, hy: 1, cursor: 'nwse-resize' },
-]
 
 /* Indices of the group the element at `i` belongs to (itself when ungrouped). */
 const memberIndicesOf = (insts, i) => {
@@ -44,7 +37,6 @@ const memberIndicesOf = (insts, i) => {
 export default function KineticElementOverlay({
   layer, initialIndex = 0, toVirtual, updateLayer, beginTransaction, commitTransaction, onExit,
 }) {
-  const zoom = useContext(CanvasZoomContext)
   const frameRef = useRef(null)
   const [drag, setDrag] = useState(null) /* { kind:'move'|'scale', ..., start:{ comp, members, sizes? } } */
   const [selIdx, setSelIdx] = useState(initialIndex)
@@ -206,58 +198,13 @@ export default function KineticElementOverlay({
     })
   }
 
-  const rot    = layer.rotation ?? 0
-  const accent = 'var(--kol-accent-primary)'
-  const hs     = HANDLE / zoom
-
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: layer.x, top: layer.y,
-        width: layer.w, height: layer.h,
-        transform: rot ? `rotate(${rot}deg)` : undefined,
-        pointerEvents: 'none',
-        zIndex: 'var(--kol-z-overlay)', /* the DS ladder, not a loose number (audit E4) */
-      }}
-    >
-      {/* mode outline + hit-test/move surface */}
-      <div
-        onMouseDown={onSurfaceDown}
-        style={{
-          position: 'absolute', inset: 0,
-          outline: `${1 / zoom}px dashed ${accent}`,
-          cursor: drag?.kind === 'move' ? 'grabbing' : 'default',
-          pointerEvents: 'auto',
-        }}
-      />
-      {/* selection frame (rAF-positioned) + corner scale handles */}
-      <div
-        ref={frameRef}
-        style={{
-          position: 'absolute',
-          display: 'none',
-          border: `${1 / zoom}px solid ${accent}`,
-          pointerEvents: 'none',
-        }}
-      >
-        {CORNERS.map(({ key, hx, hy, cursor }) => (
-          <div
-            key={key}
-            onMouseDown={onCornerDown}
-            style={{
-              position: 'absolute',
-              left: `calc(${hx * 100}% - ${hs / 2}px)`,
-              top:  `calc(${hy * 100}% - ${hs / 2}px)`,
-              width: hs, height: hs,
-              background: 'white',
-              border: `${1 / zoom}px solid ${accent}`,
-              cursor,
-              pointerEvents: 'auto',
-            }}
-          />
-        ))}
-      </div>
-    </div>
+    <OverlayKineticElement
+      box={{ x: layer.x, y: layer.y, w: layer.w, h: layer.h, rotation: layer.rotation }}
+      frameRef={frameRef}
+      moving={drag?.kind === 'move'}
+      onSurfaceDown={onSurfaceDown}
+      onCornerDown={onCornerDown}
+    />
   )
 }

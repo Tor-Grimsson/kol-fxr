@@ -1,4 +1,4 @@
-import { Button, Section, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
 import { Dropdown } from '@kolkrabbi/kol-component'
 import { Input } from '@kolkrabbi/kol-component'
 import { Slider } from '@kolkrabbi/kol-component'
@@ -145,28 +145,28 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
 
       {showN && (
         <div className="grid grid-cols-2 gap-2">
-          <Section label="N">
+          <LabeledControlSection variant="inspector" label="N">
             <NumInput value={rule.n} onChange={(v) => set({ n: v })} min={1} />
-          </Section>
-          <Section label="Offset">
+          </LabeledControlSection>
+          <LabeledControlSection variant="inspector" label="Offset">
             <NumInput value={rule.offset} onChange={(v) => set({ offset: v })} />
-          </Section>
+          </LabeledControlSection>
         </div>
       )}
 
       {showN2 && (
         <div className="grid grid-cols-2 gap-2">
-          <Section label="Row N">
+          <LabeledControlSection variant="inspector" label="Row N">
             <NumInput value={rule.n2} onChange={(v) => set({ n2: v })} min={1} />
-          </Section>
-          <Section label="Row offset">
+          </LabeledControlSection>
+          <LabeledControlSection variant="inspector" label="Row offset">
             <NumInput value={rule.offset2} onChange={(v) => set({ offset2: v })} />
-          </Section>
+          </LabeledControlSection>
         </div>
       )}
 
       {showExpr && (
-        <Section label="Expression" hint="matches when > 0">
+        <LabeledControlSection variant="inspector" label="Expression" hint="matches when > 0">
           <Input
             variant="filled"
             size="sm"
@@ -175,16 +175,16 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
             placeholder="sin(col * 0.6) + cos(row * 0.6)"
           />
           <span className="kol-mono-10 text-subtle mt-1">vars: i, col, row, cols, rows, Math.* in scope</span>
-        </Section>
+        </LabeledControlSection>
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Section label="Group W">
+        <LabeledControlSection variant="inspector" label="Group W">
           <NumInput value={rule.groupW} onChange={(v) => set({ groupW: Math.max(1, v) })} min={1} />
-        </Section>
-        <Section label="Group H">
+        </LabeledControlSection>
+        <LabeledControlSection variant="inspector" label="Group H">
           <NumInput value={rule.groupH} onChange={(v) => set({ groupH: Math.max(1, v) })} min={1} />
-        </Section>
+        </LabeledControlSection>
       </div>
 
       <div className="flex flex-wrap gap-1">
@@ -206,14 +206,14 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
         </ToggleChip>
       </div>
 
-      <Section label="Opacity" hint={`${Math.round(rule.opacity * 100)}%`}>
+      <LabeledControlSection variant="inspector" label="Opacity" hint={`${Math.round(rule.opacity * 100)}%`}>
         <Slider
           min={0}
           max={100}
           value={Math.round(rule.opacity * 100)}
           onChange={(v) => set({ opacity: v / 100 })}
         />
-      </Section>
+      </LabeledControlSection>
     </div>
   )
 }

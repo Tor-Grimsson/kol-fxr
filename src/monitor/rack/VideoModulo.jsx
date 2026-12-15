@@ -143,10 +143,11 @@ function VideoModuloInner() {
       )}
     >
       {/* THE STAGE, Monitor's own as A drew it (picture 07, measured rgb 38 41 42 under its 36 dot grid): the page's
-          surface with the rack's wash over it, the rack in KOL's dark theme. The transform makes this box the frame the
+          surface with the rack's wash over it, in the app's own theme and skin (the forced dark came out with kol-ds-ui
+          plan-2026-12-09-fxr-forks-home 4.3: kol-hardware reads the skin). The transform makes this box the frame the
           rack's fixed parts (the fps readout) hang on. */}
-      <div data-theme="dark" className="h-full" style={{ backgroundColor: 'var(--kol-surface-primary)' }}>
-        <div data-monitor data-theme="dark" className="relative flex h-full overflow-hidden"
+      <div className="h-full" style={{ backgroundColor: 'var(--kol-surface-primary)' }}>
+        <div data-monitor className="relative flex h-full overflow-hidden"
           style={{ transform: 'translateZ(0)', backgroundColor: 'var(--kol-fg-04)' }}>
           <RackViewport viewLockedRef={viewLockedRef} onZoomChange={onZoom} zoomSetterRef={zoomSetterRef}
             cableVisibility={cableVisibility} cableLocked={cableLocked} onCableLocked={setCableLocked} />

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from 'react'
+import { OverlaySoftforms } from '@kolkrabbi/kol-component'
 import { CanvasZoomContext } from '../shell/Canvas'
 
 /**
@@ -22,7 +23,8 @@ import { CanvasZoomContext } from '../shell/Canvas'
  *
  * The frame is drawn at each form's BASE position; while `motion` animates the
  * forms drift from it (labs has the same limitation — the handles track the
- * authored transform, not the live animated offset).
+ * authored transform, not the live animated offset). The outline, frame and handles are KOL's `OverlaySoftforms`
+ * (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
  */
 
 import { clamp, lerp } from '../lib/util'
@@ -61,8 +63,6 @@ function hitForm(forms, px, py) {
   }
   return -1
 }
-
-const HANDLE = 10 /* virtual-px handle box at zoom 1 */
 
 export default function SoftformsHandleOverlay({
   layer, toVirtual, updateLayer, beginTransaction, commitTransaction, onExit,
@@ -164,57 +164,14 @@ export default function SoftformsHandleOverlay({
   }
 
   const selForm = sel >= 0 && sel < forms.length ? forms[sel] : null
-  const hh = selForm ? handlesOf(selForm) : null
-  const accent = 'var(--kol-accent-primary)'
-  const stroke = 1 / zoom
-  const hs = HANDLE / zoom
-
   return (
-    <div
-      style={{
-        position: 'absolute',
-        left: layer.x, top: layer.y, width: w, height: h,
-        transform: rot ? `rotate(${rot}deg)` : undefined,
-        pointerEvents: 'none',
-        zIndex: 'var(--kol-z-overlay)', /* the DS ladder, not a loose number (audit E4) */
-      }}
-    >
-      <svg
-        width={w} height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none"
-        style={{
-          position: 'absolute', inset: 0,
-          pointerEvents: 'auto',
-          touchAction: 'none',
-          cursor: dragRef.current ? 'grabbing' : 'crosshair',
-        }}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-      >
-        {/* mode outline */}
-        <rect
-          x={0} y={0} width={w} height={h} fill="none"
-          stroke={accent} strokeOpacity="0.5" strokeWidth={stroke}
-          strokeDasharray={`${4 / zoom} ${4 / zoom}`}
-        />
-        {hh && (
-          <g>
-            <polygon
-              points={hh.corners.map((p) => `${p.x},${p.y}`).join(' ')}
-              fill="none" stroke={accent} strokeWidth={stroke * 1.5}
-            />
-            <line
-              x1={(hh.corners[0].x + hh.corners[1].x) / 2} y1={(hh.corners[0].y + hh.corners[1].y) / 2}
-              x2={hh.rotate.x} y2={hh.rotate.y}
-              stroke={accent} strokeOpacity="0.6" strokeWidth={stroke}
-            />
-            <circle cx={hh.rotate.x} cy={hh.rotate.y} r={hs * 0.6} fill={accent} />
-            {hh.corners.map((p, i) => (
-              <rect key={i} x={p.x - hs / 2} y={p.y - hs / 2} width={hs} height={hs} fill="white" stroke={accent} strokeWidth={stroke} />
-            ))}
-          </g>
-        )}
-      </svg>
-    </div>
+    <OverlaySoftforms
+      box={{ x: layer.x, y: layer.y, w, h, rotation: rot }}
+      frame={selForm ? handlesOf(selForm) : null}
+      dragging={!!dragRef.current}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+    />
   )
 }

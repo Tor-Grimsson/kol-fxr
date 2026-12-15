@@ -14,4 +14,4 @@ export { useFilesDialog, openFiles, closeFiles } from '../library/filesDialogSto
 export { matchCombo } from '../state/keymap.js'
 /* the timeline's rows, as the real Timeline names them and adds a key at the head (round 4, W4) */
 export { rowLabelForLayer } from '../compose/labels.js'
-export { sampleTrack } from '../params/Timeline.jsx'
+export { sampleTrack } from '../params/tracks.js'

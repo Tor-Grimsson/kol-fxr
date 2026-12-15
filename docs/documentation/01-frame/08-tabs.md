@@ -26,7 +26,7 @@ sources:
   - src/typelab/canvas/Canvas.jsx
   - src/typelab/TypeScreen.jsx
   - src/tune/TunerScreen.jsx
-  - src/writer/Rich.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx
   - src/monitor/rack/RackViewport.jsx
   - src-tauri/tauri.conf.json
 related:

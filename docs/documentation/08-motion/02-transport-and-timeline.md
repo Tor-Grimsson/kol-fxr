@@ -27,7 +27,7 @@ sources:
   - src/typelab/TypeScreen.jsx
   - src/editor/shell/MenuBar.jsx
   - src/editor/params/timelinePinned.js
-  - src/editor/params/Timeline.jsx
+  - src/editor/params/tracks.js
   - src/editor/state/keymap.js
   - src/editor/shell/Canvas.jsx
   - node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx
@@ -164,7 +164,7 @@ A render drives the transport frame by frame. The clock steps exactly one frame 
 | Type, Animate tab | `src/typelab/TypeScreen.jsx` |
 | Randomiser | `src/editor/randomiser/RailRandomiser.jsx` |
 
-The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a layer has a track, or the Morph rail is up, or the pin is on. The pin is the stored key `kol-editor-timeline-pinned` (`src/editor/params/timelinePinned.js`), written `1` when on. The dock's panel button calls `dismissTimeline`.
+The Editor's gate is `useTimelineUp` in `src/editor/params/tracks.js`: a layer has a track, or the Morph rail is up, or the pin is on. The pin is the stored key `kol-editor-timeline-pinned` (`src/editor/params/timelinePinned.js`), written `1` when on. The dock's panel button calls `dismissTimeline`.
 
 ### The dock, as built
 
@@ -194,6 +194,6 @@ The Editor's gate is `useTimelineUp` in `src/editor/params/Timeline.jsx`: a laye
 | `src/editor/randomiser/RailRandomiser.jsx` | The Randomiser's clock (`useClock`) handed to KOL's `RailRandomiser`, which draws the transport row and loop chips |
 | `src/typelab/TypeScreen.jsx` | Type's own clock, bar and dock in Animate |
 | `src/editor/params/timelinePinned.js` | The pin, stored and shared |
-| `src/editor/params/Timeline.jsx` | `useTimelineUp`, the gate |
+| `src/editor/params/tracks.js` | `useTimelineUp`, the gate |
 | `src/editor/shell/MenuBar.jsx` | Window, Timeline and Window, Left rail, Transport |
 | `src/editor/shell/export/render.js` | `render`: the video export that steps the clock |

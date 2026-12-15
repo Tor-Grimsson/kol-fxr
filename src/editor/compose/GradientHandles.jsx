@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { OverlayGradientHandles } from '@kolkrabbi/kol-component'
 import { gradientOf } from './gradient'
 import { paintAt, paintPatch } from './paintSlot'
 
@@ -7,7 +8,8 @@ import { paintAt, paintPatch } from './paintSlot'
  * Gradient (`setGradientEdit(layerId)`), the selected layer shows the start dot, the first axis's end and, but for a
  * linear gradient, the second axis's end, with lines from the start. A drag moves one dot, the handle stored in the
  * layer's unit box; each drag is ONE undo entry. Screen-constant under zoom (`scale`), in the 1080-virtual stage, the
- * layer's rotation and flips about its centre as ShapeHandles maps them.
+ * layer's rotation and flips about its centre as ShapeHandles maps them. The dots and lines are KOL's
+ * `OverlayGradientHandles` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
  */
 let editing = null
 const subs = new Set()
@@ -16,8 +18,6 @@ export const setGradientEdit = (id, slot = 'fill') => { const next = id == null 
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f) }
 export const useGradientEdit = () => useSyncExternalStore(subscribe, () => editing)
 
-const DOT = 10 /* screen px */
-
 export default function GradientHandles({ layer, scale, toVirtual, updateLayer, beginTransaction, commitTransaction }) {
   const key = useGradientEdit()
   const slot = key?.startsWith(`${layer.id}|`) ? key.slice(layer.id.length + 1) : null
@@ -25,7 +25,6 @@ export default function GradientHandles({ layer, scale, toVirtual, updateLayer, 
   const [drag, setDrag] = useState(null)
   const live = useRef(layer)
   live.current = layer
-  const px = 1 / scale
   const w = Math.max(1, layer.w ?? 0), h = Math.max(1, layer.h ?? 0), cx = w / 2, cy = h / 2
   const rot = ((typeof layer.rotation === 'number' ? layer.rotation : 0) * Math.PI) / 180
   const fx = layer.flipX ? -1 : 1, fy = layer.flipY ? -1 : 1
@@ -64,28 +63,7 @@ export default function GradientHandles({ layer, scale, toVirtual, updateLayer, 
     beginTransaction()
     setDrag(i)
   }
-  return (
-    <>
-      <svg aria-hidden style={{ position: 'absolute', left: 0, top: 0, width: 1, height: 1, overflow: 'visible', pointerEvents: 'none', zIndex: 101 }}>
-        {shown.slice(1).map((i) => (
-          <line key={i} x1={pts[0].x} y1={pts[0].y} x2={pts[i].x} y2={pts[i].y} stroke="#fff" strokeWidth={px} style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }} />
-        ))}
-      </svg>
-      {shown.map((i) => (
-        /* `data-layer-id`: the fill's picker beside the rail spends a press on the empty canvas (KOL PopoverLayer); a press
-           on a layer goes through, so the dots count as the layer's */
-        <div
-          key={i}
-          data-gradient-handle={i}
-          data-layer-id={layer.id}
-          onMouseDown={onDown(i)}
-          style={{
-            position: 'absolute', left: pts[i].x - (DOT / 2) * px, top: pts[i].y - (DOT / 2) * px, width: DOT * px, height: DOT * px,
-            borderRadius: '50%', background: i === 0 ? 'var(--kol-accent-primary)' : '#fff', boxShadow: `0 0 0 ${px}px var(--kol-accent-primary)`,
-            cursor: 'default', zIndex: 102,
-          }}
-        />
-      ))}
-    </>
-  )
+  /* `layerId`: the fill's picker beside the rail spends a press on the empty canvas (KOL PopoverLayer); a press on a layer
+     goes through, so the dots count as the layer's */
+  return <OverlayGradientHandles points={shown.map((i) => pts[i])} scale={scale} layerId={layer.id} onDotDown={(i, e) => onDown(shown[i])(e)} />
 }

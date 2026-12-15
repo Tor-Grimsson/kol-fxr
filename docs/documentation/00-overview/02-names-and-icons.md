@@ -16,7 +16,7 @@ aliases:
 sources:
   - src/editor/nav/spaces.js
   - src/docs/content.js
-  - src/docs/Blocks.jsx
+  - src/docs/DocsPage.jsx
   - src/docs/names.check.mjs
 related:
   - "[[INDEX|overview]]"

@@ -29,7 +29,7 @@ sources:
   - src/editor/KolboxView.jsx
   - src/editor/app/PhoneNav.jsx
   - src/editor/app/GateNarrow.jsx
-  - src/editor/mobile/screens/AppCarousel.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx
   - src/editor/labs/ModalRollScopes.jsx
   - src/editor/library/files.js
   - src/editor/state/keymap.js
@@ -94,7 +94,7 @@ The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", 
 
 ## Build notes
 
-Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. The session is ephemeral through `persistDraft={false}`. The save names Labs through `buildSpec` in `src/editor/compose/useComposeFile.js`. The carousel is `src/editor/mobile/screens/AppCarousel.jsx`; `PhoneNav` (`src/editor/app/PhoneNav.jsx`) leaves out `/randomiser`. The stale header is in `src/editor/KolboxView.jsx`.
+Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. The session is ephemeral through `persistDraft={false}`. The save names Labs through `buildSpec` in `src/editor/compose/useComposeFile.js`. The carousel is `node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx`; `PhoneNav` (`src/editor/app/PhoneNav.jsx`) leaves out `/randomiser`. The stale header is in `src/editor/KolboxView.jsx`.
 
 ### Code map
 

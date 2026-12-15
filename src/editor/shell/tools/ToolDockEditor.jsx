@@ -61,7 +61,7 @@ export default function ToolDockEditor() {
   return (
     <>
       <ToolRail variant="dock" tools={[...tools, ...actions]} value={current} onChange={setTool} onVariants={(t, el) => setVariants({ t, el })} variantsOpen={variants?.t.id} />
-      <Menu variant="kolbox"
+      <Menu
         aria-label="Tool variants"
         anchor={variants?.el}
         open={!!variants}
@@ -69,7 +69,7 @@ export default function ToolDockEditor() {
         onSelect={(row) => (row.action ? run(row.id) : setTool(row.id))}
         groups={variants ? [variants.t.more.map((v) => {
           const off = v.id === 'orbit' && !orbit
-          return { id: v.id, icon: v.icon, label: off ? <Tooltip variant="kolbox" label={ORBIT_REASON}>{v.label}</Tooltip> : v.label, shortcut: v.kbd, action: v.action, check: v.id === current, disabled: off }
+          return { id: v.id, icon: v.icon, label: off ? <Tooltip label={ORBIT_REASON}>{v.label}</Tooltip> : v.label, shortcut: v.kbd, action: v.action, check: v.id === current, disabled: off }
         })] : []}
       />
     </>

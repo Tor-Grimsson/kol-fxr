@@ -4,39 +4,12 @@ import {
   SWEEP_TARGET_OPTIONS, SWEEP_TRAVEL_OPTIONS, useComposeState, useLayerEdit, useRolesVersion, visibleParams,
 } from './engine.js'
 import { ParamList, ParamSelect } from './Params.jsx'
-import { Button, ButtonGrip, ButtonGroup, Dropdown, FieldPair, LabeledControl, LabeledControlSection, Slider, ToggleSwitch, Tooltip, usePointerSort, XYPad } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, Slider, StepList, ToggleSwitch, XYPad } from '@kolkrabbi/kol-component'
 
 /* The labs' own parts (round 4 W7, 7.2), each the package's inspector of the same name carried row for row in
    kolbox's kit: SoftformsLayers, PenroseLayers, CameraPoseSlots, ParatypeTools and the effects' SweepStack. Their
-   rows, words, limits and writes are the package's; only the drawing is kolbox's. */
-
-/* a list row with the real StepList's parts: the grab handle (KOL's ButtonGrip, "Reorder step N", drag it onto another
-   row), the step's number, its swatch, its label, its actions; selected rows take the field fill. The drag is KOL's
-   usePointerSort over the row and its siblings (plan 90 4.3), so a finger works too. */
-function StepRow({ index, label, swatch, number = true, selected, onSelect, onMove, reorder = false, actions, shown, onToggleShown, children }) {
-  const { startDrag } = usePointerSort(reorder ? onMove : undefined)
-  return (
-    <div
-      className={`flex flex-col gap-1 rounded-control ${selected ? 'bg-ui-field' : ''}`}
-      data-step-row={index}
-    >
-      <div className={`flex h-control items-center gap-1 pr-1 text-label ${onSelect ? 'cursor-pointer' : ''} ${selected ? 'text-surface-on-primary' : 'text-oq-64 hover:text-surface-on-primary'}`} onClick={onSelect}>
-        {reorder && (
-          <ButtonGrip label={`Reorder step ${index + 1}`} onMove={(d) => onMove(index, index + d)}
-            onPointerDown={(e) => { const row = e.currentTarget.closest('[data-step-row]'); startDrag(e, index, row.parentElement.querySelectorAll(':scope > [data-step-row]')) }} />
-        )}
-        {number && <span className="w-4 shrink-0 font-mono text-meta text-oq-64">{index + 1}</span>}
-        {swatch && <span className="size-3 shrink-0 rounded-sm" style={{ background: swatch }} />}
-        <span className="min-w-0 flex-1 truncate">{label}</span>
-        {actions}
-        {onToggleShown && (
-          <Button variant="kolbox" iconOnly={shown ? 'eye-on' : 'eye-off'} aria-label={`${shown ? 'Hide' : 'Show'} row ${index + 1}`} onClick={(e) => { e.stopPropagation(); onToggleShown() }}/>
-        )}
-      </div>
-      {children}
-    </div>
-  )
-}
+   rows, words, limits and writes are the package's; the drawing is KOL's (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17):
+   the lists are StepList `variant="labs"`, the Forms section RailForms, the poses RailCameraPoses. */
 
 /* ── Soft Forms: the Forms list (the package's SoftformsLayers) ── */
 const MAX_FORMS = 5
@@ -84,7 +57,6 @@ const recenter3 = (arr) => {
   const c = arr.reduce((a, f) => ({ x: a.x + f.x / n, y: a.y + f.y / n, z: a.z + f.z / n }), { x: 0, y: 0, z: 0 })
   return arr.map((f) => ({ ...f, x: round2(f.x - c.x), y: round2(f.y - c.y), z: round2(f.z - c.z) }))
 }
-const EDIT_FORMS_TIP = 'Edit forms on the canvas (click to select, drag to move, corners to scale, knob to rotate)'
 
 export function SoftformsLayers({ layer }) {
   const { updateLayer } = useComposeState()
@@ -171,60 +143,27 @@ export function SoftformsLayers({ layer }) {
   }
   const labelOf = (t) => typeOpts.find((o) => o.value === t)?.label ?? t
 
+  /* reversed, as the real list: the topmost (last-painted) form at the top; `d` is the row, `n - 1 - d` the form */
+  const n = forms.length
   return (
-    <LabeledControlSection variant="editor" label="Forms">
-      {/* reversed, as the real list: the topmost (last-painted) form at the top; `d` is the row, `n - 1 - d` the form */}
-      <div className="flex flex-col">
-        {forms.map((_, d) => {
-          const i = forms.length - 1 - d
-          return (
-            <StepRow
-              key={d} index={d} label={labelOf(forms[i].t)} selected={sel === i} reorder
-              onSelect={() => selectForm(i)}
-              onMove={(from, to) => { if (to >= 0 && to < forms.length) swapForm(forms.length - 1 - from, forms.length - 1 - to) }}
-              actions={(
-                <>
-                  {forms.length < MAX_FORMS && <Button variant="kolbox" iconOnly="copy" aria-label="Duplicate form" onClick={(e) => { e.stopPropagation(); dupForm(i) }}/>}
-                  {forms.length > minForms && <Button variant="kolbox" iconOnly="trash" aria-label="Delete form" onClick={(e) => { e.stopPropagation(); delForm(i) }}/>}
-                </>
-              )}
-            />
-          )
-        })}
-      </div>
-      {forms.length < MAX_FORMS && <Button variant="kolbox" tone="secondary" iconLeft="plus" className="w-full" onClick={addForm}>Add form</Button>}
-      {!is3d && (
-        <Button variant="kolbox" tone="secondary" className="w-full" aria-label={EDIT_FORMS_TIP}
-          onClick={() => window.dispatchEvent(new CustomEvent('kol:softform-edit', { detail: { id: layer.id, index: Math.max(0, sel) } }))}>
-          Edit forms on canvas
-        </Button>
-      )}
-      {selForm && (
-        <div className="flex flex-col gap-2 pt-1">
-          <span className="text-section text-surface-on-primary">Selected form</span>
-          <LabeledControl variant="kolbox" horizontal label="Type">
-            <Dropdown variant="kolbox" className="min-w-0 flex-1" options={typeOpts} value={selForm.t} onChange={(v) => writeForms(forms.map((f, i) => (i === sel ? { ...f, t: v } : f)))} />
-          </LabeledControl>
-          {ctrls.map((c) => {
-            const raw = selForm[c.k] ?? (c.fallback ? selForm[c.fallback] : undefined)
-            const value = typeof raw === 'number' ? raw : c.def
-            return (
-              <LabeledControl variant="kolbox" horizontal key={c.k} label={c.label}>
-                <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" min={c.min} max={c.max} step={c.step} value={value} aria-label={c.label} onChange={(v) => updSel(c.k, v)} />
-              </LabeledControl>
-            )
-          })}
-        </div>
-      )}
-      <span className="pt-1 text-label text-oq-64">Randomize forms</span>
-      <ButtonGroup layout="grid">
-        <Button variant="kolbox" tone="secondary" onClick={rollColor}>Color</Button>
-        <Button variant="kolbox" tone="secondary" onClick={rollTransform}>Transform</Button>
-        <Button variant="kolbox" tone="secondary" onClick={rollScale}>Scale</Button>
-        <Button variant="kolbox" tone="secondary" onClick={rollAnim}>Animation</Button>
-      </ButtonGroup>
-      <Button variant="kolbox" tone="secondary" className="w-full" onClick={rollRearrange}>Rearrange</Button>
-    </LabeledControlSection>
+    <RailForms
+      rows={forms.map((_, d) => ({ label: labelOf(forms[n - 1 - d].t) }))} active={sel >= 0 ? n - 1 - sel : -1}
+      onSelect={(d) => selectForm(n - 1 - d)}
+      onMove={(from, to) => { if (to >= 0 && to < n) swapForm(n - 1 - from, n - 1 - to) }}
+      onDuplicate={n < MAX_FORMS ? (d) => dupForm(n - 1 - d) : undefined}
+      onDelete={n > minForms ? (d) => delForm(n - 1 - d) : undefined}
+      onAdd={n < MAX_FORMS ? addForm : undefined}
+      onEdit={is3d ? undefined : () => window.dispatchEvent(new CustomEvent('kol:softform-edit', { detail: { id: layer.id, index: Math.max(0, sel) } }))}
+      selected={selForm && {
+        types: typeOpts, type: selForm.t, onType: (v) => writeForms(forms.map((f, i) => (i === sel ? { ...f, t: v } : f))),
+        controls: ctrls.map((c) => {
+          const raw = selForm[c.k] ?? (c.fallback ? selForm[c.fallback] : undefined)
+          return { key: c.k, label: c.label, min: c.min, max: c.max, step: c.step, value: typeof raw === 'number' ? raw : c.def }
+        }),
+        onControl: updSel,
+      }}
+      rolls={{ color: rollColor, transform: rollTransform, scale: rollScale, animation: rollAnim, rearrange: rollRearrange }}
+    />
   )
 }
 
@@ -241,19 +180,19 @@ export function PenroseLayers({ layer, setProp, patch }) {
   const prev = layer._layerPrev ?? {}
   return (
     <LabeledControlSection variant="editor" label="Layers">
-      {rows.map(({ role, label }, i) => {
-        const key = `${role}Opacity`
-        const v = Number(layer[key] ?? DEFAULT_OPACITY[role])
-        return (
-          <StepRow key={role} index={i} label={label} swatch={layer[role] ?? null} shown={v > 0}
-            onToggleShown={() => {
-              if (v > 0) patch({ [key]: 0, _layerPrev: { ...prev, [role]: v } })
-              else patch({ [key]: prev[role] || DEFAULT_OPACITY[role] })
-            }}>
-            <Slider variant="kolbox" className="min-w-0 pl-5" min={0} max={5} step={0.1} value={v} aria-label={`${label} opacity`} formatValue={(n) => n.toFixed(1)} onChange={(n) => setProp(key, n)} />
-          </StepRow>
-        )
-      })}
+      <StepList variant="labs" className="gap-2"
+        items={rows.map(({ role, label }) => {
+          const v = Number(layer[`${role}Opacity`] ?? DEFAULT_OPACITY[role])
+          return {
+            id: role, label, swatch: layer[role] ?? null, shown: v > 0,
+            below: <Slider variant="minimal" readout="value" className="min-w-0 pl-5" min={0} max={5} step={0.1} value={v} aria-label={`${label} opacity`} formatValue={(n) => n.toFixed(1)} onChange={(n) => setProp(`${role}Opacity`, n)} />,
+          }
+        })}
+        onToggleShown={(i) => {
+          const { role } = rows[i], key = `${role}Opacity`, v = Number(layer[key] ?? DEFAULT_OPACITY[role])
+          if (v > 0) patch({ [key]: 0, _layerPrev: { ...prev, [role]: v } })
+          else patch({ [key]: prev[role] || DEFAULT_OPACITY[role] })
+        }} />
     </LabeledControlSection>
   )
 }
@@ -271,20 +210,7 @@ export function CameraPoseSlots({ layer, patch, camParams, isEngine, showHeader 
     patch(defaults)
     if (isEngine) import('../../loops/gl/host.js').then((m) => m.hostAction?.(layer.id, 'resetCamera')).catch(() => {})
   }
-  const row = (
-    <div className="flex items-center gap-1" data-camera-poses>
-      {camParams.length > 0 && slots.map((s, i) => {
-        const tip = s ? 'Recall pose (shift-click = overwrite)' : 'Save pose'
-        return (
-          <Tooltip variant="kolbox" key={i} label={tip}>
-            <Button variant="kolbox" tone="ghost" pressed={!!s} aria-label={tip} onClick={(e) => ((e.shiftKey || !s) ? save(i) : recall(i))}>{i + 1}</Button>
-          </Tooltip>
-        )
-      })}
-      <Button variant="kolbox" tone="secondary" className="ml-auto" onClick={reset}>Reset</Button>
-    </div>
-  )
-  return showHeader ? <LabeledControlSection variant="editor" label="Camera">{row}</LabeledControlSection> : <LabeledControlSection variant="editor">{row}</LabeledControlSection>
+  return <RailCameraPoses slots={slots} poses={camParams.length > 0} onSave={save} onRecall={recall} onReset={reset} header={showHeader} />
 }
 
 /* ── Para Type (the package's ParatypeTools): Flatten to vector on Generate, the Explore pad on Style ── */
@@ -294,7 +220,7 @@ export function ParatypeFlatten({ layer }) {
   if (layer?.loopId !== 'paratype-glyph' || !flattenParatype) return null
   return (
     <LabeledControlSection variant="editor">
-      <Button variant="kolbox" tone="secondary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
+      <Button tone="primary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
     </LabeledControlSection>
   )
 }
@@ -316,12 +242,12 @@ export function ParatypeExplore({ layer, patch }) {
   const options = axes.map((a) => ({ value: a.key, label: a.label }))
   return (
     <LabeledControlSection variant="editor" label="Explore">
-      <FieldPair variant="kolbox"
-        first={<LabeledControl variant="kolbox" label="X axis"><Dropdown variant="kolbox" className="min-w-0 flex-1" options={options} value={xKey} onChange={(v) => patch({ _xyX: v })} /></LabeledControl>}
-        second={<LabeledControl variant="kolbox" label="Y axis"><Dropdown variant="kolbox" className="min-w-0 flex-1" options={options} value={yKey} onChange={(v) => patch({ _xyY: v })} /></LabeledControl>}
+      <FieldPair size="sm"
+        first={<LabeledControl label="X axis"><Dropdown fused={false} className="min-w-0 flex-1" options={options} value={xKey} onChange={(v) => patch({ _xyX: v })} /></LabeledControl>}
+        second={<LabeledControl label="Y axis"><Dropdown fused={false} className="min-w-0 flex-1" options={options} value={yKey} onChange={(v) => patch({ _xyY: v })} /></LabeledControl>}
       />
       <XYPad
-        variant="kolbox"
+       
         xValue={val(xKey, xDef)} yValue={val(yKey, yDef)}
         xMin={xDef.min ?? 0} xMax={xDef.max ?? 1} yMin={yDef.min ?? 0} yMax={yDef.max ?? 1}
         xLabel={xDef.label} yLabel={yDef.label}
@@ -352,21 +278,21 @@ export function SweepStack({ sweeps, onChange }) {
       <LabeledControlSection variant="editor" label="Motion">
         <ParamSelect value="" className="w-full" options={[{ value: '', label: 'Add motion…' }, ...SWEEP_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
           onChange={(name) => { const p = SWEEP_PRESETS.find((x) => x.name === name); if (p) add(p) }} />
-        <Button variant="kolbox" tone="secondary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
+        <Button tone="primary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
       </LabeledControlSection>
       {sweeps.map((sw, i) => {
         const enabled = sw.enabled !== false
         return (
           <LabeledControlSection variant="editor" key={i} label={shapeLabel(sw.shape ?? 'linear')} end={(
             <>
-              <ToggleSwitch variant="kolbox" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
-              <Button variant="kolbox" iconOnly="x" aria-label="Delete sweep" onClick={() => removeAt(i)}/>
+              <ToggleSwitch variant="bare" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
+              <Button iconOnly="x" aria-label="Delete sweep" onClick={() => removeAt(i)}/>
             </>
           )}>
             {enabled && <ParamList flat schema={sweepSchema(sw)} layer={sw} setProp={(k, v) => patchAt(i, { [k]: v })} />}
             {enabled && (sw.shape ?? 'linear') !== 'noise' && (
-              <LabeledControl variant="kolbox" label="Origin">
-                <XYPad variant="kolbox" className="w-full min-w-0" xValue={sw.cx ?? 0.5} yValue={sw.cy ?? 0.5} xMin={0} xMax={1} yMin={1} yMax={0}
+              <LabeledControl label="Origin">
+                <XYPad className="w-full min-w-0" xValue={sw.cx ?? 0.5} yValue={sw.cy ?? 0.5} xMin={0} xMax={1} yMin={1} yMax={0}
                   onChange={(x, y) => patchAt(i, { cx: Math.round(x * 100) / 100, cy: Math.round(y * 100) / 100 })} />
               </LabeledControl>
             )}

@@ -6,39 +6,14 @@ import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleMixer } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function MixerPanel({ la, lb, lc, ld, enabled, onToggle, onLaChange, onLbChange, onLcChange, onLdChange, id, aConnected, aRef, bConnected, bRef, cConnected, cRef, dConnected, dRef, outRef }) {
+function MixerPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Mixer" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-
-        {/* 4 rows: input jack + level knob */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <LabeledJack type="in" port="a" moduleId={id} active={aConnected} signalRef={aRef} label="a" />
-          <Knob value={la} onChange={onLaChange} label="a" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <LabeledJack type="in" port="b" moduleId={id} active={bConnected} signalRef={bRef} label="b" />
-          <Knob value={lb} onChange={onLbChange} label="b" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <LabeledJack type="in" port="c" moduleId={id} active={cConnected} signalRef={cRef} label="c" />
-          <Knob value={lc} onChange={onLcChange} label="c" />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <LabeledJack type="in" port="d" moduleId={id} active={dConnected} signalRef={dRef} label="d" />
-          <Knob value={ld} onChange={onLdChange} label="d" />
-        </div>
-
-        {/* Output */}
-        <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-      </div>
+      <ModuleMixer {...face} {...KIT} />
     </Module>
   )
 }

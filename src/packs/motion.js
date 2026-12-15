@@ -8,13 +8,12 @@ import { kineticPresetById, presetComp, KINETIC_TREE, KINETIC_PRESETS } from '..
 import KineticType from '../kinetic/KineticType'
 import { applyKnobBridges } from '../kinetic/knobs'
 import { loadFonts, warmFontCss, kineticFontCss } from '../kinetic/fonts'
-import KineticPanel from '../editor/compose/inspectors/KineticPanel'
-import { useTimelineUp } from '../editor/params/Timeline'
+import { useTimelineUp } from '../editor/params/tracks.js'
 
 export const motion = {
   layerTypes: ['kinetic'],
   kineticPresetById, presetComp, KINETIC_TREE, KINETIC_PRESETS, KineticType, applyKnobBridges, loadFonts, warmFontCss, kineticFontCss,
-  KineticPanel, useTimelineUp,
+  useTimelineUp,
 }
 
 registerPack('motion', motion)

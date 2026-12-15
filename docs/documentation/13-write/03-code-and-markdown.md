@@ -23,10 +23,10 @@ covers:
   - Code's tool row and keys
   - switching format
 sources:
-  - src/writer/Writer.jsx
-  - src/writer/CodeEditor.jsx
-  - src/writer/Fence.jsx
-  - src/writer/Media.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Fence.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Media.jsx
   - src/writer/fxrClient.js
 ---
 
@@ -145,15 +145,15 @@ Check is the language's own parser: every syntax error it finds is a problem, ma
 ### Detail moved from the text
 
 - The starters begin `// untitled.js` and `/* untitled.css */`.
-- The language list is `CODE_LANGS` in `src/writer/Fence.jsx`.
-- The CodeMirror editor is `src/writer/CodeEditor.jsx`; Check is `parseProblems` there. fxr's client has no check of its own.
+- The language list is `CODE_LANGS` in `node_modules/@kolkrabbi/kol-folio/src/Fence.jsx`.
+- The CodeMirror editor is `node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx`; Check is `parseProblems` there. fxr's client has no check of its own.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/writer/Writer.jsx` | Formats and languages, Markdown's tool row and surface, converting between formats, find |
-| `src/writer/CodeEditor.jsx` | The CodeMirror editor, the languages' parsers, `formatDocument`, the minimap |
-| `src/writer/Fence.jsx` | `CODE_LANGS`, the syntax colours, `fenceOf` for the preview |
-| `src/writer/Media.jsx` | The image picker, Markdown's image embeds, `pastedImage` |
-| `src/writer/writer.css` | The styleset the preview shares with Text |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | Formats and languages, Markdown's tool row and surface, converting between formats, find |
+| `node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx` | The CodeMirror editor, the languages' parsers, `formatDocument`, the minimap |
+| `node_modules/@kolkrabbi/kol-folio/src/Fence.jsx` | `CODE_LANGS`, the syntax colours, `fenceOf` for the preview |
+| `node_modules/@kolkrabbi/kol-folio/src/Media.jsx` | The image picker, Markdown's image embeds, `pastedImage` |
+| `node_modules/@kolkrabbi/kol-folio/kol-folio.css` | The styleset the preview shares with Text |

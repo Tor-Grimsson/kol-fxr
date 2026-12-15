@@ -249,7 +249,10 @@ function coverage() {
   const vaultText = vaultFiles.filter((f) => f.endsWith('.md')).map((f) => readFileSync(f, 'utf8')).join('\n')
   for (const [key, { file, line, store }] of codeKeys) if (!vaultText.includes(key)) add('coverage', file, line, `${store} key \`${key}\` appears nowhere in the vault`)
   /* the vault's storage map: a table under a title or heading that says storage; its localStorage / sessionStorage rows */
-  const srcText = srcFiles.map((f) => readFileSync(f, 'utf8')).join('\n')
+  /* a key the map lists may be written by a KOL part fxr runs (ARCHITECTURE §2: the DS owns the UI), so its sources count */
+  const kolDir = join(ROOT, 'node_modules', '@kolkrabbi')
+  const kolFiles = existsSync(kolDir) ? readdirSync(kolDir).map((p) => join(kolDir, p, 'src')).filter((d) => existsSync(d)).flatMap(walk).filter((f) => /\.(jsx?|mjs|tsx?)$/.test(f)) : []
+  const srcText = [...srcFiles, ...kolFiles].map((f) => readFileSync(f, 'utf8')).join('\n')
   for (const doc of vaultFiles.filter((f) => f.endsWith('.md')).map(read)) {
     let keyCol = 1
     for (const l of doc.lines) {

@@ -7,26 +7,14 @@ import { useModuleBypass } from '../../hooks/useModuleBypass.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleScaleOffset } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function ScaleOffsetPanel({ scale, offset, enabled, onToggle, bypass, onBypass, onScaleChange, onOffsetChange, id, inConnected, inRef, outputRef }) {
+function ScaleOffsetPanel({ enabled, onToggle, bypass, onBypass, ...face }) {
   return (
     <Module label="S+O" enabled={enabled} onToggle={onToggle} u={1} bypass={bypass} onBypass={onBypass}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-
-        <Knob value={scale} onChange={onScaleChange} min={0} max={200} label="scl" variant="row-right" />
-        <Knob value={offset} onChange={onOffsetChange} label="ofs" variant="row-right" bipolar />
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConnected} signalRef={inRef} label="in" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outputRef} label="out" />
-        </div>
-      </div>
+      <ModuleScaleOffset {...face} {...KIT} />
     </Module>
   )
 }

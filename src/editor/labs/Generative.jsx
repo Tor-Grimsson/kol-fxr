@@ -55,29 +55,29 @@ function Picker({ layer, tree = PICKER_TREE }) {
   return (
     <>
       {(tree.length > 1 || !parent) && (
-        <LabeledControl variant="kolbox" horizontal label="Type">
+        <LabeledControl horizontal label="Type">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {parent
               ? (
                 <div className="flex min-w-0 items-center gap-2">
-                  <DropdownStepper variant="kolbox" value={parent.label} options={tree.map((t) => t.label)} onChange={(l) => toType(tree.find((x) => x.label === l))}
+                  <DropdownStepper fused={false} value={parent.label} options={tree.map((t) => t.label)} onChange={(l) => toType(tree.find((x) => x.label === l))}
                     onStep={(d) => toType(next(tree, parent, d))} prevLabel="Previous type" nextLabel="Next type" />
                 </div>
               )
               : <span className="text-label text-oq-64">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
             {parent && parent.groups.length > 1 && (
-              <Dropdown variant="kolbox" className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
+              <Dropdown fused={false} className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
             )}
           </div>
         </LabeledControl>
       )}
       {subs.length > 1 && (
-        <LabeledControl variant="kolbox" horizontal label="Category">
-          <DropdownStepper variant="kolbox" value={sub} options={subs} onChange={toSub} onStep={(d) => toSub(next(subs, sub, d))} prevLabel="Previous category" nextLabel="Next category" />
+        <LabeledControl horizontal label="Category">
+          <DropdownStepper fused={false} value={sub} options={subs} onChange={toSub} onStep={(d) => toSub(next(subs, sub, d))} prevLabel="Previous category" nextLabel="Next category" />
         </LabeledControl>
       )}
-      <LabeledControl variant="kolbox" horizontal label={mixedLabel('Preset', mixedPreset)}>
-        <DropdownStepper variant="kolbox" value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
+      <LabeledControl horizontal label={mixedLabel('Preset', mixedPreset)}>
+        <DropdownStepper fused={false} value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
           onStep={step} prevLabel="Previous preset (H)" nextLabel="Next preset (L)" />
         <AboutButton about={aboutOf(loopById(layer.loopId), false)} />
       </LabeledControl>
@@ -178,37 +178,37 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         {(layer.loopId === 'softforms' || layer.loopId === 'softforms3d') && <SoftformsLayers layer={layer} />}
         <LabeledControlSection variant="editor">
           {looks && (
-            <LabeledControl variant="kolbox" horizontal label={mixedLabel('Look', mixedLook)}>
-              <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
+            <LabeledControl horizontal label={mixedLabel('Look', mixedLook)}>
+              <Dropdown fused={false} className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
             </LabeledControl>
           )}
-          <LabeledControl variant="kolbox" horizontal label={mixedLabel('Theme', mixedTheme)}>
-            <Dropdown variant="kolbox" className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
+          <LabeledControl horizontal label={mixedLabel('Theme', mixedTheme)}>
+            <Dropdown fused={false} className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
           </LabeledControl>
-          <LabeledControl variant="kolbox" horizontal label={mixedLabel('Invert', mixedInvert)}>
+          <LabeledControl horizontal label={mixedLabel('Invert', mixedInvert)}>
             <OffOn on={invert} onChange={(v) => updateLayer(layer.id, { ...themeParams(layer, schema, themeId, v), themeInvert: v })} />
           </LabeledControl>
           {colorParams.length > 0 && (
-            <LabeledControl variant="kolbox" label="Palette">
-              <Dropdown variant="kolbox" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-              <Button variant="kolbox" tone="secondary" onClick={() => rollColors()}>Roll</Button>
-              <Button variant="kolbox" iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>
+            <LabeledControl label="Palette">
+              <Dropdown fused={false} className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
+              <Button tone="primary" onClick={() => rollColors()}>Roll</Button>
+              <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>
             </LabeledControl>
           )}
           {colorParams.length > 1 && (
             /* the real LoopFields' Rolls: one label, the chips wrapping in a row after it; stacked, as Palette, so the
                chips get the rail's width and wrap as the real one's do (two, then one), not one per line */
-            <LabeledControl variant="kolbox" label="Rolls">
+            <LabeledControl label="Rolls">
               <ButtonGroup layout="wrap">
                 {colorParams.map((p) => (
                   /* on (rolls) lit, off (held) ghost: the real one's dark and light */
-                  <Button variant="kolbox" key={p.key} tone="ghost" pressed={!keep.has(p.key)} aria-pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onClick={() => toggleKeep(p.key)}>{p.label}</Button>
+                  <Button key={p.key} tone="ghost" pressed={!keep.has(p.key)} aria-pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onClick={() => toggleKeep(p.key)}>{p.label}</Button>
                 ))}
               </ButtonGroup>
             </LabeledControl>
           )}
           {loopBgToggleable(loop) && (
-            <LabeledControl variant="kolbox" horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
+            <LabeledControl horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
           )}
           {cameraHint && <p className="text-help text-oq-64" data-camera-hint>{cameraHint}</p>}
         </LabeledControlSection>
@@ -217,25 +217,25 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         <LabeledControlSection variant="editor">
           {/* the roll's seed, as an effect page draws it (plan 77 1.22): a roll is replayed by typing its seed back */}
           {allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
-            <LabeledControl variant="kolbox" horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
+            <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
           )}
           <ButtonGroup layout="wrap">
             {[['type', 'Type'], ['category', 'Category'], ['preset', 'Preset']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => (
-              <Button variant="kolbox" key={lvl} tone="secondary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
+              <Button key={lvl} tone="primary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
                 const s = seed.take()
                 const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS)
                 if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s })
               }}>{label}</Button>
             ))}
-            <Button variant="kolbox" tone="secondary" aria-label="Randomize settings" onClick={(e) => {
+            <Button tone="primary" aria-label="Randomize settings" onClick={(e) => {
               if (e.altKey) return resetScope(allScopeParams(schema, layer))
               const s = seed.take()
               updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s })
             }}>Settings</Button>
             {/* the real row: Settings, then what Settings rolls (its window), then Reset */}
             <span className="ml-auto flex items-center gap-1">
-              <Button variant="kolbox" iconOnly="nav-settings" aria-label="What Settings rolls" onClick={() => setScopesOpen(true)}/>
-              <Tooltip variant="kolbox" label="Reset to defaults (R)"><Button variant="kolbox" iconOnly="refresh" aria-label="Reset to defaults" onClick={reset}/></Tooltip>
+              <Button iconOnly="nav-settings" aria-label="What Settings rolls" onClick={() => setScopesOpen(true)}/>
+              <Tooltip label="Reset to defaults (R)"><Button iconOnly="refresh" aria-label="Reset to defaults" onClick={reset}/></Tooltip>
             </span>
           </ButtonGroup>
           <RollScopes
@@ -244,7 +244,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
             onReset={(s) => resetScope(s.params)}
             extra={layer.loopId === 'math-expression' && (
               /* Wild: the oscilloscope's second expression button, seeded through the same _rollSeed flow; alt resets */
-              <Button variant="kolbox" tone="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => {
+              <Button tone="primary" className="min-w-0 pr-1 pl-1" onClick={(e) => {
                 if (e.altKey) return resetScope(scopes.find((s) => s.id === 'Expression')?.params ?? [])
                 const s = seed.take()
                 updateLayer(layer.id, { expr: wildExpression(mulberry32(s >>> 0)), _rollSeed: s })
@@ -267,8 +267,8 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         {layer.loopId === 'math-expression' && (
           <LabeledControlSection variant="editor">
             <ButtonGroup layout="grid">
-              <Button variant="kolbox" tone="secondary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
-              <Button variant="kolbox" tone="secondary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
+              <Button tone="primary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
+              <Button tone="primary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
             </ButtonGroup>
           </LabeledControlSection>
         )}
@@ -284,11 +284,11 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
       <InputList schema={schema} layer={layer} setProp={setProp} inputs={loop?.inputs} />
       {tables && (
         <LabeledControlSection variant="editor" label="Motion">
-          <LabeledControl variant="kolbox" horizontal label="Frame">
-            <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
+          <LabeledControl horizontal label="Frame">
+            <Dropdown fused={false} className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
           </LabeledControl>
-          <LabeledControl variant="kolbox" horizontal label="Form">
-            <Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer._formPreset ?? 'custom'} options={motionOpts(tables.form, layer._formPreset)} onChange={(id) => edit.patch({ _formPreset: id, ...(tables.form.find((x) => x.id === id)?.params ?? {}) })} />
+          <LabeledControl horizontal label="Form">
+            <Dropdown fused={false} className="min-w-0 flex-1" value={layer._formPreset ?? 'custom'} options={motionOpts(tables.form, layer._formPreset)} onChange={(id) => edit.patch({ _formPreset: id, ...(tables.form.find((x) => x.id === id)?.params ?? {}) })} />
           </LabeledControl>
         </LabeledControlSection>
       )}
@@ -296,12 +296,12 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
       <ModulationList layer={layer} schema={schema} setProp={setParam} />
       {hasRig && !loop?.is3D && (
         <LabeledControlSection variant="editor" label="Interaction">
-          <LabeledControl variant="kolbox" horizontal label="Drag (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
+          <LabeledControl horizontal label="Drag (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
         </LabeledControlSection>
       )}
       {loop?.is3D && (
         <LabeledControlSection variant="editor" label="3D">
-          <LabeledControl variant="kolbox" horizontal label="Orbit (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
+          <LabeledControl horizontal label="Orbit (C)"><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>
           {loop.zoom3dKey && <ParamList flat schema={schema.filter((p) => p.key === loop.zoom3dKey).map(({ section: _s, ...p }) => ({ ...p, tab: 'anim' }))} layer={layer} setProp={setParam} palette={palette} />}
         </LabeledControlSection>
       )}

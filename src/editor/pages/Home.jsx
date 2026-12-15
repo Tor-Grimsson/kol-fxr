@@ -1,4 +1,5 @@
-import { CatalogGrid, CatalogPage } from '@kolkrabbi/kol-shell'
+import { CatalogHome, CatalogPage, CatalogSearch } from '@kolkrabbi/kol-shell'
+import { createSearch, dateFilter } from '@kolkrabbi/kol-search'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
 import { FRAME_MODEL, GeneratorLibraryProvider, LAYER_MODEL, downloadBlob, formatSize, getAppSettings, pickImage, useGeneratorLibrary } from '../home/engine.js'
@@ -19,9 +20,8 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ButtonGroup, ContentCard, Dropdown, HomeRail, IconFrame, Menu, SectionText, TabsRow, Tag, Tooltip, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tag, Tooltip, useMediaQuery, useSearch } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
-import { FolderCard } from '@kolkrabbi/kol-component'
 import { useLiveCovers } from '../home/liveCovers.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 import { colord } from 'colord'
@@ -31,10 +31,11 @@ const FILES_TYPE = 'application/x-kolbox-files'
 /* the recent searches, newest first, five kept in this browser (none when storage is blocked) */
 const SEARCHES = 'kol.editor.home.searches'
 const readSearches = () => { try { return JSON.parse(localStorage.getItem(SEARCHES)) ?? [] } catch { return [] } }
-const keepSearch = (q) => {
-  const next = [q, ...readSearches().filter((x) => x !== q)].slice(0, 5)
-  try { localStorage.setItem(SEARCHES, JSON.stringify(next)) } catch { /* storage blocked: not kept */ }
-}
+const writeSearches = (next) => { try { localStorage.setItem(SEARCHES, JSON.stringify(next)) } catch { /* storage blocked: not kept */ } }
+/* Home's search address (ticket OneSearch): Home's address is the plain one, so the search is its query (`/?q=…`) */
+const readAddress = () => (window.location.hash ? '' : window.location.search.replace(/^\?/, ''))
+const writeAddress = (text, { replace } = {}) => window.history[replace ? 'replaceState' : 'pushState'](window.history.state, '', `${window.location.pathname}${text ? `?${text}` : ''}`)
+const iso = (t) => (t ? new Date(t).toISOString() : undefined)
 const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
 const STEPS = [[60, 'second'], [60, 'minute'], [24, 'hour'], [7, 'day'], [4.35, 'week'], [12, 'month'], [Infinity, 'year']]
 const ago = (t) => {
@@ -76,7 +77,10 @@ const MARK = (size) => <IconIdentity name="fxr" size={size} className="kol-icon-
    press adds or takes one away, a drag over the empty ground selects what it crosses, a press on the ground clears.
    The menu's Move to, Duplicate, Delete, Star and, in Trash, Restore act on the whole selection; Delete and Backspace
    move it to Trash. A file or the selection drags onto a folder in the rail (Drafts, the account's folders, Trash) or
-   onto a folder card in All folders, the folder lit while it is over it. */
+   onto a folder card in All folders, the folder lit while it is over it.
+   THE PAGE is kol-shell's `CatalogHome` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.13): the head, the listing and the
+   selection's press, range, band, drag and keys are KOL's; this file holds the selection and hands in the places, the
+   files and the verbs. fxr's own drawing is in _local/retired/116-library-home-pages/. */
 
 const SORTS = [{ value: 'modified', label: 'Last modified' }, { value: 'created', label: 'Created' }, { value: 'name', label: 'Name' }]
 const BY = {
@@ -128,7 +132,6 @@ function Screen() {
   const [trashTab, setTrashTab] = useState('files')
   const [type, setType] = useState('all')
   const [tagFilter, setTagFilter] = useState('all')
-  const [query, setQuery] = useState('')
   const [railId, setRailId] = useState(null)
   const [menu, setMenu] = useState(null)
   const [railHidden, setRailHidden] = useState(false)
@@ -165,6 +168,12 @@ function Screen() {
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   }, [])
+  /* Back and Forward over a search (ticket OneSearch): the address changed under Home, so it reads it again */
+  useEffect(() => {
+    const on = () => setTick((n) => n + 1)
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [])
   /* the account row reads the shell's sign-in, again when it changes */
   useEffect(() => {
     const on = () => setTick((n) => n + 1)
@@ -200,7 +209,6 @@ function Screen() {
   const live = all.filter((f) => !f.trashed)
   const types = [...new Set(all.map((f) => f.type))]
   const tags = [...new Set(all.flatMap((f) => f.tags))]
-  const q = query.trim().toLowerCase()
   /* the account's folders as cards (All folders): last modified is their newest file's */
   const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
     const inside = live.filter((f) => placeOf(f.id) === d.id)
@@ -215,7 +223,7 @@ function Screen() {
   const pool = place === 'folders' ? folderCards() : inTrashFolders ? trashFolderCards() : place === 'trash' ? all.filter((f) => f.trashed)
     : KIND[place] ? live.filter(KIND[place]) : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
   const files = pool
-    .filter((f) => (f.folder || ((type === 'all' || f.type === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))) && (!q || f.name.toLowerCase().includes(q)))
+    .filter((f) => (f.folder || ((type === 'all' || f.type === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))))
     .sort(BY[place === 'trash' ? trashSort : sort])
 
   /* CREATE BY KIND (plan 61 W3, Figma's create row): a new, empty file of each kind in the library, in the folder on
@@ -314,26 +322,9 @@ function Screen() {
 
   /* the right-click menu, at the pointer: a point for an anchor */
   const at = (x, y) => ({ getBoundingClientRect: () => new DOMRect(x, y, 0, 0), contains: () => false })
-  /* SEVERAL FILES (W3.2): the selection, the last pressed (a range's start), the band dragged over the ground */
+  /* SEVERAL FILES (W3.2): the selection; KOL's CatalogHome draws it (the press, the range, the band, the drag, the keys) */
   const [sel, setSel] = useState(() => new Set())
-  const last = useRef(null)
-  const boxRef = useRef(null)
-  const [band, setBand] = useState(null)
-  const [dropOver, setDropOver] = useState(null)
-  useEffect(() => { setSel(new Set()); last.current = null }, [place])
-  const ids = files.map((f) => f.id)
-  const itemOf = (t) => t?.closest?.('[data-file-card], [data-file-row]')
-  const idOf = (el) => el.getAttribute('data-file-card') ?? el.getAttribute('data-file-row')
-  const pick = (id, e) => {
-    if (e.shiftKey && last.current && ids.includes(last.current)) {
-      const a = ids.indexOf(last.current), b = ids.indexOf(id)
-      setSel(new Set(ids.slice(Math.min(a, b), Math.max(a, b) + 1)))
-      return
-    }
-    last.current = id
-    if (e.metaKey || e.ctrlKey) setSel((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
-    else setSel(new Set([id]))
-  }
+  useEffect(() => { setSel(new Set()) }, [place])
   /* the files a verb acts on: the selection when the pressed file is in it, else that file alone */
   const targetsOf = (f) => (sel.has(f.id) ? files.filter((x) => sel.has(x.id)) : [f])
   const moveAll = (list, to) => { list.forEach((id) => moveFile(id, to)); setSel(new Set()) }
@@ -342,69 +333,8 @@ function Screen() {
     const ok = await askConfirm({ title: list.length === 1 ? `Permanently delete “${list[0].name || 'Untitled'}”?` : `Permanently delete ${list.length} files?`, action: 'Delete' })
     if (ok) { list.forEach((f) => { removeItem('preset', f.id); forget(f.id) }); setSel(new Set()) }
   }
-  const onMenu = (f, e) => {
-    if (!sel.has(f.id)) { setSel(new Set([f.id])); last.current = f.id }
-    setMenu({ file: f, files: targetsOf(f), anchor: at(e.clientX, e.clientY) })
-  }
-  /* a press on a card or row picks it; on the ground it clears (a band drag has already chosen) */
-  const onBoxClick = (e) => {
-    if (e.target.closest('button, input')) return
-    const el = itemOf(e.target)
-    /* a file card picks itself (KOL's onSelect); a folder card and a row are picked here */
-    if (el) { const id = idOf(el); if (el.hasAttribute('data-file-row') || files.find((f) => f.id === id)?.folder) pick(id, e) }
-    else if (!band?.moved) setSel(new Set())
-  }
-  /* the band over the empty ground: what it crosses is selected (⌘ or ⇧ adds to the selection there was) */
-  const onBoxDown = (e) => {
-    if (e.button !== 0 || itemOf(e.target) || e.target.closest('button, input')) return
-    const x0 = e.clientX, y0 = e.clientY
-    const before = e.metaKey || e.ctrlKey || e.shiftKey ? new Set(sel) : new Set()
-    const els = [...(boxRef.current?.querySelectorAll('[data-file-card], [data-file-row]') ?? [])]
-    const move = (m) => {
-      const r = { left: Math.min(x0, m.clientX), top: Math.min(y0, m.clientY), right: Math.max(x0, m.clientX), bottom: Math.max(y0, m.clientY) }
-      if (r.right - r.left < 3 && r.bottom - r.top < 3) return
-      setBand({ ...r, moved: true })
-      const hit = new Set(before)
-      els.forEach((el) => { const b = el.getBoundingClientRect(); if (b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top) hit.add(idOf(el)) })
-      setSel(hit)
-    }
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); setTimeout(() => setBand(null)) }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-  }
-  /* a card or row drags the selection (or itself) out; a folder card in All folders takes it */
-  const onBoxDragStart = (e) => {
-    const el = itemOf(e.target)
-    if (!el) return
-    const id = idOf(el)
-    const moving = sel.has(id) ? [...sel] : [id]
-    if (!sel.has(id)) setSel(new Set([id]))
-    e.dataTransfer.setData(FILES_TYPE, JSON.stringify(moving))
-    e.dataTransfer.effectAllowed = 'move'
-  }
-  const folderCardOf = (e) => { const el = place === 'folders' && e.dataTransfer.types.includes(FILES_TYPE) && itemOf(e.target); return el ? idOf(el) : null }
-  const onBoxDragOver = (e) => { const id = folderCardOf(e); if (!id) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; setDropOver(id) }
-  const onBoxDrop = (e) => { const id = folderCardOf(e); setDropOver(null); if (!id) return; e.preventDefault(); moveAll(JSON.parse(e.dataTransfer.getData(FILES_TYPE)), id) }
-  /* the selection's marks on the kit's cards and rows, which take none of their own: selected, lit as a drop target, draggable */
-  useEffect(() => {
-    boxRef.current?.querySelectorAll('[data-file-card], [data-file-row]').forEach((el) => {
-      const id = idOf(el)
-      el.toggleAttribute('data-selected', sel.has(id))
-      el.toggleAttribute('data-drop-over', dropOver === id)
-      el.draggable = place !== 'folders' && place !== 'trash'
-    })
-  })
-  /* Delete and Backspace move the selection to Trash (not in Trash or All folders), never while typing */
-  useEffect(() => {
-    const on = (e) => {
-      if (!['Delete', 'Backspace'].includes(e.key) || !sel.size || place === 'trash' || place === 'folders' || e.target.closest?.('input, textarea, [contenteditable]')) return
-      e.preventDefault()
-      trashAll([...sel])
-    }
-    window.addEventListener('keydown', on)
-    return () => window.removeEventListener('keydown', on)
-  })
-
+  /* a right-click on a file not selected has the page select it first, so the menu acts on that file alone */
+  const onMenu = (f, e) => setMenu({ file: f, files: targetsOf(f), anchor: at(e.clientX, e.clientY) })
   const railFile = all.find((f) => f.id === railId)
   const details = (f) => {
     const p = stored.find((x) => x.id === f.id) ?? {}
@@ -474,24 +404,39 @@ function Screen() {
     ? [[{ label: user.name || user.email || 'Profile', icon: 'user', disabled: true }, { label: `Plan: ${user.plan ?? 'Free'}`, icon: 'star', disabled: true }], [{ label: 'Sign out', run: () => { signOut(); setTick((n) => n + 1) } }]]
     : [{ title: 'Not signed in', rows: [{ label: 'Sign in…', icon: 'user', run: signIn }] }]
 
-  /* the rail's search panel (Figma's file-browser search, 2026-11-24): Type: and In: set the browser's own Type filter
-     and place, By: the signed-in account only; Recent lists the newest live files those and the query leave */
-  const recent = {
-    files: live
-      .filter((f) => (type === 'all' || f.type === type) && (VIEWS.includes(place) ? (KIND[place]?.(f) ?? true) : placeOf(f.id) === place) && (!q || f.name.toLowerCase().includes(q)))
-      .sort(BY.modified).slice(0, 5)
-      .map((f) => ({ id: f.id, name: f.name, tile: kindTile(f.type), folder: folderOf(placeOf(f.id)).name, edited: `Edited ${ago(f.modified)}`, onOpen: () => open(f.id, f.type) })),
-    searches: readSearches(),
-    onSearch: keepSearch,
-    filters: [
-      { id: 'type', label: 'Type:', hint: 'Filter by resource type', value: type !== 'all' && (TYPE_LABEL[type] ?? type),
-        groups: [[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))].map((o) => ({ label: o.label, check: type === o.value, run: () => setType(o.value) }))] },
-      { id: 'by', label: 'By:', hint: 'Filter by file creator',
-        groups: [[user ? { label: user.name || user.email, icon: 'user', check: true } : { label: 'Not signed in', icon: 'user', disabled: true }]] },
-      { id: 'in', label: 'In:', hint: 'Filter by folder', value: !VIEWS.includes(place) && folderOf(place).name,
-        groups: [[{ id: 'recents', name: 'Recents' }, ...listFolders()].map((d) => ({ label: d.name, check: place === d.id, run: () => setPlace(d.id) }))] },
+  /* ONE SEARCH (ticket OneSearch, kol-ds-ui 30-search-system): KOL's model over the live files and the account's folders,
+     wired by useSearch to the rail's field and panel, the results view and ⌘K; the address holds it, Back leaves it */
+  const userName = user?.name || user?.email || 'You'
+  const folderList = folderCards()
+  const searchKey = JSON.stringify([userName, live.map((f) => [f.id, f.name, f.modified, f.created, f.type, placeOf(f.id), f.tags, f.note]), folderList.map((d) => [d.id, d.name, d.modified])])
+  const model = useMemo(() => createSearch({
+    given: 'Last modified',
+    types: [
+      { id: 'files', label: 'Files', icon: 'file', items: [...live].sort(BY.modified).map((f) => ({ id: f.id, title: f.name, kind: TYPE_LABEL[f.type] ?? f.type, folder: folderOf(placeOf(f.id)).name, by: userName, date: iso(f.modified), tags: f.tags, body: f.note, modified: f.modified, created: f.created, file: f })) },
+      { id: 'folders', label: 'Folders', icon: 'folder', items: [...folderList].sort(BY.modified).map((d) => ({ id: d.id, title: d.name, by: userName, date: iso(d.modified), modified: d.modified, created: d.created, folderCard: d })) },
     ],
-  }
+    filters: [
+      { id: 'by', label: 'By', all: 'Anyone', hint: 'Filter by file creator', field: 'by' },
+      { id: 'in', label: 'In', all: 'All folders', hint: 'Filter by folder', field: 'folder' },
+      { id: 'kind', label: 'Kind', all: 'All kinds', hint: 'Filter by resource type', field: 'kind' },
+      dateFilter(),
+    ],
+    sorts: [
+      { id: 'created', label: 'Created', by: (x, y) => y.created - x.created },
+      { id: 'name', label: 'Name', by: (x, y) => x.title.localeCompare(y.title) },
+    ],
+  }), [searchKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* a place pressed during a search leaves it: the address goes back to the plain one, a new entry, so Back returns */
+  const leaveSearch = () => { if (readAddress()) { writeAddress(''); setTick((n) => n + 1) } }
+  const openHit = (item) => (item.folderCard ? (leaveSearch(), setPlace(item.id)) : open(item.id, item.file.type))
+  const s = useSearch(model, {
+    address: { read: readAddress, write: (text, o) => { writeAddress(text, o); setTick((n) => n + 1) } },
+    keep: { read: readSearches, write: (next) => { writeSearches(next); setTick((n) => n + 1) } },
+    recent: model.types[0].items.slice(0, 5),
+    row: (item) => (item.folderCard
+      ? { name: item.title, tile: { name: 'folder' }, folder: 'Folder', edited: `Edited ${ago(item.modified)}`, onOpen: () => openHit(item) }
+      : { name: item.title, tile: kindTile(item.file.type), folder: item.folder, edited: `Edited ${ago(item.modified)}`, onOpen: () => openHit(item) }),
+  })
   /* the rail's places that take dragged files: Drafts moves them there, Trash trashes them */
   const DROPS = { drafts: (list) => moveAll(list, DRAFTS.id), trash: trashAll }
   /* THE PHONE (plan 63 W3 to W6): under 768 Home is the phone's screens (mobile/screens/HomePhone.jsx), on the same files,
@@ -543,21 +488,19 @@ function Screen() {
   const PILLS = [['editor', 'Design', create], ['labs', 'Motion', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
   const filters = (
     <>
-            {place !== 'folders' && !inTrashFolders && tags.length > 0 && <Dropdown variant="kolbox" size="xs" ariaLabel="Tags" value={tagFilter} onChange={setTagFilter} options={[{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))]} />}
-            {place !== 'folders' && !inTrashFolders && <Dropdown variant="kolbox" size="xs" ariaLabel="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))]} />}
+            {place !== 'folders' && !inTrashFolders && tags.length > 0 && <Dropdown fused={false} size="xs" ariaLabel="Tags" value={tagFilter} onChange={setTagFilter} options={[{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))]} />}
+            {place !== 'folders' && !inTrashFolders && <Dropdown fused={false} size="xs" ariaLabel="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))]} />}
             {place === 'trash'
-              ? <Dropdown variant="kolbox" size="xs" ariaLabel="Sort" value={trashSort} onChange={setTrashSort} options={TRASH_SORTS} />
-              : <Dropdown variant="kolbox" size="xs" ariaLabel="Sort" value={sort} onChange={setSort} options={SORTS} />}
-            <ButtonGroup layout="joined" variant="kolbox" tone="sunken" options={[
+              ? <Dropdown fused={false} size="xs" ariaLabel="Sort" value={trashSort} onChange={setTrashSort} options={TRASH_SORTS} />
+              : <Dropdown fused={false} size="xs" ariaLabel="Sort" value={sort} onChange={setSort} options={SORTS} />}
+            <ButtonGroup layout="joined" variant="icons" tone="sunken" options={[
               { icon: 'grid', ariaLabel: 'Grid view', pressed: view === 'grid', onPress: () => setView('grid') },
               { icon: 'list-bullet', ariaLabel: 'List view', pressed: view === 'list', onPress: () => setView('list') },
             ]}/>
           
     </>
   )
-  return (
-    <CatalogPage browser
-      sidebar={!railHidden && (
+  const rail = !railHidden && (
         /* KOL's HomeRail and SearchPopover (ticket MediaKolboxDrawFromKol); fxr's own is in
            _local/retired/098-kolbox-css-before-media-kolbox/ */
         <HomeRail
@@ -568,101 +511,114 @@ function Screen() {
           accountMenu={accountMenu}
           homeMenu={homeMenu}
           starred={starred}
-          query={query}
-          onQueryChange={setQuery}
-          recent={recent}
-          items={PLACES.map((p) => ({ ...p, selected: p.id === place, onClick: p.run ?? (() => setPlace(p.id)), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: create } : undefined }))}
+          {...s.field}
+          items={PLACES.map((p) => ({ ...p, selected: !s.open && p.id === place, onClick: p.run ?? (() => { leaveSearch(); setPlace(p.id) }), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: create } : undefined }))}
         />
-      )}
-    >
-      <BrowserTopBar
-        /* plan 93 2.2 (his pictures 08 and 09): the arrows on every place; a folder's bar names where it lies (Home),
-           its own name large under it; a list over the files (Recents and the kinds) names itself in the bar */
-        nav={{ back: trail.at > 0 ? () => step(-1) : undefined, forward: trail.at < trail.list.length - 1 ? () => step(1) : undefined }}
-        crumbs={allFolders ? [] : [inFolder ? 'Home' : title]}
-        actions={place === 'trash' ? null : (
-          <>
-            {listTop && PILLS.map(([kind, label, run]) => (
-              <Button key={kind} variant="kolbox" size="lg" radius="full" onClick={run} data-create-pill={kind}><IconFrame {...kindTile(kind)} />{label}</Button>
-            ))}
-            <span ref={createRef} className="flex">
+  )
+  const topBar = (
+        <BrowserTopBar
+          /* plan 93 2.2 (his pictures 08 and 09): the arrows on every place; a folder's bar names where it lies (Home),
+             its own name large under it; a list over the files (Recents and the kinds) names itself in the bar */
+          nav={{ back: trail.at > 0 ? () => step(-1) : undefined, forward: trail.at < trail.list.length - 1 ? () => step(1) : undefined }}
+          crumbs={s.open ? ['Search results'] : allFolders ? [] : [inFolder ? 'Home' : title]}
+          actions={place === 'trash' ? null : (
+            <>
+              {listTop && PILLS.map(([kind, label, run]) => (
+                <Button key={kind} size="lg" radius="full" onClick={run} data-create-pill={kind}><IconFrame {...kindTile(kind)} />{label}</Button>
+              ))}
               {listTop
-                ? <Button variant="kolbox" size="lg" radius="full" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} data-create-pill="more">More<Icon name="chevron-down" size={12} /></Button>
-                /* All folders makes folders (Figma's "+ Folder", his picture 16) */
-                : allFolders
-                  ? <Button variant="kolbox" tone="primary" iconLeft="plus" size="lg" onClick={newFolder} data-create-folder>Folder</Button>
-                  : <Button variant="kolbox" tone="primary" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>}
-            </span>
-            <Menu variant="kolbox" aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
-              size="lg" minWidth={208}
-              /* audit 2026-12-03: the header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
-              offset={({ rects: { reference: r } }) => ({ mainAxis: 4 + Math.round(r.y + r.height) - (r.y + r.height), crossAxis: Math.round(r.x) - r.x })}
-              /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
-              groups={[[
-                { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create, pill: true },
-                { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
-                { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
-                { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
-                { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
-                { label: 'New tuned form', icon: <IconFrame {...kindTile('tune')} />, run: createTune },
-                { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck, pill: true },
-              /* under More the five kinds the pills make are left out */
-              ].filter((r) => !(listTop && r.pill)),
-                /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
-                /* the three as one group, as before plan 91 4.1 (audit 2026-12-03: no line Figma lacks) */
-                [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
-            {!listTop && <Button variant="kolbox" tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>}
-            {!listTop && !allFolders && <>
-            <span ref={adjustRef} className="flex">
-              <Tooltip variant="kolbox" label="View options"><Button variant="kolbox" tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
-            </span>
-            <Menu variant="kolbox" aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
-              groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
-            <Tooltip variant="kolbox" label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="kolbox" tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /></Button></Tooltip>
-            </>}
-          </>
-        )}
-      />
-      {/* a list's top (plan 93 2.2, pictures 09 and 10): no folder glyph, no large title; one 24 row 20 under the bar,
-          the filters and the view buttons at its right (no tabs, his ruling 2026-12-04: fxr has no shared lists) */}
-      {listTop ? (
-        <div className="mt-5 flex h-6 shrink-0 items-center justify-end gap-2 pl-8 pr-[34px] max-md:h-auto max-md:flex-wrap max-md:px-4" data-browser-list-row>
-          {/* Trash's tabs (plan 94 1.4, Figma's Files and Folders, read in Chrome: 24 high from the row's left edge) */}
-          {place === 'trash' && <div className="mr-auto flex" data-trash-tabs><TabsRow variant="chip" size="xs" value={trashTab} onChange={(t) => { setTrashTab(t); setSel(new Set()) }} tabs={[{ id: 'files', label: 'Files' }, { id: 'folders', label: 'Folders' }]} /></div>}
-          {filters}
-        </div>
-      ) : (
-      <SectionText pageHeader
-        /* All folders (Figma's page read in Chrome, his picture 16): headed by the workspace's mark in a 40 square with
-           corners 4, its name large and its plan in a tag 12 after the name; fxr's are its own mark, Home (the rail
-           head's name) and the account's plan, signed in */
-        headline={allFolders ? <span className="flex items-center gap-3">Home{user?.plan && <Tag variant="tertiary" hash={false}>{user.plan}</Tag>}</span> : title}
-        /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
-           should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder (kol-icons 0.75.0, FolderSolidIcon) */
-        glyph={allFolders ? <span className="flex size-10 shrink-0 items-center justify-center rounded-control border border-ui-line bg-ui-field text-surface-on-primary" data-home-mark><IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" /></span> : folder ? (
-          <>
-            <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
-              className="flex shrink-0 rounded-control text-surface-on-primary">
-              <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
-            </Button>
-            <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
-              color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
-              onChange={({ value }) => setFolderColor(folder.id, value)} />
-          </>
-        /* no folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */
-        ) : undefined}
-        menu={folder && <Button variant="kolbox" iconOnly="chevron-down" aria-label={`${title} menu`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ folder, anchor: at(r.left, r.bottom) }) }}/>}
-        actions={filters}
-      />
-      )}
-      <div ref={boxRef} className="relative flex min-h-0 flex-1 flex-col [&_[data-file-card][data-selected]]:border-accent-primary [&_[data-file-card][data-selected]]:outline-1 [&_[data-file-card][data-selected]]:outline-accent-primary [&_[data-file-card][data-selected]]:outline-solid [&_[data-file-card][data-drop-over]]:border-accent-primary [&_[data-file-card][data-drop-over]]:bg-accent-tint [&_[data-file-row][data-selected]]:bg-accent-tint"
-        onClick={onBoxClick} onPointerDown={onBoxDown} onDragStart={onBoxDragStart} onDragOver={onBoxDragOver} onDragLeave={() => setDropOver(null)} onDrop={onBoxDrop} data-file-box>
-      {view === 'grid'
-        /* All folders' grid ends 66 from the window's edge where the file grid ends 34 (Figma's page, plan 94 1.2) */
-        ? <CatalogGrid browser className={allFolders ? 'pr-8' : undefined}>{files.map((f) => (f.folder ? <FolderCard key={f.id} folder={f} {...cardProps} /> : <ContentCard key={f.id} file={{ ...f, icon: <IconFrame {...kindTile(f.kind)} /> }} fit="cover" selected={sel.has(f.id)} onSelect={(x, e) => pick(x.id, e)} {...cardProps} />))}</CatalogGrid>
-        : <Table rows={files} sort={place === 'trash' ? trashSort : sort} {...cardProps} />}
-      {band?.moved && <div aria-hidden className="pointer-events-none fixed z-30 border border-accent-primary bg-accent-tint" style={{ left: band.left, top: band.top, width: band.right - band.left, height: band.bottom - band.top }} data-select-band />}
-      </div>
+                  ? <Button ref={createRef} size="lg" radius="full" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} data-create-pill="more">More<Icon name="chevron-down" size={12} /></Button>
+                  /* All folders makes folders (Figma's "+ Folder", his picture 16) */
+                  : allFolders
+                    ? <Button ref={createRef} tone="accent" iconLeft="plus" size="lg" onClick={newFolder} data-create-folder>Folder</Button>
+                    : <Button ref={createRef} tone="accent" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>}
+              <Menu aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
+                size="lg" minWidth={208}
+                /* audit 2026-12-03: the header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
+                offset={({ rects: { reference: r } }) => ({ mainAxis: 4 + Math.round(r.y + r.height) - (r.y + r.height), crossAxis: Math.round(r.x) - r.x })}
+                /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
+                groups={[[
+                  { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create, pill: true },
+                  { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
+                  { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
+                  { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
+                  { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
+                  { label: 'New tuned form', icon: <IconFrame {...kindTile('tune')} />, run: createTune },
+                  { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck, pill: true },
+                /* under More the five kinds the pills make are left out */
+                ].filter((r) => !(listTop && r.pill)),
+                  /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
+                  /* the three as one group, as before plan 91 4.1 (audit 2026-12-03: no line Figma lacks) */
+                  [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
+              {!listTop && <Button tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>}
+              {!listTop && !allFolders && <>
+              <Tooltip label="View options"><Button ref={adjustRef} tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
+              <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
+                groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
+              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /></Button></Tooltip>
+              </>}
+            </>
+          )}
+        />
+  )
+  /* a search is open (Enter, or a link to one): KOL's results view where the listing was, under the same rail and bar */
+  if (s.open) {
+    return (
+      <CatalogPage browser sidebar={rail}>
+        {topBar}
+        <CatalogSearch {...s.results} onOpen={openHit}
+          card={(item) => (item.folderCard
+            ? <ContentCard file={{ id: item.id, name: item.title, icon: 'folder' }} meta={<span>Edited {ago(item.modified)}</span>} onOpen={() => openHit(item)} />
+            : <ContentCard file={{ ...item.file, icon: <IconFrame {...kindTile(item.file.kind)} /> }} fit="cover" onOpen={() => openHit(item)} />)} />
+        <ModalSearchHost mode="home" search={s} onOpen={openHit} />
+      </CatalogPage>
+    )
+  }
+  return (
+    <CatalogHome
+      sidebar={rail}
+      topBar={topBar}
+      /* a list's top (plan 93 2.2, pictures 09 and 10): one 24 row 20 under the bar, the filters and the view buttons at
+         its right (no tabs, his ruling 2026-12-04: fxr has no shared lists); Trash's tabs (plan 94 1.4, Figma's Files and
+         Folders) at its left. Else the title row */
+      listTop={listTop}
+      lead={place === 'trash' && <TabsRow variant="chip" size="xs" value={trashTab} onChange={(t) => { setTrashTab(t); setSel(new Set()) }} tabs={[{ id: 'files', label: 'Files' }, { id: 'folders', label: 'Folders' }]} />}
+      filters={filters}
+      /* All folders (Figma's page read in Chrome, his picture 16): the workspace's mark, its name large and its plan in a
+         tag; fxr's are its own mark, Home (the rail head's name) and the account's plan, signed in */
+      title={allFolders ? 'Home' : title}
+      mark={allFolders && <IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" />}
+      tag={allFolders && user?.plan && <Tag variant="tertiary" hash={false}>{user.plan}</Tag>}
+      /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
+         should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder
+         (kol-icons 0.75.0, FolderSolidIcon). No folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */
+      glyph={folder ? (
+        <>
+          <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
+            className="flex shrink-0 rounded-control text-surface-on-primary">
+            <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
+          </Button>
+          <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
+            color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
+            onChange={({ value }) => setFolderColor(folder.id, value)} />
+        </>
+      ) : undefined}
+      titleMenu={folder && <Button iconOnly="chevron-down" aria-label={`${title} menu`} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ folder, anchor: at(r.left, r.bottom) }) }}/>}
+      view={view}
+      /* the row's and card's glyph is its kind's colour tile (plan 90 3.8) */
+      cards={files.map((f) => (f.folder ? f : { ...f, icon: <IconFrame {...kindTile(f.kind)} /> }))}
+      cardProps={cardProps}
+      list={(verbs) => <Table rows={files} sort={place === 'trash' ? trashSort : sort} {...verbs} />}
+      /* All folders' grid ends 66 from the window's edge where the file grid ends 34 (Figma's page, plan 94 1.2) */
+      gridClassName={allFolders ? 'pr-8' : undefined}
+      selected={sel} onSelect={setSel} scope={place}
+      /* a file or the selection drags onto a folder in the rail or a folder card in All folders; Delete and Backspace
+         move the selection to Trash (not in Trash or All folders) */
+      dragType={FILES_TYPE}
+      draggable={place !== 'folders' && place !== 'trash'}
+      onDropFolder={place === 'folders' ? (list, id) => moveAll(list, id) : undefined}
+      onDelete={place === 'trash' || place === 'folders' ? undefined : trashAll}
+    >
       {railFile && (
         <RailFile
           key={railFile.id}
@@ -677,7 +633,7 @@ function Screen() {
           onRemove={() => verbs.remove(railFile)}
         />
       )}
-      <Menu variant="kolbox"
+      <Menu
         aria-label="File"
         anchor={menu?.anchor}
         open={!!menu}
@@ -703,8 +659,8 @@ function Screen() {
           { label: 'Delete', icon: 'trash', run: () => trashAll(menu.files.map((f) => f.id)) },
         ]] : []}
       />
-      <ModalSearchHost mode="home" />
-    </CatalogPage>
+      <ModalSearchHost mode="home" search={s} onOpen={openHit} />
+    </CatalogHome>
   )
 }
 

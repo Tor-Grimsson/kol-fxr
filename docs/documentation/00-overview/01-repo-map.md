@@ -57,7 +57,7 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 | `src/packs/` | 4 | The registration of generators, effects and motion into the engine |
 | `src/assets/` | 1 | The loader mark, `fxr-mark.svg` |
 | `src/components/` | 1 | `styleguide/TypeBlock.jsx` |
-| `src/construction/` | 1 | The six construction marks, `index.jsx` |
+| `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` | 1 | The six construction marks, `index.jsx` |
 | `src/data/` | 1 | `typography-cuts.js` |
 
 #### Inside `src/editor/`

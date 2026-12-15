@@ -8,14 +8,9 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, points, readScalar, readCv } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
 import { newClockSyncState, measureClockRate } from '../../hooks/clockSync'
+import { ModuleDither } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import IconButton from '../parametric/IconButton'
-import IconSelect from '../parametric/IconSelect'
-import { PanelLabel } from '@kolkrabbi/kol-hardware'
-import Toggle from '../parametric/Toggle'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 // --- Mode definitions ---
@@ -620,122 +615,13 @@ function generateDither(isEngine, mode, isAscii, asciiSet, shape, cellCountVal, 
 
 // --- UI ---
 
-function DitherPanel({
-  isEngine, mode, shape, isAscii, asciiSet, cellCount, gap, scale, contrast, angle, intensity, speed, blur,
-  invert, animate, fill, ray, enabled, onToggle, id,
-  onIsEngineChange, onModeChange, onShapeChange, onIsAsciiChange, onAsciiSetChange,
-  onCellCountChange, onGapChange, onScaleChange, onContrastChange, onAngleChange, onIntensityChange, onSpeedChange, onBlurChange,
-  onInvertChange, onAnimateChange, onFillChange, onRayChange,
-  spdConn, spdCvRef, clkConn, clkCvRef, clkInConn, clkInRef,
-  sizeCvRef, gapCvRef, sclCvRef, ctrCvRef, angCvRef, intCvRef,
-  sizeConn, gapConn, sclConn, ctrConn, angConn, intConn, blurConn, blurCvRef,
-  inConn, inSigRef, clrConn, clrSigRef,
-  outRef, dnsRef, colorOutRef,
-}) {
-  const modes = isEngine ? ENGINE_MODES : FILTER_MODES
+const WORDS = { size: 'size', gap: 'gap', scl: 'scl', ctr: 'ctr', ang: 'ang', mix: 'mix', rate: 'rate', blr: 'blr', inv: 'inv', ani: 'ani', fil: 'fil', in: 'in', clr: 'clr', clk: 'clk', rst: 'rst', col: 'col', dns: 'dns', out: 'out', engine: 'engine', filter: 'filter', raycast: 'raycast', shape: 'shape', ascii: 'ascii' }
 
+/* the face is KOL's `ModuleDither` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function DitherPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Dither" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: 4, padding: '2px 4px' }}>
-
-        {/* Engine / Filter + Ray + Mode selector */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 12 }}>
-            <span
-              onClick={() => onIsEngineChange(true)}
-              className="kol-helper-8"
-              style={{ color: isEngine ? 'var(--kol-ctl-led-red)' : 'var(--kol-fg-24)', textTransform: 'uppercase', cursor: 'pointer', lineHeight: 1 }}
-            >engine</span>
-            <span
-              onClick={() => onIsEngineChange(false)}
-              className="kol-helper-8"
-              style={{ color: !isEngine ? 'var(--kol-ctl-led-red)' : 'var(--kol-fg-24)', textTransform: 'uppercase', cursor: 'pointer', lineHeight: 1 }}
-            >filter</span>
-            <div className="bg-fg-08" style={{ width: 1, height: 10 }} />
-            <div onClick={() => onRayChange(!ray)} style={{ display: 'inline-flex', flexDirection: 'row', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
-              <div style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: 'var(--kol-ctl-led-yellow)', opacity: ray ? 1 : 0.3 }} />
-              <span className="kol-helper-8 text-fg-32" style={{ textTransform: 'uppercase', lineHeight: 1 }}>raycast</span>
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 6 }}>
-            {modes.map(item => (
-              <PanelLabel key={item.value} label={item.text}>
-                <IconButton icon={item.icon} title={item.value} active={mode === item.value} onClick={() => onModeChange(item.value)} />
-              </PanelLabel>
-            ))}
-          </div>
-        </div>
-
-        <Divider className="px-1" />
-
-        {/* Shape / ASCII toggle + shape selector */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
-            <span
-              onClick={() => onIsAsciiChange(false)}
-              className="kol-helper-8"
-              style={{ color: !isAscii ? 'var(--kol-ctl-led-red)' : 'var(--kol-fg-24)', textTransform: 'uppercase', cursor: 'pointer', lineHeight: 1 }}
-            >shape</span>
-            <span
-              onClick={() => onIsAsciiChange(true)}
-              className="kol-helper-8"
-              style={{ color: isAscii ? 'var(--kol-ctl-led-red)' : 'var(--kol-fg-24)', textTransform: 'uppercase', cursor: 'pointer', lineHeight: 1 }}
-            >ascii</span>
-          </div>
-          {!isAscii ? (
-            <IconSelect value={shape} onChange={onShapeChange} items={SHAPE_ITEMS} columns={5} />
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
-              {ASCII_ITEMS.map(item => (
-                <IconButton
-                  key={item.value}
-                  icon={item.icon}
-                  title={item.value}
-                  active={asciiSet.includes(item.value)}
-                  onClick={() => {
-                    const has = asciiSet.includes(item.value)
-                    onAsciiSetChange(has ? asciiSet.filter(c => c !== item.value) : [...asciiSet, item.value])
-                  }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <Divider className="px-1" />
-
-        {/* Param knobs — conditional on mode */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <CvKnob port="size" moduleId={id} active={sizeConn} signalRef={sizeCvRef} value={cellCount} onChange={onCellCountChange} label="size" direction="vertical" />
-          <CvKnob port="gap" moduleId={id} active={gapConn} signalRef={gapCvRef} value={gap} onChange={onGapChange} label="gap" direction="vertical" />
-          {!isAscii && <CvKnob port="scl" moduleId={id} active={sclConn} signalRef={sclCvRef} value={scale} onChange={onScaleChange} label="scl" direction="vertical" />}
-          <CvKnob port="ctr" moduleId={id} active={ctrConn} signalRef={ctrCvRef} value={contrast} onChange={onContrastChange} label="ctr" direction="vertical" />
-          {(isEngine || mode === 'flow') && <CvKnob port="ang" moduleId={id} active={angConn} signalRef={angCvRef} value={angle} onChange={onAngleChange} label="ang" direction="vertical" />}
-          {!isEngine && !isAscii && mode !== 'halftone' && mode !== 'crosshatch' && <CvKnob port="int" moduleId={id} active={intConn} signalRef={intCvRef} value={intensity} onChange={onIntensityChange} label="mix" direction="vertical" />}
-          {animate && (isEngine || mode === 'halftone' || mode === 'crt' || mode === 'melt') && <CvKnob port="spd" moduleId={id} active={spdConn} signalRef={spdCvRef} value={speed} onChange={onSpeedChange} label="rate" direction="vertical" />}
-          <CvKnob port="blur" moduleId={id} active={blurConn} signalRef={blurCvRef} value={blur} onChange={onBlurChange} label="blr" direction="vertical" />
-        </div>
-
-        {/* Toggles + rate */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: 8 }}>
-          <Toggle value={invert} onChange={onInvertChange} label="inv" size="sm" horizontal />
-          {(isEngine || mode === 'halftone' || mode === 'crt' || mode === 'melt') && <Toggle value={animate} onChange={onAnimateChange} label="ani" size="sm" horizontal />}
-          <Toggle value={fill} onChange={onFillChange} label="fil" size="sm" horizontal />
-        </div>
-
-        <Divider className="px-1" />
-
-        {/* I/O jacks */}
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inSigRef} label="in" />
-          <LabeledJack type="in" port="clr" moduleId={id} active={clrConn} signalRef={clrSigRef} label="clr" />
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkInConn} signalRef={clkInRef} label="clk" />
-          <LabeledJack type="in" port="rst" moduleId={id} active={clkConn} signalRef={clkCvRef} label="rst" />
-          <LabeledJack type="out" port="color" moduleId={id} signalRef={colorOutRef} label="col" />
-          <LabeledJack type="out" port="dns" moduleId={id} signalRef={dnsRef} label="dns" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleDither {...face} jack={JackSocket} words={WORDS} engineModes={ENGINE_MODES} filterModes={FILTER_MODES} shapes={SHAPE_ITEMS} asciiItems={ASCII_ITEMS} />
     </Module>
   )
 }

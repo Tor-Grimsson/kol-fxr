@@ -45,7 +45,7 @@ export default function MenuZoom({ anchor, open, onClose, zoom = 1, onZoom = to,
   }, [open, select])
   const field = (
     <div ref={fieldAt} className="flex shrink-0" data-menu-field data-chosen>
-      <Input variant="kolbox"
+      <Input size="sm"
         aria-label="Zoom"
         className="flex-1"
         value={draft ?? pct}
@@ -63,5 +63,5 @@ export default function MenuZoom({ anchor, open, onClose, zoom = 1, onZoom = to,
       />
     </div>
   )
-  return <Menu variant="kolbox" aria-label="Zoom" anchor={at} open={open} onClose={onClose} groups={[rows, ...groups]} onSelect={(row) => row.run?.()} placement={under ? 'bottom-start' : 'over'} panelClassName="w-[199px]">{field}</Menu>
+  return <Menu aria-label="Zoom" anchor={at} open={open} onClose={onClose} groups={[rows, ...groups]} onSelect={(row) => row.run?.()} placement={under ? 'bottom-start' : 'over'} panelClassName="w-[199px]">{field}</Menu>
 }

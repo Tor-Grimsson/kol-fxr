@@ -11,10 +11,8 @@
        classes — none used by the editor, which carries its own shell rules
        in kol-editor.css). kol-brand-color.css stays: its hue-ramp tokens are
        load-bearing (palette pools resolve them at runtime).
-     - A scoped preflight substitute under .kol-design-editor (the root class
-       index.jsx stamps; the overlay windows' body-portal roots carry it too),
-       declared in layer(base) so it sits exactly where preflight would:
-       below the utilities layer and below every unlayered DS rule.
+     - A scoped preflight substitute under the engine's root class, which
+       kol-theme carries since plan-2026-12-09-fxr-forks-home 3.19 (below).
    ═══════════════════════════════════════════════════════════════════════ */
 
 @layer theme, base, components, utilities;
@@ -49,156 +47,8 @@
  * accent rebind). Binds the neutral DS theme above to the Kolkrabbi brand. */
 @import "@kolkrabbi/kol-framework/kol-brand-color.css";
 
-/* ───── Scoped preflight substitute ─────────────────────────────────────
-   The slices of Tailwind preflight the editor chrome actually leans on,
-   scoped to the lib root. Kept in layer(base) so utilities and DS classes
-   override it exactly as they override real preflight in the app build. */
-@layer base {
-  .kol-design-editor,
-  .kol-design-editor *,
-  .kol-design-editor *::before,
-  .kol-design-editor *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    border: 0 solid;
-  }
-
-  .kol-design-editor {
-    line-height: 1.5;
-    -webkit-text-size-adjust: 100%;
-    tab-size: 4;
-    font-family: var(--kol-font-family-sans, ui-sans-serif, system-ui, sans-serif); /* the theme's sans, not the retired lib build's `--font-sans` (audit D5) */
-    color: var(--kol-surface-on-primary);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .kol-design-editor h1,
-  .kol-design-editor h2,
-  .kol-design-editor h3,
-  .kol-design-editor h4,
-  .kol-design-editor h5,
-  .kol-design-editor h6 {
-    font-size: inherit;
-    font-weight: inherit;
-  }
-
-  .kol-design-editor a {
-    color: inherit;
-    text-decoration: inherit;
-  }
-
-  .kol-design-editor code,
-  .kol-design-editor kbd,
-  .kol-design-editor samp,
-  .kol-design-editor pre {
-    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
-    font-size: 1em;
-  }
-
-  .kol-design-editor ol,
-  .kol-design-editor ul,
-  .kol-design-editor menu {
-    list-style: none;
-  }
-
-  .kol-design-editor img,
-  .kol-design-editor svg,
-  .kol-design-editor video,
-  .kol-design-editor canvas,
-  .kol-design-editor audio,
-  .kol-design-editor iframe {
-    display: block;
-    vertical-align: middle;
-  }
-  .kol-design-editor img,
-  .kol-design-editor video {
-    max-width: 100%;
-    height: auto;
-  }
-
-  .kol-design-editor button,
-  .kol-design-editor input,
-  .kol-design-editor select,
-  .kol-design-editor optgroup,
-  .kol-design-editor textarea {
-    font: inherit;
-    font-feature-settings: inherit;
-    font-variation-settings: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    border-radius: 0;
-    background-color: transparent;
-    opacity: 1;
-  }
-  .kol-design-editor button,
-  .kol-design-editor input:where([type="button"], [type="reset"], [type="submit"]) {
-    appearance: button;
-  }
-  .kol-design-editor textarea {
-    resize: vertical;
-  }
-  .kol-design-editor ::placeholder {
-    opacity: 1;
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════
-   THE EDITOR'S OWN ACCENT (editor-chrome-review, 2026-09-03 — user ruling,
-   relayed through kol-fxr: accent → teal, guides → magenta).
-
-   SCOPED HERE, NOT REBOUND IN THE THEME, and that is the whole point. The DS
-   accent is `--kol-accent-primary`, bound to `--kol-color-yellow-300` in
-   kol-framework's brand sheet and labelled there as the *dominant identity
-   colour* — it is KOLKRABBI'S BRAND. Rebinding it would turn every KOL surface
-   in the estate teal, which is a brand decision and not one this ticket asked
-   for. The user was explicit: *"you dont have any brand control you only
-   control the tickets to ds and assembly of the editor"*. So the editor paints
-   its own accent on its own root and the brand is untouched.
-
-   WHY TEAL, and why the yellow was wrong HERE: the editor runs against his
-   terminal, whose orange/amber band already carries active tabs and warnings —
-   the accent was colliding with meaning that already existed on screen.
-   `#458488` is the Gruvbox aqua already doing work there; `#83A598` is 21 %
-   saturation, which is a foreground and not an accent.
-
-   WHY THE GUIDES ARE A SEPARATE HUE: a guide and a selection must never read
-   as the same thing. Magenta was chosen because it carries no existing meaning
-   on that screen — magenta and purple together account for a few hundred
-   pixels of a 2.46M-pixel sample, all syntax highlighting. The sampled
-   `#BA7799` is anti-aliased text and too dim for a 1px line; canonical
-   `#D3869B` is the brightness a guide wants.
-   ═══════════════════════════════════════════════════════════════════════ */
-.kol-design-editor {
-  --kol-accent-primary: #458488;
-  --kol-accent-primary-strong: #5A9DA1;
-  /* read by kol-component's guide line, which falls back to the accent when a
-     consumer binds nothing */
-  --kol-canvas-guide: #D3869B;
-}
-
-/* THE CANVAS TAKES THE PAGE'S ACCENT, NOT THE TEAL ABOVE (plan-2026-11-18-kolbox-system 28.2, his "why is there blue
-   accent around the canvas?"). Captured on :root, where the theme (and a host's theme variant) sets it, so the value
-   inherits past the teal and past a host's fixed dark scope around the canvas (kolbox's): selection, hover, marquee,
-   pen and every other outline inside the frame follow the theme in all four variants, dark and light. The frame's
-   label ink and its quiet 1px line come from :root too, so they read on the page the canvas sits on. */
-:root {
-  --kol-canvas-accent: var(--kol-accent-primary);
-  --kol-canvas-on-accent: var(--kol-accent-on-primary);
-  --kol-canvas-label: var(--kol-oq-64);
-  --kol-canvas-line: var(--kol-oq-16);
-}
-.kol-design-editor [data-canvas-frame] {
-  --kol-accent-primary: var(--kol-canvas-accent);
-  --kol-accent-on-primary: var(--kol-canvas-on-accent);
-  --kol-accent-primary-strong: var(--kol-canvas-accent);
-}
-
-/* THE RANDOMISER'S GROUND IS BLACK IN EITHER THEME, and a host's drawer trigger floats over it
-   (kol-shell's hamburger, top-right). In the light theme that was dark ink on black — on live fxr
-   too (2026-10-05). While the randomiser is mounted the trigger takes the frozen light ink;
-   opaque, as every glyph is. A selector across packages because the trigger is the host's and
-   the black is ours. */
-:root:has(.kol-editor-randomiser) .kol-shell-drawer-trigger {
-  color: var(--kol-color-absolute-white);
-}
+/* THE ENGINE ROOT'S OWN RULES ARE KOL'S (plan-2026-12-09-fxr-forks-home 3.19, kol-components-organisms.css, the editor's
+   engine): the scoped preflight substitute under .kol-design-editor (in a base layer nested in the theme's, so every KOL
+   rule and utility still out-ranks it), the engine's teal accent and magenta guide, the canvas accent, label and line
+   captured on :root and handed back inside the frame. The drawer trigger's ink over the Randomiser's black had no element
+   left to draw (nothing emits .kol-editor-randomiser) and stands in the retired copy of this file. */

@@ -76,7 +76,9 @@ const pagesFor = () => [
 ].map((p) => ({ hint: 'Page', ...p }))
 
 /* shortcuts: a screen's own keys in keymap's shape (the Type lab's and the Tuner's sheet), in place of the engine keymap */
-function Search({ mode, menus, tools = [], layers = [], shortcuts }) {
+/* search, onOpen: a screen's own useSearch and its opener (Home's, ticket OneSearch): the Files rows are the field's matches,
+   a row opens as the field's row does, and the last row opens the results */
+function Search({ mode, menus, tools = [], layers = [], shortcuts, search, onOpen }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState(TABS[0].value)
@@ -90,7 +92,12 @@ function Search({ mode, menus, tools = [], layers = [], shortcuts }) {
 
   /* read while open only: the editor renders on every edit, and its menus hold every generator preset */
   const rows = open ? allRows({ menus, tools, layers, pages: pagesFor(), files: filesOf(), shortcuts: shortcuts ?? keymap(VIEW[mode] ?? 'home') }) : []
-  const groups = open ? groupsFor(query ? results(rows, query) : suggestions(rows), tab) : []
+  const typed = open && query ? results(rows, query) : []
+  const found = search && query
+    ? [...search.top(query, 8).map(({ item }) => ({ id: `file:${item.id}`, label: item.title, icon: item.folderCard ? 'folder' : 'file', tab: 'files', group: 'Files', run: () => onOpen(item) })),
+      ...typed.filter((r) => r.tab !== 'files'), ...search.allRow(query).map((r) => ({ ...r, group: '' }))]
+    : typed
+  const groups = open ? groupsFor(query ? found : suggestions(rows), tab) : []
   const flat = groups.flatMap((g) => g.rows)
   /* the lit row goes back to the first live row on every query, tab or open, and when the rows change under them */
   const rowsKey = flat.map((r) => r.id).join('\u0000')
@@ -102,7 +109,7 @@ function Search({ mode, menus, tools = [], layers = [], shortcuts }) {
     row.run?.()
   }
   return (
-    <CommandOverlay variant="kolbox" size="md"
+    <CommandOverlay size="md"
       open={open}
       onClose={() => setOpen(false)}
       query={query}
@@ -124,7 +131,7 @@ function EditorSearch({ menus }) {
   return <Search mode="editor" menus={menus} tools={tools} layers={layers} />
 }
 
-export default function ModalSearchHost({ mode, menus, shortcuts }) {
+export default function ModalSearchHost({ mode, menus, shortcuts, search, onOpen }) {
   if (mode === 'editor') return <EditorSearch menus={menus ?? []} />
-  return <Search mode={mode} menus={menus ?? [{ label: 'FXR', groups: [appRows({ mode })] }]} shortcuts={shortcuts} />
+  return <Search mode={mode} menus={menus ?? [{ label: 'FXR', groups: [appRows({ mode })] }]} shortcuts={shortcuts} search={search} onOpen={onOpen} />
 }

@@ -1,37 +1,12 @@
 import { useState } from 'react'
 import { findLayerDeep, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import { eyedrop } from './eyedrop.jsx'
-import { Button, Dropdown, hexToHsva, hsvaToHex, HueStrip, Input, LabeledControl, SBSquare, Slider, SwatchStack, WheelTriangle, WindowPane } from '@kolkrabbi/kol-component'
+import { WindowColor as KolWindowColor } from '@kolkrabbi/kol-component'
 
-/* the window's own hsv (h 0..360, s and v 0..1) on KOL's color math (W31.2 batch 5: kolbox's ColorField helpers moved) */
-const hexToHsv = (hex) => { const c = hexToHsva(hex) ?? { hue: 0, sat: 0, val: 0 }; return { h: c.hue, s: c.sat / 100, v: c.val / 100 } }
-const hsvToHex = ({ h, s, v }) => hsvaToHex({ hue: h, sat: s * 100, val: v * 100 })
-
-/* Color, as the real ColourBody (color/ColourPanel.jsx), on the engine's colour target (useColorTarget: the app's fill
-   and stroke pair, written to the selected layer or the canvas, drags coalesced to one undo step). In its order: the
-   top row (the fill and stroke swatches with the focused one in front, swap and None; the eyedropper; Opacity), the
-   view picker (Hue, Wheel, HSL, RGB), then the view: Hue is the hue strip over the saturation and brightness square,
-   HSL and RGB three slider rows, Wheel the real one's wheel and triangle (ColorWheel, the real WheelMode's writes). */
-const MODES = [{ value: 'hue', label: 'Hue' }, { value: 'wheel', label: 'Wheel' }, { value: 'hsl', label: 'HSL' }, { value: 'rgb', label: 'RGB' }]
-
-const rgbOf = (hex) => { const n = parseInt(hex.replace('#', '').slice(0, 6), 16); return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 } }
-const hexOfRgb = ({ r, g, b }) => '#' + [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('').toUpperCase()
-function hslOf(hex) {
-  const { r, g, b } = rgbOf(hex), R = r / 255, G = g / 255, B = b / 255
-  const max = Math.max(R, G, B), min = Math.min(R, G, B), l = (max + min) / 2, d = max - min
-  if (!d) return { h: 0, s: 0, l: l * 100 }
-  const s = d / (1 - Math.abs(2 * l - 1))
-  const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4
-  return { h: (h * 60 + 360) % 360, s: s * 100, l: l * 100 }
-}
-function hexOfHsl({ h, s, l }) {
-  const S = s / 100, L = l / 100, k = (n) => (n + h / 30) % 12, a = S * Math.min(L, 1 - L)
-  const f = (n) => L - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))
-  return hexOfRgb({ r: f(0) * 255, g: f(8) * 255, b: f(4) * 255 })
-}
-
-/* Opacity at the top row's right: the selected layer's opacity, the canvas fill's, else held here, as the real one */
-function OpacityField() {
+/* Color: KOL's WindowColor (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.16) on the engine's colour target (useColorTarget:
+   the app's fill and stroke pair, written to the selected layer or the canvas, drags coalesced to one undo step).
+   Opacity is the selected layer's, the canvas fill's, else held here; Add style keeps the colour as a style of the file. */
+function useOpacity() {
   const { selectedId, layers, canvasFillOpacity, setCanvasFillOpacity } = useComposeState()
   const isCanvas = selectedId === 'canvas'
   const layer = !isCanvas && selectedId ? findLayerDeep(layers, selectedId) : null
@@ -39,69 +14,16 @@ function OpacityField() {
   const [local, setLocal] = useState(100)
   const value = isCanvas ? Math.round((canvasFillOpacity ?? 1) * 100) : layer ? Math.round((layer.opacity ?? 1) * 100) : local
   const onChange = isCanvas ? (v) => setCanvasFillOpacity(v / 100) : layer ? (v) => edit.setProp('opacity', v / 100) : setLocal
-  return (
-    <label className="ml-auto flex items-center gap-2">
-      <span className="text-help text-oq-64">Opacity</span>
-      <Input variant="kolbox" key={value} aria-label="Opacity" defaultValue={`${value}%`} className="w-16"
-        onBlur={(e) => { const v = Math.round(parseFloat(e.target.value)); if (Number.isFinite(v)) onChange(Math.max(0, Math.min(100, v))); else e.target.value = `${value}%` }}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
-    </label>
-  )
+  return [value, onChange]
 }
-
-const Row = ({ label, value, max, unit = '', onChange }) => (
-  <LabeledControl variant="kolbox" horizontal label={label}><Slider variant="kolbox" className="min-w-0 flex-1" aria-label={label} min={0} max={max} value={Math.round(value)} formatValue={(v) => `${v}${unit}`} onChange={onChange} /></LabeledControl>
-)
 
 export default function WindowColor({ onClose }) {
   const target = useColorTarget({ history: 'coalesce' })
-  /* W7: Add style keeps the color in front as a color style of the file */
   const { saveStyle } = useComposeState()
-  const [mode, setMode] = useState('hue')
-  const hex = target.hex
-  const set = (next) => target.onChange(next.toUpperCase())
-  const hsv = hexToHsv(hex)
+  const [opacity, onOpacity] = useOpacity()
   return (
-    <WindowPane title="Color" name="color" onClose={onClose}>
-      <div className="flex items-center gap-1">
-        <SwatchStack variant="square" fillColor={target.fillHex} strokeColor={target.strokeHex} activePaint={target.activePaint} onPick={target.setActivePaint}
-          onSwap={target.swap} onClear={() => target.onChange(null)} fillLabel="Fill" strokeLabel="Stroke" swapLabel="Swap fill and stroke" clearLabel="None" />
-        <Button variant="kolbox" iconOnly="eyedropper" aria-label="Eyedropper" onClick={eyedrop}/>
-        <OpacityField />
-      </div>
-      <Dropdown variant="kolbox" ariaLabel="Color view" options={MODES} value={mode} onChange={setMode} className="w-full" />
-      {mode === 'hue' && (
-        <div className="flex flex-col gap-3" data-color-view="hue">
-          <HueStrip variant="kolbox" hue={hsv.h} onChange={(h) => set(hsvToHex({ ...hsv, h }))} />
-          <SBSquare variant="kolbox" hue={hsv.h} sat={hsv.s * 100} val={hsv.v * 100} onChange={(sat, val) => set(hsvToHex({ ...hsv, s: sat / 100, v: val / 100 }))} className="rounded-control" />
-        </div>
-      )}
-      {mode === 'wheel' && (
-        <div className="flex flex-col" data-color-view="wheel">
-          <WheelTriangle variant="kolbox" hue={hsv.h} sat={hsv.s * 100} val={hsv.v * 100}
-            onChangeHue={(h) => set(hsvToHex({ ...hsv, h }))}
-            onChangeSV={(s, v) => set(hsvToHex({ h: hsv.h, s: s / 100, v: v / 100 }))} />
-        </div>
-      )}
-      {mode === 'rgb' && (() => {
-        const c = rgbOf(hex)
-        return (
-          <div className="flex flex-col gap-2" data-color-view="rgb">
-            {['r', 'g', 'b'].map((k) => <Row key={k} label={k.toUpperCase()} value={c[k]} max={255} onChange={(v) => set(hexOfRgb({ ...c, [k]: v }))} />)}
-          </div>
-        )
-      })()}
-      {mode === 'hsl' && (() => {
-        const c = hslOf(hex)
-        return (
-          <div className="flex flex-col gap-2" data-color-view="hsl">
-            <Row label="H" value={c.h} max={360} unit="°" onChange={(v) => set(hexOfHsl({ ...c, h: v }))} />
-            <Row label="S" value={c.s} max={100} unit="%" onChange={(v) => set(hexOfHsl({ ...c, s: v }))} />
-            <Row label="L" value={c.l} max={100} unit="%" onChange={(v) => set(hexOfHsl({ ...c, l: v }))} />
-          </div>
-        )
-      })()}
-      {hex && <Button variant="kolbox" className="w-full" onClick={() => saveStyle('color', { color: hex, opacity: 1 })}>Add style</Button>}
-    </WindowPane>
+    <KolWindowColor hex={target.hex} fillHex={target.fillHex} strokeHex={target.strokeHex} activePaint={target.activePaint}
+      onActivePaint={target.setActivePaint} onSwap={target.swap} onChange={target.onChange} onEyedrop={eyedrop}
+      opacity={opacity} onOpacity={onOpacity} onAddStyle={(color) => saveStyle('color', { color, opacity: 1 })} onClose={onClose} />
   )
 }

@@ -1,7 +1,9 @@
 // PerfModule — 4HP 1U, system resource monitor
-// Direct DOM refs — no React re-renders, avoids layout cascade in zoomed rack
+// Direct DOM refs — no React re-renders, avoids layout cascade in zoomed rack. The face is KOL's `ModulePerf`
+// (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.3); the readings and their colours are written here.
 
 import { useEffect, useRef } from 'react'
+import { ModulePerf } from '@kolkrabbi/kol-hardware'
 import { useCasePower } from '../../hooks/useCasePower.jsx'
 import Module from './Module'
 
@@ -35,36 +37,7 @@ export default function PerfModule({ id = 'perf1' }) {
 
   return (
     <Module label="Perf" enabled={true} u={1}>
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        height: '100%', gap: 8,
-      }}>
-        {/* Budget bar */}
-        <div style={{
-          width: 6, height: 48, borderRadius: 2,
-          backgroundColor: 'var(--kol-ctl-hw-well)', border: '1px solid var(--kol-ctl-hw-cap-edge)',
-          position: 'relative', overflow: 'hidden',
-        }}>
-          <div ref={barRef} style={{
-            position: 'absolute', bottom: 0, left: 0, right: 0,
-            height: '0%',
-            backgroundColor: 'var(--kol-ctl-led-green)',
-          }} />
-        </div>
-
-        {/* Stats readout */}
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: 48 }}>
-          <span ref={msRef} className="kol-helper-8" style={{ color: 'var(--kol-ctl-led-green)', lineHeight: 1.2 }}>
-            0.0ms
-          </span>
-          <span ref={fpsRef} className="kol-helper-8 text-fg-48" style={{ lineHeight: 1.2 }}>
-            60fps
-          </span>
-          <span ref={modRef} className="kol-helper-8 text-fg-48" style={{ lineHeight: 1.2 }}>
-            0mod
-          </span>
-        </div>
-      </div>
+      <ModulePerf barRef={barRef} msRef={msRef} fpsRef={fpsRef} modRef={modRef} ms="0.0ms" fps="60fps" mods="0mod" />
     </Module>
   )
 }

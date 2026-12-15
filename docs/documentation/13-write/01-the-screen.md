@@ -20,9 +20,9 @@ related:
   - "[[../01-frame/INDEX|the frame]]"
 sources:
   - src/editor/pages/Write.jsx
-  - src/writer/Writer.jsx
-  - src/writer/EditorChrome.jsx
-  - src/writer/Rich.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx
   - src/editor/ui/RightRail.jsx
 ---
 
@@ -146,9 +146,9 @@ The bare letter works outside a field; `⌥` and the letter works while writing.
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Write.jsx` | The route; sets the client and follows the app's theme |
-| `src/writer/Writer.jsx` | The screen: the menus, the bands and their keys, the right rail, find, save |
-| `src/writer/EditorChrome.jsx` | `LibraryTree` and `mainMenus` (a `{ label, items }` row becomes a submenu); `ToolRow`, `menuItems` and `CommandPalette` are kol-folio's, `FindBar` and `StatusBar` kol-component's |
-| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text's tool row, page and ruler |
-| `src/writer/CodeEditor.jsx` | Code's surface |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | The screen: the menus, the bands and their keys, the right rail, find, save |
+| `node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx` | `LibraryTree` and `mainMenus` (a `{ label, items }` row becomes a submenu); `ToolRow`, `menuItems` and `CommandPalette` are kol-folio's, `FindBar` and `StatusBar` kol-component's |
+| `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text's tool row, page and ruler |
+| `node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx` | Code's surface |
 | `src/editor/ui/RightRail.jsx` | `RightRailTop`: account, Preview, Export |
 | `src/editor/shell/windows/WindowShortcuts.jsx` | The shortcuts sheet |

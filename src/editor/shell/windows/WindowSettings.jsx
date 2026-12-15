@@ -78,12 +78,12 @@ export const PhoneControls = createContext(null)
 const Switch = ({ label, on, onChange, disabled }) => {
   const phone = useContext(PhoneControls)
   if (phone) return <phone.Switch label={label} on={!!on} onChange={onChange} disabled={disabled} />
-  return <span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label={label} checked={!!on} onChange={onChange} disabled={disabled} /></span>
+  return <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={label} checked={!!on} onChange={onChange} disabled={disabled} /></span>
 }
 const Choice = ({ label, options, value, onChange }) => {
   const phone = useContext(PhoneControls)
   if (phone) return <phone.Choice label={label} options={options} value={value} onChange={onChange} />
-  return <Dropdown variant="kolbox" ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
+  return <Dropdown fused={false} ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
 }
 /* a row as KOL's data: a choice hands back the option's own value (a number stays a number) */
 const choice = (label, options, value, set) => ({ id: label, label, type: 'choice', options, value, onChange: (v) => set(options.find((o) => String(o.value) === String(v))?.value ?? v) })
@@ -160,7 +160,7 @@ const WRITE_MARGINS = [['l', 'Left'], ['r', 'Right'], ['t', 'Top'], ['b', 'Botto
 function useWriteSection() {
   const w = useAppSettings().writePage ?? {}
   const put = (patch) => setAppSetting('writePage', { ...w, ...patch })
-  const color = (k, label) => ({ id: label, label, align: 'fill', render: () => <span className="min-w-0 flex-1"><ColorInputRow variant="kolbox" picker={PopoverSolid} clearable label={label} value={w[k] ?? null} resolved={w[k] ?? null} opacity={null} onChange={(v) => put({ [k]: v ? `#${String(v).replace('#', '').toUpperCase()}` : undefined })} /></span> })
+  const color = (k, label) => ({ id: label, label, align: 'fill', render: () => <span className="min-w-0 flex-1"><ColorInputRow variant="joined" picker={PopoverSolid} clearable label={label} value={w[k] ?? null} resolved={w[k] ?? null} opacity={null} onChange={(v) => put({ [k]: v ? `#${String(v).replace('#', '').toUpperCase()}` : undefined })} /></span> })
   return { label: 'Write', rows: [
     color('paper', 'Paper'),
     color('ink', 'Ink'),

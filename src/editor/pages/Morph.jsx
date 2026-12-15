@@ -1,5 +1,5 @@
 import { AppFloatNav } from '@kolkrabbi/kol-shell'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
 import { getAppSettings, isTyping, OutputCanvas, setMediaClient, setSettingsStore, transport, useComposeFile, useComposeState, useLabsBoot } from '../labs/engine.js'
@@ -17,7 +17,7 @@ import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
-import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, NavRow, Slider, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, Slider, StepList, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
    store, presets and stage rule through ../morph/. LeftRail labs picks (the Morph section of the real Labs picker: the
@@ -91,66 +91,6 @@ function MorphTransport({ onTimeline }) {
   )
 }
 
-/* The steps, as the real StepList: a row per step (pressed, it is edited), its remove; a row dragged (pointer events,
-   the real `grab` sort) or moved with Alt+Up and Alt+Down lands where it is dropped, through the store's reorderStep. */
-function StepRows({ steps, editing, onEdit }) {
-  const rows = useRef([])
-  const [drag, setDrag] = useState(null)
-  const swallow = useRef(false)
-  const focusAt = useRef(null)
-  useEffect(() => {
-    if (focusAt.current == null) return
-    rows.current[focusAt.current]?.querySelector('button')?.focus()
-    focusAt.current = null
-  })
-  const down = (i) => (e) => {
-    if (e.button !== 0 || e.target.closest('[data-remove]')) return
-    const y0 = e.clientY
-    const mids = rows.current.slice(0, steps.length).map((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 })
-    let moved = false
-    const move = (ev) => {
-      if (!moved && Math.abs(ev.clientY - y0) < 4) return
-      moved = true
-      setDrag({ i, dy: ev.clientY - y0 })
-    }
-    const up = (ev) => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      setDrag(null)
-      if (!moved) return
-      swallow.current = true
-      setTimeout(() => { swallow.current = false }, 0)
-      const y = mids[i] + ev.clientY - y0
-      const to = mids.reduce((best, m, k) => (Math.abs(m - y) < Math.abs(mids[best] - y) ? k : best), 0)
-      reorderStep(i, to)
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-  }
-  const key = (i) => (e) => {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
-    const to = i + (e.key === 'ArrowUp' ? -1 : 1)
-    if (to < 0 || to >= steps.length) return
-    e.preventDefault()
-    focusAt.current = to
-    reorderStep(i, to)
-  }
-  return steps.map((s, i) => (
-    <div
-      key={i}
-      ref={(el) => { rows.current[i] = el }}
-      data-step-row={i}
-      onPointerDown={down(i)}
-      onKeyDown={key(i)}
-      className={`relative flex touch-none items-center gap-1 select-none ${drag?.i === i ? 'z-10 cursor-grabbing' : 'cursor-grab'}`}
-      style={drag?.i === i ? { transform: `translateY(${drag.dy}px)` } : undefined}
-    >
-      <span className="min-w-0 flex-1"><NavRow size="xs" label={`${i + 1} ${stepLabel(s, i)}`} selected={editing === i} onClick={() => !swallow.current && onEdit(i)} /></span>
-      <span data-remove><Button variant="kolbox" iconOnly="minus" aria-label="Remove step" onClick={() => removeStep(i)}/></span>
-    </div>
-  ))
-}
-
 /* Save, as the real MorphTab's: two steps or more; a morph not yet saved asks its name first ("Name this morph:", the
    real prompt's words and buttons), then the frame's spec with the morph on it goes into the file library; a morph
    opened from a file overwrites it. An edit in progress ends first and the stage rebuilds. */
@@ -181,7 +121,7 @@ function Screen() {
   const { steps, mode, editing } = morph
   const current = morphPresetById(morph.presetId)
   const saving = useSave(morph, endEdit)
-  /* the name, in the one prompt (kol-component's ModalProvider variant="kolbox", through ui/ask.js; W31.2 batch 4) */
+  /* the name, in the one prompt (kol-component's ModalProvider, through ui/ask.js; W31.2 batch 4) */
   useEffect(() => { if (saving.asking) askPrompt({ title: 'Name this morph:' }).then((v) => (v == null ? saving.cancel() : saving.submit(v))) }, [saving.asking]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editTab, setEditTab] = useState('generate')
   useEffect(() => { setEditTab('generate') }, [editing])
@@ -248,7 +188,7 @@ function Screen() {
           variant="labs"
           title={`Step ${editing + 1}`}
           meta={stepLabel(steps[editing] ?? {}, editing)}
-          actions={<Button variant="kolbox" iconOnly="arrow-left" aria-label="Back to Morph" onClick={endEdit}/>}
+          actions={<Button iconOnly="arrow-left" aria-label="Back to Morph" onClick={endEdit}/>}
           tabs={GEN_TABS}
           tab={editTab}
           onTab={setEditTab}
@@ -259,35 +199,37 @@ function Screen() {
       ) : (
         <RightRail variant="labs" title="Morph" meta={morph.fileName} tabs={modeTabs(blocked)} tab={mode} onTab={(v) => !blocked[v] && setMorph({ mode: v })}>
           <LabeledControlSection variant="editor">
-            <LabeledControl variant="kolbox" horizontal label="Type">
-              <Dropdown variant="kolbox" className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
+            <LabeledControl horizontal label="Type">
+              <Dropdown fused={false} className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
             </LabeledControl>
-            <LabeledControl variant="kolbox" horizontal label="Category">
-              <Dropdown variant="kolbox" className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
+            <LabeledControl horizontal label="Category">
+              <Dropdown fused={false} className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
             </LabeledControl>
-            <LabeledControl variant="kolbox" label="Preset">
-              <Dropdown variant="kolbox" className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
+            <LabeledControl label="Preset">
+              <Dropdown fused={false} className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
             </LabeledControl>
           </LabeledControlSection>
-          <LabeledControlSection variant="editor" label="Steps" end={<Button variant="kolbox" iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
-            <StepRows steps={steps} editing={editing} onEdit={editStep} />
+          <LabeledControlSection variant="editor" label="Steps" end={<Button iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
+            {/* the steps, KOL's StepList in the rail's look (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): a press edits a
+                step, a drag or Alt+Up/Down reorders it through the store's reorderStep */}
+            <StepList variant="rail" items={steps.map((s, i) => ({ id: i, label: stepLabel(s, i) }))} activeIndex={editing} onSelect={editStep} onRemove={removeStep} onMove={reorderStep} />
             {steps.length < 2 && <p className="text-help text-oq-64">Two steps or more and the stage plays the morph.</p>}
             {steps.length >= 2 && blocked[mode] && <p className="text-help text-oq-64">{blocked[mode]}</p>}
           </LabeledControlSection>
           <LabeledControlSection variant="editor">
-            <LabeledControl variant="kolbox" horizontal label="Curve"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
-            <LabeledControl variant="kolbox" horizontal label="Cycle"><Dropdown variant="kolbox" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
-            <LabeledControl variant="kolbox" horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
+            <LabeledControl horizontal label="Curve"><Dropdown fused={false} className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
+            <LabeledControl horizontal label="Cycle"><Dropdown fused={false} className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
+            <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
             {mode === 'shape' && (
-              <LabeledControl variant="kolbox" horizontal label="Resolution">
-                <Slider variant="kolbox" className="min-w-0 flex-1" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)} />
+              <LabeledControl horizontal label="Resolution">
+                <Slider variant="minimal" readout="value" className="min-w-0 flex-1" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)} />
               </LabeledControl>
             )}
           </LabeledControlSection>
           {/* a morph needs two steps to save; until then the button is not drawn */}
           {steps.length >= 2 && (
             <LabeledControlSection variant="editor">
-              <Button variant="kolbox" tone="primary" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
+              <Button tone="accent" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
             </LabeledControlSection>
           )}
         </RightRail>

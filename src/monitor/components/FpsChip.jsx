@@ -1,13 +1,3 @@
-// FpsChip — the framerate readout `F` toggles on the rack and the stage (plan 16 W6.2, user 2026-10-24: "see how fxr
-// shows fps on F"): fxr's chip, bottom-right, kol-component's `useFps` (counts only while shown).
-import { useFps } from '@kolkrabbi/kol-component/hooks/canvasViewport'
-
-export default function FpsChip({ show }) {
-  const fps = useFps(show)
-  if (!show) return null
-  return (
-    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2">
-      <span className="rounded border border-oq-08 bg-surface-secondary px-2 py-1 kol-mono-12 text-emphasis tabular-nums">{fps} fps</span>
-    </div>
-  )
-}
+// Seam over @kolkrabbi/kol-component: the framerate chip is KOL's, beside its `useFps` (kol-ds-ui
+// plan-2026-12-09-fxr-forks-home 4.3). `F` toggles it on the rack and the stage (RackViewport).
+export { FpsChip as default } from '@kolkrabbi/kol-component'

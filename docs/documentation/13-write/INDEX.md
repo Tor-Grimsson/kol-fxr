@@ -56,19 +56,19 @@ Write is a document editor with two formats: Text, a word processor page saved a
 
 ### Detail moved from the text
 
-- Entry: `src/editor/pages/Write.jsx` mounts `src/writer/Writer.jsx`, set up with the library as its client (`src/writer/fxrClient.js`).
+- Entry: `src/editor/pages/Write.jsx` mounts `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`, set up with the library as its client (`src/writer/fxrClient.js`).
 
 ### Where things are
 
 | Path | What it holds |
 |---|---|
 | `src/editor/pages/Write.jsx` | The route: sets the client and the theme |
-| `src/writer/Writer.jsx` | The screen: formats, menus, save, convert, the right rail, Markdown's surface |
-| `src/writer/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text: the tool row, the page, views, zoom, ruler, images, fonts |
-| `src/writer/CodeEditor.jsx` | Code: CodeMirror 6 with folding, a minimap and format document |
-| `src/writer/EditorChrome.jsx` | Library rail and `mainMenus`; passes on kol-folio's tool row, More tools and command list, and kol-component's find row and footer |
-| `src/writer/Media.jsx` | The image picker and Markdown's image embeds |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | The screen: formats, menus, save, convert, the right rail, Markdown's surface |
+| `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` (kol-folio's `Rich`, fxr's media, hidden ruler and kept view handed in) | Text: the tool row, the page, views, zoom, ruler, images, fonts |
+| `node_modules/@kolkrabbi/kol-folio/src/CodeEditor.jsx` | Code: CodeMirror 6 with folding, a minimap and format document |
+| `node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx` | Library rail and `mainMenus`; passes on kol-folio's tool row, More tools and command list, and kol-component's find row and footer |
+| `node_modules/@kolkrabbi/kol-folio/src/Media.jsx` | The image picker and Markdown's image embeds |
 | `src/writer/fxrClient.js` | A document as a library file; the image buckets |
-| `src/writer/settings.js` | Per viewer settings in this browser |
+| `node_modules/@kolkrabbi/kol-folio/src/settings.js` | Per viewer settings in this browser |
 | `src/writer/route.jsx` | The writer's routes on fxr's hash |
-| `src/writer/writer.css` | The one styleset Text's page and Markdown's preview share |
+| `node_modules/@kolkrabbi/kol-folio/kol-folio.css` | The one styleset Text's page and Markdown's preview share |

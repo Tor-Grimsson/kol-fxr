@@ -5,57 +5,20 @@ import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar, color } from '../../hooks/signals'
+import { ModuleSMX3 } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import Knob from '../parametric/Knob'
-import Divider from '@kolkrabbi/kol-component/atoms/Divider'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 function clamp01(n) { return n < 0 ? 0 : n > 100 ? 100 : n }
 
-function SMX3Panel({ k11, k12, k13, k21, k22, k23, k31, k32, k33, enabled, onToggle, onK11, onK12, onK13, onK21, onK22, onK23, onK31, onK32, onK33, id, aConnected, aRef, bConnected, bRef, cConnected, cRef, rOutRef, gOutRef, bOutRef, colorOutRef }) {
-  const knobStyle = { display: 'flex', justifyContent: 'center', gap: 2 }
+const WORDS = { a: 'a', b: 'b', c: 'c', ra: 'Ra', rb: 'Rb', rc: 'Rc', ga: 'Ga', gb: 'Gb', gc: 'Gc', ba: 'Ba', bb: 'Bb', bc: 'Bc', r: 'r', g: 'g', bOut: 'b', clr: 'clr' }
 
+/* the face is KOL's `ModuleSMX3` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function SMX3Panel({ enabled, onToggle, ...face }) {
   return (
     <Module label="SMX-3" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-
-        {/* Inputs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="a" moduleId={id} active={aConnected} signalRef={aRef} label="a" />
-          <LabeledJack type="in" port="b" moduleId={id} active={bConnected} signalRef={bRef} label="b" />
-          <LabeledJack type="in" port="c" moduleId={id} active={cConnected} signalRef={cRef} label="c" />
-        </div>
-
-        {/* 3x3 knob matrix */}
-        <div style={knobStyle}>
-          <Knob value={k11} onChange={onK11} label="Ra" />
-          <Knob value={k12} onChange={onK12} label="Rb" />
-          <Knob value={k13} onChange={onK13} label="Rc" />
-        </div>
-        <div style={knobStyle}>
-          <Knob value={k21} onChange={onK21} label="Ga" />
-          <Knob value={k22} onChange={onK22} label="Gb" />
-          <Knob value={k23} onChange={onK23} label="Gc" />
-        </div>
-        <div style={knobStyle}>
-          <Knob value={k31} onChange={onK31} label="Ba" />
-          <Knob value={k32} onChange={onK32} label="Bb" />
-          <Knob value={k33} onChange={onK33} label="Bc" />
-        </div>
-
-        {/* Outputs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <LabeledJack type="out" port="r" moduleId={id} signalRef={rOutRef} label="r" />
-          <LabeledJack type="out" port="g" moduleId={id} signalRef={gOutRef} label="g" />
-          <LabeledJack type="out" port="b" moduleId={id} signalRef={bOutRef} label="b" />
-          <Divider variant="vertical" height="fill" className="py-1.5" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={colorOutRef} label="clr" />
-        </div>
-      </div>
+      <ModuleSMX3 {...face} jack={JackSocket} words={WORDS} />
     </Module>
   )
 }

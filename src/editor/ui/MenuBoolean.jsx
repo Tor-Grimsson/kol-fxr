@@ -13,7 +13,7 @@ export const BOOLEAN_OPS = [
 
 export default function MenuBoolean({ anchor, open, onClose, value = 'unite', onChange, disabled = false }) {
   return (
-    <Menu variant="kolbox"
+    <Menu
       aria-label="Boolean"
       anchor={anchor}
       open={open}

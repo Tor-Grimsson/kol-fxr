@@ -18,19 +18,19 @@ const opts = (options) => options.map((o) => (typeof o === 'object' && o !== nul
 
 /* a select whose options carry numbers hands the number back, not its text */
 export function ParamSelect({ value, options, onChange, className = 'min-w-0 flex-1' }) {
-  return <Dropdown variant="kolbox" value={String(value)} options={opts(options)} className={className} onChange={(v) => onChange(options.find((o) => String(o?.value ?? o) === v)?.value ?? v)} />
+  return <Dropdown fused={false} value={String(value)} options={opts(options)} className={className} onChange={(v) => onChange(options.find((o) => String(o?.value ?? o) === v)?.value ?? v)} />
 }
 
 const OFF_ON = [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]
 /* the real Off/On pair: a two-tab track */
 export function OffOn({ on, onChange }) {
-  return <TabsRow variant="kolbox" className="w-full" tabs={OFF_ON} value={on ? 'on' : 'off'} onChange={(v) => onChange(v === 'on')} />
+  return <TabsRow variant="track" className="w-full" tabs={OFF_ON} value={on ? 'on' : 'off'} onChange={(v) => onChange(v === 'on')} />
 }
 
 /* a text box that commits on Enter or blur (an expression, a seed) */
 export function CommitInput({ value, onCommit, lead, ...rest }) {
   return (
-    <Input variant="kolbox"
+    <Input size="sm"
       prefix={lead}
       className="min-w-0 flex-1"
       value={String(value)}
@@ -70,7 +70,7 @@ export function BindDot({ param, layer, setProp }) {
   ]
   /* the dot and its menu are KOL's ParamBindDot (plan 90 2.1); the binding stays here */
   return (
-    <ParamBindDot variant="kolbox" bound={bound} label={param.label ?? param.key} minWidth={220}
+    <ParamBindDot align="start" bound={bound} label={param.label ?? param.key} minWidth={220}
       tooltip={bound ? `Modulated (${mode}) — shape it in the Animation tab` : 'Modulate'}
       items={entries.map((e) => ({ label: e.label, checked: mode === e.value, onClick: () => pick(e.value) }))} />
   )
@@ -97,10 +97,10 @@ function RangeRow({ param: p, layer, setProp, wide }) {
     setProp(p.key, { bind: 'mod', source: 'expr', transform: { ...(bound ? raw.transform : {}), expr: s, range } })
   }
   return (
-    <LabeledControl variant="kolbox" horizontal label={mixedLabel(p.label, mixed)} labelWidth={wide ? 160 : undefined}>
+    <LabeledControl horizontal label={mixedLabel(p.label, mixed)} labelWidth={wide ? 160 : undefined}>
       {bound
         ? <CommitInput value={shown} onCommit={commit} aria-label={p.label} />
-        : <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" value={dec ? Number(num.toFixed(dec)) : num} min={p.min} max={p.max} step={p.step ?? 1} aria-label={p.label} onChange={(v) => setProp(p.key, v)} />}
+        : <Slider variant="minimal" readout="input" className="min-w-0 flex-1" value={dec ? Number(num.toFixed(dec)) : num} min={p.min} max={p.max} step={p.step ?? 1} aria-label={p.label} onChange={(v) => setProp(p.key, v)} />}
       {p.animatable !== false && <BindDot param={p} layer={layer} setProp={setProp} />}
     </LabeledControl>
   )
@@ -113,30 +113,30 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
   const value = raw === undefined ? p.default : raw
   if (p.type === 'color') {
     return (
-      <LabeledControl variant="kolbox" horizontal label={label} labelWidth={wide ? 160 : undefined}>
-        <ColorInputRow variant="kolbox" picker={PopoverSolid} label={p.label} value={value} resolved={resolveColor(value, palette) ?? undefined} onChange={(v) => setProp(p.key, v)} />
+      <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}>
+        <ColorInputRow variant="joined" picker={PopoverSolid} label={p.label} value={value} resolved={resolveColor(value, palette) ?? undefined} onChange={(v) => setProp(p.key, v)} />
       </LabeledControl>
     )
   }
   if (p.type === 'range') return <RangeRow param={p} layer={layer} setProp={setProp} wide={wide} />
   if (p.type === 'select') {
-    return <LabeledControl variant="kolbox" horizontal label={label} labelWidth={wide ? 160 : undefined}><ParamSelect value={value} options={p.options ?? []} onChange={(v) => setProp(p.key, p.numeric ? Number(v) : v)} /></LabeledControl>
+    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><ParamSelect value={value} options={p.options ?? []} onChange={(v) => setProp(p.key, p.numeric ? Number(v) : v)} /></LabeledControl>
   }
   if (p.type === 'segmented') {
-    return <LabeledControl variant="kolbox" horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="kolbox" className="w-full" tabs={opts(p.options ?? [])} value={String(value)} onChange={(v) => setProp(p.key, (p.options ?? []).find((o) => String(o?.value ?? o) === v)?.value ?? v)} /></LabeledControl>
+    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="track" className="w-full" tabs={opts(p.options ?? [])} value={String(value)} onChange={(v) => setProp(p.key, (p.options ?? []).find((o) => String(o?.value ?? o) === v)?.value ?? v)} /></LabeledControl>
   }
   if (p.type === 'toggle') {
     if (p.labels) {
       const [off, on] = p.labels
-      return <LabeledControl variant="kolbox" horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="kolbox" className="w-full" tabs={[{ value: 'off', label: off }, { value: 'on', label: on }]} value={value ? 'on' : 'off'} onChange={(v) => setProp(p.key, v === 'on')} /></LabeledControl>
+      return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="track" className="w-full" tabs={[{ value: 'off', label: off }, { value: 'on', label: on }]} value={value ? 'on' : 'off'} onChange={(v) => setProp(p.key, v === 'on')} /></LabeledControl>
     }
-    return <LabeledControl variant="kolbox" horizontal label={label} labelWidth={wide ? 160 : undefined}><span className="flex flex-1 justify-end"><ToggleSwitch variant="kolbox" aria-label={p.label} checked={!!value} onChange={(v) => setProp(p.key, v)} /></span></LabeledControl>
+    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={p.label} checked={!!value} onChange={(v) => setProp(p.key, v)} /></span></LabeledControl>
   }
   if (p.type === 'text') {
     /* multi-line: ui/Textarea */
     return (
-      <LabeledControl variant="kolbox" label={label}>
-        <Textarea variant="kolbox"
+      <LabeledControl label={label}>
+        <Textarea
           rows={p.rows ?? 2}
           aria-label={p.label}
           value={value ?? ''}
@@ -153,7 +153,7 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
 function Collapsible({ title, children }) {
   const [open, setOpen] = useState(false)
   return (
-    <LabeledControlSection variant="editor" label={title} end={<Button variant="kolbox" iconOnly={open ? 'chevron-down' : 'chevron-right'} aria-label={open ? `Collapse ${title}` : `Expand ${title}`} onClick={() => setOpen(!open)}/>}>
+    <LabeledControlSection variant="editor" label={title} end={<Button iconOnly={open ? 'chevron-down' : 'chevron-right'} aria-label={open ? `Collapse ${title}` : `Expand ${title}`} onClick={() => setOpen(!open)}/>}>
       {open && children}
     </LabeledControlSection>
   )
@@ -215,7 +215,7 @@ export function ModulateList({ schema, layer, setProp }) {
       {params.map((p) => {
         const mode = modeOf(layer[p.key])
         const options = [{ value: 'off', label: 'Off' }, ...MOTIONS.map(({ value, label }) => ({ value, label })), ...(mode === 'custom' ? [{ value: 'custom', label: 'Custom' }] : [])]
-        return <LabeledControl variant="kolbox" horizontal key={p.key} label={p.label}><Dropdown variant="kolbox" className="min-w-0 flex-1" value={mode} options={options} onChange={(m) => m !== 'custom' && pick(p, m)} /></LabeledControl>
+        return <LabeledControl horizontal key={p.key} label={p.label}><Dropdown fused={false} className="min-w-0 flex-1" value={mode} options={options} onChange={(m) => m !== 'custom' && pick(p, m)} /></LabeledControl>
       })}
     </LabeledControlSection>
   )
@@ -246,13 +246,13 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
   const unbind = (k) => setProp(k, isBinding(layer[k]) ? layer[k].transform?.base ?? now(k) : now(k))
   const next = best.find((k) => !bound(k)) ?? order.find((k) => !bound(k))
   return (
-    <LabeledControlSection variant="editor" label="Inputs" end={next && <Button variant="kolbox" iconOnly="plus" aria-label="Add input" onClick={() => bind(next, 'mouseX')}/>}>
+    <LabeledControlSection variant="editor" label="Inputs" end={next && <Button iconOnly="plus" aria-label="Add input" onClick={() => bind(next, 'mouseX')}/>}>
       {order.filter(bound).map((k) => (
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           key={k}
-          first={<Dropdown variant="kolbox" className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
+          first={<Dropdown fused={false} className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
           second={(
-            <Dropdown variant="kolbox"
+            <Dropdown fused={false}
               className="min-w-0 flex-1"
               value={k}
               options={order.map((x) => ({ value: x, label: byKey.get(x).label + (best.includes(x) ? ' ★' : '') }))}
@@ -272,7 +272,7 @@ export function AboutButton({ about }) {
   if (!about) return null
   return (
     <>
-      <Button variant="kolbox" iconOnly="info" aria-label="About this preset" popoverTarget={id}/>
+      <Button iconOnly="info" aria-label="About this preset" popoverTarget={id}/>
       <div id={id} popover="auto" className="m-auto w-80 rounded-modal bg-surface-primary p-4 text-label text-surface-on-primary">
         <p className="text-help text-oq-64">{[about.kind, about.engine, about.dimension].filter(Boolean).join(', ')}</p>
         {about.basis && <p className="mt-2 text-help">{about.basis}</p>}
@@ -290,7 +290,7 @@ export function RollScopes({ scopes, onRoll, onReset, extra = null }) {
   return (
     <ButtonGroup layout="grid" data-roll-scopes>
       {scopes.map((s) => (
-        <Button variant="kolbox" key={s.id} tone="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => (e.altKey ? onReset(s) : onRoll(s))}>
+        <Button key={s.id} tone="primary" className="min-w-0 pr-1 pl-1" onClick={(e) => (e.altKey ? onReset(s) : onRoll(s))}>
           <span className="truncate">{s.label}</span>
         </Button>
       ))}
@@ -346,25 +346,25 @@ function ModulationEditor({ layer, param, setProp }) {
   const num = (v, fallback) => { const n = Number(v); return Number.isFinite(n) ? n : fallback }
   const exprStr = tr.expr ?? 'wave(t)'
   const slider = (label, min, max, step, v, key) => (
-    <LabeledControl variant="kolbox" horizontal label={label}>
-      <Slider variant="kolbox" readout="input" className="min-w-0 flex-1" min={min} max={max} step={step} value={v} aria-label={label} formatValue={(x) => x.toFixed(2)} onChange={(x) => patchTransform({ [key]: x })} />
+    <LabeledControl horizontal label={label}>
+      <Slider variant="minimal" readout="input" className="min-w-0 flex-1" min={min} max={max} step={step} value={v} aria-label={label} formatValue={(x) => x.toFixed(2)} onChange={(x) => patchTransform({ [key]: x })} />
     </LabeledControl>
   )
   return (
     <>
-      <LabeledControl variant="kolbox" horizontal label="Range">
+      <LabeledControl horizontal label="Range">
         <CommitInput value={range[0]} aria-label="Range from" onCommit={(s) => patchTransform({ range: [num(s, range[0]), range[1]] })} />
         <span className="shrink-0 text-meta text-oq-64">to</span>
         <CommitInput value={range[1]} aria-label="Range to" onCommit={(s) => patchTransform({ range: [range[0], num(s, range[1])] })} />
       </LabeledControl>
-      <LabeledControl variant="kolbox" horizontal label="Invert"><OffOn on={!!tr.invert} onChange={(v) => patchTransform({ invert: v })} /></LabeledControl>
+      <LabeledControl horizontal label="Invert"><OffOn on={!!tr.invert} onChange={(v) => patchTransform({ invert: v })} /></LabeledControl>
       {slider('Smooth', 0, 0.95, 0.05, tr.smooth ?? 0, 'smooth')}
       {slider('Curve', 0.25, 4, 0.05, tr.curve ?? 1, 'curve')}
       {source.startsWith('lfo-') && slider('Rate', 0.25, 16, 0.25, tr.rate ?? 1, 'rate')}
       {source.startsWith('lfo-') && slider('Phase', 0, 1, 0.01, tr.phase ?? 0, 'phase')}
       {source === 'expr' && (
         <>
-          <LabeledControl variant="kolbox" horizontal label="Expression">
+          <LabeledControl horizontal label="Expression">
             <CommitInput value={exprStr} aria-label="Expression" onCommit={(s) => patchTransform({ expr: s })} />
           </LabeledControl>
           <ExprPlot expr={exprStr} />
@@ -377,15 +377,15 @@ function ModulationEditor({ layer, param, setProp }) {
         </>
       )}
       {source === 'midi' && (
-        <LabeledControl variant="kolbox" horizontal label={tr.cc != null ? `MIDI, CC ${tr.cc}` : 'MIDI, no CC yet'}>
-          <Button variant="kolbox" tone="secondary" onClick={async () => { setLearning(true); const cc = await learnCC(); setLearning(false); if (cc != null) patchTransform({ cc }) }}>
+        <LabeledControl horizontal label={tr.cc != null ? `MIDI, CC ${tr.cc}` : 'MIDI, no CC yet'}>
+          <Button tone="primary" onClick={async () => { setLearning(true); const cc = await learnCC(); setLearning(false); if (cc != null) patchTransform({ cc }) }}>
             {learning ? 'Move a knob…' : 'Learn'}
           </Button>
         </LabeledControl>
       )}
       {isGamepadSource(source) && (
-        <LabeledControl variant="kolbox" horizontal label={getSource(source) ? sourceLabel(source) : 'Gamepad'}>
-          <Button variant="kolbox" tone="secondary" onClick={async () => { setPadLearning(true); const id = await learnGamepad(); setPadLearning(false); if (id) setProp(param.key, { ...value, source: id }) }}>
+        <LabeledControl horizontal label={getSource(source) ? sourceLabel(source) : 'Gamepad'}>
+          <Button tone="primary" onClick={async () => { setPadLearning(true); const id = await learnGamepad(); setPadLearning(false); if (id) setProp(param.key, { ...value, source: id }) }}>
             {padLearning ? 'Move a control…' : 'Learn'}
           </Button>
         </LabeledControl>

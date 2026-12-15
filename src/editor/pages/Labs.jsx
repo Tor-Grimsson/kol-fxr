@@ -49,7 +49,7 @@ function GlyphChips({ layer }) {
   return (
     <div className="flex flex-wrap items-center gap-1">
       {presetsInSub('paratype', 'Glyphs').map((p) => (
-        <Button variant="kolbox" key={p.id} tone={p.id === layer.presetId ? 'primary' : 'secondary'} onClick={() => p.id !== layer.presetId && setOnly(layer.type, presetLayerPatch(p, layer.loopGroup))}>{p.label}</Button>
+        <Button key={p.id} tone={p.id === layer.presetId ? 'primary' : 'secondary'} onClick={() => p.id !== layer.presetId && setOnly(layer.type, presetLayerPatch(p, layer.loopGroup))}>{p.label}</Button>
       ))}
     </div>
   )

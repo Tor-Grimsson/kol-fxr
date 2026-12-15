@@ -35,16 +35,16 @@ export default function DevType() {
   return (
     <div className="flex h-full min-h-0" data-dev-type>
       <div className="flex w-72 shrink-0 flex-col gap-2 overflow-y-auto p-4">
-        <LabeledControl variant="kolbox" horizontal label="text">
-          <Input variant="kolbox" aria-label="text" value={project.text} onChange={(e) => setProject((p) => ({ ...p, text: e.target.value }))} className="min-w-0 flex-1" />
+        <LabeledControl horizontal label="text">
+          <Input size="sm" aria-label="text" value={project.text} onChange={(e) => setProject((p) => ({ ...p, text: e.target.value }))} className="min-w-0 flex-1" />
         </LabeledControl>
         {Object.entries(PARAMS).map(([k, d]) => (
-          <LabeledControl key={k} variant="kolbox" horizontal label={d.label}>
-            <Input variant="kolbox" type="number" aria-label={d.label} data-param={k} min={d.min} max={d.max} step={d.step || 1} value={project.params[k]}
+          <LabeledControl key={k} horizontal label={d.label}>
+            <Input size="sm" type="number" aria-label={d.label} data-param={k} min={d.min} max={d.max} step={d.step || 1} value={project.params[k]}
               onChange={(e) => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) setParam(k, n) }} className="min-w-0 flex-1" />
           </LabeledControl>
         ))}
-        <Button variant="kolbox" pressed={playing} aria-pressed={playing} onClick={() => setPlaying((p) => !p)} data-play>{playing ? 'Pause' : 'Play'}</Button>
+        <Button pressed={playing} aria-pressed={playing} onClick={() => setPlaying((p) => !p)} data-play>{playing ? 'Pause' : 'Play'}</Button>
       </div>
       <div className="relative min-w-0 flex-1 bg-(--kol-kolbox-canvas)">
         <Canvas layout={layout} params={params} view={LAYERS} tool="select" mode="generate" caret={0} edited={-1} sel={null}

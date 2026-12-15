@@ -244,7 +244,7 @@ export default function LayersList({ iconFor }) {
       {list}
       {picked.length >= 2 && (
         <div className="relative mt-3 pt-3 before:absolute before:-inset-x-4 before:top-0 before:h-px before:bg-ui-line">
-          <Button variant="kolbox" iconLeft="layers" onClick={() => groupLayers(picked)}>Group {picked.length}</Button>
+          <Button iconLeft="layers" onClick={() => groupLayers(picked)}>Group {picked.length}</Button>
         </div>
       )}
     </div>

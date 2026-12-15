@@ -1,40 +1,18 @@
 // MultModule — dual 1:4 passive signal splitter
 // 8HP 1U. Two rows: in→4 out. Second input normalled from first.
 
-import { useState, useRef } from 'react'
+import { useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import Module from '../utility/Module'
-import { ModuleControls } from '../utility/ModuleLayout'
-import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import { ModuleMult } from '@kolkrabbi/kol-hardware'
+import { KIT } from './kit'
 
-function MultPanel({ enabled, onToggle, id, in1Connected, in2Connected, in1Ref, in2Ref, out1aRef, out1bRef, out1cRef, out1dRef, out2aRef, out2bRef, out2cRef, out2dRef }) {
-  const rowStyle = { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }
-
+function MultPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Mult" enabled={enabled} onToggle={onToggle} u={1}>
-      <div style={{
-        display: 'flex', alignItems: 'center',
-        justifyContent: 'center', height: '100%',
-      }}>
-        <ModuleControls>
-          <JackSocket type="in" port="in1" moduleId={id} active={in1Connected} signalRef={in1Ref} />
-          <div style={rowStyle}>
-            <JackSocket type="out" port="1a" moduleId={id} signalRef={out1aRef} />
-            <JackSocket type="out" port="1b" moduleId={id} signalRef={out1bRef} />
-            <JackSocket type="out" port="1c" moduleId={id} signalRef={out1cRef} />
-            <JackSocket type="out" port="1d" moduleId={id} signalRef={out1dRef} />
-          </div>
-          <JackSocket type="in" port="in2" moduleId={id} active={in2Connected} signalRef={in2Ref} />
-          <div style={rowStyle}>
-            <JackSocket type="out" port="2a" moduleId={id} signalRef={out2aRef} />
-            <JackSocket type="out" port="2b" moduleId={id} signalRef={out2bRef} />
-            <JackSocket type="out" port="2c" moduleId={id} signalRef={out2cRef} />
-            <JackSocket type="out" port="2d" moduleId={id} signalRef={out2dRef} />
-          </div>
-        </ModuleControls>
-      </div>
+      <ModuleMult {...face} {...KIT} />
     </Module>
   )
 }

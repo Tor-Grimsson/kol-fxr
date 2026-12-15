@@ -19,7 +19,7 @@ export default function LibraryPicker({ onPick, onClose }) {
   const names = lib ? lib.names.filter((n) => n.includes(find)) : []
   return (
     <WindowPane title="Library" name="tune-library" onClose={onClose}>
-      <Input variant="kolbox" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input size="sm" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
       {failed ? <p className="text-help text-oq-64">The library could not be read.</p>
         : !lib ? <p className="text-help text-oq-64">Loading…</p>
           : (
@@ -27,7 +27,7 @@ export default function LibraryPicker({ onPick, onClose }) {
               {names.map((n) => (
                 <MediaTile variant="pick" key={n} onClick={() => onPick(markOf(lib, n))} name={n}
                   preview={(
-                    <span data-theme="light" data-theme-variant="kolbox" className="flex size-full bg-(--color-construction-ground) p-2">
+                    <span data-theme="light" data-theme-variant="kolbox" className="flex size-full bg-(--kol-construction-ground) p-2">
                       <img src={tileSrc(lib.svg[n])} alt="" loading="lazy" className="block h-full w-full object-contain" />
                     </span>
                   )} />

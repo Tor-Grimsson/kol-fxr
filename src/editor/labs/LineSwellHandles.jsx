@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { OverlayLineSwell } from '@kolkrabbi/kol-component'
 import { drawForm } from '../../generate/lineSwell/index.js'
 
 /* LINE SWELL'S DRAG HANDLES IN LABS (plan 76 4.3, the ticket: "A drag is not written back to the controls on the canvas;
@@ -10,6 +11,7 @@ import { drawForm } from '../../generate/lineSwell/index.js'
    The Editor (plan 77 5.1) draws the same handles over a layer's Line Swell effect row while the row's settings are
    open: `target` is then the layer's element on the canvas, whose box the row's board fills the same way
    (generate/lineSwell/index.js `place`), and `data-layer-id` lets the settings window hold through the press.
+   The dots are KOL's `OverlayLineSwell` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
    ponytail: the box is read unrotated, so a rotated layer's handles sit off the turned drawing. */
 const round2 = (v) => Math.round(v * 100) / 100
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -66,28 +68,27 @@ export default function LineSwellHandles({ layerId, form, values, onValues, targ
   }
   if (!handles.length) return null
 
-  return handles.map((h) => {
-    const p = drag?.id === h.id && drag.pointer ? drag.pointer : at(h.x, h.y)
-    return (
-      <span key={h.id} data-line-swell-handle={h.id} data-layer-id={layerId} role="slider" aria-label={h.id} tabIndex={-1}
-        className="fixed z-30 size-3 -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none rounded-full bg-accent-primary shadow active:cursor-grabbing"
-        style={{ left: p.left, top: p.top }}
-        onPointerDown={(e) => {
-          e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId)
-          held.current = v
-          if (h.gradient) pts.current = { a: [g.x0, g.y0], b: [g.x1, g.y1] }
-          setDrag({ id: h.id, patch: {}, pointer: null })
-        }}
-        onPointerMove={(e) => {
-          if (drag?.id !== h.id) return
-          const patch = h.move(board(e))
-          setDrag((d) => ({ ...d, patch: { ...d.patch, ...patch }, pointer: { left: e.clientX, top: e.clientY } }))
-        }}
-        onPointerUp={() => {
-          if (drag?.id !== h.id) return
-          if (Object.keys(drag.patch).length) onValues({ ...values, ...drag.patch })
-          setDrag(null); pts.current = null; held.current = null
-        }} />
-    )
-  })
+  const byId = (id) => handles.find((h) => h.id === id)
+  return (
+    <OverlayLineSwell
+      layerId={layerId}
+      handles={handles.map((h) => ({ id: h.id, ...(drag?.id === h.id && drag.pointer ? drag.pointer : at(h.x, h.y)) }))}
+      onPointerDown={(id, e) => {
+        e.preventDefault(); e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId)
+        held.current = v
+        if (byId(id).gradient) pts.current = { a: [g.x0, g.y0], b: [g.x1, g.y1] }
+        setDrag({ id, patch: {}, pointer: null })
+      }}
+      onPointerMove={(id, e) => {
+        if (drag?.id !== id) return
+        const patch = byId(id).move(board(e))
+        setDrag((d) => ({ ...d, patch: { ...d.patch, ...patch }, pointer: { left: e.clientX, top: e.clientY } }))
+      }}
+      onPointerUp={(id) => {
+        if (drag?.id !== id) return
+        if (Object.keys(drag.patch).length) onValues({ ...values, ...drag.patch })
+        setDrag(null); pts.current = null; held.current = null
+      }}
+    />
+  )
 }

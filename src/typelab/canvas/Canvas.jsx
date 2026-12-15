@@ -10,10 +10,9 @@ import { letterNib } from '../engine/index.js'
 import { nibAt } from '../edit.js'
 import { accent, ANCHOR, KNOB, MARK_FILL, diamond } from './ink.js'
 import { NAME, NAME_FILL } from './names.js'
-import { Anchor, Dimension, Form, FrameLine, Guide } from '../../construction/index.jsx'
+import { ConstructionAnchor as Anchor, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide } from '@kolkrabbi/kol-component'
 import { contourToD } from '../engine/index.js'
 import { isOpen, openD } from '../glyph.js'
-import { LetterCard } from './Cards.jsx'
 
 const LINES = [
   ['ascender', 'Ascender'], ['capHeight', 'Cap height'], ['xHeight', 'x-height'],
@@ -179,10 +178,10 @@ export default function Canvas({
           {/* plan 73 5.1: the grid's lines are Frame lines, the style's one grey, the minor at a quarter of it and the major
               at three quarters (its two levels kept) */}
           <pattern id="typelab-grid-minor" width="50" height="50" patternUnits="userSpaceOnUse">
-            <path d="M50 0L0 0 0 50" fill="none" stroke="var(--color-construction-line)" strokeOpacity={0.25} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path d="M50 0L0 0 0 50" fill="none" stroke="var(--kol-construction-line)" strokeOpacity={0.25} strokeWidth="1" vectorEffect="non-scaling-stroke" />
           </pattern>
           <pattern id="typelab-grid-major" width="250" height="250" patternUnits="userSpaceOnUse">
-            <path d="M250 0L0 0 0 250" fill="none" stroke="var(--color-construction-line)" strokeOpacity={0.75} strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <path d="M250 0L0 0 0 250" fill="none" stroke="var(--kol-construction-line)" strokeOpacity={0.75} strokeWidth="1" vectorEffect="non-scaling-stroke" />
           </pattern>
         </defs>
 
@@ -201,8 +200,8 @@ export default function Canvas({
               {ghosts[it.ch]?.map((d, gi) => <path key={`g${gi}`} d={d} data-ghost={it.ch} fill="currentColor" fillOpacity={0.16} pointerEvents="none" />)}
               {it.kind === 'glyph' && <Form data-glyph={it.ch} d={formD(it)} pointerEvents="none"
                 {...(!view.fill && { fill: 'none' })} fillOpacity={view.skeleton || view.handles || view.sections || mode !== 'generate' && it.i === edited ? 0.24 : 1}
-                stroke={view.outline ? 'var(--color-construction-form)' : 'none'} strokeOpacity={0.72} strokeWidth="1" vectorEffect="non-scaling-stroke" />}
-              {it.kind === 'glyph' && it.glyph.contours.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--color-construction-form)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
+                stroke={view.outline ? 'var(--kol-construction-form)' : 'none'} strokeOpacity={0.72} strokeWidth="1" vectorEffect="non-scaling-stroke" />}
+              {it.kind === 'glyph' && it.glyph.contours.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--kol-construction-form)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
               {it.kind === 'box' && <FrameLine data-box d={`M${params.sidebearing} 0H${it.advance - params.sidebearing}V${params.xHeight}H${params.sidebearing}Z`} />}
             </g>
           ))}
@@ -367,7 +366,7 @@ export default function Canvas({
                    picked point; a corner knot is drawn square, a smooth one round (plan 73, the lab's only sign of which is
                    which), and a double-click turns a corner smooth and back */
                 return <Anchor key={j} data-knot-handle={`${s}-${j}`} data-knot-type={k.type} data-on={on || undefined} x={x} y={y} corner={k.type === 'corner'}
-                  {...(on && { fill: 'var(--color-construction-guide)' })}
+                  {...(on && { fill: 'var(--kol-construction-guide)' })}
                   onPointerDown={press} onDoubleClick={() => onKnotType(s, j, k.type === 'corner' ? 'g4' : 'corner')} />
               })}
             </g>
@@ -413,11 +412,6 @@ export default function Canvas({
           </line>
         })()}
       </svg>
-      {/* the picked letter's card under its dimensions (plan 83): name, code point, side bearings, width */}
-      {view.metrics && ed && !specFull && (() => {
-        const [x, yd] = S(ed.x, ed.y + params.descender)
-        return <div className="pointer-events-none absolute" style={{ left: x, top: yd + 32 }}><LetterCard ch={ed.ch} lsb={ed.glyph.lsb} rsb={ed.glyph.rsb} width={ed.advance} /></div>
-      })()}
     </div>
   )
 }

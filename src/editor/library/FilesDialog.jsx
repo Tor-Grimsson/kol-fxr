@@ -142,7 +142,7 @@ export default function FilesDialog({
         {/* a build without VITE_FXR_API has no cloud and used to say nothing (audit F2) */}
         {!getLibraryApi() && <p className="kol-mono-12 text-meta">Cloud sync is not configured — files stay on this device.</p>}
         <div className="mt-auto flex items-center gap-2 flex-wrap pt-3 border-t border-oq-08">
-          <Button tone="grey" size="sm" iconLeft="upload" onClick={() => fileRef.current?.click()}>Import</Button>
+          <Button tone="primary" size="sm" iconLeft="upload" onClick={() => fileRef.current?.click()}>Import</Button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={pickImport} />
           {onSaveCurrent && (
             <>
@@ -150,7 +150,7 @@ export default function FilesDialog({
               <span ref={saveRef} className="inline-flex">
                 <Input size="sm" chars={18} placeholder="Name" value={saveName} onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') save() }} />
               </span>
-              <Tooltip label={saveName.trim() ? null : 'Name it first'}><Button tone="grey" size="sm" disabled={!saveName.trim()} onClick={save}>Save current</Button></Tooltip>
+              <Tooltip label={saveName.trim() ? null : 'Name it first'}><Button tone="primary" size="sm" disabled={!saveName.trim()} onClick={save}>Save current</Button></Tooltip>
             </>
           )}
           <span className="kol-mono-12 text-fg-48 truncate ms-auto">{pickedItem ? labelOf(pickedItem) : 'Select a file'}</span>

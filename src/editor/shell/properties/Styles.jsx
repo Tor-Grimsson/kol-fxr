@@ -1,101 +1,32 @@
-import { useEffect, useState } from 'react'
-import { Button, ColorInputRow, Dropdown, FieldPair, Input, OptionRow, PopoverPanel } from '@kolkrabbi/kol-component'
+import { useState } from 'react'
+import { Button, FieldPair, OptionRow, PopoverStyles } from '@kolkrabbi/kol-component'
 import { FAMILY_OPTIONS, familyCssFor, useComposeState } from '../engine.js'
 import { colorPatch, detachPatch, styleAt, textPatch, textValueOf } from '../../compose/styles.js'
-import { Act, Field, shown, useBeside } from './parts.jsx'
+import { Act, shown, useBeside } from './parts.jsx'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
-/* STYLES (plan-2026-11-20-kolbox-everything-left W7, Figma's style picker). A section's Styles button opens this beside
-   the rail: the file's color styles (a swatch and the name) or text styles ("Ag" in the style's font, the name, its size
-   and line height), the one in use checked; a press applies it, the plus saves the section's current value as a new
-   style, a row's edit button opens it here (its name, its value, Delete style). The styles are the file's own
-   (compose/styles.js), so an edit reaches every layer that uses one, one undo step. */
+/* STYLES (plan-2026-11-20-kolbox-everything-left W7, Figma's style picker). A section's Styles button opens the picker
+   beside the rail: KOL's `PopoverStyles` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.12) draws it, fxr hands in the
+   file's own styles (compose/styles.js) and their edits, so an edit reaches every layer that uses one, one undo step.
+   fxr's StyleRow and StyleEdit are in `_local/retired/113-style-type-popovers/`. */
 
 const swatch = (s, palette) => <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-ui-line" style={{ background: shown(s.color, palette) ?? s.color, opacity: s.opacity ?? 1 }} />
-const textMeta = (v) => `${Math.round(v.size ?? 0)}/${Math.round((v.lineHeight ?? 1) * 100)}%`
-
-/* one style row: the press applies (KOL's OptionRow, the one in use selected), the edit button opens it */
-function StyleRow({ kind, style, palette, on, onApply, onEdit }) {
-  return (
-    <div className="flex items-center gap-1 pr-2" data-style-row={style.name}>
-      <OptionRow as="button" size="xs" onClick={onApply} aria-pressed={on} selected={on} className="min-w-0 flex-1"
-        leading={kind === 'text'
-          ? <span className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(style.value), fontWeight: style.value.weight }}>Ag</span>
-          : swatch(style, palette)}
-        label={style.name} hint={kind === 'text' ? textMeta(style.value) : undefined} />
-      <Act icon="sliders-rows" label={`Edit ${style.name}`} onClick={onEdit} />
-    </div>
-  )
-}
-
-/* a style's own settings: its name, its value, Delete style */
-function StyleEdit({ kind, style, palette, onBack }) {
-  const { updateStyle, removeStyle } = useComposeState()
-  const v = style.value ?? {}
-  const setText = (patch) => updateStyle(style.id, { value: { ...v, ...patch } })
-  return (
-    <div className="flex flex-col gap-2 px-4 pb-4" data-style-edit={style.name}>
-      <Input variant="kolbox" aria-label="Style name" value={style.name} className="w-full" onCommit={(t) => { const n = String(t).trim(); if (n) updateStyle(style.id, { name: n }) }} />
-      {kind === 'color' && (
-        <ColorInputRow variant="kolbox" picker={PopoverSolid} label="Style color"
-          value={shown(style.color, palette) ?? style.color} resolved={shown(style.color, palette)}
-          onChange={(c) => updateStyle(style.id, { color: c })}
-          opacity={(style.opacity ?? 1) * 100} onOpacity={(n) => updateStyle(style.id, { opacity: n / 100 })} />
-      )}
-      {kind === 'text' && (
-        <>
-          <Dropdown variant="kolbox" ariaLabel="Style font" className="w-full" value={v.family} options={FAMILY_OPTIONS} onChange={(id) => setText({ family: id })} />
-          <FieldPair variant="kolbox"
-            first={<Field aria-label="Style size" lead="S" value={Math.round(v.size ?? 0)} onCommit={(n) => setText({ size: Math.max(1, Math.round(n)) })} />}
-            second={<Field aria-label="Style weight" lead="W" value={Math.round(v.weight ?? 400)} onCommit={(n) => setText({ weight: Math.round(n) })} />} />
-          <FieldPair variant="kolbox"
-            first={<Field aria-label="Style line height" icon="line-height" trailing="%" value={Math.round((v.lineHeight ?? 1) * 100)} onCommit={(n) => setText({ lineHeight: Math.round(n) / 100 })} />}
-            second={<Field aria-label="Style letter spacing" icon="letter-spacing" trailing="%" value={Math.round((v.tracking ?? 0) * 1000) / 10} onCommit={(n) => setText({ tracking: Math.round(n / 100 / 0.005) * 0.005 })} />} />
-        </>
-      )}
-      <span className="flex items-center justify-between gap-2">
-        <Button variant="kolbox" onClick={onBack}>Done</Button>
-        <Button variant="kolbox" onClick={() => { removeStyle(style.id); onBack() }}>Delete style</Button>
-      </span>
-    </div>
-  )
-}
 
 /* the picker: `kind` 'color' | 'text'; `current` the style in use (checked); `onApply(style)`; `onCreate()` saves the
-   section's value as a new style and applies it */
-export default function StylesPopover({ kind, anchor, open, onClose, current = null, onApply, onCreate, editId = null }) {
-  const { styles, palette } = useComposeState()
-  const [editing, setEditing] = useState(null)
-  /* `editId`: opened on that style's settings (the page's Styles list) */
-  useEffect(() => { if (open) setEditing(editId) }, [open, editId])
-  const list = kind === 'text' ? styles.texts : styles.colors
-  const edited = list.find((s) => s.id === editing)
-  const close = () => { setEditing(null); onClose() }
-  return (
-    <PopoverPanel variant="kolbox" anchor={anchor} open={open} onClose={close} width="var(--spacing-pane, 240px)"
-      title={edited ? edited.name : kind === 'text' ? 'Text styles' : 'Color styles'}
-      leading={edited ? <Button variant="kolbox" iconOnly="arrow-left" aria-label="Back to styles" onClick={() => setEditing(null)} /> : undefined}
-      actions={!edited && onCreate ? <Button variant="kolbox" iconOnly="plus" aria-label="Create style" onClick={() => setEditing(onCreate())} /> : undefined}>
-      {edited
-        ? <StyleEdit kind={kind} style={edited} palette={palette} onBack={() => setEditing(null)} />
-        : (
-          <div className="flex flex-col pb-2" data-styles-list={kind}>
-            {list.length === 0 && <p className="px-4 pb-2 text-help text-oq-64">No styles in this file. The plus saves this one.</p>}
-            {list.map((s) => (
-              <StyleRow key={s.id} kind={kind} style={s} palette={palette} on={s.id === current}
-                onApply={() => { onApply(s); close() }} onEdit={() => setEditing(s.id)} />
-            ))}
-          </div>
-        )}
-    </PopoverPanel>
-  )
+   section's value as a new style and applies it; `editId` opens on that style's settings (the page's Styles list) */
+export default function StylesPopover({ kind, ...props }) {
+  const { styles, palette, updateStyle, removeStyle } = useComposeState()
+  const list = (kind === 'text' ? styles.texts : styles.colors).map((s) => (kind === 'text'
+    ? { ...s, font: { fontFamily: familyCssFor(s.value), fontWeight: s.value.weight } }
+    : { ...s, shown: shown(s.color, palette) }))
+  return <PopoverStyles kind={kind} styles={list} families={FAMILY_OPTIONS} picker={PopoverSolid} onChange={updateStyle} onDelete={removeStyle} {...props} />
 }
 
 /* a fill or stroke row that uses a style: the swatch and the style's name in place of the hex, then detach, eye and
    minus (Figma's row with a style) */
 export function StyledPaintRow({ style, palette, hidden, onOpen, onDetach, actions }) {
   return (
-    <FieldPair variant="kolbox" span data-style-paint={style.name} trailing={(
+    <FieldPair size="sm" span data-style-paint={style.name} trailing={(
       <>
         <Act icon="link" label="Detach style" onClick={onDetach} />
         {actions}

@@ -63,7 +63,7 @@ function MenuTabs({ anchor, open, onClose, tabs, closed, active, files }) {
     first.run()
   }
   return (
-    <Menu variant="kolbox" aria-label="Tabs" anchor={anchor} open={open} onClose={onClose} align="end" minWidth={280}
+    <Menu aria-label="Tabs" anchor={anchor} open={open} onClose={onClose} align="end" minWidth={280}
       groups={groups} onSelect={(r) => r.run?.()}>
       <div ref={box} className="pb-1" data-tabs-search onKeyDown={onKey}>
         <SearchInput variant="outline" size="sm" value={q} onChange={(e) => setQ(e.target?.value ?? e)} onClear={() => setQ('')} placeholder="Search tabs" shortcutHint="⇧⌘Y" />

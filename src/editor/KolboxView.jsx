@@ -20,7 +20,7 @@ import { setMediaClient } from './shell/engine.js'
 import TabsDocument from './tabs/TabsDocument.jsx'
 import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
 
-/* THE EDITOR UNDER THE KOLBOX STYLE (plan-2026-11-19-kolbox-whats-left C3): what `<DesignEditor variant="kolbox">`
+/* THE EDITOR UNDER THE KOLBOX STYLE (plan-2026-11-19-kolbox-whats-left C3): what `<DesignEditor>`
  * mounts. The kolbox screens on the hash, as apps/kolbox routes them (its App.jsx, the Editor, Labs and Morph branches):
  * the top rail's mode track writes #/editor, #/labs, #/morph. Around the screen the app-wide hosts apps/kolbox mounts:
  * the one prompt and confirm (ModalAskHost, before the screen, so the draft restore asked on its first effects finds
@@ -111,7 +111,7 @@ function Switcher({ shown, available }) {
   return (
     <>
       {!minimized && !editorAway && !onHome && (
-        <RailSwitcher variant="kolbox" ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
+        <RailSwitcher ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
           items={SWITCHER.filter((r) => available[r.value])} foot={FOOT} value={lit}
           onSelect={(r, el) => {
             /* File pressed while lit: the screen hears it and brings its own rail back from a tool's panel (plan 91 8.2) */
@@ -123,7 +123,7 @@ function Switcher({ shown, available }) {
             window.location.hash = `#${r.to ?? r.value}`
           }} />
       )}
-      <Menu variant="kolbox" aria-label="Home" anchor={leave} open={!!leave && !minimized && !editorAway} onClose={() => setLeave(null)}
+      <Menu aria-label="Home" anchor={leave} open={!!leave && !minimized && !editorAway} onClose={() => setLeave(null)}
         placement="right-start" groups={LEAVE} onSelect={() => { window.location.hash = '#/home' }} />
       <MenuMain anchor={mark} open={open && !minimized && !editorAway && !onHome} onClose={() => setOpen(false)} menus={menu.menus} app={menu.app ?? appRows({ mode: spaceWord(base) })} />
     </>
@@ -177,7 +177,7 @@ export default function KolboxView({ pages = {} }) {
   const { screen: screenKey } = useTabs()
   return (
     <VariantContext.Provider value="kolbox">
-      <ModalProvider variant="kolbox"><ModalAskHost /></ModalProvider>
+      <ModalProvider><ModalAskHost /></ModalProvider>
       {/* the tabs along the top on a desk (plan 77 10.2), the frame under them; the Mac app's only (plan 86 2.1): on the
           website one file is open at a time and the strip's Home goes back */}
       <div className="flex h-full flex-col">

@@ -31,7 +31,6 @@ import { transport, useTransportCtx } from '../params/transport.js'
 import { strokeWindowPatch, strokeWindowValue } from './properties/strokeSettings.js'
 import { ColorStylesButton, StyledSlot, topSlot, valueAt } from './properties/Styles.jsx'
 import RightRail from '../ui/RightRail.jsx'
-import Icon from '../ui/Icon.jsx'
 import MenuBoolean, { BOOLEAN_OPS } from '../ui/MenuBoolean.jsx'
 import MenuBlendMode from '../ui/MenuBlendMode.jsx'
 import MenuEffects, { VECTOR_EFFECTS, vectorEffectsGroup } from '../ui/MenuEffects.jsx'
@@ -44,7 +43,7 @@ import WindowLineSwell from './lineSwell/WindowLineSwell.jsx'
 import LineSwellSettings from './lineSwell/LineSwellSettings.jsx'
 import LineSwellHandles from '../labs/LineSwellHandles.jsx'
 import { lineSwellLabel, valuesOn, SPEC as LINE_SWELL } from '../../generate/lineSwell/index.js'
-import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow, RailEffectRow } from '@kolkrabbi/kol-component'
 
 /* RightRail editor (his design 149:26890, W19.1): with a layer selected, the header (its name; Use
    as mask, the boolean operation and its chevron, Edit object), then Position, Layout, Appearance, Fill, Stroke,
@@ -88,29 +87,8 @@ const VFX_PARAMS = Object.fromEntries(VECTOR_EFFECTS.map((e) => {
   return [e.key, (end < 0 ? rest : rest.slice(0, end)).map(({ when: _w, ...p }) => p)]
 }))
 
-/* an effect row: FillRow's look (W11.4) with the effect's glyph and name in place of the swatch and hex, then eye and
-   minus; the accent line while its settings are open. A vector effect has no glyph: its place is kept. On the rail's
-   grid (FieldPair kolbox, R3.1): the row over both field columns, eye and minus on the icon columns. */
-/* exported for Type's letter section (plan 72 3.2): its Tune row is this row with no eye or minus (trailing only when given) */
-export function EffectRow({ rowRef, icon, label, on, lit, onOpen, onEye, onRemove, onMenu }) {
-  return (
-    /* `onMenu`: the row's own menu on a right click (a Tune row's Open in Tuner, plan 72 3.1) */
-    <div ref={rowRef} data-effect-row={label} onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e) } : undefined}>
-      <FieldPair variant="kolbox" span trailing={(onEye || onRemove) && (
-        <>
-          <Act icon={on ? 'eye-on' : 'eye-off'} label={on ? 'Hide effect' : 'Show effect'} onClick={onEye} />
-          <Act icon="minus" label="Remove effect" onClick={onRemove} />
-        </>
-      )} first={(
-      <Button variant="field" onClick={onOpen} disabled={!onOpen} pressed={lit} muted={!on}
-        iconComponent={icon ? <Icon name={icon} className="text-oq-64" /> : <span className="size-4 shrink-0" />}>
-        {label}
-      </Button>
-      )} />
-    </div>
-  )
-}
-
+/* an effect row is KOL's RailEffectRow (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): FillRow's look with the effect's
+   glyph and name, then eye and minus; a Tune row's `onMenu` is its right click (Open in Tuner, plan 72 3.1) */
 
 /* Window › Right rail (round 3, 4.1): Inspector, Parameters and Effects ask the rail for that part of the selection by
    `kolbox:rail-tab`, as the real rows' `kol:open-tab` asks for a tab: the rail opens the tab that holds it (the open
@@ -446,14 +424,14 @@ function MultiProperties({ ids }) {
     >
       <LabeledControlSection variant="editor" label="Position">
         <AlignmentRow onAlign={alignSelected} />
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           first={<Field lead="X" aria-label="X position" {...num((l) => l.x)} onCommit={(n) => writeAll({ x: Math.round(n) })} />}
           second={<Field lead="Y" aria-label="Y position" {...num((l) => l.y)} onCommit={(n) => writeAll({ y: Math.round(n) })} />}
         />
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           first={<Field icon="rotate-left" aria-label="Rotation" {...num((l) => l.rotation)} onCommit={(n) => writeAll({ rotation: ((Math.round(n) % 360) + 360) % 360 })} />}
           second={(() => {
-            const group = <ButtonGroup layout="joined" variant="kolbox" className="w-full" options={[
+            const group = <ButtonGroup layout="joined" variant="icons" className="w-full" options={[
               { icon: 'space-evenly-horizontal', ariaLabel: 'Distribute horizontal spacing', onPress: () => alignSelected('h', 'distribute') },
               { icon: 'space-evenly-vertical', ariaLabel: 'Distribute vertical spacing', onPress: () => alignSelected('v', 'distribute') },
             ]}/>
@@ -463,12 +441,12 @@ function MultiProperties({ ids }) {
         />
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Layout">
-        <FieldPair variant="kolbox"
+        <FieldPair size="sm"
           first={<Field lead="W" aria-label="Width" {...num((l) => l.w)} onCommit={(n) => writeAll({ w: Math.max(8, Math.round(n)) })} />}
           second={<Field lead="H" aria-label="Height" {...num((l) => l.h)} onCommit={(n) => writeAll({ h: Math.max(8, Math.round(n)) })} />}
         />
         {gapOrder.length >= 2 && (
-          <FieldPair variant="kolbox"
+          <FieldPair size="sm"
             first={<Field icon={gapAxis === 'x' ? 'space-evenly-horizontal' : 'space-evenly-vertical'} aria-label="Gap between" {...(gap == null ? { value: '', placeholder: 'Mixed' } : { value: gap })} onCommit={(n) => setGap(Math.round(n))} />}
             second={null}
           />
@@ -547,7 +525,7 @@ function MultiProperties({ ids }) {
             {fxRows.map((r, i) => (
               <div key={r.key} className="contents">
                 {fxHeading(r) !== (i ? fxHeading(fxRows[i - 1]) : null) && <DividerLabel>{fxHeading(r)}</DividerLabel>}
-                <EffectRow rowRef={openFx?.key === r.key ? fxRowRef : undefined} icon={r.icon} label={r.label} on={r.on} lit={open === `fx:${r.key}`}
+                <RailEffectRow rowRef={openFx?.key === r.key ? fxRowRef : undefined} icon={r.icon} label={r.label} on={r.on} lit={open === `fx:${r.key}`}
                   onOpen={() => openShared(r)}
                   onEye={() => eyeAll(r)} onRemove={() => { if (open === `fx:${r.key}`) setOpen(null); removeAll(r) }} />
               </div>
@@ -572,7 +550,7 @@ function MultiProperties({ ids }) {
       )}
       <MenuBoolean anchor={boolRef} open={open === 'bool'} onClose={closeIf('bool')} value={op} onChange={runOp} disabled={!canBool} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={blend ?? ''} onChange={(v) => writeAll({ blend: v })} />
-      <Menu variant="kolbox" aria-label="More" anchor={moreRef} open={open === 'more'} onClose={closeIf('more')}
+      <Menu aria-label="More" anchor={moreRef} open={open === 'more'} onClose={closeIf('more')}
         groups={[[{ label: 'Group selection', value: 'group', shortcut: '⌘G' }]]}
         onSelect={(row) => { setOpen(null); if (row.value === 'group') groupLayers(ids) }} />
     </RightRail>
@@ -997,8 +975,8 @@ function LayerProperties({ layer }) {
       {/* text: the real Transform pane's resizing row (fixed keeps the box; the auto modes measure the text) */}
       {positioned && layer.type === 'text' && (
         <LabeledControlSection variant="editor">
-          <FieldPair variant="kolbox"
-            first={<ButtonGroup layout="joined" variant="kolbox" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
+          <FieldPair size="sm"
+            first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
               .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
             second={null}
           />
@@ -1031,7 +1009,7 @@ function LayerProperties({ layer }) {
               solid; a press on the row opens the fill's picker (PopoverPaint) on its kind */}
           {paintFill && (
             <div ref={fillRef}>
-            <FieldPair variant="kolbox" span data-fill-row={paintKindOf(paintFill).toLowerCase()} trailing={(
+            <FieldPair size="sm" span data-fill-row={paintKindOf(paintFill).toLowerCase()} trailing={(
               <>
                 <Act icon={layer.fill.hidden ? 'eye-off' : 'eye-on'} label={layer.fill.hidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fill', { ...layer.fill, hidden: !layer.fill.hidden })} />
                 <Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} />
@@ -1056,7 +1034,7 @@ function LayerProperties({ layer }) {
           )}
           {!paintFill && layer.color != null && !layer.fillStyle && (
             <div ref={fillRef}>
-              <ColorInputRow variant="kolbox" picker={PopoverSolid}
+              <ColorInputRow variant="joined" picker={PopoverSolid}
                 label="Fill"
                 value={shown(layer.color, palette) ?? layer.color}
                 resolved={shown(layer.color, palette)}
@@ -1102,7 +1080,7 @@ function LayerProperties({ layer }) {
           )}
           {hasStroke && !layer.strokeStyle && !layer.strokePaint?.type && (
             <div ref={strokeRef}>
-              <ColorInputRow variant="kolbox" picker={PopoverSolid}
+              <ColorInputRow variant="joined" picker={PopoverSolid}
                 label="Stroke"
                 value={shown(layer.stroke, palette) ?? layer.stroke}
                 resolved={shown(layer.stroke, palette)}
@@ -1127,7 +1105,7 @@ function LayerProperties({ layer }) {
               settings={<Act icon="sliders-rows" label="Stroke settings" lit={open === 'stroke'} onClick={() => toggle('stroke')} />} />
           )}
           {/* plan 59 W2.1: an open path's two end points, Figma's third row */}
-          {hasStroke && layer.type === 'path' && !layer.closed && strokeModeOf(layer) !== 'brush' && (() => { const ends = pathEndsOf(layer); const w = (e) => edit.patch({ strokeStart: e[0], strokeEnd: e[1] }); return <div className="contents" data-end-points><FieldPair variant="kolbox" first={<EndPointSelect start end={ends[0]} onChange={(v) => w([v, ends[1]])} className="w-full" />} second={<EndPointSelect end={ends[1]} onChange={(v) => w([ends[0], v])} className="w-full" />} /></div> })()}
+          {hasStroke && layer.type === 'path' && !layer.closed && strokeModeOf(layer) !== 'brush' && (() => { const ends = pathEndsOf(layer); const w = (e) => edit.patch({ strokeStart: e[0], strokeEnd: e[1] }); return <div className="contents" data-end-points><FieldPair size="sm" first={<EndPointSelect start end={ends[0]} onChange={(v) => w([v, ends[1]])} className="w-full" />} second={<EndPointSelect end={ends[1]} onChange={(v) => w([ends[0], v])} className="w-full" />} /></div> })()}
         </LabeledControlSection>
       )}
 
@@ -1144,7 +1122,7 @@ function LayerProperties({ layer }) {
             {fxRows.map((r, i) => (
               <div key={r.key} className="contents">
                 {fxHeading(r) !== (i ? fxHeading(fxRows[i - 1]) : null) && <DividerLabel>{fxHeading(r)}</DividerLabel>}
-                <EffectRow
+                <RailEffectRow
                   rowRef={openFx?.key === r.key ? fxRowRef : undefined}
                   icon={r.icon}
                   label={r.label}
@@ -1165,12 +1143,12 @@ function LayerProperties({ layer }) {
       </>)}
 
       <MenuBoolean anchor={boolRef} open={open === 'bool'} onClose={closeIf('bool')} value={boolLayer?.op ?? 'unite'} onChange={(op) => boolLayer && updateLayer(boolLayer.id, { op })} disabled={!boolLayer} />
-      <Menu variant="kolbox" aria-label="Add fill" anchor={fillPlusRef} open={open === 'fill-surface-primary'} onClose={closeIf('fill-surface-primary')}
+      <Menu aria-label="Add fill" anchor={fillPlusRef} open={open === 'fill-surface-primary'} onClose={closeIf('fill-surface-primary')}
         groups={[[{ label: 'Solid', value: 'solid', icon: 'paint-solid' }, { label: 'Image', value: 'image', icon: 'image' }]]}
         onSelect={(row) => { close(); if (row.value === 'image') pickImage(); else if (paintFill || layer.color == null) edit.patch({ fill: null, ...(layer.color == null ? { color: 'palette:primary' } : {}) }); else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL]) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={layer.blend ?? 'normal'} onChange={(v) => set('blend', v)} />
       {/* a Tune row's menu (plan 72 3.1): its settings open as a form in the Tuner, the layer as it is */}
-      <Menu variant="kolbox" aria-label="Tune" anchor={tuneMenuAt.current} open={open === 'tune-row'} onClose={closeIf('tune-row')}
+      <Menu aria-label="Tune" anchor={tuneMenuAt.current} open={open === 'tune-row'} onClose={closeIf('tune-row')}
         groups={[[{ label: 'Open in Tuner', value: 'tuner', icon: 'bezier' }]]}
         onSelect={() => { close(); openInTuner(layer, content.find((c) => c.key === tuneMenuRow.current)) }} />
       <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={menuGroups} onSelect={(row) => {

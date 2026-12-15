@@ -1,14 +1,16 @@
 // ClockDividerModule — rotating clock divider
 // 4HP. Clock input, 6 division outputs (1, 1/2, 1/3, 1/4, 1/5, 1/6), rotate + reset inputs.
+// The face is KOL's `ModuleClockDivider` (kol-hardware; kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, state and
+// wiring are this repo's.
 
 import { useState, useRef } from 'react'
 import { useModuleEnabled } from '../../hooks/useModuleEnabled.js'
 import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { scalar, readScalar } from '../../hooks/signals'
 import Module from '../utility/Module'
-import JackSocket from '../utility/JackSocket'
-import LabeledJack from '../parametric/LabeledJack'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
+import JackSocket from '../utility/JackSocket'
+import { ModuleClockDivider } from '@kolkrabbi/kol-hardware'
 
 const GATE_DURATION = 0.03
 const DIVS = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -18,24 +20,10 @@ const DIVS = [1, 2, 3, 4, 5, 6, 7, 8]
 // reused object would let cycle-delayed reads see current-frame values.
 const PORTS = Object.fromEntries(DIVS.map(d => [d, `d${d}`]))
 
-function ClockDividerPanel({ enabled, onToggle, id, inConn, inRef, rotConn, rotRef, rstConn, rstRef, outRefs }) {
+function ClockDividerPanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Div" enabled={enabled} onToggle={onToggle}>
-      <div style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        justifyContent: 'space-between', height: '100%', padding: '4px 0',
-      }}>
-        <LabeledJack type="in" port="in" moduleId={id} active={inConn} signalRef={inRef} label="in" />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'center' }}>
-          {DIVS.map(d => (
-            <LabeledJack key={d} type="out" port={`d${d}`} moduleId={id} signalRef={outRefs[d]} label={d === 1 ? '1' : `1/${d}`} />
-          ))}
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <LabeledJack type="in" port="rot" moduleId={id} active={rotConn} signalRef={rotRef} label="rot" />
-          <LabeledJack type="in" port="rst" moduleId={id} active={rstConn} signalRef={rstRef} label="rst" />
-        </div>
-      </div>
+      <ModuleClockDivider jack={JackSocket} {...face} />
     </Module>
   )
 }

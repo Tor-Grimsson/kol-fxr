@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@kolkrabbi/kol-component'
-import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide, UnitBlock } from '../construction/index.jsx'
+import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 
 /* #/dev/construction: the Atlas lockup's own construction drawn with fxr's six construction marks (plan 73 1.1), from
    the coordinates of Figma node 1182:45214 (_tmp/2026-11-29-plan73/atlas-measures.md), on the sheet's 1280 by 467. The
@@ -26,11 +26,11 @@ export default function DevConstruction() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-dev-construction>
       <div className="flex shrink-0 gap-2 p-4">
-        {ZOOMS.map((z) => <Button key={z} variant="kolbox" pressed={zoom === z} aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z * 100}%</Button>)}
+        {ZOOMS.map((z) => <Button key={z} pressed={zoom === z} aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z * 100}%</Button>)}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <ConstructionScale value={zoom}>
-          <svg data-construction-sheet width={W * zoom} height={H * zoom} viewBox={`0 0 ${W} ${H}`} className="block bg-(--color-construction-ground)">
+          <svg data-construction-sheet width={W * zoom} height={H * zoom} viewBox={`0 0 ${W} ${H}`} className="block bg-(--kol-construction-ground)">
             {BLOCKS.map(([x, y]) => <UnitBlock key={x + ',' + y} x={x} y={y} w={60} h={60} n={24} />)}
             <UnitBlock x={382} y={74} w={80} h={320} n={32} gap />
             {/* the box, run so each side's line falls inside it */}

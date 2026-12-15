@@ -17,7 +17,7 @@ related:
   - "[[../04-gates/INDEX|gates]]"
 sources:
   - src/App.jsx
-  - src/writer/Writer.jsx
+  - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
   - src/typelab/TypeScreen.jsx
   - src/tune/engine/index.js
   - src/tune/engine/canvas.check.mjs
@@ -29,7 +29,7 @@ sources:
   - src/generate/lineSwell/waveOrganism.js
   - src/generate/lineSwell.motion.check.mjs
   - src/monitor/hooks/useLibraryStore.js
-  - src/monitor/modules/utility/ModuleFrame.jsx
+  - node_modules/@kolkrabbi/kol-hardware/src/frames/ModuleFrame.jsx
   - scripts/icons.mjs
   - package.json
 ---
@@ -52,7 +52,7 @@ Several folders of this repo started as a copy of code in another repo. Once cop
 | Folder here | Came from | When | What changed on the way in |
 |---|---|---|---|
 | `src/` (the Editor and the frame) | kol-ds-ui, the design editor package, version 0.49.1, its source | 2026-11-27 (header of `src/App.jsx`) | Became this repo's own source under the kolbox style. The editor before kolbox waits in `_local/retired/061-local-editor/`. The package is no longer a dependency (`.kol/llm-context/ARCHITECTURE.md` section 2) |
-| `src/writer/` | kol-ds-ui, `apps/folio/src/folio` | 2026-11-28 (header of `src/writer/Writer.jsx`) | Folio's Frame, Masthead and search were cut; shelves and documents are fxr's library (`fxrClient.js`); routes are fxr's hash (`route.jsx`); laid out again on the Editor's frame |
+| `src/writer/` | kol-ds-ui, `apps/folio/src/folio` | 2026-11-28 (header of `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`) | Folio's Frame, Masthead and search were cut; shelves and documents are fxr's library (`fxrClient.js`); routes are fxr's hash (`route.jsx`); laid out again on the Editor's frame |
 | `src/typelab/` | kol-foundry, `tools/kol-typelab`: its engine and canvas | the screen is dated 2026-11-28 (header of `src/typelab/TypeScreen.jsx`); the copy's own date is not recorded | The lab's own workspace frame stayed behind; the screen sits on the Editor's frame; a project is a library file of kind type, no longer the lab's own browser key |
 | `src/tune/engine/` | kol-branding, the reorganized Line Swell canvas, in `05-logo-shapes` | 2026-11-29 (header of `src/tune/engine/index.js`) | Ported as pure functions: settings in, SVG paths, labels and numbers out; no React, no colour. Replaced the old tuner package. Differences from that package are listed in `src/tune/engine/parity.check.mjs` (effect is 0 to 1; an SVG of several parts is read part by part) |
 | `src/tune/engine/canvas.check.mjs` | kol-branding, `05-logo-shapes/_files/checks` (the canvas's System and comb checks) | 2026-11-29 (its header) | Carried as functions of an engine, run on fxr's engine |
@@ -98,7 +98,7 @@ The counts are files under `src/` whose text names the package, `index.html` and
 | File | What it holds |
 |---|---|
 | `src/App.jsx` | The head that says the Editor is this repo's source |
-| `src/writer/Writer.jsx` | The head naming Folio as the writer's origin |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` | The head naming Folio as the writer's origin |
 | `src/typelab/TypeScreen.jsx` | The head naming the foundry's type lab |
 | `src/tune/engine/index.js` | The head naming the reorganized canvas |
 | `src/tune/engine/parity.check.mjs` | The listed differences from the old tuner package |

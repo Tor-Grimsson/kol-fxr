@@ -72,7 +72,7 @@ function Editor() {
     session: user ? { name: user.name, email: user.email, picture: user.avatar ?? null } : null,
     signOut: signOutLibrary,
   }), [user])
-  return <DesignEditor variant="kolbox" mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} settingsStore={settingsStore} />
+  return <DesignEditor mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} settingsStore={settingsStore} />
 }
 
 /* Legacy `?view=output` links (a second tab as a recording surface) still resolve */

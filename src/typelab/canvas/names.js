@@ -3,4 +3,4 @@
    grey read 2.62 to 1 on the dark canvas and 1.6 to 1 on the light one). It is part of its frame line, so it
    carries that mark (data-mark="frame") and fades with it. */
 export const NAME = { fontFamily: 'var(--font-sans)', fontSize: 10, fontWeight: 300, letterSpacing: '0.2px' }
-export const NAME_FILL = 'var(--color-construction-guide)'
+export const NAME_FILL = 'var(--kol-construction-guide)'

@@ -17,7 +17,7 @@ export function useModuleMenu({ onPark, onReturn, onDelete }) {
     onDelete && { label: 'Delete', run: () => onDelete(at.mod.id) },
   ].filter(Boolean)
   const element = (
-    <Menu variant="kolbox" aria-label="Module" anchor={at?.anchor} open={!!at} onClose={() => setAt(null)}
+    <Menu aria-label="Module" anchor={at?.anchor} open={!!at} onClose={() => setAt(null)}
       onSelect={(row) => { setAt(null); row.run?.() }} groups={[rows]} />
   )
   return { openAt, element }

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Button, ButtonGroup, Dropdown, Input, LabeledControlSection, Link, Menu, NavRow, TreeRow } from '@kolkrabbi/kol-component'
+import { useEffect, useSyncExternalStore } from 'react'
+import { RailFind } from '@kolkrabbi/kol-component'
 import { matchCombo, rowLabelForLayer, useComposeState } from '../shell/engine.js'
 import { setLayout } from '../shell/windows/workspace.js'
 
@@ -13,7 +13,9 @@ import { setLayout } from '../shell/windows/workspace.js'
    It matches layer names and the words in text layers. Enter selects the next hit (the first press the lit one),
    ⇧Enter the one before: its page opens, it is selected and the canvas zooms to it. Replace and Replace all change
    the words in text layers only, each one undo step (the engine's replaceTexts across pages). Escape or the close
-   puts Pages and Layers back and the canvas has its keys again. */
+   puts Pages and Layers back and the canvas has its keys again. The drawing is KOL's `RailFind` (kol-ds-ui
+   plan-2026-12-09-fxr-forks-home 3.17); this file keeps the search, its store and the keys. fxr's own drawing is in
+   `_local/retired/120-panels-rows/`. */
 
 let state = { open: false, query: '', replace: '', replacing: false, all: false, kind: 'all', matchCase: false, whole: false, cursor: 0 }
 const subs = new Set()
@@ -65,25 +67,13 @@ export function findHits(pages, pageId, opts) {
   return out
 }
 
-/* the row's name with the match in bold accent */
-function Marked({ text, re }) {
-  re.lastIndex = 0
-  const m = re.exec(text)
-  if (!m) return text
-  return <>{text.slice(0, m.index)}<b className="font-semibold text-accent-primary">{m[0]}</b>{text.slice(m.index + m[0].length)}</>
-}
-
 export default function Find({ iconFor }) {
-  const { pages, pageId, selectedIds, setPage, select, updateLayer, replaceTexts } = useComposeState()
+  const { pages, pageId, selectedIds, setPage, select, replaceTexts } = useComposeState()
   const opts = useFind()
-  const { query, replace, replacing, all, kind, matchCase, whole, cursor } = opts
-  const optsRef = useRef(null)
-  const [menu, setMenu] = useState(false)
-  const [shut, setShut] = useState(() => new Set())
+  const { query, replace, kind, cursor } = opts
   const found = findHits(pages, pageId, opts)
   const hits = kind === 'all' ? found : found.filter((h) => h.kind === kind)
   const lit = Math.min(cursor, Math.max(0, hits.length - 1))
-  const re = query.trim() ? pattern(opts) : null
   const go = (i) => {
     const h = hits[i]
     if (!h) return
@@ -110,66 +100,14 @@ export default function Find({ iconFor }) {
     else if (e.key === 'Enter') { e.preventDefault(); if (e.shiftKey) step(-1); else next() }
   }
   const count = (k) => (k === 'all' ? found.length : found.filter((h) => h.kind === k).length)
-  const menuGroups = [
-    [{ label: 'Find', value: 'find', check: !replacing }, { label: 'Replace', value: 'replace', check: replacing }],
-    KINDS.map(([k, label]) => ({ label, value: `kind:${k}`, check: kind === k, shortcut: count(k) ? String(count(k)) : undefined })),
-    [{ label: 'Match case', value: 'case', check: matchCase }, { label: 'Whole words', value: 'whole', check: whole }],
-  ]
-  const pick = (row) => {
-    const v = String(row.value)
-    if (v === 'find' || v === 'replace') setFind({ replacing: v === 'replace' })
-    else if (v.startsWith('kind:')) setFind({ kind: v.slice(5), cursor: 0 })
-    else if (v === 'case') setFind({ matchCase: !matchCase, cursor: 0 })
-    else if (v === 'whole') setFind({ whole: !whole, cursor: 0 })
-  }
-  const row = (h) => {
-    const i = hits.indexOf(h)
-    return <NavRow size="xs" key={`${h.pageId}:${h.id}`} icon={iconFor?.(h.layer)} label={re ? <Marked text={rowLabelForLayer(h.layer)} re={re} /> : rowLabelForLayer(h.layer)} selected={i === lit} onClick={() => go(i)} data-find-hit />
-  }
-  const groups = all ? pages.map((p) => ({ p, rows: hits.filter((h) => h.pageId === p.id) })).filter((g) => g.rows.length) : null
-  const open = (id) => (id === pageId ? !shut.has(id) : shut.has(id))
-  const toggle = (id) => setShut((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  /* a new query, kind, case, whole or scope starts at the first hit; the Replace field and Find or Replace keep it */
+  const onChange = (patch) => setFind('replace' in patch || 'replacing' in patch ? patch : { ...patch, cursor: 0 })
 
   return (
-    <>
-      <LabeledControlSection variant="editor">
-        <div className="flex items-center gap-2">
-          <Input variant="kolbox" size="md" iconLeft="search" autoFocus aria-label="Find" placeholder="Find" className="min-w-0 flex-1"
-            value={query} onChange={(e) => setFind({ query: e.target.value, cursor: 0 })} onKeyDown={onKeyDown} />
-          <span ref={optsRef} className="flex"><Button variant="kolbox" iconOnly="sliders-rows" aria-label="Find options" aria-expanded={menu} onClick={() => setMenu((o) => !o)} className="size-4!"/></span>
-          <Button variant="kolbox" iconOnly="x" aria-label="Close find" onClick={closeFind} className="size-4!"/>
-        </div>
-        {replacing && (
-          <>
-            <Input variant="kolbox" size="md" iconLeft="arrow-right" aria-label="Replace" placeholder="Replace with…"
-              value={replace} onChange={(e) => setFind({ replace: e.target.value })} onKeyDown={onKeyDown} />
-            <ButtonGroup align="right">
-              <Button variant="kolbox" disabled={!hits[lit]?.inText} onClick={replaceOne}>Replace</Button>
-              <Button variant="kolbox" disabled={!textHits.length} onClick={replaceAll}>Replace all</Button>
-            </ButtonGroup>
-          </>
-        )}
-        <Menu variant="kolbox" aria-label="Find options" anchor={optsRef} open={menu} onClose={() => setMenu(false)} onSelect={pick} groups={menuGroups} />
-      </LabeledControlSection>
-      {query.trim() && (
-        <LabeledControlSection variant="editor">
-          <div className="flex items-center gap-1 text-row text-oq-64" data-find-count>
-            <span className="shrink-0">{hits.length} result{hits.length === 1 ? '' : 's'},</span>
-            <Dropdown variant="kolbox" tone="grey" size="xs" ariaLabel="Find in" options={['This page', 'All pages']} value={all ? 'All pages' : 'This page'} onChange={(v) => { setFind({ all: v === 'All pages', cursor: 0 }); setShut(new Set()) }} />
-            <span className="ml-auto flex items-center gap-2">
-              <Button variant="kolbox" iconOnly="chevron-up" aria-label="Previous result" disabled={!hits.length} onClick={() => step(-1)} className="size-4!"/>
-              <Button variant="kolbox" iconOnly="chevron-down" aria-label="Next result" disabled={!hits.length} onClick={next} className="size-4!"/>
-            </span>
-          </div>
-          {groups
-            ? groups.map(({ p, rows }) => [
-              <TreeRow list key={p.id} tree label={p.name} count={rows.length} expanded={open(p.id)} onClick={() => toggle(p.id)} onToggle={() => toggle(p.id)} data-find-page />,
-              ...(open(p.id) ? rows.map(row) : []),
-            ])
-            : hits.map(row)}
-          {!all && <Link className="self-start px-1.5" onClick={() => setFind({ all: true, cursor: 0 })}>See results on other pages</Link>}
-        </LabeledControlSection>
-      )}
-    </>
+    <RailFind {...opts} kinds={KINDS.map(([value, label]) => ({ value, label, count: count(value) }))} onChange={onChange}
+      onKeyDown={onKeyDown} onClose={closeFind} lit={lit} mark={query.trim() ? pattern(opts) : null}
+      hits={hits.map((h) => ({ key: h.id, pageId: h.pageId, icon: iconFor?.(h.layer), label: rowLabelForLayer(h.layer) }))}
+      pages={pages} pageId={pageId} onGo={go} onPrevious={() => step(-1)} onNext={next}
+      canReplace={!!hits[lit]?.inText} canReplaceAll={!!textHits.length} onReplace={replaceOne} onReplaceAll={replaceAll} />
   )
 }

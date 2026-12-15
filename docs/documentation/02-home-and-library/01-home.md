@@ -20,7 +20,7 @@ related:
 sources:
   - src/editor/pages/Home.jsx
   - src/editor/files/kindIcon.js
-  - src/editor/ui/HomeRail.jsx
+  - node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx
   - node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx
   - src/editor/home/liveCovers.js
   - src/editor/home/docCover.js
@@ -28,7 +28,7 @@ sources:
   - src/editor/home/RailFile.jsx
   - src/editor/layout/Table.jsx
   - src/editor/mobile/screens/ScreenLanding.jsx
-  - src/editor/mobile/screens/AppCarousel.jsx
+  - node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx
   - src/landing/Landing.jsx
 ---
 
@@ -205,7 +205,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 |---|---|
 | `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
 | `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
-| `src/editor/ui/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
+| `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
 | `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
 | `src/editor/layout/Table.jsx` | The list view: KOL's `FileTable`, a file's kind drawn as its colour tile |
 | `src/editor/home/RailFile.jsx` | The file rail Settings opens |
@@ -215,4 +215,4 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `src/editor/home/docCover.js` | A document's cover text |
 | `src/landing/Landing.jsx` | The landing page, signed out, and the demo's bar |
 | `src/editor/mobile/screens/ScreenLanding.jsx` | The carousel screen |
-| `src/editor/mobile/screens/AppCarousel.jsx` | The looping row of cards |
+| `node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx` | The looping row of cards |

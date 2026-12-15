@@ -7,11 +7,9 @@ import { useModule } from '../../hooks/useModuleRegistry.jsx'
 import { points, readScalar, readCv } from '../../hooks/signals'
 import { sinLut, cosLut } from '../../hooks/trigLut'
 import { newClockSyncState, measureClockRate } from '../../hooks/clockSync'
+import { ModuleWireframe } from '@kolkrabbi/kol-hardware'
 import Module from '../utility/Module'
-import LabeledJack from '../parametric/LabeledJack'
-import CvKnob from '../parametric/CvKnob'
-import Toggle from '../parametric/Toggle'
-import IconSelect from '../parametric/IconSelect'
+import JackSocket from '../utility/JackSocket'
 import { useConnectedPorts } from '../../hooks/usePatchRouting.jsx'
 
 const SHAPES = ['cube', 'tetra', 'octa', 'ico', 'sphere', 'torus', 'cyl']
@@ -136,40 +134,22 @@ function transformAndProject(v, m, s, fov) {
   return { x: 0.5 + rx * scale * 0.3, y: 0.5 + ry * scale * 0.3 }
 }
 
-function WireframePanel({ shape, rxVal, ryVal, rzVal, speed, scale, resolution, fov, animate, grid, enabled, onToggle, onShapeChange, onRxChange, onRyChange, onRzChange, onSpeedChange, onScaleChange, onResolutionChange, onFovChange, onAnimateChange, onGridChange, onReset, id, rxConn, rxRef, ryConn, ryRef, rzConn, rzRef, spdConn, spdRef, sclConn, sclRef, resConn, resRef, fovConn, fovRef, clrConn, clrRef, clkConn, clkRef, clkInConn, clkInRef, outRef }) {
+const WORDS = { rx: 'rx', ry: 'ry', rz: 'rz', spd: 'spd', scl: 'scl', res: 'res', fov: 'fov', ani: 'ani', xyz: 'xyz', rst: 'rst', clr: 'clr', clk: 'clk', out: 'out' }
+const SHAPE_ITEMS = [
+        { value: 'cube', icon: 'shape-cube', label: 'Cube' },
+        { value: 'tetra', icon: 'shape-tetra', label: 'Tetra' },
+        { value: 'octa', icon: 'shape-octa', label: 'Octa' },
+        { value: 'ico', icon: 'shape-ico', label: 'Icosahedron' },
+        { value: 'sphere', icon: 'shape-sphere', label: 'Sphere' },
+        { value: 'torus', icon: 'shape-torus', label: 'Torus' },
+        { value: 'cyl', icon: 'shape-cyl', label: 'Cylinder' },
+      ]
+
+/* the face is KOL's `ModuleWireframe` (kol-ds-ui plan-2026-12-09-fxr-forks-home 4.4); the engine, its state and the wiring are this repo's */
+function WireframePanel({ enabled, onToggle, ...face }) {
   return (
     <Module label="Gen 3D" enabled={enabled} onToggle={onToggle}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', height: '100%', gap: 4, padding: '2px 4px' }}>
-        <IconSelect value={shape} onChange={onShapeChange} columns={4} items={[
-          { value: 'cube', icon: 'shape-cube', label: 'Cube' },
-          { value: 'tetra', icon: 'shape-tetra', label: 'Tetra' },
-          { value: 'octa', icon: 'shape-octa', label: 'Octa' },
-          { value: 'ico', icon: 'shape-ico', label: 'Icosahedron' },
-          { value: 'sphere', icon: 'shape-sphere', label: 'Sphere' },
-          { value: 'torus', icon: 'shape-torus', label: 'Torus' },
-          { value: 'cyl', icon: 'shape-cyl', label: 'Cylinder' },
-        ]} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, auto)', gap: 8, justifyContent: 'center', alignItems: 'flex-end' }}>
-          <CvKnob port="rx" moduleId={id} active={rxConn} signalRef={rxRef} value={rxVal} onChange={onRxChange} label="rx" direction="vertical" />
-          <CvKnob port="ry" moduleId={id} active={ryConn} signalRef={ryRef} value={ryVal} onChange={onRyChange} label="ry" direction="vertical" />
-          <CvKnob port="rz" moduleId={id} active={rzConn} signalRef={rzRef} value={rzVal} onChange={onRzChange} label="rz" direction="vertical" />
-          <CvKnob port="spd" moduleId={id} active={spdConn} signalRef={spdRef} value={speed} onChange={onSpeedChange} label="spd" direction="vertical" />
-          <CvKnob port="scl" moduleId={id} active={sclConn} signalRef={sclRef} value={scale} onChange={onScaleChange} label="scl" direction="vertical" />
-          <CvKnob port="res" moduleId={id} active={resConn} signalRef={resRef} value={resolution} onChange={onResolutionChange} label="res" direction="vertical" />
-          <CvKnob port="fov" moduleId={id} active={fovConn} signalRef={fovRef} value={fov} onChange={onFovChange} label="fov" direction="vertical" />
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 8 }}>
-          <Toggle value={animate} onChange={onAnimateChange} label="ani" size="sm" horizontal />
-          <Toggle value={grid} onChange={onGridChange} label="xyz" size="sm" horizontal />
-          <Toggle momentary onChange={onReset} label="rst" size="sm" horizontal />
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
-          <LabeledJack type="in" port="clr" moduleId={id} active={clrConn} signalRef={clrRef} label="clr" />
-          <LabeledJack type="in" port="clk" moduleId={id} active={clkInConn} signalRef={clkInRef} label="clk" />
-          <LabeledJack type="in" port="rst" moduleId={id} active={clkConn} signalRef={clkRef} label="rst" />
-          <LabeledJack type="out" port="out" moduleId={id} signalRef={outRef} label="out" />
-        </div>
-      </div>
+      <ModuleWireframe {...face} jack={JackSocket} words={WORDS} shapes={SHAPE_ITEMS} />
     </Module>
   )
 }
