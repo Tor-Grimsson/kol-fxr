@@ -13,7 +13,7 @@ For chronological detail see `session-log/`. For load-bearing decisions see `ARC
 
 **Cloud sessions:** start at `docs/operations/02-cloud-sessions/INDEX.md` (authorship, branch + handoff, deploy, house rules). No active cloud brief — plan 22's audit was built locally (plans 23–24).
 
-**Last updated:** 2026-12-16 (**PLAN 101 AND THE LANDING ON KOL**). Sign-in on one connection with lapses opening the sign-in window; Account tab, account menu and stars per his pictures; Home on KOL's BrowserTopBar, BrowseControls and theme toggle; the landing is KOL's AppLanding with five screens. Every KOL package at latest; lobby clear. Log `session-log/2026-12-16-plan-101-landing-stars-account.md`.
+**Last updated:** 2026-12-16 (**PLAN 101 AND THE LANDING ON KOL**). Sign-in on one connection with lapses opening the sign-in window; Account tab, account menu and stars per his pictures; Home on KOL's BrowserTopBar, BrowseControls and theme toggle; the landing is KOL's AppLanding with five screens. Then MinimizedUI-fxr: the minimized UI is Figma's (48 pill, the right rail floating whole, 12 inside the rulers). Every KOL package at latest; lobby clear. Log `session-log/2026-12-16-plan-101-landing-stars-account.md`.
 
 **Prior:** 2026-12-15 (**PLAN 100: THE THREE TICKETS AND THE BUMP**). Every KOL package at latest (kol-component 0.450.0, kol-shell 0.168.0, kol-theme 0.288.0); old names gone; TG Rot Mono is the mono and in the text picker; Home's search is KOL's `createSearch`/`useSearch` with results at `/?q=`; `pnpm docs:check` passes. Log `session-log/2026-12-15-three-tickets-and-the-bump.md`.
 

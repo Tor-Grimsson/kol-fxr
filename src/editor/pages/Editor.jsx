@@ -52,25 +52,6 @@ const iconFor = (l) => {
   return TYPE_ICONS[l.type] ?? 'rectangle'
 }
 
-/* W2.2: the right rail's sections that float on their own under the right pill while undocked, each its toggle in
-   View › Panels: the layer's (Typography on a text layer) and, with nothing selected, the page's. A piece is the rail
-   drawn whole with every other section, its header and its tabs hidden (Properties draws as it does docked), and the
-   piece itself hidden when the selection has no such section. Literal classes, one per name, for Tailwind to find. */
-const RIGHT_SECTIONS = ['Position', 'Layout', 'Appearance', 'Fill', 'Stroke', 'Effects', 'Typography', 'Export', 'Page', 'Styles']
-const ONLY = '[&_[data-rail-header]]:hidden [&_[data-rail-header]+div]:hidden [&_aside]:h-auto [&_aside]:before:hidden'
-const SECTION_ONLY = {
-  Position: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Position])]:hidden [&:not(:has([data-rail-section=Position]))]:hidden`,
-  Layout: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Layout])]:hidden [&:not(:has([data-rail-section=Layout]))]:hidden`,
-  Appearance: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Appearance])]:hidden [&:not(:has([data-rail-section=Appearance]))]:hidden`,
-  Fill: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Fill])]:hidden [&:not(:has([data-rail-section=Fill]))]:hidden`,
-  Stroke: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Stroke])]:hidden [&:not(:has([data-rail-section=Stroke]))]:hidden`,
-  Effects: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Effects])]:hidden [&:not(:has([data-rail-section=Effects]))]:hidden`,
-  Typography: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Typography])]:hidden [&:not(:has([data-rail-section=Typography]))]:hidden`,
-  Export: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Export])]:hidden [&:not(:has([data-rail-section=Export]))]:hidden`,
-  Page: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Page])]:hidden [&:not(:has([data-rail-section=Page]))]:hidden`,
-  Styles: `${ONLY} [&_[data-rail-section]:not([data-rail-section=Styles])]:hidden [&:not(:has([data-rail-section=Styles]))]:hidden`,
-}
-
 /* a few shapes on an empty document, so a layer can be selected (palette references, as the engine's own defaults) */
 const SEED_OFF = true
 const SEED = [
@@ -211,7 +192,7 @@ function useRename() {
 function Screen() {
   useGlobalShortcuts()
   const state = useComposeState()
-  const { layers, setAspect, aspect, addLayer, select, beginTransaction, commitTransaction, currentPresetName, currentPresetId } = state
+  const { layers, setAspect, aspect, addLayer, select, beginTransaction, commitTransaction, currentPresetName, currentPresetId, showRulers } = state
   useRulersPref()
   /* the window open over the editor (Batch export, Color Modes, Shortcuts, Settings, Layer Effects: ../editor/Windows.jsx),
      opened by its menu row, its real key or its real event */
@@ -227,9 +208,9 @@ function Screen() {
   /* the real editor's ten menus: the logo's menu opens nine of them as children and ends on FXR's rows (round 3, 10.1);
      the file name opens the file's own rows */
   const menus = useMenus({ onWindow, windows: WINDOWS })
-  /* THE SHELL'S STATES (plan-2026-11-20 W1.3, W2): docked, undocked (two pills over the canvas, the chosen parts floating
-     under them) and hidden (the canvas alone), and RailSwitcher shown or not; View's rows as Figma's [35], under its
-     Zoom and display rows, with Panels choosing what floats while undocked */
+  /* THE SHELL'S STATES (plan-2026-11-20 W1.3, W2): docked, undocked (the pill with its chosen parts under it, the right
+     rail floating whole: MinimizedUI-fxr) and hidden (the canvas alone), and RailSwitcher shown or not; View's rows as Figma's [35], under its
+     Zoom and display rows, with Panels choosing what floats under the pill while undocked */
   const chrome = useChrome()
   const keyOf = (id) => comboLabel(shortcutById(id).combo)
   const viewRows = [
@@ -241,7 +222,7 @@ function Screen() {
     [{ label: 'Panels', submenu: [[
       { label: 'Pages', check: !!chrome.floats.pages, run: () => toggleFloat('pages') },
       { label: 'Layers', check: !!chrome.floats.layers, run: () => toggleFloat('layers') },
-    ], RIGHT_SECTIONS.map((n) => ({ label: n, check: !!chrome.floats[`rs:${n}`], run: () => toggleFloat(`rs:${n}`) }))] }],
+    ]] }],
   ]
   const shellMenus = menus.map((m) => (m.label === 'View' ? { ...m, groups: [...m.groups, ...viewRows] } : m))
   /* the switcher's mark opens these (the retired top rail's mark menu): the nine menus, then FXR's rows */
@@ -375,7 +356,7 @@ function Screen() {
   )
 
   return (
-    <EditorShell docked
+    <EditorShell docked rulers={showRulers}
       left={(
         <>
         {/* the layer menu on a row and on the canvas (round 4, W1); mounted with the rail so a collapsed rail keeps it */}
@@ -408,16 +389,15 @@ function Screen() {
       <TuneStage />
       {/* the collapsed rail's pill (C4.3): the rail is gone and this brings it back */}
       {docked && layout.leftCollapsed && <RailPill name={currentPresetName || 'Untitled'} onExpand={toggleLeftRail} />}
-      {/* UNDOCKED (W2.1, 2.2): the two pills, the chosen parts floating under them; the pill's panel icon docks again */}
+      {/* UNDOCKED (W2.1, 2.2): the pill, its chosen parts under it, the right rail floating whole; the pill's panel icon docks again */}
       {chrome.ui === 'undocked' && (
         <>
           <RailPill name={currentPresetName || 'Untitled'} onExpand={toggleMinimize} markRef={pillMark} onMark={() => setPillMenu((o) => !o)}>
             {leftRail({ pages: chrome.floats.pages, layers: chrome.floats.layers })}
           </RailPill>
-          <RailPillRight onPreview={openOutputWindow}>
-            {RIGHT_SECTIONS.filter((n) => chrome.floats[`rs:${n}`]).map((n) => (
-              <div key={n} className={`kol-kolbox-surface max-h-full w-(--kol-kolbox-rail-w) shrink-0 overflow-y-auto rounded-[var(--kol-radius-12)] ${SECTION_ONLY[n]}`} data-float-piece="right" data-float-section={n}>{rightRail}</div>
-            ))}
+          {/* the right rail whole, as one floating card (MinimizedUI-fxr) */}
+          <RailPillRight>
+            <RailTop.Provider value={<RightRailTop zoom play onPreview={openOutputWindow} onExport={() => onWindow('export')} />}>{rightRail}</RailTop.Provider>
           </RailPillRight>
         </>
       )}

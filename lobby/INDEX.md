@@ -31,10 +31,11 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 0 open
+## Queue — 1 open
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🟢 | [MinimizedUI-fxr](done/MinimizedUI-fxr.md) | **kol-ds-ui** — the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers | 2026-12-16 | 🔵 filed |
 | 🟢 | [BrowseAlignment-fxr](done/BrowseAlignment-fxr.md) | **kol-ds-ui** — Home on KOL's browse row, top bar and theme toggle | 2026-12-15 | 🔵 filed |
 | 🟢 | [SignInProtocol-fxr](done/SignInProtocol-fxr.md) | **kol-ds-ui** — move fxr's sign-in onto the shared account connection | 2026-12-15 | 🔵 filed |
 | 🟢 | [OneSearch](done/OneSearch.md) | **kol-ds-ui** — one search for the rail, the results and ⌘K; the control fixes his Figma comparison found | 2026-12-15 | 🟢 `closed` 2026-12-15 — Home on createSearch and useSearch; results at /?q=, Back returns, ⌘K lists the same matches |
@@ -285,6 +286,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-15 | 🔵 **`BrowseAlignment-fxr` filed from kol-ds-ui**: Home on KOL's browse row, top bar and theme toggle |
 | Date | Event |
 |---|---|
+| 2026-12-16 | 🔵 **`MinimizedUI-fxr` filed from kol-ds-ui**: the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers |
 | 2026-12-15 | 🔵 **`SignInProtocol-fxr` filed from kol-ds-ui**: move fxr's sign-in onto the shared account connection |
 | 2026-12-15 | 🔵 **`OneSearch` filed from kol-ds-ui**: one search for the rail, the results and ⌘K; the control fixes his Figma comparison found |
 | 2026-12-14 | 🔵 **`TgRotMono-fxr` filed from kol-ds-ui**: copy the new TG Rot and TG Rot Mono woff2, bump to kol-theme 0.285.0 |
@@ -517,3 +519,4 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-15 | **`OneSearch` closed** → **kol-component@0.450.0**. Bumped to kol-theme 0.288.0, kol-search 0.5.0, kol-component 0.450.0 and kol-shell 0.168.0. Home's model is createSearch over the live files and the account's folders, with By, In, Kind and Date filters plus Created and Name orders. useSearch drives the rail's field and panel, CatalogSearch shows results while s.open, and ⌘K's Files rows use s.top plus s.allRow. Home's own panel filters and kept-search wiring are gone; the old copies are in _local/retired/125-home-own-search/. Measured on vite preview: typing study lists 5 matches, Enter opens Files (5) at /?q=study, Back returns to the 14-file listing, and ⌘K lists the same 5 plus All results (plan 100 W4). |
 | 2026-12-15 | **`SignInProtocol-fxr` closed** → **kol-shell@0.169.0**. Bumped to kol-shell 0.169.0 and kol-media-client 0.8.0. fxr's account is one AccountConnection, src/editor/library/connection.js: session(), signIn(values) (with an invite it creates the account), signOut() and signInUrl() ('/?signin'). App.jsx reads it with useSession, refreshed on every library session change, and hands the editor its account; the Sign in window signs in and up through it; both Sign out presses go through it. Sign out waits for the server: a 500 or offline keeps the session and says so, a 200 or a 401 signs out (measured against the local API). A 401 to any signed-in request is a lapse: the session ends here and the sign-in window opens over the screen, never a page change, since useSession's lapse() would navigate away from unsaved work. fxr has no ?next= and asked no password in a prompt, so safeNext and the modal.prompt item needed nothing. Docs: 03-files-and-accounts/04-the-account.md. |
 | 2026-12-15 | **`BrowseAlignment-fxr` closed** → **kol-shell@0.170.0**. Bumped to kol-shell 0.170.0, kol-component 0.451.0, kol-theme 0.289.0 and kol-folio 0.13.0. Home hands CatalogHome its controls as data (Tags and Type as filters, the sort, Trash's own sort there, onView), so the Dropdowns are filled and the switch is the track; no fused={false} in pages/Home.jsx. Home and Library draw kol-shell's BrowserTopBar (49 high, measured); fxr's is in _local/retired/127-browse-alignment/. The rail head is useThemeAction() in place of the bell; the phone's Settings Mode row goes through kol-framework's useTheme (the window's Mode row was KOL's already). Measured: the rail toggle, the Mode row and a reload agree on light and dark. kolbox.css now sources BrowseControls, BrowserTopBar, SectionSplit, Carousel, IconToggle and FileTable for Tailwind. Docs: 02-home-and-library/01-home.md. |
+| 2026-12-16 | **`MinimizedUI-fxr` closed** → **kol-shell 0.172.0**. Bumped kol-theme 0.291.0, kol-component 0.452.0, kol-shell 0.172.0. The right rail floats whole in RailPillRight under its RailTop; the section trick and View › Panels' right rows are gone; EditorShell docked gets rulers. Measured at 1440×900: pill 48 at radius 12, Layers 8 under it, card top level with the pill at 30 with rulers and 12 without. |

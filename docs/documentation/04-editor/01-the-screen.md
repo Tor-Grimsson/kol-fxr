@@ -2,7 +2,7 @@
 title: The File Screen
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-16
 verified: 2026-11-29
 description: The File screen at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
 tags:
@@ -50,7 +50,7 @@ The File screen is the design editor: a canvas of frames with a Layers list on t
 | Rail top | top of the right rail | The account, play (a split button: its chevron holds Present and Preview, the last used ticked and run by play), Export, and the zoom field |
 | Timeline | over the canvas foot | Off until Window, Timeline pins it or a layer carries a track. See [[../08-motion/INDEX\|motion]] |
 
-The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the two rails become pills over the canvas and their sections float under them. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which sections float while undocked: Pages, Layers and the right rail's Position, Layout, Appearance, Fill, Stroke, Effects, Typography, Export, Page and Styles (12 entries).
+The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the left rail becomes a pill over the canvas with its chosen sections under it, and the right rail floats whole as one card. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which of the left rail's sections float under the pill while undocked: Pages and Layers.
 
 ## The right rail by selection
 

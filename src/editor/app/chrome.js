@@ -3,9 +3,9 @@ import { useEffect, useSyncExternalStore } from 'react'
 /* THE SHELL'S STATE (plan-2026-11-20-kolbox-everything-left W1.3, W2): what of the chrome is on screen, as Figma's View
    menu holds it, remembered as the rulers are (one key in this profile's storage, kept across reloads).
      switcher  RailSwitcher shown; View › Minimize left navigation bar.
-     ui        'docked' (the rails at the edges), 'undocked' (Minimize UI: the rails as two pills over the canvas) or
+     ui        'docked' (the rails at the edges), 'undocked' (Minimize UI: the pill over the canvas, the right rail floating whole) or
                'hidden' (Show/Hide UI: the canvas alone). `back` is the state Show/Hide UI returns to.
-     floats    the parts shown under the pills while undocked (2.2): { pages, layers, 'rs:<section>' }, each true when on. Docking
+     floats    the parts shown under the pill while undocked (2.2): { pages, layers }, each true when on. Docking
                shows everything; undocking again brings back the same choice.
    The screen's main menu (MenuMain's `menus` and `app`) is published by the screen (useMainMenu) so the switcher's mark
    opens it; not stored. */

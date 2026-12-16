@@ -29,3 +29,11 @@
 
 ## Next Steps
 1. None owed; lobby clear.
+
+## Amended — 2026-12-16
+
+- Ticket MinimizedUI-fxr closed: kol-theme 0.291.0, kol-component 0.452.0, kol-shell 0.172.0, kol-brand 0.2.4.
+- `src/editor/pages/Editor.jsx`: the right rail floats whole in kol-shell's `RailPillRight` under its `RailTop`; the one-card-per-section trick and View › Panels' right-rail rows are gone; `EditorShell docked rulers={showRulers}`.
+- `src/editor/ui/RightRail.jsx` re-exports kol-shell's `RailPillRight`; `app/chrome.js` notes updated.
+- Measured at 1440×900: pill 48 at radius 12, Layers 8 under it, card level with the pill, 12 inside the rulers or 12 from the edges.
+- Docs: rails, the screen, wave mark menus, app strip. Old files in `_local/retired/128-minimized-ui-sections/`. Pictures `_local/screenshots/104`, `105`.

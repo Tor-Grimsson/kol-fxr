@@ -2,7 +2,7 @@
 title: The wave mark's menus
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-16
 verified: 2026-11-29
 description: The menu under the wave mark at the top of the switcher, what it holds on each screen, the other menus the frame draws (zoom, preview, file name, page, tool variants), and where a menu opens.
 tags:
@@ -91,7 +91,7 @@ All are the one base menu: corners 12, two drops and two inset hairlines for a s
 
 | Menu | Opened by | Rows |
 |---|---|---|
-| Zoom | the zoom field in the right rail's second row, or the Editor's right pill | a field holding the live percent (a number and Enter zooms to it), Zoom in (Cmd +), Zoom out (Cmd -), Zoom to fit (Cmd 0), Zoom to 50%, Zoom to 100% (Cmd 1). 199 wide. Write and Type pass their own rows and their own show and hide groups |
+| Zoom | the zoom field in the right rail's second row, docked or floating | a field holding the live percent (a number and Enter zooms to it), Zoom in (Cmd +), Zoom out (Cmd -), Zoom to fit (Cmd 0), Zoom to 50%, Zoom to 100% (Cmd 1). 199 wide. Write and Type pass their own rows and their own show and hide groups |
 | Preview options | the arrow half of the Preview split button | one checked row, Preview |
 | File menu | the Editor's file name, either half of its split button | Save, Save as…, Rename…, Duplicate, Open file…, Export as file…, Files… |
 | Page | a right click on a page row | Copy link to page, Rename…, Duplicate, Move up, Move down, Delete (greyed with one page) |

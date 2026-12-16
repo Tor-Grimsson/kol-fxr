@@ -2,7 +2,7 @@
 title: Rails
 type: reference
 status: active
-updated: 2026-12-09
+updated: 2026-12-16
 verified: 2026-11-29
 description: The shell every working screen sits in, the left and right rails on it, what a rail header and a rail section hold, how a rail is resized, and which screen mounts which rail.
 tags:
@@ -128,7 +128,7 @@ Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`
 | Switcher | `\` or View › Minimize left navigation bar | in the browser |
 | Editor UI | § hides all; Shift + Cmd + § undocks | in the browser |
 
-Undocked, the two rails become two pills at the canvas's top corners on the one floating surface: the left holds the wave mark, the file name and a button that docks again; the right holds the account, the zoom and Preview. The sections you chose (Pages, Layers, and the right rail's sections) float as pieces under the pills. Docking shows everything again; undocking again brings back the same choice.
+Undocked, as Figma's minimized UI: at the top left a pill 48 high at radius 12 holds the wave mark, the file name and a button that docks again, with the left rail's sections you chose (Pages, Layers) floating under it 8 apart. At the top right the whole right rail floats as one card, its top level with the pill's, as tall as its content and at most the canvas less 12 top and foot, its body scrolling. Both sit 12 inside the rulers, or 12 from the canvas's edge with the rulers hidden. Docking shows everything again; undocking again brings back the same choice. KOL's `RailPill` and kol-shell's `RailPillRight`; `EditorShell docked rulers` tells them where the rulers are.
 
 ## The house rules, as the code does them
 

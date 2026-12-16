@@ -1,5 +1,5 @@
 import { AccountMenu, Dropdown, Tooltip } from '@kolkrabbi/kol-component'
-import { EditorRightRail, RailPillRight as KolRailPillRight, RailTop, RAIL_ZOOM, RightRailTop as KolRightRailTop } from '@kolkrabbi/kol-shell'
+import { EditorRightRail, RailPillRight, RailTop, RAIL_ZOOM, RightRailTop as KolRightRailTop } from '@kolkrabbi/kol-shell'
 import { sessionUser } from '../files/account.js'
 import { signIn } from '../app/SettingsHost.jsx'
 import MenuZoom from './MenuZoom.jsx'
@@ -32,6 +32,5 @@ export function RightRailTop({ zoom = false, play = false, ...props }) {
     play={play && { label, groups: playGroups(last), onClick: () => runPlay(last), onSelect: (r) => runPlay(r.value) }} {...props} />
 }
 
-export function RailPillRight(props) {
-  return <KolRailPillRight account={<AccountChip />} zoom={<ZoomField />} {...props} />
-}
+/* the minimized UI's right stack: kol-shell's, the screen's rail floating whole under its RailTop (MinimizedUI-fxr) */
+export { RailPillRight }

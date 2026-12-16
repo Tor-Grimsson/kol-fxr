@@ -109,7 +109,7 @@ A screen's icon, on the switcher and in the main menu, comes from `spaces.js` (F
 | Option + 7 | Settings window | |
 | `\` | hide or show the switcher | every screen, not while typing |
 | § | Show or hide the whole UI | the Editor only |
-| Shift + Cmd + § | undock the rails into two pills | the Editor only |
+| Shift + Cmd + § | minimize the UI: the pill and the floating right rail | the Editor only |
 
 Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is matched on the key's place (`e.code`) because Option rewrites `e.key` on a Mac. The switcher's hidden state, and the Editor's docked, undocked and hidden states, are remembered in the browser.
 
@@ -119,7 +119,7 @@ Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is 
 |---|---|
 | Window under 768 wide | the switcher is not drawn; on a phone the bottom bar takes over (Recents, Search, Activity, Mirror, on `#/home`, `#/home/search`, `#/home/activity`, `#/home/mirror`; no bar on the Editor, Labs, Morph, Randomiser, the output window or the landing) |
 | Hidden with `\` | the switcher is gone on every screen; on the Editor the wave mark moves into the left rail's header |
-| Editor undocked or UI hidden | the switcher is gone; the pills carry the wave mark, see [[02-rails\|rails]] |
+| Editor undocked or UI hidden | the switcher is gone; the pill carries the wave mark, see [[02-rails\|rails]] |
 | Editor under 1024 wide | a card says "Needs a window at least 1024 wide" with Labs, Randomiser and "Open the editor anyway" ; under 768 a design opens in the phone's file view |
 
 ## What a load of the plain address opens
