@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { mergeRemote } from './mergeRemote'
-import { UnauthorizedError, useLibrarySession, signOutLibrary } from './libraryApi'
+import { UnauthorizedError, useLibrarySession, lapseLibrary } from './libraryApi'
 import { deleteVersions } from '../files/versions.js'
 
 /**
@@ -377,7 +377,7 @@ export function GeneratorLibraryProvider({ children }) {
     const b = backendRef.current
     if (!b || isShippedOp(op)) return
     b.push(op).catch((e) => {
-      if (e instanceof UnauthorizedError) signOutLibrary()
+      if (e instanceof UnauthorizedError) lapseLibrary()
       if (typeof console !== 'undefined') console.warn('library sync: push failed —', e?.message || e)
     })
   }, [])
@@ -395,7 +395,7 @@ export function GeneratorLibraryProvider({ children }) {
       setSyncState('on')
       for (const op of pushes) push(op)
     }).catch((e) => {
-      if (e instanceof UnauthorizedError) signOutLibrary()
+      if (e instanceof UnauthorizedError) lapseLibrary()
       if (typeof console !== 'undefined') console.warn('library sync: hydrate failed —', e?.message || e)
     })
     return () => { alive = false }

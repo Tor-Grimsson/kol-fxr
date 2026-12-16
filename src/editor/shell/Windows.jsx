@@ -49,6 +49,9 @@ const WINDOWS_BY_ID = {
 }
 export const WINDOWS = Object.keys(WINDOWS_BY_ID)
 
+/* the tab kol:open-settings asked for (SettingsHost's openSettings('account'), plan 101 2.2); Settings when none */
+let settingsTab = 'settings'
+
 /* a menu row opens its window the way the real one does: by its event */
 const fire = (id) => window.dispatchEvent(new CustomEvent(WINDOWS_BY_ID[id].event, { cancelable: true }))
 
@@ -56,7 +59,7 @@ const fire = (id) => window.dispatchEvent(new CustomEvent(WINDOWS_BY_ID[id].even
 export function useWindowEvents(setOpen) {
   useEffect(() => {
     const offs = Object.entries(WINDOWS_BY_ID).filter(([, w]) => w.event && w.Window).map(([id, { event, toggles }]) => {
-      const on = (e) => { e.preventDefault?.(); setOpen((cur) => (toggles && cur === id ? null : id)) }
+      const on = (e) => { e.preventDefault?.(); if (id === 'settings') settingsTab = e?.detail?.tab ?? 'settings'; setOpen((cur) => (toggles && cur === id ? null : id)) }
       window.addEventListener(event, on)
       return () => window.removeEventListener(event, on)
     })
@@ -80,7 +83,7 @@ export default function Windows({ open, onClose, view }) {
   const Window = WINDOWS_BY_ID[open]?.Window
   return (
     <>
-      {Window && <Window onClose={open === 'settings' ? closeSettings(onClose) : onClose} view={view} />}
+      {Window && <Window onClose={open === 'settings' ? closeSettings(onClose) : onClose} view={view} {...(open === 'settings' ? { tab: settingsTab } : {})} />}
       <GeneratorWindowHost />
       <MotionWindowHost />
       {/* the small dialogs (round 3, 3.1): the bake's progress, the media picker. The prompt and the confirm every

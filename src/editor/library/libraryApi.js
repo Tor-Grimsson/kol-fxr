@@ -110,9 +110,9 @@ function restoreSession() {
     session = { ...session, user }
     storeSession({ ...stored, user })
     emit()
-  }).catch((e) => { if (e instanceof UnauthorizedError) signOutLibrary() })
+  }).catch((e) => { if (e instanceof UnauthorizedError) lapseLibrary() })
   backend.hydrate().then((rows) => mergeInto(backend, rows)).catch((e) => {
-    if (e instanceof UnauthorizedError) signOutLibrary()
+    if (e instanceof UnauthorizedError) lapseLibrary()
     else console.warn('library sync: hydrate failed —', e?.message || e)
   })
 }
@@ -137,18 +137,37 @@ export async function signUpLibrary(fields) {
   if (!apiBase) throw new Error('no library api')
   return open(await call('/api/auth/signup', { method: 'POST', body: JSON.stringify(fields) }))
 }
-export function signOutLibrary() {
-  const token = session?.token ?? readStored()?.token
+/* the session ends here, on this device only */
+function endSession() {
   storeSession(null)
-  if (token && apiBase) call('/api/auth/signout', { method: 'POST', body: '{}' }, token).catch(() => {})
   if (!session) return
   session = null
   emit()
 }
+/* SIGN OUT (ticket SignInProtocol-fxr, kol-ds-ui 31-sign-in): the server first. A 401 means the session was already gone,
+ * so it is signed out; any other failure, offline included, throws and the session stays */
+export async function signOutLibrary() {
+  const token = session?.token ?? readStored()?.token
+  if (token && apiBase) {
+    try { await call('/api/auth/signout', { method: 'POST', body: '{}' }, token) } catch (e) { if (!(e instanceof UnauthorizedError)) throw e }
+  }
+  endSession()
+}
+/* A LAPSE: a request answered signed out mid-use. The session ends here without asking the server, and the sign-in
+ * window opens over the screen (app/SettingsHost.jsx), so the open file is never navigated away from */
+export function lapseLibrary() {
+  if (!session && !readStored()) return
+  endSession()
+  setTimeout(() => window.dispatchEvent(new CustomEvent('kolbox:sign-in', { detail: { lapse: true } })))
+}
+/* a call on the signed-in session: a 401 there is a lapse (the session ended elsewhere), never a silent warning */
+async function authed(path, init) {
+  try { return await call(path, init, session.token) } catch (e) { if (e instanceof UnauthorizedError) lapseLibrary(); throw e }
+}
 /* `{ name?, avatar?, prefs? }` — prefs merge key by key on the Worker */
 export async function updateAccount(patch) {
   if (!session) throw new UnauthorizedError()
-  const { user } = await call('/api/me', { method: 'PATCH', body: JSON.stringify(patch) }, session.token)
+  const { user } = await authed('/api/me', { method: 'PATCH', body: JSON.stringify(patch) })
   session = { ...session, user }
   storeSession({ ...readStored(), user })
   emit()
@@ -157,7 +176,7 @@ export async function updateAccount(patch) {
 /* a one-use sign-up link, good for 7 days */
 export async function mintInvite() {
   if (!session) throw new UnauthorizedError()
-  const { token, expiresAt } = await call('/api/invites', { method: 'POST', body: '{}' }, session.token)
+  const { token, expiresAt } = await authed('/api/invites', { method: 'POST', body: '{}' })
   return { url: `${window.location.origin}/join?invite=${encodeURIComponent(token)}`, expiresAt }
 }
 
@@ -168,10 +187,10 @@ export async function requestInvite({ name, email }) {
 }
 export async function listInviteRequests() {
   if (!session) throw new UnauthorizedError()
-  return (await call('/api/invite-requests', {}, session.token)).requests
+  return (await authed('/api/invite-requests', {})).requests
 }
 export async function inviteFromRequest(id) {
   if (!session) throw new UnauthorizedError()
-  const { token, expiresAt, email, name } = await call(`/api/invite-requests/${encodeURIComponent(id)}/invite`, { method: 'POST', body: '{}' }, session.token)
+  const { token, expiresAt, email, name } = await authed(`/api/invite-requests/${encodeURIComponent(id)}/invite`, { method: 'POST', body: '{}' })
   return { url: `${window.location.origin}/join?invite=${encodeURIComponent(token)}`, expiresAt, email, name }
 }

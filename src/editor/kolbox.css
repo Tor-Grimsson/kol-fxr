@@ -74,6 +74,14 @@
 @source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PopoverPaint.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/RightRail.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/AppLanding.jsx";
+/* the browse row, the top bar, the landing's split and the file stars (ticket BrowseAlignment-fxr, kol-shell 0.170.0,
+   kol-component 0.451.0): KOL's now, so Tailwind reads their classes here (fxr's own BrowserTopBar was the one it read) */
+@source "../../node_modules/@kolkrabbi/kol-shell/src/BrowseControls.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/BrowserTopBar.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/SectionSplit.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Carousel.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/IconToggle.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/FileTable.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogFile.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/DocsSite.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/DocsCards.jsx";

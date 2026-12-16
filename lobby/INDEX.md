@@ -35,6 +35,8 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🟢 | [BrowseAlignment-fxr](done/BrowseAlignment-fxr.md) | **kol-ds-ui** — Home on KOL's browse row, top bar and theme toggle | 2026-12-15 | 🔵 filed |
+| 🟢 | [SignInProtocol-fxr](done/SignInProtocol-fxr.md) | **kol-ds-ui** — move fxr's sign-in onto the shared account connection | 2026-12-15 | 🔵 filed |
 | 🟢 | [OneSearch](done/OneSearch.md) | **kol-ds-ui** — one search for the rail, the results and ⌘K; the control fixes his Figma comparison found | 2026-12-15 | 🟢 `closed` 2026-12-15 — Home on createSearch and useSearch; results at /?q=, Back returns, ⌘K lists the same matches |
 | 🟢 | [TgRotMono-fxr](done/TgRotMono-fxr.md) | **kol-ds-ui** — copy the new TG Rot and TG Rot Mono woff2, bump to kol-theme 0.285.0 | 2026-12-14 | 🟢 `closed` 2026-12-15 — kol-theme 0.288.0, four woff2 hashes match, TG Rot Mono is the mono and in the family picker |
 | 🟢 | [OldNamesIconMenuRow](done/OldNamesIconMenuRow.md) | **kol-ds-ui** — move off the old names Icon, MenuDropdownItem and ControlSection | 2026-12-13 | 🟢 `closed` 2026-12-15 — 0 imports of the old names; app runs clean |
@@ -85,11 +87,15 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 Tickets this ledger does **not** govern — each row names the destination ledger
 that does. The **Remainder** is this repo's to do; the state is theirs to report.
-Eighty-three went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
+Eighty-seven went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
 last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/INDEX.md`).
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🟢 | [CarouselRulesInTheme](outbox/CarouselRulesInTheme.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 | none — adopted |
+| 🟢 | [SignedOutLanding](outbox/SignedOutLanding.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
+| 🟢 | [FileStarAtRest](outbox/FileStarAtRest.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-component 0.451.0 | none — adopted |
+| 🟢 | [SettingsAccountTabInset](outbox/SettingsAccountTabInset.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
 | 🟢 | [EditorShellDockedPhone](outbox/EditorShellDockedPhone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
 | 🟢 | [ToolRailDockPhoneWrap](outbox/ToolRailDockPhoneWrap.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
 | 🟢 | [AppFloatNavRewindLabel](outbox/AppFloatNavRewindLabel.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
@@ -276,8 +282,10 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 ## History
 
+| 2026-12-15 | 🔵 **`BrowseAlignment-fxr` filed from kol-ds-ui**: Home on KOL's browse row, top bar and theme toggle |
 | Date | Event |
 |---|---|
+| 2026-12-15 | 🔵 **`SignInProtocol-fxr` filed from kol-ds-ui**: move fxr's sign-in onto the shared account connection |
 | 2026-12-15 | 🔵 **`OneSearch` filed from kol-ds-ui**: one search for the rail, the results and ⌘K; the control fixes his Figma comparison found |
 | 2026-12-14 | 🔵 **`TgRotMono-fxr` filed from kol-ds-ui**: copy the new TG Rot and TG Rot Mono woff2, bump to kol-theme 0.285.0 |
 | 2026-12-13 | 🔵 **`OldNamesIconMenuRow` filed from kol-ds-ui**: move off the old names Icon, MenuDropdownItem and ControlSection |
@@ -507,3 +515,5 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-15 | **`OldNamesIconMenuRow` closed** → **kol-component@0.450.0**. Bumped kol-component to 0.450.0. Icon is IconLoader in the four monitor files, LiveFilterRows uses MenuRow, MenuDivider and MenuFlyout (Divider and Nest are on the same ledger), and ControlSection is LabeledControlSection in 24 files. grep finds no import of the old names. Ran on vite preview across Home, Editor, Write, Monitor, Labs, Type, Tuner, Deck and Library with 0 console errors (plan 100 W2). |
 | 2026-12-15 | **`TgRotMono-fxr` closed** → **kol-theme@0.288.0**. Bumped to kol-theme 0.288.0 and kol-shell 0.168.0. The four woff2 from typefaces-exports/web are served from public/fonts/tg-typefaces/ with hashes c074e3b22c00, f0bc211176e9, bda905155fd0 and fcbcf8627581. The old TG Rot went to _local/retired/124-tg-rot-2026-11-12/. kol-theme 0.287.0 made TG Rot Mono the mono, so the data-mono switch is gone: mono text computes TG Rot Mono with no attribute, and the page loads TGRotMonoVF.woff2. TG Rot Mono is in the text layer's family picker as a render family (families.js), and 09-type-layers/01-text-layer.md says so (plan 100 W3). |
 | 2026-12-15 | **`OneSearch` closed** → **kol-component@0.450.0**. Bumped to kol-theme 0.288.0, kol-search 0.5.0, kol-component 0.450.0 and kol-shell 0.168.0. Home's model is createSearch over the live files and the account's folders, with By, In, Kind and Date filters plus Created and Name orders. useSearch drives the rail's field and panel, CatalogSearch shows results while s.open, and ⌘K's Files rows use s.top plus s.allRow. Home's own panel filters and kept-search wiring are gone; the old copies are in _local/retired/125-home-own-search/. Measured on vite preview: typing study lists 5 matches, Enter opens Files (5) at /?q=study, Back returns to the 14-file listing, and ⌘K lists the same 5 plus All results (plan 100 W4). |
+| 2026-12-15 | **`SignInProtocol-fxr` closed** → **kol-shell@0.169.0**. Bumped to kol-shell 0.169.0 and kol-media-client 0.8.0. fxr's account is one AccountConnection, src/editor/library/connection.js: session(), signIn(values) (with an invite it creates the account), signOut() and signInUrl() ('/?signin'). App.jsx reads it with useSession, refreshed on every library session change, and hands the editor its account; the Sign in window signs in and up through it; both Sign out presses go through it. Sign out waits for the server: a 500 or offline keeps the session and says so, a 200 or a 401 signs out (measured against the local API). A 401 to any signed-in request is a lapse: the session ends here and the sign-in window opens over the screen, never a page change, since useSession's lapse() would navigate away from unsaved work. fxr has no ?next= and asked no password in a prompt, so safeNext and the modal.prompt item needed nothing. Docs: 03-files-and-accounts/04-the-account.md. |
+| 2026-12-15 | **`BrowseAlignment-fxr` closed** → **kol-shell@0.170.0**. Bumped to kol-shell 0.170.0, kol-component 0.451.0, kol-theme 0.289.0 and kol-folio 0.13.0. Home hands CatalogHome its controls as data (Tags and Type as filters, the sort, Trash's own sort there, onView), so the Dropdowns are filled and the switch is the track; no fused={false} in pages/Home.jsx. Home and Library draw kol-shell's BrowserTopBar (49 high, measured); fxr's is in _local/retired/127-browse-alignment/. The rail head is useThemeAction() in place of the bell; the phone's Settings Mode row goes through kol-framework's useTheme (the window's Mode row was KOL's already). Measured: the rail toggle, the Mode row and a reload agree on light and dark. kolbox.css now sources BrowseControls, BrowserTopBar, SectionSplit, Carousel, IconToggle and FileTable for Tailwind. Docs: 02-home-and-library/01-home.md. |

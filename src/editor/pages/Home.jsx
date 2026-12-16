@@ -1,4 +1,4 @@
-import { CatalogHome, CatalogPage, CatalogSearch } from '@kolkrabbi/kol-shell'
+import { BrowserTopBar, CatalogHome, CatalogPage, CatalogSearch, useThemeAction } from '@kolkrabbi/kol-shell'
 import { createSearch, dateFilter } from '@kolkrabbi/kol-search'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
@@ -7,7 +7,6 @@ import Icon from '../ui/Icon.jsx'
 import { IconIdentity } from '@kolkrabbi/kol-identity'
 import { askPrompt } from '../ui/ask.js'
 import { askConfirm } from '../ui/ask.js'
-import BrowserTopBar from '../home/BrowserTopBar.jsx'
 import RailFile from '../home/RailFile.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { openSettings, signIn } from '../app/SettingsHost.jsx'
@@ -20,7 +19,7 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ButtonGroup, Dropdown, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tag, Tooltip, useMediaQuery, useSearch } from '@kolkrabbi/kol-component'
+import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -396,12 +395,13 @@ function Screen() {
     : place === 'folders'
       ? { onOpen: (d) => setPlace(d.id), onStar: verbs.star, onMenu }
       : { onOpen: (x) => open(x.id, x.type), onDownload: verbs.download, onStar: verbs.star, onSettings: (x) => setRailId(x.id), onRemove: verbs.remove, onMenu }
-  /* the account chip's menu: with a session, the profile and the plan as lines (the account service has no page for
-     either yet) and Sign out; signed out, the line that says so and Sign in */
+  /* the account chip's menu: with a session, the name, Account settings… (the settings window on its Account tab; fxr has
+     no plans, plan 101 3.1) and Sign out, which waits for the server (the account connection, App.jsx); signed out, the
+     line that says so and Sign in */
   /* the host's account (W4.1, files/account.js): the editor's `account` prop, nothing else */
   const user = sessionUser()
   const accountMenu = user
-    ? [[{ label: user.name || user.email || 'Profile', icon: 'user', disabled: true }, { label: `Plan: ${user.plan ?? 'Free'}`, icon: 'star', disabled: true }], [{ label: 'Sign out', run: () => { signOut(); setTick((n) => n + 1) } }]]
+    ? [[{ label: user.name || user.email || 'Profile', icon: 'user', disabled: true }, { label: 'Account settings…', icon: 'settings-01', run: () => openSettings('account') }], [{ label: 'Sign out', run: async () => { await signOut(); setTick((n) => n + 1) } }]]
     : [{ title: 'Not signed in', rows: [{ label: 'Sign in…', icon: 'user', run: signIn }] }]
 
   /* ONE SEARCH (ticket OneSearch, kol-ds-ui 30-search-system): KOL's model over the live files and the account's folders,
@@ -441,6 +441,8 @@ function Screen() {
   const DROPS = { drafts: (list) => moveAll(list, DRAFTS.id), trash: trashAll }
   /* THE PHONE (plan 63 W3 to W6): under 768 Home is the phone's screens (mobile/screens/HomePhone.jsx), on the same files,
      verbs and Create rows; at 768 and wider nothing below changes */
+  /* the rail head's light and dark toggle, in place of the bell that did nothing (ticket BrowseAlignment-fxr) */
+  const themeAction = useThemeAction()
   if (phone) {
     const coverOf = (f) => (f.coverSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.coverSvg)}` : f.thumb)
     const phoneFiles = live.map((f) => ({ ...f, cover: coverOf(f), place: placeOf(f.id), folderName: folderOf(placeOf(f.id)).name }))
@@ -486,26 +488,22 @@ function Screen() {
      a 32 pill in the field fill with its kind's 16 tile 16 in, the label 8 after it and 16 to the end, 8 apart; then
      More, the rest of Create's rows. On every list's top but Trash, where nothing is made */
   const PILLS = [['editor', 'Design', create], ['labs', 'Motion', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
-  const filters = (
-    <>
-            {place !== 'folders' && !inTrashFolders && tags.length > 0 && <Dropdown fused={false} size="xs" ariaLabel="Tags" value={tagFilter} onChange={setTagFilter} options={[{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))]} />}
-            {place !== 'folders' && !inTrashFolders && <Dropdown fused={false} size="xs" ariaLabel="Type" value={type} onChange={setType} options={[{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))]} />}
-            {place === 'trash'
-              ? <Dropdown fused={false} size="xs" ariaLabel="Sort" value={trashSort} onChange={setTrashSort} options={TRASH_SORTS} />
-              : <Dropdown fused={false} size="xs" ariaLabel="Sort" value={sort} onChange={setSort} options={SORTS} />}
-            <ButtonGroup layout="joined" variant="icons" tone="sunken" options={[
-              { icon: 'grid', ariaLabel: 'Grid view', pressed: view === 'grid', onPress: () => setView('grid') },
-              { icon: 'list-bullet', ariaLabel: 'List view', pressed: view === 'list', onPress: () => setView('list') },
-            ]}/>
-          
-    </>
-  )
+  /* the browse controls as data (ticket BrowseAlignment-fxr): kol-shell's BrowseControls draws Tags and Type as filled
+     Dropdowns, the sort (Trash's own there) and the grid or list switch on its track */
+  const controls = {
+    filters: place === 'folders' || inTrashFolders ? [] : [
+      ...(tags.length > 0 ? [{ id: 'tags', label: 'Tags', value: tagFilter, onChange: setTagFilter, options: [{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))] }] : []),
+      { id: 'type', label: 'Type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))] },
+    ],
+    sort: place === 'trash' ? { value: trashSort, options: TRASH_SORTS, onChange: setTrashSort } : { value: sort, options: SORTS, onChange: setSort },
+    onView: setView,
+  }
   const rail = !railHidden && (
         /* KOL's HomeRail and SearchPopover (ticket MediaKolboxDrawFromKol); fxr's own is in
            _local/retired/098-kolbox-css-before-media-kolbox/ */
         <HomeRail
           mark={MARK}
-          headAction={{ icon: 'bell', label: 'Inbox' }}
+          headAction={themeAction}
           dropType={FILES_TYPE}
           account={{ name: user?.name || user?.email || 'Not signed in', initial: (user?.name || user?.email)?.[0], picture: user?.picture ?? user?.avatar }}
           accountMenu={accountMenu}
@@ -555,7 +553,8 @@ function Screen() {
               <Tooltip label="View options"><Button ref={adjustRef} tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
               <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
                 groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
-              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly="star-solid" aria-label="Star" disabled={!folder} onClick={() => folder && toggleStar(folder.id)}><Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /></Button></Tooltip>
+              {/* the folder's star: yellow only while it is starred, else the outline (plan 101 W4, his picture 3) */}
+              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
               </>}
             </>
           )}
@@ -583,12 +582,11 @@ function Screen() {
          Folders) at its left. Else the title row */
       listTop={listTop}
       lead={place === 'trash' && <TabsRow variant="chip" size="xs" value={trashTab} onChange={(t) => { setTrashTab(t); setSel(new Set()) }} tabs={[{ id: 'files', label: 'Files' }, { id: 'folders', label: 'Folders' }]} />}
-      filters={filters}
-      /* All folders (Figma's page read in Chrome, his picture 16): the workspace's mark, its name large and its plan in a
-         tag; fxr's are its own mark, Home (the rail head's name) and the account's plan, signed in */
+      controls={controls}
+      /* All folders (Figma's page read in Chrome, his picture 16): the workspace's mark and its name large; fxr's are its own
+         mark and Home (the rail head's name). fxr has no plans, so no plan tag (plan 101 3.1) */
       title={allFolders ? 'Home' : title}
       mark={allFolders && <IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" />}
-      tag={allFolders && user?.plan && <Tag variant="tertiary" hash={false}>{user.plan}</Tag>}
       /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
          should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder
          (kol-icons 0.75.0, FolderSolidIcon). No folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */

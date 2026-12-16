@@ -2,7 +2,7 @@
 title: The account
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-15
 verified: 2026-11-29
 description: Signing in, joining by invite, the profile and invite links; what syncs to the account and when, the merge rule, what never syncs, what happens signed out; and what the worker stores (14 routes, 6 tables).
 tags:
@@ -78,11 +78,13 @@ Sign-up is by invite only. The Sign in window (in the kolbox look) has three sid
 | Way in | Result |
 |---|---|
 | Home's account chip, signed out, menu row Sign in… | Sign in |
+| Home's account chip, signed in | The name, Account settings… (the Settings window on its Account tab) and Sign out |
 | The sign-in event | Signed out: the window. Signed in: the question "Sign out? Your files stay on this device." with a Sign out button |
+| A lapse: the server answers 401 to a signed-in request | The session ends here and the window opens over the screen; the open file stays |
 | An invite link, `/join?invite=<token>` | Create account |
 | `/join` with no invite | Request an invite |
 | `/signin` | Sign in |
-| `/account` | Home, no window; the Profile is in Settings |
+| `/account` | Home, no window; the Profile is on the Settings window's Account tab |
 
 `/signin`, `/join` and `/account` are old addresses; the app rewrites them to Home with `?signin` or `?invite`, which opens the window. Closing the window spends the link.
 
@@ -93,12 +95,13 @@ Sign-up is by invite only. The Sign in window (in the kolbox look) has three sid
 | Token | 32 random bytes, valid 90 days; the worker stores only its SHA-256 |
 | Kept in the browser | The token, its expiry and the user. Never the password. A reload restores it when it is for the same server and has not expired |
 | On restore | Hydrates the library and refreshes the user from the server, so a profile edited elsewhere shows |
-| Sign out | Removes the stored session, tells the server, keeps every local file. A 401 anywhere also signs out |
+| Sign out | Asks the server first and waits. When it signs out, or answers 401 (already gone), the stored session goes and every local file stays. Any other failure, offline included, keeps the session and says "Could not sign out. You are still signed in." |
+| A lapse | A 401 to any signed-in request (a push, the hydrate, `/api/me`, the invites) ends the session here without asking the server, and opens the Sign in window over the screen, never a page change |
 | Password | At least 8 characters; PBKDF2-SHA256, 100,000 rounds |
 
 ### Profile and invites
 
-Signed in, the Settings window's first sections are Profile and Invites; the phone's Settings carries the same.
+Signed in, Profile and Invites are the Settings window's **Account** tab, its first; the account menu's Account settings… opens on it. The phone's Settings carries the same.
 
 | Row | Does |
 |---|---|
@@ -172,6 +175,10 @@ The worker serves 14 routes over 6 tables in D1. CORS allows the app's origin an
 
 The app calls `setLibraryApi(import.meta.env.VITE_FXR_API)` once (`src/App.jsx` line 14). With `VITE_FXR_API` unset the Sign in window (`WindowSignIn.jsx`) shows its "not configured" message. The window is `src/editor/app/WindowSignIn.jsx`.
 
+### The account connection, in code
+
+fxr's account is one kol-shell `AccountConnection` (kol-ds-ui `docs/documentation/04-compositions/31-sign-in.md`), `src/editor/library/connection.js`: `session()`, `signIn(values)` (with an `invite` it creates the account), `signOut()` (waits, throws when refused) and `signInUrl()` (`/?signin`). `App.jsx` reads it with kol-shell's `useSession`, refreshed on every library session change, and hands the editor its `account`; the Sign in window signs in and up through it. A lapse is `lapseLibrary()` in `libraryApi.js`, not `useSession`'s `lapse()`, which would navigate away from unsaved work.
+
 ### How the window opens, in code
 
 | Way in | Code |
@@ -235,11 +242,12 @@ Push is `push` in `LibraryProvider.jsx`; pull is the effect on `session` there, 
 |---|---|
 | `src/App.jsx` | `setLibraryApi`, the old account addresses, the `account` handed to the editor |
 | `src/editor/app/WindowSignIn.jsx` | The Sign in window, three sides |
-| `src/editor/app/SettingsHost.jsx` | Opens the window; the sign-out question |
+| `src/editor/app/SettingsHost.jsx` | Opens the window; the sign-out question; a lapse's window |
+| `src/editor/library/connection.js` | The account connection: the one sign-in, sign-up and sign-out |
 | `src/editor/files/account.js` | The host account's reads: `sessionUser`, `signOut` |
-| `src/editor/library/libraryApi.js` | The session, sign in and up, profile, invites, the D1 backend |
+| `src/editor/library/libraryApi.js` | The session, sign in and up, sign-out that waits, `lapseLibrary`, profile, invites, the D1 backend |
 | `src/editor/library/mergeRemote.js` | The merge rule and `mergeVersions`; check beside it |
 | `src/editor/library/LibraryProvider.jsx` | Push on each verb, pull on a session |
-| `src/editor/shell/windows/Profile.jsx` | Profile and Invites |
+| `src/editor/shell/windows/Profile.jsx` | Profile and Invites, the settings window's Account tab |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The account chip (KOL's `AccountMenu`) and its menu |
 | `api/src/index.js`, `api/schema.sql`, `api/wrangler.toml` | The worker, its tables, its binding |

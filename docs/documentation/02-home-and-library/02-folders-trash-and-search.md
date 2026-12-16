@@ -2,7 +2,7 @@
 title: Folders, Trash and search
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-15
 verified: 2026-11-29
 description: "Home's folders (make, rename, move, delete), starred files, Trash and restore, and the search, filter and sort controls."
 tags:
@@ -49,7 +49,7 @@ A new file (Create, or Open file) lands in the folder on screen. From Recents or
 
 ## Starred
 
-A star marks a file or a folder. The star button is on a card, a list row, and the top bar (folders only); on a card or row it shows only when the file is starred, or on hover. The right-click menu says Star or Unstar. Starred items are listed in the rail's Starred group in the order starred. Trashing a file removes its star. Deleting a folder removes its star.
+A star marks a file or a folder. The star button is on a card, a list row, and the top bar (folders only). In the top bar it is yellow and solid only while the folder is starred, else the outline. On a card or a list row it shows only when starred (solid, yellow), or as the outline on hover and on keyboard focus; on a touch screen the outline always shows. The right-click menu says Star or Unstar. Starred items are listed in the rail's Starred group in the order starred. Trashing a file removes its star. Deleting a folder removes its star.
 
 ## Trash
 

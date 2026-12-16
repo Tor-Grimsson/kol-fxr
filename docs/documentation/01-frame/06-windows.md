@@ -2,7 +2,7 @@
 title: Windows
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-15
 verified: 2026-11-29
 description: Every window the frame can open, its title, what opens it and where it is mounted: the 13 registered windows, the hosts beside them, and the shell's doors.
 tags:
@@ -54,7 +54,7 @@ A menu row opens a window only if it is one of these 13; any other row is greyed
 
 Eight of them are panes: Assets, History, Navigator, Stroke, Color, Swatches, Output and File are what the old left rail's tabs became. Each is a popover whose left edge is the left rail's right edge, top level with the rail's, 320 wide, titled by the tab.
 
-Settings and Shortcuts toggle. Settings has three tabs (Settings, Shortcuts, About); on the Editor the Settings tab keeps the Editor's own Display rows above the shared ones (Theme, Mode, Preview resolution and more), see [[07-themes-and-roles|themes and roles]]. Under 768 Settings is the phone's full screen instead.
+Settings and Shortcuts toggle. Settings has three tabs (Settings, Shortcuts, About), and Account first while signed in; `kol:open-settings` carries the tab asked for (`detail.tab`); on the Editor the Settings tab keeps the Editor's own Display rows above the shared ones (Theme, Mode, Preview resolution and more), see [[07-themes-and-roles|themes and roles]]. Under 768 Settings is the phone's full screen instead.
 
 Windows are available in the Editor, Labs and Morph. In Labs and Morph only four ids are reached, by the dock and the main menu's Window rows: Output, File, Shortcuts and Settings.
 

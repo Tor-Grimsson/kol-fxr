@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { WindowSignIn as KolWindowSignIn } from '@kolkrabbi/kol-shell'
-import { getLibraryApi, signInLibrary, signUpLibrary, requestInvite, UnauthorizedError } from '../library/libraryApi'
+import { getLibraryApi, requestInvite } from '../library/libraryApi'
+import { connection } from '../library/connection.js'
 
 /* SIGN IN (plan 56 2.2, 2026-11-27; the window is KOL's WindowSignIn since kol-ds-ui plan-2026-12-09-fxr-forks-home 3.16): the window over the screen replaces fxr's old /signin and /join
    pages. Three sides, the old pages' words kept: Sign in (email, password), Create account (an invite link's `?invite=`:
@@ -58,13 +59,11 @@ export default function WindowSignIn({ onClose: close, start }) {
   if (!getLibraryApi()) return <KolWindowSignIn title="Sign in" notice="Accounts are not configured on this build." onClose={onClose} />
 
   const submit = async (v) => {
-    try {
-      if (side === 'in') { await signInLibrary({ email: v.email.trim(), password: v.password }); onClose() }
-      else if (side === 'join') { await signUpLibrary({ invite, name: v.name, email: v.email.trim(), password: v.password }); onClose() }
-      else { await requestInvite({ name: v.name, email: v.email.trim() }); setDone('Request sent.') }
-    } catch (err) {
-      throw err instanceof UnauthorizedError ? new Error('Wrong email or password.') : err
-    }
+    /* signing in and creating an account go through the one connection (ticket SignInProtocol-fxr); asking for an invite
+       signs no one in, so it stays the API's own call */
+    if (side === 'in') { await connection.signIn({ email: v.email, password: v.password }); onClose() }
+    else if (side === 'join') { await connection.signIn({ invite, name: v.name, email: v.email, password: v.password }); onClose() }
+    else { await requestInvite({ name: v.name, email: v.email.trim() }); setDone('Request sent.') }
   }
   return (
     <KolWindowSignIn side={side} title={s.title} fields={s.fields} okLabel={s.ok} check={s.check} done={done} onSubmit={submit}

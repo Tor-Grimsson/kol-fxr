@@ -2,7 +2,7 @@
 title: Switcher and addresses
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-16
 verified: 2026-12-03
 description: The switcher, the narrow column at the left of every screen but Home, with its wave mark, File, Home and Settings, how the other screens open, and the hash addresses the app answers to, with their sub-addresses and the old paths that redirect.
 tags:
@@ -126,12 +126,12 @@ Media, Monitor, Write, Type and the Tuner have no Option key. Option + digit is 
 
 | Who | Desk | Phone |
 |---|---|---|
-| Signed out, on the website | the landing page: what fxr is, Sign in and Try the demo, on one screen with no scroll; no app | the same |
+| Signed out, on the website | the landing page, kol-shell's `AppLanding`: the FXR mark and Sign in in the header, the words beside a large picture of Home with Try the demo; then five screens (Labs, Monitor, Type, Write and Tuner) in KOL's carousel, one row with arrows (its rules come from kol-theme); no app | the words over the picture |
 | On the dev server | the app, signed in or not; the landing page stands at `/home` | the same |
 | Signed in | Home on Recents | the carousel on the first visit, Home on Recents after |
 | In the Mac app, or a build with no account server | Home on Recents, as signed in | the same |
 
-Try the demo opens the whole app on a throwaway library with the 14 examples, under a bar that says it is the demo and offers Sign in. Nothing made in the demo is kept: a reload goes back to the landing, and the browser's own library is not touched. Sign in from the bar goes back to the landing with the Sign in window open, so you start on your account's own library.
+Try the demo opens the whole app on a throwaway library with the 14 examples, under a bar that says it is the demo and offers Sign in. The landing's pictures are `public/previews/landing/`, 16:10, shot with `STILLS_ONLY=landing pnpm stills` against `pnpm preview`; its words are `src/landing/words.js`. Nothing made in the demo is kept: a reload goes back to the landing, and the browser's own library is not touched. Sign in from the bar goes back to the landing with the Sign in window open, so you start on your account's own library.
 
 ## Addresses
 

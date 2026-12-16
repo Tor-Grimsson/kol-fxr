@@ -1,11 +1,14 @@
-import { lazy, Suspense, useMemo } from 'react'
+import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { createMediaClient } from '@kolkrabbi/kol-media-client'
 import { useStyle } from '@kolkrabbi/kol-shell/src/style.js'
-import { DesignEditor, OutputView, setLibraryApi, useAccount, signOutLibrary } from './index.jsx'
+import { useSession } from '@kolkrabbi/kol-shell'
+import { toast } from '@kolkrabbi/kol-component'
+import { DesignEditor, OutputView, setLibraryApi, useAccount } from './index.jsx'
 import { Home, Library, Media } from './kolbox-pages.js'
 import { getAppSettings } from './editor/lib/appSettings.js'
-import { getLibrarySession, updateAccount } from './editor/library/libraryApi.js'
+import { getLibrarySession, subscribeLibrarySession, updateAccount } from './editor/library/libraryApi.js'
+import { connection } from './editor/library/connection.js'
 
 /* THE EDITOR IS THIS REPO'S SOURCE (plan 56, 2026-11-27): kol-ds-ui's design-editor 0.49.1 source, copied into `src/`
    (`index.jsx` and below), under its kolbox style. The pre-kolbox editor waits in `_tmp/2026-11-27-local-editor/` (plan 56
@@ -67,11 +70,19 @@ function Editor() {
   const user = useAccount()
   /* one store per account, so a second sign-in loads that account's settings */
   const settingsStore = useMemo(() => (user ? accountSettings() : null), [user?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* THE ACCOUNT THROUGH THE ONE CONNECTION (ticket SignInProtocol-fxr): useSession reads it, and reads it again whenever
+     the library session changes (a restore, a profile edit, a lapse); until its first answer the stored session stands in,
+     so a reload never flashes signed out. Sign out waits for the server; a failure is said and the session stays */
+  const s = useSession(connection)
+  const { refresh } = s
+  useEffect(() => subscribeLibrarySession(() => { refresh().catch(() => {}) }), [refresh])
+  useEffect(() => { if (s.error) toast({ message: s.error }) }, [s.error])
+  const live = s.session ? (s.session.signedIn ? s.session : null) : user && { name: user.name, email: user.email, picture: user.avatar ?? undefined }
   /* one object per session: kolbox announces every new `account` to its screens */
   const account = useMemo(() => ({
-    session: user ? { name: user.name, email: user.email, picture: user.avatar ?? null } : null,
-    signOut: signOutLibrary,
-  }), [user])
+    session: live ? { name: live.name, email: live.email, picture: live.picture ?? null } : null,
+    signOut: s.signOut,
+  }), [live?.name, live?.email, live?.picture, s.signOut]) // eslint-disable-line react-hooks/exhaustive-deps
   return <DesignEditor mediaProxyBase={MEDIA_BASE} mediaClient={mediaClient} pages={PAGES} account={account} settingsStore={settingsStore} />
 }
 

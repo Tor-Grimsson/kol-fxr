@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { ASPECTS, pack, setAppSetting, toggleDots, transport, useAppSettings, useBindDots, useComposeState } from '../engine.js'
 import { keymap } from './WindowShortcuts.jsx'
 import Profile from './Profile.jsx'
@@ -6,6 +6,7 @@ import { useAccount } from '../../library/libraryApi.js'
 import { STYLE_OPTIONS, useVariant } from '../../variant.js'
 import { ColorInputRow, Dropdown, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { HubSettingsRail } from '@kolkrabbi/kol-shell'
+import { useTheme } from '@kolkrabbi/kol-framework/src/theme.js'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 import { Field } from '../properties/parts.jsx'
 
@@ -31,15 +32,9 @@ const LOOP_LENGTH_OPTIONS = [2, 4, 8, 12, 16].map((n) => ({ value: n, label: `${
    (kolbox.css: the construction roles, Inter and JetBrains Mono, Figma's accents) are kolbox's only, so any other pick drew
    a broken app. fxr is kolbox (main.jsx stamps it); the row is in _local/retired/080-w1-dead-code/. */
 
-/* light or dark within the theme: `data-theme` on <html>, remembered as `kol-theme` for index.html's boot. `system`
-   drops the attribute, so the theme package follows the OS (explicit beats system beats light). */
+/* light or dark within the theme, on the phone's Settings: kol-framework's useTheme, the one theme the window's own
+   Mode row, the rail's toggle and a reload all read (ticket BrowseAlignment-fxr) */
 const MODE_OPTIONS = ['dark', 'light', 'system']
-const setThemeMode = (m) => {
-  const el = document.documentElement
-  if (m === 'system') delete el.dataset.theme
-  else el.dataset.theme = m
-  try { localStorage.setItem('kol-theme', m) } catch { /* private window: this session only */ }
-}
 /* the editor's style (C3), shown only where these screens are the editor's kolbox style (`<DesignEditor variant>`), never
    in apps/kolbox: the engine's Style row, in kolbox's kit. The host reloads on a change. */
 function useStyleRow() {
@@ -49,8 +44,8 @@ function useStyleRow() {
 }
 
 function ModeChoice() {
-  const [m, setM] = useState(() => document.documentElement.dataset.theme || 'system')
-  return <Choice label="Mode" options={MODE_OPTIONS} value={m} onChange={(n) => { setThemeMode(n); setM(n) }} />
+  const { mode, setTheme } = useTheme()
+  return <Choice label="Mode" options={MODE_OPTIONS} value={mode} onChange={setTheme} />
 }
 /* AppSettings' DEFAULTS, written back through setAppSetting by the reset foot; the hub's (SETTING_DEFAULTS) add Write's
    page. Modulation dots is M's own switch (params/dotVisibility.js), not a setting the reset writes */
@@ -167,8 +162,8 @@ function useWriteSection() {
     ...WRITE_MARGINS.map(([k, label]) => ({ id: label, label, align: 'fill', render: () => <Field aria-label={`${label} margin`} value={w.margins?.[k] ?? ''} placeholder="80" onCommit={(n) => put({ margins: { ...w.margins, [k]: Math.max(0, Math.min(400, Math.round(n))) } })} /> })),
   ] }
 }
-/* Profile stays fxr's: the first section while signed in, one stacked row (signed out it draws nothing, so no section) */
-const PROFILE = { rows: [{ id: 'profile', stack: true, render: () => <Profile /> }] }
+/* PROFILE AND INVITES are the window's Account tab while signed in (plan 101 2.1): KOL's account slot, first in the
+   tabs. As a row of Settings they stood side by side and their dividers broke (his picture 5). Signed out, no tab */
 
 /* the editor's sections need its providers; the shell's own window (app/SettingsHost) has none, so it draws the hub's */
 const EditorWindow = (props) => <SettingsWindow {...props} data={useEditorData()} defaults={DEFAULTS} />
@@ -176,12 +171,14 @@ const HubWindow = (props) => <SettingsWindow {...props} data={[...useHubData(), 
 
 function SettingsWindow({ onClose, view, first, title, data, defaults }) {
   const [tab, setTab] = useState(first)
+  /* a second ask while open (Account settings… over Settings) moves the window to that tab */
+  useEffect(() => { setTab(first) }, [first])
   /* the Shortcuts tab draws a key's `combo` as caps: hand it the drawn keys (⌘Z), not the keymap's grammar (Mod+Z) */
   const user = useAccount()
   const shortcuts = keymap(view).map(({ section, items }) => ({ section, items: items.map((k) => ({ id: k.id, label: k.label, combo: k.keys })) }))
   return (
     <HubSettingsRail frame="window" open onClose={onClose} title={title} tab={tab} onTabChange={setTab}
-      sections={[...(user ? [PROFILE] : []), ...data]} shortcuts={shortcuts} app={APP} onReset={resetTo(defaults)} />
+      account={user ? { content: <Profile /> } : undefined} sections={data} shortcuts={shortcuts} app={APP} onReset={resetTo(defaults)} />
   )
 }
 

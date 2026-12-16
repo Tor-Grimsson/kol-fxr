@@ -2,7 +2,7 @@
 title: Settings and theme
 type: reference
 status: active
-updated: 2026-12-09
+updated: 2026-12-15
 verified: 2026-11-29
 description: The Settings window's tabs and rows, the app settings store (kol-editor-settings, every field and default), and the theme keys (kol-theme for light and dark, kolbox-theme-variant for the four themes).
 tags:
@@ -44,9 +44,9 @@ Settings is one window, reached with ⌘, from every screen, from the wave mark'
 ![[settings-window-defaults.png]]
 *The Settings window opened on Home with ⌘, : the shorter row set, Display, Defaults, Transport and Write.*
 
-The window is KOL's, kol-shell's settings window (`HubSettingsRail frame="window"`); fxr hands it its rows. The title is Display settings on the Editor and Settings elsewhere. There are three tabs: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one key, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
+The window is KOL's, kol-shell's settings window (`HubSettingsRail frame="window"`); fxr hands it its rows. The title is Display settings on the Editor and Settings elsewhere. Signed in there are four tabs, **Account** first (Profile and Invites, [[04-the-account|the account]]); signed out three: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one key, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
 
-Signed in, the Settings tab starts with Profile and Invites ([[04-the-account|the account]]). Then the rows. The Editor shows the editor's rows; every other screen, Labs and Morph included, shows the shorter set, plus Write.
+The window opens on Settings, or on the tab it is asked for (`openSettings('account')`, on every screen). The Settings tab holds the rows. The Editor shows the editor's rows; every other screen, Labs and Morph included, shows the shorter set, plus Write.
 
 | Section | Row | Editor | Other screens |
 |---|---|---|---|

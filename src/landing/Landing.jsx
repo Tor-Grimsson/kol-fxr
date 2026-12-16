@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useMediaQuery } from '@kolkrabbi/kol-component'
 import { AppLanding, DemoBar } from '@kolkrabbi/kol-shell'
-import Icon from '../editor/ui/Icon.jsx'
+import { IconIdentity } from '@kolkrabbi/kol-identity'
 import { LANDING_PATH, leaveToSignIn, signedIn, startDemo } from './boot.js'
 import { LANDING } from './words.js'
 
@@ -13,7 +13,8 @@ const SignIn = lazy(async () => {
   setLibraryApi(import.meta.env.VITE_FXR_API)
   return m
 })
-const mark = <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-track bg-accent-primary text-(--kol-accent-on-primary)"><Icon name="wave" size={16} /></span>
+/* fxr's own mark, the one Home's rail and the tab wear (plan 101 W1), in place of the wave */
+const mark = <IconIdentity name="fxr" size={32} className="kol-icon-hairline shrink-0" />
 export default function Landing() {
   const phone = useMediaQuery('(max-width: 767px)')
   const [App, setApp] = useState(null)
@@ -32,7 +33,7 @@ export default function Landing() {
   if (App) return <div className="flex h-full flex-col"><DemoBar phone={phone} {...LANDING.demo} onAction={leaveToSignIn} /><div className="relative min-h-0 flex-1"><App /></div></div>
   return (
     <AppLanding {...LANDING.page} mark={mark} headerAction={{ label: 'Sign in', onClick: signIn }}
-      actions={[{ label: 'Try the demo', primary: true, onClick: tryDemo, 'data-try-demo': true }, { label: 'Sign in', onClick: signIn }]}>
+      actions={[{ label: 'Try the demo', primary: true, onClick: tryDemo, 'data-try-demo': true }]}>
       {signingIn && <Suspense fallback={null}><SignIn onClose={closeSignIn} /></Suspense>}
     </AppLanding>
   )

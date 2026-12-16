@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-15
 verified: 2026-12-03
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
 tags:
@@ -38,7 +38,7 @@ Home is the screen of your own files, and what fxr opens on when you are signed 
 
 ## The Home menu
 
-The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name in the file title's type (13, weight 550) and a chevron (KOL's `MenuTrigger` with an `Avatar`). At rest it has no fill; on hover and while its menu is open it takes one rounded fill. The button fills the row: 8 from the rail's edge to 8 before the Inbox button, 184 wide in the 240 rail, the mark, the name and the chevron at its left; a long name is cut inside it (plan 93 1.1). An icon button (Inbox) sits at the row's right end, 8 from the rail's edge, where Figma has its bell; it does nothing yet. The menu is 224 wide, 4 under the button, radius 13, headed by the mark at 40 in its ring with the name under it (KOL's `Menu` with `MenuHead`); rows 24, the label 44 from the menu's edge, the lines across its whole width with 7 above and below, as Figma's menu measures (plan 91 2.2 to 2.5). The row under the pointer is lit in a quiet fill (the text at 5 percent) in the row's own ink, not the accent; the lines are the text at 12 percent; the circle's ring lies inside its 40 (plan 93 1.2). It holds what is not a file:
+The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 circle, the name in the file title's type (13, weight 550) and a chevron (KOL's `MenuTrigger` with an `Avatar`). At rest it has no fill; on hover and while its menu is open it takes one rounded fill. The button fills the row: 8 from the rail's edge to 8 before the theme button, 184 wide in the 240 rail, the mark, the name and the chevron at its left; a long name is cut inside it (plan 93 1.1). An icon button sits at the row's right end, 8 from the rail's edge: the light and dark toggle (kol-shell's `useThemeAction`), the same theme the Settings window's Mode row and a reload read. Figma's bell is gone: fxr has no notifications. The menu is 224 wide, 4 under the button, radius 13, headed by the mark at 40 in its ring with the name under it (KOL's `Menu` with `MenuHead`); rows 24, the label 44 from the menu's edge, the lines across its whole width with 7 above and below, as Figma's menu measures (plan 91 2.2 to 2.5). The row under the pointer is lit in a quiet fill (the text at 5 percent) in the row's own ink, not the accent; the lines are the text at 12 percent; the circle's ring lies inside its 40 (plan 93 1.2). It holds what is not a file:
 
 | Group | Rows |
 |---|---|
@@ -108,11 +108,13 @@ The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design
 | Create (a folder's top) | Menu of 9 rows, see [[03-create-and-open-file\|Create and Open file]] |
 | Share | Copies the page's address to the clipboard. Not on a list's top |
 | View options (the sliders icon) | Menu: Grid view, List view, then the three sorts. Not on a list's top |
-| Star | Stars the folder on screen. Disabled when the place is not a folder. Not on a list's top |
-| Tags | Dropdown, shown only when a file has a tag. Filters by tag |
-| Type | Dropdown: All types and each kind present in your files. Not shown in All folders |
-| Sort | Last modified, Created, Name. Default Last modified |
-| Grid and list buttons | The view. Default list |
+| Star | Stars the folder on screen: the outline, or yellow and solid while starred. Disabled when the place is not a folder. Not on a list's top |
+| Tags | Filled Dropdown, shown only when a file has a tag. Filters by tag |
+| Type | Filled Dropdown: All types and each kind present in your files. Not shown in All folders |
+| Sort | Filled Dropdown, its menu under Sort by: Last modified, Created, Name (Trash adds Date trashed). Default Last modified |
+| Grid and list switch | The view, on its track. Default list |
+
+Tags, Type, Sort and the switch are kol-shell's `BrowseControls`: Home hands `CatalogHome` its `controls` as data (`filters`, `sort`, `onView`) and KOL draws them, as in Folio.
 | Folder menu (a chevron beside the title) | Rename and Delete, for a folder you made |
 | Folder glyph (left of the title) | In the rail icons' ink. On a folder you made it is drawn in the folder's colour and opens the colour picker (see [[02-folders-trash-and-search\|folders, Trash and search]]) |
 
@@ -209,7 +211,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
 | `src/editor/layout/Table.jsx` | The list view: KOL's `FileTable`, a file's kind drawn as its colour tile |
 | `src/editor/home/RailFile.jsx` | The file rail Settings opens |
-| `src/editor/home/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions |
+| `node_modules/@kolkrabbi/kol-shell/src/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions (KOL's since kol-shell 0.170.0) |
 | `src/editor/home/samples.js` | The 14 example files seeded once |
 | `src/editor/home/liveCovers.js` | Covers drawn on the spot |
 | `src/editor/home/docCover.js` | A document's cover text |

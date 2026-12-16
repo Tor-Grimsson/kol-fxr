@@ -53,14 +53,17 @@ export default function SettingsHost({ screen, onLeave }) {
 
   useEffect(() => {
     /* ask the screen first; true when nothing there answered */
-    const unanswered = (event) => window.dispatchEvent(new CustomEvent(event, { cancelable: true }))
-    const settings = (e) => { if (unanswered('kol:open-settings')) setOpen((o) => (o?.id === 'settings' ? null : { id: 'settings', tab: e?.detail?.tab ?? 'settings' })) }
+    const unanswered = (event, detail) => window.dispatchEvent(new CustomEvent(event, { cancelable: true, detail }))
+    /* the tab asked for (Account settings…, plan 101 2.2) rides along, so a chrome's own window opens on it too */
+    const settings = (e) => { if (unanswered('kol:open-settings', { tab: e?.detail?.tab })) setOpen((o) => (o?.id === 'settings' ? null : { id: 'settings', tab: e?.detail?.tab ?? 'settings' })) }
     const sheet = () => { if (unanswered('kol:show-shortcuts')) setOpen((o) => (o?.id === 'shortcuts' ? null : { id: 'shortcuts' })) }
     const media = () => setOpen({ id: 'media' })
     const account = async (e) => {
       /* signed out: the sign-in window (plan 56 2.2: fxr's own, in place of its old /signin page) */
-      if (!sessionUser()) { setOpen({ id: 'sign-in', side: e?.detail?.side }); return }
-      if (await askConfirm({ title: 'Sign out? Your files stay on this device.', action: 'Sign out' })) signOut()
+      /* a lapse (libraryApi.js lapseLibrary) always asks for sign-in, before the account has caught up with it */
+      if (e?.detail?.lapse || !sessionUser()) { setOpen({ id: 'sign-in', side: e?.detail?.side }); return }
+      /* sign out through the connection (App.jsx): it waits for the server and says so when it could not */
+      if (await askConfirm({ title: 'Sign out? Your files stay on this device.', action: 'Sign out' })) await signOut()
       setTick((n) => n + 1)
       /* a screen that shows the account (Home's rail row) re-reads isSignedIn() on this */
       window.dispatchEvent(new CustomEvent('kolbox:account'))
