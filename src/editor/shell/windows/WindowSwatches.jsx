@@ -19,6 +19,10 @@ const addCustom = (hex) => {
 }
 const useSwatchStore = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => recent + '|' + custom)
 
+/* the user's own saved colours (Custom), live: the pattern's swatches and its random colours (ColourOwnSwatches-fxr) */
+export function useCustomSwatches() { useSwatchStore(); return custom }
+export const customSwatches = () => custom
+
 export default function WindowSwatches({ onClose }) {
   const target = useColorTarget()
   useSwatchStore()

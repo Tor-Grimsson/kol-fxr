@@ -35,13 +35,13 @@ The DOM/SVG compositor — canvas + frames, layers, generators, effects, the thr
 
 ---
 
-## §3 — General editor core + brand as a layer; the brand color layer stays
+## §3 — A neutral editor; the colours are the user's own
 
-The editor is a **neutral, general-purpose** tool. The Kolkrabbi brand identity — currently just the color pool that feeds palette mode — is a **layer on top**, not baked into the core and **not a fork**. The brand colors are kept and repackaged, **not stripped**; stripping them was judged premature.
+The editor is a **neutral, general-purpose** tool and ships **no brand colours**. It reads no colour from CSS: palettes, the pattern's swatches and the palette generator work from the hex the user sets, and a new file starts neutral (an ink and a ground). A file saved with the retired brand colour names opens in their hex (`src/editor/color/legacyColors.js`, old files' data, never offered as swatches). The theme's own role colours (accents, the starred yellow once StarredColourRole lands) are KOL's.
 
-**Consequence:** no brand-specific fork of the editor. Brand extraction into a separate consumer layer is deferred, not required. Keep the brand color pool wired to palette mode.
+**Why:** his ruling 2026-12-16 (ticket ColourOwnSwatches-fxr): *"fxr shouldnt even have anything saved I just realised, I should save my own, as a user."* and *"palette generator should not pick from saved css files. it should just work with hex, user sets it, not css in the background"*. It replaced "brand as a layer; the brand color layer stays" (2026-11-27), and the brand colours now live in kol-branding.
 
-**Do not revisit** unless the general editor and a brand build genuinely need to split.
+**Do not revisit** by shipping swatches or reading colour tokens back into the generator.
 
 ---
 
@@ -68,7 +68,7 @@ Build a solid vector **shape editor** (canvas/frames, layer reorder, node/bezier
 ## §N — Non-goals (do not reopen without explicit ask)
 
 - **Forking into parallel editor repos** — the exact sprawl §1 collapses.
-- **Stripping the brand color layer** prematurely (§3).
+- **Shipping brand swatches** or reading colour from CSS in the palette generator (§3).
 - **Destructive wholesale codebase/UI swaps** when only functionality was wanted (§4) — the 2026-07-01 lesson.
 - **npm publishing** — the editor published as `@kolkrabbi/design-editor` from 2026-07-03, then from kol-ds-ui after 2026-09-03. Since 2026-10-08 nothing is published from this repo; it is an app.
 - **Effects / image-fill before shape-editor parity** (§5).

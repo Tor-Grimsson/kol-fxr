@@ -66,7 +66,7 @@ function validatePalette(spec) {
   return {
     colors:    spec.colors,
     bgEnabled: !!spec.bgEnabled,
-    poolId:    spec.poolId ?? 'brand',
+    poolId:    spec.poolId ?? 'seed',
     modeId:    spec.modeId ?? 'random',
   }
 }

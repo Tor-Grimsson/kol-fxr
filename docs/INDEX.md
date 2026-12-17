@@ -19,7 +19,7 @@ The documentation vault for kol-fxr. Two homes:
 
 | Home | What it holds |
 |---|---|
-| [[documentation/INDEX\|Documentation]] | The subject: the app in 19 numbered sections, 00 to 18, from the overview to the research archive (117 docs) |
+| [[documentation/INDEX\|Documentation]] | The subject: the app in 21 numbered sections, 00 to 20, from the overview to the phone walk (132 docs) |
 | [[operations/INDEX\|Operations]] | Repo machinery in 5 entries: services, cloud sessions, accounts rollout, gates, sources (10 docs) |
 
 Agent state (architecture, current context, session logs) lives outside this vault in `.kol/llm-context/`. The doc spec these files follow is in `.kol/docs-framework/`.

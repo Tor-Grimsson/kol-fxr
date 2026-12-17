@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 verified: 2026-12-03
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
 tags:
@@ -126,7 +126,7 @@ Tags and notes are held for the session only: the stored file has no field for t
 
 The list's columns: Star, Name, Last modified, Created, Size; on a touch screen also the Settings and Delete buttons (with a mouse or trackpad they are in the right-click menu, as in Figma). Under 768 px Created gives way.
 
-**The star.** A starred file shows a solid star in the row's left column. An unstarred file shows none; hovering the row (or focusing it) shows the outline star there, and pressing it stars the file. Pressing a solid star unstars it.
+**The star.** A starred file shows a solid star in the row's left column, in the theme's starred colour (`--kol-status-starred`: yellow in dark, amber in light). An unstarred file shows none; hovering the row (or focusing it) shows the outline star there, and pressing it stars the file. Pressing a solid star unstars it.
 
 **Hover.** The row's hover fill has rounded corners and sits inside the list, 8 px in from its left edge and 32 px from its right.
 

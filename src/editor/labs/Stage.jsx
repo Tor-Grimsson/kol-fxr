@@ -20,9 +20,13 @@ const ZOOM_MAX = 2.5
 const ZOOM_KEYS = { 0: 1, 1: 0.5, 2: 1, 3: 1.5, 4: 2 }
 const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))
 
-export default function Stage() {
+/* ON A PHONE (plan 102 3.1, `phone`): the stage is the whole screen behind the top bar and the rail, and never resizes.
+   The picture opens full width under the top bar; zoom is a transform about the picture's centre, so a pinch moves no
+   layout; one finger moves it too, except on Penrose, under Grab and while an on-canvas editor is up; a double tap puts
+   it back. No tap plays: Play is the rail's. */
+export default function Stage({ phone = false }) {
   const { layer } = useLabsLayer()
-  const { layers, select, updateLayer, beginTransaction, commitTransaction } = useComposeState()
+  const { layers, select, updateLayer, beginTransaction, commitTransaction, canvasW, canvasH } = useComposeState()
   const [mode, setMode] = useState(null)
 
   useEffect(() => {
@@ -86,17 +90,26 @@ export default function Stage() {
   }, [])
 
   /* touch: two fingers pinch about their midpoint and move the frame, one tap plays and pauses */
-  const touchRef = useRef({ pts: new Map(), start: null, tap: null })
+  const touchRef = useRef({ pts: new Map(), start: null, tap: null, one: null, lastTap: 0 })
   const viewRef = useRef({ zoom, pan }); viewRef.current = { zoom, pan }
+  const boxRef = useRef(null)
+  /* the picture's centre with no pan or zoom: the cell's centre on a desk, the box's own place on a phone */
+  const centre = () => {
+    const r = cellRef.current.getBoundingClientRect()
+    const b = boxRef.current
+    return phone && b ? { cx: r.left + b.offsetLeft + b.offsetWidth / 2, cy: r.top + b.offsetTop + b.offsetHeight / 2 } : { cx: r.left + r.width / 2, cy: r.top + r.height / 2 }
+  }
+  const ownsOneFinger = () => phone && !mode && !orbitRef.current && (layer?.type !== 'loop' || loopById(layer.loopId)?.group !== 'penrose')
   const onTouchDown = (e) => {
     if (e.pointerType !== 'touch') return
     const t = touchRef.current
     t.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     t.tap = t.pts.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() } : null
+    t.one = t.pts.size === 1 && ownsOneFinger() ? { id: e.pointerId, x: e.clientX, y: e.clientY, p0: viewRef.current.pan, on: false } : null
     if (t.pts.size === 2) {
+      t.one = null
       const [a, b] = [...t.pts.values()]
-      const r = cellRef.current.getBoundingClientRect()
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2
+      const { cx, cy } = centre()
       const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
       const { zoom: z0, pan: p0 } = viewRef.current
       t.start = { d: Math.hypot(a.x - b.x, a.y - b.y), cx, cy, z0, qx: (mx - cx - p0.x) / z0, qy: (my - cy - p0.y) / z0 }
@@ -108,6 +121,13 @@ export default function Stage() {
     const t = touchRef.current
     if (e.pointerType !== 'touch' || !t.pts.has(e.pointerId)) return
     t.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const one = t.one
+    if (one && one.id === e.pointerId && t.pts.size === 1) {
+      const dx = e.clientX - one.x, dy = e.clientY - one.y
+      if (!one.on && Math.hypot(dx, dy) > 6) { one.on = true; t.tap = null }
+      if (one.on) { e.stopPropagation(); setPan({ x: one.p0.x + dx, y: one.p0.y + dy }) }
+      return
+    }
     if (t.pts.size >= 2 && t.start) {
       e.stopPropagation()
       const [a, b] = [...t.pts.values()], st = t.start
@@ -124,8 +144,12 @@ export default function Stage() {
     if (tap && tap.id === e.pointerId && e.type === 'pointerup' && !t.start
         && performance.now() - tap.at < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) {
       const def = layer?.type === 'loop' ? loopById(layer.loopId) : null
-      if (def?.group !== 'penrose') transport.toggle()
+      if (phone) {
+        const now = performance.now()
+        if (now - t.lastTap < 320) { setZoom(1); setPan({ x: 0, y: 0 }); t.lastTap = 0 } else t.lastTap = now
+      } else if (def?.group !== 'penrose') transport.toggle()
     }
+    if (t.one?.id === e.pointerId) t.one = null
     if (tap?.id === e.pointerId) t.tap = null
     t.pts.delete(e.pointerId)
     if (t.pts.size < 2) t.start = null
@@ -139,11 +163,14 @@ export default function Stage() {
       ? (toVirtual) => <KineticElementOverlay {...shared} toVirtual={toVirtual} initialIndex={mode.index} />
       : (toVirtual) => <SoftformsHandleOverlay {...shared} toVirtual={toVirtual} />
   const size = `calc((100% - var(--spacing-8) * 2) * ${zoom})`
+  /* a phone's picture: the screen's width less 8 a side, or less if the frame is tall, its own ratio, under the top bar */
+  const ratio = canvasW / canvasH
+  const phoneBox = { width: `min(100vw - 16px, (100dvh - var(--phone-top) - 16px) * ${ratio})`, aspectRatio: `${ratio}`, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }
   return (
     <div
       ref={cellRef}
-      className="relative flex h-full w-full touch-none items-center justify-center overflow-hidden"
-      onDoubleClick={() => { setZoom(1); setPan({ x: 0, y: 0 }) }}
+      className={`touch-none overflow-hidden ${phone ? 'fixed inset-0 flex items-start justify-center bg-surface-primary pt-[calc(var(--phone-top)+8px)]' : 'relative flex h-full w-full items-center justify-center'}`}
+      onDoubleClick={phone ? undefined : () => { setZoom(1); setPan({ x: 0, y: 0 }) }}
       onPointerDownCapture={onTouchDown}
       onPointerMoveCapture={onTouchMove}
       onPointerUpCapture={onTouchUp}
@@ -153,7 +180,7 @@ export default function Stage() {
     >
       {/* `.kol-design-editor` is the root class the engine's sheet scopes to; flex none, so past 100% the frame
           overflows the cell instead of shrinking back into it */}
-      <div className="kol-design-editor flex-none" style={{ width: size, height: size, transform: `translate(${pan.x}px, ${pan.y}px)` }} data-output>
+      <div ref={boxRef} className="kol-design-editor flex-none" style={phone ? phoneBox : { width: size, height: size, transform: `translate(${pan.x}px, ${pan.y}px)` }} data-output>
         <OutputCanvas overlay={overlay} />
       </div>
       {showFps && (

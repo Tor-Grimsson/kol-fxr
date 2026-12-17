@@ -1,3 +1,5 @@
+import { LEGACY_HEX } from './legacyColors.js'
+
 /**
  * Resolve a CSS custom property to its raw computed value (untransformed).
  *
@@ -30,6 +32,8 @@ export function resolveCssVarRaw(name) {
  * next render.
  */
 export function resolveCssVar(name) {
+  /* a retired brand colour (an old file's token): its saved hex, never a CSS read (ColourOwnSwatches-fxr) */
+  if (LEGACY_HEX[name]) return LEGACY_HEX[name]
   if (typeof window === 'undefined' || typeof document === 'undefined') return ''
   const probe = document.createElement('div')
   probe.style.position = 'absolute'

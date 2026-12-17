@@ -25,6 +25,10 @@ import Providers from '../app/Providers.jsx'
 import LabsStartPicker from '../app/LabsStartPicker.jsx'
 import { useLabsAddress } from '../app/labsAddress.js'
 import { Button, EditorShell } from '@kolkrabbi/kol-component'
+import { loopById, resolveCameraKeys, useAppSettings } from '../labs/engine.js'
+import PhoneRail from '../phone/PhoneRail.jsx'
+import { PhoneCatalog, PlayLoop, UndoRedo, PhoneTabs, PhoneTop, PLACES, RollTap, Tap } from '../phone/PhoneParts.jsx'
+import { setRest, usePhone } from '../phone/phone.js'
 
 /* Labs (plan 4.1): the Shell with Labs lit; LeftRail labs is the lab picker, RightRail labs the open lab's title, tabs
    and settings; the canvas is the engine's output. State, catalog and every write are the package's own, through
@@ -82,6 +86,7 @@ function Screen() {
   /* his ruling 2026-11-18: "this is only a quick select for mobile, not a standard labs greeting". The picker shows on a
      phone only; on a desktop an empty stage opens Flow, as kolbox did before, and the left rail is the picker */
   const isPhone = useRef(window.matchMedia('(max-width: 767px)').matches).current
+  const phone = usePhone()
   const [picker, setPicker] = useState(() => isPhone && !layer)
   useEffect(() => { setPicker(isPhone && !layer) }, [layer?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const [door, setDoor] = useState(null)
@@ -153,6 +158,52 @@ function Screen() {
 
   /* the switcher's mark opens Labs' menus (the retired top rail's, W1.2) */
   useMainMenu({ menus: LABS_MENUS, app: appRows({ mode: 'labs' }) })
+  const body = (
+    <>
+      {layer && (layer.type === 'photo' || layer.loopGroup === 'paratype') && (
+        <div className="flex flex-col gap-2 px-4 pb-3 empty:hidden">
+          {layer.type === 'photo' ? <EffectChips layer={layer} /> : <GlyphChips layer={layer} />}
+        </div>
+      )}
+      {layer?.type === 'photo' && <EffectBody key={layer.id} layer={layer} tab={current} />}
+      {layer?.type === 'loop' && (layer.loopGroup === 'lineswell' ? <LineSwellLabs key={layer.id} layer={layer} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} />)}
+      {layer?.type === 'generate' && <GenerateLabs key={layer.id} layer={layer} />}
+      {layer?.type === 'misc' && <GenerativeBody key={layer.id} layer={layer} tab={current} tree={MISC_TREE} picker={!phone} />}
+      {layer?.type === 'kinetic' && <KineticBody key={layer.id} layer={layer} tab={current} />}
+    </>
+  )
+  const windows = (
+    <>
+      {needsSource && <SourceCard layer={layer} title={sheetLabels(layer).title} onBack={() => removeLayer(layer.id)} />}
+      <ModalSearchHost mode="labs" />
+      <LabsWindows />
+    </>
+  )
+  if (phone) {
+    /* THE PHONE (plan 102 3.1): the stage is the screen; the top bar names the piece; one rail holds the rest. The start
+       picker is the rail's catalog: open while the stage is empty, or from the name */
+    const step = (dir) => { const pt = layer && stepPreset(layer, dir); if (pt) updateLayer(layer.id, pt) }
+    return (
+      <>
+        <LabsStage phone />
+        <PhoneTop title={presetLabel ?? railTitle(layer)} sub={presetLabel ? railTitle(layer) : null} onName={() => setPicker(true)}
+          onStep={layer ? step : null} onExport={layer ? labsAction('export') : null}
+          more={[
+            [{ label: 'Preview', run: labsAction('preview') }, { label: 'Save', run: labsAction('save') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }],
+            PLACES.filter((x) => x.label !== 'Labs'),
+          ]} />
+        <PhoneRail screen="labs"
+          head={<LabsPhoneHead layer={layer} />}
+          tabs={<PhoneTabs tabs={tabs} value={current} onChange={setTab} />}
+          catalog={(picker || !layer) && !needsSource && (
+            <PhoneCatalog rows={[...pickerRows, RANDOMISER_ROW]} onPicked={() => setPicker(false)} onClose={layer ? () => setPicker(false) : null} />
+          )}>
+          {body}
+        </PhoneRail>
+        {windows}
+      </>
+    )
+  }
   return (
     <EditorShell docked
       toolbar={<LabsTransport railsHidden={railsHidden} onRails={() => setRailsHidden((v) => !v)} />}
@@ -163,16 +214,7 @@ function Screen() {
         <RailResize token="kol-kolbox-rail-right" side="right">
         <RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>
         <RightRail variant="labs" title={railTitle(layer)} meta={presetLabel} tabs={tabs} tab={current} onTab={setTab}>
-          {layer && (layer.type === 'photo' || layer.loopGroup === 'paratype') && (
-            <div className="flex flex-col gap-2 px-4 pb-3 empty:hidden">
-              {layer.type === 'photo' ? <EffectChips layer={layer} /> : <GlyphChips layer={layer} />}
-            </div>
-          )}
-          {layer?.type === 'photo' && <EffectBody key={layer.id} layer={layer} tab={current} />}
-          {layer?.type === 'loop' && (layer.loopGroup === 'lineswell' ? <LineSwellLabs key={layer.id} layer={layer} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} />)}
-          {layer?.type === 'generate' && <GenerateLabs key={layer.id} layer={layer} />}
-          {layer?.type === 'misc' && <GenerativeBody key={layer.id} layer={layer} tab={current} tree={MISC_TREE} />}
-          {layer?.type === 'kinetic' && <KineticBody key={layer.id} layer={layer} tab={current} />}
+          {body}
         </RightRail>
         </RailTop.Provider>
         </RailResize>
@@ -180,7 +222,6 @@ function Screen() {
     >
       {/* the output with the engine's on-canvas editors (round 4 W7), its zoom, pan and fps (round 4, 6.3) */}
       <LabsStage />
-      {needsSource && <SourceCard layer={layer} title={sheetLabels(layer).title} onBack={() => removeLayer(layer.id)} />}
       {picker && !needsSource && (
         <LabsStartPicker
           rows={pickerRows}
@@ -191,10 +232,9 @@ function Screen() {
           onClose={() => { setDoor(null); setPicker(false) }}
         />
       )}
-      <ModalSearchHost mode="labs" />
       {/* the editor's windows on Labs: Output, File, Batch export, the bake, Shortcuts, Settings, the media picker (it
           serves the source card's From library too) and Files (round 4, 6.1, 6.2, 7.3) */}
-      <LabsWindows />
+      {windows}
     </EditorShell>
   )
 }
@@ -205,5 +245,22 @@ export default function Labs() {
     <Providers draftKey={LABS_DRAFT_KEY}>
       <Screen />
     </Providers>
+  )
+}
+
+/* THE RAIL'S HEAD ON A PHONE (plan 102 3.7): one Play, the loop, Undo and Redo; Grab where the piece has a camera or a
+   drag rig; Roll where the body hands one */
+function LabsPhoneHead({ layer }) {
+  const grab = !!useAppSettings().grab
+  const loop = layer?.type === 'loop' || layer?.type === 'misc' ? loopById(layer.loopId) : null
+  const grabbable = !!loop && (loop.orbit || !!resolveCameraKeys(loop) || (loop.params ?? []).some((p) => p.key === 'orbit'))
+  return (
+    <>
+      <PlayLoop />
+      <UndoRedo />
+      <span className="flex-1" />
+      {grabbable && <Tap icon="hand" label="Grab" lit={grab} onClick={() => { setAppSetting('grab', !getAppSettings().grab); if (!grab) setRest('labs', 'min') }} />}
+      <RollTap />
+    </>
   )
 }

@@ -16,6 +16,7 @@ import Providers from '../app/Providers.jsx'
 import MenuMain, { appRows } from '../ui/MenuMain.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { Button } from '@kolkrabbi/kol-component'
+import { setRailOpen, usePhone } from '../phone/phone.js'
 
 /* The Randomiser (round 4, W11): the real MobileView (packages/design-editor/src/editor/mobile/MobileView.jsx), its
    flow and rules, in kolbox's kit, on the engine through this screen's own providers. His ruling: a simplified Labs,
@@ -52,6 +53,11 @@ function Body() {
   const [sheetH, setSheetH] = useState(null)
 
   useEffect(() => { setMountedView('randomiser'); return () => setMountedView(null) }, [])
+  /* ON A PHONE (plan 102 3.1): the picture keeps its place, full width from the top, and the panel goes over it; the
+     app's bar goes while the panel is up, as it does under Labs' rail */
+  const phone = usePhone()
+  useEffect(() => { setRailOpen('randomiser', phone && screen === 'live') }, [phone, screen])
+  useEffect(() => () => setRailOpen('randomiser', false), [])
   useEffect(() => {
     /* the provider seeds 1080 square under a 4:5 aspect; the real body sets 4:5 again, and the orbit tool for good */
     setAspect('4:5')
@@ -189,7 +195,8 @@ function Body() {
       <div
         ref={stageRef}
         className="absolute inset-y-0 left-0 touch-none overflow-hidden"
-        style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown ? 'var(--spacing-rail)' : 0, bottom: sheetH ?? 0 }}
+        style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown ? 'var(--spacing-rail)' : 0,
+          ...(phone && stageFit !== 'cover' ? { bottom: 'auto', height: `min(100dvh, 100vw * ${canvasH / canvasW})` } : { bottom: sheetH ?? 0 }) }}
         onPointerDownCapture={onDown}
         onPointerMoveCapture={onMove}
         onPointerUpCapture={onUp}

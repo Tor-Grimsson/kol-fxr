@@ -44,13 +44,13 @@ export const GREYS = Object.fromEntries(
     .map(([n, hex]) => [`var(--grey-${n})`, hex]),
 )
 export const ABSOLUTE_BLACK = '#000000'
-export const BLACK = 'var(--kol-color-absolute-black)'
+export const BLACK = 'var(--kol-color-black)'
 
 /** Resolve a document color to something a standalone SVG or a PPTX can paint. */
 export const resolveColor = (c) => {
   if (!c) return undefined
   if (c === BLACK) return ABSOLUTE_BLACK
-  if (c === 'var(--kol-color-absolute-white)') return '#FFFFFF'
+  if (c === 'var(--kol-color-white)') return '#FFFFFF'
   return GREYS[c] ?? c
 }
 

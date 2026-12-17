@@ -25,10 +25,14 @@ export default function ScreenSettings({ onClose, tab }) {
   const sections = useHubSections()
   /* with an account, to its rows; signed out, fxr's sign-in (the shell's own event, app/SettingsHost) */
   const onProfile = (rows) => (account ? rows?.scrollIntoView({ behavior: 'smooth' }) : window.dispatchEvent(new CustomEvent('kolbox:sign-in', { detail: {} })))
+  /* one layer above the screen it opens over (plan 102 3.3): the Randomiser's phone rail is a modal at the same z-50,
+     portalled after this, and lay over Done, so Settings opened from its More could not be left */
   return (
     <PhoneControls.Provider value={CONTROLS}>
-      <KolScreenSettings account={account} sections={sections} accountRows={account && <Profile touch />}
-        onClose={onClose} onProfile={onProfile} toAccount={tab === 'invites'} />
+      <div className="relative z-60">
+        <KolScreenSettings account={account} sections={sections} accountRows={account && <Profile touch />}
+          onClose={onClose} onProfile={onProfile} toAccount={tab === 'invites'} />
+      </div>
     </PhoneControls.Provider>
   )
 }

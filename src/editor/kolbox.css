@@ -26,9 +26,6 @@
 @import "@kolkrabbi/kol-theme/kol-components-organisms.css" layer(components);
 /* batch 5: the tool dock, the transport, the phone nav, the file browser frame and the document title are kol-shell's */
 @import "@kolkrabbi/kol-theme/kol-components-shell.css" layer(components);
-/* the variant's accent and palette over the brand sheet the engine's sheet loads unlayered: kol-theme's hand-back,
-   imported UNLAYERED (it only works there); it stood in this file until plan-2026-12-09-fxr-forks-home 3.19 */
-@import "@kolkrabbi/kol-theme/kol-color-handback.css";
 
 /* the package parts kolbox renders, one line each, so only their utilities land here (the whole package would also
    generate utilities for the engine's KOL components, under kolbox's own theme names) */
@@ -196,7 +193,7 @@
 
   /* 13.5's edge recipe for the menu and the panel: no solid outline, two drop shadows and two inset hairlines, colored
      as the map's menu rows: shadow float/well, inset fg/32, inset-soft fg/08. shadow-menu */
-  --shadow-menu: 0 2px 5px var(--kol-float-well), 0 10px 24px var(--kol-float-well), inset 0 0 0 0.5px var(--kol-fg-32), inset 0 0.5px 0 var(--kol-fg-08);
+  --shadow-menu: 0 2px 5px var(--kol-app-well), 0 10px 24px var(--kol-app-well), inset 0 0 0 0.5px var(--kol-fg-32), inset 0 0.5px 0 var(--kol-fg-08);
 
   /* type: Inter steps text-title, text-section, text-label, text-help; mono steps text-meta, text-value (with font-mono) */
   --text-title: 16px;
@@ -243,7 +240,7 @@ body {
   --font-sans: var(--kol-font-family-sans, 'Inter', system-ui, sans-serif);
   --font-mono: var(--kol-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
 }
-/* KOL'S NOW (plan-2026-12-09-fxr-forks-home 3.19): the hand-back (kol-color-handback.css, imported above); Figma's two
+/* KOL'S NOW (plan-2026-12-09-fxr-forks-home 3.19): Figma's two
    accents (kol-color.css's kolbox blocks carry the same values); kolbox's families (KOL's default sans and mono are the same Inter and JetBrains Mono); the
    editor's canvas ground (kol-components-organisms.css, the editor's engine). */
 
@@ -272,7 +269,7 @@ body {
      part that uses KOL's `text-body` ink (MenuItem's rows: Monitor's preset list drew 14px under its 8px trigger) */
   /* the file's effect style shadow/dock, value for value (it binds no variable): two drops, two inset hairlines.
      shadow-dock */
-  --shadow-dock: 0 1px 3px rgb(0 0 0 / 0.5), 0 3px 8px var(--kol-float-well), inset 0 0 0.5px rgb(255 255 255 / 0.3), inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+  --shadow-dock: 0 1px 3px rgb(0 0 0 / 0.5), 0 3px 8px var(--kol-app-well), inset 0 0 0.5px rgb(255 255 255 / 0.3), inset 0 0.5px 0 rgb(255 255 255 / 0.08);
 }
 
 /* Chrome text does not select (W19.7): set once, on body so the portalled menus and windows are in it too; what the
@@ -306,8 +303,9 @@ textarea,
 
 /* THE PHONE'S BAR KEEPS ITS OWN STRIP (plan 77 W1): where PhoneNav draws the bar (62 high, 21 off the bottom), every
    screen but Home's ends above it, at the bar's 104, so its foot is never under the bar. Home's own screens scroll
-   under the pill on purpose (their pb-[104px]), as Figma's phone app does. */
-body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/home"]) {
+   under the pill on purpose (their pb-[104px]), as Figma's phone app does. Labs, Morph and the Randomiser draw their
+   own phone layout, fixed to the glass, the rail running behind the bar (plan 102 3.8). */
+body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/home"], [data-kolbox-screen^="/labs"], [data-kolbox-screen^="/morph"], [data-kolbox-screen^="/randomiser"]) {
   height: calc(100% - 104px);
 }
 
@@ -369,3 +367,68 @@ body:has([data-window="media-picker"]) [data-source-card] {
    until KOL ships them; take each out on that bump.
    The selected pair, the focus ring, the corner 5 and the menu's check column are kol-theme's since 0.265.0
    (ticket MediaKolboxDrawFromKol); fxr's rules are in _local/retired/098-kolbox-css-before-media-kolbox/. */
+
+/* THE PHONE'S TOP (plan 102 3.8, 3.5): the home-screen app's status bar is opaque, so the page starts under it and
+   KOL's MobileScreen's 47 for the status bar is an empty band; the screens start 8 down, or under the notch where the
+   page reaches behind it. Recents' title goes up into the avatar's row, the avatar beside it. */
+[data-mobile-screen] { padding-top: max(8px, env(safe-area-inset-top)) !important; }
+[data-screen="recents"] [data-mobile-scroll] > :first-child { height: 64px; }
+[data-screen="recents"] [data-mobile-scroll] > :first-child > [data-avatar] { top: 4px; }
+[data-screen="recents"] [data-mobile-scroll] > :first-child > [data-mobile-large-title] { top: 6px; }
+
+/* MENUS AND WINDOWS AT PHONE SIZE OVER THE PHONE SCREENS (plan 102 3.2): KOL's phone sizes stand aside while a
+   MobileScreen is up (its screens are drawn to the phone already), which left Home's menus and windows at desk size,
+   24 rows of 11. Over those screens the menus and windows take the phone's 44 rows and 16 type too. */
+@media (max-width: 767px), (pointer: coarse) {
+  body:has([data-mobile-screen]) :is([role="menu"], [role="dialog"], [data-kolbox-popover], [data-window]) {
+    --kol-kolbox-ctl: var(--kol-ctl-44);
+    --kol-ui-text: 16px;
+    --kol-ui-text-lh: 20px;
+    --kol-menu-row-size: 16px;
+    --kol-menu-row-lh: 20px;
+  }
+  body:has([data-mobile-screen]) :is([role="menu"], [role="dialog"], [data-kolbox-popover], [data-window]) :is(.kol-menu-row--kolbox, .kol-tree-row--kolbox, .kol-btn--kolbox, .kol-dd--kolbox, .kol-input--kolbox, .kol-icon-btn--kolbox) {
+    min-height: var(--kol-kolbox-ctl) !important;
+  }
+}
+
+/* KOL'S WINDOWS IN ONE COLUMN ON A PHONE (plan 102 3.2): WindowFrame's body is two or three columns (steps, settings, the
+   aside) sized for a desk, which crushed Export to a sliver; under 768 they stack and the body scrolls as one. */
+@media (max-width: 767px) {
+  .grid[data-window] { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: max-content; overflow-y: auto; }
+  .grid[data-window] > * { overflow: visible !important; min-height: auto !important; }
+  .grid[data-window] > aside { border-left: 0; border-top: 1px solid var(--kol-ui-line, currentColor); }
+}
+
+/* THE PHONE'S MENUS STAND OFF THE PAGE (plan 102 3.2): KOL's phone menu (Create, a file's long press) is the page's own
+   grey, so only its shadow showed it; it takes a step toward the ink and an edge, in either theme. */
+[data-menu-mobile] {
+  background-color: color-mix(in srgb, var(--kol-surface-secondary), var(--kol-surface-on-primary) 7%) !important;
+  border: 1px solid var(--kol-fg-16);
+}
+
+/* LIST ROWS IN WINDOWS ON A PHONE (plan 102 3.2): KOL's nav rows (Morph's Add step, the pickers' lists) are 24 high, a
+   third of a finger; in a window under 768 they are 44, and so is the window's search field. */
+@media (max-width: 767px) {
+  :is([role="dialog"], [data-window]) .kol-nav-row { height: 44px !important; }
+  :is([role="dialog"], [data-window]) :has(> :is(input[type="search"], input[placeholder^="Search"])) { height: 44px !important; min-height: 44px; }
+  :is([role="dialog"], [data-window]) :is(input[type="search"], input[placeholder^="Search"]) { font-size: 16px; }
+}
+
+/* THE RANDOMISER'S TRANSPORT ROW ON A PHONE (plan 102 3.2): KOL's panel draws Play, Pause, the loop length, Stop and
+   Rewind at 24, the prefix folding over the value; under 768 the row is 44 high and every button 44 square. */
+@media (max-width: 767px) {
+  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) { min-height: 44px; }
+  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) > * { height: 44px; }
+  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) button { min-width: 44px; height: 44px; }
+  [data-randomiser] label:has(> input[aria-label="Loop length in seconds"]) { font-size: 16px; }
+  [data-randomiser] label:has(> input[aria-label="Loop length in seconds"]) > span:first-child { white-space: nowrap; width: auto; }
+  [data-randomiser] input[aria-label="Loop length in seconds"] { font-size: 16px; }
+}
+
+/* TEXT FIELDS ON A PHONE (plan 102 3.2): a field in a window is 44 high, and every text field's type is 16, under which
+   iOS zooms the page in on focus and leaves it zoomed. */
+@media (max-width: 767px) {
+  :is([role="dialog"], [data-window]) label.kol-input { min-height: 44px; }
+  :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) { font-size: 16px !important; }
+}

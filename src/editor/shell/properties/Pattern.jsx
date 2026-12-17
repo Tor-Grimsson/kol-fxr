@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import { useCustomSwatches } from '../windows/WindowSwatches.jsx'
 import {
-  allScopeParams, computeRoll, newRule, patternFromSpec, PATTERN_SCHEMA, randomRule, resolveColor, resolveCssVar, ROTATE_OPTIONS,
+  allScopeParams, computeRoll, newRule, patternFromSpec, PATTERN_SCHEMA, randomRule, resolveColor, ROTATE_OPTIONS,
   SELECT_OPTIONS, useComposeState, useGeneratorLibrary, useRollSeed,
 } from '../engine.js'
 import { CommitInput, ParamList } from '../../labs/Params.jsx'
@@ -10,13 +11,10 @@ import { Button, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, Labe
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The pattern layer's own surface (the real PatternPanel, the Pattern tab, E209), in the Style tab: Randomize all and
-   its Seed, the schema's params under the panel's own names, the rules stack, the Color and Background swatches with
-   their field, Copy CSS and Reset, Save pattern to library. Every write is the real one's. */
+   its Seed, the schema's params under the panel's own names, the rules stack, the Color and Background swatches (the
+   user's saved colours) with their field, Copy CSS and Reset, Save pattern to library. Every write is the real one's. */
 const RELABEL = { cols: { label: 'Columns' }, rows: { label: 'Rows' }, bgOn: { label: 'Bg', section: 'Tile' } }
 const PATTERN_TAB_SCHEMA = PATTERN_SCHEMA.filter((p) => p.key !== 'bg').map((p) => (RELABEL[p.key] ? { ...p, ...RELABEL[p.key] } : p))
-const ROW_WARM = ['--kol-color-cream-100', '--kol-color-cream-200', '--kol-color-cream-300', '--kol-color-cream-400', '--kol-color-cream-500',
-  '--kol-color-red-100', '--kol-color-red-200', '--kol-color-red-300', '--kol-color-red-400', '--kol-color-red-500']
-const ROW_GREY = ['--grey-50', '--grey-100', '--grey-200', '--grey-300', '--grey-400', '--grey-500', '--grey-600', '--grey-700', '--grey-800', '--grey-900']
 const COLOR_TABS = [{ value: 'color', label: 'Color' }, { value: 'background', label: 'Background' }]
 
 export default function PatternSurface({ layer, edit }) {
@@ -27,7 +25,8 @@ export default function PatternSurface({ layer, edit }) {
   const setRules = (next) => updateLayer(layer.id, { rules: next })
   const seed = useRollSeed(layer)
   const [tab, setTab] = useState('color')
-  const swatches = useMemo(() => [...ROW_WARM, ...ROW_GREY].map((t) => resolveCssVar(t)), [])
+  /* the user's own saved colours, none shipped (ColourOwnSwatches-fxr) */
+  const swatches = useCustomSwatches()
 
   const resolvedColor = resolveColor(layer.color, palette) ?? layer.color
   const resolvedBg = layer.bgOn ? (resolveColor(layer.bg, palette) ?? layer.bg) : null

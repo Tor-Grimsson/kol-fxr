@@ -10,7 +10,8 @@ import { AboutButton, CommitInput, InputList, ModulateList, ModulationList, OffO
 import { StackCards } from './Effect.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { setPhoneRoll, usePhone } from '../phone/phone.js'
 import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
@@ -170,6 +171,20 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const showCamSlots = camParams.length > 0 || (isEngine && loop?.orbit)
   const grabOn = !!appSettings.grab && layer.orbit !== false
 
+  /* ON A PHONE (plan 102 3.7) the rolls leave the foot for the rail's one Roll: a tap rolls the settings, a long press
+     lists the rest; no keyboard hint is drawn */
+  const phone = usePhone()
+  const rollSettings = () => { const s = seed.take(); updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s }) }
+  const rollLevel = (lvl) => { const s = seed.take(); const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS); if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s }) }
+  const phoneRolls = phone && !editor ? ([
+      { label: 'Roll settings', run: rollSettings },
+      ...[['preset', 'Preset'], ['category', 'Category'], ['type', 'Type']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => ({ label: `Roll ${label.toLowerCase()}`, run: () => rollLevel(lvl) })),
+      ...scopes.map((sc) => ({ label: `Roll ${sc.label ?? sc.id}`, run: () => roll(sc.params, sc) })),
+      { label: 'Reset to defaults', run: reset },
+    ]) : null
+  useEffect(() => { setPhoneRoll(phoneRolls) })
+  useEffect(() => () => setPhoneRoll(null), [])
+
   if (tab === 'generate') {
     return (
       <>
@@ -210,11 +225,15 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {loopBgToggleable(loop) && (
             <LabeledControl horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
           )}
-          {cameraHint && <p className="text-help text-oq-64" data-camera-hint>{cameraHint}</p>}
+          {cameraHint && !phone && <p className="text-help text-oq-64" data-camera-hint>{cameraHint}</p>}
         </LabeledControlSection>
         <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="generate" />
-        {/* the randomise block as the real rail has it; untitled (Figma plan, left for later) */}
-        <LabeledControlSection variant="editor">
+        {/* the randomise block as the real rail has it; untitled (Figma plan, left for later). A phone keeps only the seed */}
+        {phone && !editor ? (allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
+          <LabeledControlSection variant="editor">
+            <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
+          </LabeledControlSection>
+        )) : <LabeledControlSection variant="editor">
           {/* the roll's seed, as an effect page draws it (plan 77 1.22): a roll is replayed by typing its seed back */}
           {allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
             <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
@@ -251,7 +270,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               }}>Wild</Button>
             )}
           />
-        </LabeledControlSection>
+        </LabeledControlSection>}
         <ParatypeFlatten layer={layer} />
         <ModalRollScopes open={scopesOpen} onClose={() => setScopesOpen(false)} schema={schema} layer={layer} />
       </>

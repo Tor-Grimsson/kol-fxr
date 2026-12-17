@@ -554,7 +554,7 @@ function Screen() {
               <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
                 groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
               {/* the folder's star: yellow only while it is starred, else the outline (plan 101 W4, his picture 3) */}
-              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-accent-secondary)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
+              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
               </>}
             </>
           )}

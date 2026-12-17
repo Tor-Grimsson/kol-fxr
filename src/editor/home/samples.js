@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useGeneratorLibrary, STARTERS, shippedFiles, buildLayersSvg, warmTextFonts, PRESET_SIZES, POOLS, pack } from './engine.js'
+import { useGeneratorLibrary, STARTERS, shippedFiles, buildLayersSvg, warmTextFonts, PRESET_SIZES, pack } from './engine.js'
 
 /* SAMPLE FILES for Home (his words: "populate home with fake files so we see the function"). When the library holds no
    files of its own, Home writes these once through the library's own add path (`addItem('preset', …)`, as Create and
@@ -21,10 +21,11 @@ const H = 36e5, D = 864e5
 const flagged = () => { try { return localStorage.getItem(FLAG) != null } catch { return true } }
 const flag = () => { try { localStorage.setItem(FLAG, String(Date.now())) } catch { /* storage blocked: nothing seeds either */ } }
 
-/* the brand pool's six, as the editor's palette names them (compose/state's `palette`) */
-function brandPalette() {
-  const colors = POOLS.find((p) => p.id === 'brand')?.defaults ?? []
-  return { poolId: 'brand', modeId: 'random', colors }
+/* the example files' own six colours, as they were drawn (the retired brand pool's, held here as the samples' data:
+   ColourOwnSwatches-fxr), as the editor's palette names them (compose/state's `palette`) */
+const SAMPLE_COLORS = ['#FFCF33', '#AD5038', '#FAF7F0', '#222D3D', '#DF760B', '#F5EBD8']
+function samplePalette() {
+  return { poolId: 'seed', modeId: 'random', colors: SAMPLE_COLORS }
 }
 const named = ({ colors }) => ({ primary: colors[0], secondary: colors[1], light: colors[2], dark: colors[3], accent: colors[4], bg: colors[5] })
 
@@ -91,7 +92,7 @@ const SHAPES = [
 ]
 
 async function build() {
-  const palette = brandPalette()
+  const palette = samplePalette()
   const now = Date.now()
   const files = []
   for (const [name, mode, src, createdDays, modifiedHours] of sources()) {

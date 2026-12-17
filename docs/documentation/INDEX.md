@@ -2,8 +2,8 @@
 title: Documentation
 type: index
 status: active
-updated: 2026-12-03
-description: The kol-fxr subject documentation, 20 numbered sections ordered as the app is met: the whole, the frame, his files, then each place.
+updated: 2026-12-17
+description: The kol-fxr subject documentation, 21 numbered sections ordered as the app is met: the whole, the frame, his files, then each place.
 tags:
   - project/kol-fxr
   - editor/reference
@@ -16,7 +16,7 @@ related:
 
 # Documentation
 
-What the app is and how each part works, in 20 numbered sections. Start at [[00-overview/INDEX|the overview]]. Status "written" means the section has its docs, counted with its INDEX: 120 docs in the 20 sections. The docs are kept true by `pnpm docs:check` ([[../operations/04-gates/INDEX|gates]]).
+What the app is and how each part works, in 21 numbered sections. Start at [[00-overview/INDEX|the overview]]. Status "written" means the section has its docs, counted with its INDEX: 132 docs in the 21 sections. The docs are kept true by `pnpm docs:check` ([[../operations/04-gates/INDEX|gates]]).
 
 | # | Section | What it holds | Status |
 |---|---|---|---|
@@ -40,5 +40,6 @@ What the app is and how each part works, in 20 numbered sections. Start at [[00-
 | 17 | [[17-phone/INDEX\|Phone]] | The phone's own screens and tabs, the landing, the view-only file | written, 4 docs |
 | 18 | [[18-research/INDEX\|Research]] | The two 2026-07 decision records and the parity audit, as they are, marked archived | written, 4 docs |
 | 19 | [[19-decks/INDEX\|Decks]] | Slides as a file kind: a deck as a file; the screen is a placeholder until plan 89 W2 | draft, 2 docs |
+| 20 | [[20-navigation/INDEX\|Navigation]] | The app walked as a user on a phone: how each place is reached, whether its controls work, whether you see what you make; the findings by cause | written, 5 docs |
 
 Repo machinery (build, checks, deploy, sources) is in the sibling section [[../operations/INDEX|operations]], not here. Agent state lives outside the vault in `.kol/llm-context/`.

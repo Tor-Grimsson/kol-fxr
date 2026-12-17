@@ -9,8 +9,8 @@
      - The same DS layers index.css pulls, MINUS kol-framework.css (page
        chrome: html/body background + user-select, ::selection, site layout
        classes — none used by the editor, which carries its own shell rules
-       in kol-editor.css). kol-brand-color.css stays: its hue-ramp tokens are
-       load-bearing (palette pools resolve them at runtime).
+       in kol-editor.css). No brand sheet: fxr's colours are the user's own hex
+       (ColourOwnSwatches-fxr, 2026-12-16).
      - A scoped preflight substitute under the engine's root class, which
        kol-theme carries since plan-2026-12-09-fxr-forks-home 3.19 (below).
    ═══════════════════════════════════════════════════════════════════════ */
@@ -42,10 +42,6 @@
    finds nothing: without it this sheet's utilities (`.flex-col`) land after the app's and beat the DS's responsive
    ones (`sm:flex-row` — ButtonGroup's row stacked in ModalSettings' footer, 2026-11-12). Absent in an install, inert. */
 @source "../../component/src";
-
-/* Brand layer — Kolkrabbi identity (hue ramps, brand-primary/secondary roles,
- * accent rebind). Binds the neutral DS theme above to the Kolkrabbi brand. */
-@import "@kolkrabbi/kol-framework/kol-brand-color.css";
 
 /* THE ENGINE ROOT'S OWN RULES ARE KOL'S (plan-2026-12-09-fxr-forks-home 3.19, kol-components-organisms.css, the editor's
    engine): the scoped preflight substitute under .kol-design-editor (in a base layer nested in the theme's, so every KOL

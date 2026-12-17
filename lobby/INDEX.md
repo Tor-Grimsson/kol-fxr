@@ -31,10 +31,12 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 1 open
+## Queue — 3 open
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🟢 | [OldColourNames-fxr](done/OldColourNames-fxr.md) | **kol-ds-ui** — off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 | 2026-12-16 | 🟢 closed |
+| 🟢 | [ColourOwnSwatches-fxr](done/ColourOwnSwatches-fxr.md) | **kol-ds-ui** — no brand swatches: drop the brand sheet, the user's saved palettes, the generator on hex only, a neutral new pattern, the folder star on the accent | 2026-12-16 | 🔵 filed |
 | 🟢 | [MinimizedUI-fxr](done/MinimizedUI-fxr.md) | **kol-ds-ui** — the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers | 2026-12-16 | 🔵 filed |
 | 🟢 | [BrowseAlignment-fxr](done/BrowseAlignment-fxr.md) | **kol-ds-ui** — Home on KOL's browse row, top bar and theme toggle | 2026-12-15 | 🔵 filed |
 | 🟢 | [SignInProtocol-fxr](done/SignInProtocol-fxr.md) | **kol-ds-ui** — move fxr's sign-in onto the shared account connection | 2026-12-15 | 🔵 filed |
@@ -88,15 +90,16 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 Tickets this ledger does **not** govern — each row names the destination ledger
 that does. The **Remainder** is this repo's to do; the state is theirs to report.
-Eighty-seven went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
+Eighty-eight went to **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`; the
 last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/INDEX.md`).
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
-| 🟢 | [CarouselRulesInTheme](outbox/CarouselRulesInTheme.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 | none — adopted |
-| 🟢 | [SignedOutLanding](outbox/SignedOutLanding.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
-| 🟢 | [FileStarAtRest](outbox/FileStarAtRest.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-component 0.451.0 | none — adopted |
-| 🟢 | [SettingsAccountTabInset](outbox/SettingsAccountTabInset.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
+| 🟢 | [CarouselRulesInTheme](../_local/retired/130-adopted-receipts/CarouselRulesInTheme.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 | none — adopted |
+| 🟢 | [StarredColourRole](../_local/retired/130-adopted-receipts/StarredColourRole.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 — kol-theme 0.293.0, kol-component 0.454.0 | none — adopted |
+| 🟢 | [SignedOutLanding](../_local/retired/130-adopted-receipts/SignedOutLanding.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
+| 🟢 | [FileStarAtRest](../_local/retired/130-adopted-receipts/FileStarAtRest.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-component 0.451.0 | none — adopted |
+| 🟢 | [SettingsAccountTabInset](../_local/retired/130-adopted-receipts/SettingsAccountTabInset.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
 | 🟢 | [EditorShellDockedPhone](outbox/EditorShellDockedPhone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
 | 🟢 | [ToolRailDockPhoneWrap](outbox/ToolRailDockPhoneWrap.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
 | 🟢 | [AppFloatNavRewindLabel](outbox/AppFloatNavRewindLabel.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-09, swapped and measured | none |
@@ -283,9 +286,14 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 ## History
 
+| 2026-12-17 | ⚫ **`PhoneStageUnderRail`, `PhoneMenuSize` and `PhoneRecentsTopBand` withdrawn** on his word (kol-ds-ui busy): built here first, filed again after; entries in `_local/retired/131-phone-tickets-withdrawn/` |
+| 2026-12-17 | 🔵 **`PhoneStageUnderRail`, `PhoneMenuSize` and `PhoneRecentsTopBand` filed to kol-ds-ui** (plan 102 W3) |
+| 2026-12-16 | 🟢 **`OldColourNames-fxr` closed**: kol-theme 0.295.0, kol-component 0.455.0, kol-framework 0.89.0; the three old names renamed |
+| 2026-12-16 | 🔵 **`OldColourNames-fxr` filed from kol-ds-ui**: off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 |
 | 2026-12-15 | 🔵 **`BrowseAlignment-fxr` filed from kol-ds-ui**: Home on KOL's browse row, top bar and theme toggle |
 | Date | Event |
 |---|---|
+| 2026-12-16 | 🔵 **`ColourOwnSwatches-fxr` filed from kol-ds-ui**: no brand swatches; the user's saved palettes, the generator on hex only, a neutral new pattern |
 | 2026-12-16 | 🔵 **`MinimizedUI-fxr` filed from kol-ds-ui**: the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers |
 | 2026-12-15 | 🔵 **`SignInProtocol-fxr` filed from kol-ds-ui**: move fxr's sign-in onto the shared account connection |
 | 2026-12-15 | 🔵 **`OneSearch` filed from kol-ds-ui**: one search for the rail, the results and ⌘K; the control fixes his Figma comparison found |
@@ -520,3 +528,4 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-15 | **`SignInProtocol-fxr` closed** → **kol-shell@0.169.0**. Bumped to kol-shell 0.169.0 and kol-media-client 0.8.0. fxr's account is one AccountConnection, src/editor/library/connection.js: session(), signIn(values) (with an invite it creates the account), signOut() and signInUrl() ('/?signin'). App.jsx reads it with useSession, refreshed on every library session change, and hands the editor its account; the Sign in window signs in and up through it; both Sign out presses go through it. Sign out waits for the server: a 500 or offline keeps the session and says so, a 200 or a 401 signs out (measured against the local API). A 401 to any signed-in request is a lapse: the session ends here and the sign-in window opens over the screen, never a page change, since useSession's lapse() would navigate away from unsaved work. fxr has no ?next= and asked no password in a prompt, so safeNext and the modal.prompt item needed nothing. Docs: 03-files-and-accounts/04-the-account.md. |
 | 2026-12-15 | **`BrowseAlignment-fxr` closed** → **kol-shell@0.170.0**. Bumped to kol-shell 0.170.0, kol-component 0.451.0, kol-theme 0.289.0 and kol-folio 0.13.0. Home hands CatalogHome its controls as data (Tags and Type as filters, the sort, Trash's own sort there, onView), so the Dropdowns are filled and the switch is the track; no fused={false} in pages/Home.jsx. Home and Library draw kol-shell's BrowserTopBar (49 high, measured); fxr's is in _local/retired/127-browse-alignment/. The rail head is useThemeAction() in place of the bell; the phone's Settings Mode row goes through kol-framework's useTheme (the window's Mode row was KOL's already). Measured: the rail toggle, the Mode row and a reload agree on light and dark. kolbox.css now sources BrowseControls, BrowserTopBar, SectionSplit, Carousel, IconToggle and FileTable for Tailwind. Docs: 02-home-and-library/01-home.md. |
 | 2026-12-16 | **`MinimizedUI-fxr` closed** → **kol-shell 0.172.0**. Bumped kol-theme 0.291.0, kol-component 0.452.0, kol-shell 0.172.0. The right rail floats whole in RailPillRight under its RailTop; the section trick and View › Panels' right rows are gone; EditorShell docked gets rulers. Measured at 1440×900: pill 48 at radius 12, Layers 8 under it, card top level with the pill at 30 with rulers and 12 without. |
+| 2026-12-16 | **`ColourOwnSwatches-fxr` closed** → **no bump**. No brand swatches: pools.js keeps one seed pool on a neutral six; the pattern's swatches and random colours are the user's saved ones (kol.editor.swatches), else a rolled OKLCH pair; resolveCssVar gone from the generator; kol-brand-color.css and kol-color-handback.css no longer imported. Old files: src/editor/color/legacyColors.js turns the retired token names into their hex on open (checked: a draft with var(--kol-color-red-200) opened as #AD5038). The deck keeps its own greys (GREYS in slideDoc.js, defined on the slide), reading nothing from KOL. The folder star stays on --kol-accent-secondary, still yellow in the kolbox variant, until StarredColourRole gives it a role; the accent-primary swap would have made it blue. |

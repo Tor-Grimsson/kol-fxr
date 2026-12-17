@@ -13,15 +13,15 @@ For chronological detail see `session-log/`. For load-bearing decisions see `ARC
 
 **Cloud sessions:** start at `docs/operations/02-cloud-sessions/INDEX.md` (authorship, branch + handoff, deploy, house rules). No active cloud brief — plan 22's audit was built locally (plans 23–24).
 
-**Last updated:** 2026-12-16 (**PLAN 101 AND THE LANDING ON KOL**). Sign-in on one connection with lapses opening the sign-in window; Account tab, account menu and stars per his pictures; Home on KOL's BrowserTopBar, BrowseControls and theme toggle; the landing is KOL's AppLanding with five screens. Then MinimizedUI-fxr: the minimized UI is Figma's (48 pill, the right rail floating whole, 12 inside the rulers). Every KOL package at latest; lobby clear. Log `session-log/2026-12-16-plan-101-landing-stars-account.md`.
+**Last updated:** 2026-12-17 (**THE PHONE REBUILT, PLAN 102**). Labs, Morph and the Randomiser have fxr's own phone layout in `src/editor/phone/`: the stage is the screen, one rail with three rests over it, the bar only at the bottom rest; controls cut to one Play, a loop chip, one Roll, no "i"; screens run edge to edge, status bar takes the screen's colour. ARCHITECTURE §2 set aside for this by his ruling; ticket back only on his word. Open: his iPhone check. Log `session-log/2026-12-17-phone-rebuilt.md`.
+
+**Prior:** 2026-12-16 (**OFF THE OLD COLOUR NAMES**). OldColourNames-fxr closed: kol-theme 0.295.0, kol-component 0.455.0, kol-framework 0.89.0; absolute-black/white and float-well renamed. Adopted receipts retired to `_local/retired/130-adopted-receipts/`; never report a ticket already done. Lobby clear. Log `session-log/2026-12-16-old-colour-names.md`.
+
+**Prior:** 2026-12-16 (**THE USER'S OWN COLOURS**). fxr ships no brand swatches and reads no colour from CSS (ARCHITECTURE §3 rewritten to his ruling); old files open in their hex through `color/legacyColors.js`; the star is KOL's `--kol-status-starred`. Every KOL package at latest; lobby clear. Log `session-log/2026-12-16-own-colours-and-starred.md`.
+
+**Prior:** 2026-12-16 (**PLAN 101 AND THE LANDING ON KOL**). Sign-in on one connection with lapses opening the sign-in window; Account tab, account menu and stars per his pictures; Home on KOL's BrowserTopBar, BrowseControls and theme toggle; the landing is KOL's AppLanding with five screens. Then MinimizedUI-fxr: the minimized UI is Figma's (48 pill, the right rail floating whole, 12 inside the rulers). Every KOL package at latest; lobby clear. Log `session-log/2026-12-16-plan-101-landing-stars-account.md`.
 
 **Prior:** 2026-12-15 (**PLAN 100: THE THREE TICKETS AND THE BUMP**). Every KOL package at latest (kol-component 0.450.0, kol-shell 0.168.0, kol-theme 0.288.0); old names gone; TG Rot Mono is the mono and in the text picker; Home's search is KOL's `createSearch`/`useSearch` with results at `/?q=`; `pnpm docs:check` passes. Log `session-log/2026-12-15-three-tickets-and-the-bump.md`.
-
-**Prior:** 2026-12-09 (**W4: MONITOR'S RACK AND FACES ARE KOL'S**). Every module panel mounts kol-hardware's face around its engine; Monitor wears the app's skin. Log `session-log/2026-12-09-fxr-forks-w4.md`.
-
-**Prior:** 2026-12-09 (**W3: FXR'S OWN DRAWING IS KOL'S**). The parts fxr still drew go home to KOL; fxr keeps engines and wiring; Monitor's rack and faces next. Log `session-log/2026-12-09-fxr-forks-w3.md`.
-
-**Prior:** 2026-12-09 (**THE 48 MOVE TO KOL**). Every part KOL lifted from fxr (windows, base parts and rails, type lab, deck, tuner, writer, phone kit) is now KOL's in fxr through thin wrappers; fxr's copies are in `_local/retired/102-fxr-48-to-kol/`. kol-component 0.427.0, kol-folio 0.2.3. Write opens on a phone with Main menu in the bar's More. Open: Write's Size, weight and colour unreachable at 390 (kol-folio); gates not run. Log: `session-log/2026-12-09-fxr-48-to-kol.md` Since: the writer's chrome, the Layers rows and ColorField are KOL's too (kol-component 0.429.0, kol-folio 0.3.2, kol-shell 0.149.0); the docs page is now kol-shell's ReaderPage (0.150.0, kol-theme 0.272.1); the plan is closed with kol-ds-ui.
 
 *(Older entries trimmed to the 5-entry cap 2026-10-22 — each keeps its detail in its own `session-log/…md`.)*
 

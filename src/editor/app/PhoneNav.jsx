@@ -4,6 +4,7 @@ import { AppFloatNav } from '@kolkrabbi/kol-shell'
 import { PHONE_SPACES, SPACES, spaceWord } from '../nav/spaces.js'
 import { useMainMenuOf } from './chrome.js'
 import MenuMain, { appRows } from '../ui/MenuMain.jsx'
+import { useRailOpen, useStatusBar } from '../phone/phone.js'
 
 /* THE PHONE'S BOTTOM BAR (plan 63 2.1; the 48's phone kit, kol-shell 0.147.0): under 768, KOL's `AppFloatNav variant="phone"
    labels` with every place a phone opens (nav/spaces.js PHONE_SPACES) as its items: four in the bar, More lists the rest.
@@ -16,7 +17,9 @@ import MenuMain, { appRows } from '../ui/MenuMain.jsx'
 const MENU_IN_MORE = new Set(['/write'])
 const NO_BAR = new Set(['/editor', '/output'])
 const ITEMS = [...SPACES.filter((s) => PHONE_SPACES.has(s.value)), { value: '/settings', icon: 'settings-01', label: 'Settings' }]
-  .map((s) => ({ label: s.label, icon: s.icon, path: s.value }))
+  /* File on a phone is the list of your files (Home's Designs), not the editor's address, which is the last file open
+     view only (plan 102 3.4) */
+  .map((s) => ({ label: s.label, icon: s.icon, path: s.value === '/editor' ? '/home/designs' : s.value }))
 
 export default function PhoneNav({ path, shown }) {
   const narrow = useMediaQuery('(max-width: 767px)')
@@ -24,7 +27,11 @@ export default function PhoneNav({ path, shown }) {
   const menu = useMainMenuOf()
   const at = useRef(null)
   const [open, setOpen] = useState(false)
-  if (!narrow || NO_BAR.has(shown) || (path || shown) === '/home/start') return null
+  /* the status bar takes the colour of the screen under it (plan 102 3.8); the bar goes while an editing screen's rail
+     is up (3.1) */
+  useStatusBar(shown)
+  const railOpen = useRailOpen()
+  if (!narrow || railOpen || NO_BAR.has(shown) || (path || shown) === '/home/start') return null
   const withMenu = MENU_IN_MORE.has(shown)
   return (
     <>

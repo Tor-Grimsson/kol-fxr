@@ -6,6 +6,7 @@ import {
 import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
+import { usePhone } from '../phone/phone.js'
 
 /* The real rail's renderers (AutoControls, QuickMotion, InputRows in the package), as apps/minimal/src/labs/ParamsRail.jsx
    reads them: the same params, the same order, the same sections and the same writes. Only the drawing is kolbox's:
@@ -23,7 +24,10 @@ export function ParamSelect({ value, options, onChange, className = 'min-w-0 fle
 
 const OFF_ON = [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]
 /* the real Off/On pair: a two-tab track */
-export function OffOn({ on, onChange }) {
+export function OffOn({ on, onChange, label }) {
+  /* a phone draws a switch (plan 102 3.7) */
+  const phone = usePhone()
+  if (phone) return <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={label} checked={!!on} onChange={(v) => onChange(!!v)} /></span>
   return <TabsRow variant="track" className="w-full" tabs={OFF_ON} value={on ? 'on' : 'off'} onChange={(v) => onChange(v === 'on')} />
 }
 
@@ -269,7 +273,9 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
    lands (plan 2.3). */
 export function AboutButton({ about }) {
   const [id] = useState(() => `about-${Math.random().toString(36).slice(2)}`)
-  if (!about) return null
+  /* a phone has no "i": the name at the top says what the piece is (plan 102 3.7) */
+  const phone = usePhone()
+  if (!about || phone) return null
   return (
     <>
       <Button iconOnly="info" aria-label="About this preset" popoverTarget={id}/>

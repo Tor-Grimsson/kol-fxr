@@ -17,6 +17,10 @@ import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
+import LabsStage from '../labs/Stage.jsx'
+import PhoneRail from '../phone/PhoneRail.jsx'
+import { PhoneCatalog, PhoneTabs, PhoneTop, PLACES, PlayLoop, Tap, UndoRedo } from '../phone/PhoneParts.jsx'
+import { usePhone } from '../phone/phone.js'
 import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, Slider, StepList, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
@@ -124,6 +128,9 @@ function Screen() {
   /* the name, in the one prompt (kol-component's ModalProvider, through ui/ask.js; W31.2 batch 4) */
   useEffect(() => { if (saving.asking) askPrompt({ title: 'Name this morph:' }).then((v) => (v == null ? saving.cancel() : saving.submit(v))) }, [saving.asking]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editTab, setEditTab] = useState('generate')
+  const phone = usePhone()
+  const [phoneTab, setPhoneTab] = useState('settings')
+  const [catalog, setCatalog] = useState(false)
   useEffect(() => { setEditTab('generate') }, [editing])
 
   useEffect(() => { if (!getAppSettings().defaultAspect) setAspect(aspect) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -176,39 +183,8 @@ function Screen() {
 
   /* the switcher's mark opens Morph's menus (the retired top rail's, W1.2) */
   useMainMenu({ menus, app: appRows({ mode: 'morph' }) })
-  return (
-    <EditorShell docked
-      canvasFooter={timelineOn && <MorphTimeline morph={morph} onClose={() => setTimelineOn(false)} />}
-      toolbar={!timelineOn && <MorphTransport onTimeline={() => setTimelineOn(true)} />}
-      left={<RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={rows} onPick={(r) => r.run?.()} /></RailResize>}
-      right={<RailResize token="kol-kolbox-rail-right" side="right"><RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>{editing != null && layer ? (
-        /* a step being edited: its own fields, the Labs bodies writing to the step on the stage; the header's arrow goes
-           back to the morph's settings */
-        <RightRail
-          variant="labs"
-          title={`Step ${editing + 1}`}
-          meta={stepLabel(steps[editing] ?? {}, editing)}
-          actions={<Button iconOnly="arrow-left" aria-label="Back to Morph" onClick={endEdit}/>}
-          tabs={GEN_TABS}
-          tab={editTab}
-          onTab={setEditTab}
-        >
-          <GenerativeBody key={layer.id} layer={layer} tab={editTab} picker={false} />
-          <LabeledControlSection variant="editor"><p className="text-help text-oq-64">Editing step {editing + 1} — press Play to run the morph.</p></LabeledControlSection>
-        </RightRail>
-      ) : (
-        <RightRail variant="labs" title="Morph" meta={morph.fileName} tabs={modeTabs(blocked)} tab={mode} onTab={(v) => !blocked[v] && setMorph({ mode: v })}>
-          <LabeledControlSection variant="editor">
-            <LabeledControl horizontal label="Type">
-              <Dropdown fused={false} className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
-            </LabeledControl>
-            <LabeledControl horizontal label="Category">
-              <Dropdown fused={false} className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
-            </LabeledControl>
-            <LabeledControl label="Preset">
-              <Dropdown fused={false} className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
-            </LabeledControl>
-          </LabeledControlSection>
+  const morphSettings = (
+    <>
           <LabeledControlSection variant="editor" label="Steps" end={<Button iconOnly="plus" aria-label="Add a step" onClick={() => setMorph({ active: true, picker: 'preset' })}/>}>
             {/* the steps, KOL's StepList in the rail's look (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): a press edits a
                 step, a drag or Alt+Up/Down reorders it through the store's reorderStep */}
@@ -232,6 +208,85 @@ function Screen() {
               <Button tone="accent" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
             </LabeledControlSection>
           )}
+    </>
+  )
+  const stepBody = editing != null && layer && (
+    <>
+      <GenerativeBody key={layer.id} layer={layer} tab={editTab} picker={false} />
+      <LabeledControlSection variant="editor"><p className="text-help text-oq-64">Editing step {editing + 1} — press Play to run the morph.</p></LabeledControlSection>
+    </>
+  )
+  if (phone) {
+    /* THE PHONE (plan 102 3.1): the stage is the screen; the name opens the morph catalog; the rail holds the settings
+       and, on its own tab, the timeline. A step being edited takes the rail, its tabs the Labs bodies' */
+    const at = presets.findIndex((p) => p.id === current?.id)
+    const step = current && presets.length > 1 ? (dir) => pickPreset(presets[(at + dir + presets.length) % presets.length].id) : null
+    const editingStep = editing != null && layer
+    return (
+      <>
+        <LabsStage phone />
+        <PhoneTop title={editingStep ? `Step ${editing + 1}` : (current?.label ?? 'Morph')} sub={editingStep ? stepLabel(steps[editing] ?? {}, editing) : (current ? `${MODE_TABS.find((t) => t.value === type)?.label} / ${category}` : morph.fileName)}
+          onName={() => setCatalog(true)} onStep={editingStep ? null : step} onExport={labsAction('export')}
+          more={[
+            [{ label: 'Preview', run: labsAction('preview') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }],
+            PLACES.filter((x) => x.label !== 'Morph'),
+          ]} />
+        <PhoneRail screen="morph"
+          head={<>
+            {editingStep && <Tap icon="arrow-left" label="Back to Morph" onClick={endEdit} />}
+            <PlayLoop />
+            <UndoRedo />
+          </>}
+          tabs={editingStep
+            ? <PhoneTabs tabs={GEN_TABS} value={editTab} onChange={setEditTab} />
+            : <PhoneTabs tabs={[{ value: 'settings', label: 'Settings' }, { value: 'timeline', label: 'Timeline' }]} value={phoneTab} onChange={setPhoneTab} />}
+          catalog={catalog && <PhoneCatalog rows={rows} onPicked={() => setCatalog(false)} onClose={() => setCatalog(false)} />}>
+          {editingStep ? stepBody : phoneTab === 'timeline' ? <div className="h-[320px]"><MorphTimeline morph={morph} onClose={() => setPhoneTab('settings')} /></div> : (
+            <>
+              <LabeledControlSection variant="editor" label="Mode"><PhoneTabs tabs={modeTabs(blocked)} value={mode} onChange={(v) => !blocked[v] && setMorph({ mode: v })} /></LabeledControlSection>
+              {morphSettings}
+            </>
+          )}
+        </PhoneRail>
+        <StepPicker />
+        <ModalSearchHost mode="morph" />
+        <LabsWindows files={false} />
+      </>
+    )
+  }
+  return (
+    <EditorShell docked
+      canvasFooter={timelineOn && <MorphTimeline morph={morph} onClose={() => setTimelineOn(false)} />}
+      toolbar={!timelineOn && <MorphTransport onTimeline={() => setTimelineOn(true)} />}
+      left={<RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={rows} onPick={(r) => r.run?.()} /></RailResize>}
+      right={<RailResize token="kol-kolbox-rail-right" side="right"><RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>{editing != null && layer ? (
+        /* a step being edited: its own fields, the Labs bodies writing to the step on the stage; the header's arrow goes
+           back to the morph's settings */
+        <RightRail
+          variant="labs"
+          title={`Step ${editing + 1}`}
+          meta={stepLabel(steps[editing] ?? {}, editing)}
+          actions={<Button iconOnly="arrow-left" aria-label="Back to Morph" onClick={endEdit}/>}
+          tabs={GEN_TABS}
+          tab={editTab}
+          onTab={setEditTab}
+        >
+          {stepBody}
+        </RightRail>
+      ) : (
+        <RightRail variant="labs" title="Morph" meta={morph.fileName} tabs={modeTabs(blocked)} tab={mode} onTab={(v) => !blocked[v] && setMorph({ mode: v })}>
+          <LabeledControlSection variant="editor">
+            <LabeledControl horizontal label="Type">
+              <Dropdown fused={false} className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
+            </LabeledControl>
+            <LabeledControl horizontal label="Category">
+              <Dropdown fused={false} className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
+            </LabeledControl>
+            <LabeledControl label="Preset">
+              <Dropdown fused={false} className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
+            </LabeledControl>
+          </LabeledControlSection>
+          {morphSettings}
         </RightRail>
       )}</RailTop.Provider></RailResize>}
     >

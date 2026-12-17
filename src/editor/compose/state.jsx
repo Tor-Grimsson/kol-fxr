@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { ComposeContext as Ctx } from './composeContext'
 import { POOLS } from '../modes/palette/pools'
+import { legacyToHex } from '../color/legacyColors.js'
 import { generatePalette } from '../modes/palette/colorMath'
 import { DEFAULT_SHAPE_ID, getShapeSvg } from '../modes/pattern/shapes'
 import { PRESET_SIZES } from '../shell/aspects'
@@ -679,9 +680,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   const [paintStroke, setPaintStroke] = useState(null) /* hex | null */
 
   /* ─── Frame: palette ─── */
-  const [poolId, setPoolId]   = useState('brand')
+  const [poolId, setPoolId]   = useState('seed')
   const [modeId, setModeId]   = useState('random')
-  const [colors, setColors]   = useState(() => poolFor('brand').defaults)
+  const [colors, setColors]   = useState(() => poolFor('seed').defaults)
   const [locks, setLocks]     = useState(FREE_FLAGS)
   const [edited, setEdited]   = useState(FREE_FLAGS)
   const [bgOn, setBgOn]       = useState(false)
@@ -2218,8 +2219,10 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * the loaded palette. Only LAYERS are history-tracked — undo restores
    * the layer stack, but aspect / canvas size / palette are raw setters
    * and are NOT undone. */
-  const loadPreset = useCallback((preset) => {
-    if (!preset) return
+  const loadPreset = useCallback((saved) => {
+    if (!saved) return
+    /* a file saved with the retired brand colours' names opens in their hex (ColourOwnSwatches-fxr) */
+    const preset = legacyToHex(saved)
     /* Raw setters so a saved custom canvas keeps its stored W/H. Presets
      * without explicit dims fall back to the aspect preset table. */
     if (preset.aspect) setAspectState(preset.aspect)
@@ -2386,7 +2389,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     try { raw = localStorage.getItem(draftKey) } catch { restoreResolvedRef.current = true; return }
     if (!raw) { resolve(layersRef.current); return }
     let draft
-    try { draft = JSON.parse(raw) } catch {
+    try { draft = legacyToHex(JSON.parse(raw)) } catch {
       try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
       resolve(layersRef.current)
       return

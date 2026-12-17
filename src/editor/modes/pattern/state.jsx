@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { resolveCssVar } from '../../color/cssVar'
+import { rollPalette } from '../../color/palette.js'
+import { customSwatches } from '../../shell/windows/WindowSwatches.jsx'
 import { useComposeState, resolveColor } from '../../compose/state'
 import { findLayerDeep } from '../../compose/helpers'
 import { DEFAULT_SHAPE_ID, getShapeSvg } from './shapes'
@@ -12,16 +13,16 @@ import { newRule, randomRule } from './RuleRow'
  * the rules panel can render independently inside EditorShell.
  */
 
-const DEFAULT_COLOR_TOKENS = { color: '--kol-color-blue-400', background: '--kol-color-cream-100' }
+/* a new pattern: a neutral ink on a neutral ground (ColourOwnSwatches-fxr: no brand colours, no CSS reads) */
+const DEFAULT_COLORS = { color: '#1F1F1F', background: '#F2F2F2' }
 
-/* Random-palette tokens — resolve at draw time so the random pool tracks
- * any KOL token edits in kol-color.css. Mirrors combo-lab/pools.js. */
-const RANDOM_PALETTE_TOKENS = [
-  '--kol-color-blue-400', '--kol-color-blue-500', '--grey-400', '--grey-300', '--grey-200', '--grey-50',
-  '--kol-color-cream-100',      '--kol-color-cream-400',      '--kol-color-cream-500',
-  '--kol-color-red-200',  '--kol-color-red-300',  '--kol-color-red-400',
-]
-const buildRandomPalette = () => RANDOM_PALETTE_TOKENS.map(resolveCssVar).filter(Boolean)
+/* Random colours: the user's saved colours when there are two, else a rolled pair (hex, OKLCH; ../../color/palette.js) */
+const buildRandomPalette = () => {
+  const own = customSwatches().filter((c) => typeof c === 'string')
+  if (own.length >= 2) return own
+  const { roles } = rollPalette(Math.random)
+  return [roles.fg, roles.bg]
+}
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 
 const Ctx = createContext(null)
@@ -36,10 +37,7 @@ export function PatternStateProvider({ children }) {
   const [stretch, setStretch]     = useState(false)
   const [overflow, setOverflow]   = useState(false)
   const [bgOn, setBgOn]           = useState(true)
-  const [colors, setColors]       = useState(() => ({
-    color:      resolveCssVar(DEFAULT_COLOR_TOKENS.color),
-    background: resolveCssVar(DEFAULT_COLOR_TOKENS.background),
-  }))
+  const [colors, setColors]       = useState(() => ({ ...DEFAULT_COLORS }))
   const [rules, setRules]         = useState([])
 
   /* boundLayerId — when set, every change to the pattern fields above
@@ -78,10 +76,7 @@ export function PatternStateProvider({ children }) {
   }
 
   const setColorAt  = (tab, hex) => setColors((prev) => ({ ...prev, [tab]: hex }))
-  const resetColors = () => setColors({
-    color:      resolveCssVar(DEFAULT_COLOR_TOKENS.color),
-    background: resolveCssVar(DEFAULT_COLOR_TOKENS.background),
-  })
+  const resetColors = () => setColors({ ...DEFAULT_COLORS })
   const copyCss = () => {
     const css = `color: ${colors.color};\nbackground: ${colors.background};`
     if (navigator.clipboard) navigator.clipboard.writeText(css).catch(() => {})

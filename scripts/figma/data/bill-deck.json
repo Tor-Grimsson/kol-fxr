@@ -1688,7 +1688,7 @@
     "variant": "kolbox",
     "ariaLabel": "Colour",
     "className": "min-w-0 flex-1 font-sans",
-    "value": "var(--kol-color-absolute-black)",
+    "value": "var(--kol-color-black)",
     "data-bg-colour": true
    },
    "box": [

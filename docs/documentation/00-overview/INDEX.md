@@ -2,7 +2,7 @@
 title: Overview
 type: index
 status: active
-updated: 2026-12-03
+updated: 2026-12-16
 verified: 2026-11-29
 description: What kol-fxr is today, its 12 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
@@ -80,7 +80,7 @@ The switcher holds the wave mark at its head, the File and Home tiles, and Setti
 
 ## The map of this vault
 
-The subject is these documentation pages, 19 sections in the order the app is met. The machinery is the operations pages, 5 entries: [[../../operations/INDEX|operations]]. Counts include INDEX files.
+The subject is these documentation pages, 21 sections in the order the app is met. The machinery is the operations pages, 5 entries: [[../../operations/INDEX|operations]]. Counts include INDEX files.
 
 | # | Section | What it holds | Docs |
 |---|---|---|---|
@@ -104,6 +104,7 @@ The subject is these documentation pages, 19 sections in the order the app is me
 | 17 | [[../17-phone/INDEX\|Phone]] | The phone's screens | 4 |
 | 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07, kept as written | 4 |
 | 19 | [[../19-decks/INDEX\|Decks]] | Slides as a file kind | 2 |
+| 20 | [[../20-navigation/INDEX\|Navigation]] | The app walked as a user on a phone | 5 |
 
 [[../INDEX|The documentation index]] has the same map with each section's status.
 
@@ -157,7 +158,7 @@ The Worker is reached only when `VITE_FXR_API` names it; without it the library 
 | One editor repo | New editor work lands here; older prototypes are sources, not codebases |
 | The editor is this repo's source | Copied in on 2026-11-27 from the design system's editor package (0.49.1) and changed here. Nothing is published from here |
 | The design system is consumed, not linked | KOL packages arrive by version bump, pinned |
-| A neutral editor with a brand layer | The Kolkrabbi colours feed palette mode and are a layer on top, not a fork |
+| A neutral editor, the user's own colours | fxr ships no brand colours and reads no colour from CSS: palettes, the pattern's swatches and the generator work from the hex the user sets, and a new file starts neutral. A file saved with the old brand colour names opens in their hex (`src/editor/color/legacyColors.js`). His ruling 2026-12-16, ticket ColourOwnSwatches-fxr |
 | Re-skin an engine, never swap the interface | Taking a feature from a prototype means porting its engine and restyling it |
 | Shape editing before effects | Effects and image fills are additive, never baked into the core |
 

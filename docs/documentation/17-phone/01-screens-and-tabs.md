@@ -2,9 +2,9 @@
 title: Screens and tabs
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
-description: The 768 line, the bottom bar's four tabs, each of the phone's 10 screen files, the landing, the view-only file and signing in.
+description: The 768 line, the bottom bar's five items, each of the phone's 10 screen files, the landing, the view-only file and signing in.
 tags:
   - project/kol-fxr
   - editor/mobile
@@ -30,6 +30,7 @@ related:
   - "[[INDEX|Phone]]"
   - "[[02-the-rest-of-the-app-on-a-phone|The rest of the app on a phone]]"
   - "[[03-the-phone-kit|The phone kit]]"
+  - "[[../20-navigation/INDEX|Navigation]]"
 ---
 
 # Screens and tabs
@@ -50,16 +51,17 @@ Checked at 767 and 768: at 767 `#/home/mirror` draws the Mirror screen with the 
 
 ## The bottom bar
 
-The bottom bar is drawn under 768. Four tabs, each an address under Home:
+The bottom bar is drawn under 768: KOL's `AppFloatNav` with labels, five items (plan 63 2.1).
 
-| Tab | Address | Opens |
+| Item | Address | Opens |
 |---|---|---|
-| Recents | `#/home` | Every file, newest first |
-| Search | `#/home/search` | The search field, Drafts, Starred, Your folders |
-| Activity | `#/home/activity` | An empty list with the All and Unread filter |
-| Mirror | `#/home/mirror` | An empty state |
+| Home | `#/home` | Recents |
+| File | `#/home/designs` | Designs, every file not made in Labs, Morph, the Randomiser, Monitor, Write, Type or Tuner |
+| Labs | `#/labs` | Labs |
+| Morph | `#/morph` | Morph |
+| More | a menu | Randomiser, Write, Settings; on Write also Main menu |
 
-The bar is not drawn on the landing (`#/home/start`) and on Editor, Labs, Morph, Randomiser and Output. It is drawn on every other screen, Monitor, Write, Type, Tuner, Library and Media included (see [[02-the-rest-of-the-app-on-a-phone|the rest of the app]]). A tab is lit on Home's addresses only.
+The bar is not drawn on the landing (`#/home/start`), the Editor's address and the Output. It is drawn on every other screen, Labs, Morph, the Randomiser and the desk-only screens included (see [[02-the-rest-of-the-app-on-a-phone|the rest of the app]]). Recents, Search, Activity and Mirror are still Home's addresses; the bar no longer lists them. How each is reached and worked is walked in [[../20-navigation/INDEX|Navigation]].
 
 ## The screens
 
@@ -175,7 +177,7 @@ The avatar on Recents is the way in. Signed out it shows a person glyph and open
 
 | File | Holds |
 |---|---|
-| `src/editor/app/PhoneNav.jsx` | The bar, `HASH` (the four addresses), `NO_BAR` |
+| `src/editor/app/PhoneNav.jsx` | The bar, its items from `nav/spaces.js`, `NO_BAR`, More's Main menu row |
 | `src/editor/mobile/screens/HomePhone.jsx` | The tab switch (`tabOf`), Got it, the login gate and Designs; Recents, Search, Activity, Mirror and Log in are kol-shell's screens |
 | `src/editor/mobile/screens/ScreenLanding.jsx` | What the landing's row holds (`APPS`, the Library's lists) and its menu, over kol-shell's `ScreenLanding` |
 | `scripts/stills.mjs` | `pnpm stills`: reshoots the cards' phone and desk stills |
