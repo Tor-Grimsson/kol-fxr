@@ -179,5 +179,23 @@
     "file": "src/deck/WindowNewSlide.jsx",
     "match": "<button",
     "reason": "inline fix waiting on a ticket, plan 91 10.2: a template tile, a rendered slide thumbnail with its name under it (image 36); KOL has no thumbnail tile"
+  },
+  {
+    "file": "src/editor/phone/PhoneParts.jsx",
+    "match": "<button",
+    "reason": "inline fix waiting on a ticket, plan 105 W8 (his ruling 2026-12-17, plan 102): the phone's top bar, catalog and hold button: tickets PhoneTopBar, PhoneCatalog and PhoneHoldButton"
+  },
+  {
+    "file": "src/editor/phone/PhoneRail.jsx",
+    "match": "<button",
+    "reason": "inline fix waiting on a ticket, plan 105 W8 (his ruling 2026-12-17, plan 102): the rail's handle: ticket PhoneRail"
+  },
+  {
+    "file": "src/editor/labs/Variations.jsx",
+    "reason": "layout: fxr's own, the document's own surface: each of the nine live drawings is the button that takes it (plan 105 3.7)"
+  },
+  {
+    "file": "src/monitor/rack/OutputCorner.jsx",
+    "reason": "layout: fxr's own, the document's own surface: the module's live picture is the button that goes to it (plan 105 4.2)"
   }
 ]

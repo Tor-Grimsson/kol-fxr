@@ -2,8 +2,8 @@
 title: Selection and the Layer Menu
 type: reference
 status: active
-updated: 2026-12-03
-verified: 2026-11-29
+updated: 2026-12-17
+verified: 2026-12-17
 description: How layers are selected, moved and nudged on the canvas, snapping, and every row of the right-click menu on a layer, on a Layers row and on empty canvas.
 tags:
   - project/kol-fxr
@@ -21,6 +21,7 @@ related:
 sources:
   - src/editor/compose/CanvasArea.jsx
   - node_modules/@kolkrabbi/kol-component/src/utilities/SelectionOverlay.jsx
+  - src/editor/compose/tree.js
   - src/editor/compose/snap.js
   - src/editor/compose/clipboard.js
   - src/editor/shell/layers/LayerMenu.jsx
@@ -35,21 +36,33 @@ Selection is one list of layer ids in the document store. The canvas routes ever
 
 | Gesture | Result |
 |---|---|
-| Click a layer | Selects it and starts a move |
-| Shift click, or Cmd click, a Layers row | Adds the layer to the selection or takes it out |
+| Click a layer | Selects it; a drag of 3 px or more moves it. A layer in a group selects the group, until one of that group's layers is selected: then its neighbours are picked one by one |
+| `Cmd` click a layer | Selects it straight through its groups |
+| `Shift` click a layer | Adds it to the selection or takes it out |
+| Double-click a group | Selects the layer under the pointer, one level in |
+| `Enter`, `Shift+Enter` | Selects the layers inside every frame, group or boolean selected; selects the group or frame they are in |
+| `Tab`, `Shift+Tab` | The next layer beside it down the Layers list, the one before, round the ends |
+| `Cmd` click a Layers row | Adds the layer to the selection or takes it out |
+| `Shift` click a Layers row | Selects every row from the last one clicked to this one |
 | Drag on empty page | A marquee; with Shift it adds to the selection |
 | Click empty page | Deselects; the right rail shows Page, Styles, Export |
-| `Cmd+A` | Every layer on the page that is neither hidden nor locked |
+| `Cmd+A` | The layers beside the selected one; with nothing selected, the page's frames and loose layers. Hidden and locked ones are left out |
+| `Cmd+Shift+A` | The ones among those that were not selected |
 | `Escape` | Deselect (an overlay or menu closes first) |
-| Double-click a path or a shape that can become one | Edits its nodes ([[06-vector-editing\|vector editing]]) |
-| Double-click a photo layer | Crops it. An image fill is cropped with the dock's Crop image |
+| Double-click a text, or `Enter` | Opens it with its letters selected; `Escape` ends the edit and keeps it selected |
+| Double-click a path or a shape that can become one, or `Enter` | Edits its nodes ([[06-vector-editing\|vector editing]]) |
+| Double-click a photo layer or a layer with an image fill | Crops it, as the dock's Crop image |
 | Double-click a layer with a Generate or Repeat row | Opens that row's tool |
 
 ## Moving, nudging, snapping
 
 | Gesture | Result |
 |---|---|
-| Drag | Moves the selection; every other selected layer moves with it |
+| Drag | Moves the selection; every other selected layer moves with it. A group takes its new size when one of its layers has moved |
+| `Shift` while moving | Holds the move level or upright |
+| `Escape` while dragging | Puts the layers back, with no undo step |
+| `Option` drag, then `Cmd+D` | Copies the layer, then repeats the copy at the same distance |
+| `Option` over another layer | Shows how far it is from the selected one, in px |
 | Arrow keys | Nudge 1 px, every selected layer that is positioned and not locked |
 | Shift and arrow keys | Nudge 10 px |
 | Shift while drawing | Squares the drag |
@@ -103,6 +116,8 @@ The one menu host is `LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`.
 |---|---|
 | `src/editor/compose/CanvasArea.jsx` | The pointer router, marquee, nudge, delete, the key handler |
 | `node_modules/@kolkrabbi/kol-component/src/utilities/SelectionOverlay.jsx` | The selection box and handles |
+| `src/editor/compose/tree.js` | Which layer a press picks, in and out of groups, a step or a point in a group's own space, the group's size |
+| `src/editor/compose/InGroup.jsx`, `Gaps.jsx` | The selection drawn over a group's layer; the distances `Option` shows |
 | `src/editor/compose/snap.js` | Snap targets and the 6 px threshold |
 | `src/editor/compose/clipboard.js` | The in-app clipboard |
 | `src/editor/shell/layers/LayerMenu.jsx` | `useRows` (every row), `LayerMenuHost`, Copy and Paste properties, Copy as SVG |

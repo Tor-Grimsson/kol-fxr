@@ -28,7 +28,16 @@ const subscribe = (fn) => { subs.add(fn); return () => subs.delete(fn) }
 export function previewDpr(loop = false) {
   if (loop && loops) return loops
   const d = Math.min(2, window.devicePixelRatio || 1)
-  return exporting > 0 || getAppSettings().previewRes !== 'half' ? d : d / 2
+  return exporting > 0 ? d : (getAppSettings().previewRes !== 'half' ? d : d / 2) * shrink
+}
+
+/* THE STAGE SHOWN SMALL (plan 105 3.7): Labs' grid of nine draws each piece a third of the size, so its canvases take that
+   share of the pixels. An export still reads the piece at full. */
+let shrink = 1
+export function setStageShrink(k) {
+  if (k === shrink) return
+  shrink = k
+  emit()
 }
 
 /* the ratio, re-rendering the caller when the setting flips or an export starts / ends */
@@ -46,7 +55,7 @@ export function liftLoops(ratio) {
 }
 
 export async function atFullRes(fn) {
-  const lift = exporting === 0 && getAppSettings().previewRes === 'half'
+  const lift = exporting === 0 && (getAppSettings().previewRes === 'half' || shrink !== 1)
   exporting++
   /* until every layer canvas says it is drawn at the full ratio (plan 75 1.2: the layers report, nothing waits a fixed time) */
   if (lift) { emit(); const full = previewDpr(); await allDrawn((e) => e.dpr == null || e.dpr === full) }
@@ -55,5 +64,5 @@ export async function atFullRes(fn) {
 
 /* the bare factor (1 or 0.5) — for GL engines that render at ratio 1 rather than the device's */
 export function previewScale() {
-  return exporting > 0 || getAppSettings().previewRes !== 'half' ? 1 : 0.5
+  return exporting > 0 ? 1 : (getAppSettings().previewRes !== 'half' ? 1 : 0.5) * shrink
 }

@@ -17,7 +17,6 @@ sources:
   - src/App.jsx
   - src/pages/DevPage.jsx
   - src/editor/kolbox.css
-  - src/ownership.check.mjs
   - src/controls.check.mjs
   - scripts/controls.audit.mjs
   - scripts/controls.allow.json
@@ -38,19 +37,19 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
 ### Folders of `src/`
 
-`src/` holds 16 folders and 8 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx`, `ownership.check.mjs` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
+`src/` holds 16 folders and 7 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
 
 | Folder | Files | What it holds |
 |---|---|---|
-| `src/editor/` | 415 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
-| `src/loops/` | 207 | The generators that move: 147 loops in 23 families |
-| `src/monitor/` | 116 | Monitor: the rack, its 59 modules, its patch store |
-| `src/generate/` | 34 | The nine generate styles and Line Swell |
-| `src/typelab/` | 31 | Type: the engine, the canvas, the files |
+| `src/editor/` | 360 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
+| `src/loops/` | 209 | The generators that move: 147 loops in 23 families |
+| `src/monitor/` | 115 | Monitor: the rack, its 59 modules, its patch store |
+| `src/generate/` | 53 | The nine generate styles and Line Swell |
+| `src/typelab/` | 44 | Type: the engine, the canvas, the Proof, the animation as a clip, the files |
 | `src/filters/` | 29 | The shader effects: Canvas 2D, Pixi and GL |
-| `src/deck/` | 19 | Decks: the slide model (from kol-deck), the screen, Present, export, the starter layouts |
-| `src/tune/` | 22 | The Tuner: the screen, the board, the engine |
-| `src/writer/` | 13 | Write: the Text and Code editors and the library client |
+| `src/deck/` | 22 | Decks: the slide model (from kol-deck), the screen, Present, export, the starter layouts |
+| `src/tune/` | 25 | The Tuner: the screen, the board, the moving form, the engine |
+| `src/writer/` | 2 | Write: the Text and Code editors and the library client |
 | `src/pages/` | 8 | The Dev pages |
 | `src/kinetic/` | 7 | The kinetic type engine and its presets |
 | `src/brand/` | 6 | The brand logos |
@@ -62,23 +61,23 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
 #### Inside `src/editor/`
 
-25 folders and 10 loose files (`KolboxView.jsx`, `EditorProviders.jsx`, `kolbox.css`, `OutputView.jsx` and six more). 415 files in all.
+25 folders and 10 loose files (`KolboxView.jsx`, `EditorProviders.jsx`, `kolbox.css`, `OutputView.jsx` and six more). 360 files in all.
 
 | Folder | Files | What it holds |
 |---|---|---|
-| `shell/` | 64 | The rails, the menus, the dock, the right rail's sections, the Layers list, the export window, the Editor's windows |
-| `compose/` | 81 | The document store, the canvas, the layer model, the renderer, paints, stroke, auto layout, booleans, vector editing |
-| `mobile/` | 46 | The phone kit and its 10 screen files |
-| `params/` | 30 | The clock, bindings, easings, the parameter schemas |
-| `ui/` | 27 | Shared pickers and menus, the file card, `HomeRail.jsx` and `LeftRail.jsx` |
+| `shell/` | 63 | The rails, the menus, the dock, the right rail's sections, the Layers list, the export window and the clip window, the Editor's windows |
+| `compose/` | 63 | The document store, the canvas, the layer model, the renderer, paints, stroke, auto layout, booleans, vector editing |
+| `mobile/` | 6 | The phone kit and its 10 screen files |
+| `params/` | 25 | The clock, bindings, easings, the parameter schemas |
+| `ui/` | 19 | Shared pickers and menus, the file card, `HomeRail.jsx` and `LeftRail.jsx` |
 | `modes/` | 24 | The palette, pattern and type layers' own code |
-| `labs/` | 19 | Labs' parts and the parameter rows the Editor shares with it |
-| `library/` | 15 | The stored library, the sync to the Worker, the shipped files |
-| `generate/` | 12 | The Generate and Repeat layers' rows and store |
-| `lib/` | 12 | App settings, the clip store, download, the theme helpers |
+| `labs/` | 26 | Labs' parts (the Randomiser tab, the nine at once) and the parameter rows the Editor shares with it |
+| `library/` | 16 | The stored library, the sync to the Worker, the shipped files |
+| `generate/` | 11 | The Generate and Repeat layers' rows and store |
+| `lib/` | 14 | App settings, the clip store, download, the theme helpers |
 | `app/` | 11 | The hosts the frame mounts: Settings, Sign in, the phone's bottom bar, the width gate |
 | `pages/` | 11 | One file per screen: Editor, Home, Library, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner, Deck |
-| `files/` | 6 | Autosave, versions, places, the portable file, the account |
+| `files/` | 11 | Autosave, versions, places, the portable file, the account |
 | `home/` | 7 | Home's top bar, file rail, example files, covers |
 | `color/` | 7 | The palette and the colour picker's parts |
 | `morph/` | 7 | The morph build and its steps |
@@ -107,7 +106,7 @@ Each section's INDEX has its own code map of the folders it covers.
 
 ### The KOL packages
 
-Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr takes from the design system and what it owns is held by `src/ownership.check.mjs`. [[../../operations/05-sources/INDEX|Sources]] has the import counts.
+Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns what is drawn and fxr its engines; `src/controls.check.mjs` fails on a control made here. [[../../operations/05-sources/INDEX|Sources]] has the import counts.
 
 | Package | Pinned | What fxr uses it for |
 |---|---|---|
@@ -155,7 +154,7 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. What fxr tak
 | File | What it holds |
 |---|---|
 | `package.json` | The pins and the dependencies |
-| `src/ownership.check.mjs` | The line between what fxr takes from the design system and what it owns |
+| `src/controls.check.mjs` | Every control is KOL's |
 | `src/controls.check.mjs` | Every control is KOL's (plan 90): fails on a hand-made control or a look-changing forced style outside the phone code that `scripts/controls.allow.json` does not allow |
 | `scripts/controls.audit.mjs` | The sweep behind it (`pnpm controls`): each hit as swap, gap (its number), allowed or frozen phone code |
 | `scripts/controls.allow.json` | The allow list: file, a piece of the tag, the reason, the gap number for those waiting on a KOL ticket |

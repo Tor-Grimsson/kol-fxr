@@ -142,3 +142,17 @@ assert.equal(released, true, 'a visibility change releases a waiting wallFrame')
 assert.equal(pending.size, asked - 1, 'its frame callback is cancelled')
 delete globalThis.document
 console.log('clock: stepping, once per step, cancel, live restore, readiness, hidden window ok')
+
+/* a simulation's steps follow the time, not the draws (plan 105 3.4): 4 s at 60 and at 120 draws a second, with a jitter of
+   a millisecond, and a 30 fps render, are the same 240 steps within one; none while it holds still */
+{
+  const real = performance.now.bind(performance)
+  const run = (hz) => { let ms = 1e6, n = 0; performance.now = () => ms; const steps = C.stepper(60); for (let i = 0; i <= 4 * hz; i++) { ms = 1e6 + (i * 1000) / hz + (i % 2); steps(true, () => n++) } performance.now = real; return n }
+  const [a, b] = [run(60), run(120)]
+  assert.ok(Math.abs(a - 241) <= 1 && Math.abs(b - 241) <= 1, `steps after 4 s: ${a} at 60, ${b} at 120`)
+  let n = 0; const steps = C.stepper(60)
+  C.beginRender({ fps: 30 }); for (let i = 0; i <= 120; i++) { steps(true, () => n++); C.step() } C.endRender()
+  assert.equal(n, 241, '4 s rendered at 30 fps')
+  const held = C.stepper(60); let h = 0; held(false, () => h++); held(false, () => h++); assert.equal(h, 0)
+  console.log(`clock: a sim's steps after 4 s: ${a} at 60 draws a second, ${b} at 120, ${n} in a 30 fps render`)
+}

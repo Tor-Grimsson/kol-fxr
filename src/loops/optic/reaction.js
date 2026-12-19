@@ -6,7 +6,7 @@
 // Ported from kol-labs-single optic/reaction. ⚠ NON-SCRUBBING: unlike every
 // other 2d loop, this is a stateful simulation — the frame is the sim's history,
 // not a function of u. draw() keeps a module-level sim (keyed by the seed
-// pattern) and advances it a fixed `iters` steps per call regardless of u,
+// pattern) and advances it `iters` steps, 60 times a second, regardless of u,
 // exactly like the labs original free-ran while playing. Scrubbing/looping u
 // therefore doesn't rewind the growth; changing the Seed param, rolling the
 // Scatter-seed knob, or a transport stop/rewind (reset-epoch bump) reseeds it
@@ -16,6 +16,8 @@
 
 import { mulberry32 } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { simBank } from '../lib/simRoom.js'
 
 const DU = 0.16
 const DV = 0.08
@@ -166,15 +168,15 @@ export class GrayScott {
   }
 }
 
-// Module-level free-running sim + its square pixel buffer (one loop renders at a
-// time, same sharing rule as the field rasterizer). Keyed by the seed pattern +
+// Module-level free-running sim, one per layer (lib/simRoom.js), + its square pixel buffer. Keyed by the seed pattern +
 // the scatter-seed roll + the transport's reset epoch — changing Seed/rolling
 // Scatter seed reseeds, and stop/rewind (epoch bump) restarts the growth from
 // its seed layout; feed/kill/du/dv/gain morph the running sim live, exactly
 // like the labs rail sliders did.
-let sim = null
+let sim = null, steps = stepper()
 let simKey = ''
 let buf = null
+const own = simBank(() => ({ sim, simKey, steps }), (s) => { sim = s?.sim ?? null; simKey = s?.simKey ?? ''; steps = s?.steps ?? stepper() })
 
 export default {
   id: 'optic-reaction',
@@ -196,16 +198,18 @@ export default {
     { key: 'gain', label: 'Contrast', type: 'range', min: 1, max: 6, step: 0.1, default: 3.2 },
   ],
   draw(ctx, u, w, h, p) {
+    own(p.id)
     const key = `${p.seed}|${p.scatterSeed ?? 1}|${transport.getEpoch()}`
     if (!sim || simKey !== key) {
       sim = new GrayScott(GRID_N)
       sim.setParams({ seed: p.seed })
       sim.reseed(mulberry32((p.scatterSeed ?? 1) >>> 0))
       simKey = key
+      steps = stepper()
       if (!buf) buf = document.createElement('canvas')
     }
     sim.setParams({ feed: p.feed, kill: p.kill, du: p.du, dv: p.dv, gain: p.gain })
-    sim.step(Math.max(1, Math.round(p.iters))) // fixed steps per draw — free-running
+    steps(true, () => sim.step(Math.max(1, Math.round(p.iters)))) // free-running: `iters` steps, 60 times a second
     sim.render(buf, p.palette)
     // cover-fit the square sim onto the frame
     const s = Math.max(w / GRID_N, h / GRID_N)

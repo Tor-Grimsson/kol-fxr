@@ -58,7 +58,7 @@ A run of circles whose centres sit on one vertical axis. The first circle's radi
 
 `random` 0 means your own measures. Any number from 1 to 999 rolls every measure from a short list that keeps the parts in proportion; the rail says so under the control. The left rail draws the first 24 as small marks on the board's ground, under the heading "Systems, 24 rolls". A pick sets `random`. The same 24 are the Tuner's examples in the Library ([[08-files|files]]).
 
-Moving a measure's own control after a roll does not lose the roll: the rolled measures are written into their controls first, and `random` goes to 0.
+On a roll the panel shows the roll's own measures, the ones the board draws. Moving one, by its row or by its handle, writes all of them into their rows and `random` goes to 0, so the form moves from where it was and nothing else changes.
 
 ## Handles
 
@@ -80,6 +80,20 @@ Double-click a handle to put its control back to its start. Dragging after a rol
 `upload` is a switch. With it on, an "Add a reference image" button sits at the board's lower right, and a picture dropped on the board is taken too. From the library… (the first row of the panel) sets one of the 151 marks ([[05-sources-and-library|sources and the library]]) as the reference. The picture is drawn faint behind the form, to look at. It is never written to the form or its file.
 
 ## The panel
+
+The rows are named in plain words; the settings and the files keep the engine's names, which this doc uses. Most are the same word in sentence case ("Foot size" is `footSize`). The ones that are not:
+
+| Row | Setting |
+|---|---|
+| Radius y | `y` |
+| Step x | `x` |
+| Axis position | `axisAt` |
+| Foot position | `footAt` |
+| Guide lines | `construction` |
+| Measures | `math` |
+| Reference | `upload` |
+| Show | `constructionAmount` |
+| Construction | `constructionOpacity` |
 
 The right rail in Generate has 32 rows: 28 of the 29 settings of the table below (all but `fill`), From the library… (the first row, a button), Reset (a button at the foot of Randomise, every setting back to its start, one undo step), and two rows the board adds in the Show section, **Show** (five steps) and **Construction** (the marks' opacity, 0 to 100%, default 100). Both are described in [[04-the-board|the board]]. The rows are labelled with the setting's own name. Below the settings sit the 24 rolls when the screen does not show them in the left rail, and a line "H switches to the mark alone and back."
 

@@ -34,7 +34,7 @@ const INK = '#262922'
 export function coverOf(p) {
   const params = { ...defaults(), ...p.params }
   const text = p.text || p.settings?.defaultString || 'hello'
-  const layout = layoutText(text, params, p.locks || {}, p.overrides || {})
+  const layout = layoutText(text, params, p.locks || {}, p.overrides || {}, p.own || {}, p.kern || {})
   const w = Math.max(1, ...layout.lines.map((l) => l.width))
   const h = params.ascender - params.descender + (layout.lines.length - 1) * layout.lh
   const W = Math.round(Math.max(w * 2, h * 2.2 * 16 / 9))

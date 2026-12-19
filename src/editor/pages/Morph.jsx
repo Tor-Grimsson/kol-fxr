@@ -2,7 +2,7 @@ import { AppFloatNav } from '@kolkrabbi/kol-shell'
 import { useEffect, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
-import { getAppSettings, isTyping, OutputCanvas, setMediaClient, setSettingsStore, transport, useComposeFile, useComposeState, useLabsBoot } from '../labs/engine.js'
+import { getAppSettings, isTyping, OutputCanvas, setMediaClient, setSettingsStore, transport, urlIntent, useComposeFile, useComposeState, useLabsBoot } from '../labs/engine.js'
 import { useClock } from '../labs/Transport.jsx'
 import GenerativeBody from '../labs/Generative.jsx'
 import { CURVES, CYCLES, firstMorphPreset, MORPH_TYPES, morphPresetById, morphPresets, removeStep, reorderStep, sampleTrack, setMorph, stepLabel, useGeneratorLibrary } from '../morphScreen/engine.js'
@@ -19,6 +19,7 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
 import LabsStage from '../labs/Stage.jsx'
 import PhoneRail from '../phone/PhoneRail.jsx'
+import RailDropdown from '../phone/RailDropdown.jsx'
 import { PhoneCatalog, PhoneTabs, PhoneTop, PLACES, PlayLoop, Tap, UndoRedo } from '../phone/PhoneParts.jsx'
 import { usePhone } from '../phone/phone.js'
 import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, Slider, StepList, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
@@ -119,6 +120,9 @@ function useSave(morph, endEdit) {
   return { save, asking, cancel: () => setAsking(false), submit: (name) => { setAsking(false); write(name) } }
 }
 
+/* the first visit has had its opening morph */
+let seeded = false
+
 function Screen() {
   const { aspect, setAspect, selectedId, select } = useComposeState()
   const { morph, layer, blocked, editStep, endEdit } = useMorphStage()
@@ -138,18 +142,22 @@ function Screen() {
   /* the one layer stays selected, as on Labs: every write resolves its subject from the selection */
   useEffect(() => { if (layer && selectedId !== layer.id) select(layer.id) }, [layer, selectedId, select])
   /* the route says the rail, as the real LabsView's /morph: the surface is on while the screen is, off when it goes.
-     An empty morph opens empty, "1 Add a step", as the real one (round 4, W8: it opened on the first Shape run). */
+     A morph nobody has touched opens on the first Shape run, its two steps on the stage (plan 105 4.1: it was an empty
+     frame and a sentence); still until Play, his rule. Once per visit of the app, so steps he takes away stay away. */
   useEffect(() => {
+    const { open, fresh } = urlIntent()
+    if (!seeded && !open && !fresh && !morph.steps.length && !morph.fileId) loadMorphPreset(firstMorphPreset('shape'))
+    seeded = true
     setMorph({ active: true })
     return () => setMorph({ active: false, editing: null })
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* the real dock under the Morph rail, in his design (round 4, W8): the timeline is up on Morph and its own button
      hides it, the transport toolbar standing in until its Timeline cell (or Window › Timeline) brings it back; Output
      and File are the Window menu's windows (labs/LabsWindows.jsx, Labs' rows), with Export and Preview; Window ›
      Timeline added to Labs' Window rows */
   /* under 768 (round 4, W15) it starts down: the stage and the rails share the height; its Timeline cell brings it up */
-  const [timelineOn, setTimelineOn] = useState(() => !window.matchMedia('(max-width: 767px)').matches)
+  const [timelineOn, setTimelineOn] = useState(() => !phone)
   const menus = LABS_MENUS.map((m) => (m.label === 'Window'
     ? { ...m, groups: [...m.groups, [{ label: 'Timeline', check: timelineOn, run: () => setTimelineOn((v) => !v) }]] }
     : m))
@@ -193,8 +201,8 @@ function Screen() {
             {steps.length >= 2 && blocked[mode] && <p className="text-help text-oq-64">{blocked[mode]}</p>}
           </LabeledControlSection>
           <LabeledControlSection variant="editor">
-            <LabeledControl horizontal label="Curve"><Dropdown fused={false} className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
-            <LabeledControl horizontal label="Cycle"><Dropdown fused={false} className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
+            <LabeledControl horizontal label="Curve"><RailDropdown name="curve" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
+            <LabeledControl horizontal label="Cycle"><RailDropdown name="cycle" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
             <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
             {mode === 'shape' && (
               <LabeledControl horizontal label="Resolution">
@@ -240,6 +248,7 @@ function Screen() {
           tabs={editingStep
             ? <PhoneTabs tabs={GEN_TABS} value={editTab} onChange={setEditTab} />
             : <PhoneTabs tabs={[{ value: 'settings', label: 'Settings' }, { value: 'timeline', label: 'Timeline' }]} value={phoneTab} onChange={setPhoneTab} />}
+          onCloseCatalog={() => setCatalog(false)}
           catalog={catalog && <PhoneCatalog rows={rows} onPicked={() => setCatalog(false)} onClose={() => setCatalog(false)} />}>
           {editingStep ? stepBody : phoneTab === 'timeline' ? <div className="h-[320px]"><MorphTimeline morph={morph} onClose={() => setPhoneTab('settings')} /></div> : (
             <>
@@ -304,7 +313,7 @@ function Screen() {
 }
 
 /* no draft: the morph's steps are the store's module state, so they outlive a move; each visit opens on the morph in
-   the store, or the first Shape run */
+   the store, or the first time on the first Shape run */
 export default function Morph() {
   return (
     <Providers persistDraft={false}>

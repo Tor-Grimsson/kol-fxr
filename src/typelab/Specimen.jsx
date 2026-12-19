@@ -4,8 +4,8 @@
 import { useMemo } from 'react'
 import { layoutText } from './layout.js'
 
-export default function Specimen({ text, params, locks = {}, overrides = {}, className = '', ...rest }) {
-  const layout = useMemo(() => layoutText(text, params, locks, overrides), [text, params, locks, overrides])
+export default function Specimen({ text, params, locks = {}, overrides = {}, own, kern, className = '', ...rest }) {
+  const layout = useMemo(() => layoutText(text, params, locks, overrides, own, kern), [text, params, locks, overrides, own, kern])
   const items = layout.lines.flatMap((l) => l.items)
   const w = Math.max(1, ...layout.lines.map((l) => l.width))
   const top = params.ascender

@@ -43,6 +43,7 @@ export default {
     instanceGlyphs(ctx, field, {
       w, h, cols: Math.round(p.cols), glyph: p.glyph, size: p.size, scaleBy: p.scaleBy,
       font: '"PP Right Grotesk", "Inter", system-ui, sans-serif',
+      colors: `${p.weak}|${p.strong}`,
       colorAt: (k) => mixHex(p.weak, p.strong, Math.min(1, k * 1.4)),
     })
   },

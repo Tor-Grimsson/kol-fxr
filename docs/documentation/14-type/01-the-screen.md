@@ -2,7 +2,7 @@
 title: The Type screen
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-17
 description: "The Type screen part by part: the tabs, the Font tab, the edit view and its info boxes, the left bar in its two states, the right rail's sections by depth and tab, the letter's layers, Transformations and Stroke, the Font window, the zoom menu with Construction, and holding Space."
 tags:
   - project/kol-fxr
@@ -54,11 +54,12 @@ Type is one canvas with a left rail, a right rail and a dock, on the frame every
 | Part | What it holds | Opens or closes with |
 |---|---|---|
 | Left rail, header | The project's name as a split button with the project menu, the saved line ("Not saved yet", "Saved 2m ago", "Not saved"), the rail's hide button | `[` |
-| Tabs | Across the top of the canvas: Font, then one edit tab per string, each titled by its string. The plus opens an empty edit tab; a tab's cross closes it and the tab before it is selected; a tab dragged before another moves there. Kept in the file with the selected tab | a press on a tab |
+| Tabs | Across the top of the canvas: Font, then Proof (its cross puts it away, View, Proof brings it back), then one edit tab per string, each titled by its string. The plus opens an empty edit tab; a tab's cross closes it and the tab before it is selected; a tab dragged before another moves there. Kept in the file with the selected tab | a press on a tab |
 | Left rail, in an edit tab | Glyphs' left bar: the choice of grid or list, the title naming the set shown (the Font tab's pick, else All), every glyph in four columns drawn large with its name under it (the live one a filled block), search at the foot. A press puts the glyph in the string at the caret (at the end with no caret) and makes it live; the view does not change | |
 | Left rail, in the Font tab | Search, All, then Categories (Letter, Figures, Separator, Punctuation, Symbol, Mark, Other), Languages (real scripts only: a figure, a mark or a sign has no language) and Filters (Drawn, Empty, Stroke, Outline), each row with its icon and count; a press narrows the grid. Under them the selected glyph: its name, L, R and W (typed, they are that glyph's own), its Unicode value and a colour label, one of Glyphs' 12 in Glyphs' order. Their boundary drags; the height is kept across reloads | |
 | Canvas, Font tab | Every glyph as a cell, in the font's order, its colour label as its fill. A press selects a cell, a double press opens a new edit tab holding its glyph. Under it: add and remove (remove only for a glyph the file took in), the count ("1 selected 207/207 glyphs"), the cells' size | Font home in the switcher |
 | Canvas, edit tab | The tab's string on the metric lines, one glyph live with its points, the rest drawn round it | |
+| Canvas, Proof | A text in the font's live letters at 72, 24, 16 and 12 pixels, with the kerning. The right rail holds the text and the font's Shape, Metrics and Spacing sliders, so a change shows at every size as you drag | the Proof tab, View, Proof |
 | Info boxes | At the foot of the edit view: the live glyph's name, Unicode value, L, W and R; then the origin picker, X and Y of the selection (or the glyph) at that origin, W and H, the points and the points selected, and the distance between two picked points. L, W, R, X, Y, W and H are typed into | |
 | Under the canvas | Preview at the left (the letters alone, filled, kept on, as holding Space); the zoom as a stepper at the right | |
 | Dock | The tools, at the canvas's foot, in Design and in an edit tab only | |

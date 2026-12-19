@@ -62,6 +62,8 @@ export function useChromeKeys(on = true) {
   useEffect(() => {
     if (!on) return undefined
     const onKey = (e) => {
+      /* Figma's Cmd+\ beside § (plan 106 7.1), on the key's place */
+      if (e.code === 'Backslash' && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && !typing(e.target)) { e.preventDefault(); toggleHidden(); return }
       if (!isSection(e) || typing(e.target) || e.altKey) return
       const mod = e.metaKey || e.ctrlKey
       if (mod && e.shiftKey) { e.preventDefault(); toggleMinimize() }

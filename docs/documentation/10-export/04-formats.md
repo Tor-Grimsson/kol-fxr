@@ -2,7 +2,7 @@
 title: Formats
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: What each export format holds: PNG, JPG, SVG, PDF and Video, with what stays vector, what is baked to pixels, what happens to motion and where alpha survives; in the Mac app Video also writes a PNG sequence, ProRes 4444 or H.264 to a folder.
 tags:
@@ -123,6 +123,15 @@ Video has a Codec row: PNG sequence, ProRes 4444, H.264 and WebM. WebM is the br
 | H.264 | `<name>.mp4`, even width and height | No: clear areas come out black | Yes |
 | WebM | `<name>.webm`, downloaded | No: the fill is always painted | No |
 
+## An animation from Type or the Tuner
+
+Type's animation and the Tuner's moving form have a window of their own: MP4 or GIF, four sizes, two colourings, 24, 25 or 30 frames a second. Their drawing is a function of its time, so each frame is drawn at its own moment and nothing on the screen moves.
+
+| Format | Writes | Colours | Measured, 4 s at 30 |
+|---|---|---|---|
+| MP4 | H.264, bitrate `w × h × rate × 0.15`, held in memory | All | 120 frames, 4.000 s |
+| GIF | A palette of its own for every frame, times in hundredths of a second | 256 at most in a frame | 120 frames, 4.000 s |
+
 ## Build notes
 
 - Formats are `FORMATS` in `src/editor/shell/export/render.js`; PNG is `svgToPngBlob`, JPG is `jpgOf`, the picture read is `inlineMedia`.
@@ -135,6 +144,9 @@ Video has a Codec row: PNG sequence, ProRes 4444, H.264 and WebM. WebM is the br
 | File | What it holds |
 |---|---|
 | `src/editor/shell/export/render.js` | `FORMATS`, `STILL_FORMATS`, `RATES`, `regionFile`, `jpgOf`, `pdfOf`, `render`, `webmSink`, `moves`, `inlineMedia` |
+| `src/editor/shell/export/WindowClip.jsx` | The clip's window, shared by Type and the Tuner |
+| `src/editor/shell/export/clip.js` | `exportClip`, `clipTime`, `gifSink` |
+| `src/editor/shell/export/gif.js` | `gifWriter`: the GIF format |
 | `src/editor/shell/export/nativeSink.js` | The Mac app's sink: PNG sequence, ProRes 4444, H.264 |
 | `src/editor/shell/export/WindowExport.jsx` | Which formats a target offers and the video gate |
 | `src/editor/compose/build.js` | The SVG: `textLayerSvg`, `kineticLayerSvg`, `loopLayerSvg`, `photoLayerSvg` |

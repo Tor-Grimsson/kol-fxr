@@ -7,6 +7,7 @@ import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, Labeled
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 import { usePhone } from '../phone/phone.js'
+import RailDropdown from '../phone/RailDropdown.jsx'
 
 /* The real rail's renderers (AutoControls, QuickMotion, InputRows in the package), as apps/minimal/src/labs/ParamsRail.jsx
    reads them: the same params, the same order, the same sections and the same writes. Only the drawing is kolbox's:
@@ -18,8 +19,10 @@ const opts = (options) => options.map((o) => (typeof o === 'object' && o !== nul
   : { value: String(o), label: String(o) }))
 
 /* a select whose options carry numbers hands the number back, not its text */
-export function ParamSelect({ value, options, onChange, className = 'min-w-0 flex-1' }) {
-  return <Dropdown fused={false} value={String(value)} options={opts(options)} className={className} onChange={(v) => onChange(options.find((o) => String(o?.value ?? o) === v)?.value ?? v)} />
+/* `action`: the pick adds something and the value goes back to its first row, so there is nothing to step through */
+export function ParamSelect({ value, options, onChange, className = 'min-w-0 flex-1', name, action = false }) {
+  const Part = action ? Dropdown : RailDropdown
+  return <Part {...(action ? { fused: false } : { name })} value={String(value)} options={opts(options)} className={className} onChange={(v) => onChange(options.find((o) => String(o?.value ?? o) === v)?.value ?? v)} />
 }
 
 const OFF_ON = [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]
@@ -124,7 +127,7 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
   }
   if (p.type === 'range') return <RangeRow param={p} layer={layer} setProp={setProp} wide={wide} />
   if (p.type === 'select') {
-    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><ParamSelect value={value} options={p.options ?? []} onChange={(v) => setProp(p.key, p.numeric ? Number(v) : v)} /></LabeledControl>
+    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><ParamSelect name={p.label} value={value} options={p.options ?? []} onChange={(v) => setProp(p.key, p.numeric ? Number(v) : v)} /></LabeledControl>
   }
   if (p.type === 'segmented') {
     return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="track" className="w-full" tabs={opts(p.options ?? [])} value={String(value)} onChange={(v) => setProp(p.key, (p.options ?? []).find((o) => String(o?.value ?? o) === v)?.value ?? v)} /></LabeledControl>
@@ -219,7 +222,7 @@ export function ModulateList({ schema, layer, setProp }) {
       {params.map((p) => {
         const mode = modeOf(layer[p.key])
         const options = [{ value: 'off', label: 'Off' }, ...MOTIONS.map(({ value, label }) => ({ value, label })), ...(mode === 'custom' ? [{ value: 'custom', label: 'Custom' }] : [])]
-        return <LabeledControl horizontal key={p.key} label={p.label}><Dropdown fused={false} className="min-w-0 flex-1" value={mode} options={options} onChange={(m) => m !== 'custom' && pick(p, m)} /></LabeledControl>
+        return <LabeledControl horizontal key={p.key} label={p.label}><RailDropdown name={p.label} className="min-w-0 flex-1" value={mode} options={options} onChange={(m) => m !== 'custom' && pick(p, m)} /></LabeledControl>
       })}
     </LabeledControlSection>
   )
@@ -233,6 +236,7 @@ const SOURCES = [
 ]
 const IS_INPUT = new Set(SOURCES.map((s) => s.value))
 export function InputList({ schema, layer, setProp, inputs = null }) {
+  const phone = usePhone()
   const params = visibleParams(schema ?? [], layer).filter((p) =>
     p.type === 'range' && p.animatable !== false && p.min != null && p.max != null && !/seed/i.test(p.key))
   if (!params.length) return null
@@ -251,7 +255,15 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
   const next = best.find((k) => !bound(k)) ?? order.find((k) => !bound(k))
   return (
     <LabeledControlSection variant="editor" label="Inputs" end={next && <Button iconOnly="plus" aria-label="Add input" onClick={() => bind(next, 'mouseX')}/>}>
-      {order.filter(bound).map((k) => (
+      {/* a phone steps through each, so the pair is two rows (plan 103 3.2) */}
+      {phone && order.filter(bound).map((k) => (
+        <div key={k} className="flex flex-col gap-2">
+          <div className="flex items-center gap-1"><RailDropdown name="input" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} /></div>
+          <div className="flex items-center gap-1"><RailDropdown name="setting" value={k} options={order.filter((x) => x === k || !bound(x)).map((x) => ({ value: x, label: byKey.get(x).label }))}
+            onChange={(v) => { if (v === k) return; const s = layer[k].source; unbind(k); bind(v, s) }} /></div>
+        </div>
+      ))}
+      {!phone && order.filter(bound).map((k) => (
         <FieldPair size="sm"
           key={k}
           first={<Dropdown fused={false} className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
@@ -271,7 +283,7 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
 
 /* The info button at the end of the picking row: the platform's popover, as the real one is, until the kit's Popover
    lands (plan 2.3). */
-export function AboutButton({ about }) {
+export function AboutButton({ about, still = false }) {
   const [id] = useState(() => `about-${Math.random().toString(36).slice(2)}`)
   /* a phone has no "i": the name at the top says what the piece is (plan 102 3.7) */
   const phone = usePhone()
@@ -280,7 +292,7 @@ export function AboutButton({ about }) {
     <>
       <Button iconOnly="info" aria-label="About this preset" popoverTarget={id}/>
       <div id={id} popover="auto" className="m-auto w-80 rounded-modal bg-surface-primary p-4 text-label text-surface-on-primary">
-        <p className="text-help text-oq-64">{[about.kind, about.engine, about.dimension].filter(Boolean).join(', ')}</p>
+        <p className="text-help text-oq-64">{[about.kind, about.engine, about.dimension, still && 'still'].filter(Boolean).join(', ')}</p>
         {about.basis && <p className="mt-2 text-help">{about.basis}</p>}
       </div>
     </>

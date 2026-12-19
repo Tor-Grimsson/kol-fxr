@@ -26,6 +26,7 @@ import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorO
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
 import { LAYER_MODEL, FILL_TYPES, filledRect, toModel, toModelDeep, healShapesDeep, makeContent, patchContent, contentOf, contentView } from './layerModel'
 import { inferStack, reflowAutoLayout } from './autoLayout'
+import { besideOf, containersOf, refitGroups } from './tree.js'
 import { stamp } from '../params/clock.js'
 
 /* The seam (editor/packs.js): the loop, kinetic and filter catalogs are reached through their
@@ -799,7 +800,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   const setLayersTracked = useCallback((updater) => {
     const prev = layersRef.current
     /* auto layout (plan 59 4.3): every write reflows the stacks it touches, here, so no caller lays out on its own */
-    const next = reflowAutoLayout(prev, typeof updater === 'function' ? updater(prev) : updater, { live: txRef.current !== null })
+    const flowed = reflowAutoLayout(prev, typeof updater === 'function' ? updater(prev) : updater, { live: txRef.current !== null })
+    /* a group hugs its layers (plan 106 2.1), once a gesture has ended */
+    const next = txRef.current === null ? refitGroups(prev, flowed) : flowed
     if (next === prev) return
     const born = txRef.current === null ? bornRef.current : null
     if (born) {
@@ -864,7 +867,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     const snapshot = txRef.current
     txRef.current = null
     /* auto layout: a member the gesture carried (live, in setLayersTracked) settles into its place, in the same step */
-    const settled = reflowAutoLayout(layersRef.current, layersRef.current)
+    const settled = refitGroups(snapshot.layers, reflowAutoLayout(layersRef.current, layersRef.current))
     if (settled !== layersRef.current) { layersRef.current = settled; setLayers(settled) }
     /* the selection alone is not a step (plan 59: a plain click on a layer, a press that selects and never moves, added
        one each time); the snapshot still carries it, so undoing a real step restores what was selected */
@@ -875,6 +878,14 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       setPast(nextPast)
       setFuture([])
     }
+  }, [])
+
+  /* a gesture called off (Escape, plan 106 5.1): everything as it was when it began, and no undo step */
+  const cancelTransaction = useCallback(() => {
+    const was = txRef.current
+    if (was === null) return
+    txRef.current = null
+    restore(was)
   }, [])
 
   /* Move the frame (11.3). Inside a transaction (a drag) the transaction's snapshot is the undo entry; outside one
@@ -1567,8 +1578,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * geometry, same philosophy as flipLayer / node-edit entry. One-way;
    * tracked through history, undo restores the shape. */
   const convertShapeToPath = useCallback((layerId) => {
-    setLayersTracked((prev) => prev.map((l) => {
-      if (l.id !== layerId || l.type !== 'shape') return l
+    /* wherever it lives, a group's layers too (plan 106 2.1) */
+    const bakeShape = (l) => {
+      if (l?.type !== 'shape') return l
       const geo = shapeToPathNodes(l)
       if (!geo) return l
       const cx = (l.w ?? 0) / 2
@@ -1605,14 +1617,18 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         /* a paint fill (gradient, pattern or generator, image, video) stays the fill (plan 59 W3.2) */
         ...(geo.closed && l.fill ? { fill: l.fill } : {}),
       }
-    }))
+    }
+    setLayersTracked((prev) => {
+      const l = findLayerDeep(prev, layerId), path = bakeShape(l)
+      return path === l ? prev : replaceLayerDeep(prev, layerId, path)
+    })
   }, [setLayersTracked])
 
   /* Duplicate resolves DEEP — a nested child clones in place, inserted
    * right above the original within its parent (bool ancestors refit). */
   /* Returns the clone's id (⌥-drag duplicates and then drags the COPY — audit B6, the user's 28).
    * `offset: 0` lands the clone on the original, for that drag; the default 24px step is ⌘D's. */
-  const duplicateLayer = useCallback((id, { offset = 24 } = {}) => {
+  const duplicateLayer = useCallback((id, { offset = 24, dx = offset, dy = offset } = {}) => {
     const found0 = locateLayer(layersRef.current, id)
     const nid = found0 ? newId(found0.layer.type) : null
     if (!nid) return null
@@ -1625,18 +1641,18 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         const members = prev.filter((l) => l.frameId === id).map((l) => {
           const c = { ...l, id: newId(l.type), frameId: nid }
           if (Array.isArray(c.children)) c.children = reidLayers(c.children)
-          if (typeof c.x === 'number') { c.x += offset; c.y += offset }
+          if (typeof c.x === 'number') { c.x += dx; c.y += dy }
           return c
         })
         const end = prev.reduce((k, l, i) => (l.frameId === id && i > k ? i : k), found.index)
-        const copy = { ...src, id: nid, x: src.x + offset, y: src.y + offset }
+        const copy = { ...src, id: nid, x: src.x + dx, y: src.y + dy }
         return [...prev.slice(0, end + 1), copy, ...members, ...prev.slice(end + 1)]
       }
       const clone = { ...src, id: nid }
       /* Group/bool children get fresh ids too — duplicated child ids would
        * make panel-side child edits write into both copies at once. */
       if (Array.isArray(clone.children)) clone.children = reidLayers(clone.children)
-      if (clone.x != null) { clone.x += offset; clone.y += offset }
+      if (clone.x != null) { clone.x += dx; clone.y += dy }
       return insertLayerDeep(prev, found.parent?.id ?? null, found.index + 1, clone)
     })
     return nid
@@ -1697,15 +1713,28 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       const gw = Math.max(...xs2) - gx
       const gh = Math.max(...ys2) - gy
 
-      const children = picked.map((l) => ({
+      /* inside a group a layer is placed by its group, not by a frame */
+      const children = picked.map(({ frameId: _, ...l }) => ({
         ...l,
         x: l.x - gx,
         y: l.y - gy,
       }))
 
+      /* the group stays where its layers were (plan 106 4.1): in their group or frame when they share one, above the
+       * highest of them; layers from different places make a group on the page, on top */
+      const top = picked[picked.length - 1].id
+      const holder = containersOf(prev, top)
+      const beside = besideOf(prev, top)
+      const together = picked.every((l) => beside.some((b) => b.id === l.id))
+      const inGroup = together && holder.length ? holder[holder.length - 1].id : null
+      const frameId = together && !inGroup ? prev.find((l) => l.id === top)?.frameId : null
+      const home = inGroup ? beside : prev
+      const at = together ? home.slice(0, home.findIndex((l) => l.id === top)).filter((l) => !idsSet.has(l.id)).length : Infinity
+
       let remaining = prev
       for (const l of picked) remaining = removeLayerDeep(remaining, l.id)
       const group = {
+        ...(frameId ? { frameId } : {}),
         id: groupId,
         type: 'group',
         visible: true,
@@ -1715,7 +1744,11 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         children,
       }
       didCreate = true
-      return [...remaining, group]
+      if (inGroup) {
+        const [ox, oy] = holder.reduce(([a, b], c) => [a + (c.x ?? 0), b + (c.y ?? 0)], [0, 0])
+        return insertLayerDeep(remaining, inGroup, at, { ...group, x: gx - ox, y: gy - oy })
+      }
+      return insertLayerDeep(remaining, null, at, group)
     })
     if (didCreate) setSelectedIds([groupId])
   }, [setLayersTracked])
@@ -1725,6 +1758,21 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * hugs them, the stack read off how they lie (autoLayout.js inferStack); a group among several is wrapped as one
    * layer, a group alone takes auto layout itself (below). Frames do
    * not nest, so a frame in a several-layer selection is left out. One write, one undo step; the frame is selected. */
+  /* FRAME SELECTION (plan 106 7.1, Figma's): the picked layers in a new frame their own size, in the order they lay */
+  const frameSelection = useCallback((ids) => {
+    if (!framesRef.current) return
+    const picked = layersRef.current.filter((l) => ids.includes(l.id) && l.type !== 'frame' && typeof l.x === 'number' && typeof l.w === 'number')
+    if (!picked.length) return
+    const x = Math.min(...picked.map((l) => l.x)), y = Math.min(...picked.map((l) => l.y)), id = newId('frame')
+    const frame = {
+      id, type: 'frame', visible: true, opacity: 1, blend: 'normal', name: null,
+      x, y, w: Math.max(...picked.map((l) => l.x + l.w)) - x, h: Math.max(...picked.map((l) => l.y + l.h)) - y,
+      color: '#ffffff', fillOpacity: 1, stroke: null, density: 1,
+    }
+    setLayersTracked((prev) => [...prev.filter((l) => !picked.some((p) => p.id === l.id)), frame, ...picked.map((l) => ({ ...l, frameId: id }))])
+    setSelectedIds([id])
+  }, [setLayersTracked])
+
   const addAutoLayout = useCallback((ids) => {
     if (!framesRef.current || !Array.isArray(ids) || !ids.length) return
     const all = layersRef.current
@@ -1771,15 +1819,14 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   const ungroupLayer = useCallback((id) => {
     let restoredIds = []
     setLayersTracked((prev) => {
-      const i = prev.findIndex((l) => l.id === id)
-      if (i < 0) return prev
-      const group = prev[i]
-      if (group.type !== 'group') return prev
-      const restored = (group.children ?? []).map((c) => composeContainerTransform(group, c))
+      const found = locateLayer(prev, id)
+      const group = found?.layer
+      if (group?.type !== 'group') return prev
+      /* its layers take its place: its frame, or the group it was in (plan 106 4.1) */
+      const restored = (group.children ?? []).map((c) => composeContainerTransform(group, c)).map((c) => (group.frameId ? { ...c, frameId: group.frameId } : c))
       restoredIds = restored.map((c) => c.id)
-      const next = [...prev]
-      next.splice(i, 1, ...restored)
-      return next
+      const holder = found.parent?.id ?? null
+      return restored.reduce((list, c, k) => insertLayerDeep(list, holder, found.index + k, c), removeLayerDeep(prev, id))
     })
     if (restoredIds.length) setSelectedIds(restoredIds)
   }, [setLayersTracked])
@@ -2654,7 +2701,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     /* booleanSelected kept as an alias — existing call sites now wrap
      * non-destructively; switch them to booleanGroup at leisure. */
     flipLayer, flipSelected, booleanGroup, booleanSelected: booleanGroup, flattenSelected, convertShapeToPath,
-    groupLayers, addAutoLayout, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
+    groupLayers, addAutoLayout, frameSelection, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
 
     /* history */
     canUndo,
@@ -2663,7 +2710,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     undo, redo, clearHistory,
     /* the stacks themselves, for the History panel (G6) — snapshots, oldest first / next first */
     historyPast: past, historyFuture: future,
-    beginTransaction, commitTransaction,
+    beginTransaction, commitTransaction, cancelTransaction,
   }), [
     selectedId, selectedIds, select, selectCanvas, toggleSelection, selectMany,
     snapEnabled, toggleSnap,
@@ -2681,8 +2728,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     layerModel, addContent, updateContent,
     addFilter, removeFilter, toggleFilter, moveFilter, patchFilter, replaceFilter,
     flipLayer, flipSelected, booleanGroup, flattenSelected, convertShapeToPath,
-    groupLayers, addAutoLayout, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
-    canUndo, canRedo, undo, redo, clearHistory, beginTransaction, commitTransaction, past, future,
+    groupLayers, addAutoLayout, frameSelection, ungroupLayer, releaseBoolean, reparentLayer, alignSelected, flattenPattern, flattenGenerate, flattenRepeat, flattenText, flattenParatype, addFlattenedFromFrame, loadPreset, insertFromLibrary,
+    canUndo, canRedo, undo, redo, clearHistory, beginTransaction, commitTransaction, cancelTransaction, past, future,
   ])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

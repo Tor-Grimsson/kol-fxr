@@ -2,7 +2,7 @@
 title: Animate and Code
 type: reference
 status: active
-updated: 2026-12-02
+updated: 2026-12-17
 description: "Animate: parameters over time as tracks and keys, the clip, the timeline and transport. Code: the recipe rail."
 tags:
   - project/kol-fxr
@@ -48,7 +48,20 @@ A track is one parameter. A key holds that parameter's value at one moment.
 | Trash button ("Remove the `<parameter>` track") | On a row with a track | Deletes the track and its keys |
 | A parameter's slider | Under Tracks and Clip | On a parameter with a track, moving it writes a key at the playhead. On one without, it sets the value as in Design |
 
-A key within 0.005 of the playhead's position is replaced, not doubled. Between keys the value changes in a straight line; before the first key and after the last, it holds that key's value.
+A key within 0.005 of the playhead's position is replaced, not doubled. Writing a key again keeps its easing. Between keys the value follows the segment's easing, Linear until one is picked; before the first key and after the last, it holds that key's value.
+
+### Easing
+
+The Easing section shows once a track has two keys, one row for each such track. The menu sets how the value leaves the key behind the playhead, until the next key: move the playhead to another segment to set that one.
+
+| Easing | A quarter of the way, from 40 to 200 |
+|---|---|
+| Linear | 80 |
+| Ease | 65 |
+| Ease in | 50 |
+| Ease out | 110 |
+| Ease in-out | 60 |
+| Hold | 40, until the next key |
 
 ### The clip
 
@@ -67,11 +80,11 @@ A key within 0.005 of the playhead's position is replaced, not doubled. Between 
 
 While playing, the string's width is held to the widest it reaches in 17 samples across the clip, so the canvas does not jump. Without Loop, playback stops at the end.
 
-Export and Preview in the right rail's top write the string as SVG at the playhead's parameters. There is no video or frame export from Type.
+Preview in the right rail's top opens the string as SVG at the playhead's parameters. In Animate, with a key set, Export opens the clip's window instead of the SVG; Export animation… in the project menu and the search's Commands opens it too ([[08-files-glyphs-and-export|export]]).
 
 ### Where it is stored
 
-In the project, `motion`: `{ duration, loop, tracks }`, each track `{ id, label, keys }`, each key `{ t, v, easing }`. `id` is the parameter's key, `t` is the position from 0 to 1 of the duration, rounded to a thousandth. Every key is made with `easing: 'linear'`. The animation knows six curves (`linear`, `ease`, `in`, `out`, `in-out`, `hold`), but no control on the screen picks one.
+In the project, `motion`: `{ duration, loop, tracks }`, each track `{ id, label, keys }`, each key `{ t, v, easing }`. `id` is the parameter's key, `t` is the position from 0 to 1 of the duration, rounded to a thousandth. A new key has `easing: 'linear'`; the Easing section writes one of `linear`, `ease`, `in`, `out`, `in-out` and `hold`.
 
 A letter drawn as an outline does not follow the tracks: its shape is fixed.
 

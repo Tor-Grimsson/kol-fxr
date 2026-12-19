@@ -45,6 +45,9 @@ const ModuleSlot = memo(function ModuleSlot({ mod, row, rowIdx, rows, caseHp, ed
       hp={mod.hp}
       u={u}
       overflow={!!arrows}
+      /* each module is its own layer: a light or a slider that moves used to repaint the whole case, its 1040 rail holes
+         with it (12 frames a second, 57 with this; plan 105 4.2). Not while the move keys hang over the neighbours */
+      style={arrows ? undefined : { willChange: 'transform' }}
       data-module-id={mod.id}
       /* right-click: the module menu (plan 16 W2) — in and out of edit mode */
       onContextMenu={(e) => onOpenMenu(e, { mod })}

@@ -9,7 +9,7 @@ import { isTyping, matchCombo } from '../../state/keymap.js'
    ListRow: the Canvas root row with its chevron, every layer one step inside it, a container's children one more, top
    of the z-order first. Per row: type icon, name, then the eye and the lock, shown only while the pointer is over the
    row, selected or not (W19.8); a hidden layer keeps its eye and a locked one its lock (lit) without hover. A hidden layer's icon and name dim. Click selects, shift or
-   cmd click adds to or takes from the selection; double click renames in place (Enter or leaving the field commits,
+   cmd click adds to or takes from the selection (shift takes every row from the last one clicked, plan 106 2.5); double click renames in place (Enter or leaving the field commits,
    Escape cancels, an emptied name falls back to the type label); a right click opens the layer's menu (LayerMenu.jsx).
    THE DRAG is below (R5): into and out of frames and groups, and the z-order. Rows sit 8 apart (the file's LeftRail).
    Chevrons show at rest, as Figma's (audit 2026-12-03). Under the rows, while two or
@@ -48,16 +48,18 @@ function OutlineGlyph({ layer, d, className = '' }) {
 /* a layer's row is KOL's LayerRow (kol-component 0.429.0): rename in place, the drop marks, the tint, the eye and the lock
    are its own; fxr gives it the layer, the compose store, the hover store and the drag. fxr's row is in
    `_local/retired/102-fxr-48-to-kol/`. */
-function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, drag, drop }) {
-  const { select, toggleSelection, toggleLayer, toggleLayerLock, updateLayer } = useComposeState()
+function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, drag, drop, pick }) {
+  const { toggleLayer, toggleLayerLock, updateLayer } = useComposeState()
   const outline = outlineOf(layer)
+  const label = rowLabelForLayer({ ...layer, name: null })
   return (
     <KolLayerRow
       data-layer-id={layer.id}
       data-layers-row={layer.id}
       onClickCapture={drag.swallowClick}
-      name={layer.name ?? ''}
-      placeholder={rowLabelForLayer({ ...layer, name: null })}
+      /* a layer with no name of its own is renamed from the one it shows; left as it was, it still has none (plan 106 6.2) */
+      name={layer.name || label}
+      placeholder={label}
       icon={iconFor(layer)}
       glyph={outline ? <OutlineGlyph layer={layer} d={outline} /> : undefined}
       depth={depth}
@@ -69,14 +71,14 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
       onToggleLock={() => toggleLayerLock(layer.id)}
       expanded={open}
       onToggle={onToggle}
-      onRename={(v) => updateLayer(layer.id, { name: v || null })}
+      onRename={(v) => { const name = v && v !== label ? v : null; if (name !== (layer.name ?? null)) updateLayer(layer.id, { name }) }}
       hovered={useHoverLayer() === layer.id && !selected}
       onHover={(on) => setHoverLayer(on ? layer.id : null)}
       drop={drop ?? undefined}
       dragging={drag.dragging === layer.id}
       onPointerDown={(e) => drag.down(e, layer.id)}
       onContextMenu={(e) => { e.preventDefault(); openLayerMenu(layer.id, e.clientX, e.clientY) }}
-      onClick={(e) => (e.shiftKey || e.metaKey ? toggleSelection(layer.id) : select(layer.id))}
+      onClick={(e) => pick(e, layer.id)}
     />
   )
 }
@@ -86,7 +88,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
    sits at the top level. A frame's layers stay top-level layers in the engine (they carry its `frameId`); a drop moves a
    layer into a frame, out to the page, or among the rows (THE DRAG below, R5). */
 export default function LayersList({ iconFor }) {
-  const { layers, selectedIds, reparentLayer, groupLayers, placeLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
+  const { layers, selectedIds, select, selectMany, toggleSelection, reparentLayer, groupLayers, placeLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
   /* frames are not grouped (C1) */
   const picked = selectedIds.filter((id) => id !== 'canvas' && layers.find((l) => l.id === id)?.type !== 'frame')
   const [shut, setShut] = useState(() => keptShut)
@@ -112,6 +114,28 @@ export default function LayersList({ iconFor }) {
   const [position, setPosition] = useState(null)
   const parentOf = useRef(new Map())
   const listRef = useRef(null)
+  /* A CLICK ON A ROW (plan 106 2.5): cmd adds or takes the one, shift takes every row from the last one clicked to this */
+  const from = useRef(null)
+  const pick = (e, id) => {
+    const rows = [...(listRef.current?.querySelectorAll('[data-layers-row]') ?? [])].map((r) => r.getAttribute('data-layers-row'))
+    const a = rows.indexOf(selectedIds.includes(from.current) ? from.current : selectedIds[0]), b = rows.indexOf(id)
+    if (e.shiftKey && a >= 0) { selectMany(rows.slice(Math.min(a, b), Math.max(a, b) + 1)); return }
+    from.current = id
+    if (e.shiftKey || e.metaKey) toggleSelection(id); else select(id)
+  }
+  /* Cmd+R renames the selected layer in its row (6.2), by the double click that does; with none selected it is the browser's */
+  useEffect(() => {
+    const key = (e) => {
+      if (isTyping(e) || !matchCombo(e, 'Mod+R') || selectedIds.length !== 1) return
+      const row = [...(listRef.current?.querySelectorAll('[data-layers-row]') ?? [])].find((r) => r.getAttribute('data-layers-row') === selectedIds[0])
+      const name = row?.querySelector('.kol-tree-row, [role="treeitem"], button, a') ?? row?.firstElementChild
+      if (!name) return
+      e.preventDefault()
+      name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [selectedIds])
   const live = useRef({}); live.current = { layers, target, position, shut }
   const swallow = useRef(false)
   const subtreeHas = (rootId, id) => { const d = findLayerDeep(live.current.layers, rootId); return d != null && findLayerDeep([d], id) != null }
@@ -220,6 +244,7 @@ export default function LayersList({ iconFor }) {
         layer={l}
         depth={depth}
         iconFor={iconFor}
+        pick={pick}
         selected={selectedIds.includes(l.id)}
         tinted={lit}
         open={kids ? !shut.has(l.id) : undefined}

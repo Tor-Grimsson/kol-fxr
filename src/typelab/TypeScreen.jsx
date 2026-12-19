@@ -28,13 +28,16 @@ import { useMainMenu } from '../editor/app/chrome.js'
 import { askConfirm, askPrompt } from '../editor/ui/ask.js'
 import { mainMenus, ago } from '@kolkrabbi/kol-folio'
 import { PARAMS, defaults, clampParam, randomParams } from './params.js'
-import { buildGlyph, canDraw, letterNib, emptyGlyph, glyphName, letterKind, centreLine, strokesOf } from './engine/index.js'
-import './unite.js'
+import { buildGlyph, canDraw, letterNib, emptyGlyph, glyphName, letterKind, centreLine, strokesOf, spaceAdvance } from './engine/index.js'
+import { uniteContours } from './unite.js'
 import { layoutText, findItem, paramsFor, caretAt } from './layout.js'
 import { splineOverride, outlineOverride, nibAt, setKnotNibs, setKnotProp, applyNamedNib, detachNamedNib } from './edit.js'
 import { stringToSVG, downloadSVG } from './exportSvg.js'
+import { clipOf } from './clip.js'
+import WindowClip from '../editor/shell/export/WindowClip.jsx'
 import { recipeFor } from './recipe.js'
 import { writeGlyphsText } from './glyphsFile.js'
+import { pairsAt, setKern } from './kern.js'
 import { key as nodeKey, rounded } from './glyph.js'
 import { newMotion, paramsAt, setKey } from './motion.js'
 import { newProject, LAYERS, fontGlyphs, addGlyphs, FONT_TAB, tabsOf, setTabText, selectTab, openTab, closeTab, moveTab } from './project.js'
@@ -42,7 +45,8 @@ import { countFiles, findFile, findSample, projectOf, saveProject } from './type
 import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import CodeEditor from './views/CodeEditor.jsx'
 import Editor from './views/Editor.jsx'
-import RailSections from './RailSections.jsx'
+import Proof, { PROOF_TEXT } from './views/Proof.jsx'
+import RailSections, { ProofSections } from './RailSections.jsx'
 import { EditBar, FontBar, narrow } from './LeftBar.jsx'
 import FontView from './views/FontView.jsx'
 import FontWindow from './FontWindow.jsx'
@@ -60,6 +64,7 @@ const tune = createTuneStore()
 /* the tools and their keys, the dock's six groups (plan 91 12.16): tools.js; the dock: TypeDock.jsx */
 /* Code's key: the lab's 3 (it was Code's view key; nothing else wants it now) */
 const CODE_KEY = '3'
+const PROOF_TAB = 'proof'
 /* the canvas's 7 layers (the lab's LAYER_LIST, word for word): the zoom menu's show and hide rows (plan 68 2.3) */
 const LAYER_LIST = [['grid', 'Grid', 'G'], ['metrics', 'Metrics', 'M'], ['fill', 'Fill'], ['outline', 'Outline'], ['skeleton', 'Skeleton'], ['sections', 'Cross-sections'], ['handles', 'Handles']]
 
@@ -140,8 +145,15 @@ export default function TypeScreen() {
   /* THE TABS (plan 91 12.14): the Font tab, the overview, then the edit tabs, each a string (project.js) */
   const { tabs, tab } = tabsOf(project)
   const inFont = tab === FONT_TAB
+  /* THE PROOF (plan 105 2.6, views/Proof.jsx): a tab beside Font, the whole font as it reads. It stands in the Font tab's
+     place, so every key and tool is as still as there; any other tab, or its cross, leaves it */
+  const [proofOn, setProofOn] = useState(false), [proofTab, setProofTab] = useState(true)
+  const proof = proofOn && inFont
+  const openProof = () => { setPropTab('design'); setFontSel(null); setProofTab(true); setProofOn(true); update((p) => selectTab(p, FONT_TAB)) }
+  const toTab = (v) => { if (v === PROOF_TAB) return openProof(); setProofOn(false); update((p) => selectTab(p, v)) }
   /* the letters' own values (plan 87 3.2): side-bearings and any Shape value a letter holds apart from the font's */
   const own = useMemo(() => project.own || {}, [project.own])
+  const kern = useMemo(() => project.kern || {}, [project.kern])
   /* a project saved before a parameter existed reads that parameter's default (plan 71 2.1: the nib's numbers); the
      project itself is not rewritten */
   const baseParams = useMemo(() => ({ ...defaults(), ...project.params }), [project.params])
@@ -210,13 +222,13 @@ export default function TypeScreen() {
     return () => cancelAnimationFrame(raf)
   }, [playing, inMotion, motion.duration, motion.loop])
   const widest = useMemo(() => (inMotion && motion.tracks.length
-    ? Math.round(Math.max(...Array.from({ length: 17 }, (_, i) => Math.max(...layoutText(text, paramsAt(baseParams, motion, i / 16), locks, overrides, own).lines.map((l) => l.width)))))
-    : undefined), [inMotion, motion, baseParams, text, locks, overrides, own])
+    ? Math.round(Math.max(...Array.from({ length: 17 }, (_, i) => Math.max(...layoutText(text, paramsAt(baseParams, motion, i / 16), locks, overrides, own, kern).lines.map((l) => l.width)))))
+    : undefined), [inMotion, motion, baseParams, text, locks, overrides, own, kern])
   const keyed = (k) => motion.tracks.some((x) => x.id === k)
   const keyParam = (k, v = params[k]) => setMotion((m) => setKey(m || newMotion(), k, PARAMS[k].label, Math.round(t * 1000) / 1000, v))
 
   /* the string and the letter in work */
-  const layout = useMemo(() => layoutText(text, params, locks, overrides, own), [text, params, locks, overrides, own])
+  const layout = useMemo(() => layoutText(text, params, locks, overrides, own, kern), [text, params, locks, overrides, own, kern])
   const glyphOf = (ch) => (ch && (canDraw(ch) || overrides[ch]) ? buildGlyph(ch, paramsFor(ch, params, locks, own), overrides[ch]) : null)
 
   /* INTO a letter and back OUT to the string (plan 70 1.2). Plan 83: the letter is gone into where it stands in its word,
@@ -439,6 +451,10 @@ export default function TypeScreen() {
     setWidth: (v) => setOwnOf(letterCh, { sbR: Math.round(v - letterGlyph.advance + letterGlyph.rsb) }),
     setShape: (k, v) => setOwnOf(letterCh, { [k]: v == null ? null : clampParam(k, v) }),
   } : null
+  /* the pairs the live letter stands in, read and set in the right rail's Kerning section (plan 105 2.2) */
+  const kernOf = ([a, b], v) => update((p) => setKern(p, a, b, v))
+  const kernBy = ([a, b], by) => update((p) => setKern(p, a, b, (p.kern?.[a + b] ?? 0) + by))
+  const pairs = !inFont && inPlace?.ch === focus ? pairsAt(layout, inPlace.i) : []
   /* TRANSFORM: inside a letter with points selected, those points (about their centre); else the whole letter: a drawn
      one's outline, a live one's centre lines (it stays live, its edits kept as knots); one undo step each */
   const stepHist = (ch) => setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), overrides[ch] ?? null], future: [] } }))
@@ -592,24 +608,36 @@ export default function TypeScreen() {
 
   /* THE PROJECT'S MENU (the left rail header's split button, and File under the wave mark) */
   const exportSvg = () => downloadSVG(stringToSVG(layout, params), `${project.name.replace(/[^\w-]+/g, '-')}.svg`)
+  /* THE ANIMATION AS A FILE (plan 105 2.4): MP4 or GIF at the clip's length, in the window the Tuner's moving form uses.
+     In Animate, with a key set, the rail's Export is this one */
+  const [clip, setClip] = useState(null)
+  const exportClip = motion.tracks.length && text.trim() ? () => { setPlaying(false); setClip(() => clipOf({ text, params: baseParams, motion, locks, overrides, own, kern })) } : null
+  const onExport = inMotion && exportClip ? exportClip : exportSvg
   /* an imported font writes back its own glyphs (plan 68 3.2: the export opens again with the same count); a project
      drawn here writes every letter it draws */
-  const exportGlyphs = () => {
-    const glyphs = (project.source ? Object.keys(overrides) : glyphList).map((c) => {
-      const ov = overrides[c]
-      const g = ov?.kind === 'outline' ? ov : canDraw(c) || ov ? buildGlyph(c, paramsFor(c, baseParams, locks, own), ov) : null
-      /* a glyph with no shape yet is written too, empty (plan 91 12.13) */
-      return { name: project.source?.names?.[c] ?? glyphName(c), char: c, advance: (g ?? emptyGlyph(baseParams)).advance, contours: g?.contours ?? [] }
-    }).filter(Boolean)
-    const out = writeGlyphsText({ family: project.name, upm: 1000, metrics: { ascender: baseParams.ascender, capHeight: baseParams.capHeight, xHeight: baseParams.xHeight, descender: baseParams.descender }, glyphs })
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([out], { type: 'text/plain' })), download: `${project.name.replace(/[^\w-]+/g, '-')}.glyphs` })
+  const outGlyphs = () => (project.source ? Object.keys(overrides) : glyphList).map((c) => {
+    const ov = overrides[c]
+    const g = canDraw(c) || ov ? buildGlyph(c, paramsFor(c, baseParams, locks, own), ov) : null
+    /* a glyph with no shape yet is written too, empty (plan 91 12.13) */
+    return { name: project.source?.names?.[c] ?? glyphName(c), char: c, advance: c === ' ' ? spaceAdvance(baseParams) : (g ?? emptyGlyph(baseParams)).advance, contours: g?.contours ?? [] }
+  })
+  const outMetrics = { ascender: baseParams.ascender, capHeight: baseParams.capHeight, xHeight: baseParams.xHeight, descender: baseParams.descender }
+  const download = (data, type, ext) => {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([data], { type })), download: `${project.name.replace(/[^\w-]+/g, '-')}.${ext}` })
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  const exportGlyphs = () => download(writeGlyphsText({ family: project.name, upm: 1000, metrics: outMetrics, glyphs: outGlyphs(), kern }), 'text/plain', 'glyphs')
+  /* a font to install (plan 105 2.1): every glyph's ink united, so no two strokes of a letter overlap in it */
+  const exportOTF = async () => {
+    const { fontToOTF } = await import('./exportFont.js')
+    const glyphs = outGlyphs().map((g) => ({ ...g, contours: uniteContours(g.contours.filter((c) => !c[0]?.open)) }))
+    download(fontToOTF({ family: project.name, metrics: outMetrics, glyphs, space: spaceAdvance(baseParams), kern }), 'font/otf', 'otf')
   }
   const openNew = () => switchTo(newProject(`Untitled ${countFiles() + 1}`, { id: freshId() }))
   const rename = async () => { const n = (await askPrompt({ title: 'Rename', value: project.name, placeholder: 'Project name', action: 'Rename' }))?.trim(); if (n) update((p) => ({ ...p, name: n })) }
   const duplicate = () => switchTo(newProject(`${project.name} copy`, { ...structuredClone(project), id: freshId(), name: `${project.name} copy`, pinned: false, created: Date.now(), updated: Date.now() }))
-  const projectRows = [['New project…', openNew], ['Rename…', rename], ['Duplicate', duplicate], '-', ['Font settings…', () => setFontOpen(true)], '-', ['Export SVG', exportSvg], ['Export Glyphs file', exportGlyphs], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
+  const projectRows = [['New project…', openNew], ['Rename…', rename], ['Duplicate', duplicate], '-', ['Font settings…', () => setFontOpen(true)], '-', ['Export SVG', exportSvg], ['Export animation…', exportClip], ['Export Glyphs file', exportGlyphs], ['Export font (OTF)', exportOTF], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
 
   /* UNDO and REDO: the letter in work's point history (the lab has no other), on their keys and in the Edit menu, as
      the Editor has them; the points canvas answers the keys itself while it is on */
@@ -652,6 +680,13 @@ export default function TypeScreen() {
       /* the zoom menu's keys (plan 77 W1: printed and never answered): ⌘+ and ⌘− in and out, ⇧1 to fit */
       if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === '=' || e.key === '+' || e.key === '-')) { e.preventDefault(); zoomSet(e.key === '-' ? zoom / 1.2 : zoom * 1.2); return }
       if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && e.code === 'Digit1') { e.preventDefault(); setFitKey((k) => k + 1); return }
+      /* Option and an arrow at the caret kerns the pair round it, as type setting does: 10, with Shift 50 (plan 105 2.2) */
+      if (typing && e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault()
+        const [pair] = pairsAt(layout, caret)
+        if (pair && caret > 0 && text[caret - 1] !== '\n') kernBy(pair, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 50 : 10))
+        return
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (tool === 'type' && e.key === 'Escape') { e.preventDefault(); setTool('select'); setCaretOn(false); return }
       if (typing) {
@@ -836,6 +871,8 @@ export default function TypeScreen() {
     ['Randomise parameters', randomise],
     ['Reset parameters', resetParams],
     ['Export SVG', exportSvg],
+    ...(exportClip ? [['Export animation…', exportClip]] : []),
+    ['Export font (OTF)', exportOTF],
   ]
   /* the screen's keys in the sheet, under their own heading, as Write hands the sheet its own (the lab's tools, Code,
      fxr's rails, with G, M and Space) */
@@ -856,7 +893,7 @@ export default function TypeScreen() {
     ['File', projectRows],
     ['Edit', [['Undo', canUndo ? edUndo : null, '⌘Z'], ['Redo', canRedo ? edRedo : null, '⇧⌘Z']]],
     ['View', [
-      ['Code', () => setCodeOn((o) => !o), CODE_KEY, codeOn], ['Animate', () => setPropTab((p) => (p === 'animate' ? 'design' : 'animate')), '', inMotion],
+      ['Proof', proof ? () => toTab(tabs[0]?.id ?? FONT_TAB) : openProof, '', proof], ['Code', () => setCodeOn((o) => !o), CODE_KEY, codeOn], ['Animate', () => setPropTab((p) => (p === 'animate' ? 'design' : 'animate')), '', inMotion],
       '-', ['Left rail', () => setLeft((v) => !v), '[', left], ['Right rail', () => setRight((v) => !v), ']', right],
       '-', ...LAYER_LIST.map(([k, label, key]) => [label, () => toggleLayer(k), key ?? '', !!layers[k]]),
     ]],
@@ -891,41 +928,46 @@ export default function TypeScreen() {
           glyph={glyphs.find((g) => g.char === fontSel)} nums={fontNums} label={labels[fontSel]} onLabel={(k) => fontSel && setLabel(fontSel, k)} />
         : <EditBar list={glyphs} tiles={tiles} params={baseParams} pick={barPick} search={barSearch} onSearch={setBarSearch}
           view={barView} onView={setBarView} live={liveCh} onPress={putGlyph} />}
-      rightTop={(row) => <RightRailTop row={row} onPreview={preview} onExport={exportSvg} />}
-      rightRail={(
+      rightTop={(row) => <RightRailTop row={row} onPreview={preview} onExport={onExport} />}
+      rightRail={proof ? (
+        <ProofSections text={project.settings?.proof ?? PROOF_TEXT} onText={(v) => update((p) => ({ ...p, settings: { ...p.settings, proof: v } }))}
+          lab={{ params: baseParams, setParam, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })) }} />
+      ) : (
                   <RailSections lab={{
                     inside: !inFont && !!liveCh, kind: target ? letterKind(target, overrides[target]) : null, propTab, params, baseParams, setParam, randomise, resetParams, locks, lockOn, toggleLock, target, focus,
                     project, update, motion, setMotion, keyed, keyParam, t, setT, playing, setPlaying, layers, setLayers, toggleLayer,
                     edGlyph, edPen, edSel, setEdSel, edCommit, hist, overrides, setOverrides, resetTo,
                     edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })),
                     knotPick, nibs, addNib, setNamed, removeNib, openTune, expandStroke: expandable(target) ? expandStroke : null,
+                    kern, pairs, kernOf,
                     letterCh, letterNums, transform, align, layerOps, openFont: () => setFontOpen(true),
                   }} />
       )}
       tuning={tuning}
       tuneRail={(
-        <RailTop.Provider value={<RightRailTop onPreview={preview} onExport={exportSvg} />}>
+        <RailTop.Provider value={<RightRailTop onPreview={preview} onExport={onExport} />}>
           <TuneRail store={tune} onDone={tuneDone} onCancel={tune.end} />
         </RailTop.Provider>
       )}
       code={codeOn && <CodeEditor name={codeCh} recipe={recipe} />}
-      tabs={[{ value: FONT_TAB, label: 'Font' }, ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ' }))]}
-      tab={tab} onTab={(v) => update((p) => selectTab(p, v))} onCloseTab={(v) => update((p) => closeTab(p, v))}
-      onNewTab={() => update((p) => openTab(p, ''))} onMoveTab={(id, over) => update((p) => moveTab(p, id, over))}
+      tabs={[{ value: FONT_TAB, label: 'Font' }, ...(proofTab ? [{ value: PROOF_TAB, label: 'Proof' }] : []), ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ' }))]}
+      tab={proof ? PROOF_TAB : tab} onTab={toTab} onCloseTab={(v) => { if (v !== PROOF_TAB) return update((p) => closeTab(p, v)); setProofOn(false); setProofTab(false); if (proof) update(backToEdit) }}
+      onNewTab={() => update((p) => openTab(p, ''))} onMoveTab={(id, over) => id !== PROOF_TAB && update((p) => moveTab(p, id, over === PROOF_TAB ? tabs[0]?.id : over))}
       inFont={inFont} inMotion={inMotion} propTab={propTab} onPropTab={setPropTab}
       zoom={zoom} zoomMenu={zoomMenu} onZoomIn={() => zoomSet(zoom * 1.2)} onZoomOut={() => zoomSet(zoom / 1.2)}
       stageRef={stageRef} font={font} construction={layers.construction ?? 100} showOnly={showOnly} previewOn={previewOn} onPreview={setPreviewOn}
-      fontView={<FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
+      fontView={proof ? <Proof text={project.settings?.proof || PROOF_TEXT} params={baseParams} locks={locks} overrides={overrides} own={own} kern={kern} /> : <FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
             onSelect={setFontSel} onOpen={openGlyph} size={cellSize} onSize={setCellSize} onAdd={addGlyph} onRemove={removable(fontSel) ? () => removeGlyph(fontSel) : null} />}
       stageOverlay={tuning && <TuneStage store={tune} onCancel={tune.end} />}
       timeline={timeline} transport={transport} dock={dock}
-      onFontHome={() => update((p) => (tabsOf(p).tab === FONT_TAB ? backToEdit(p) : selectTab(p, FONT_TAB)))}
+      onFontHome={() => { if (proof) { setProofOn(false); return } return update((p) => (tabsOf(p).tab === FONT_TAB ? backToEdit(p) : selectTab(p, FONT_TAB))) }}
       hosts={<>
         <MainMenu menus={menus} />
         <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
         {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
-        {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock }} />}
+        {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock, kern, kernOf }} />}
         <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', projectRows]])[0].groups} />
+        {clip && <WindowClip name={project.name} seconds={motion.duration} loop={motion.loop} frame={clip} onClose={() => setClip(null)} />}
         <VersionsHost fileId={saved ? project.id : null} onRestore={(v) => setProject({ ...projectOf(v.item), updated: Date.now() })} />
       </>}>
       {stage}

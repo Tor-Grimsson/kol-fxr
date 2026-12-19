@@ -2,7 +2,7 @@
 title: Files, Glyphs and export
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 description: "A Type project as a library file of kind type: what is stored, its cover, autosave, the Type place on Home and the Library's Type tab with its 5 samples; Glyphs files in and out, and SVG out."
 tags:
   - project/kol-fxr
@@ -101,7 +101,32 @@ File, Export Glyphs file (or the project menu) writes a new version 3 `.glyphs` 
 | Made here | Every glyph the project has: the 13 letters the engine draws and any added glyph, each drawn at its current parameters or as its outline |
 | From a Glyphs file | Only the glyphs it came with, under their own names, so the export opens again with the same count |
 
-The file holds 1000 units to the em, the project's four metrics, and each glyph's name, character, advance and contours. It makes a new file; it never changes the original.
+The file holds 1000 units to the em, the project's four metrics, each glyph's name, character, advance and contours, and the kerning pairs. It makes a new file; it never changes the original.
+
+## A font out
+
+Export font (OTF), in the File menu, the project menu and the search's Commands, downloads `<project name>.otf`: a font to install in Font Book and use in any app.
+
+| Part | What it holds |
+|---|---|
+| Outlines | PostScript curves in whole units, 1000 to the em. Each letter's strokes are united, so none overlap |
+| Characters | The glyphs Export Glyphs file writes, with their Unicode values, a space and the box for a missing character |
+| Spacing | Each glyph's advance and side-bearings, and the kerning pairs as a `kern` feature |
+| Names | The project's name as the family, Regular as the style |
+
+The parameters are the ones in Design, not the playhead's. One project is one font: there is no bold or italic in the file.
+
+## Kerning
+
+Kerning moves one pair of letters closer or apart, over their own side-bearings. It is in units of 1000 to the em, from -500 to 500.
+
+| Where | What |
+|---|---|
+| Kerning section, right rail | The two pairs the live letter stands in: the one before it and the one after it. Type the units; the arrow puts a pair back to 0 |
+| Option and an arrow, Text tool | At the caret, kerns the pair round it by 10, with Shift by 50 |
+| Font settings, Spacing | Every pair the font has, after the spacing rows |
+
+The string, its SVG, the cover, the Glyphs file and the OTF all use the pairs. A Glyphs file read in brings its kerning: pairs by glyph, and group pairs written out as the pairs of their members. A pair is not in the letter's undo history.
 
 ## SVG out
 
@@ -112,6 +137,19 @@ Export SVG (File menu, the project menu, the Export button, the search's Command
 | Units | Font units, y turned down, 100 units of padding on every side |
 | Content | One `<path data-char="…">` for each letter, placed by a transform. Lines break as typed. Spaces and boxes draw nothing |
 | In Animate | The parameters at the playhead |
+
+## An animation out
+
+Export animation… (the project menu, the search's Commands, and Export itself in Animate once a key is set) writes the clip as one file.
+
+| Control | Options | Default |
+|---|---|---|
+| Format | MP4 (H.264), GIF | MP4 |
+| Size | 1:1, 4:5, 9:16, 16:9 | 16:9 |
+| Colours | Black on white, White on black | Black on white |
+| Frames a second | 24, 25, 30 | 30 |
+
+The length and the loop are the clip's. Every frame is drawn at its own moment, so a slow machine writes the same file. The string stands in the middle at one size, the one its widest moment fits.
 
 ## Build notes
 
@@ -138,9 +176,10 @@ The project's JSON (`src/typelab/project.js`):
 | `params` | The 16 numbers, `nib` and `ends`. See [[03-parameters|parameters]] |
 | `paramLocks`, `locks` | Row locks and letter locks |
 | `overrides` | Letters drawn by hand: splines (with knot nibs, ends, joins) and outlines. See [[06-expanding-and-outlines|expanding and outlines]] |
+| `kern` | The kerning pairs, two characters to their units: `{ "AV": -40 }` |
 | `nibs` | The named nibs. See [[04-the-nib|the nib]] |
 | `motion` | Animate's clip and tracks. See [[07-animate-and-code|Animate and Code]] |
-| `settings` | `{ defaultString }`, the Default string field |
+| `settings` | `{ defaultString, proof }`: the Default string field and the Proof's text |
 | `focus` | The letter the canvas goes into (starts at `h`) |
 | `card` | The "Card shows" field: the letter the file's card shows |
 | `source` | Only for a project made from a Glyphs file: the family, units, master, metrics, glyph count and the names |
@@ -156,6 +195,9 @@ Not stored: the seven canvas layers and the Construction rows (this browser's, `
 | `src/typelab/glyphsFile.js` | `parsePlist`, `readFont`, `readGlyphsText`, `readGlyphsPackage`, `writeGlyphsText` |
 | `src/typelab/glyph.js` | The conversion between Glyphs' nodes and the lab's |
 | `src/typelab/exportSvg.js` | `stringToSVG`, `downloadSVG` |
+| `src/typelab/clip.js` | `clipOf`: the animation's frames, for the clip's window (`src/editor/shell/export/WindowClip.jsx`) |
+| `src/typelab/exportFont.js` | `fontToOTF`, the GPOS table |
+| `src/typelab/kern.js` | `setKern`, `pairsAt` |
 | `src/editor/pages/Home.jsx` | The Type place, "New type project", the Glyphs package row |
 | `src/editor/library/files.js` | The Library's Type tab (`loadTypeSamples`) |
 | `src/editor/files/portable.js` | Open file's `.glyphs` branch and the folder picker |

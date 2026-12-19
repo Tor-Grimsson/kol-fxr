@@ -34,6 +34,14 @@ export function poisson(w, h, r, seed, k = 20) {
   return pts
 }
 
+/* the last set of points: the costly part, and the same from frame to frame while only the field or the dot moves */
+let lastSet = { key: '', pts: [] }
+const points = (w, h, sp, seed) => {
+  const key = `${w}/${h}/${sp}/${seed}`
+  if (lastSet.key !== key) lastSet = { key, pts: poisson(w, h, sp, seed) }
+  return lastSet.pts
+}
+
 export default {
   id: 'stipple',
   label: 'Stipple',
@@ -49,7 +57,7 @@ export default {
   ],
   draw(m, p, box, { field, mask, warp }) {
     const sp = Math.max(2, p.spacing ?? 8), seed = p.seed ?? 1, rand = rng(seed + 101)
-    for (const [x, y] of poisson(box.w, box.h, sp, seed)) {
+    for (const [x, y] of points(box.w, box.h, sp, seed)) {
       let u = x / box.w, v = y / box.h, fu = u, fv = v
       if (warp) { const [wu, wv] = warp(u, v); if (p.wTarget === 'field') { fu = wu; fv = wv } else { u = fu = wu; v = fv = wv } }
       if (!mask(u, v)) continue

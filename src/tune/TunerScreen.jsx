@@ -24,6 +24,10 @@ import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import { mainMenus, ago } from '@kolkrabbi/kol-folio'
 import { TABS, createTuneStore, libraryImage, resultOf } from './tune.js'
 import WindowExportFrame from './WindowExportFrame.jsx'
+import { openInDesign } from './toDesign.js'
+import MoveStage, { MovePanel } from './MoveStage.jsx'
+import { moveClip, secondsOf } from './move.js'
+import WindowClip from '../editor/shell/export/WindowClip.jsx'
 import LibraryPicker from './LibraryPicker.jsx'
 import { TuneBoard, TunePanels } from './TuneMode.jsx'
 import { SystemRolls, systemWrite } from './TunePanel.jsx'
@@ -104,6 +108,16 @@ export default function TunerScreen() {
   /* Export (plan 73 4.3): the export frame's window, the tuned form in a frame of the canvas's ratios */
   const [exporting, setExporting] = useState(null)
   const exportSvg = () => { const v = store.get(); if (v) setExporting(resultOf(v)) }
+  /* Use in a new design (plan 105 1.4): the form as it stands, written first if it changed, then the design opens */
+  const toDesign = async (o) => {
+    const v = store.get(), r = v && resultOf(v)
+    if (!r?.d) return
+    if (changed(v, form.name)) await saveNow(form, v)
+    openInDesign(r, form.name, o)
+  }
+  /* Export animation… (plan 105 1.5): the form going to its other roll and back, in the window Type's animation uses */
+  const [clip, setClip] = useState(null)
+  const toClip = s?.tab === 'generate' && +s.gen.moveTo > 0 ? () => { setExporting(null); setClip({ frame: moveClip(s.gen), seconds: secondsOf(s.gen), loop: s.gen.moveLoop !== false }) } : null
   const openNew = () => switchTo(newForm(`Untitled ${countFiles() + 1}`))
   const rename = async () => { const n = (await askPrompt({ title: 'Rename', value: form.name, placeholder: 'Form name', action: 'Rename' }))?.trim(); if (n) setForm((f) => ({ ...f, name: n })) }
   const duplicate = () => s && switchTo({ id: freshId(), name: `${form.name} copy`, tune: structuredClone(tuneOf(s)) })
@@ -127,7 +141,7 @@ export default function TunerScreen() {
   /* From the library… (plan 73 4.2): Modify reads a mark of the canvas's library, its name the source */
   const [libraryOpen, setLibraryOpen] = useState(false)
   const fromLibrary = (m) => { const source = { kind: 'library', ...m }; store.set({ source, img: libraryImage(source) }); setLibraryOpen(false) }
-  const formRows = [['New form', openNew], ['Rename…', rename], ['Duplicate', duplicate], ['Open file…', openFile], '-', ['Export…', exportSvg], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
+  const formRows = [['New form', openNew], ['Rename…', rename], ['Duplicate', duplicate], ['Open file…', openFile], '-', ['Export…', exportSvg], ['Export animation…', toClip], ['Use in a new design', () => toDesign()], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
 
   /* KEYS: H the shape alone (the board's key), the rails on [ and ] (as Write's and Type's), ⌘S, ⌘Z (the settings, plan
      73 4.1), S the sheet */
@@ -148,7 +162,7 @@ export default function TunerScreen() {
   onKeyRef.current = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(form); return }
     if (e.target.closest?.('input, textarea, select, [contenteditable], [role=dialog], [role=menu]')) return
-    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); store.undo(); return }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) store.redo(); else store.undo(); return }
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
     if (e.code === 'KeyH') { e.preventDefault(); store.togglePeek(); return }
     if (e.code === 'KeyS') { e.preventDefault(); setKeysOpen((o) => !o); return }
@@ -168,11 +182,11 @@ export default function TunerScreen() {
     ]],
   ]
   /* the tuner's commands in fxr's search while the screen is on */
-  const commands = [['Generate', () => setTab('generate')], ['Modify', () => setTab('modify')], ['Export…', exportSvg], ['Open file…', openFile], ['New form', openNew]]
+  const commands = [['Generate', () => setTab('generate')], ['Modify', () => setTab('modify')], ['Export…', exportSvg], ['Use in a new design', () => toDesign()], ['Open file…', openFile], ['New form', openNew]]
   /* the screen's keys in the sheet, under their own heading */
   const sheet = [{
     section: 'Tuner',
-    items: [['Shape alone', 'H'], ['Left rail', '['], ['Right rail', ']'], ['Save', '⌘S'], ['Undo', '⌘Z']].map(([label, key], i) => ({ id: `tuner-${i}`, label, combo: key, keys: key })),
+    items: [['Shape alone', 'H'], ['Left rail', '['], ['Right rail', ']'], ['Save', '⌘S'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z']].map(([label, key], i) => ({ id: `tuner-${i}`, label, combo: key, keys: key })),
   }]
 
   const fileAt = useRef(null)
@@ -188,14 +202,15 @@ export default function TunerScreen() {
       tab={s ? tab : null} tabs={TABS} onTab={setTab}
       source={source} onReplace={replace} onLibrary={() => setLibraryOpen(true)}
       rolls={s && <SystemRolls values={s.gen} onPick={(n) => store.set((t) => ({ gen: systemWrite(t.gen, 'random', n) }))} />}
-      panels={<TunePanels store={store} rolls={false} />}
-      board={<TuneBoard store={store} className="absolute inset-0" />}
+      panels={<><TunePanels store={store} rolls={false} /><MovePanel store={store} /></>}
+      board={<><TuneBoard store={store} className="absolute inset-0" /><MoveStage store={store} /></>}
       rightHeader={(row) => <RightRailTop row={row} onPreview={preview} onExport={exportSvg} />}
       wrapLeft={(rail) => <RailResize token="kol-kolbox-rail-left" side="left">{rail}</RailResize>}
       wrapRight={(rail) => <RailResize token="kol-kolbox-rail-right" side="right">{rail}</RailResize>}>
       <MainMenu menus={menus} />
       <ModalSearchHost mode="tune" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'tune' })] }]} />
-      {exporting && <WindowExportFrame form={exporting} name={form.name} onClose={() => setExporting(null)} />}
+      {exporting && <WindowExportFrame form={exporting} name={form.name} onDesign={toDesign} onClip={toClip} onClose={() => setExporting(null)} />}
+      {clip && <WindowClip name={form.name} seconds={clip.seconds} loop={clip.loop} size="1:1" frame={clip.frame} onClose={() => setClip(null)} />}
       {libraryOpen && <LibraryPicker onPick={fromLibrary} onClose={() => setLibraryOpen(false)} />}
       {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
       <MenuFile anchor={fileAt} open={fileOpen} onClose={() => setFileOpen(false)} groups={mainMenus([['File', formRows]])[0].groups} />

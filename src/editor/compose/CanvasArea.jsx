@@ -16,6 +16,9 @@ import { CropOverlay, OverlayCropChip, PathNodeOverlay, SelectionOverlay, toast 
 import { pathD, normalizePath, normalizePathRings, rotatePathNodes, scalePathNodes, dist, nearestSegmentT, splitSegment } from './path-math'
 import { scaleBoolChildren } from './boolean-ops'
 import { findLayerDeep } from './helpers'
+import { containersOf, freeBeside, insideOf, isTurned, localPoint, localStep, movedWith, outsideOf, pageBox, pickOf } from './tree.js'
+import InGroup from './InGroup.jsx'
+import Gaps from './Gaps.jsx'
 import KineticElementOverlay from './KineticElementOverlay'
 import SoftformsHandleOverlay from './SoftformsHandleOverlay'
 import FrameChrome, { useScreenScale } from './FrameChrome'
@@ -187,6 +190,16 @@ export function layerStack(list, palette, loose = null) {
   return out
 }
 
+/* the layers under an element of the stage, outermost first; a frame holds its layers by `frameId`, not in the drawing */
+function chainAt(el, layers) {
+  const out = []
+  for (let n = el?.closest?.('[data-layer-id]'); n; n = n.parentElement?.closest('[data-layer-id]')) {
+    const l = findLayerDeep(layers, n.getAttribute('data-layer-id'))
+    if (l && l.type !== 'frame') out.unshift(l.id)
+  }
+  return out
+}
+
 export default function CanvasArea() {
   const chrome = useChrome()
   const {
@@ -198,14 +211,14 @@ export default function CanvasArea() {
     addLayer,
     updateLayer, removeLayer, deleteSelected, duplicateLayer, toggleLayer, toggleLayerLock,
     flipSelected, flattenSelected, convertShapeToPath,
-    groupLayers, ungroupLayer, addAutoLayout,
+    groupLayers, ungroupLayer, addAutoLayout, frameSelection, alignSelected,
     insertFromLibrary,
     activePaint, setActivePaint,
     snapEnabled,
     showRulers, toggleRulers,
     guides, setGuides,
     undo, redo, canUndo, canRedo,
-    beginTransaction, commitTransaction,
+    beginTransaction, commitTransaction, cancelTransaction,
     frameMode, activeFrame, placeLayer,
   } = useComposeState()
   const { tool, setTool } = useTool()
@@ -223,18 +236,25 @@ export default function CanvasArea() {
   /* Double-0 opacity chord — timestamp of the last bare 0 press. */
   const zeroTapRef = useRef(null)
 
-  const selectedLayer  = layers.find((l) => l.id === selectedId) ?? null
+  /* the selected layer wherever it lives: a group's layers are picked, moved and edited on the canvas too (plan 106 2.1) */
+  const selectedLayer  = findLayerDeep(layers, selectedId) ?? null
   const isPositionedSel = selectedLayer && !COVER_TYPES.includes(selectedLayer.type)
 
   /* All selected positioned layers — drives multi-wireframe rendering. */
   const selectedPositionedLayers = selectedIds
-    .map((id) => layers.find((l) => l.id === id))
+    .map((id) => findLayerDeep(layers, id))
     /* a frame's selection is its own chrome (FrameChrome), never the layer box */
     .filter((l) => l && !COVER_TYPES.includes(l.type) && l.type !== 'frame')
   const isMultiSel = selectedPositionedLayers.length > 1
   /* THE KOLBOX STYLE (R2): one line around a multi-selection's bounds with the four handles (each member a thin line) */
   const kolboxSel = chrome === 'kolbox'
-  const groupBox = isMultiSel ? boundsOf(selectedPositionedLayers) : null
+  /* layers of one group are sized in that group's space; layers from different places, or with a frame among them, get
+     the line round them and no handles */
+  const within = new Map(selectedPositionedLayers.map((l) => [l.id, containersOf(layers, l.id)]))
+  const sameHome = new Set([...within.values()].map((c) => c.at(-1)?.id ?? null)).size === 1
+    && !selectedIds.some((id) => layers.find((l) => l.id === id)?.type === 'frame')
+  const groupBox = isMultiSel ? boundsOf(sameHome ? selectedPositionedLayers : selectedPositionedLayers.map((l) => pageBox(layers, l.id))) : null
+  const homeOf = (l) => within.get(l?.id) ?? (l ? containersOf(layers, l.id) : [])
 
   /* Canvas fill is now a frame-level property (was: background-typed layer).
    * Falls back to a legacy background layer's color if present, for in-flight
@@ -308,7 +328,7 @@ export default function CanvasArea() {
   /* ─── drag state ─── */
   const [drag, setDrag] = useState(null)
   /* a frame's layers being moved (not the frame itself, which carries them) are drawn whole until released (W5) */
-  const draggedLoose = drag?.mode === 'move' && layers.find((l) => l.id === drag.layerId)?.type !== 'frame'
+  const draggedLoose = drag?.mode === 'move' && drag.lifted && layers.find((l) => l.id === drag.layerId)?.type !== 'frame'
     ? new Set(drag.items ? drag.items.map((it) => it.id) : [drag.layerId])
     : null
   /* drag = { mode: 'move' | 'resize-NW|N|NE|E|SE|S|SW|W',
@@ -324,6 +344,8 @@ export default function CanvasArea() {
    * here whether the pointer actually moved past the dead zone — mouseup
    * without movement is a click, which collapses to single-select. */
   const groupMovedRef = useRef(false)
+  /* the last finished move, { id, copy, dx, dy }: Cmd+D after an Option drag repeats its step (plan 106 5.2) */
+  const movedRef = useRef(null)
   /* A press on the frame arms a frame move (28.1); it becomes one past the same 3px dead zone, else it was a click */
   const frameMovedRef = useRef(false)
 
@@ -445,6 +467,12 @@ export default function CanvasArea() {
       vy: (clientY - rect.top)  / s,
     }
   }, [])
+
+  /* the same in the selected layer's own space, for what edits it in place */
+  const toLocal = (clientX, clientY) => {
+    const { vx, vy } = clientToVirtual(clientX, clientY), [x, y] = localPoint(homeOf(selectedLayer), vx, vy)
+    return { vx: x, vy: y }
+  }
 
   /* OS file drop → a new photo layer at the drop point. Reuses the File-tab
    * upload semantics: an objectURL blob src + srcType (image | video), created
@@ -598,12 +626,15 @@ export default function CanvasArea() {
       layerEl = outer
     }
 
+    /* the layers under the press, outermost first: which of them it picks is pickOf's (plan 106 2.1) */
+    const pickId = pickOf(chainAt(e.target, layers), selectedIds, layers, e.metaKey || e.ctrlKey)
+
     /* A MULTI-SELECTION'S HANDLES (R2, kolbox): the group's bounds scale, every unlocked member with them, one undo */
     if (handleEl && kolboxSel && isMultiSel && handleEl.getAttribute('data-handle') !== 'ROT') {
       e.preventDefault()
       beginTransaction()
       setDrag({
-        mode: 'group-resize', dir: handleEl.getAttribute('data-handle'), startX: e.clientX, startY: e.clientY, box: groupBox,
+        mode: 'group-resize', dir: handleEl.getAttribute('data-handle'), startX: e.clientX, startY: e.clientY, box: groupBox, within: homeOf(selectedPositionedLayers[0]),
         items: selectedPositionedLayers.filter((l) => !l.locked).map((l) => ({
           id: l.id, x: l.x, y: l.y, w: l.w, h: l.h,
           nodes: l.type === 'path' ? l.nodes : undefined, holes: l.type === 'path' ? l.holes : undefined, regions: l.type === 'path' ? l.regions : undefined,
@@ -623,9 +654,11 @@ export default function CanvasArea() {
          * started so the layer follows the drag as a relative twist. */
         const cx = selectedLayer.x + selectedLayer.w / 2
         const cy = selectedLayer.y + selectedLayer.h / 2
-        const { vx, vy } = clientToVirtual(e.clientX, e.clientY)
+        const within = homeOf(selectedLayer)
+        const at = clientToVirtual(e.clientX, e.clientY)
+        const [vx, vy] = localPoint(within, at.vx, at.vy)
         setDrag({
-          mode: 'rotate',
+          mode: 'rotate', within,
           layerId: selectedLayer.id,
           cx, cy,
           startAngle: Math.atan2(vy - cy, vx - cx),
@@ -634,7 +667,7 @@ export default function CanvasArea() {
         return
       }
       setDrag({
-        mode: `resize-${dir}`,
+        mode: `resize-${dir}`, within: homeOf(selectedLayer),
         layerId: selectedLayer.id,
         startX: e.clientX, startY: e.clientY,
         startBox: {
@@ -664,6 +697,15 @@ export default function CanvasArea() {
 
     /* FRAMES AS OBJECTS (C1): a press on a frame (its empty area or its name) moves it with its layers, as the one
        frame moved (28.1): one group move, one undo entry; released without a move it selects the frame */
+    /* a press on one of several selected, a frame among them, moves them all */
+    const heldId = e.target.closest('[data-frame-id]')?.getAttribute('data-frame-id') ?? pickId ?? layerEl?.getAttribute('data-layer-id')
+    if (!e.shiftKey && selectedIds.length > 1 && selectedIds.includes(heldId) && !findLayerDeep(layers, heldId)?.locked && !COVER_TYPES.includes(findLayerDeep(layers, heldId)?.type)) {
+      e.preventDefault()
+      beginTransaction()
+      groupMovedRef.current = false
+      setDrag({ mode: 'move', layerId: heldId, items: movedWith(layers, selectedIds), startX: e.clientX, startY: e.clientY })
+      return
+    }
     const frameHit = frameMode && !e.shiftKey && (() => {
       const fid = e.target.closest('[data-frame-id]')?.getAttribute('data-frame-id') ?? layerEl?.getAttribute('data-layer-id')
       const f = fid ? layers.find((l) => l.id === fid && l.type === 'frame') : null
@@ -681,8 +723,8 @@ export default function CanvasArea() {
     }
 
     if (layerEl) {
-      const id = layerEl.getAttribute('data-layer-id')
-      const layer = layers.find((l) => l.id === id)
+      const id = pickId ?? layerEl.getAttribute('data-layer-id')
+      const layer = findLayerDeep(layers, id)
       if (!layer) return
       /* Locked layers are canvas-inert: not selectable, not draggable —
        * the click falls through to the stage (marquee / deselect). They
@@ -690,34 +732,6 @@ export default function CanvasArea() {
       if (!layer.locked) {
         if (e.shiftKey) {
           toggleSelection(id)
-          return
-        }
-        /* Mousedown on an already-selected member of a multi-selection
-         * KEEPS the selection and arms a group move — every selected
-         * unlocked positioned layer rides the same delta, one transaction
-         * → one undo entry. Collapse-to-single-select happens on mouseup
-         * only when no drag occurred (see onUp). */
-        const multiIds = selectedIds.filter((sid) => sid !== 'canvas')
-        if (
-          multiIds.length > 1 && multiIds.includes(id) &&
-          !COVER_TYPES.includes(layer.type)
-        ) {
-          e.preventDefault()
-          const items = multiIds
-            .map((sid) => layers.find((l) => l.id === sid))
-            /* Locked members stay put; cover / unbounded layers have no
-             * position to move (same filters as the single-move path). */
-            .filter((l) => l && !l.locked && !COVER_TYPES.includes(l.type)
-              && typeof l.x === 'number' && typeof l.y === 'number')
-            .map((l) => ({ id: l.id, startBox: { x: l.x, y: l.y } }))
-          beginTransaction()
-          groupMovedRef.current = false
-          setDrag({
-            mode: 'move',
-            layerId: id,
-            items,
-            startX: e.clientX, startY: e.clientY,
-          })
           return
         }
         if (!COVER_TYPES.includes(layer.type)) {
@@ -730,6 +744,8 @@ export default function CanvasArea() {
           setDrag({
             mode: 'move',
             layerId: moveId,
+            from: id,
+            within: containersOf(layers, id),
             startX: e.clientX, startY: e.clientY,
             startBox: { x: layer.x, y: layer.y, w: layer.w, h: layer.h },
           })
@@ -793,7 +809,7 @@ export default function CanvasArea() {
 
       if (drag.mode === 'group-resize') {
         const b = drag.box, d = drag.dir
-        const gx = (e.clientX - drag.startX) / s, gy = (e.clientY - drag.startY) / s
+        const [gx, gy] = localStep(drag.within, (e.clientX - drag.startX) / s, (e.clientY - drag.startY) / s)
         let nx = b.x, ny = b.y, nw = b.w, nh = b.h
         if (d.includes('E')) nw = Math.max(8, b.w + gx)
         if (d.includes('S')) nh = Math.max(8, b.h + gy)
@@ -817,7 +833,8 @@ export default function CanvasArea() {
       }
 
       if (drag.mode === 'rotate') {
-        const { vx, vy } = clientToVirtual(e.clientX, e.clientY)
+        const at = clientToVirtual(e.clientX, e.clientY)
+        const [vx, vy] = localPoint(drag.within, at.vx, at.vy)
         const ang = Math.atan2(vy - drag.cy, vx - drag.cx)
         let deg = drag.startRot + ((ang - drag.startAngle) * 180) / Math.PI
         if (e.shiftKey) deg = Math.round(deg / 15) * 15
@@ -826,11 +843,22 @@ export default function CanvasArea() {
         return
       }
 
-      const dx = (e.clientX - drag.startX) / s
-      const dy = (e.clientY - drag.startY) / s
+      let dx = (e.clientX - drag.startX) / s
+      let dy = (e.clientY - drag.startY) / s
       const { startBox, mode, layerId } = drag
 
       if (mode === 'move') {
+        /* a layer stays where it is drawn until the press has moved 3 px: lifting it out of its frame's clip draws it
+           anew, and a second click on the old drawing was no double click (plan 106 1.1) */
+        if (!drag.lifted) {
+          if (Math.abs(e.clientX - drag.startX) < 3 && Math.abs(e.clientY - drag.startY) < 3) return
+          setDrag((d) => d && { ...d, lifted: true })
+        }
+        /* Shift holds the move level or upright (plan 106 5.1) */
+        const level = e.shiftKey && Math.abs(dx) >= Math.abs(dy), upright = e.shiftKey && !level
+        if (level) dy = 0
+        if (upright) dx = 0
+        movedRef.current = { id: layerId, copy: !!drag.from && drag.from !== layerId, dx, dy }
         /* Group move — every member gets the same delta. No snapping (the
          * selection would snap to its own members). A ~3 screen px dead
          * zone (pen-tool precedent) keeps a click-jitter from counting as
@@ -841,22 +869,30 @@ export default function CanvasArea() {
             groupMovedRef.current = true
           }
           for (const it of drag.items) {
-            updateLayer(it.id, { x: it.startBox.x + dx, y: it.startBox.y + dy })
+            const [lx, ly] = localStep(it.within, dx, dy)
+            updateLayer(it.id, { x: it.startBox.x + lx, y: it.startBox.y + ly })
           }
           return
         }
-        const cand = { x: startBox.x + dx, y: startBox.y + dy, w: startBox.w, h: startBox.h }
-        if (!snapEnabled) {
-          updateLayer(layerId, { x: cand.x, y: cand.y })
+        const [lx, ly] = localStep(drag.within, dx, dy)
+        if (!snapEnabled || isTurned(drag.within)) {
+          updateLayer(layerId, { x: startBox.x + lx, y: startBox.y + ly })
           return
         }
-        const targets = computeSnapTargets(layers, layerId, CANVAS_W, viewH, guides)
-        const snap = findSnap(cand, targets)
-        updateLayer(layerId, { x: cand.x + snap.dx, y: cand.y + snap.dy })
+        /* snapping is the page's: a group's layer is tried at its place there, against the layers outside its group */
+        const ox = drag.within.reduce((n, c) => n + (c.x ?? 0), 0), oy = drag.within.reduce((n, c) => n + (c.y ?? 0), 0)
+        const cand = { x: ox + startBox.x + dx, y: oy + startBox.y + dy, w: startBox.w, h: startBox.h }
+        const snap = findSnap(cand, computeSnapTargets(layers, drag.within[0]?.id ?? layerId, CANVAS_W, viewH, guides))
+        /* held: only the free axis snaps */
+        if (level) { snap.dy = 0; snap.vGuide = null }
+        if (upright) { snap.dx = 0; snap.hGuide = null }
+        movedRef.current = { ...movedRef.current, dx: dx + snap.dx, dy: dy + snap.dy }
+        updateLayer(layerId, { x: cand.x + snap.dx - ox, y: cand.y + snap.dy - oy })
         setSnapGuides(snap.hGuide != null || snap.vGuide != null ? { h: snap.hGuide, v: snap.vGuide } : null)
         return
       }
 
+      ;[dx, dy] = localStep(drag.within, dx, dy)
       let { x, y, w, h } = startBox
       const dir = mode.slice('resize-'.length)
       /* On a rotated layer the pointer delta must act in the layer's LOCAL
@@ -981,7 +1017,7 @@ export default function CanvasArea() {
       /* LAYERS NEST ON THE CANVAS TOO (R5): a moved layer whose centre lands in a frame joins it, one whose centre
          leaves its frame goes to the page above that frame; inside the move's own undo step. A frame's own move is not
          this (its members ride with it). */
-      if (frameMode && drag.mode === 'move') {
+      if (frameMode && drag.mode === 'move' && drag.lifted) {
         const all = layersRef.current
         const ids = drag.items ? drag.items.map((it) => it.id) : [drag.layerId]
         if (all.find((l) => l.id === drag.layerId)?.type !== 'frame') {
@@ -1013,6 +1049,23 @@ export default function CanvasArea() {
     // the listener to rebind every render. Stable enough for v1.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drag, updateLayer, commitTransaction, select, clientToVirtual, getScale, setCanvasPos, selectCanvas, beginTransaction, frameMode, placeLayer])
+
+  /* ESCAPE CALLS A DRAG OFF (plan 106 5.1): the layers go back, no undo step, and what was dragged stays selected (after
+     an Option drag, the layer it copied). Capture phase, before the editor's own deselect. */
+  useEffect(() => {
+    if (!drag) return undefined
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault(); e.stopPropagation()
+      const drawn = drag.mode === 'create', held = selectedIds
+      cancelTransaction()
+      if (!drawn && drag.mode !== 'marquee') selectMany(drag.from ? [drag.from] : held)
+      setDrag(null)
+      setSnapGuides(null)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [drag, selectedIds, cancelTransaction, selectMany])
 
   /* Pen-tool live preview — tracks the cursor between the two clicks so
    * the user sees a dashed preview line snapping with their pointer. */
@@ -1261,7 +1314,7 @@ export default function CanvasArea() {
     if (!el) return undefined
     const wheel = (e) => {
       /* the crop window of a photo or of an image or video fill (writeCrop puts it where it lives) */
-      const layer = cropView(layers.find((l) => l.id === cropId))
+      const layer = cropView(findLayerDeep(layers, cropId))
       if (!layer || layer.imgW == null) return
       e.preventDefault(); e.stopPropagation()
       const k = Math.exp(-e.deltaY * 0.002)
@@ -1344,7 +1397,7 @@ export default function CanvasArea() {
   /* ⌥ with the Zoom tool shows zoom-out (spec R8.2) */
   const [altHeld, setAltHeld] = useState(false)
   useEffect(() => {
-    if (tool !== 'zoom') return
+    if (tool !== 'zoom' && tool !== 'select') return
     const on = (e) => setAltHeld(e.altKey)
     window.addEventListener('keydown', on)
     window.addEventListener('keyup', on)
@@ -1355,6 +1408,7 @@ export default function CanvasArea() {
     const l = findLayerDeep(layers, pendingNodeEdit)
     if (l?.type === 'path') { setPendingNodeEdit(null); enterNodeEdit(l) }
   }, [layers, pendingNodeEdit]) // eslint-disable-line react-hooks/exhaustive-deps
+  const openText = (id) => window.dispatchEvent(new CustomEvent('kol:text-edit', { detail: { id } }))
   const directSelect = useCallback((layer) => {
     if (!layer || layer.locked) return
     if (layer.type === 'path') { setTool('select'); enterNodeEdit(layer); return }
@@ -1406,6 +1460,22 @@ export default function CanvasArea() {
     commitTransaction()
   }, [buildTargets, beginTransaction, commitTransaction, removeLayer, addLayer, selectMany])
 
+  /* TAB GOES TO THE NEXT LAYER BESIDE IT, SHIFT+TAB THE ONE BEFORE (plan 106 2.3, Figma's), down the Layers list and round
+     its ends. Only from the canvas: a control the keyboard has walked to keeps Tab, so the app can still be walked. */
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Tab' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented || isTyping(e)) return
+      if (tool !== 'select' || nodeEditId || cropId || !selectedLayer || document.activeElement?.matches?.('body *:focus-visible')) return
+      if (e.target?.closest?.('[role="dialog"], [role="menu"]') || document.querySelector('[data-kolbox-overlay]')) return
+      const row = freeBeside(layers, selectedLayer.id), i = row.indexOf(selectedLayer.id)
+      if (!row.length) return
+      e.preventDefault()
+      select(row[(i + (e.shiftKey ? 1 : -1) + row.length) % row.length])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+
   /* ENTER SHOWS THE NODES (plan 58 W2.1, the user: "enter should expose nodes"): with one path (or a shape that can
      become one) selected under the Select tool, Enter opens node editing, as a double click does. Not while typing,
      not while the pen is drawing (its Enter ends the path) and not while a window or menu has the key. */
@@ -1413,18 +1483,22 @@ export default function CanvasArea() {
     const onKey = (e) => {
       if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
       /* the pen stays the tool after it ends a path: Enter then opens that path too (the pen has no draft by now) */
-      if ((tool !== 'select' && tool !== 'pen') || nodeEditId || penActive || !selectedLayer || selectedIds.length !== 1) return
+      const ids = selectedIds.filter((id) => id !== 'canvas')
+      if ((tool !== 'select' && tool !== 'pen') || nodeEditId || penActive || !ids.length) return
       /* a toolbar button keeps the focus after it is pressed (the canvas takes no focus), so a focused button does
          not stop the key; a field, a window or a menu does */
       if (e.target?.closest?.('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"]')) return
-      /* ENTER GOES INTO A FRAME, SHIFT+ENTER OUT (plan 95 1.3, Figma's): a frame's Enter selects its unlocked children,
-         a child's Shift+Enter its frame */
-      if (e.shiftKey) { if (selectedLayer.frameId && layers.some((l) => l.id === selectedLayer.frameId)) { e.preventDefault(); select(selectedLayer.frameId) } return }
-      if (selectedLayer.type === 'frame') {
-        const kids = layers.filter((l) => l.frameId === selectedLayer.id && !l.locked && l.visible !== false).map((l) => l.id)
-        if (kids.length) { e.preventDefault(); selectMany(kids) }
+      /* ENTER GOES IN, SHIFT+ENTER OUT (plan 95 1.3, plan 106 2.2, Figma's), for every layer selected: into a frame's, a
+         group's or a boolean's free layers, out to the group or the frame it is in */
+      if (e.shiftKey) {
+        const out = [...new Set(ids.map((id) => outsideOf(layers, id)).filter(Boolean))]
+        if (out.length) { e.preventDefault(); selectMany(out) }
         return
       }
+      const kids = ids.flatMap((id) => insideOf(layers, id))
+      if (kids.length) { e.preventDefault(); selectMany(kids); return }
+      if (ids.length !== 1 || !selectedLayer) return
+      if (selectedLayer.type === 'text' && !selectedLayer.locked) { e.preventDefault(); openText(selectedLayer.id); return }
       if (selectedLayer.type !== 'path' && !(selectedLayer.type === 'shape' && CONVERTIBLE_KINDS.has(selectedLayer.kind))) return
       e.preventDefault()
       directSelect(selectedLayer)
@@ -1438,30 +1512,37 @@ export default function CanvasArea() {
     return () => window.removeEventListener('kol:node-edit', on)
   })
 
-  /* Double-click with the Select tool → node-edit (paths) or crop (photos). */
-  const onStageDoubleClick = useCallback((e) => {
-    if (tool !== 'select') return
-    const layerEl = e.target.closest('[data-layer-id]')
-    if (!layerEl) return
-    const id = layerEl.getAttribute('data-layer-id')
-    const layer = layers.find((l) => l.id === id)
+  /* DOUBLE CLICK WITH THE SELECT TOOL (plan 106 1.1, 2.1): one level into a group, and on the innermost layer its own
+     edit: a text's letters, a path's points, a photo's crop, a generator's tool. The layer is read under the pointer,
+     through the selection's handles, which cover a small layer whole. */
+  const openLayer = (layer, e) => {
+    if (!layer || layer.locked) return
     /* a layer carrying a Generate or Repeat row (W22) opens that row's tool, as a generate layer opened its own */
     const genRow = contentOf(layer).find((c) => c.type === 'generate' || c.type === 'repeat')
-    if (genRow && !layer.locked) {
-      e.preventDefault()
-      editContent(genRow.type, layer, genRow)
-    } else if (layer?.type === 'path' || (layer?.type === 'shape' && CONVERTIBLE_KINDS.has(layer.kind))) {
-      e.preventDefault()
-      directSelect(layer)
-    } else if (layer?.type === 'photo' && !layer.locked) {
-      e.preventDefault()
-      enterCrop(layer)
-    } else if (layer?.type === 'repeat' || layer?.type === 'generate') {
-      /* a generate / repeat layer opens its tool on itself (fxr's plan 52 § 1.3, W7.6) */
-      e.preventDefault()
-      editLayer(layer.type, layer)
-    }
-  }, [tool, layers, directSelect, enterCrop])
+    if (genRow) editContent(genRow.type, layer, genRow)
+    else if (layer.type === 'text') openText(layer.id)
+    else if (layer.type === 'photo' || hasImageFill(layer)) enterCrop(layer)
+    else if (layer.type === 'path' || (layer.type === 'shape' && CONVERTIBLE_KINDS.has(layer.kind))) directSelect(layer)
+    /* a generate / repeat layer opens its tool on itself (fxr's plan 52 § 1.3, W7.6) */
+    else if (layer.type === 'repeat' || layer.type === 'generate') editLayer(layer.type, layer)
+    else if (layer.type === 'bool') {
+      /* a boolean draws one shape: the layer inside it is the topmost whose box is under the pointer */
+      const { vx, vy } = clientToVirtual(e.clientX, e.clientY)
+      const [x, y] = localPoint([...containersOf(layers, layer.id), layer], vx, vy)
+      const hit = [...layer.children].reverse().find((c) => !c.locked && c.visible !== false && x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h)
+      if (hit) select(hit.id)
+    } else return
+    e.preventDefault()
+  }
+  const onStageDoubleClick = (e) => {
+    if (tool !== 'select' || nodeEditId || cropId || kineticEdit || softformsEdit || e.target.closest('[data-frame-label]')) return
+    const under = document.elementsFromPoint(e.clientX, e.clientY).find((el) => stageRef.current?.contains(el) && el.closest('[data-layer-id]'))
+    const chain = chainAt(under, layers)
+    const at = chain.findLastIndex((id) => selectedIds.includes(id))
+    if (at < 0) return
+    if (at < chain.length - 1) { e.preventDefault(); if (!findLayerDeep(layers, chain[at + 1])?.locked) select(chain[at + 1]); return }
+    openLayer(findLayerDeep(layers, chain[at]), e)
+  }
 
   /* Live pen-preview path: the committed segments plus a rubber-band cubic
    * from the last anchor (honoring its out-handle) to the cursor. */
@@ -1477,11 +1558,11 @@ export default function CanvasArea() {
   }, [pen])
 
   const nodeEditLayer = nodeEditId
-    ? (layers.find((l) => l.id === nodeEditId && l.type === 'path') ?? null)
+    ? [findLayerDeep(layers, nodeEditId)].find((l) => l?.type === 'path') ?? null
     : null
 
   const cropLayer = (() => {
-    const v = cropId ? cropView(layers.find((l) => l.id === cropId)) : null
+    const v = cropId ? cropView(findLayerDeep(layers, cropId)) : null
     return v?.imgW != null ? v : null
   })()
 
@@ -1660,7 +1741,17 @@ export default function CanvasArea() {
         case 'deselect':
           return
 
-        case 'duplicate':   if (layer && !layer.locked) { e.preventDefault(); duplicateLayer(layer.id) }; return
+        case 'duplicate': {
+          if (!layer || layer.locked) return
+          e.preventDefault()
+          /* right after an Option drag it repeats the step, the copy before it selected again (plan 106 5.2) */
+          const m = movedRef.current
+          if (!(m?.copy && m.id === layer.id && selectedIds.length === 1)) { duplicateLayer(layer.id); return }
+          const [dx, dy] = localStep(containersOf(layers, layer.id), m.dx, m.dy)
+          const next = duplicateLayer(layer.id, { dx, dy })
+          if (next) { select(next); movedRef.current = { ...m, id: next } }
+          return
+        }
 
         case 'delete-back':
         case 'delete-fwd': {
@@ -1693,16 +1784,31 @@ export default function CanvasArea() {
           return
         }
 
+        case 'frame-selection': {
+          const ids = layerOnlyIds()
+          if (ids.length) { e.preventDefault(); frameSelection(ids) }
+          return
+        }
+        case 'align-h-start': case 'align-h-center': case 'align-h-end':
+        case 'align-v-start': case 'align-v-center': case 'align-v-end': {
+          e.preventDefault()
+          const [, axis, mode] = shortcut.id.split('-')
+          alignSelected(axis, mode)
+          return
+        }
+        case 'export':            e.preventDefault(); window.dispatchEvent(new CustomEvent('kol:open-export')); return
+
         case 'toggle-rulers':     e.preventDefault(); toggleRulers(); return
         /* VIEW › ZOOM (plan 33) — in / out / fit also run from the menu; their keys are the DS's */
         case 'zoom-in':           e.preventDefault(); zoomBy(1.2); return
         case 'zoom-out':          e.preventDefault(); zoomBy(1 / 1.2); return
+        case 'zoom-fit-2':
         case 'zoom-fit':          e.preventDefault(); zoomFit('frame'); return /* the active frame when there is one (CanvasView reads its chrome) */
         case 'zoom-width':        e.preventDefault(); zoomFit('width'); return
+        case 'zoom-selection-2':
         case 'zoom-selection': {
           e.preventDefault()
-          /* ponytail: top-level boxes only — a nested child's coords are its group's */
-          const boxes = (selectedIds ?? []).map((id) => layers.find((l) => l.id === id))
+          const boxes = (selectedIds ?? []).map((id) => pageBox(layers, id))
             .filter((l) => l && typeof l.x === 'number' && l.w != null)
           if (!boxes.length) return
           const x = Math.min(...boxes.map((l) => l.x)), y = Math.min(...boxes.map((l) => l.y))
@@ -1710,20 +1816,26 @@ export default function CanvasArea() {
           zoomFit({ x, y, w: r - x, h: b - y })
           return
         }
+        case 'zoom-100-2':
         case 'zoom-100':          e.preventDefault(); zoomToReal(1); return
         case 'zoom-200':          e.preventDefault(); zoomToReal(2); return
         case 'zoom-400':          e.preventDefault(); zoomToReal(4); return
         case 'zoom-800':          e.preventDefault(); zoomToReal(8); return
         case 'view-preview':      e.preventDefault(); setPreview((v) => !v); return
-        /* ⌘A — every top-level layer that is neither hidden nor locked (Figma's select all) */
+        /* ⌘A — the layers beside the selected one, or with none the page's outer ones, hidden and locked left out (Figma's,
+           plan 106 2.4); ⇧⌘A turns the selection round among them */
         case 'select-all':
+        case 'select-inverse': {
           e.preventDefault()
-          selectMany(layers.filter((l) => l.visible !== false && !l.locked && !COVER_TYPES.includes(l.type)).map((l) => l.id))
+          const row = freeBeside(layers, layerOnlyIds()[0]).filter((id) => !COVER_TYPES.includes(findLayerDeep(layers, id)?.type))
+          selectMany(shortcut.id === 'select-all' ? row : row.filter((id) => !selectedIds.includes(id)))
           return
+        }
+        case 'flatten':
         case 'convert-path':
           e.preventDefault()
           if (selectedLayer?.locked) return
-          if (selectedLayer?.type === 'bool') flattenSelected()
+          if (selectedLayer?.type === 'bool' || (shortcut.id === 'flatten' && selectedIds.length > 1)) flattenSelected()
           else if (selectedLayer?.type === 'shape' && CONVERTIBLE_KINDS.has(selectedLayer.kind)) convertShapeToPath(selectedLayer.id)
           return
         case 'toggle-lock':       if (layer) { e.preventDefault(); toggleLayerLock(layer.id) }; return
@@ -1752,11 +1864,14 @@ export default function CanvasArea() {
                      : shortcut.id.includes('right') ? [1, 0]
                      : shortcut.id.includes('up') ? [0, -1]
                      : [0, 1]
-          nudgeEdit.patch({ x: layer.x + axis[0] * step, y: layer.y + axis[1] * step })
+          const stepOf = (id) => localStep(containersOf(layers, id), axis[0] * step, axis[1] * step)
+          const [sx, sy] = stepOf(layer.id)
+          nudgeEdit.patch({ x: layer.x + sx, y: layer.y + sy })
           /* every other selected layer moves in the same run (plan 59 4.1: only the first one did) */
-          selectedIds.forEach((id) => {
-            const l = id !== layer.id && layers.find((m) => m.id === id)
-            if (l && typeof l.x === 'number' && !COVER_TYPES.includes(l.type) && !l.locked) updateLayer(id, { x: l.x + axis[0] * step, y: l.y + axis[1] * step })
+          movedWith(layers, selectedIds).forEach(({ id, startBox }) => {
+            if (id === layer.id || COVER_TYPES.includes(findLayerDeep(layers, id)?.type)) return
+            const [lx, ly] = stepOf(id)
+            updateLayer(id, { x: startBox.x + lx, y: startBox.y + ly })
           })
           return
         }
@@ -1840,7 +1955,7 @@ export default function CanvasArea() {
     selectedLayer, selectedIds, isPositionedSel, layers,
     select, removeLayer, deleteSelected, updateLayer, nudgeEdit, duplicateLayer, toggleLayer, toggleLayerLock,
     flipSelected, enterNodeEdit, directSelect, flattenSelected, convertShapeToPath, selectMany,
-    groupLayers, ungroupLayer, addAutoLayout,
+    groupLayers, ungroupLayer, addAutoLayout, frameSelection, alignSelected,
     colorTarget, beginTransaction, commitTransaction,
     undo, redo, canUndo, canRedo, setTool,
   ])
@@ -1903,7 +2018,7 @@ export default function CanvasArea() {
        * ONLY; the layer under the cursor is the menu's (it selects it first, Figma behavior), empty canvas its own. */
       onContextMenu={(e) => {
         e.preventDefault()
-        const id = e.target.closest?.('[data-layer-id]')?.dataset?.layerId ?? null
+        const id = pickOf(chainAt(e.target, layers), selectedIds, layers) ?? e.target.closest?.('[data-layer-id]')?.dataset?.layerId ?? null
         window.dispatchEvent(new CustomEvent('kolbox:layer-menu', { detail: { id, x: e.clientX, y: e.clientY } }))
       }}
     >
@@ -1930,10 +2045,10 @@ export default function CanvasArea() {
           onMouseDown={onStageMouseDown}
           onDoubleClick={onStageDoubleClick}
           onPointerMove={kolboxSel ? (e) => {
-            /* the outermost layer under the pointer, as a press would pick it */
-            let el = e.target.closest?.('[data-layer-id]')
-            while (el?.parentElement?.closest?.('[data-layer-id]')) el = el.parentElement.closest('[data-layer-id]')
-            const id = el?.getAttribute('data-layer-id') ?? e.target.closest?.('[data-frame-label]')?.parentElement?.getAttribute('data-frame-id') ?? null
+            /* the layer a press would pick */
+            const id = pickOf(chainAt(e.target, layers), selectedIds, layers, e.metaKey || e.ctrlKey)
+              ?? e.target.closest?.('[data-layer-id]')?.getAttribute('data-layer-id')
+              ?? e.target.closest?.('[data-frame-label]')?.parentElement?.getAttribute('data-frame-id') ?? null
             if (id !== hoverId) setHoverId(id)
           } : undefined}
           onPointerLeave={kolboxSel ? () => setHoverId(null) : undefined}
@@ -1974,13 +2089,19 @@ export default function CanvasArea() {
             <LayerRenderer key={layer.id} layer={layer} palette={palette} />
           ))}
           {kolboxSel && !drag && hoverId && !selectedIds.includes(hoverId) && (() => {
-            const l = layers.find((m) => m.id === hoverId)
+            const l = findLayerDeep(layers, hoverId)
             return l && l.type !== 'frame' && !COVER_TYPES.includes(l.type) && typeof l.x === 'number'
-              ? <SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={false} showRotate={false} showLabel={false} />
+              ? <InGroup within={containersOf(layers, l.id)}><SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={false} showRotate={false} showLabel={false} /></InGroup>
               : null
           })()}
+          {/* Option held: how far the layer under the pointer is from the selected one (plan 106 7.2) */}
+          {kolboxSel && altHeld && !drag && tool === 'select' && hoverId && !selectedIds.includes(hoverId) && selectedIds.length > 0
+            && (() => {
+              const a = groupBox ?? pageBox(layers, selectedIds[0]), b = pageBox(layers, hoverId)
+              return a && b && <Gaps a={a} b={b} scale={screenScale} />
+            })()}
           {kolboxSel && groupBox && (
-            <SelectionOverlay variant="corners" box={groupBox} scale={screenScale} showRotate={false} />
+            <InGroup within={sameHome ? homeOf(selectedPositionedLayers[0]) : []}><SelectionOverlay variant="corners" box={groupBox} scale={screenScale} showRotate={false} showHandles={sameHome} /></InGroup>
           )}
           {selectedPositionedLayers.map((l) => (
             /* The path being node-edited / photo being cropped / kinetic
@@ -1989,7 +2110,7 @@ export default function CanvasArea() {
             nodeEditId === l.id || cropId === l.id || kineticEdit?.id === l.id || softformsEdit?.id === l.id ? null : (
               kolboxSel ? (
                 /* R2: the one selection drawing */
-                <SelectionOverlay key={l.id} variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel} />
+                <InGroup key={l.id} within={homeOf(l)}><SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel} /></InGroup>
               ) : <SelectionOverlay
                 key={l.id}
                 box={l}
@@ -2008,17 +2129,17 @@ export default function CanvasArea() {
           {/* a selected star, polygon or ellipse carries its dots (plan 59 W1.2, W1.3) */}
           {kolboxSel && !drag && selectedLayer && !isMultiSel && selectedLayer.type === 'shape' && ['star', 'polygon', 'ellipse'].includes(selectedLayer.kind)
             && !selectedLayer.locked && nodeEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (
-            <ShapeHandles layer={selectedLayer} scale={screenScale} toVirtual={clientToVirtual} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} />
+            <InGroup within={homeOf(selectedLayer)}><ShapeHandles layer={selectedLayer} scale={screenScale} toVirtual={toLocal} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
           )}
           {/* a gradient's direction while its picker is open (plan 59 W3.1; plan 60 W1: the stroke's and a row's too, GradientHandles picks the open one) */}
           {kolboxSel && selectedLayer && !isMultiSel && !selectedLayer.locked && typeof selectedLayer.x === 'number' && (
-            <GradientHandles layer={selectedLayer} scale={screenScale} toVirtual={clientToVirtual} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} />
+            <InGroup within={homeOf(selectedLayer)}><GradientHandles layer={selectedLayer} scale={screenScale} toVirtual={toLocal} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
           )}
           {cropLayer && (
-            <>
+            <InGroup within={homeOf(cropLayer)} live>
               <CropOverlay
                 layer={cropLayer}
-                toVirtual={clientToVirtual}
+                toVirtual={toLocal}
                 updateLayer={writeCrop}
                 beginTransaction={beginTransaction}
                 commitTransaction={commitTransaction}
@@ -2026,7 +2147,7 @@ export default function CanvasArea() {
               />
               {/* the mode chip — crop is invisible otherwise on a cover-fit photo (audit B4) */}
               <OverlayCropChip x={cropLayer.x} y={cropLayer.y} scale={getScale()} label="Crop, drag to pan, scroll to zoom, handles crop, ⏎ done, esc" />
-            </>
+            </InGroup>
           )}
           {kineticEditLayer && (
             <KineticElementOverlay
@@ -2053,11 +2174,11 @@ export default function CanvasArea() {
             <ShapeBuilder layers={buildTargets} viewW={CANVAS_VIRTUAL_W} viewH={viewH} onApply={applyShapeBuild} onExit={() => setShapeBuild(false)} />
           )}
           {nodeEditLayer && (
-            <PathNodeOverlay
+            <InGroup within={homeOf(nodeEditLayer)} live><PathNodeOverlay
               layer={nodeEditLayer}
               viewW={CANVAS_VIRTUAL_W}
               viewH={viewH}
-              toVirtual={clientToVirtual}
+              toVirtual={toLocal}
               updateLayer={updateLayer}
               beginTransaction={beginTransaction}
               commitTransaction={commitTransaction}
@@ -2065,7 +2186,7 @@ export default function CanvasArea() {
               select={select}
               onExit={() => setNodeEditId(null)}
               engine={VECTOR_ENGINE}
-            />
+            /></InGroup>
           )}
           {/* the frame's outline, corner handles and name label (28.1, 28.2): outlined on the edge band's or the label's
               hover and while dragged, the design's selection while selected */}
@@ -2078,7 +2199,7 @@ export default function CanvasArea() {
               box={f}
               origin={f.id === activeFrame?.id}
               selected={selectedIds.length === 1 && selectedIds[0] === f.id}
-              hover={(drag?.mode === 'move' && drag.layerId === f.id) || (kolboxSel && !drag && hoverId === f.id)}
+              hover={(selectedIds.length > 1 && selectedIds.includes(f.id)) || (drag?.mode === 'move' && drag.layerId === f.id) || (kolboxSel && !drag && hoverId === f.id)}
               name={f.name}
               onRename={(n) => updateLayer(f.id, { name: typeof n === 'string' && n.trim() ? n.trim() : null })}
             />

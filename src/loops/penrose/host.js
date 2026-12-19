@@ -7,7 +7,7 @@
 //
 // FREE-RUNNING / NON-SCRUBBING by design (the abstract-sims / math-orbits
 // idiom): the frame is integrated history, not a function of u. draw() steps
-// the sim exactly when u advances — so it pauses with the transport and holds
+// the sim while u advances, 60 times a second of the clock (`stepper`, plan 105 3.4) — so it pauses with the transport and holds
 // while paused — and scrubbing does NOT rewind. Sim state lives module-side
 // keyed by a STRUCTURAL signature (proto id + mask params + seed + generation
 // params + buffer size); any structural change re-runs init via collectSteps.
@@ -22,6 +22,8 @@
 import { loadFonts as loadEditorFonts, TG_FACES as EDITOR_FONTS } from '../../kinetic/fonts.js'
 import { recordRoles } from './roles.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { simRoom } from '../lib/simRoom.js'
 import { themeById, DEFAULT_THEME } from '../../editor/lib/themes.js'
 import { setPalette, syncOpacity } from './palette.js'
 import { makeSDF, setLoopClock, collectSteps } from './common.js'
@@ -141,14 +143,13 @@ function syncPalette(p) {
 
 /* ── module-side sim state, LRU-capped (buffers + packed geometry are big) ── */
 const STATES = new Map()
-const CAP = 4
 
 function getState(proto, structuralKeys, w, h, p) {
   /* The transport's reset epoch is structural: stop/rewind bump it, so the
    * proto instance rebuilds (init re-runs) and the generative run starts
    * fresh — the LRU no longer lets sim state survive a stop. */
   const sig = [
-    proto.id, p.shape ?? 'none', p.glyph ?? 'A', p.font ?? '', p.weight ?? '700', p.customSvg ?? '',
+    p.id, proto.id, p.shape ?? 'none', p.glyph ?? 'A', p.font ?? '', p.weight ?? '700', p.customSvg ?? '',
     p.seed ?? 1, p.resolution ?? LOGICAL, w | 0, h | 0, transport.getEpoch(),
     ...structuralKeys.map((k) => `${k}:${p[k]}`),
   ].join('|')
@@ -160,7 +161,7 @@ function getState(proto, structuralKeys, w, h, p) {
   }
   s = createState(proto, w, h, p)
   STATES.set(sig, s)
-  while (STATES.size > CAP) {
+  while (STATES.size > simRoom()) {
     const oldest = STATES.keys().next().value
     const dead = STATES.get(oldest)
     dead.dead = true
@@ -181,7 +182,7 @@ function createState(proto, w, h, p) {
   const s = {
     buf, bctx,
     ready: false, dead: false,
-    steps: [], cleanup: null, params: null,
+    steps: [], tick: stepper(), cleanup: null, params: null,
     lastU: null, timeSec: 0,
     paletteSig: '', mapColor: (v) => v,
     clock: null,
@@ -308,15 +309,18 @@ export function protoLoop(proto, opts = {}) {
         const hidden = ['fg', 'accent', 'dim', 'warm'].filter((k) => Number(p[`${k}Opacity`]) === 0).map((k) => p[k] ?? T[k])
         s.mapColor = makeMapper({ bg: p.bg ?? T.bg, fg: p.fg ?? T.fg, accent: p.accent ?? T.accent, dim: p.dim ?? T.dim, warm: p.warm ?? T.warm, hidden })
       }
-      if (s.ready && u !== s.lastU) {
-        if (s.lastU != null) {
-          let du = u - s.lastU
-          if (du < 0) du += 1                 /* loop wrap */
-          s.timeSec += du * DURATION * CLOCK_RATE
+      if (s.ready) {
+        const moving = u !== s.lastU
+        if (moving) {
+          if (s.lastU != null) {
+            let du = u - s.lastU
+            if (du < 0) du += 1                 /* loop wrap */
+            s.timeSec += du * DURATION * CLOCK_RATE
+          }
+          s.lastU = u
+          for (const key of protoParamKeys) if (p[key] !== undefined) s.params[key] = p[key]
         }
-        s.lastU = u
-        for (const key of protoParamKeys) if (p[key] !== undefined) s.params[key] = p[key]
-        for (const step of s.steps) step()
+        s.tick(moving, () => { for (const step of s.steps) step() })
       }
       /* Blit over an opaque bg fill — labs showed the stage bg through the
        * transparent engine canvas; the layer's bg param plays that part.

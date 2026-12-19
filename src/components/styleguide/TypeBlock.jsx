@@ -8,7 +8,7 @@ import { hangMarks } from '../../editor/modes/type/textSettings'
  *
  * Renders a single `<div>` styled with the value's typography props (family,
  * weight, italic, size, tracking, line-height, case,
- * color, alignment). When `selected` and the user double-clicks, enters
+ * color, alignment). A new `editKey` enters
  * contentEditable mode; Escape or blur commits the text via
  * `onChange({ text })`. Deselecting while editing also commits.
  *
@@ -28,9 +28,11 @@ import { hangMarks } from '../../editor/modes/type/textSettings'
  * Props:
  *   value         { text, family, weight, italic, size, tracking, lineHeight,
  *                   case, color, textAlign, fontStyle? } — typography props (fontStyle overrides italic: a slant family passes its oblique angle)
- *   selected      enables contentEditable on double-click
+ *   selected      leaving it ends the edit
  *   onMouseDown   bubbles to parent for drag-start (no-op while editing)
  *   onChange      partial-patch updates (e.g. { text: 'new value' })
+ *   editKey       a number; each new one opens the edit (Enter or a double click on the canvas)
+ *   onEnter       () => void, as an edit opens; onType (text) => void, as each letter is typed
  *   onExit        (text) => void, once each time an edit ends, with the text it ended on
  *   value.textCss     extra CSS for the block (features, decoration, wrap: textSettings.js textCss)
  *   value.paragraphs  the text as paragraph blocks (textSettings.js paragraphLayout), drawn when not editing
@@ -46,6 +48,9 @@ export default function TypeBlock({
   /* editOnMount — the block opens in edit mode with the caret in it (the text tool's placement,
      audit B3 2026-10-09: a placed text took no focus, so the first word typed went to the keymap). */
   editOnMount = false,
+  editKey = 0,
+  onEnter,
+  onType,
   onExit,
 }) {
   const textRef = useRef(null)
@@ -54,8 +59,11 @@ export default function TypeBlock({
   const open = useRef(false)
   const wasSelected = useRef(selected)
 
+  useEffect(() => { if (editKey) setEditing(true) }, [editKey])
+
   useEffect(() => {
     if (editing && textRef.current) {
+      if (!open.current) onEnter?.()
       open.current = true
       textRef.current.focus()
       const range = document.createRange()
@@ -70,6 +78,7 @@ export default function TypeBlock({
     const sel = window.getSelection()
     if (sel?.rangeCount && textRef.current?.contains(sel.anchorNode)) sel.removeAllRanges()
     return undefined
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editing])
 
   useEffect(() => {
@@ -94,14 +103,13 @@ export default function TypeBlock({
     onExit?.(textRef.current?.innerText ?? '')
   }
 
-  const handleDoubleClick = (e) => {
-    e.stopPropagation()
-    if (selected) setEditing(true)
-  }
+  /* a double click inside the edit picks a word; outside it, it is the parent's, which opens the edit by `editKey` */
+  const handleDoubleClick = (e) => { if (editing) e.stopPropagation() }
 
   const handleKeyDown = (e) => {
     if (e.key === 'Escape') {
-      e.preventDefault()
+      /* the key ends the edit and goes no further: the layer stays selected (plan 106 1.1) */
+      e.preventDefault(); e.stopPropagation()
       finish()
     }
   }
@@ -130,6 +138,7 @@ export default function TypeBlock({
       suppressContentEditableWarning
       onDoubleClick={handleDoubleClick}
       onBlur={handleBlur}
+      onInput={onType && (() => onType(textRef.current?.innerText ?? ''))}
       onKeyDown={handleKeyDown}
       onMouseDown={(e) => {
         if (editing) {
@@ -164,7 +173,7 @@ export default function TypeBlock({
         outline:       'none',
         minHeight:     '1em',
         overflowWrap:  'break-word',
-        whiteSpace:    'pre-wrap',
+        whiteSpace:    value.oneLine && editing ? 'pre' : 'pre-wrap',
         cursor:        editing ? 'text' : (selected ? 'move' : 'pointer'),
         userSelect:    editing ? 'text' : 'none',
       }}

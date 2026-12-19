@@ -28,7 +28,7 @@ export default {
     { key: 'width', label: 'Base width', type: 'range', min: 0.05, max: 1, step: 0.01, default: 0.94, section: 'Spike' },
     { key: 'taper', label: 'Taper', type: 'range', min: 0.2, max: 1, step: 0.01, default: 0.6, section: 'Spike' },
     { key: 'curve', label: 'Step curve', type: 'range', min: 0.3, max: 3, step: 0.05, default: 1.3, section: 'Spike' },
-    { key: 'loopLength', collapsed: true, label: 'Loop length', type: 'range', min: 2, max: 120, step: 0.1, format: (v) => `${v} s`, noRandom: true, section: 'Motion' },
+    { key: 'loopLength', collapsed: true, label: 'Loop length', type: 'range', min: 2, max: 120, step: 0.1, default: 22.8, format: (v) => `${v} s`, noRandom: true, section: 'Motion' },
     { key: 'rest', label: 'Rest level', type: 'range', min: 0, max: 1, step: 0.01, default: 0.62, section: 'Motion' },
     { key: 'speed', label: 'Meter speed', type: 'range', min: 0, max: 6, step: 0.05, default: 1.5, section: 'Motion' },
     { key: 'travel', label: 'Meter travel', type: 'range', min: 0, max: 2, step: 0.01, default: 0.42, section: 'Motion' },

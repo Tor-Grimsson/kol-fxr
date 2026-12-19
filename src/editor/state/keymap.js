@@ -33,6 +33,7 @@ export const SHORTCUTS = [
   { id: 'redo-alt',    combo: 'Mod+Y',       label: 'Redo',                     section: 'Edit', hidden: true, views: ['editor'] },
   { id: 'duplicate',   combo: 'Mod+D',       label: 'Duplicate selection',      section: 'Edit', views: ['editor'] },
   { id: 'select-all',  combo: 'Mod+A',       label: 'Select all layers',        section: 'Edit', views: ['editor'] },
+  { id: 'select-inverse', combo: 'Mod+Shift+A', label: 'Invert selection',      section: 'Edit', views: ['editor'] },
   { id: 'delete-back', combo: 'Backspace',   label: 'Delete selection',         section: 'Edit', views: ['editor'] },
   { id: 'delete-fwd',  combo: 'Delete',      label: 'Delete selection',         section: 'Edit', hidden: true, views: ['editor'] },
 
@@ -42,6 +43,16 @@ export const SHORTCUTS = [
   { id: 'ungroup',     combo: 'Mod+Shift+G', label: 'Ungroup',                  section: 'Selection', views: ['editor'] },
   { id: 'auto-layout', combo: 'Shift+A',     label: 'Add auto layout',          section: 'Selection', views: ['editor'] },
 
+  { id: 'frame-selection', combo: 'Mod+Alt+G', label: 'Frame selection',        section: 'Selection', views: ['editor'] },
+
+  /* Figma's align keys (plan 106 7.1), on the keys' places since Option rewrites the letters */
+  { id: 'align-h-start',   combo: 'Alt+A', label: 'Align left',               section: 'Selection', views: ['editor'] },
+  { id: 'align-h-end',     combo: 'Alt+D', label: 'Align right',              section: 'Selection', views: ['editor'] },
+  { id: 'align-v-start',   combo: 'Alt+W', label: 'Align top',                section: 'Selection', views: ['editor'] },
+  { id: 'align-v-end',     combo: 'Alt+S', label: 'Align bottom',             section: 'Selection', views: ['editor'] },
+  { id: 'align-h-center',  combo: 'Alt+H', label: 'Align horizontal centers', section: 'Selection', views: ['editor'] },
+  { id: 'align-v-center',  combo: 'Alt+V', label: 'Align vertical centers',   section: 'Selection', views: ['editor'] },
+
   /* Layer */
   { id: 'toggle-lock',       combo: 'Mod+Shift+L',        label: 'Toggle lock',          section: 'Layer', views: ['editor'] },
   { id: 'toggle-visibility', combo: 'Mod+Shift+H',        label: 'Toggle visibility',    section: 'Layer', views: ['editor'] },
@@ -49,6 +60,9 @@ export const SHORTCUTS = [
   { id: 'flip-v',            combo: 'Shift+V',            label: 'Flip vertical',        section: 'Layer', views: ['editor'] },
   /* Illustrator's Create Outlines chord (the user's 6): a shape (or a boolean) becomes an editable path */
   { id: 'convert-path',      combo: 'Mod+Shift+O',        label: 'Convert to path',      section: 'Layer', views: ['editor'] },
+  { id: 'flatten',           combo: 'Mod+E',              label: 'Flatten',              section: 'Layer', views: ['editor'] },
+  /* Cmd+R: the selected row's name in Layers, bound in shell/layers/LayersList.jsx; with nothing selected the browser keeps it */
+  { id: 'rename',            combo: 'Mod+R',              label: 'Rename',               section: 'Layer', passive: true, views: ['editor'] },
   { id: 'nudge-left',        combo: 'ArrowLeft',          label: 'Nudge ← 1px',          section: 'Layer', views: ['editor'] },
   { id: 'nudge-right',       combo: 'ArrowRight',         label: 'Nudge → 1px',          section: 'Layer', views: ['editor'] },
   { id: 'nudge-up',          combo: 'ArrowUp',            label: 'Nudge ↑ 1px',          section: 'Layer', views: ['editor'] },
@@ -63,9 +77,12 @@ export const SHORTCUTS = [
   { id: 'send-backward',     combo: 'Mod+[',              label: 'Send backward',        section: 'Layer', passive: true, views: ['editor'] },
   { id: 'bring-to-front',    combo: ']',                  label: 'Bring to front',       section: 'Layer', passive: true, views: ['editor'] },
   { id: 'send-to-back',      combo: '[',                  label: 'Send to back',         section: 'Layer', passive: true, views: ['editor'] },
-  /* into a frame and out of it (plan 95 1.3, Figma's), bound in compose/CanvasArea.jsx with the Enter that opens a path */
-  { id: 'enter-frame',       combo: 'Enter',              label: 'Select the frame\'s layers', section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'leave-frame',       combo: 'Shift+Enter',        label: 'Select the parent frame', section: 'Layer', passive: true, views: ['editor'] },
+  /* into a frame and out of it (plan 95 1.3, Figma's), bound in compose/CanvasArea.jsx with the Enter that opens a path
+     or a text; a group and a boolean as a frame, and Tab along the layers beside one (plan 106 W2) */
+  { id: 'enter-frame',       combo: 'Enter',              label: 'Select the layers inside', section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'leave-frame',       combo: 'Shift+Enter',        label: 'Select the parent', section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'next-sibling',      combo: 'Tab',                label: 'Select the next layer', section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'prev-sibling',      combo: 'Shift+Tab',          label: 'Select the previous layer', section: 'Layer', passive: true, views: ['editor'] },
   /* find and replace in the left rail (W12), bound in ui/Find.jsx */
   { id: 'find',              combo: 'Mod+F',              label: 'Find and replace',     section: 'Edit', passive: true, views: ['editor'] },
 
@@ -162,6 +179,14 @@ export const SHORTCUTS = [
   { id: 'zoom-width',     combo: 'Mod+Alt+0',   label: 'Zoom to width',      section: 'View', views: ['editor'] },
   { id: 'zoom-selection', combo: 'Mod+Shift+0', label: 'Zoom to selection',  section: 'View', views: ['editor'] },
   { id: 'zoom-100',       combo: 'Mod+1',       label: 'Zoom 100%',          section: 'View', views: ['editor'] },
+  /* Figma's own three beside them (plan 106 7.1) */
+  { id: 'zoom-fit-2',       combo: 'Shift+1',   label: 'Zoom to fit',        section: 'View', views: ['editor'] },
+  { id: 'zoom-selection-2', combo: 'Shift+2',   label: 'Zoom to selection',  section: 'View', views: ['editor'] },
+  { id: 'zoom-100-2',       combo: 'Shift+0',   label: 'Zoom 100%',          section: 'View', views: ['editor'] },
+  /* bound in app/chrome.js, KolboxView.jsx and compose/CanvasArea.jsx */
+  { id: 'show-hide-ui-2',   combo: 'Mod+\\',    label: 'Show/Hide UI',       section: 'View', passive: true, views: ['editor'] },
+  { id: 'search-2',         combo: 'Mod+/',     label: 'Search',             section: 'View', passive: true, views: ['editor'] },
+  { id: 'export',           combo: 'Mod+Shift+E', label: 'Export',           section: 'View', views: ['editor'] },
   { id: 'zoom-200',       combo: 'Mod+2',       label: 'Zoom 200%',          section: 'View', views: ['editor'] },
   { id: 'zoom-400',       combo: 'Mod+3',       label: 'Zoom 400%',          section: 'View', views: ['editor'] },
   { id: 'zoom-800',       combo: 'Mod+4',       label: 'Zoom 800%',          section: 'View', views: ['editor'] },

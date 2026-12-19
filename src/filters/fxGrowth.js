@@ -1,5 +1,7 @@
 import { mulberry32 } from '../loops/gl/rng.js'
 import { transport } from '../editor/params/transport.js'
+import { stepper } from '../editor/params/clock.js'
+import { simBank } from '../loops/lib/simRoom.js'
 import { Growth, densityFrom, SIM_W, waveAt, playedClock } from '../loops/growth/engine.js'
 
 // Growing line as an EFFECT (plan 43 § 4.2) — the layer's own photo or video frame is the density: one closed line
@@ -11,10 +13,16 @@ import { Growth, densityFrom, SIM_W, waveAt, playedClock } from '../loops/growth
 
 let sim = null
 let simKey = ''
-let waveClock = playedClock()   /* restarts with the sim (plan 75 1.1) */
+let waveClock = playedClock(), steps = stepper()   /* restart with the sim (plan 75 1.1) */
 let lastSrc = null
+/* one line per layer: a layer's source canvas is its own */
+const own = simBank(() => ({ sim, simKey, waveClock, steps, lastSrc }), (s) => {
+  sim = s?.sim ?? null; simKey = s?.simKey ?? ''; lastSrc = s?.lastSrc ?? null
+  waveClock = s?.waveClock ?? playedClock(); steps = s?.steps ?? stepper()
+})
 
 const ensure = (src, w, h, p) => {
+  own(src)
   if (src !== lastSrc) { lastSrc = src; simKey = '' }
   const key = `${p.variant}|${p.invert}|${(w / h).toFixed(3)}|${transport.getEpoch()}`
   if (sim && simKey === key) return
@@ -22,6 +30,7 @@ const ensure = (src, w, h, p) => {
   sim.seed()
   simKey = key
   waveClock = playedClock()
+  steps = stepper()
 }
 
 export default {
@@ -50,7 +59,7 @@ export default {
     /* the line settles (plan 45 W1) — a grown line rests instead of jittering at the edges */
     sim.setParams({ minGap: p.minGap, maxGap: p.maxGap, contrast: p.contrast, growth: p.growth, cap: p.nodes, settle: 60 })
     const playing = transport.isPlaying()
-    if (playing && (!sim.full || sim.hot > 0)) for (let i = 0; i < Math.round(p.speed); i++) sim.step()
+    steps(playing && (!sim.full || sim.hot > 0), () => { for (let i = 0; i < Math.round(p.speed); i++) sim.step() })
     sim.draw(ctx, w, h, { ink: p.ink, paper: p.paper, width: p.weight * Math.min(w, h) / 900, wave: p.wave !== false ? waveAt(waveClock(playing)) : null })
   },
   /* vector export: the paper and the one path, in layer units */

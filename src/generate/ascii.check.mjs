@@ -9,6 +9,8 @@ import { marksD, marksSvg } from './geom.js'
 import { pickChar, rampFor } from './styles/ascii.js'
 import { CHARSETS } from '../filters/fxAscii.js'
 import { registerAll } from '../../scripts/generate-fonts.mjs'
+/* this process's own processor time in ms, not the clock's: a busy machine is not a slow engine (plan 105 5.1) */
+const cpu = () => process.cpuUsage().user / 1000
 
 const ramp = [...CHARSETS.find((c) => c.value === 'classic').ramp]
 let last = -1
@@ -41,7 +43,7 @@ for (const [id, p, [w, h]] of cases) {
 const p = { ...paramsFor('ascii'), font: 'rg-Compact-700', fKind: 'radial', cols: 120, cell: 1.6 }
 const W = 1200, H = 160 * (W / 120) * 1.6
 renderGenerate(p, W, H)
-const t0 = performance.now(); const m = renderGenerate(p, W, H); const ms = performance.now() - t0
+const t0 = cpu(); const m = renderGenerate(p, W, H); const ms = cpu() - t0
 assert.ok(!marksD(m).includes('<text'), 'vector only')
 assert.ok(ms <= 100, `120 × 160 took ${ms.toFixed(0)} ms`)
 console.log(`ascii.check: ok — ${cases.length} byte-identical, 120 × 160 in ${ms.toFixed(0)} ms`)

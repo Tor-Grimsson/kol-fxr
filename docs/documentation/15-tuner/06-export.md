@@ -2,7 +2,7 @@
 title: Export frame
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: "The Tuner's export window: the form in a frame of one of 9 ratios, its fit, colours and format, written as SVG or PNG."
 tags:
@@ -56,6 +56,8 @@ The window takes the form as it is on screen when it opens (the tab on screen, i
 | Format | SVG or PNG | two tabs | SVG |
 | Format | Name | text; `.svg` or `.png` follows | the form's name |
 
+Under them, Use in a new design opens the Editor on a new design holding this frame: the surface as the frame's fill and the form as one path, at the same size and place. With a roll to go to set, Export animation… stands beside it.
+
 The footer holds Reset (back to the defaults above, and SVG), Cancel and Export. Export downloads `<name>.svg` or `<name>.png` and closes the window. The preview is the very SVG that is written, on a checker ground, with the pixel size under it. The settings are remembered while the app is open, not after.
 
 ## The 9 ratios
@@ -83,6 +85,19 @@ The short side is 1080 for all of them.
 
 `foreground` and `surface` are the frame's own. The form's `palette`, `ink` and `ground` colour its cover and the Preview, not this export ([[02-system|System]]).
 
+## The form as a clip
+
+Export animation… (here, in the form's menu and in Cmd+K) opens the window Type's animation uses.
+
+| Control | Options | Default |
+|---|---|---|
+| Format | MP4 (H.264), GIF | MP4 |
+| Size | 1:1, 4:5, 9:16, 16:9 | 1:1 |
+| Colours | Black on white, White on black | Black on white |
+| Frames a second | 24, 25, 30 | 30 |
+
+The form's square is 0.7 of the frame's short side. The length is Move's Seconds, and a loop's last frame runs on into its first. See [[../10-export/04-formats|formats]].
+
 ## Preview is another thing
 
 The play button in the right rail opens the form's SVG in a new browser tab: the 1200 by 800 board frame, the form in the settings' ink on their ground, with no frame choice.
@@ -93,5 +108,7 @@ The play button in the right rail opens the form's SVG in a new browser tab: the
 |---|---|
 | `src/tune/WindowExportFrame.jsx` | The window, KOL's `WindowExportFrame` on fxr's `exportFrame.js`: controls, preview, Reset, Cancel, Export |
 | `src/tune/exportFrame.js` | `RATIOS` (the 9), `FRAME_SPEC`, `FRAME_START`, `frameSvg`, `framePng`, `boxOf` |
+| `src/tune/toDesign.js` | `designLayers`, `openInDesign`: the frame as an Editor file |
+| `src/tune/move.js` | `moveClip`: a clip's frames |
 | `src/tune/tunerFiles.js` | `formSvg`: the Preview's and the cover's SVG |
 | `src/tune/TunerScreen.jsx` | `exportSvg`: opens the window on the form's result |

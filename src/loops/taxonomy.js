@@ -56,7 +56,7 @@ export const MISC_TREE = [
 export const PICKER_TREE = GENERATIVE_TREE
 
 export const LEGACY_GROUP_LABELS = {
-  optic:    'Pattern, Effects',
+  optic:    'Optic, Effects',
   paratype: 'Para Type, Misc',
   distress:  'Distressor, Vector',
   modulator: 'Modulator, Vector',

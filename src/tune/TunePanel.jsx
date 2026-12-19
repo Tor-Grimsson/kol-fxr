@@ -45,7 +45,14 @@ const BOARD_ROWS = {
   constructionAmount: { editor: 'enum', options: SHOW_STEPS.map(([, n]) => n), default: 'all' },
   constructionOpacity: { editor: 'range', min: 0, max: 100, step: 1, unit: '%', default: 100 },
 }
-const BOARD_LABELS = { constructionAmount: 'Show', constructionOpacity: 'Construction' }
+/* THE ROWS' NAMES (plan 105 1.3): the engine's word in sentence case, a plain name where the engine's does not say it.
+   Only the label; the settings and the files keep the engine's names. `x` and `y` keep their letter, the board's marks */
+const NAMES = {
+  constructionAmount: 'Show', constructionOpacity: 'Construction', construction: 'Guide lines', math: 'Measures', upload: 'Reference',
+  y: 'Radius y', x: 'Step x', axisAt: 'Axis position', footAt: 'Foot position', corner: 'Corner style',
+}
+const sentence = (k) => { const w = k.replace(/([a-z])([A-Z])/g, (_, a, b) => `${a} ${b.toLowerCase()}`); return w[0].toUpperCase() + w.slice(1) }
+export const labelsOf = (spec) => Object.fromEntries(Object.keys(spec).map((k) => [k, NAMES[k] ?? sentence(k)]))
 /* the spec with the two rows after the last row of `section` (the canvas's own constructionAmount row, in its Show
    section, gives way to Show's, which plan 73 3.3 puts in Guides) */
 const withBoardRows = (spec, section) => {
@@ -67,6 +74,7 @@ const SYSTEM_PANEL = {
    board's eight (preset, effect, read, view, Reset, keylines, grid, comb) and the board's two rows show first; the
    advanced switch shows the rest, in the canvas's order. `reset` is a button, not a switch: it puts every setting back */
 const TUNER_PANEL = { ...withBoardRows(tunerAdvancedSpec, 'Guides'), reset: { ...tunerAdvancedSpec.reset, editor: 'button', text: 'Reset' }, effect: { ...tunerAdvancedSpec.effect, min: 0, max: 100, step: 1, unit: '%', default: 100 } }
+const SYSTEM_LABELS = labelsOf(SYSTEM_PANEL), TUNER_LABELS = labelsOf(TUNER_PANEL)
 const SIMPLE = ['preset', 'effect', 'read', 'view', 'reset', 'keylines', 'grid', 'comb', ...Object.keys(BOARD_ROWS)]
 /* the settings as the panel shows them (Show by its name, effect as a percent) and a row's value back as the settings
    keep it. Effect is the one place the panel's value meets the engine's: the panel reads 0 to 100% (his, 2026-11-29,
@@ -78,19 +86,18 @@ const keptBoard = (k, x) => (k === 'constructionAmount' ? (SHOW_STEPS.find(([, n
    before (`over`) sets the measures itself, so its measures are written into their controls first and random goes to
    0, your own measures: the form does not move, and the dragged one is then the control's */
 const MEASURES = ['harmony', 'y', 'x', 'steps', 'angle', 'circles', 'axisAt', 'join', 'invert', 'bar', 'foot', 'footAt', 'footSize', 'mirror', 'flip']
+const onRoll = (s) => !!(+s.random || s.over)
+/* the settings as the panel shows them: on a roll, the roll's own measures, which are what the board draws (plan 105 1.1) */
+export const systemShown = (s) => { if (!onRoll(s)) return s; const m = systemMeasures(s); return { ...s, ...Object.fromEntries(MEASURES.map((k) => [k, m[k]])) } }
 export const systemDragWrite = (s, k, v) => {
-  const m = (+s.random || s.over) ? systemMeasures(s) : null
-  const base = m ? { ...s, ...Object.fromEntries(MEASURES.map((key) => [key, m[key]])), random: 0 } : s
+  const base = onRoll(s) ? { ...systemShown(s), random: 0 } : s
   const { over, ...rest } = base
   return { ...rest, [k]: v }
 }
 
-/* a moved measure gives back what a handle dragged for it */
-export const systemWrite = (s, k, v) => {
-  const over = s.over && { ...s.over }
-  if (over) delete over[k]
-  return { ...s, [k]: v, over: over && Object.keys(over).length ? over : null }
-}
+/* a row of the panel written: a measure goes the dragged handle's way, so it moves the form on a roll too (plan 105 1.1);
+   a new roll lets go of what a handle dragged before */
+export const systemWrite = (s, k, v) => (MEASURES.includes(k) ? systemDragWrite(s, k, v) : k === 'random' ? { ...s, random: v, over: null } : { ...s, [k]: v })
 
 /* his board's note: the key for the form alone */
 export const PeekHint = () => (
@@ -122,7 +129,7 @@ export function SystemRolls({ values, onPick }) {
 export function SystemPanel({ values, onChange, onLibrary, onReset, rolls = true }) {
   return (
     <>
-      <RailTweaks spec={SYSTEM_PANEL} values={shownBoard(values)} onChange={(k, x) => (k === 'library' ? onLibrary?.() : k === 'reset' ? onReset?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={BOARD_LABELS} />
+      <RailTweaks spec={SYSTEM_PANEL} values={shownBoard(systemShown(values))} onChange={(k, x) => (k === 'library' ? onLibrary?.() : k === 'reset' ? onReset?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={SYSTEM_LABELS} />
       {rolls && <SystemRolls values={values} onPick={(n) => onChange('random', n)} />}
       <PeekHint />
     </>
@@ -132,11 +139,11 @@ export function SystemPanel({ values, onChange, onLibrary, onReset, rolls = true
 export function TunerPanel({ values, onChange, onReset, advanced, onAdvanced }) {
   return (
     <>
-      <RailTweaks spec={TUNER_PANEL} keys={advanced ? null : SIMPLE} values={shownBoard(advanced ? shownTuner(values) : values)} labels={BOARD_LABELS}
+      <RailTweaks spec={TUNER_PANEL} keys={advanced ? null : SIMPLE} values={shownBoard(advanced ? shownTuner(values) : values)} labels={TUNER_LABELS}
         onChange={(k, x) => (k === 'reset' ? onReset() : onChange(k, keptBoard(k, x)))} />
       <LabeledControlSection variant="editor">
-        <LabeledControl horizontal label="advanced">
-          <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="advanced" checked={!!advanced} onChange={onAdvanced} /></span>
+        <LabeledControl horizontal label="Advanced">
+          <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="Advanced" checked={!!advanced} onChange={onAdvanced} /></span>
         </LabeledControl>
       </LabeledControlSection>
       <PeekHint />

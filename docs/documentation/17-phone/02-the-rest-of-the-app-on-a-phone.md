@@ -2,8 +2,8 @@
 title: The rest of the app on a phone
 type: reference
 status: active
-updated: 2026-12-03
-verified: 2026-11-29
+updated: 2026-12-17
+verified: 2026-12-17
 description: Each screen of the app at 390 wide, what draws, what is covered by the bottom bar, and the Editor's three widths.
 tags:
   - project/kol-fxr
@@ -19,6 +19,7 @@ sources:
   - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
   - src/editor/pages/Labs.jsx
   - src/editor/pages/Morph.jsx
+  - src/editor/phone/PhoneRail.jsx
   - src/editor/randomiser/Screens.jsx
   - src/editor/kolbox.css
 related:
@@ -28,7 +29,7 @@ related:
 
 # The rest of the app on a phone
 
-Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs, Morph and the Randomiser draw folded for the phone (below). Write opens on a phone too. Monitor, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
+Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs and Morph have a phone layout of their own, the picture with one rail over it ([[../20-navigation/02-making-in-labs|Making in Labs]]). Write opens on a phone too. Monitor, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29; Labs, Morph and the Randomiser again 2026-12-17); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
 
 ## Screen by screen at 390
 
@@ -38,9 +39,9 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 | File (Editor) | `#/editor` | View-only file, not the Editor | No |
 | Media | `#/media` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
 | Library | `#/library` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
-| Labs | `#/labs` | Draws stacked: stage on top, rails below. An empty stage opens a picker of Color, Effects, Generative, Morph, Vector, Composition. The timeline starts closed | No |
-| Morph | `#/morph` | Draws stacked; the timeline starts closed | No |
-| Randomiser | `#/randomiser` | Draws: the stage, then a bottom rail "Randomiser" with the rows Generate and Effects; the wave mark top left | No |
+| Labs | `#/labs` | The phone layout: the picture, one rail with three rests over it. An empty stage opens the catalog: From a picture, Effects, Generative, Morph, Vector, Composition | At the rail's bottom rest |
+| Morph | `#/morph` | Labs' phone layout, the timeline a tab in the rail | At the rail's bottom rest |
+| Randomiser | `#/randomiser` | Opens Labs on its Randomiser tab. A saved Randomiser file and the Effects door open its own screen: the picture, then a rail with Generate and Effects | As Labs |
 | Monitor | `#/monitor` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
 | Write | `#/write` | Opens (his ruling 2026-12-09); More in the tab bar lists it, and on Write More ends with Main menu (`src/editor/app/PhoneNav.jsx` `MENU_IN_MORE`) | Yes; the screen ends above it |
 | Type | `#/type` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
@@ -52,7 +53,7 @@ The switcher is never drawn under 768. The ways between screens on a phone are t
 
 ## How the stacked layout works
 
-`EditorShell`, the frame of Editor, Labs, Morph and Monitor, folds under 768: the canvas first, taking what is left, the dock or transport under it in the column (never over the canvas's foot), the timeline under that (kept 768 wide, sliding sideways), then both rails in one column up to half the window's height, the right rail first. In Labs the rail draws no empty header on a phone, and the transport leaves out the Output cell (Export and Preview are at the rail's top), so it keeps two rows. Every screen but the Editor and the phone's own takes the touch size: controls 44 high and the UI text 16 on 20. Only one card is over the canvas at a time: the start picker never shows with the media card, and the media browser hides the media card under it. The Randomiser lays itself out: its menus take the form of a rail from the bottom edge that a swipe down closes.
+Labs and Morph no longer use it on a phone (plan 102). `EditorShell`, the frame of the Editor and Monitor, folds under 768: the canvas first, taking what is left, the dock or transport under it in the column (never over the canvas's foot), the timeline under that (kept 768 wide, sliding sideways), then both rails in one column up to half the window's height, the right rail first. Every screen but the Editor and the phone's own takes the touch size: controls 44 high and the UI text 16 on 20. The media browser hides the media card under it. The Randomiser lays itself out: its menus take the form of a rail from the bottom edge that a swipe down closes.
 
 ## The Editor's three widths
 
@@ -63,6 +64,14 @@ The switcher is never drawn under 768. The ways between screens on a phone are t
 | 767 and under | The view-only file; its More menu has Open the editor anyway |
 
 Checked at 900 (the card shows, with no bar) and at 390 (the file).
+
+## Windows left out on a phone
+
+| Window | Why | Left out of |
+|---|---|---|
+| Color Modes | Two columns of wheels and swatches, made for a desk window | The triangle beside Palette, and the catalog's Color row |
+
+Opened at 390 on 2026-12-17 and whole: Export, Save as, File, the colour picker, what Randomize all rolls, Preview.
 
 ## What a phone cannot do
 
@@ -87,8 +96,8 @@ Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They dr
 | `src/editor/app/PhoneNav.jsx` | Where the bar is and is not drawn |
 | `src/editor/app/GateNarrow.jsx` | The 1024 gate |
 | `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The stacked frame |
-| `src/editor/pages/Labs.jsx` | The phone start picker (line 85) |
-| `src/editor/pages/Morph.jsx` | Timeline closed under 768 (line 209) |
+| `src/editor/pages/Labs.jsx`, `src/editor/pages/Morph.jsx` | The phone layout, from `usePhone()` |
+| `src/editor/phone/` | The phone layout's parts: the rail, the top bar, the catalog, the rolls, the sliders' drag, the size table |
 | `src/editor/randomiser/Screens.jsx` | The Randomiser's cards, KOL's `RandomiserScreens` with fxr's cap, way out and lists |
 
 ### Details moved from above

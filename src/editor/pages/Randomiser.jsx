@@ -204,7 +204,8 @@ function Body() {
         onPointerLeave={onUp}
         data-stage
       >
-        <div className="kol-design-editor absolute inset-0" data-output><OutputCanvas fit={stageFit} /></div>
+        {/* the frame's fill never shows past the picture (plan 103 1.3) */}
+        <div className="kol-design-editor absolute inset-0 [&_[data-canvas-frame]]:[clip-path:inset(1px)]" data-output><OutputCanvas fit={stageFit} /></div>
       </div>
       {screen === 'entry' && <EntryScreen onGenerate={() => setScreen('category')} onEffects={() => { setFxFlow(true); startInsert() }} onDismiss={() => (active ? setScreen('live') : leave())} onSheet={setSheetH} />}
       {screen === 'category' && <CategoryScreen onPick={startGenerative} onInsert={startInsert} onBack={() => setScreen('entry')} onSheet={setSheetH} />}

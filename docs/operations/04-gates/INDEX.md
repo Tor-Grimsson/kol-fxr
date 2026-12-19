@@ -58,14 +58,13 @@ pnpm build
 pnpm checks
 ```
 
-It runs every `*.check.mjs` under `src/`, sorted by path, each as `node <file>` with its output discarded. It stops at the first failure and prints `FAIL <path>`. To read one file's output, run it alone: `node src/ownership.check.mjs`.
+It runs every `*.check.mjs` under `src/`, sorted by path, each each in its own `node`, four at a time (`scripts/checks.mjs`). All of them run; one that fails is run again alone, since a few hold a time limit (counted in their own processor time, so a busy machine does not fail them), and what still fails is printed as `FAIL <path>` with its output, and the last line is the count. To read a passing file's output, run it alone: `node src/tooltips.check.mjs`.
 
-The 49 files, by folder, from each file's own head:
+The 54 files, by folder, from each file's own head:
 
 | Folder | File | What it holds |
 |---|---|---|
-| `src/` (3) | `middots.check.mjs` | No middot in `src/` with comments taken out, but the drawn characters it lists (ASCII ramps, the pixel font's glyph, a kinetic preset's set text); `--plant` catches 4 of 4 |
-|  | `ownership.check.mjs` | Every name `src/` takes from `@kolkrabbi/*` against the base list of what fxr takes from the design system; exits 1 on a name over the line |
+| `src/` (2) | `middots.check.mjs` | No middot in `src/` with comments taken out, but the drawn characters it lists (ASCII ramps, the pixel font's glyph, a kinetic preset's set text); `--plant` catches 4 of 4 |
 |  | `tooltips.check.mjs` | A tooltip only on a control with no name of its own: every `Tooltip`, its local wrappers and every `title=` read with Vite's JSX parser; fails on a tip over words (plan 77 W9) |
 | `src/editor/color/` (1) | `palette.check.mjs` | A seed rolls the same palette twice; a roll's colours are one palette; a theme resolves as it did before |
 | `src/editor/compose/` (8) | `autoLayout.check.mjs` | Auto layout's acceptance lines |
@@ -91,7 +90,6 @@ The 49 files, by folder, from each file's own head:
 |  | `schemas.check.mjs` | Every range slider's default sits in its range on the step grid, and every slider has a label |
 | `src/editor/shell/export/` (1) | `render.check.mjs` | One stepping loop and one video encoder in `src/`, and 0 fixed waits in the files a render runs through |
 | `src/editor/tabs/` (1) | `tabs.check.mjs` | The document tabs' moves: open, close to a neighbour, reopen in place, step (plan 77 10.1) |
-| `src/editor/ui/` (1) | `colorText.check.mjs` | Each colour format's text reads back as the colour |
 | `src/filters/` (1) | `sweeps.check.mjs` | Every sweep shape and travel closes at u = 1; the origin moves the band |
 | `src/generate/` (10) | `ascii.check.mjs` | The ASCII style: ramp order, vector only, 120 by 160 in 100 ms |
 |  | `controls.check.mjs` | Randomness, smoothing, round ends: zero is identity, one seed is one picture |
@@ -112,9 +110,16 @@ The 49 files, by folder, from each file's own head:
 |  | `parity.check.mjs` | The engine draws the 50 System and 50 Tuner sets the old tuner package drew, but for the listed differences |
 | `src/typelab/` (1) | `typelab.check.mjs` | Type: the nib's numbers roll only with the nib on; a removed named nib; a font read in; the recipe writes a knot's own nib (plan 77 W1) |
 | `src/typelab/engine/` (1) | `stroke.check.mjs` | The nib's checks: stroke expansion, cross sections, contours |
-| `src/writer/` (1) | `toMd.check.mjs` | Text to Markdown: heading marks, paragraphs a blank line apart, lists, bold, italic, code, links, images |
+| `src/` (2 more) | `controls.check.mjs` | Every control is KOL's: a plain button, select, input or textarea outside `scripts/controls.allow.json` fails |
+|  | `pressAway.check.mjs` | Which presses let go of the field in focus (plan 90 3.7) |
+| `src/deck/` (3) | `deck.check.mjs` | A deck of 3 slides goes out as PPTX, SVG and `.deck.json`, and the JSON reads back to the same deck |
+|  | `deckOps.check.mjs` | The deck's own edits |
+|  | `layouts.check.mjs` | The starter layouts: 8, unique, every layer inside the stage, every colour the deck's ramp |
+| `src/docs/` (1) | `names.check.mjs` | The Names and icons doc against the app: every screen and part has its block, label, icon and lingo table |
+| `src/editor/compose/` (1 more) | `background.check.mjs` | A background layer opens as a rectangle at its frame's box (plan 95 1.1) |
+| `src/loops/` (1 more) | `moves.check.mjs` | Every preset changes over its loop or is marked `still` (plan 105 3.1); shaders, Penrose and the Distressor are counted, not judged |
 
-Counted: 3 + 1 + 8 + 1 + 2 + 1 + 1 + 1 + 2 + 1 + 4 + 1 + 1 + 1 + 1 + 10 + 4 + 1 + 2 + 1 + 1 + 1 = 49, equal to `find src -name '*.check.mjs'`. A check added under `src/` joins `pnpm checks` by its name alone; this table is updated in the same change.
+Counted: 54, equal to `find src -name '*.check.mjs'`. A check added under `src/` joins `pnpm checks` by its name alone; this table is updated in the same change.
 
 Most checks load a module through Vite's own loader, because the app's source imports without file extensions.
 

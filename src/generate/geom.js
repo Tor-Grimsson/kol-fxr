@@ -90,6 +90,24 @@ export function marksD(m) {
   return d
 }
 
+/* the same path on a canvas, for a style in motion: no text to write and read back each frame (plan 104 3.3) */
+export function marksPath(g, m) {
+  g.beginPath()
+  const ring = (p) => { g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath() }
+  for (const p of m.polys) ring(p)
+  for (const c of m.compounds ?? []) for (const p of c) ring(p)
+  for (const [cx, cy, r, ry = r] of m.circles) { g.moveTo(cx + r, cy); if (r > 0) g.ellipse(cx, cy, r, ry, 0, 0, Math.PI * 2); g.closePath() }
+}
+/* the marks filled a few at a time, for a style that plays (plan 104 3.3): one path of thousands of shapes takes a canvas
+   up to 400 ms to build, the same shapes in batches under 10. Overlapping marks still read as one while the ink is
+   opaque; a translucent ink needs `marksPath` and one fill */
+const BATCH = 64
+export function fillMarks(g, m) {
+  for (const k of ['polys', 'circles', 'compounds']) {
+    const list = m[k] ?? []
+    for (let i = 0; i < list.length; i += BATCH) { marksPath(g, { polys: [], circles: [], compounds: [], [k]: list.slice(i, i + BATCH) }); g.fill() }
+  }
+}
 /* a standalone SVG document — the match script and the export both use it */
 export function marksSvg(m, w, h, { color = '#fff', bg = '#000' } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`

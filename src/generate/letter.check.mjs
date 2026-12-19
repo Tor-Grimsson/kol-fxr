@@ -8,6 +8,8 @@ import opentype from 'opentype.js'
 import { renderGenerate, paramsFor, artBox } from './index.js'
 import { flattenD, ringsBounds } from './path.js'
 import { inRings } from './field.js'
+/* this process's own processor time in ms, not the clock's: a busy machine is not a slow engine (plan 105 5.1) */
+const cpu = () => process.cpuUsage().user / 1000
 
 const font = opentype.parse(readFileSync(new URL('../../public/fonts/right-grotesk-ttf/PPRightGrotesk-Black.ttf', import.meta.url)).buffer)
 const W = 1080, H = 1350
@@ -34,9 +36,9 @@ for (const [style, preset, ch] of [['lineScreen', 'eclipse', 'A'], ['dotScreen',
   /* the letter change: outline → fit → render, the median of 7 (the first run pays the JIT) */
   const times = []
   for (const c of 'BCDEFGH') {
-    const t0 = performance.now()
+    const t0 = cpu()
     renderGenerate({ ...p, mChar: c }, W, H, { rings: fit(flattenD(font.getPath(c, 0, 0, 1000).toPathData(2), 8), p) })
-    times.push(performance.now() - t0)
+    times.push(cpu() - t0)
   }
   const ms = times.sort((a, c) => a - c)[3]
   assert.ok(ms <= 16, `${preset}: letter change took ${ms.toFixed(1)} ms`)

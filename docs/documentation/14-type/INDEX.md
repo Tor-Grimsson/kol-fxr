@@ -58,7 +58,7 @@ The Tuner shares this lab's way of drawing a form: a letter can be tuned in plac
 
 - The 26 lowercase letters are drawn from the parameters; every other glyph TG Dylgjur has is drawn by its outline; any other character is an empty box.
 - Glyphs import takes only glyphs that have a character and an outline.
-- The recipe in Code is not parsed back; Animate has no easing control (every key is linear).
+- The recipe in Code is not parsed back.
 
 ## Build notes
 

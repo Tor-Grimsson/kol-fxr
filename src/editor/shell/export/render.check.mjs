@@ -18,7 +18,7 @@ const count = (re, list = files) => list.flatMap((f) => [...strip(readFileSync(f
 const steps = count(/(?<!function\*\s)\brenderSteps\(/g)
 assert.deepEqual(steps, ['editor/shell/export/render.js'], `stepping loops: ${steps.join(', ')}`)
 /* an encoder: a mediabunny Output or a VideoEncoder (a clip's decoder, compose/clipFrame.js, is not one) */
-const encoders = count(/\bnew\s+Output\(|new\s+VideoEncoder\(/g)
+const encoders = count(/\bnew\s+(?:\w+\.)?Output\(|new\s+VideoEncoder\(/g)
 assert.deepEqual(encoders, ['editor/shell/export/render.js'], `video encoders: ${encoders.join(', ')}`)
 
 const PATH = ['editor/shell/export/render.js', 'editor/params/transport.js', 'editor/lib/previewScale.js', 'editor/shell/windows/WindowBaking.jsx', 'editor/shell/export/WindowExport.jsx'].map((f) => join(root, f))

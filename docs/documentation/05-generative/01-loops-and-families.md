@@ -2,7 +2,7 @@
 title: Loops and families
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: The 23 loop families the registry holds, the 147 loop definitions in them, the 565 presets, the contract a loop follows and how a loop reaches the canvas today.
 tags:
@@ -93,6 +93,7 @@ Notes on the table:
 
 - The Loops column sums to 147 by the loop's own `group`. The Penrose family holds 55 simulations plus Game of Life (`life-game`, added to Reaction & Life), 56 in all. Eight of the Penrose simulations are listed under Math (Aizawa, Thomas, Hopf, Clifford, Apollonian, Alpha shape, Barabasi Albert, Maurer rose), which is why Penrose shows 48 presets and Math 72.
 - Pattern, Pattern Loops and Field share the type Pattern, with Rules for `pattern`. Pattern Loops has no loop of its own: its presets drive the same `pattern-rules` loop.
+- The Abstract pieces are simulations: they step by the clock, 60 steps a second, so a 60 Hz and a 120 Hz screen play them alike.
 - The 3D Scene type holds six families: Primitive (`scene`), Ribbon, Forms, Environment, Abstract and Soft forms (`softforms3d`).
 - Optic, Para-type, Modulator and Distressor are not Generative types. Optic is listed under Effects, Pattern in Labs; Para-type belongs to `MISC_TREE`; Modulator and Distressor are the two entries of Labs' Vector section.
 - Simple holds two loops on the Atlas cube mechanism, both under Grids. Cube lattice (`cube-lattice`) is the boards' full control set on a clock that always closes. Cube pattern (`cube-pattern`) is Atlas Pattern 06 with its 13 controls: its clocks run free at the board's rates on fxr's clock, and Loop snaps them to whole cycles of the transport's loop length (at margin 0 with whole cubes it also tiles side to side). It draws with the Cube lattice's drawing, and a check holds it to the board pixel for pixel.

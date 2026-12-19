@@ -110,15 +110,21 @@
   function getField(s, img) {
     if (s.shape === 'wave') return { at: s.waveAt, bounds: null, field: null }; // a moving source: asked point by point, never stored
     var env = img || {}, isImg = s.shape === 'image';
-    var key = [s.shape, s.letter, s.size, s.breakUp, s.pattern, s.contrast, s.levels, s.depth, s.font, s.weight, s.stretch, s.lean, s.shiftX, s.shiftY, isImg ? idOf(env.image) : 0, s.shape === 'letter' || s.shape === 'layer' ? idOf(env.rings) : 0].join('|');
+    var key = [s.shape, s.letter, s.size, s.breakUp, s.pattern, s.contrast, s.levels, s.depth, s.font, s.weight, s.stretch, s.lean, s.shiftX, s.shiftY, isImg ? idOf(env.image) + '/' + (env.step || 1) : 0, s.shape === 'letter' || s.shape === 'layer' ? idOf(env.rings) : 0].join('|');
     if (cache.key === key) return cache;
     var R = 280 * s.size, i;
     var bounds = new Float32Array(N * N), field = new Float32Array(N * N);
     if (isImg) {
       var at = env.image || sampleAt;
+      // the port's: a picture that moves is read at every `step` points, the points between taking the read one's value
+      var stp = env.step > 1 ? env.step : 1;
       for (var yy = 0; yy < N; yy++) for (var xx = 0; xx < N; xx++) {
         i = yy * N + xx;
-        var v = 1 - at(xx + 0.5, yy + 0.5);
+        if (stp > 1) {
+          if (yy % stp) { field[i] = field[i - N]; bounds[i] = 1; continue; }
+          if (xx % stp) { field[i] = field[i - 1]; bounds[i] = 1; continue; }
+        }
+        var v = 1 - at(xx + stp / 2, yy + stp / 2);
         v = (v - 0.5) * s.contrast + 0.5; v = v < 0 ? 0 : v > 1 ? 1 : v;
         if (s.levels >= 1) v = Math.round(v * s.levels) / s.levels; // posterize: 1 is a hard threshold, 0 leaves it smooth
         field[i] = v; bounds[i] = 1;
@@ -212,7 +218,15 @@
         if (GR) inB[k] = (atFn ? val > 0.5 : (inC && bounds[idx] > 0.5)) ? 1 : 0;
         if (atFn ? val > 0.5 : (inC && bounds[idx] > 0.5)) { if (k < k0) k0 = k; k1 = k; } // for a wave, the filled stretch is the shape
       }
-      if (s.keys > 0 && k1 >= 0) { // piano: each line is a block, a narrower block, then a hairline, with its own lengths
+      if (s.keys > 0 && s.shape === 'image' && img && img.picture) { // the port's: piano on a picture of its own (Labs): the block where it is dark, the narrower one mid, the hairline light
+        var kw = Math.max(4, Math.round(pitch * 0.75)), khi = 1 - 0.6 * s.keys, klo = khi / 2;
+        for (k = 0; k < M; k += kw) {
+          var ks = 0, ke = Math.min(M, k + kw), kq;
+          for (kq = k; kq < ke; kq++) ks += f[kq];
+          ks /= ke - k; ks = ks > khi ? 1 : ks > klo ? 0.5 : 0;
+          for (kq = k; kq < ke; kq++) f[kq] = ks;
+        }
+      } else if (s.keys > 0 && k1 >= 0) { // piano: each line is a block, a narrower block, then a hairline, with its own lengths
         var ksp = Math.max(1, k1 - k0), ksd = s.pattern || 1, kf1 = Math.min(1, s.keys * (0.35 + 0.65 * hash(i, 1, ksd))), kf2 = (1 - kf1) * Math.min(1, s.keys * 0.9 * hash(i, 2, ksd));
         var kfrom = s.keysFrom === 'alternate' ? (i % 2 ? 'end' : 'start') : (s.keysFrom || 'start');
         for (k = 0; k < M; k++) {

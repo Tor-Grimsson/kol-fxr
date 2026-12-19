@@ -117,6 +117,10 @@ if (Math.abs(hBack.advance - h0.advance) > 1) fail('h: its centre line written b
 const all = hLine.flatMap((c, ci) => c.map((_, ni) => key(ci, ni)))
 const gone = buildGlyph('h', d0, { kind: 'spline', strokes: strokesOf(deleteNodes(hLine, all), h0, d0) })
 if (!gone.empty || gone.d) fail('h: every point deleted still draws')
+/* plan 105 2.5: a picked knot goes, its line stays; a line of two knots never goes to one */
+const long = hLine.findIndex((c) => c.length > 2), short = hLine.findIndex((c) => c.length === 2)
+if (deleteNodes(hLine, [key(long, 1)], true)[long].length !== hLine[long].length - 1) fail('h: a picked knot stays')
+if (deleteNodes(hLine, [key(short, 0)], true)[short]?.length !== 2) fail('h: a line went under two knots')
 
 /* plan 91 12.7: on the h's stem, an Option press adds two handles a third along and moves nothing; a drag of 100 from the
    middle moves the curve's middle by 100 and keeps its ends */
@@ -208,4 +212,35 @@ console.log(`typelab ok: ${encoded.length - 2} of Dylgjur's ${encoded.length} gl
   const cornerCounts = ['miter', 'round', 'bevel'].map(zPts)
   if (cornerCounts[0] === cornerCounts[1] || cornerCounts[1] === cornerCounts[2]) fail(`corners draw alike: ${cornerCounts}`)
   console.log(`typelab ok: scale 110% and back, rotate 5 and back within 1; align and combine (union 8, subtract 6, intersect 4 points); knife square 4 to ${cnt(cut)}, O ${O.length} to ${cnt(cutO)}; lasso 2 of 8; measure the h's stem ${mw.toFixed(1)} (its pen ${want.toFixed(1)}); pencil 60 to ${pen1.length}; stroke width 150 to 300 stem ${sw150.toFixed(1)} to ${sw300.toFixed(1)}; side left, centre, right edges ${[L1, R1, L0, R0, Lm, Rm].map((v) => v.toFixed(0)).join(' ')}; ends' points ${endCounts}, the z's corners' ${cornerCounts}`)
+}
+
+/* plan 105 2.1, 2.2: the font file. `hello` from the .otf, read back, is drawn where the string's SVG draws it (within 1 unit
+   of 1000), kerned by its GPOS; the Glyphs file carries the pairs and reads them back.
+   OTF=<path> writes the font there (scripts of a task open it with the system's own reader) */
+{
+  const { fontToOTF } = await import('./exportFont.js')
+  const { uniteContours } = await import('./unite.js')
+  const { setKern } = await import('./kern.js')
+  const kern = setKern(setKern({}, 'h', 'e', -40), 'l', 'o', 25).kern
+  const chars = [...'helo'], gl = chars.map((c) => { const g = buildGlyph(c, d0); return { name: c, char: c, advance: g.advance, contours: g.contours } })
+  const bytes = fontToOTF({ family: 'Check Sans', metrics: d0, glyphs: gl.map((g) => ({ ...g, contours: uniteContours(g.contours) })), space: 250, kern })
+  if (process.env.OTF) (await import('node:fs')).writeFileSync(process.env.OTF, Buffer.from(bytes))
+  const opentype = (await import('opentype.js')).default
+  const font = opentype.parse(bytes)
+  const line = layoutText('hello', d0, {}, {}, {}, kern).lines[0]
+  let x = 0, worst = 0
+  line.items.forEach((it, i) => {
+    const g = font.charToGlyph(it.ch), prev = line.items[i - 1]
+    if (prev) x += font.getKerningValue(font.charToGlyph(prev.ch), g)
+    /* the SVG's own path data read as a path: the drawn curves' box, not their points' */
+    const a = g.path.getBoundingBox(), b = opentype.Path.fromSVG(it.glyph.d, { flipY: false }).getBoundingBox()
+    worst = Math.max(worst, Math.abs(x - it.x), ...['x1', 'x2', 'y1', 'y2'].map((k) => Math.abs(a[k] - b[k])))
+    x += g.advanceWidth
+  })
+  if (worst > 1) fail(`otf: hello is ${worst.toFixed(2)} off the SVG`)
+  const back = readGlyphsText(writeGlyphsText({ family: 'T', upm: 1000, metrics: d0, glyphs: gl, kern })).kern
+  if (back.he !== -40 || back.lo !== 25) fail(`glyphs kerning came back ${JSON.stringify(back)}`)
+  const set = layoutText('he', d0).lines[0], ker = layoutText('he', d0, {}, {}, {}, kern).lines[0]
+  if (ker.width - set.width !== -40) fail('the string does not kern')
+  console.log(`typelab ok: hello from the .otf within ${worst.toFixed(2)} of the SVG, kerned; the pairs back from the Glyphs file`)
 }

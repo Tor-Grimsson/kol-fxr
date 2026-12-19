@@ -2,7 +2,7 @@
 title: The engine
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 description: "How a letter is built: the 26 letters, the skeleton and the pen, the nib's sweep and its union, spacing and slant, the engine's checks, and the code on the screen's side that is not used."
 tags:
   - project/kol-fxr
@@ -90,7 +90,7 @@ The code that read a design from its key letters and estimated marks for it (`ac
 - Only the 26 lowercase letters answer the parameters. Every other glyph is Dylgjur's outline and stays as drawn.
 - The recipe is not parsed back. See [[07-animate-and-code|Animate and Code]].
 - A flat nib 300 wide can still cross itself at the pinch of o and c (`unite.js`, header).
-- Animate has no easing control, though `motion.js` defines six.
+- A stroke letter edited on its points keeps the widths of the moment it was edited (`knots[k].w`). See [[05-knots-ends-and-corners|knots]].
 
 ### History
 
@@ -105,5 +105,6 @@ The code that read a design from its key letters and estimated marks for it (`ac
 | `src/typelab/engine/stroke.js` | Spiro, edges, nib offsets, ends, joins, sweep pieces, `contourToD` |
 | `src/typelab/engine/stroke.check.mjs` | The engine's checks |
 | `src/typelab/unite.js` | `uniteContours`, `sweepStrokes` |
+| `src/typelab/views/Proof.jsx` | The Proof: each character built once, the text set from them at four sizes; `breakLines` |
 | `src/typelab/layout.js` | `layoutText`: the string into lines of letters, `lineHeight`, `caretAt` |
 | `src/typelab/glyph.js` | The glyph model (nodes with handles) and Glyphs' node conversions |

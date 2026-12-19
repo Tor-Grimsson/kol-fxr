@@ -1,5 +1,7 @@
 import { mulberry32 } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { bufferScale, simRoom } from '../lib/simRoom.js'
 
 // Thread Spinner (ported from kol-labs-single math/spinner: data/spinner.js +
 // engine.js, after polyhop's "Thread Spinner"). A dozen-ish balls each ride a
@@ -37,7 +39,7 @@ function makeSpinner(opts = {}, seed = 1) {
     const w2 = w1 * (ratio + detune)
     const p1 = (i / count) * TAU // evenly phased ⇒ ordered start
     const p2 = rng() * TAU
-    balls.push({ a1, a2, w1, w2, p1, p2, hue: (i / count) * 360, px: 0, py: 0, started: false })
+    balls.push({ a1, a2, w1, w2, p1, p2, hue: (i / count) * 360, px: 0, py: 0 })
   }
   return balls
 }
@@ -55,16 +57,17 @@ function ballPos(b, t, cx, cy, reach) {
 // accumulated threads clear and the sim restarts fresh (labs stop semantics).
 const STATES = new Map()
 
-function getState(w, h, p) {
-  const sig = [p.count, p.drift, p.span, p.reach, p.seed, w | 0, h | 0, transport.getEpoch()].join('|')
+function getState(w, h, p, k) {
+  const sig = [p.id, p.count, p.drift, p.span, p.reach, p.seed, w | 0, h | 0, k, transport.getEpoch()].join('|')
   let s = STATES.get(sig)
   if (s) return s
   const buf = document.createElement('canvas')
-  buf.width = Math.max(1, w | 0)
-  buf.height = Math.max(1, h | 0)
+  buf.width = Math.max(1, (w * k) | 0)
+  buf.height = Math.max(1, (h * k) | 0)
   const bctx = buf.getContext('2d')
+  bctx.scale(k, k)
   bctx.fillStyle = p.bg || '#060608'
-  bctx.fillRect(0, 0, buf.width, buf.height)
+  bctx.fillRect(0, 0, w, h)
   const balls = makeSpinner({ count: p.count, drift: p.drift, span: p.span }, p.seed ?? 1)
   // Seed head positions so the first composite shows real heads.
   const reach = Math.min(w, h) * 0.5 * (p.reach ?? 0.92)
@@ -72,11 +75,10 @@ function getState(w, h, p) {
     const [x, y] = ballPos(b, 0, w / 2, h / 2, reach)
     b.px = x
     b.py = y
-    b.started = true
   }
-  s = { buf, bctx, balls, t: 0 }
+  s = { buf, bctx, balls, t: 0, steps: stepper() }
   STATES.set(sig, s)
-  while (STATES.size > 4) STATES.delete(STATES.keys().next().value)
+  while (STATES.size > simRoom()) STATES.delete(STATES.keys().next().value)
   return s
 }
 
@@ -104,46 +106,42 @@ export default {
   ],
   // u is intentionally unused — free-running accumulation (see header).
   draw(ctx, u, w, h, p) {
-    const s = getState(w, h, p)
+    const k = bufferScale(ctx), s = getState(w, h, p, k)
     const bctx = s.bctx
 
-    // ── Step: advance the sim by a fixed dt and lay each ball's thread segment.
+    // ── Step: advance the sim by a fixed dt; the steps a draw owes are one stroke per ball. Each stroke carries a blur,
+    //    so one per step ran the GPU out of time the moment it fell behind (plan 105 3.7).
     const persist = p.persist ?? 1
-    bctx.globalCompositeOperation = 'source-over'
-    if (persist < 1) {
-      bctx.globalAlpha = (1 - persist) * 0.5
-      bctx.fillStyle = p.bg || '#060608'
-      bctx.fillRect(0, 0, s.buf.width, s.buf.height)
-      bctx.globalAlpha = 1
-    }
-
-    s.t += (1 / 60) * (p.speed ?? 1)
-    const cx = w / 2
-    const cy = h / 2
     const reach = Math.min(w, h) * 0.5 * (p.reach ?? 0.92)
-    const mono = !!p.mono
-    const thread = p.thread || '#ffffff'
-    const glow = p.glow ?? 8
-
-    bctx.lineWidth = p.weight ?? 2
-    bctx.lineCap = 'round'
-    bctx.lineJoin = 'round'
-    for (const b of s.balls) {
-      const [x, y] = ballPos(b, s.t, cx, cy, reach)
-      if (b.started) {
-        const col = mono ? thread : `hsl(${b.hue}, 90%, 62%)`
-        bctx.strokeStyle = col
-        if (glow > 0) { bctx.shadowBlur = glow; bctx.shadowColor = col }
-        bctx.beginPath()
-        bctx.moveTo(b.px, b.py)
-        bctx.lineTo(x, y)
-        bctx.stroke()
+    const runs = s.balls.map((b) => [[b.px, b.py]])
+    let n = 0
+    s.steps(true, () => {
+      s.t += (1 / 60) * (p.speed ?? 1)
+      n++
+      s.balls.forEach((b, i) => { const at = ballPos(b, s.t, w / 2, h / 2, reach); runs[i].push(at); b.px = at[0]; b.py = at[1] })
+    })
+    if (n) {
+      bctx.globalCompositeOperation = 'source-over'
+      if (persist < 1) {
+        bctx.globalAlpha = 1 - (1 - (1 - persist) * 0.5) ** n
+        bctx.fillStyle = p.bg || '#060608'
+        bctx.fillRect(0, 0, w, h)
+        bctx.globalAlpha = 1
       }
-      b.px = x
-      b.py = y
-      b.started = true
+      const glow = p.glow ?? 8
+      bctx.lineWidth = p.weight ?? 2
+      bctx.lineCap = 'round'
+      bctx.lineJoin = 'round'
+      s.balls.forEach((b, i) => {
+        const col = p.mono ? p.thread || '#ffffff' : `hsl(${b.hue}, 90%, 62%)`
+        bctx.strokeStyle = col
+        if (glow > 0) { bctx.shadowBlur = glow * k; bctx.shadowColor = col }
+        bctx.beginPath()
+        runs[i].forEach(([x, y], j) => (j ? bctx.lineTo(x, y) : bctx.moveTo(x, y)))
+        bctx.stroke()
+      })
+      bctx.shadowBlur = 0
     }
-    bctx.shadowBlur = 0
 
     // ── Composite: accumulated threads + the current glowing heads.
     ctx.clearRect(0, 0, w, h)
@@ -153,7 +151,7 @@ export default {
       ctx.save()
       ctx.fillStyle = '#ffffff'
       ctx.shadowColor = 'rgba(255,255,255,0.85)'
-      ctx.shadowBlur = r * 1.6
+      ctx.shadowBlur = r * 1.6 * k
       for (const b of s.balls) {
         ctx.beginPath()
         ctx.arc(b.px, b.py, r, 0, TAU)

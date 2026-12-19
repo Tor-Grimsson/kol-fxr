@@ -11,7 +11,8 @@
  * module-side keyed by layer id, capped LRU so deleted layers don't leak
  * Float32Arrays. Texture/contrast/invert edits re-map the feed/kill field
  * live (the running sim morphs into it); a new source image reseeds + warms
- * to a developed still.
+ * to a developed still (half a second; a caller that cannot wait sends `warm: 0`
+ * and grows it with a call per step).
  */
 import RDEngine from '../loops/abstract/RDEngine.js'
 import { hashSeed } from '../loops/gl/rng.js'
@@ -101,7 +102,7 @@ export default {
     if (cfg.src !== src || fieldStale) {
       const fk = buildFK(sampleBrightness(src, p.contrast ?? 1.4), ditherStyleById(p.style), !!p.invert)
       engine.setImageField(fk.feed, fk.kill)
-      if (cfg.src !== src) { engine.reseed(); engine.warmup(120) }
+      if (cfg.src !== src) { engine.reseed(); engine.warmup(p.warm ?? 120) }
       cfg.src = src
       cfg.style = p.style
       cfg.contrast = p.contrast

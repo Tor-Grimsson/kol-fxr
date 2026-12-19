@@ -28,16 +28,23 @@ export default {
     /* each circle on its own lissajous loop, spread across the frame */
     const balls = Array.from({ length: n }, (_, i) => orbitAt(u, w * (i + 0.5) / n, h * (0.3 + 0.4 * ((i * 0.618) % 1)), p.drift * w * 0.5, p.drift * h, 1, 1 + (i % 2), i * 2.4))
     const field = [uniform(1, 0), ...balls.map(([x, y]) => cylinder(x, y, R, 1))]
-    const inside = (x, y) => balls.some(([bx, by]) => (x - bx) ** 2 + (y - by) ** 2 < R * R * 1.02)
+    const near = R * R * 1.02
+    const inside = (x, y) => {
+      for (let i = 0; i < n; i++) { const dx = x - balls[i][0], dy = y - balls[i][1]; if (dx * dx + dy * dy < near) return true }
+      return false
+    }
 
     ctx.fillStyle = p.bg
     ctx.fillRect(0, 0, w, h)
     ctx.lineWidth = p.weight * m / 900
     ctx.strokeStyle = p.line
+    /* a step of m / 160 is under a twentieth of a pixel off m / 300 at half the work (plan 105 3.3); drawn small, in Labs'
+       grid of nine, a step of two screen pixels is as close */
+    const step = (ctx.getTransform?.().a ?? 1) < 0.7 ? m / 100 : m / 160
     const count = Math.round(p.lines)
     for (let i = 0; i < count; i++) {
       const y0 = (i + 0.5) * h / count
-      strokeLine(ctx, streamline(field, 0, y0, { step: m / 300, maxSteps: 2000, w, h, stop: inside }))
+      strokeLine(ctx, streamline(field, 0, y0, { step, maxSteps: 1100, w, h, stop: inside }))
     }
     ctx.strokeStyle = p.ring
     for (const [x, y] of balls) {

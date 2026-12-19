@@ -35,6 +35,7 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🔵 | [KolRelease1217-fxr](inbox/KolRelease1217-fxr.md) | **kol-ds-ui** — move to the 2026-12-17 KOL release | 2026-12-17 | 🔵 filed |
 | 🟢 | [OldColourNames-fxr](done/OldColourNames-fxr.md) | **kol-ds-ui** — off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 | 2026-12-16 | 🟢 closed |
 | 🟢 | [ColourOwnSwatches-fxr](done/ColourOwnSwatches-fxr.md) | **kol-ds-ui** — no brand swatches: drop the brand sheet, the user's saved palettes, the generator on hex only, a neutral new pattern, the folder star on the accent | 2026-12-16 | 🔵 filed |
 | 🟢 | [MinimizedUI-fxr](done/MinimizedUI-fxr.md) | **kol-ds-ui** — the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers | 2026-12-16 | 🔵 filed |
@@ -95,6 +96,17 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🔵 | [PhoneRail](outbox/PhoneRail.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [PhoneTopBar](outbox/PhoneTopBar.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [PhoneCatalog](outbox/PhoneCatalog.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [PhoneHoldButton](outbox/PhoneHoldButton.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [SliderTouchDrag](outbox/SliderTouchDrag.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [PhoneControlSizes](outbox/PhoneControlSizes.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [MobileScreenSafeArea](outbox/MobileScreenSafeArea.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [ModulePatchButtonsCut](outbox/ModulePatchButtonsCut.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [PopoverClosesOnEmptyCanvas](outbox/PopoverClosesOnEmptyCanvas.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [RailFieldMathAndScrub](outbox/RailFieldMathAndScrub.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
+| 🔵 | [TypeZoomStepperUnderDock](outbox/TypeZoomStepperUnderDock.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
 | 🟢 | [CarouselRulesInTheme](../_local/retired/130-adopted-receipts/CarouselRulesInTheme.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 | none — adopted |
 | 🟢 | [StarredColourRole](../_local/retired/130-adopted-receipts/StarredColourRole.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-16 — kol-theme 0.293.0, kol-component 0.454.0 | none — adopted |
 | 🟢 | [SignedOutLanding](../_local/retired/130-adopted-receipts/SignedOutLanding.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md` | 🟢 `closed` 2026-12-15, kol-shell 0.170.0 | none — adopted |
@@ -286,6 +298,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 ## History
 
+| 2026-12-17 | 🔵 **`KolRelease1217-fxr` filed from kol-ds-ui**: move to the 2026-12-17 KOL release |
 | 2026-12-17 | ⚫ **`PhoneStageUnderRail`, `PhoneMenuSize` and `PhoneRecentsTopBand` withdrawn** on his word (kol-ds-ui busy): built here first, filed again after; entries in `_local/retired/131-phone-tickets-withdrawn/` |
 | 2026-12-17 | 🔵 **`PhoneStageUnderRail`, `PhoneMenuSize` and `PhoneRecentsTopBand` filed to kol-ds-ui** (plan 102 W3) |
 | 2026-12-16 | 🟢 **`OldColourNames-fxr` closed**: kol-theme 0.295.0, kol-component 0.455.0, kol-framework 0.89.0; the three old names renamed |

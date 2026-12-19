@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import KolLogo from '../../brand/logos/KolLogo'
 import TypeBlock from '../../components/styleguide/TypeBlock'
 import { buildPatternSvg } from '../modes/pattern/render'
@@ -24,7 +24,9 @@ import { layerFamily, layerWeight, weightRange, familyCssFor, fontStyleFor, isOu
 import { appendParagraphs, capTrim, clampLines, hangMarks, paragraphLayout, textCss } from '../modes/type/textSettings'
 import { paintAlpha } from './paint'
 import { usePreviewDpr } from '../lib/previewScale'
-import { clipFrameAt, shownFrame } from './clipFrame.js'
+import { seekClip, shownFrame, trimWindow } from './clipFrame.js'
+import { pictureStep, readPicture } from '../generate/usePicture.js'
+import { generateMoves } from '../../generate/motion.js'
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground } from './paintFill'
 import { paintDraws } from './paintSlot'
@@ -47,39 +49,8 @@ function strokeMaskStyle(l) {
   return out
 }
 import { regionShapes } from './vector/regions.js'
-import { now as clockNow, frame as clockFrame, cancelFrame, drawTick, hostDraws, drawn, isRendering, rendered } from '../params/clock.js'
-
-/* A FRAME IS DONE WHEN ITS LAYERS SAY SO (plan 75 1.2): every host below that draws to a canvas (or shows a clip)
-   registers while mounted, saying whether it redraws on every step of the clock (`moving`), and reports
-   `ready(at, dpr)` once its canvas holds the frame of draw tick `at` (read in its render, beside the transport's ctx) at
-   backing ratio `dpr`. A render awaits every moving host (clock.framesDrawn) before it reads, atFullRes every host's
-   ratio; nothing waits a fixed time. A host that is waiting on an async
-   part (a Pixi pass, a raster, a GL host loading, a clip's seek) reports when that lands and it draws again. */
-function useFrameReady(moving) {
-  const key = useRef(null)
-  if (!key.current) key.current = Symbol('layer host')
-  useEffect(() => hostDraws(key.current, moving), [moving])
-  return (at, dpr = null) => drawn(key.current, { tick: at, dpr })
-}
-
-/* plan 75 1.3: IN A RENDER A CLIP FOLLOWS THE RENDER'S CLOCK, the element paused: render second s is the clip's frame at
-   trimIn + (s × speed) mod (trimOut − trimIn), decoded from the file (plan 75 2.3, ./clipFrame.js). True once that frame
-   is decoded; otherwise `again` runs when it (or the clip's metadata) lands, and the host draws again then. */
-function seekClip(v, layer, again) {
-  if (typeof v?.pause !== 'function') return false
-  if (!v.paused) v.pause()
-  const win = trimWindow(v, layer)
-  if (!win) { v.addEventListener('loadedmetadata', again, { once: true }); return false }
-  const span = win.outSec - win.inSec
-  const s = rendered() * (layer.playbackRate ?? 1)
-  const at = win.inSec + (((s % span) + span) % span)
-  /* the frame is decoded from the file (./clipFrame.js), so a hidden window neither stalls nor freezes it (plan 75 2.3);
-     what draws the clip reads it through shownFrame(v) */
-  const frame = clipFrameAt(layer.src, at, again)
-  if (frame === undefined) return false
-  v.__kolFrame = frame ?? null
-  return true
-}
+import { now as clockNow, frame as clockFrame, cancelFrame, drawTick, isRendering } from '../params/clock.js'
+import { useFrameReady } from './frameReady.js'
 
 /* The seam (editor/packs.js) — loop/misc layers render through the generators pack, kinetic
  * through motion, filter chains through effects. A layer whose pack is absent renders nothing;
@@ -127,6 +98,8 @@ function LayerBody({ layer: rawLayer, palette }) {
   const animated = hasBindings(rawLayer)
   const ctx = useTransportCtx(animated)
   const layer = animated ? resolveLayer(rawLayer, ctx) : rawLayer
+  /* a Generate style with a bound value redraws every step, so it takes its canvas (plan 104 3.5) */
+  if (animated && layer !== rawLayer && layer.type === 'generate') layer._live = true
 
   /* Webcam lifecycle owner — a live camera stream is keyed to the LAYER (id +
    * webcam source), not any one render component, so requesting/stopping it
@@ -456,7 +429,8 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
   const [, forceDraw] = useState(0)
   const isLoop = layer.type === 'loop' || layer.type === 'misc'
   const loopDef = isLoop ? defFor(layer) : null
-  const moving = isLoop || chainAnimated(stages)
+  const stirs = generateMoves(layer) || (layer.type === 'generate' && layer.picture?.srcType === 'video')   /* a Generate style in motion is rastered each frame */
+  const moving = isLoop || stirs || chainAnimated(stages)
   const tctx = useTransportCtx(moving)
   const at = drawTick()
   const ready = useFrameReady(moving)
@@ -484,7 +458,10 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
        * loop means loop.draw + filter.apply would repaint the same pixels.
        * Epoch is in the signature so stop/rewind at t=0 still repaints the
        * freshly-reset sims. */
-      const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pixiResult]
+      const pic = readPicture(layer.picture, () => forceDraw((n) => n + 1))
+      if (pic.waits) return
+      const step = pictureStep(layer)
+      const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pixiResult, pic.id, step]
       if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { if (fresh.current) ready(at, dpr); return }
       lastDraw.current = sig
       /* Source backed at dpr (like the unfiltered LoopLayer) so the filter
@@ -509,11 +486,14 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
       invalidateSource(sc)
       src = sc
     } else {
-      const key = `${sourceKey(layer, palette)}|${w}x${h}@${dpr}`
+      const pic = layer.type === 'generate' ? readPicture(layer.picture, () => forceDraw((n) => n + 1)) : null
+      if (pic?.waits) return
+      const key = `${sourceKey(layer, palette)}|${w}x${h}@${dpr}${stirs ? `|${tctx.t}` : ''}${pic?.id ? `|${pic.id}` : ''}`
       srcFresh = srcRef.current?.key === key
       if (srcRef.current?.key === key) {
         src = srcRef.current.canvas
-      } else if (srcRef.current?.pending !== key) {
+      } else if (srcRef.current?.pending !== key && !(stirs && srcRef.current?.pending && !isRendering())) {
+        /* a style in motion finishes the raster it is on before it starts the next, or none would ever land */
         srcRef.current = { ...(srcRef.current ?? {}), pending: key }
         rasterizeLayer(layer, palette, w, h, dpr).then((c) => {
           if (srcRef.current?.pending !== key) return   /* superseded */
@@ -697,6 +677,7 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
  * scale by CanvasZoomContext if it ever reads blurry. */
 function LoopLayer({ layer, layerStyle }) {
   const canvasRef = useRef(null)
+  const [, again] = useState(0)
   const lastDraw = useRef(null)
   const tctx = useTransportCtx(true)
   const at = drawTick()
@@ -716,7 +697,10 @@ function LoopLayer({ layer, layerStyle }) {
      * Unbound layers keep object identity across unrelated re-renders, so
      * this signature only misses when a redraw would actually differ. Epoch
      * is in it so stop/rewind at t=0 still repaints freshly-reset sims. */
-    const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch]
+    /* the piece's own picture (plan 104 1.1): a clip is at its frame now; nothing is drawn until the first one is in */
+    const pic = readPicture(layer.picture, () => again((n) => n + 1))
+    if (pic.waits) return
+    const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pic.id, pictureStep(layer)]
     if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { ready(at, dpr); return }
     lastDraw.current = sig
     const bw = Math.round(w * dpr)
@@ -1269,21 +1253,6 @@ function useSourceMedia(src, srcType, layerId) {
     return () => { img.onload = null; setMedia(null) }
   }, [src, srcType, layerId])
   return media
-}
-
-const clamp01 = (n) => Math.max(0, Math.min(1, n))
-
-/* Trim window in SECONDS from the layer's normalized trimIn/trimOut and the
- * element's own duration. Returns null until duration is known (metadata not
- * loaded). `trimmed` is false for the default full-clip [0,1] window — the
- * signal to keep native looping / end-pause instead of wrapping by hand. */
-function trimWindow(v, layer) {
-  const dur = v.duration
-  if (!dur || !Number.isFinite(dur)) return null
-  const inSec = clamp01(layer.trimIn ?? 0) * dur
-  const outSec = Math.max(inSec + 0.05, clamp01(layer.trimOut ?? 1) * dur)
-  const trimmed = (layer.trimIn ?? 0) > 0 || (layer.trimOut ?? 1) < 1
-  return { inSec, outSec, trimmed }
 }
 
 /* Enforce the trim window for the current tick on a governed <video>. At
@@ -2205,7 +2174,20 @@ function BoolLayer({ layer, palette, layerStyle }) {
  * the morph ANIMATES like any bound param.
  */
 function TextLayer({ layer, palette, layerStyle }) {
-  const { selectedId, updateLayer, removeLayer } = useComposeState()
+  const { selectedId, updateLayer, removeLayer, beginTransaction, commitTransaction } = useComposeState()
+  /* THE EDIT ON THE CANVAS (plan 106 W1): Enter and a double click open it (`kol:text-edit`, CanvasArea.jsx); `typed` is
+     what has been typed so far, so the box grows with it. An edit of a text that was there is one undo step, its box's
+     growth in it; a new text's is the store's own (bornRef). */
+  const [editKey, setEditKey] = useState(0)
+  const [typed, setTyped] = useState(null)
+  const ownStep = useRef(false)
+  useEffect(() => {
+    const on = (e) => { if (e.detail?.id === layer.id) setEditKey((n) => n + 1) }
+    window.addEventListener('kol:text-edit', on)
+    return () => window.removeEventListener('kol:text-edit', on)
+  }, [layer.id])
+  const endStep = useCallback(() => { if (ownStep.current) { ownStep.current = false; commitTransaction() } }, [commitTransaction])
+  useEffect(() => endStep, [endStep])
   const color       = paintAlpha(resolveColor(layer.color, palette) ?? '#FFFFFF', layer.fillOpacity, layer.fillHidden)
   const strokeColor = paintAlpha(resolveColor(layer.stroke, palette), layer.strokeOpacity, layer.strokeHidden)
   const sw          = layer.strokeWidth ?? 0
@@ -2238,7 +2220,7 @@ function TextLayer({ layer, palette, layerStyle }) {
       minHeight: '1em',
       textAlign: layer.textAlign ?? 'center',
     }, textCss(layer))
-    const shown = applyCase(layer.text ?? '', layer.case) || ' '
+    const shown = (typed ?? applyCase(layer.text ?? '', layer.case)) || ' '
     const paras = paragraphLayout(layer, shown)
     if (paras) appendParagraphs(el, paras)
     else el.textContent = shown
@@ -2257,7 +2239,7 @@ function TextLayer({ layer, palette, layerStyle }) {
       const nh = Math.max(8, Math.ceil(r.height))
       if (Math.abs(nh - layer.h) > 1) updateLayer(layer.id, { h: nh })
     }
-  }, [resizing, layer.text, layer.case, familyCss, weight, layer.italic, layer.slant, layer.size, layer.tracking, layer.lineHeight, layer.w, layer.h, layer.axisOn, layer.id, layer.family,
+  }, [resizing, typed, layer.text, layer.case, familyCss, weight, layer.italic, layer.slant, layer.size, layer.tracking, layer.lineHeight, layer.w, layer.h, layer.axisOn, layer.id, layer.family,
     layer.textAlign, layer.features, layer.decoration, layer.wrap, layer.trim, layer.listStyle, layer.hangLists, layer.hangPunctuation, layer.paragraphSpacing, layer.paragraphIndent, updateLayer])
   /* Axis branches need parseable outlines — non-outline families render the
    * basic branch regardless of axisOn (the rail says why). */
@@ -2294,12 +2276,15 @@ function TextLayer({ layer, palette, layerStyle }) {
     >
       {!axisActive && (
         <TypeBlock
-          value={{ ...layer, weight, familyCss, fontStyle: fontStyleFor(layer), color, strokeColor: sw > 0 ? strokeColor : null, strokeWidth: sw,
+          value={{ ...layer, oneLine: resizing === 'auto-w', weight, familyCss, fontStyle: fontStyleFor(layer), color, strokeColor: sw > 0 ? strokeColor : null, strokeWidth: sw,
             textCss: textCss(layer), paragraphs: paragraphLayout(layer, display), trim: capTrim(layer, familyCss, weight), clamp: clampLines(layer) }}
           selected={selectedId === layer.id}
           editOnMount={!!layer.editOnMount}
+          editKey={editKey}
+          onEnter={() => { if (!layer.editOnMount) { ownStep.current = true; beginTransaction() } }}
+          onType={setTyped}
           onChange={(patch) => updateLayer(layer.id, { ...patch, editOnMount: undefined })} /* the flag is one-shot: cleared on the first commit */
-          onExit={(text) => { if (!text.trim()) removeLayer(layer.id) }} /* a text left empty is no layer */
+          onExit={(text) => { if (!text.trim()) removeLayer(layer.id); setTyped(null); endStep() }} /* a text left empty is no layer */
           className="w-full"
         />
       )}

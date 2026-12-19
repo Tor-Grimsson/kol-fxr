@@ -4,7 +4,8 @@ import {
   SWEEP_TARGET_OPTIONS, SWEEP_TRAVEL_OPTIONS, useComposeState, useLayerEdit, useRolesVersion, visibleParams,
 } from './engine.js'
 import { ParamList, ParamSelect } from './Params.jsx'
-import { Button, Dropdown, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, Slider, StepList, ToggleSwitch, XYPad } from '@kolkrabbi/kol-component'
+import { Button, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, Slider, StepList, ToggleSwitch, XYPad } from '@kolkrabbi/kol-component'
+import RailDropdown from '../phone/RailDropdown.jsx'
 
 /* The labs' own parts (round 4 W7, 7.2), each the package's inspector of the same name carried row for row in
    kolbox's kit: SoftformsLayers, PenroseLayers, CameraPoseSlots, ParatypeTools and the effects' SweepStack. Their
@@ -243,8 +244,8 @@ export function ParatypeExplore({ layer, patch }) {
   return (
     <LabeledControlSection variant="editor" label="Explore">
       <FieldPair size="sm"
-        first={<LabeledControl label="X axis"><Dropdown fused={false} className="min-w-0 flex-1" options={options} value={xKey} onChange={(v) => patch({ _xyX: v })} /></LabeledControl>}
-        second={<LabeledControl label="Y axis"><Dropdown fused={false} className="min-w-0 flex-1" options={options} value={yKey} onChange={(v) => patch({ _xyY: v })} /></LabeledControl>}
+        first={<LabeledControl label="X axis"><RailDropdown name="X axis" className="min-w-0 flex-1" options={options} value={xKey} onChange={(v) => patch({ _xyX: v })} /></LabeledControl>}
+        second={<LabeledControl label="Y axis"><RailDropdown name="Y axis" className="min-w-0 flex-1" options={options} value={yKey} onChange={(v) => patch({ _xyY: v })} /></LabeledControl>}
       />
       <XYPad
        
@@ -276,7 +277,7 @@ export function SweepStack({ sweeps, onChange }) {
   return (
     <>
       <LabeledControlSection variant="editor" label="Motion">
-        <ParamSelect value="" className="w-full" options={[{ value: '', label: 'Add motion…' }, ...SWEEP_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
+        <ParamSelect action value="" className="w-full" options={[{ value: '', label: 'Add motion…' }, ...SWEEP_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
           onChange={(name) => { const p = SWEEP_PRESETS.find((x) => x.name === name); if (p) add(p) }} />
         <Button tone="primary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
       </LabeledControlSection>

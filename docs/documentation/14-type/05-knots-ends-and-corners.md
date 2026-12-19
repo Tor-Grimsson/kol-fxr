@@ -79,7 +79,8 @@ A knot's `nib`, `end` and `join` are all keys of the same knot object, and all t
 ## Known limits
 
 - A letter drawn as an outline (after Expand stroke or the Node tool) has no knots, so none of this applies to it until Reset to spline or Reset to generated. See [[06-expanding-and-outlines|expanding and outlines]].
-- The Knot tool adds a knot but has no row or key to delete one.
+- A stroke letter edited on its points keeps the stroke widths it had then: the font's weight and contrast no longer move it, in Design or in Animate. Reset to generated gives it back.
+- Delete or Backspace removes the picked knots, one undo step. A line of two knots keeps both unless both are picked, which removes the line.
 
 ## Build notes
 

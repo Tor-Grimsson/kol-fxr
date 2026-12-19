@@ -2,7 +2,7 @@
 title: Labs
 type: guide
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: The Labs screen at #/labs, one generator or effect on a stage with a left rail that picks it and a right rail that tunes it; what is on screen, the keys, what it saves and how a file of it opens.
 tags:
@@ -79,7 +79,7 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 | Generative | the 12 types of [[05-hierarchy|the hierarchy]] and Generate (its styles, [[06-generate-styles|Generate styles and Line Swell]]) |
 | Vector | Distressor and Modulator |
 | Composition | Type and Kinetic (the kinetic type tree), and Para Type |
-| Randomiser | `#/randomiser`, the one row at the foot |
+| Randomiser | the Randomiser tab of the right rail, on the piece on the stage |
 
 A row opens the first page of its type, and the rail marks what is open. With an empty stage and no `?preset=` in the address, a desktop Labs opens on Flow; a phone does not.
 
@@ -91,12 +91,40 @@ Tabs depend on the layer:
 
 | Layer | Tabs |
 |---|---|
-| a loop or Generate or Para Type | Generate, Style, Animation |
+| a loop or Generate or Para Type | Generate, Style, Animation, Randomiser (Generate has no Style; Para Type has no Randomiser) |
 | a Line Swell loop | none: its board's own panel |
 | an effect on a photo | Effect, Motion |
 | a kinetic type | its own composer |
 
 On a loop, Generate holds Type, Category and Preset, each a stepper with the previous and next arrows, round the ends, labels beside (Preset with the info button; Kinetic's picker the same, plan 79 3.3), Look where there is one, Theme, Invert, Palette (relation, Roll, Color Modes), Rolls chips, Background, the Generate-tab params, and the randomise block: Type, Category, Preset, Settings, the scope buttons and Reset. Style holds the Style-tab params and Post-Processing (the canvas effects stacked on the frame, Add FX up to 8). Animation holds Modulation, Motion Frame and Form, Interaction (Drag, key C) or 3D (Orbit, key C and 3D zoom), the Animation params, camera params and pose slots. Details: [[02-engines-and-schema|Engines and schema]], [[03-scoped-randomise|Scoped randomise]], [[04-motion-and-look-presets|Motion and look presets]].
+
+### The Randomiser tab
+
+Its rolls stand in the rail, so nothing covers the picture being rolled. `#/randomiser` opens Labs on this tab.
+
+| Button | Does |
+|---|---|
+| Randomize all, and the gear beside it | Rolls everything that is switched on; the gear picks what that is |
+| Nine at once | The grid below; pressed again, Back to one |
+| Preset, Category, Type, Settings | As on the Generate tab |
+| One per group of settings, then the effects' | Rolls that group only |
+| Reset to defaults | Back to the preset |
+
+### Nine at once
+
+The piece stands in the middle of a grid with eight variations round it. Play moves all nine.
+
+| You do | You get |
+|---|---|
+| Press a variation | It becomes the piece, with exactly the settings it shows, and eight new ones are rolled round it |
+| Press the middle one, Escape or Back to one | The one piece again |
+| Undo | The piece before the pick |
+
+A variation is what the Settings roll gives: every setting moved a little (a Generate style is rolled within its look). The nine take turns within a time budget, so a heavy piece (reaction diffusion, the growing line, dense scanlines) moves its tiles slower and the screen stays quick.
+
+### Still pieces
+
+A preset that does not change over its loop says "still" in the "i" beside Preset. `src/loops/moves.check.mjs` draws the presets it can and fails on one that stands still with no mark.
 
 ## Keys
 
@@ -125,7 +153,7 @@ New motion on Home makes an empty Labs file and opens `#/labs`.
 
 ## Phone
 
-Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is not the phone's Generate screen: on a phone's first visit the app opens on the carousel (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
+Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is a tab of the rail here too. On a phone's first visit the app opens on the carousel (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
 
 ## History
 

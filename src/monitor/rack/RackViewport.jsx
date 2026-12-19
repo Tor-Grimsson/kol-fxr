@@ -13,6 +13,7 @@ import { useRack } from '../hooks/useRackContext.jsx'
 import { HP_PX } from '../modules/utility/eurorack'
 import PatchCableOverlay from '../modules/utility/PatchCableOverlay.jsx'
 import RackView from './RackView.jsx'
+import OutputCorner from './OutputCorner.jsx'
 import { useDotGrid, DOT_GRID_SIZE, DOT_GRID_IMAGE } from '../hooks/useDotGrid.js'
 import FpsChip from '../components/FpsChip.jsx'
 import { toggleTransport as toggleTransportOf } from '../hooks/transport.js'
@@ -26,7 +27,7 @@ const caseWidth = (hp) => hp * HP_PX + 52
 const MIN_ZOOM = 0.1
 const MAX_ZOOM = 2
 
-export default function RackViewport({ style, editMode: editModeOverride, viewLockedRef: viewLockedRefProp, snapPadding = 48, gridRef, onZoomChange, zoomSetterRef, cableVisibility = 'trans', cableLocked = false, onCableLocked }) {
+export default function RackViewport({ style, editMode: editModeOverride, viewLockedRef: viewLockedRefProp, snapPadding = 48, gridRef, onZoomChange, zoomSetterRef, cableVisibility = 'trans', cableLocked = false, onCableLocked, output = true }) {
   // The grid is the rack's SURFACE, not page chrome — it rides the same zoom and
   // pan the rack does. `zoom` scales the inner element and its `translate`, so the
   // visual pan is panOffset * zoom; the background matches by scaling its cell and
@@ -252,6 +253,14 @@ export default function RackViewport({ style, editMode: editModeOverride, viewLo
     }))
   })
 
+  /* the corner picture's press: the rack slides until that module is in the middle of the view */
+  const goTo = useCallback((id) => {
+    const outer = rackOuterRef.current, el = rackRef.current?.querySelector(`[data-module-id="${CSS.escape(id)}"]`)
+    if (!outer || !el) return
+    const r = el.getBoundingClientRect(), c = outer.getBoundingClientRect(), z = zoomRef.current
+    setPanOffset((p) => ({ x: p.x + (c.left + c.width / 2 - r.left - r.width / 2) / z, y: p.y + (c.top + c.height / 2 - r.top - r.height / 2) / z }))
+  }, [setPanOffset])
+
   // `gridRef`: a consumer may host the grid on a bigger box than this viewport
   // (Create paints it on the whole page — user, 2026-08-27: the dots are not
   // clipped, at all). Same cell, same offset, so it still rides zoom and pan.
@@ -297,6 +306,7 @@ export default function RackViewport({ style, editMode: editModeOverride, viewLo
           />
         </div>
 
+        {output && <OutputCorner rows={rack.rows} connections={routing.connections} rackRef={rackRef} onGo={goTo} />}
         <FpsChip show={showFps} />
 
       </div>

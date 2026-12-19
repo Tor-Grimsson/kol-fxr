@@ -9,7 +9,7 @@ import { SPACES } from '../editor/nav/spaces.js'
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8')
 const md = read('../../docs/documentation/00-overview/02-names-and-icons.md')
-const content = read('./content.js'), blocks = read('./Blocks.jsx')
+const content = read('./content.js'), page = read('./DocsPage.jsx')
 
 /* the blocks: a ### heading, then its body up to the next heading */
 const parts = md.split(/\n(?=#{2,3} )/).filter((b) => b.startsWith('### ')).map((b) => ({
@@ -37,7 +37,7 @@ for (const p of features) assert.ok(p.lingo >= 3, `${p.heading}: a lingo table o
 
 /* the reader: a feature fence is drawn by featureOf, which reads SPACES */
 assert.match(content, /import \{ SPACES \} from '\.\.\/editor\/nav\/spaces\.js'/, 'content.js reads SPACES')
-assert.match(blocks, /b\.lang === 'feature' \? <Feature/, 'Blocks draws a feature fence')
+assert.match(page, /featureOf=\{featureOf\}/, "the page hands KOL's reader featureOf, which draws a feature fence")
 
 /* every icon drawn is one your icons ship (a file of a set, or an alias of one), as IconLoader resolves it */
 const icons = new URL('../../node_modules/@kolkrabbi/kol-icons/src/', import.meta.url)

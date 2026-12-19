@@ -11,7 +11,8 @@ import { getAppSettings } from '../lib/appSettings'
  * An external store (not React context) so 60fps ticks re-render ONLY the
  * handful of bound-layer renderers, never the whole tree.
  */
-import { useSyncExternalStore } from 'react'
+import { createContext, useContext, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { createTransport } from '@kolkrabbi/kol-hardware/signal'
 import { anyLiveSourceActive } from './sources'
 import { frame, isRendering, renderId, rendered, beginRender, step, endRender, framesDrawn } from './clock'
@@ -149,10 +150,35 @@ function subscribe(cb)   { subs.add(cb); ensureRaf(); return () => subs.delete(c
 function subscribeNever() { return () => {} }
 function getVersion()    { return version }
 
+/* WHOSE TURN IT IS (plan 105 3.7). Under a TransportTurn the layers hear its ticks in place of the transport's, so Labs' grid of
+ * nine can draw its tiles in turns and never take more of a frame than it has. `takeTurns(n)`: `turns` is one context value per
+ * tile, `start()` follows the transport and returns the stop. Each tick draws tiles from where the last one left off until
+ * `budget` ms are gone, one at least; a render draws them all. */
+export const TransportTurn = createContext(null)
+export function takeTurns(n, budget = 14) {
+  const turns = Array.from({ length: n }, () => {
+    const subs = new Set()
+    let v = 0
+    return { subscribe: (f) => { subs.add(f); return () => subs.delete(f) }, getVersion: () => v, tick: () => { v++; subs.forEach((f) => f()) } }
+  })
+  let at = 0
+  const run = () => {
+    const t0 = performance.now()
+    for (let i = 0; i < n; i++) {
+      if (i && !isRendering() && performance.now() - t0 > budget) return
+      flushSync(turns[at].tick)
+      at = (at + 1) % n
+    }
+  }
+  return { turns, start: () => subscribe(run) }
+}
+
 /* Per-frame ctx for the resolver. enabled=false → stable no-op subscription
  * (never re-renders) so static layers are free. */
 export function useTransportCtx(enabled) {
-  useSyncExternalStore(enabled ? subscribe : subscribeNever, getVersion, getVersion)
+  const turn = useContext(TransportTurn)
+  const version = turn?.getVersion ?? getVersion
+  useSyncExternalStore(enabled ? (turn?.subscribe ?? subscribe) : subscribeNever, version, version)
   return transport.getCtx()
 }
 

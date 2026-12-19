@@ -1,13 +1,11 @@
 /**
  * Abstract group — reaction-diffusion (RDEngine) + multi-scale Turing
  * patterns (MSTPEngine) as 2d loops. Both are CPU sims: FREE-RUNNING and
- * non-scrubbing by design (labs parity) — the sim advances one step per
- * transport tick while playing and holds while paused. Sim state lives
+ * non-scrubbing by design (labs parity) — the sim advances with the
+ * transport while playing and holds while paused. Sim state lives
  * module-side keyed by layer id (the whole layer rides in as `p`), capped
  * LRU so deleted layers don't leak Float32Arrays.
- *
- * ponytail: sims step once per draw — playback speed follows the display
- * rate, not loopSeconds; per-loop step budgets if that ever matters.
+ * They step 60 times a second of the clock, whatever the screen or the export draws (clock.js `stepper`, plan 105 3.4).
  */
 import RDEngine from './RDEngine.js'
 import MSTPEngine from './MSTPEngine.js'
@@ -15,6 +13,8 @@ import { RD_VARIATIONS, RD_SEEDS, RD_PALETTES, variationById } from './models.js
 import { MSTP_PRESETS, MSTP_COLORS } from './mstp.js'
 import { hashSeed } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { simRoom } from '../lib/simRoom.js'
 
 /* A sim's pool key: its layer plus the transport's epoch, so stop, rewind and a render's start begin a fresh run, seeded
  * from the layer id (plan 75 1.1: the same file gives the same frames) */
@@ -34,7 +34,7 @@ function makePool(cap = 6) {
     }
     const made = create()
     pool.set(id, made)
-    if (pool.size > cap) {
+    if (pool.size > Math.max(cap, simRoom())) {
       const oldest = pool.keys().next().value
       pool.get(oldest).engine.dispose?.()
       pool.delete(oldest)
@@ -90,7 +90,7 @@ const rdLoop = {
       engine.seedN = hashSeed(p.id)
       engine.setVariation(v)
       engine.warmup(70)
-      return { engine, cfg: { variation: p.variation, palette: v.palette, seed: v.seed }, lastU: null }
+      return { engine, cfg: { variation: p.variation, palette: v.palette, seed: v.seed }, lastU: null, steps: stepper() }
     })
     const { engine, cfg } = s
     if (cfg.variation !== p.variation) {
@@ -109,7 +109,7 @@ const rdLoop = {
     engine.setParams(rp)
     /* u only advances while the transport plays — step exactly then, so the
      * sim pauses with the clock without importing editor code here. */
-    if (u !== s.lastU) { engine.step(); s.lastU = u }
+    s.steps(u !== s.lastU, () => engine.step()); s.lastU = u
     engine.render()
     engine._blit(ctx, w, h)
   },
@@ -153,7 +153,7 @@ const mstpLoop = {
       engine.setPreset(p.scalePreset || 'classic')
       engine.setColors(p.colors || 'candy')
       engine.warmup(40)
-      return { engine, cfg: { scalePreset: p.scalePreset, colors: p.colors }, lastU: null }
+      return { engine, cfg: { scalePreset: p.scalePreset, colors: p.colors }, lastU: null, steps: stepper() }
     })
     const { engine, cfg } = s
     if (cfg.scalePreset !== p.scalePreset) {
@@ -166,7 +166,7 @@ const mstpLoop = {
     engine.setColorMode(p.colorMode || 'palette')
     engine.setRelief(p.relief ?? 3)
     engine.setSpeed(p.speed ?? 1)
-    if (u !== s.lastU) { engine.step(); s.lastU = u }
+    s.steps(u !== s.lastU, () => engine.step()); s.lastU = u
     engine.render()
     engine._blit(ctx, w, h)
   },

@@ -1,5 +1,6 @@
 import { presetsInGroup, presetParams, isToolPreset } from '../../loops/registry'
 import { FILTERS } from '../../filters'
+import { carryPicture } from './picture.js'
 import { effectCategories, categoryOf, FX_RACK_GROUPS, rackGroupFilters, presetParamOf } from '../compose/inspectors/effectCategories'
 
 /**
@@ -18,6 +19,10 @@ export function presetPatch(preset, group) {
 }
 
 export function stepPreset(layer, dir, level = 'preset') {
+  const patch = steppedPatch(layer, dir, level)
+  return patch && carryPicture(layer, layer.type, patch)
+}
+function steppedPatch(layer, dir, level) {
   if (!layer?.loopGroup) return null
   const group = layer.loopGroup
   const presets = presetsInGroup(group)

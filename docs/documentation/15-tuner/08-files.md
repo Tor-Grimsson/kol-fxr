@@ -2,7 +2,7 @@
 title: The Tuner's files
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: "A tuned form as a library file of kind tune: what is stored, its cover, how it saves, and where it lists (Home's Tuner place, the Library's Tuner tab with its 24 examples)."
 tags:
@@ -48,7 +48,7 @@ The file is a library item in the `preset` slot, marked `mode: 'tune'`.
 | `intent`, `aspect`, `layers`, `palette` | `whole`, `3:2`, empty, none: the fields every file has, unused here |
 | `coverSvg` | The form's cover: its SVG on the 1200 by 800 board frame, in the settings' ink and ground |
 | `tune.mode` | `generate` or `modify`: the tab the form was left on |
-| `tune.settings` | The settings of that tab, all of them: System's 29 or the Tuner's 32 with the stamps ([[09-the-engine|the engine]]) |
+| `tune.settings` | The settings of that tab, all of them: System's 29 and the move's 3 (`moveTo`, `moveSeconds`, `moveLoop`), or the Tuner's 32 with the stamps ([[09-the-engine|the engine]]) |
 | `tune.amount` | The Tune effect's amount, 100 |
 | `tune.source` | Modify only: the file or the library mark the form is read from (a picture as a data address, an SVG's own text) |
 

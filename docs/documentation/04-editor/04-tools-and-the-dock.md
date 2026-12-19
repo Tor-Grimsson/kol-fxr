@@ -2,8 +2,8 @@
 title: Tools and the Dock
 type: reference
 status: active
-updated: 2026-12-03
-verified: 2026-11-29
+updated: 2026-12-17
+verified: 2026-12-17
 description: Every tool in the dock with its fold and its key, the two actions beside them, and the keys that act on the selection.
 tags:
   - project/kol-fxr
@@ -68,24 +68,30 @@ The tool list also holds `pattern`, which has no dock cell and no key. Keys appl
 | Group | Key | Does |
 |---|---|---|
 | Edit | `Cmd+Z`, `Cmd+Shift+Z` (`Cmd+Y`) | Undo, Redo |
-| Edit | `Cmd+D` | Duplicate selection |
-| Edit | `Cmd+A` | Select all layers that are neither hidden nor locked |
+| Edit | `Cmd+D` | Duplicate selection; after an Option drag, repeat its step |
+| Edit | `Cmd+A`, `Cmd+Shift+A` | Select the layers beside the selected one (with none, the page's outer ones), invert that selection |
 | Edit | `Backspace`, `Delete` | Delete selection |
 | Edit | `Cmd+F` | Find and replace in the left rail |
 | Selection | `Escape` | Deselect |
 | Selection | `Cmd+G`, `Cmd+Shift+G` | Group, Ungroup |
-| Selection | `Shift+A` | Add auto layout |
+| Selection | `Shift+A`, `Cmd+Option+G` | Add auto layout, Frame selection |
+| Selection | `Option` + `A`, `D`, `W`, `S`, `H`, `V` | Align left, right, top, bottom, horizontal centers, vertical centers |
 | Layer | `Cmd+Shift+L`, `Cmd+Shift+H` | Toggle lock, Toggle visibility |
 | Layer | `Shift+H`, `Shift+V` | Flip horizontal, Flip vertical |
 | Layer | `Cmd+Shift+O` | Convert to path (a boolean is flattened) |
+| Layer | `Cmd+E` | Flatten: several into one path, one shape into its path |
+| Layer | `Cmd+R` | Rename, in its Layers row |
 | Layer | arrows, `Shift` + arrows | Nudge 1 px, nudge 10 px |
 | Layer | `]`, `[`, `Cmd+]`, `Cmd+[` | Bring to front, Send to back, Bring forward, Send backward |
-| Layer | `Enter`, `Shift+Enter` | With a frame selected, select its layers; with a layer selected, select its frame |
+| Layer | `Enter`, `Shift+Enter` | Select the layers inside a frame, group or boolean; select the group or frame a layer is in. Enter on a text or a shape opens it |
+| Layer | `Tab`, `Shift+Tab` | Select the next layer, the previous one |
 | Layer | `1` to `9`, `0`, `00` | Opacity 10 to 90 %, 100 %, 0 % |
 | Color | `D`, `X`, `Shift+X`, `N` (or `/`) | Default fill and stroke, toggle focus between fill and stroke, swap, clear the focused paint |
 | Color | `I` | Eyedropper |
 | View | `G`, `Shift+R`, `W` | Grid, rulers, Preview mode |
 | View | `Cmd+=`, `Cmd+-`, `Cmd+0`, `Cmd+Alt+0`, `Cmd+Shift+0`, `Cmd+1` to `Cmd+4` | Zoom in, out, to fit, to width, to selection, 100, 200, 400, 800 % |
+| View | `Shift+1`, `Shift+2`, `Shift+0` | Zoom to fit, to selection, 100 % |
+| View | `Cmd+\`, `Cmd+/`, `Cmd+Shift+E` | Show or hide the UI, Search, Export |
 | View | `M` | Show or hide modulation dots; with two or more shapes selected it opens the Shape builder instead |
 | View | `S` or `?` | Shortcuts |
 

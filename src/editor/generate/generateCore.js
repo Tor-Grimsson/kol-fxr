@@ -7,10 +7,17 @@
 import { renderGenerate, schemaFor } from '../../generate/index.js'
 import { marksD } from '../../generate/geom.js'
 import { CANVAS_W } from '../compose/state'
+import { transport } from '../params/transport.js'
+import { movedAt } from '../../generate/motion.js'
+import { pictureSampler } from '../../generate/picture.js'
 
 export const ringCache = new Map()
 /* the image sampler a layer drew with last (image as field) — the export and Expand reuse it */
 export const imageSamplers = new Map()
+
+/* the picture it reads: the photo layer it names, as the canvas resolved it, else the piece's own (plan 104 1.1) */
+const imageOf = (layer) => (layer.fKind === 'image' || layer.gKind === 'image'
+  ? (layer.fImgLayer ? null : pictureSampler(layer.picture, layer, 0)) ?? imageSamplers.get(layer.id) ?? null : null)
 
 /* the params that change the picture — memo key; x / y / rotation / opacity do not */
 export function generateKey(layer) {
@@ -21,7 +28,9 @@ export function generateKey(layer) {
 /* FIT: the picture is drawn at the size the window previews it (the editor's canvas, square) and scaled into the layer's
    box keeping its proportions, centred: whole (`fit`) or covering it (`fill`, the box clips the rest). `actual`, and a
    layer from before the choice, draws at the box's own size. */
-export function generateMarks(layer, rings = ringCache.get(layer.id) ?? null, image = imageSamplers.get(layer.id) ?? null) {
+/* a style in motion is at the transport's moment, here and so on the canvas, in the export and in Expand (plan 104 3.3) */
+export function generateMarks(still, rings = ringCache.get(still.id) ?? null, image = imageOf(still)) {
+  const layer = movedAt(still, transport.getT())
   const w = layer.w ?? 0, h = layer.h ?? 0
   const fit = layer.genFit ?? 'actual'
   if (fit === 'actual' || w <= 0 || h <= 0) return renderGenerate(layer, w, h, { rings, image })

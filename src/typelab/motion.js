@@ -34,10 +34,19 @@ export function paramsAt(params, motion, t) {
   return out
 }
 
-/* key parameter `id` at t with value v: a key within 0.005 of t is replaced */
+/* the segment at t: the index of the key it leaves, the last segment past the end; -1 with under two keys */
+export const segmentAt = (keys, t) => (keys.length < 2 ? -1 : Math.max(0, Math.min(keys.length - 2, keys.findLastIndex((k) => k.t <= t))))
+
+/* track `id`'s easing over the segment at t (plan 105 2.3) */
+export const setEasing = (motion, id, t, easing) => ({
+  ...motion, tracks: motion.tracks.map((x) => { const i = segmentAt(x.keys, t); return x.id === id && i >= 0 ? { ...x, keys: x.keys.map((k, j) => (j === i ? { ...k, easing } : k)) } : x }),
+})
+
+/* key parameter `id` at t with value v: a key within 0.005 of t is replaced, its easing kept */
 export function setKey(motion, id, label, t, v) {
   const tr = motion.tracks.find((x) => x.id === id) || { id, label, keys: [] }
-  const keys = [...tr.keys.filter((k) => Math.abs(k.t - t) > 0.005), { t, v, easing: 'linear' }].sort((a, b) => a.t - b.t)
+  const at = tr.keys.find((k) => Math.abs(k.t - t) <= 0.005)
+  const keys = [...tr.keys.filter((k) => Math.abs(k.t - t) > 0.005), { t, v, easing: at?.easing ?? 'linear' }].sort((a, b) => a.t - b.t)
   return { ...motion, tracks: [...motion.tracks.filter((x) => x.id !== id), { ...tr, keys }] }
 }
 
@@ -63,6 +72,10 @@ if (globalThis.process?.argv[1]?.endsWith('motion.js')) {
   eq(paramsAt({ weight: 90, width: 1 }, m, 0.25).weight, 80, 'weight a quarter in')
   eq(paramsAt({ weight: 90, width: 1 }, m, 0.25).width, 1, 'an unkeyed parameter stays')
   eq(setKey(m, 'weight', 'weight', 1, 100).tracks[0].keys.length, 2, 'a key at the same t is replaced')
+  /* the six curves, a quarter in (halfway three of them meet) */
+  const quarter = { linear: 80, ease: 65, in: 50, out: 110, 'in-out': 60, hold: 40 }
+  for (const e of Object.keys(EASE)) eq(sample(setEasing(m, 'weight', 0.25, e).tracks[0].keys, 0.25), quarter[e], `${e} a quarter in`)
+  eq(sample(setKey(setEasing(m, 'weight', 0, 'hold'), 'weight', 'weight', 0, 50).tracks[0].keys, 0.5), 50, 'a key written again keeps its easing')
   if (timecode(4.4) !== '00:04:12') throw new Error(`timecode: ${timecode(4.4)}`)
   console.log('motion ok')
 }

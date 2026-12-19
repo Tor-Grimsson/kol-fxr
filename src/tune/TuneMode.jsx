@@ -106,7 +106,7 @@ export function TuneStage({ store, onCancel }) {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName ?? '') || t.isContentEditable
       /* an open menu (a Dropdown's) and a field being typed in take their own Escape first */
       if (e.key === 'Escape' && !typing && !document.querySelector('[data-kolbox-overlay]')) { e.preventDefault(); e.stopPropagation(); return onCancel() }
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.stopPropagation(); return store.undo() }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.stopPropagation(); return e.shiftKey ? store.redo() : store.undo() }
       if ((e.key === 'h' || e.key === 'H') && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) { e.preventDefault(); e.stopPropagation(); return store.togglePeek() }
       if (e.target?.closest?.('[data-tune-rail]')) return
       e.stopPropagation()

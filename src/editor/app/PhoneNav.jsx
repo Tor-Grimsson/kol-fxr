@@ -4,7 +4,7 @@ import { AppFloatNav } from '@kolkrabbi/kol-shell'
 import { PHONE_SPACES, SPACES, spaceWord } from '../nav/spaces.js'
 import { useMainMenuOf } from './chrome.js'
 import MenuMain, { appRows } from '../ui/MenuMain.jsx'
-import { useRailOpen, useStatusBar } from '../phone/phone.js'
+import { openRolls, useRailOpen, useStatusBar } from '../phone/phone.js'
 
 /* THE PHONE'S BOTTOM BAR (plan 63 2.1; the 48's phone kit, kol-shell 0.147.0): under 768, KOL's `AppFloatNav variant="phone"
    labels` with every place a phone opens (nav/spaces.js PHONE_SPACES) as its items: four in the bar, More lists the rest.
@@ -35,7 +35,7 @@ export default function PhoneNav({ path, shown }) {
   const withMenu = MENU_IN_MORE.has(shown)
   return (
     <>
-      <AppFloatNav variant="phone" labels currentPath={shown} onNavigate={(p) => { window.location.hash = `#${p}` }}
+      <AppFloatNav variant="phone" labels currentPath={shown} onNavigate={(p) => { if (p === '/randomiser') openRolls(); else window.location.hash = `#${p}` }}
         items={withMenu ? [...ITEMS, { id: 'main-menu', label: 'Main menu', icon: 'wave', onPress: () => setOpen(true) }] : ITEMS} />
       {withMenu && <>
         <span ref={at} aria-hidden className="pointer-events-none fixed bottom-[96px] left-4 size-0" />

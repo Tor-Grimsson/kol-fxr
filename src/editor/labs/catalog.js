@@ -36,6 +36,7 @@ export const GROUP_ICONS = {
   'fx:refraction': 'circle',
   'fx:fx-rack': 'target',
   'fx:pattern': 'ptrn-checker',
+  'fx:optic': 'dith-radial',
   'fx:other': 'more',
   'gen:Scanline': 'grid-horizontal',
   'gen:Pattern': 'ptrn-checker',
@@ -217,13 +218,7 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
           onSelect: () => pickRackGroup(g.id),
           active: layer?.fxGroup === g.id,
         }))
-        : cat.id === 'pattern'
-          ? PATTERN_PAGES.map((sub) => ({
-            label: sub,
-            onSelect: () => pickGenerative(presetsInSub('optic', sub)[0], 'optic'),
-            active: layer?.loopGroup === 'optic' && activePreset?.sub === sub,
-          }))
-          : cat.id === 'scanline'
+        : cat.id === 'scanline'
             ? SCANLINE_LOOKS.map((lk) => ({
               label: lk.label,
               onSelect: () => pickEffect('scanline', lk.patch),
@@ -236,6 +231,18 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
               active: !layer?.fxGroup && activeFilterId === f.id,
             })),
     })),
+    /* the four optic generators have a row of their own: under the Dither row its first leaf, a moiré, opened in place of
+       the dither (plan 105 3.5) */
+    {
+      id: 'fx:optic',
+      label: 'Optic',
+      icon: GROUP_ICONS['fx:optic'],
+      pages: PATTERN_PAGES.map((sub) => ({
+        label: sub,
+        onSelect: () => pickGenerative(presetsInSub('optic', sub)[0], 'optic'),
+        active: layer?.loopGroup === 'optic' && activePreset?.sub === sub,
+      })),
+    },
 
     { id: 'sec:generative', label: 'Generative' },
     ...GENERATIVE_TREE.map((entry) => ({

@@ -108,7 +108,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       /* a path being drawn ends open on Escape or Enter (plan 83), as Glyphs ends it */
       if (e.key === 'Escape') { if (pen?.length >= 2) commit(addContour(contours, openPath(pen))); setPen(null); setSel([]); return }
       if (e.key === 'Enter' && pen?.length >= 2) { e.preventDefault(); commit(addContour(contours, openPath(pen))); setPen(null); return }
-      if ((e.key === 'Backspace' || e.key === 'Delete') && sel.length) { e.preventDefault(); commit(deleteNodes(contours, sel)); setSel([]); return }
+      if ((e.key === 'Backspace' || e.key === 'Delete') && sel.length) { e.preventDefault(); const next = deleteNodes(contours, sel, kind === 'stroke'); if (next.flat().length < contours.flat().length) { commit(next); setSel([]) } return }
       const step = e.shiftKey ? 10 : 1
       const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]
       if (d && sel.length) { e.preventDefault(); commit(moveNodes(contours, sel, d[0], d[1])) }
@@ -312,7 +312,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
     { id: 'reverse', label: 'Reverse Contour', run: () => reverseContour(contours, menu.c) },
     { id: 'smooth', label: menuNode.smooth ? 'Make Corner' : 'Make Smooth', run: () => (menuNode.hin && menuNode.hout ? setSmooth({ contours }, menu.c, menu.n, !menuNode.smooth).contours : convertNode(contours, menu.c, menu.n)) },
     menuOpen ? { id: 'close', label: 'Close Contour', run: () => closePath(contours, menu.c) } : { id: 'open', label: 'Open Contour Here', run: () => openAt(contours, menu.c, menu.n) },
-    { id: 'delete', label: 'Delete Node', run: () => deleteNodes(contours, [key(menu.c, menu.n)]) },
+    { id: 'delete', label: 'Delete Node', run: () => deleteNodes(contours, [key(menu.c, menu.n)], kind === 'stroke') },
   ] : []
   const runRow = (row) => {
     const r = menuRows.find((x) => x.id === row.id)

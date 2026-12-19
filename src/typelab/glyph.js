@@ -46,10 +46,14 @@ export function openD(c) {
   return d
 }
 
-/* delete the selected nodes; a contour left with fewer than 2 nodes goes, an open one stays open */
-export function deleteNodes(contours, sel) {
+/* delete the selected nodes; a contour left with fewer than 2 nodes goes, an open one stays open; a stroke letter's centre line
+   (`line`) never stands under two: the delete that would leave it one knot takes none (plan 105 2.5) */
+export function deleteNodes(contours, sel, line = false) {
   const gone = new Set(sel)
-  return clone(contours).map((c, ci) => withOpen(c.filter((_, ni) => !gone.has(key(ci, ni))), isOpen(c))).filter((c) => c.length >= 2)
+  return clone(contours).map((c, ci) => {
+    const left = c.filter((_, ni) => !gone.has(key(ci, ni)))
+    return line && left.length === 1 ? c : withOpen(left, isOpen(c))
+  }).filter((c) => c.length >= 2)
 }
 
 /* the selected nodes scaled from box `a` to box `b` ({ x0, y0, x1, y1 }), their handles with them (the selection box's

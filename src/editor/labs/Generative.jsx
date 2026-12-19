@@ -8,11 +8,15 @@ import {
 } from './engine.js'
 import { AboutButton, CommitInput, InputList, ModulateList, ModulationList, OffOn, ParamList, ParamSelect, RollScopes } from './Params.jsx'
 import { StackCards } from './Effect.jsx'
+import Rolls, { useChainRolls } from './Rolls.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
 import { useEffect, useState } from 'react'
-import { setPhoneRoll, usePhone } from '../phone/phone.js'
-import { Button, ButtonGroup, Dropdown, DropdownStepper, LabeledControl, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
+import { ROLLS_TAB, setPhoneRoll, usePhone } from '../phone/phone.js'
+import { TouchRows } from '../phone/PhoneParts.jsx'
+import RailDropdown from '../phone/RailDropdown.jsx'
+import { computePresetRoll } from '../params/rolls.jsx'
+import { Button, ButtonGroup, DropdownStepper, LabeledControl, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
 /* The generator's settings (the package's GenerativeSurface, LoopPicker and LoopFields), as
@@ -33,6 +37,8 @@ export function generativeTitle(layer, tree) {
 /* Type, Category, Preset: the picking stack */
 function Picker({ layer, tree = PICKER_TREE }) {
   const { updateLayer } = useComposeState()
+  /* on a desk the label stands over its row: beside it the two arrows left a name 36 to 68 wide, Preset's unread (plan 105 3.8) */
+  const phone = usePhone()
   const group = layer.loopGroup ?? 'shape'
   const parent = tree.find((t) => t.groups.includes(group)) ?? null
   const presets = presetsInGroup(group)
@@ -56,7 +62,7 @@ function Picker({ layer, tree = PICKER_TREE }) {
   return (
     <>
       {(tree.length > 1 || !parent) && (
-        <LabeledControl horizontal label="Type">
+        <LabeledControl horizontal={phone || !parent} label="Type">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {parent
               ? (
@@ -67,20 +73,24 @@ function Picker({ layer, tree = PICKER_TREE }) {
               )
               : <span className="text-label text-oq-64">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
             {parent && parent.groups.length > 1 && (
-              <Dropdown fused={false} className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
+              <RailDropdown name="group" className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
             )}
           </div>
         </LabeledControl>
       )}
       {subs.length > 1 && (
-        <LabeledControl horizontal label="Category">
-          <DropdownStepper fused={false} value={sub} options={subs} onChange={toSub} onStep={(d) => toSub(next(subs, sub, d))} prevLabel="Previous category" nextLabel="Next category" />
+        <LabeledControl horizontal={phone} label="Category">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <DropdownStepper fused={false} value={sub} options={subs} onChange={toSub} onStep={(d) => toSub(next(subs, sub, d))} prevLabel="Previous category" nextLabel="Next category" />
+          </div>
         </LabeledControl>
       )}
-      <LabeledControl horizontal label={mixedLabel('Preset', mixedPreset)}>
+      <LabeledControl horizontal={phone} label={mixedLabel('Preset', mixedPreset)}>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
         <DropdownStepper fused={false} value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
           onStep={step} prevLabel="Previous preset (H)" nextLabel="Next preset (L)" />
-        <AboutButton about={aboutOf(loopById(layer.loopId), false)} />
+        <AboutButton about={aboutOf(loopById(layer.loopId), false)} still={!!current?.still} />
+        </div>
       </LabeledControl>
     </>
   )
@@ -90,7 +100,7 @@ function Picker({ layer, tree = PICKER_TREE }) {
    editor: the body sits in the editor's rail, on one layer of many, as the real Parameters tab's LoopFields does: the
    R and Shift+R keys stay the editor's (R is its Rectangle tool) and Reset returns the params to their defaults on this
    layer, never Labs' one-layer swap, which would drop every other layer. */
-export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false }) {
+export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false, grid }) {
   const { updateLayer, palette } = useComposeState()
   const { setOnly } = useLabsLayer()
   const edit = useLayerEdit(layer.id, { history: 'coalesce' })
@@ -185,6 +195,27 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   useEffect(() => { setPhoneRoll(phoneRolls) })
   useEffect(() => () => setPhoneRoll(null), [])
 
+  /* the Randomiser's tab (Rolls.jsx) */
+  const chainRolls = useChainRolls(layer)
+  if (tab === ROLLS_TAB) {
+    const level = (lvl, label) => canRandomLevel(layer, lvl, RANDOM_GROUPS) && { label, run: () => rollLevel(lvl) }
+    const shuffle = () => { const patch = computePresetRoll(layer, seed.take()); if (patch) updateLayer(layer.id, patch) }
+    return (
+      <>
+        <Rolls grid={grid}
+          all={() => updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), seed.take(), { withFilters: true }))}
+          onScopes={() => setScopesOpen(true)}
+          groups={[
+            { rows: [{ label: 'Preset', run: shuffle }, level('category', 'Category'), level('type', 'Type'), { label: 'Settings', run: rollSettings }].filter(Boolean) },
+            { label: 'Settings', rows: scopes.map((sc) => ({ label: sc.label ?? sc.id, run: () => roll(sc.params, sc) })) },
+            ...chainRolls,
+            { rows: [{ label: 'Reset to defaults', run: reset }] },
+          ]} />
+        <ModalRollScopes open={scopesOpen} onClose={() => setScopesOpen(false)} schema={schema} layer={layer} />
+      </>
+    )
+  }
+
   if (tab === 'generate') {
     return (
       <>
@@ -194,20 +225,21 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         <LabeledControlSection variant="editor">
           {looks && (
             <LabeledControl horizontal label={mixedLabel('Look', mixedLook)}>
-              <Dropdown fused={false} className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
+              <RailDropdown name="look" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
             </LabeledControl>
           )}
           <LabeledControl horizontal label={mixedLabel('Theme', mixedTheme)}>
-            <Dropdown fused={false} className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
+            <RailDropdown name="theme" className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
           </LabeledControl>
           <LabeledControl horizontal label={mixedLabel('Invert', mixedInvert)}>
             <OffOn on={invert} onChange={(v) => updateLayer(layer.id, { ...themeParams(layer, schema, themeId, v), themeInvert: v })} />
           </LabeledControl>
           {colorParams.length > 0 && (
             <LabeledControl label="Palette">
-              <Dropdown fused={false} className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
+              <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
               <Button tone="primary" onClick={() => rollColors()}>Roll</Button>
-              <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>
+              {/* Color Modes is a desk window (plan 103 3.4) */}
+              {!phone && <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>}
             </LabeledControl>
           )}
           {colorParams.length > 1 && (
@@ -300,14 +332,15 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   /* animation */
   return (
     <>
+      {phone && !editor && <TouchRows layer={layer} setProp={setProp} />}
       <InputList schema={schema} layer={layer} setProp={setProp} inputs={loop?.inputs} />
       {tables && (
         <LabeledControlSection variant="editor" label="Motion">
           <LabeledControl horizontal label="Frame">
-            <Dropdown fused={false} className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
+            <RailDropdown name="frame" className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
           </LabeledControl>
           <LabeledControl horizontal label="Form">
-            <Dropdown fused={false} className="min-w-0 flex-1" value={layer._formPreset ?? 'custom'} options={motionOpts(tables.form, layer._formPreset)} onChange={(id) => edit.patch({ _formPreset: id, ...(tables.form.find((x) => x.id === id)?.params ?? {}) })} />
+            <RailDropdown name="form" className="min-w-0 flex-1" value={layer._formPreset ?? 'custom'} options={motionOpts(tables.form, layer._formPreset)} onChange={(id) => edit.patch({ _formPreset: id, ...(tables.form.find((x) => x.id === id)?.params ?? {}) })} />
           </LabeledControl>
         </LabeledControlSection>
       )}
@@ -343,7 +376,7 @@ function PostList({ layer, edit }) {
     <LabeledControlSection variant="editor" label="Post-Processing">
       <StackCards chain={chain} from={0} layer={layer} hostView={layer} toggleFilter={toggleFilter} removeFilter={removeFilter} setStagePropAt={setStagePropAt} palette={palette} />
       {chain.length < MAX_FILTERS && (
-        <ParamSelect value="" options={[{ value: '', label: 'Add FX…' }, ...GEN_POST.map((f) => ({ value: f.id, label: f.label ?? f.id }))]} onChange={(id) => { if (id) addFilter(layer.id, id) }} />
+        <ParamSelect action value="" options={[{ value: '', label: 'Add FX…' }, ...GEN_POST.map((f) => ({ value: f.id, label: f.label ?? f.id }))]} onChange={(id) => { if (id) addFilter(layer.id, id) }} />
       )}
     </LabeledControlSection>
   )

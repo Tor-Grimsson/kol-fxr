@@ -56,6 +56,8 @@ export const useHasRoll = () => useSyncExternalStore(subscribe, () => !!roll)
 const opaque = (c) => c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)
 function paintStatusBar() {
   let el = document.elementFromPoint(window.innerWidth / 2, 1)
+  /* a picture moved under the clear top bar is not the page (plan 103 1.2): the stage's own ground is */
+  el = el?.closest('[data-stage]') ?? el
   while (el && !opaque(getComputedStyle(el).backgroundColor)) el = el.parentElement
   const c = el ? getComputedStyle(el).backgroundColor : getComputedStyle(document.body).backgroundColor
   /* any CSS colour to #rrggbb through a 1px canvas: Safari's theme-color reads hex, not color(srgb …) */
@@ -74,3 +76,20 @@ export function useStatusBar(route) {
     return () => { cancelAnimationFrame(raf); clearTimeout(late); mo.disconnect() }
   }, [route])
 }
+
+/* THE ROLLS' DOOR (plan 103 4.1, plan 105 3.6): the Randomiser is a tab in Labs' rail, on a phone and on a desk. The address, the bar's More and Labs'
+   own More ask for it here; Labs shows the tab, or takes the ask when it opens. */
+export const ROLLS_TAB = 'rolls'
+const ROLLS_EVENT = 'fxr:phone-rolls'
+let asked = false
+export function openRolls({ replace = false } = {}) {
+  if (restOf('labs') === 'min') setRest('labs', 'half')
+  if (/^#\/labs\b/.test(window.location.hash)) { window.dispatchEvent(new CustomEvent(ROLLS_EVENT)); return }
+  asked = true
+  if (replace) window.location.replace('#/labs')
+  else window.location.hash = '#/labs'
+}
+export const takeRolls = () => { const was = asked; asked = false; return was }
+export const onRolls = (fn) => { window.addEventListener(ROLLS_EVENT, fn); return () => window.removeEventListener(ROLLS_EVENT, fn) }
+/* a saved Randomiser file and the Effects door keep the Randomiser's own screen: a file saves back as its own kind */
+export const rollsInLabs = () => { const q = new URLSearchParams(window.location.search); return !q.get('open') && !q.get('start') }

@@ -30,7 +30,7 @@ export default function DevType() {
     return () => cancelAnimationFrame(raf)
   }, [playing])
   const params = playing ? paramsAt(project.params, CLIP, t) : project.params
-  const layout = useMemo(() => layoutText(project.text, params, project.locks, project.overrides), [project, params])
+  const layout = useMemo(() => layoutText(project.text, params, project.locks, project.overrides, project.own, project.kern), [project, params])
   const setParam = (k, v) => setProject((p) => ({ ...p, params: { ...p.params, [k]: v } }))
   return (
     <div className="flex h-full min-h-0" data-dev-type>

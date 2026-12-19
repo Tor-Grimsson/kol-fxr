@@ -12,6 +12,8 @@ const { VP_PARAMS, TIME_PARAMS } = await load('../lib/viewport.js')
 const bad = []
 const seen = new WeakSet()
 const check = (owner, p) => {
+  /* a range with no default draws NaN: three Spikes presets stood still for it (plan 105 3.1) */
+  if (p?.type === 'range' && typeof p.default !== 'number') bad.push(`${owner}.${p.key}: no default`)
   if (!p || p.type !== 'range' || seen.has(p) || typeof p.default !== 'number' || p.min == null || p.max == null) return
   seen.add(p)
   if (!p.label || p.unlabeled) bad.push(`${owner}.${p.key}: no label (renders its key)`)

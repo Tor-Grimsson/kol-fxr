@@ -27,13 +27,13 @@ export const PARATYPE_PRESETS = [
     label: g,
     loop: 'paratype-glyph',
     params: { glyph: g },
-    sub: 'Glyphs',
+    sub: 'Glyphs', still: true,
   })),
   ...STYLES.map(([label, params]) => ({
     id: `paratype-style-${label.toLowerCase()}`,
     label,
     loop: 'paratype-glyph',
     params: { glyph: 'o', ...params },
-    sub: 'Styles',
+    sub: 'Styles', still: true,
   })),
 ]

@@ -106,18 +106,22 @@ export function createTuneStore() {
   const start = (s) => { state = s; emit() }
   /* UNDO (plan 73 4.1): the settings (Generate's and Modify's) before a change, one step per change; changes within
      a moment of each other (a slider or a handle being dragged) are one step, and `step` starts a new one (Reset) */
-  let past = [], lastAt = 0
+  let past = [], ahead = [], lastAt = 0
   const set = (patch, { step = false } = {}) => {
     if (!state) return
     const next = { ...state, ...(typeof patch === 'function' ? patch(state) : patch), dirty: true }
     if (next.gen !== state.gen || next.mod !== state.mod) {
       const now = Date.now()
       if (step || now - lastAt > 600) past = [...past.slice(-99), { gen: state.gen, mod: state.mod }]
+      ahead = []
       lastAt = step ? 0 : now
     }
     state = next; emit()
   }
-  const undo = () => { const was = past.at(-1); if (!state || !was) return; past = past.slice(0, -1); lastAt = 0; state = { ...state, ...was, dirty: true }; emit() }
+/* a step from one pile to the other (redo: plan 105 1.2); a new change empties what was ahead */
+  const step = (from, to) => { const was = from.pop(); if (!state || !was) return; to.push({ gen: state.gen, mod: state.mod }); lastAt = 0; state = { ...state, ...was, dirty: true }; emit() }
+  const undo = () => step(past, ahead)
+  const redo = () => step(ahead, past)
   /* open a visit: `mode` and `settings` where it was left (or the boards' starts), `form` the outline given in,
      `source` Modify's (a kept file is read back into its image; anything else is the form given in). `owner` is the
      caller's own, carried untouched (the Editor keeps its layer there) */
@@ -130,12 +134,12 @@ export function createTuneStore() {
       /* a library mark (plan 73 4.2) carries its own SVG: read at once */
       source, img: source?.kind === 'library' ? libraryImage(source) : formImage(form),
     }
-    past = []; lastAt = 0
+    past = []; ahead = []; lastAt = 0
     start(visit)
     if (source?.kind === 'file') imageOf(source, (img) => { if (state?.owner === owner && state.source === source) start({ ...state, img }) })
   }
   return {
-    get, set, start, open, undo,
+    get, set, start, open, undo, redo,
     /* Reset: every setting of the tab on screen back to its start, one step */
     reset: () => state && set((t) => (t.tab === 'modify' ? { mod: { ...TUNER_START, svgByPart: t.mod.svgByPart } } : { gen: { ...SYSTEM_START } }), { step: true }),
     end: () => start(null),

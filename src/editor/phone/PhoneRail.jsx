@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useScrub } from './scrub.js'
 import { BAR_CLEAR, setRailOpen, setRest, useRest } from './phone.js'
 
 /* THE PHONE'S ONE RAIL (plan 102 3.1): over the stage, never beside it, so the picture never moves when the rail does.
@@ -8,16 +9,18 @@ import { BAR_CLEAR, setRailOpen, setRest, useRest } from './phone.js'
    While a slider in the settings is dragged, everything but that slider's row fades away so the whole picture shows
    (3.7). The rest is kept per screen (phone.js).
    screen: the key the rest is kept under. head: the head row's controls. tabs: the tab row (half and full only).
-   catalog: when set, the body is the catalog and the rail is full. */
+   catalog: when set, the body is the catalog and the rail is full; a swipe down on the handle, the head row or the
+   catalog's own head closes it, from any scroll, and on the list from its top (onCloseCatalog, plan 103 2.1). */
 const HANDLE = 20
 const HEAD = 52
 const MIN = HANDLE + HEAD
 const FLING = 0.6 /* px per ms */
+const CLOSE = 48 /* px down that closes the catalog */
 
 const topEdge = () => document.querySelector('[data-phone-top]')?.getBoundingClientRect().bottom ?? 64
 const heightOf = (rest) => (rest === 'min' ? MIN + BAR_CLEAR : rest === 'half' ? Math.round(window.innerHeight * 0.45) : Math.round(window.innerHeight - topEdge()))
 
-export default function PhoneRail({ screen, head, tabs, catalog = null, children }) {
+export default function PhoneRail({ screen, head, tabs, catalog = null, onCloseCatalog, children }) {
   const stored = useRest(screen)
   const rest = catalog ? 'full' : stored
   const [drag, setDrag] = useState(null) /* live height while dragged */
@@ -34,6 +37,7 @@ export default function PhoneRail({ screen, head, tabs, catalog = null, children
   }, [])
 
   const settle = (h, v) => {
+    if (catalog) { if (v > FLING || heightOf('full') - h > CLOSE) onCloseCatalog?.(); return }
     const order = ['min', 'half', 'full']
     if (Math.abs(v) > FLING) { setRest(screen, v < 0 ? 'full' : 'min'); return }
     const near = order.map((r) => [r, Math.abs(heightOf(r) - h)]).sort((a, b) => a[1] - b[1])[0][0]
@@ -69,13 +73,19 @@ export default function PhoneRail({ screen, head, tabs, catalog = null, children
     onPointerCancel: () => { d.current = null; setDrag(null) },
   }
 
+  /* one slider in focus: everything else in the rail fades while it is dragged (scrub.js) */
+  const scrub = useScrub(ref)
+  const scrubbing = scrub.active
+
   /* a swipe down on the settings at their top lowers the rail, as the handle does */
   useLayoutEffect(() => {
     const el = bodyRef.current
     if (!el) return undefined
     let s = null
-    const ts = (e) => { s = el.scrollTop <= 0 ? { y: e.touches[0].clientY, on: false } : null }
+    const ts = (e) => { s = el.scrollTop <= 0 || e.target.closest?.('[data-catalog-head]') ? { y: e.touches[0].clientY, on: false } : null }
     const tm = (e) => {
+      /* a slider holds the finger: nothing scrolls and the rail stays */
+      if (scrubbing()) { e.preventDefault(); s = null; return }
       if (!s) return
       const y = e.touches[0].clientY
       if (!s.on && y - s.y > 8) { s.on = true; start(e, s.y) }
@@ -89,24 +99,7 @@ export default function PhoneRail({ screen, head, tabs, catalog = null, children
     return () => { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', te); el.removeEventListener('touchcancel', te) }
   }, [rest, catalog]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* one slider in focus: everything else in the rail fades while it is dragged */
-  const [focus, setFocus] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-    let row = null
-    const down = (e) => {
-      if (!e.target.matches?.('input[type=range]')) return
-      row = e.target.closest('[data-labeled-control]') ?? e.target.parentElement
-      row.setAttribute('data-phone-focus', '')
-      setFocus(true)
-    }
-    const up = () => { row?.removeAttribute('data-phone-focus'); row = null; setFocus(false) }
-    el.addEventListener('pointerdown', down, true)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-    return () => { el.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up) }
-  }, [])
+  const focus = scrub.on
 
   const shown = drag != null || rest !== 'min'
   const height = drag ?? heightOf(rest)

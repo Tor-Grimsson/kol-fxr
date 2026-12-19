@@ -4,7 +4,7 @@ type: guide
 status: active
 updated: 2026-12-17
 verified: 2026-12-17
-description: Morph and the Randomiser on a phone since plan 102. Morph runs on Labs' phone layout with its timeline in the rail; the Randomiser keeps its own panel, with the picture held in place and the bar gone while it is live.
+description: Morph and the Randomiser on a phone since plans 102 and 103. Morph runs on Labs' phone layout with its timeline in the rail; the Randomiser is a tab in Labs, and its own screen stays for a saved Randomiser file and the Effects door.
 tags:
   - project/kol-fxr
   - editor/mobile
@@ -36,11 +36,11 @@ Morph has Labs' phone layout ([[02-making-in-labs|Making in Labs]]): the picture
 | Timeline tab | The timeline, without its own Play and Loop (the head's) |
 | A step pressed | The rail edits that step: its name at the top, Generate, Style and Animation as tabs |
 
-On a phone the rail has no Type, Category or Preset rows: the name and its catalog do that.
+On a phone the rail has no Type, Category or Preset rows: the name and its catalog do that. The catalog closes with Done or a swipe down, as in Labs.
 
 ## The Randomiser
 
-The Randomiser keeps its own flow and panel (Generate or Effects, then a generator, then the live panel with Generate, Effects, Transport and Output). On a phone:
+On a phone, as on a desk, the Randomiser is a tab in Labs' rail ([[02-making-in-labs|Making in Labs]]): its address, the bar's More and the rows in Labs' and Morph's More open Labs there. A saved Randomiser file and the Effects door (an address with `open` or `start`) still open its own screen, with its own flow and panel (Generate or Effects, then a generator, then the live panel with Generate, Effects, Transport and Output):
 
 | You do | You get |
 |---|---|

@@ -25,7 +25,7 @@ related:
 
 # Getting around
 
-The bottom bar is the way between places: **Home, File, Labs, Morph, More**. More holds Randomiser, Write and Settings. The bar floats over the foot of every screen but the Editor and the Output. On Labs and Morph it shows only while the rail is at its bottom rest, and on the Randomiser only before it goes live.
+The bottom bar is the way between places: **Home, File, Labs, Morph, More**. More holds Randomiser, Write and Settings. The bar floats over the foot of every screen but the Editor and the Output. On Labs and Morph it shows only while the rail is at its bottom rest, and on the Randomiser's own screen only before it goes live. More's Randomiser opens Labs on its Randomiser tab (plan 103).
 
 ## Open a file from Recents
 

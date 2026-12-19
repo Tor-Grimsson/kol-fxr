@@ -48,7 +48,7 @@ The corners between pieces can be kept sharp or eased by an arc taken from the s
 
 ## Panels, simple and advanced
 
-The panel has two sizes, set by the `advanced` switch at its foot (it starts off).
+The panel has two sizes, set by the Advanced switch at its foot (it starts off). The rows are named in plain words, as Generate's are ([[02-system|System]]); `corner` is Corner style.
 
 | Panel | Rows | Which |
 |---|---|---|

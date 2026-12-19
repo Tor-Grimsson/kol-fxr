@@ -2,7 +2,7 @@
 title: The export pipeline
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: How a click becomes a file: regions, the SVG that build.js writes for each, how that SVG becomes a PNG, JPG or PDF, how a video is rendered frame by frame through one render() into a sink, and the older single-file path in useComposeFile.js.
 tags:
@@ -132,7 +132,7 @@ A still and a video both run inside `atFullRes`, which lifts Settings, Preview r
 5. `sink.write(canvas, index)` is awaited. The canvas is the same object every frame and is redrawn once `write` resolves, so a sink reads it before it returns.
 6. `sink.close()` after the last frame; what it returns goes into the result. A cancel or an error calls `sink.abort()` instead. Cancelling is an `AbortSignal` and stops within a frame.
 
-The browser's sink is `webmSink()`: VP9 in a WebM held in memory by Mediabunny, bitrate `w × h × fps × 0.1`, resolving to `{ name, blob }`. The Mac app hands `render()` its own sink that writes to disk ([[../../operations/06-the-mac-app/INDEX|the Mac app]]).
+The browser's sink is `webmSink()`: VP9 in a WebM held in memory by Mediabunny, bitrate `w × h × fps × 0.1`, resolving to `{ name, blob }`. `mp4Sink()` is the same sink writing H.264 in an MP4, for the clips of Type and the Tuner. The Mac app hands `render()` its own sink that writes to disk ([[../../operations/06-the-mac-app/INDEX|the Mac app]]).
 
 The Output window's **Export loop (webm)** goes through the same `render()` (`bakeLoop` in `WindowBaking.jsx`): the active frame, one loop at 30 fps, no warm up, no cancel, writing `<frame name>.webm` (`@2x` or `@3x` after it at that scale; plan 77 1.21).
 

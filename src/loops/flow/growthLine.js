@@ -1,5 +1,7 @@
 import { mulberry32 } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { simBank } from '../lib/simRoom.js'
 import { Growth, densityFrom, SIM_W, waveAt, playedClock } from '../growth/engine.js'
 
 // Growing line (plan 43 § 4.1) — one closed line grows from a blob and fills a built-in image, tighter where it is
@@ -7,7 +9,7 @@ import { Growth, densityFrom, SIM_W, waveAt, playedClock } from '../growth/engin
 // have to upload an image to view the effect"*); the same engine takes a photo as Effects › Growing line.
 //
 // ⚠ NON-SCRUBBING, like Reaction diffusion: the frame is the growth's history, not a function of u. The sim advances
-// `speed` steps per draw while it plays; Image, Text, Variation, the frame's aspect or a transport stop/rewind restart it.
+// `speed` steps 60 times a second while it plays; Image, Text, Variation, the frame's aspect or a transport stop/rewind restart it.
 
 export const GROWTH_SOURCES = [
   { value: 'type', label: 'Type' },
@@ -101,7 +103,12 @@ const pointerIn = (p) => {
   return { x: ptrSm.x, y: ptrSm.y, down: !!st.down }
 }
 
-let waveClock = playedClock()   /* restarts with the sim (plan 75 1.1) */
+let waveClock = playedClock(), steps = stepper()   /* restart with the sim (plan 75 1.1) */
+/* one line per layer */
+const own = simBank(() => ({ sim, simKey, waveClock, steps, ptrSm }), (s) => {
+  sim = s?.sim ?? null; simKey = s?.simKey ?? ''; ptrSm = s?.ptrSm ?? null
+  waveClock = s?.waveClock ?? playedClock(); steps = s?.steps ?? stepper()
+})
 
 export default {
   id: 'flow-growth',
@@ -133,6 +140,7 @@ export default {
     { key: 'interact', label: 'Strength', type: 'range', min: 0, max: 3, step: 0.1, default: 1, noRandom: true, section: 'Interaction', when: (l) => l.mouse !== false || l.click !== false },
   ],
   draw(ctx, u, w, h, p) {
+    own(p.id)
     const aspect = w / h
     const vector = p.source === 'logo' || p.source === 'svg'
     const shape = vector ? vectorFor(p, aspect) : sourceCanvas(p.source, p.text, aspect)
@@ -143,6 +151,7 @@ export default {
       sim.seed()
       simKey = key
       waveClock = playedClock()
+      steps = stepper()
       if (import.meta.env?.DEV) globalThis.__fxrGrowth = sim /* dev only: read `hot` · `full` from the console */
     }
     /* THE LINE SETTLES (plan 45 W1, Home's engine since 2026-10-31): a node goes still as its heat fades, so a grown line
@@ -152,13 +161,14 @@ export default {
     if (playing) {
       const ptr = pointerIn(p)
       if (ptr && (ptr.down ? p.click !== false : p.mouse !== false)) sim.poke(ptr.x, ptr.y, ptr.down, p.interact ?? 1)
-      if (!sim.full || sim.hot > 0) for (let i = 0; i < Math.round(p.speed); i++) sim.step()
+      steps(!sim.full || sim.hot > 0, () => { for (let i = 0; i < Math.round(p.speed); i++) sim.step() })
     }
     const t = waveClock(playing)
     sim.draw(ctx, w, h, { ink: p.ink, paper: p.paper, width: p.weight * Math.min(w, h) / 900, wave: p.wave !== false ? waveAt(t) : null })
   },
   /* vector export (build.js): the paper and the one path, in layer units */
   svg(w, h, p) {
+    own(p.id)
     if (!sim) return ''
     return `<rect width="${w}" height="${h}" fill="${p.paper}"/><path d="${sim.pathD(w, h)}" fill="none" stroke="${p.ink}" stroke-width="${(p.weight * Math.min(w, h) / 900).toFixed(3)}" stroke-linejoin="round"/>`
   },

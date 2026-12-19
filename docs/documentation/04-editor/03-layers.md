@@ -2,8 +2,8 @@
 title: Layers and Layer Model 3
 type: reference
 status: active
-updated: 2026-12-03
-verified: 2026-11-29
+updated: 2026-12-17
+verified: 2026-12-17
 description: The layer types the canvas draws (14), which of them a file made today holds (9), what became a paint on a shape, what became an effect row, and how an older file converts when it loads.
 tags:
   - project/kol-fxr
@@ -133,7 +133,7 @@ The left rail's Layers section lists the page's layers, top of the stack first, 
 | Row part | Behaviour |
 |---|---|
 | Icon | A path or shape draws its own outline as the row glyph; other types use a type icon |
-| Name | Double-click renames in place; an emptied name falls back to the type label |
+| Name | Double-click, or `Cmd+R` with the layer selected, renames in place from the name shown; an emptied name falls back to the type label |
 | Eye, lock | Shown on hover, kept visible while hidden or locked |
 | Click | Selects; Shift or Cmd click adds to or removes from the selection |
 | Right-click | The layer menu ([[05-selection-and-the-layer-menu\|selection and the layer menu]]) |

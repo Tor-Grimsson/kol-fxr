@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Menu, ModalProvider, RailSwitcher, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
 import { SPACES, spaceWord } from './nav/spaces.js'
 import { VariantContext } from './variant.js'
@@ -11,6 +11,7 @@ import SettingsHost from './app/SettingsHost.jsx'
 import GateNarrow from './app/GateNarrow.jsx'
 import GatePhone from './app/GatePhone.jsx'
 import PhoneNav from './app/PhoneNav.jsx'
+import { openRolls, rollsInLabs } from './phone/phone.js'
 import MenuMain, { appRows, openSearch } from './ui/MenuMain.jsx'
 import { openSettings } from './app/SettingsHost.jsx'
 import { useChrome, useChromeKeys, useMainMenuOf, useSwitcherKey } from './app/chrome.js'
@@ -74,6 +75,12 @@ const LEAVE = [[{ label: 'Home' }]]
 /* the screens that drew the top rail, whose ⌘K it sent (Home, Library and the Randomiser send their own) */
 const SEARCH_KEY = new Set(['/editor', '/labs', '/morph'])
 
+/* THE RANDOMISER'S ADDRESS (plan 103 4.1, on a desk too since plan 105 3.6) opens Labs on its Randomiser tab */
+function RollsAddress({ go }) {
+  useLayoutEffect(() => { if (go) openRolls({ replace: true }) }, [go])
+  return null
+}
+
 /* The switcher on every screen at the left, full height; the screen beside it. Its mark opens the screen's main menu
    (published by the screen, app/chrome.js useMainMenu), else the app's rows. View › Minimize left navigation bar takes
    it away; on the editor the undocked and hidden states take it away too (W2.1). Under 768 the phone's bottom bar is
@@ -95,7 +102,8 @@ function Switcher({ shown, available }) {
   useEffect(() => {
     if (!SEARCH_KEY.has(shown)) return undefined
     const onKey = (e) => {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.target?.closest?.('input, textarea, select, [contenteditable]')) return
+      /* Cmd+/ is Figma's beside Cmd+K (plan 106 7.1) */
+      if (!(e.metaKey || e.ctrlKey) || !['k', '/'].includes(e.key.toLowerCase()) || e.target?.closest?.('input, textarea, select, [contenteditable]')) return
       e.preventDefault()
       openSearch()
     }
@@ -167,6 +175,8 @@ export default function KolboxView({ pages = {} }) {
   if (path !== '/settings') under.current = SCREENS[path] || hostKey(pages, path) ? path : '/editor'
   const shown = under.current
   const screen = SCREENS[shown]
+  /* decided as the address arrives, before the Randomiser's own screen mounts: it reads the preset there and drops it */
+  const toRolls = useMemo(() => path === '/randomiser' && rollsInLabs(), [path])
   const Page = pages[hostKey(pages, shown)]
   /* the media every screen reads, Home's and the Library's included: the host's, or the sample library (W4.2) */
   setMediaClient(hostClient() ?? sampleMediaClient)
@@ -185,13 +195,14 @@ export default function KolboxView({ pages = {} }) {
         <div className="flex min-h-0 flex-1" data-kolbox-frame>
           <Switcher shown={shown} available={available} />
           <div key={screenKey} className="relative h-full min-w-0 flex-1" data-kolbox-screen={shown}>
-            {Page ? <GatePhone path={shown}><Page /></GatePhone> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? <Randomiser />
+            {Page ? <GatePhone path={shown}><Page /></GatePhone> : screen === 'labs' ? <Labs /> : screen === 'morph' ? <Morph /> : screen === 'randomiser' ? (toRolls ? null : <Randomiser />)
               : <GateNarrow><Editor /></GateNarrow>}
           </div>
         </div>
       </div>
       <ToastHost />
       <SettingsHost screen={shown} onLeave={() => window.location.replace(`#${under.current}`)} />
+      <RollsAddress go={toRolls} />
       <PhoneNav path={path} shown={shown} />
     </VariantContext.Provider>
   )

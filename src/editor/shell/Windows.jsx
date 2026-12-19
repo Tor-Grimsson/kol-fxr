@@ -45,7 +45,7 @@ const WINDOWS_BY_ID = {
   output: { event: null, Window: WindowOutput },
   file: { event: null, Window: WindowFile },
   /* plan-2026-11-19 C8: the one Export window (the top rail's Export, File › Export…) */
-  export: { event: null, Window: WindowExport },
+  export: { event: 'kol:open-export', Window: WindowExport },
 }
 export const WINDOWS = Object.keys(WINDOWS_BY_ID)
 

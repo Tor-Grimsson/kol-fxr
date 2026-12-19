@@ -103,7 +103,8 @@ export function OutputCanvas({ fit = 'contain', overlay, frame }) {
  * chrome (`./mobile/MobileView`); both ARE the whole screen. */
 export function OutputStage({ fit = 'contain' }) {
   return (
-    <div className="fixed inset-0" style={{ background: '#000' }}>
+    /* a canvas can end a fraction of a pixel short of its frame, whose fill then showed as a line (plan 103 1.3) */
+    <div className="fixed inset-0 [&_[data-canvas-frame]]:[clip-path:inset(1px)]" style={{ background: '#000' }}>
       <OutputCanvas fit={fit} />
     </div>
   )

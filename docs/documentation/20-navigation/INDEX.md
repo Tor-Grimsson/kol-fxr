@@ -29,7 +29,7 @@ How a user gets to each thing and works it. The [[../17-phone/INDEX|Phone]] sect
 |---|---|---|
 | [[01-getting-around\|Getting around]] | Open a file, make a new one, More, Settings, File, signing in | Reachable; More and Create menus hard to see; Settings from the Randomiser and the File tab fixed 2026-12-17 |
 | [[02-making-in-labs\|Making in Labs]] | Pick a generator, change it, play, export | Every control works; the picture is 4 % of the screen; the catalog sits under the settings; Export is the desk window squeezed |
-| [[03-morph-and-randomiser\|Morph and the Randomiser]] | Build a morph, roll in the Randomiser | Morph has Labs' layout and its problems; the Randomiser is the one screen where you see what you make |
+| [[03-morph-and-randomiser\|Morph and the Randomiser]] | Build a morph, roll in the Randomiser | Morph has Labs' layout; the Randomiser is a tab in Labs |
 | [[04-findings\|Findings]] | Every failure, grouped by cause | Five causes |
 
 ## How it was walked

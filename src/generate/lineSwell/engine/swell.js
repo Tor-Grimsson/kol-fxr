@@ -73,6 +73,8 @@ import { warp, pinch } from './line.js'
     // the port's: a reference mark's stepped field, which the canvas set from inside (a sheet tile's values carry it here)
     if (!('depth' in base) && props.depth !== undefined && props.depth !== '') s.depth = +props.depth;
     if (!('levels' in base) && props.levels !== undefined && props.levels !== '') s.levels = +props.levels;
+    // the port's: a mark drawn from a picture (Labs' Source) brings the picture boards' contrast, which its own settings lack
+    if (!('contrast' in base) && props.contrast !== undefined && props.contrast !== '') s.contrast = +props.contrast;
     // The image board's preset tweak: anything but custom overrides the style sliders. Effect, view, contrast, angle stay live.
     var style = s.shape === 'image' && props.preset && props.preset !== 'custom' ? STYLES[props.preset] : null;
     if (style) for (k in style) s[k] = style[k];
@@ -83,12 +85,20 @@ import { warp, pinch } from './line.js'
     s.ink = c.ink; s.ground = c.ground;
     if (s.darkAreas) s.thickPart = s.darkAreas === 'thin' ? 'outside' : 'inside';
     s.first = first;
+    // the port's: motion (plan 104 3.2), the offset the other marks have (numOf), on the values drawn
+    var mo = props.motion && props.motion !== 'off' ? props.motion : null;
+    if (mo === 'amplitude') s.amp = numOf(props)('amplitude', 0);
+    else if (mo && typeof s[mo] === 'number') {
+      var q = {}; q[mo] = s[mo]; q.motion = mo; q.motionKind = props.motionKind; q.motionAmount = props.motionAmount; q.motionT = props.motionT;
+      var mv = numOf(q)(mo, s[mo]);
+      s[mo] = mo === 'thin' || mo === 'thick' || mo === 'effect' ? Math.min(1, Math.max(0, mv)) : mo === 'transition' ? Math.min(240, Math.max(0, mv)) : mo === 'contrast' ? Math.max(0, mv) : mv;
+    }
     s.count = Math.max(1, Math.round(s.count));
     if (s.levels !== undefined) s.levels = Math.max(0, Math.round(s.levels));
     var d = '', src = '', original = s.view === 'original';
     try { d = buildPath(s, img); } catch (e) { d = ''; }
-    var zoom = +props.scale; zoom = zoom > 0 && zoom !== 1 ? Math.min(4, Math.max(0.2, zoom)) : 1; // the image boards' scale slider: the whole mark, lines and all, drawn larger or smaller about the board's center
-    return { d: d, rot: seat(!first && d && s.shape !== 'image') + ' rotate(' + s.angle + ')' + (zoom !== 1 ? ' scale(' + zoom + ')' : ''), ink: s.ink, ground: s.ground, src: src, showOriginal: original };
+    var zoom = mo === 'scale' ? numOf(props)('scale', 1) : +props.scale; zoom = zoom > 0 && zoom !== 1 ? Math.min(4, Math.max(0.2, zoom)) : 1; // the image boards' scale slider: the whole mark, lines and all, drawn larger or smaller about the board's center
+    return { d: d, rot: seat(!first && d && s.shape !== 'image' && !mo) + ' rotate(' + s.angle + ')' + (zoom !== 1 ? ' scale(' + zoom + ')' : ''), ink: s.ink, ground: s.ground, src: src, showOriginal: original };
   }
   function master(props, img, first) {
     props = roll('master', props);

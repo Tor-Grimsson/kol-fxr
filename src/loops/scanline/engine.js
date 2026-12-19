@@ -66,17 +66,41 @@ export const CHARSET_OPTIONS = [
 ]
 
 // ── seedable value noise ──────────────────────────────────────────────────
-function hash2(x, y, seed) {
+function hashAt(x, y, seed) {
   const s = Math.sin((x + seed * 0.137) * 127.1 + (y - seed * 0.219) * 311.7) * 43758.5453
   return s - Math.floor(s)
+}
+/* the noise asks for the same few hundred whole points some million times a frame, so each is worked out once (plan 105 3.3) */
+const SIDE = 256, OFF = 64
+const lattices = new Map()
+let lattice = null, latticeSeed = NaN
+function latticeOf(seed) {
+  latticeSeed = seed
+  lattice = lattices.get(seed)
+  if (!lattice) {
+    lattices.set(seed, (lattice = new Float64Array(SIDE * SIDE).fill(-1)))
+    if (lattices.size > 4) lattices.delete(lattices.keys().next().value)
+  }
+}
+function hash2(x, y, seed) {
+  const i = x + OFF, j = y + OFF
+  if (!(i >= 0 && j >= 0 && i < SIDE && j < SIDE)) return hashAt(x, y, seed)
+  if (seed !== latticeSeed) latticeOf(seed)
+  const at = j * SIDE + i, v = lattice[at]
+  return v >= 0 ? v : (lattice[at] = hashAt(x, y, seed))
 }
 function vnoise(x, y, seed) {
   const xi = Math.floor(x), yi = Math.floor(y)
   const xf = x - xi, yf = y - yi
   const u = xf * xf * (3 - 2 * xf)
   const v = yf * yf * (3 - 2 * yf)
-  const a = hash2(xi, yi, seed), b = hash2(xi + 1, yi, seed)
-  const c = hash2(xi, yi + 1, seed), d = hash2(xi + 1, yi + 1, seed)
+  if (seed !== latticeSeed) latticeOf(seed)
+  const i = xi + OFF, j = yi + OFF, at = j * SIDE + i, held = i >= 0 && j >= 0 && i < SIDE - 1 && j < SIDE - 1
+  let a = held ? lattice[at] : -1, b = held ? lattice[at + 1] : -1, c = held ? lattice[at + SIDE] : -1, d = held ? lattice[at + SIDE + 1] : -1
+  if (a < 0) a = hash2(xi, yi, seed)
+  if (b < 0) b = hash2(xi + 1, yi, seed)
+  if (c < 0) c = hash2(xi, yi + 1, seed)
+  if (d < 0) d = hash2(xi + 1, yi + 1, seed)
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v
 }
 function fbm(x, y, seed) {
@@ -85,6 +109,7 @@ function fbm(x, y, seed) {
   return v
 }
 
+let driftAt = NaN, driftX = 0, driftY = 0   /* the frame's phase, worked out once a frame */
 // scalar field 0..1 at normalized (nx,ny), phase ph = TAU·u·cycles. Every ph term
 // closes an integer number of cycles per loop ⇒ seamless.
 function internalField(field, nx, ny, ph, freq, lens, seed) {
@@ -107,7 +132,8 @@ function internalField(field, nx, ny, ph, freq, lens, seed) {
       // labs scrolled the noise linearly (t·0.3·direction) — never seamless. The
       // loop orbits the sample window instead: a circle of radius DRIFT_R closes
       // exactly once per ph cycle.
-      return clamp01(fbm(nx * freq + DRIFT_R * Math.cos(ph), ny * freq + DRIFT_R * Math.sin(ph), seed))
+      if (ph !== driftAt) { driftAt = ph; driftX = DRIFT_R * Math.cos(ph); driftY = DRIFT_R * Math.sin(ph) }
+      return clamp01(fbm(nx * freq + driftX, ny * freq + driftY, seed))
   }
 }
 
@@ -121,18 +147,17 @@ function internalField(field, nx, ny, ph, freq, lens, seed) {
  * per-frame rebuild at ~14% of a frame). They depend on the layout params, the size and the spin
  * angle only — so a frame that changes none of those reuses the last set. Read-only downstream. */
 const pathMemo = new Map()   /* ponytail: 8 entries — a grid draws two geometries a frame, several layers share it */
-function pathsFor(geo, W, H, p, spinAng) {
-  const key = `${geo}|${W}|${H}|${p.rows}|${p.arms}|${p.rayCount}|${p.ringCount}|${p.swirl}|${p.turns}|${spinAng}`
+function pathsFor(geo, W, H, p, spinAng, step) {
+  const key = `${geo}|${step}|${W}|${H}|${p.rows}|${p.arms}|${p.rayCount}|${p.ringCount}|${p.swirl}|${p.turns}|${spinAng}`
   let paths = pathMemo.get(key)
   if (!paths) {
-    paths = buildPaths(geo, W, H, p, spinAng)
+    paths = buildPaths(geo, W, H, p, spinAng, step)
     pathMemo.set(key, paths)
     if (pathMemo.size > 8) pathMemo.delete(pathMemo.keys().next().value)
   }
   return paths
 }
-function buildPaths(geo, W, H, p, spinAng) {
-  const step = 2
+function buildPaths(geo, W, H, p, spinAng, step) {
   const out = []
   const spin = spinAng || 0
   if (geo === 'rows' || geo === 'columns') {
@@ -306,8 +331,11 @@ function renderScanlines(ctx, u, W, H, p) {
   ctx.scale(OVERSCAN, OVERSCAN)
   ctx.translate(-W / 2, -H / 2)
 
+  /* the walk along a path is 2 px a step; drawn small, in Labs' grid of nine, it is wider, up to the smallest gap */
+  const scale = ctx.getTransform?.().a ?? 1
+  const step = scale < 0.7 ? Math.min(6, Math.max(2, minGap), Math.round(1.6 / scale)) : 2
   for (const geo of geos) {
-    const paths = pathsFor(geo, W, H, p, spinAng)
+    const paths = pathsFor(geo, W, H, p, spinAng, step)
     const crossAxis = geo === 'rows' ? 'x' : geo === 'columns' ? 'y' : null
     let prev = null
     for (let li = 0; li < paths.length; li++) {
@@ -369,7 +397,8 @@ function renderScanlines(ctx, u, W, H, p) {
         ctx.beginPath()
         for (const m of marks) {
           const rad = base * (0.45 + m.f) * (sweepK ? sweepK(m.x, m.y) : 1)
-          if (rad < 0.3) continue
+          /* a dot off the frame is not drawn: on a radial layout they are a third of them (plan 105 3.3) */
+          if (rad < 0.3 || m.x < -rad || m.y < -rad || m.x > W + rad || m.y > H + rad) continue
           ctx.moveTo(m.x + rad, m.y)
           ctx.arc(m.x, m.y, rad, 0, TAU)
         }

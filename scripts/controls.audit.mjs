@@ -41,7 +41,7 @@ function kolFor(tag, a) {
 }
 
 /* the opening tag from `at` up to its first `>` outside braces (an arrow's `=>` in a handler is inside them) */
-const openingTag = (text, at) => {
+export const openingTag = (text, at) => {
   let i = at, depth = 0
   for (; i < text.length; i++) { const c = text[i]; if (c === '{') depth++; else if (c === '}') depth--; else if (c === '>' && depth === 0) break }
   return text.slice(at, i)

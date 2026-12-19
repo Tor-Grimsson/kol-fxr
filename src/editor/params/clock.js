@@ -46,6 +46,29 @@ export const now = () => (render ? renderMs(render) : wall() + offset)
 /* seconds since the render began, n / fps: the transport's `t` is taken from this, the same in every render */
 export const rendered = () => (render ? (render.n - render.lead) / render.fps : 0)
 
+/* A SIMULATION'S STEPS (plan 105 3.4). A sim that moves one step per draw runs twice as fast on a 120 Hz screen and half as
+ * fast in a 30 fps export. `stepper(rate)` gives one sim its clock: called on every draw with `moving` and the sim's own
+ * step, it runs the step as often as the time since the last draw asks for at `rate` a second, and the first draw once.
+ * A gap within a sixth of a whole number of steps is that number, so a 60 Hz screen's jitter never shows as 0 then 2.
+ * Live, a draw whose steps pass 8 ms stops there and the rest is let go (a heavy sim slows down, it never piles up); a
+ * render always runs them all. */
+export function stepper(rate = 60) {
+  let at = null, owed = 0
+  return (moving, step) => {
+    const ms = now(), first = at == null, gap = first ? 0 : Math.max(0, ms - at)
+    at = ms
+    if (!moving) return
+    if (first) { step(); return }
+    const due = (render ? gap : Math.min(gap, 250)) * rate / 1000, whole = Math.round(due)
+    owed += !render && whole && Math.abs(due - whole) < 1 / 6 ? whole : due
+    const until = render ? Infinity : wall() + 8
+    while (owed > 1 - 1e-6) {
+      step(); owed -= 1
+      if (wall() > until) { owed = Math.min(owed, 0); break }
+    }
+  }
+}
+
 export function dt() {
   if (render) return 1 / render.fps
   return last != null && prev != null ? (last - prev) / 1000 : 0

@@ -2,7 +2,7 @@
 title: Scoped randomise
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: How a roll works on a loop layer, the buttons and keys that fire one in Labs and the Randomiser, what each scope and level changes, what Randomize all leaves alone, and how a seed makes a roll repeat.
 tags:
@@ -97,7 +97,7 @@ Every press mints a fresh seed (`randomSeed`), unless one was typed: `useRollSee
 
 ## Where else a roll fires
 
-The Randomiser screen has its own buttons (Preset, Generator, Randomize all, the scope strips, Re-trigger) on the same functions; see [[08-randomiser|The Randomiser]]. A Generate-style layer rolls through its own generate roll and keeps its style's look.
+Labs' Randomiser tab has every roll of the piece as a button, and Nine at once, eight rolls of the settings beside the piece ([[07-labs|Labs]]). The Randomiser screen has its own buttons (Preset, Generator, Randomize all, the scope strips, Re-trigger) on the same functions; see [[08-randomiser|The Randomiser]]. A Generate-style layer rolls through its own generate roll and keeps its style's look.
 
 ## History
 

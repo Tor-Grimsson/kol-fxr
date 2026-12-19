@@ -3,7 +3,10 @@
  * by the board engine (`engine/`, `waveOrganism.js`) through the call the board makes. The categories are his canvas's
  * pages, in its order: Presets (Blinds), Master (Swell), Line Effects (the seven, with their Motion section), References
  * (the refs sheet's marks as presets), Motion (Wave, Keys and the three references) and Wave shapes (Capsules, Band, the
- * landing). Labs reads no photo or outline, so a letter is the pixel font and the image source is the board's lit sphere.
+ * landing). Labs reads no outline, so a letter is the pixel font. The image source is the piece's own picture (plan 104,
+ * `layer.picture`, ../picture.js), or the board's lit sphere when it has none. Three things are Labs' own and not his
+ * canvas's, so the Editor's panel has none of them (`formSpec`): a Source on the marks that have only shapes, with the
+ * picture boards' Contrast and Steps, and a Motion section on the marks and picture boards that have none.
  *
  * Time, as each board's renderVals makes it: the board's `loop` is the seconds one cycle takes (the Labs body sets the
  * transport to it), the loop's u is elapsed / loop, and with `play` off a board draws at its `frame`. A board whose speeds
@@ -13,13 +16,17 @@ import * as LS from './engine/index.js'
 import * as WO from './waveOrganism.js'
 import { pixelRings } from '../glyphs.js'
 import { libraryImage } from './library.js'
+import { plainLabel } from './labels.js'
+import { pictureField, pictureSampler, placeKey, reading } from '../picture.js'
 
 /* a layer's own fields a board's name cannot take (vortex's x and y): stored under another key, shown under his name */
 const RESERVED = new Set(['id', 'type', 'x', 'y', 'w', 'h', 'src'])
 export const keyOf = (name) => (RESERVED.has(name) ? `ls${name.toUpperCase()}` : name)
 const TYPE = { range: 'range', int: 'range', enum: 'select', boolean: 'toggle', color: 'color', text: 'text' }
+/* under Motion's own head the rows need not say it again, and the long name was cut off */
+const SHORT = { motionKind: 'Kind', motionAmount: 'Amount' }
 const rowOf = (c, section) => ({
-  key: keyOf(c.name), label: c.name, type: TYPE[c.editor], default: c.default, section,
+  key: keyOf(c.name), label: SHORT[c.name] ?? plainLabel(c.name), type: TYPE[c.editor], default: c.default, section,
   ...(c.editor === 'range' || c.editor === 'int' ? { min: c.min, max: c.max, step: c.editor === 'int' ? 1 : c.step } : {}),
   ...(c.options && c.editor === 'enum' ? { options: c.options.map((o) => ({ value: o, label: o })) } : {}),
   ...(c.unit ? { format: (v) => `${v}${c.unit === '°' ? '°' : ` ${c.unit}`}` } : {}),
@@ -53,13 +60,69 @@ const firstWords = (t) => t.split(/[,:]/)[0]
 const letterEnv = (ch) => (ch ? { rings: pixelRings([...ch].pop()).map((r) => r.map(([x, y]) => [(x * 5) / 7, y])) } : {})
 
 /* a form's panel in Labs: its board's sections, with the Motion section back in its place where the board has one */
+const has = (f, name) => f.sections.some((s) => s.controls.some((c) => c.name === name))
+const marks = (f) => f.call.fn === 'vals' && f.kind !== 'image'
+const SOURCE = { name: 'source', editor: 'enum', options: ['shape', 'image'], default: 'shape' }
+const CONTRAST = (def) => ({ name: 'contrast', editor: 'range', min: 0.5, max: 3, step: 0.05, default: def })
+/* the values a mark or a picture board without motion of its own can move (plan 104 3.2) */
+const MOVES = ['thin', 'thick', 'shift', 'transition', 'angle', 'count']
+const motionFor = (f) => {
+  const own = SPEC.forms['swell-telescope'].motion.controls
+  const list = ['off', ...(f.kind === 'image' ? ['contrast', 'amplitude', 'effect', 'scale'] : []), ...MOVES]
+  return own.map((c) => (c.name === 'motion' ? { ...c, options: list } : c))
+}
 const formSpec = (form) => {
   const f = SPEC.forms[form]
-  if (!f.motion) return f
   const sections = [...f.sections]
-  sections.splice(f.motion.at, 0, { title: 'Motion', controls: f.motion.controls })
+  if (f.motion) sections.splice(f.motion.at, 0, { title: 'Motion', controls: f.motion.controls })
+  else if (f.call.fn === 'vals') sections.splice(sections.findIndex((s) => s.title === 'Color'), 0, { title: 'Motion', controls: motionFor(f) })
+  if ((f.call.fn === 'swell' || marks(f)) && !has(f, 'source')) {
+    const at = sections.findIndex((s) => s.controls.some((c) => c.name === 'shape'))
+    sections.splice(at, 0, { title: 'Source', controls: [SOURCE] })
+    sections.splice(at + 2, 0, { title: 'Image source', controls: marks(f) ? [CONTRAST(1.95), { name: 'levels', editor: 'int', min: 0, max: 8, default: 4 }] : [CONTRAST(1.4)] })
+  }
   return { ...f, sections }
 }
+/* the sections drawn for a source: one named for another source is not his to set now, and a mark on a picture keeps
+   only Thick part of its shape */
+export function shownSpec(spec, values) {
+  const src = values.source ?? null
+  if (!src) return spec
+  return { ...spec, sections: spec.sections.flatMap((s) => {
+    const x = s.title.match(/^(\w+) source/)?.[1].toLowerCase()
+    if (x && x !== src) return []
+    if (s.title !== 'Shape' || src !== 'image') return [s]
+    return [{ ...s, controls: s.controls.filter((c) => c.name === 'thickPart') }]
+  }) }
+}
+/* HOW FAR A VALUE MOVES when it is first picked under Motion (plan 104 3.1, 3.2): one amount for every value, as the
+   canvas has it, is nothing to an angle and the whole range to a thickness. A value not here keeps the amount as it is. */
+const START = {
+  thin: 0.12, thick: 0.3, shift: 1, transition: 40, angle: 15, taper: 0.4, dash: 12, count: 4, overhang: 24, density: 0.3, keys: 0.3,
+  solid: 0.2, solidTurn: 45, solidGap: 24, contrast: 0.8, amplitude: 3, effect: 0.5, scale: 0.2,
+}
+const START_OF = {
+  warp: { bend: 2, wave: 0.6, wavelength: 150, weight: 0.15, swell: 0.6, phase: 1 },
+  radial: { angle: 20, thick: 0.25, thin: 0.1, hole: 0.2 },
+  moire: { push: 1, spread: 4, weight: 0.15, ratio: 0.05 },
+  /* at the top of its range already, so it swings down first */
+  'swell-taper': { taper: -0.4 }, 'image-upload': { effect: -0.5 }, 'image-relief': { effect: -0.5 }, 'image-inverted': { effect: -0.5 },
+}
+const OWN_AMOUNT = new Set(['pinch', 'flow', 'rotor', 'vortex'])
+export const motionStart = (form, value) => START_OF[form]?.[value] ?? (OWN_AMOUNT.has(form) ? undefined : START[value])
+/* what opens moving when a piece starts from a picture (plan 104 3.1) */
+const OPENS = { master: 'shift', warp: 'bend', radial: 'hole', moire: 'push', 'piano-shape': 'shift', 'piano-shape-half': 'shift', 'image-upload': 'amplitude', 'image-relief': 'amplitude', 'image-inverted': 'amplitude' }
+/* the values that put a board on the piece's picture; null for a board that reads none */
+export function pictureValues(form, moving = false) {
+  const f = SPEC.forms[form]
+  if (!f || (f.kind !== 'image' && !has(formSpec(form), 'source'))) return null
+  const m = OPENS[form] ?? 'shift'
+  return {
+    ...(f.kind === 'image' ? {} : { source: 'image' }), ...(has(f, 'library') ? { library: 'none' } : {}),
+    ...(moving ? { motion: m, motionKind: 'swing', motionAmount: motionStart(form, m) } : {}),
+  }
+}
+export const readsPicture = (form, values) => SPEC.forms[form]?.kind === 'image' || values?.source === 'image'
 const formId = (form) => `lineswell-${form}`
 /* Wave and Keys keep the ids they had (a saved layer opens on them) */
 const loopId = (id) => `lineswell-${id}`
@@ -67,7 +130,8 @@ const loopId = (id) => `lineswell-${id}`
 function formLoop(form) {
   const spec = formSpec(form)
   const params = paramsOf(spec)
-  const moves = form === 'master' || !!spec.motion
+  const moves = form === 'master' || spec.sections.some((s) => s.title === 'Motion')
+  const mark = marks(spec)
   let last = { key: '', path: null }
   return {
     id: formId(form), label: form === 'master' ? 'Swell' : lineSwellLabel({ form }), group: 'lineswell', kind: '2d', duration: 4, still: !moves, params,
@@ -78,11 +142,20 @@ function formLoop(form) {
       const moving = (form === 'master' && v0.source === 'wave') || motion
       const { ink, ground } = colorsOf(form, v0)
       /* a library mark redraws the form once it has been drawn in (library.js) */
-      const key = JSON.stringify([w, h, moving ? u : 0, v0, !!libraryImage(v0.library)])
+      /* the piece's own picture, as this board's field: a point of it under a point of the board; off it, no ink */
+      const k = Math.min(w, h) / 800
+      const onImage = readsPicture(form, v0) && !libraryImage(v0.library)
+      const sample = onImage && p.picture ? pictureSampler(p.picture, { w, h }, 1) : null
+      const step = sample ? reading.step : 1
+      const key = JSON.stringify([w, h, moving ? u : 0, v0, !!libraryImage(v0.library), ...(sample ? [pictureField(p.picture.src).id, placeKey(p.picture), step] : [])])
       if (key !== last.key) {
         const ch = String(v0.letter || (v0.shape === 'letter' ? 'R' : '')).trim()
-        const v = drawForm(form, { ...v0, ...(motion ? { motionT: u } : {}) }, letterEnv(ch), form === 'master' && v0.source === 'wave' ? u : undefined)
-        const k = Math.min(w, h) / 800, m = parseRot(v.rot)
+        /* a mark takes the picture as its shape; from a shape it never sees the picture's two settings */
+        const { source, contrast, levels, ...own } = v0
+        const vals = !mark ? v0 : source === 'image' ? { ...own, contrast, levels, shape: 'image', letter: '' } : own
+        const env = sample ? { image: (sample.board ??= (x, y) => sample((w / 2 + (x - 400) * k) / w, (h / 2 + (y - 400) * k) / h)), picture: true, step } : letterEnv(ch)
+        const v = drawForm(form, { ...vals, ...(motion ? { motionT: u } : {}) }, env, form === 'master' && v0.source === 'wave' ? u : undefined)
+        const m = parseRot(v.rot)
         const path = new Path2D()
         for (const r of [...rings(v.d), ...rings(v.d2), ...rings(v.dh), ...rings(v.d3)]) {
           r.forEach(([x, y], i) => {
@@ -171,9 +244,15 @@ export const LINE_SWELL_LOOPS = [...FORMS.map(formLoop), ...LOOPS.map(boardLoop)
 const PAGE = { blinds: 'Presets', master: 'Master' }
 const pageOf = (form) => SPEC.forms[form].page ?? PAGE[form] ?? 'Line Effects'
 const board = (form) => ({ id: `lineswell-board-${form}`, label: form === 'master' ? 'Swell' : lineSwellLabel({ form }), loop: formId(form), sub: pageOf(form), params: {} })
+/* a preset that stands still until its Motion (or a board's Play) is set: marked `still`, so the catalog can say so */
+const stands = (p) => {
+  const def = LINE_SWELL_LOOPS.find((l) => l.id === p.loop), v = (k) => p.params[keyOf(k)] ?? def.params.find((r) => r.key === keyOf(k))?.default
+  return def.lineSwell.kind === 'loop' ? v('play') === false : (v('motion') ?? 'off') === 'off' && !(p.loop === formId('master') && v('source') === 'wave')
+}
 const ORDER = ['Presets', 'Master', 'Gen', 'Image', 'Gradient', 'Line Effects', 'References', 'Motion', 'Wave shapes']
 export const LINE_SWELL_LOOP_PRESETS = [
   ...FORMS.map(board),
   ...FORMS.flatMap((form) => presetsOf(form).map((pr) => ({ id: `lineswell-${pr.id}`, label: pr.label, loop: formId(form), sub: 'References', params: Object.fromEntries(Object.entries(pr.values).map(([k, v]) => [keyOf(k), v])) }))),
-  ...LOOPS.map((id) => ({ id: `lineswell-board-${id}`, label: firstWords(SPEC.loops[id].title), loop: loopId(id), sub: SPEC.loops[id].page, params: {} })),
-].sort((a, b) => ORDER.indexOf(a.sub) - ORDER.indexOf(b.sub))
+  /* the Motion page's loops open playing in Labs (plan 105 3.1): on his canvas each stands at its frame until Play */
+  ...LOOPS.map((id) => ({ id: `lineswell-board-${id}`, label: firstWords(SPEC.loops[id].title), loop: loopId(id), sub: SPEC.loops[id].page, params: SPEC.loops[id].page === 'Motion' ? { play: true } : {} })),
+].map((p) => (stands(p) ? { ...p, still: true } : p)).sort((a, b) => ORDER.indexOf(a.sub) - ORDER.indexOf(b.sub))

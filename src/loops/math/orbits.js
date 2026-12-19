@@ -1,5 +1,7 @@
 import { mulberry32 } from '../gl/rng.js'
 import { transport } from '../../editor/params/transport.js'
+import { stepper } from '../../editor/params/clock.js'
+import { bufferScale, simRoom } from '../lib/simRoom.js'
 
 // Orbits (ported from kol-labs-single math/orbits/data/sim.js + the
 // OrbitsEngine adapter in math/parametric/ParametricEditor.jsx). An orbital
@@ -66,20 +68,22 @@ function stepBodies(bodies, { gravity, mutual, dt }) {
 // The transport's reset epoch is part of the sig: stop/rewind bump it, so the
 // trail buffer clears and the bodies re-launch fresh (labs stop semantics).
 const STATES = new Map()
-function getState(w, h, p) {
-  const sig = [p.count, p.seed, w | 0, h | 0, transport.getEpoch()].join('|')
+function getState(w, h, p, k) {
+  /* the layer is in it: two layers on one buffer painted over each other (plan 105 3.7) */
+  const sig = [p.id, p.count, p.seed, w | 0, h | 0, k, transport.getEpoch()].join('|')
   let s = STATES.get(sig)
   if (s) return s
   const buf = document.createElement('canvas')
-  buf.width = Math.max(1, w | 0)
-  buf.height = Math.max(1, h | 0)
+  buf.width = Math.max(1, (w * k) | 0)
+  buf.height = Math.max(1, (h * k) | 0)
   const bctx = buf.getContext('2d')
+  bctx.scale(k, k)
   bctx.fillStyle = p.bg || '#06070b'
-  bctx.fillRect(0, 0, buf.width, buf.height)
+  bctx.fillRect(0, 0, w, h)
   const bodies = makeBodies(Math.max(1, Math.round(p.count ?? 140)), mulberry32((p.seed ?? 1) >>> 0))
-  s = { buf, bctx, bodies, lastU: null }
+  s = { buf, bctx, bodies, lastU: null, steps: stepper() }
   STATES.set(sig, s)
-  while (STATES.size > 4) STATES.delete(STATES.keys().next().value)
+  while (STATES.size > simRoom()) STATES.delete(STATES.keys().next().value)
   return s
 }
 
@@ -91,7 +95,7 @@ function dotSprite(color, glow) {
   const key = `${color}|${glow}`
   let sp = SPRITES.get(key)
   if (!sp) {
-    if (SPRITES.size > 512) SPRITES.clear()
+    if (SPRITES.size > 2048) SPRITES.clear()
     const S = 2 * Math.ceil(1.7 + glow * 1.5 + 2)
     sp = document.createElement('canvas')
     sp.width = S
@@ -126,11 +130,10 @@ export default {
   ],
   // u only gates stepping (pauses with the transport) — see header.
   draw(ctx, u, w, h, p) {
-    const s = getState(w, h, p)
+    const k = bufferScale(ctx), s = getState(w, h, p, k)
     const bctx = s.bctx
 
-    if (u !== s.lastU) {
-      s.lastU = u
+    s.steps(u !== s.lastU, () => {
       // Two half-steps per tick (labs leapfrog cadence, rate 0.016/frame).
       const dt = 0.016 * (p.speed ?? 1)
       const opts = { gravity: p.gravity ?? 0.9, mutual: !!p.mutual, dt: dt * 0.5 }
@@ -144,7 +147,7 @@ export default {
       bctx.globalCompositeOperation = 'source-over'
       bctx.globalAlpha = (1 - (p.trail ?? 0.86)) * 0.4 + 0.012
       bctx.fillStyle = p.bg || '#06070b'
-      bctx.fillRect(0, 0, s.buf.width, s.buf.height)
+      bctx.fillRect(0, 0, w, h)
       bctx.globalAlpha = 1
       bctx.globalCompositeOperation = 'lighter'
       for (const b of s.bodies) {
@@ -154,7 +157,8 @@ export default {
         bctx.drawImage(sp, px - sp.width / 2, py - sp.height / 2)
       }
       bctx.globalCompositeOperation = 'source-over'
-    }
+    })
+    s.lastU = u
 
     ctx.drawImage(s.buf, 0, 0, w, h)
   },

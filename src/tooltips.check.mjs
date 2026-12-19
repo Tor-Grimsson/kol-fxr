@@ -26,7 +26,7 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => 
    its source, 2026-11-29) */
 const TITLE_IS_HEADING = new Set([
   'RailHeader', 'ModalDialog', 'ModalShell', 'PopoverPanel', 'PanelShell', 'WindowPane', 'WindowFrame', 'Dialog', 'Section', 'Group',
-  'RightRail', 'Collapsible', 'TimelineDock', 'TimelineRail', 'GeneratorWindow', 'MotionWindow', 'MediaLibrary', 'BottomRail',
+  'RightRail', 'Collapsible', 'TimelineDock', 'TimelineRail', 'GeneratorWindow', 'MotionWindow', 'MediaLibrary', 'CatalogLibrary', 'BottomRail',
   'MobileEmptyState', 'MobileNavBar', 'MobileAnnouncementCard', 'ScreenCard', 'SourceCard', 'ProfileGlyph',
 ])
 /* parts whose `title` becomes a kolbox Tooltip on an icon of their own (kol-hardware's IconButton and JackSocket, KOL's

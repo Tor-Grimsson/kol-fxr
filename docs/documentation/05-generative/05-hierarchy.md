@@ -83,7 +83,7 @@ Two types span several families. Pattern holds the field loops and the pattern l
 
 | Family | Where it is offered | Note |
 |---|---|---|
-| Optic (`optic`) | Labs, Effects, Pattern | the four pages Halftone, Moire, Reaction, Mesh Gradient; shown read-only as "Pattern, Effects" when the layer carries one (`LEGACY_GROUP_LABELS`) |
+| Optic (`optic`) | Labs, Effects, Optic | the four pages Halftone, Moire, Reaction, Mesh Gradient; shown read-only as "Optic, Effects" when the layer carries one (`LEGACY_GROUP_LABELS`) |
 | Para-type (`paratype`) | the `misc` layer (`MISC_TREE`); Labs, Composition | one row, Para Type |
 | Distressor (`distress`) and Modulator (`modulator`) | Labs, Vector | two rows; not in the picker tree |
 

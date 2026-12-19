@@ -2,7 +2,7 @@
 title: Text layer
 type: reference
 status: active
-updated: 2026-12-15
+updated: 2026-12-17
 description: "A text layer as the Editor has it: every control in its Typography section and Type settings, the families and how they load, and how text leaves as outlines."
 tags:
   - project/kol-fxr
@@ -13,7 +13,7 @@ aliases:
   - 01-text-layer
   - 07-type-family/01-text-layer
   - documentation/07-type-family/01-text-layer
-verified: 2026-11-29
+verified: 2026-12-17
 sources:
   - src/editor/shell/properties/Typography.jsx
   - src/editor/shell/Properties.jsx
@@ -47,6 +47,7 @@ A text layer is a box of text on the canvas. It has a family, a weight and an it
 | What | Where |
 |---|---|
 | Make one | Text tool (T), click on the canvas, then type |
+| Change its words | Double-click it, or `Enter` with it selected: its letters are selected, and the box grows as you type. `Escape` or a click away ends it, one undo step |
 | Edit it | The right rail: Position, Layout, a resizing row, Typography, Appearance, Fill, Stroke, Flatten, Effects, Export |
 | Menu | Text, in the main menu: Alignment, Vertical alignment, Case, Italic, Convert to path |
 

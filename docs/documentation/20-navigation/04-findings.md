@@ -49,6 +49,19 @@ What was done, by cause:
 | 6 | Fixed on Labs and Morph: one Play, a loop chip, one Roll, no "i", no key hints, switches, whole labels, a slider in focus while dragged | `phone/PhoneParts.jsx`, `labs/Generative.jsx`, `labs/Params.jsx` |
 | 7 | Fixed: Labs, Morph and the Randomiser run to the glass; the 47 band is gone; the status bar takes the screen's colour | `kolbox.css`, `phone/phone.js` |
 
+## After his iPhone, 2026-12-17 (plan 103)
+
+| Seen on his phone | Done | Where |
+|---|---|---|
+| One finger moved the picture | Two fingers move it; one finger is the piece's | `labs/Stage.jsx`, `phone/touch.js` |
+| The picture was cut under the top bar | The bar has no band | `phone/PhoneParts.jsx` |
+| A light line at the picture's right and foot, in Labs and Preview | Trimmed: the canvas ends a fraction of a pixel short of the frame, whose fill showed | `labs/Stage.jsx`, `OutputView.jsx`, `pages/Randomiser.jsx` |
+| The catalog could not be left | It swipes down from any scroll, its title and Done stay | `phone/PhoneRail.jsx` |
+| Buttons, type, icons and chevrons in many sizes, sliders in boxes | One size table for the rail and the windows over it | `phone/phone.css` |
+| Color Modes too big | Not offered on a phone | `labs/Generative.jsx`, `pages/Labs.jsx` |
+| The random buttons were hard to find | The Randomiser tab | `labs/Generative.jsx` |
+| Options only by opening a dropdown | An arrow at either side | `phone/RailDropdown.jsx` |
+
 ## 1. The phone stacks the desk screen
 
 Under 768 `EditorShell docked` lays the desk's parts in a column: the stage takes what is left, then the whole transport toolbar, then both rails in one box up to half the screen (the right rail first, the left under it), and the bar floats over the foot. Nothing is folded.

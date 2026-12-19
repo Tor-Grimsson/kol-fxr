@@ -57,7 +57,7 @@ function loopPool() {
  * sections (Effects and Generative both in), RANDOMISER across ten Generative categories (the randomiser's own pool).
  * `group` is the section, `sub` the category. The full 1,137-file generator is in _tmp/2026-10-24-shipped-1137-generator/. */
 const LABS_PICKS = [
-  ['Effects', 'Pattern', 'optic', (ps) => ps.find((p) => p.sub === 'Mesh Gradient')],
+  ['Effects', 'Optic', 'optic', (ps) => ps.find((p) => p.sub === 'Mesh Gradient')],
   ['Generative', 'Scanline', 'scanline'],
   ['Generative', 'Loops', 'shape'],
   /* the first picture, not the Oscilloscope: a tool's trace is empty at the cover's first frame */

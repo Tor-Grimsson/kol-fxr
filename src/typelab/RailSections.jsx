@@ -11,13 +11,13 @@
    Reset to spline are rows of the Tools menu. In Animate: Tracks and Clip, then the parameters (a keyed one's slider
    writes a key at the playhead). `lab` is the screen's state.
    The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/. */
-import { Button, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSection, Slider, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Dropdown, Input, LabeledControl, LabeledControlSection, Slider, Textarea, TIMELINE_EASINGS, ToggleSwitch } from '@kolkrabbi/kol-component'
 import { IconLoader } from '@kolkrabbi/kol-icons'
 import { RailResizeSplit } from '@kolkrabbi/kol-component'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
 import { RailEffectRow as EffectRow } from '@kolkrabbi/kol-component'
 import { PARAMS, GROUPS } from './params.js'
-import { newMotion, dropTrack } from './motion.js'
+import { newMotion, dropTrack, segmentAt, setEasing } from './motion.js'
 import LayersPanel, { addLayer } from './LayersPanel.jsx'
 import TransformationsPanel from './TransformationsPanel.jsx'
 import StrokePanel from './StrokePanel.jsx'
@@ -98,12 +98,34 @@ export function NibsRows({ lab }) {
   ))
 }
 
+/* one pair's kerning: its two characters (a space by its name), its units, and its way back to 0 */
+const shown = (c) => (c === ' ' ? 'space' : c)
+export const kernRow = ({ kern, kernOf }, [a, b]) => {
+  const v = kern[a + b] ?? 0, name = a === ' ' || b === ' ' ? `${shown(a)} ${shown(b)}` : a + b
+  return (
+    <LabeledControl key={a + b} horizontal label={name} data-kern-row={a + b}>
+      <Field aria-label={`${name} kerning`} value={String(v)} onCommit={(x) => kernOf([a, b], x)} />
+      {v !== 0 && <Act icon="rotate-left" label={`${name} back to 0`} onClick={() => kernOf([a, b], 0)} />}
+    </LabeledControl>
+  )
+}
+
+/* THE PROOF'S RAIL (plan 105 2.6): the text it sets, then the font's parameters, live on it. An emptied text is the app's own again */
+export const ProofSections = ({ lab, text, onText }) => (
+  <>
+    <LabeledControlSection variant="editor" label="Text">
+      <Textarea aria-label="Proof text" rows={5} value={text} onChange={(e) => onText(e.target.value)} className="w-full" data-proof-text />
+    </LabeledControlSection>
+    {[...GROUPS].sort((a, b) => (b === 'Shape') - (a === 'Shape')).map((g) => <LabeledControlSection variant="editor" key={g} label={g}>{groupRows(lab, g)}</LabeledControlSection>)}
+  </>
+)
+
 /* the Shape values a letter may hold apart from the font's (plan 87 3.1, built for review): empty, the font's */
 const OWN_SHAPE = ['weight', 'contrast', 'width']
 
 export default function RailSections({ lab }) {
-  const { inside, kind, propTab, params, motion, setMotion, keyed, keyParam, edGlyph, knotPick, nibs, openTune, expandStroke,
-    letterCh, letterNums, layerOps } = lab
+  const { inside, kind, propTab, params, motion, setMotion, t, keyed, keyParam, edGlyph, knotPick, nibs, openTune, expandStroke,
+    letterCh, letterNums, layerOps, pairs } = lab
   const animate = propTab === 'animate'
   const setDuration = (n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))
 
@@ -144,6 +166,10 @@ export default function RailSections({ lab }) {
       </LabeledControl>
     )
   }
+  /* KERNING (plan 105 2.2): the pairs the live letter stands in, left and right of it, in units; 0 is no pair */
+  const kernSection = !animate && pairs?.length > 0 && (
+    <LabeledControlSection variant="editor" label="Kerning">{pairs.map((p) => kernRow(lab, p))}</LabeledControlSection>
+  )
   const knotSection = !animate && knotPick && (() => {
     const id = common((x) => x.id ?? '')
     const named = id ? nibs.find((x) => x.id === id) : null
@@ -184,6 +210,17 @@ export default function RailSections({ lab }) {
           </LabeledControl>
         ))}
       </LabeledControlSection>
+      {/* how each track leaves the key behind the playhead (plan 105 2.3): a track of one key has nothing to ease */}
+      {motion.tracks.some((x) => x.keys.length > 1) && (
+        <LabeledControlSection variant="editor" label="Easing">
+          {motion.tracks.filter((x) => x.keys.length > 1).map((x) => (
+            <LabeledControl key={x.id} horizontal label={x.label} data-easing={x.id}>
+              <Dropdown fused={false} ariaLabel={`${x.label} easing`} className="min-w-0 flex-1" options={TIMELINE_EASINGS}
+                value={x.keys[segmentAt(x.keys, t)].easing ?? 'linear'} onChange={(v) => setMotion((m) => setEasing(m, x.id, t, v))} />
+            </LabeledControl>
+          ))}
+        </LabeledControlSection>
+      )}
       <LabeledControlSection variant="editor" label="Clip">
         <LabeledControl horizontal label="Seconds">
           <Field aria-label="Seconds" value={String(motion.duration)} data-duration onCommit={setDuration} />
@@ -208,6 +245,7 @@ export default function RailSections({ lab }) {
         {inside && <TransformationsPanel lab={lab} />}
         {inside && edGlyph.kind === 'stroke' && <StrokePanel lab={lab} />}
         {letter}
+        {kernSection}
         {knotSection}
       </div>
     </RailResizeSplit>

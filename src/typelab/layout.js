@@ -9,7 +9,7 @@ export const lineHeight = (p) => Math.round(p.ascender - p.descender + 240)
  * `sbL` and `sbR`, and any Shape value it holds apart from the font's) go over either. */
 export const paramsFor = (ch, params, locks, own = {}) => (own[ch] ? { ...(locks[ch] || params), ...own[ch] } : locks[ch] || params)
 
-export function layoutText(text, params, locks = {}, overrides = {}, own = {}) {
+export function layoutText(text, params, locks = {}, overrides = {}, own = {}, kern = {}) {
   const lh = lineHeight(params)
   const lines = [{ y: 0, items: [], start: 0 }]
   let x = 0
@@ -32,11 +32,14 @@ export function layoutText(text, params, locks = {}, overrides = {}, own = {}) {
       /* a glyph emptied of its shape shows its empty box (plan 91 12.13) */
       item = glyph.empty ? { kind: 'box', advance: glyph.advance } : { kind: 'glyph', glyph, advance: glyph.advance, params: p }
     } else item = { kind: 'box', advance: boxAdvance(params) }
+    /* the pair's kerning (plan 105 2.2) moves this one, and all after it */
+    const prev = line.items.at(-1)
+    if (prev) x += kern[prev.ch + ch] ?? 0
     line.items.push({ ...item, i, ch, x, y: line.y })
     x += item.advance
   }
   lines[lines.length - 1].end = text.length
-  lines.forEach((l) => { l.width = l.items.reduce((a, it) => a + it.advance, 0) })
+  lines.forEach((l) => { const it = l.items.at(-1); l.width = it ? it.x + it.advance : 0 })
   return { lines, lh }
 }
 

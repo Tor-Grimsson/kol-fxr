@@ -15,6 +15,7 @@ import {
 } from '../engine.js'
 import { makeSmoothingState } from '../../params/resolve.js'
 import { renderSteps } from '../../params/transport.js'
+import { generateMoves } from '../../../generate/motion.js'
 import { atFullRes, liftLoops } from '../../lib/previewScale.js'
 import { svgToPngBlob } from '@kolkrabbi/kol-component'
 
@@ -105,7 +106,7 @@ export function targetsOf(state) {
    ponytail: a scan of the expanded layers on every render; memo on `layers` if it ever shows in a profile */
 export function moves(layers) {
   const walk = (ls) => (ls ?? []).some((l) => hasBindings(l) || l.type === 'loop' || l.type === 'kinetic'
-    || (l.type === 'photo' && (l.srcType === 'video' || l.srcType === 'webcam')) || walk(l.children))
+    || generateMoves(l) || (l.type === 'generate' && l.picture?.srcType === 'video') || (l.type === 'photo' && (l.srcType === 'video' || l.srcType === 'webcam')) || walk(l.children))
   return walk(expandLayersDeep(layers))
 }
 
@@ -120,9 +121,28 @@ const isClip = (l) => (l.type === 'photo' && l.srcType === 'video') || l.fill?.t
 const mediaSrcOf = (l, clips) => (isClip(l) && !clips ? null
   : l.type === 'photo' && l.srcType !== 'webcam' && isFile(l.src) ? l.src
     : (l.fill?.type === 'image' || l.fill?.type === 'video') && isFile(l.fill.src) ? l.fill.src : null)
-export async function inlineMedia(layers, { clips = 0 } = {}) {
+/* a Labs piece's own picture (plan 104 1.1): on its layer, or in the fill or row the Editor keeps that piece as. `fn`
+   gives the picture back as it should be; the layer is the same object when nothing changed */
+function ownPicture(l, fn) {
+  const put = (o) => { if (!o?.picture?.src) return o; const p = fn(o.picture); return p === o.picture ? o : { ...o, picture: p } }
+  let out = put(l)
+  const params = put(l.fill?.params)
+  if (params !== l.fill?.params) out = { ...out, fill: { ...l.fill, params } }
+  if (Array.isArray(l.content)) {
+    const rows = l.content.map((c) => { const q = put(c.params); return q === c.params ? c : { ...c, params: q } })
+    if (rows.some((c, i) => c !== l.content[i])) out = { ...out, content: rows }
+  }
+  return out
+}
+/* `pictures: false`: an export draws the piece itself, so its picture stays the source it was read from */
+export async function inlineMedia(layers, { clips = 0, pictures = true } = {}) {
   const srcs = []
-  const walk = (ls) => (ls ?? []).forEach((l) => { const s = mediaSrcOf(l, clips); if (s && !srcData.has(s)) srcs.push([s, isClip(l)]); walk(l.children) })
+  const walk = (ls) => (ls ?? []).forEach((l) => {
+    if (pictures) ownPicture(l, (pic) => { if (isFile(pic.src) && !srcData.has(pic.src) && (clips || pic.srcType !== 'video')) srcs.push([pic.src, pic.srcType === 'video']); return pic })
+    const s = mediaSrcOf(l, clips)
+    if (s && !srcData.has(s)) srcs.push([s, isClip(l)])
+    walk(l.children)
+  })
   walk(layers)
   await Promise.all(srcs.map(async ([src, clip]) => {
     try {
@@ -131,7 +151,8 @@ export async function inlineMedia(layers, { clips = 0 } = {}) {
       if (blob && (!clip || blob.size <= clips)) srcData.set(src, await toDataUrl(blob))
     } catch { /* unreachable: left as it was */ }
   }))
-  const swap = (ls) => ls.map((l) => {
+  const swap = (ls) => ls.map((at) => {
+    const l = !pictures ? at : ownPicture(at, (pic) => { const d = srcData.get(pic.src); return d && (pic.srcType !== 'video' || d.length * 0.75 <= clips) ? { ...pic, src: d } : pic })
     const s = mediaSrcOf(l, clips)
     const got = s && srcData.get(s)
     /* a clip held from a larger cap is not written under a smaller one (a data URL is 4 characters for 3 bytes) */
@@ -159,7 +180,7 @@ export async function regionSvg(region, { palette, aspect, fill = true, rasterSc
   const paint = fill ? region.paint ?? region.edge?.fill ?? null : null
   const fillPaint = paint?.src ? (await inlineMedia([{ type: 'shape', fill: paint }]))[0].fill : paint
   return buildLayersSvg({
-    layers: await inlineMedia(resolved), palette, aspect, canvasW: region.w, canvasH: region.h, rasterScale,
+    layers: await inlineMedia(resolved, { pictures: false }), palette, aspect, canvasW: region.w, canvasH: region.h, rasterScale,
     fill: color, fillOpacity: region.fillOpacity ?? 1, viewW: region.viewW, edge: region.edge ?? null, fillPaint,
   })
 }
@@ -215,7 +236,7 @@ export async function regionFile(region, { format, scale = 1, fill = true, palet
   return { name: `${base}.pdf`, blob: await pdfOf(jpg, region.w, region.h) }
 }
 
-async function drawSvg(g, svg, w, h) {
+export async function drawSvg(g, svg, w, h) {
   const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
   try {
     const img = new Image()
@@ -304,16 +325,23 @@ export const render = ({ regions, fps = WEBM_FPS, seconds = 'loop', warmUp = 0, 
   }
 })
 
-/* THE BROWSER'S SINK: VP9 in a WebM held in memory (mediabunny); close() resolves to { name, blob }. alpha is ignored */
-export function webmSink() {
+/* THE BROWSER'S SINKS: a video held in memory (mediabunny), VP9 in a WebM or H.264 in an MP4 (clip.js, plan 105 2.4; even sides
+   only); close() resolves to { name, blob }. alpha is ignored */
+const WEBM = { ext: 'webm', codec: 'vp9', rate: 0.1, format: (m) => new m.WebMOutputFormat() }
+const MP4 = { ext: 'mp4', codec: 'avc', rate: 0.15, format: (m) => new m.Mp4OutputFormat({ fastStart: 'in-memory' }) }
+export const webmSink = () => videoSink(WEBM)
+export const mp4Sink = () => videoSink(MP4)
+function videoSink({ ext, codec, rate, format }) {
   let file = null
   return {
     async open({ width, height, fps, name }) { file = { width, height, fps, name, output: null, source: null } },
     async write(canvas, index) {
       if (!file.output) {
-        const { Output, WebMOutputFormat, BufferTarget, CanvasSource } = await import('mediabunny')
-        file.output = new Output({ format: new WebMOutputFormat(), target: new BufferTarget() })
-        file.source = new CanvasSource(canvas, { codec: 'vp9', bitrate: Math.round(file.width * file.height * file.fps * 0.1) })
+        const m = await import('mediabunny'), { width, height } = file
+        const bitrate = Math.round(width * height * file.fps * rate)
+        if (ext === 'mp4' && !(await m.canEncodeVideo(codec, { width, height, bitrate }))) throw new Error('This browser cannot write an MP4 at this size')
+        file.output = new m.Output({ format: format(m), target: new m.BufferTarget() })
+        file.source = new m.CanvasSource(canvas, { codec, bitrate })
         file.output.addVideoTrack(file.source, { frameRate: file.fps })
         await file.output.start()
       }
@@ -323,7 +351,7 @@ export function webmSink() {
       const { output, name } = file
       file = null
       await output.finalize()
-      return { name: `${name}.webm`, blob: new Blob([output.target.buffer], { type: 'video/webm' }) }
+      return { name: `${name}.${ext}`, blob: new Blob([output.target.buffer], { type: `video/${ext}` }) }
     },
     async abort() { const output = file?.output; file = null; try { await output?.cancel() } catch { /* already over */ } },
   }

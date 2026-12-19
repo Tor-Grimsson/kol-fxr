@@ -2,7 +2,7 @@
 title: Generate styles and Line Swell
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: The nine generate styles in src/generate, the field, mask and warp kit they share, their 60 presets and 7 check files, and Line Swell, the ninth family of boards that draws through the same pipeline, with how each reaches a layer.
 tags:
@@ -117,6 +117,27 @@ A generate layer's marks are the same list everywhere: `generateMarks` feeds the
 
 Rolls keep a style's look. `rollGenerate` rolls the visible rows and never rolls a style's held keys or the source pickers (a field source, a linked layer, text), which would leave the picture blank; it re-rolls a blank result.
 
+## A picture of your own in Labs
+
+In Labs a Line Swell board or a Generate style keeps a picture or a clip on itself (`layer.picture`: the address, Fill or Fit, size and place). Every copy of the piece draws from it: the stage, the export, Preview, the Randomiser tab and a saved file, which holds the picture inside.
+
+| Tool | With a picture |
+|---|---|
+| Swell, Warp, Radial, Moire, Upload, Relief, Inverted | Read it in place of the lit ball |
+| The thirteen other line marks (Blinds and the Gen group) | Source gains Image, with Contrast and Steps while it is picked |
+| Piano shape, and Swell with Keys on | Dark draws the full block, mid the narrower one, light the hairline |
+| Line screen, dot screen, ASCII, stipple, mosaic, symbol grid | Source, Image; the preset's second source, mask and warp are put aside |
+| Radial array | Source, Image also turns on rays and Width by field, the only way it reads one |
+| Stripe array, tiling, Pinch, Flow, Rotor, Vortex, Gradient | Read no picture |
+
+Off the picture there is no ink. Changing tool hands the picture on; Remove gives back what the piece drew before. A clip plays with the transport, muted; the export draws the clip's frame at each of its own.
+
+## Motion
+
+One value swings about where it is set, or runs through its range, once a loop: Motion picks the value, Kind is Swing or Run, Amount how far. Every Line Swell mark and picture board has it in Labs, and so has every Generate style, under Animation. A swing always closes; a run closes only on whole turns. Amount can be bound like any slider.
+
+While a Generate style plays it is drawn on a canvas, its marks filled 64 at a time; a still one and the export are the one path. Line screen and radial array read their field in longer steps when a frame takes over 25 ms.
+
 ## Line Swell
 
 Line Swell is a set of boards from the user's canvas: families of swelling lines drawn from a source shape, a letter, a photo or a library mark. The engine is his reorganized canvas ("Line Swell organized", 2026-11-21) in one module per family: `core` (the field and the line builder), `swell` (the gen and image effects and the gradient), `line` (the seven line effects), `osc` (Wave and Keys), `roll` (Randomise) and `export` (a mark in a frame). The spec holds each form's panel, built from the boards' `data-props`. Two of the ticket's calls are taken: every swell effect takes direct values with one range per shared control, and colour is one Colors choice (preset, six palettes, custom) on every effect. The first canvas's engine is kept as a fixture so a file saved on it is checked to draw as it did.
@@ -155,6 +176,7 @@ The whole set runs with `pnpm checks`.
 
 ## History
 
+- 2026-12-17: plan 104. A picture or a clip of your own in Labs' Line Swell and Generate, Motion on every mark and style.
 - 2026-11-29: new. Line Swell was missing from the section; the generate styles had no doc.
 - 2026-12-03: plan 88 W2. The ASCII style reads the effect's `CHARSETS`; its own `RAMPS` retired.
 - 2026-11-29: plan 76 W4. The engine is the reorganized canvas's, 16 new forms (Gen, Image, Gradient), sheets and slots, the library as a source.
@@ -195,5 +217,8 @@ Run any with `node <path>`; the whole set runs with `pnpm checks`.
 | `src/generate/styles/` | the nine style files |
 | `src/generate/lineSwell/` | `index.js` (marks), `row.js` (the row side), `labs.js` (the 33 loops), `engine/` (the engine), `tiles.js` (the sheets), `library.js` (a library mark as a source), `waveOrganism.js`, `spec.json` |
 | `src/editor/generate/` | the editor side: `generateCore.js`, `windows.js`, `labsGenerate.js`, `ModalSettings.jsx`, `GenerateLayer.jsx` |
+| `src/generate/picture.js`, `motion.js` | a picture as a field, how a style reads one; one value in motion |
+| `src/editor/generate/usePicture.js` | a piece's own picture or clip, read in before it draws |
+| `src/editor/labs/FromPicture.jsx`, `PictureRow.jsx`, `picture.js` | Labs' From a picture, the picture's row, the hand-over between tools |
 | `src/editor/labs/Generate.jsx`, `LineSwellLabs.jsx` | the Labs rails for a style and for a board |
 | `src/editor/shell/lineSwell/` | the Line Swell picker and settings windows in the Editor |

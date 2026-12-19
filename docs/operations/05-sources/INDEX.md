@@ -85,7 +85,7 @@ Nothing is copied here: these are installed, pinned to an exact version in `pack
 | `@kolkrabbi/kol-brand` | 0.2.0 | devDependency | 1 |
 | `@kolkrabbi/kol-search` | 0.3.0 | dependency | 1 |
 
-The counts are files under `src/` whose text names the package, `index.html` and `vite.config.js` included where noted. The line between what fxr takes from the design system and what it owns is held by `src/ownership.check.mjs` ([[../04-gates/INDEX|gates]]).
+The counts are files under `src/` whose text names the package, `index.html` and `vite.config.js` included where noted. That every control is KOL's is held by `src/controls.check.mjs` ([[../04-gates/INDEX|gates]]).
 
 | Rule for the packages | |
 |---|---|

@@ -2,7 +2,7 @@
 title: Morph
 type: guide
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: The Morph screen at #/morph, which builds steps between two or more looks of generators and plays them as one loop in three modes (Shape, Blend, Crossfade); its rails, its 21 built runs, how a morph is built and saved, and its file kind.
 tags:
@@ -53,7 +53,7 @@ Morph makes one loop that changes from one look to the next. You give it two or 
 | Part | What it holds |
 |---|---|
 | Left rail | the three types Shape, Blend, Crossfade; a type opens its categories; a category loads its first run |
-| Stage | the one loop layer the morph builds; still until Play, nothing auto starts |
+| Stage | the one loop layer the morph builds; still until Play, nothing auto starts. A first visit with nothing made opens on two shapes to morph between; take the steps away and it stays empty |
 | Right rail, morph settings | tabs Shape, Blend, Crossfade (the mode), then Type, Category, Preset, Steps, Curve, Cycle, Sync loop, Resolution (Shape only), Save |
 | Right rail, a step | Step n with the generator's Generate, Style and Animation tabs, an arrow back to Morph |
 | Timeline dock | on, under the stage, on a desk; its own button hides it and a transport bar stands in |

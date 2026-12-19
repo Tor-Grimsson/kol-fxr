@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { LabeledControlSection, MediaTile } from '@kolkrabbi/kol-component'
 import { loopById, presetLayerPatch, presetParams, presetsInGroup, transport, useComposeState, useLayerEdit } from './engine.js'
-import { boardValues, keyOf, spanOf } from '../../generate/lineSwell/labs.js'
+import { boardValues, keyOf, motionStart, shownSpec, spanOf } from '../../generate/lineSwell/labs.js'
 import LineSwellSettings from '../shell/lineSwell/LineSwellSettings.jsx'
 import LineSwellHandles from './LineSwellHandles.jsx'
 import { setAppSetting, useAppSettings } from '../lib/appSettings.js'
+import PictureRow from './PictureRow.jsx'
+import { carryPicture, takesPicture } from './picture.js'
 
 /* LINE SWELL in Labs (R8.4): the open board's page as picture tiles, each the board drawn by its own loop at its defaults,
    then the board's own Tweaks panel (`LineSwellSettings` on the loop's spec: his sections, names, ranges and defaults).
+   Above them, on a board that reads one, the piece's own picture (plan 104 2.3).
    The board's `loop` is the transport's length, times the cycles a `run` board needs to close (generate/lineSwell/labs.js). */
 const GROUP = 'lineswell'
 
@@ -46,19 +49,25 @@ export default function LineSwellLabs({ layer }) {
   const form = def.id.replace(/^lineswell-/, '')
   const { lineSwellSlots = {} } = useAppSettings()
   const slotStore = { slots: lineSwellSlots[form] ?? [], setSlots: (list) => setAppSetting('lineSwellSlots', { ...lineSwellSlots, [form]: list }) }
+  /* a value picked under Motion starts at an amount that shows on it (generate/lineSwell/labs.js `motionStart`) */
+  const change = (name, v) => {
+    const amount = name === 'motion' && v !== 'off' ? motionStart(form, v) : undefined
+    edit.patch({ [keyOf(name)]: v, ...(amount !== undefined ? { [keyOf('motionAmount')]: amount } : {}) })
+  }
   return (
     <>
+      {takesPicture(layer) && <PictureRow layer={layer} />}
       <LabeledControlSection variant="editor" label={sub}>
         <div className="grid grid-cols-2 gap-2" data-line-swell-tiles={sub}>
           {presets.filter((p) => p.sub === sub).map((p) => (
             <MediaTile variant="pick" key={p.id} aspect="3/2" nameWrap data-tile={p.id} selected={p.id === layer.presetId}
-              onClick={() => p.id !== layer.presetId && updateLayer(layer.id, presetLayerPatch(p, GROUP))}
-              preview={<Tile preset={p} />} name={p.label} />
+              onClick={() => p.id !== layer.presetId && updateLayer(layer.id, carryPicture(layer, 'loop', presetLayerPatch(p, GROUP)))}
+              preview={<Tile preset={p} />} name={p.still ? <>{p.label}<span className="block text-oq-64">Still</span></> : p.label} />
           ))}
         </div>
       </LabeledControlSection>
-      <LineSwellSettings form={form} spec={spec} values={values} slotStore={slotStore}
-        onChange={(name, v) => edit.patch({ [keyOf(name)]: v })} onValues={(vals) => edit.patch(toLayer(vals))} />
+      <LineSwellSettings form={form} spec={shownSpec(spec, values)} values={values} slotStore={slotStore}
+        onChange={change} onValues={(vals) => edit.patch(toLayer(vals))} />
       {def.lineSwell.kind === 'form' && <LineSwellHandles layerId={layer.id} form={form} values={values} onValues={(vals) => edit.patch(toLayer(vals))} />}
     </>
   )

@@ -78,6 +78,22 @@ const nodeOf = (nd) => {
   return [num(x), num(y), type === 'OFFCURVE' ? 'o' : type === 'LINE' ? 'l' : 'c', sm === 'SMOOTH']
 }
 
+/* THE KERNING (plan 105 2.2): the master's pairs by character; a group (`@MMK_L_…`, `@MMK_R_…`) is written out as the pairs
+   of its members, a glyph's own pair over its group's */
+function kernIn(info, glyphs, master, v3) {
+  const table = (info.kerningLTR ?? info.kerning)?.[master?.id] ?? {}
+  /* a left side of a pair kerns by the glyph's right edge: its right group */
+  const side = (key, left) => {
+    const group = /^@MMK_[LR]_(.+)$/.exec(key)?.[1]
+    return glyphs.filter((g) => (group ? (left ? g.rightKerningGroup ?? g.kernRight : g.leftKerningGroup ?? g.kernLeft) === group : g.glyphname === key || g.id === key)).map((g) => charOf(g.unicode, v3)).filter(Boolean)
+  }
+  const rank = (a, b) => (a[0] !== '@') + (b[0] !== '@')
+  const pairs = Object.entries(table).flatMap(([a, row]) => Object.entries(row).map(([b, v]) => [a, b, num(v)])).sort((x, y) => rank(x[0], x[1]) - rank(y[0], y[1]))
+  const out = {}
+  for (const [a, b, v] of pairs) for (const x of side(a, true)) for (const y of side(b, false)) out[x + y] = v
+  return out
+}
+
 /* A font from its parsed parts: { info, glyphs: [dict] }. Returns the masters and, for one master, every glyph. */
 export function readFont({ info, glyphs }, masterIndex = 0) {
   const v3 = num(info['.formatVersion']) >= 3
@@ -116,6 +132,7 @@ export function readFont({ info, glyphs }, masterIndex = 0) {
   return {
     family: info.familyName || 'Untitled', upm, version: v3 ? 3 : 2, masters, master,
     glyphs: glyphs.map((g) => ({ name: g.glyphname, char: charOf(g.unicode, v3), advance: num(layerOf(g)?.width, 600), contours: contoursOf(g) })),
+    kern: kernIn(info, glyphs, master, v3),
   }
 }
 
@@ -131,12 +148,17 @@ export function readGlyphsPackage(fontinfo, glyphTexts, masterIndex = 0) {
 }
 
 /* WRITING: a new version 3 file holding only the given glyphs ({ name, char, advance, contours }) */
-export function writeGlyphsText({ family, upm, metrics, glyphs }) {
+export function writeGlyphsText({ family, upm, metrics, glyphs, kern = {} }) {
   const q = (s) => (/^[A-Za-z0-9._-]+$/.test(s) ? s : `"${String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`)
   const r = (v) => Math.round(v)
   const lines = ['{', '.appVersion = "3343";', '.formatVersion = 3;', `familyName = ${q(family)};`, 'fontMaster = (', '{', 'id = m01;', 'metricValues = (',
     `{\npos = ${r(metrics.ascender)};\n},`, `{\npos = ${r(metrics.capHeight)};\n},`, `{\npos = ${r(metrics.xHeight)};\n},`, '{\n},', `{\npos = ${r(metrics.descender)};\n}`,
     ');', 'name = Regular;', '}', ');', 'glyphs = (']
+  /* the pairs, by glyph name under the one master (plan 105 2.2); a pair of a glyph not written is left out */
+  const nameOf = new Map(glyphs.map((g) => [g.char, g.name]))
+  const byLeft = new Map()
+  for (const [k, v] of Object.entries(kern)) { const [a, b] = [...k].map((c) => nameOf.get(c)); if (a && b) byLeft.set(a, [...(byLeft.get(a) || []), [b, v]]) }
+  const kernLines = byLeft.size ? ['kerningLTR = {', 'm01 = {', ...[...byLeft].flatMap(([a, list]) => [`${q(a)} = {`, ...list.map(([b, v]) => `${q(b)} = ${r(v)};`), '};']), '};', '};'] : []
   glyphs.forEach((g, gi) => {
     lines.push('{', `glyphname = ${q(g.name)};`, 'layers = (', '{', 'layerId = m01;', 'shapes = (')
     g.contours.forEach((c, ci) => {
@@ -146,7 +168,7 @@ export function writeGlyphsText({ family, upm, metrics, glyphs }) {
     })
     lines.push(');', `width = ${r(g.advance)};`, '}', ');', ...(g.char ? [`unicode = ${g.char.codePointAt(0)};`] : []), gi < glyphs.length - 1 ? '},' : '}')
   })
-  lines.push(');', 'metrics = (', '{\ntype = ascender;\n},', '{\ntype = "cap height";\n},', '{\ntype = "x-height";\n},', '{\ntype = baseline;\n},', '{\ntype = descender;\n}', ');', `unitsPerEm = ${r(upm)};`, '}')
+  lines.push(');', 'metrics = (', '{\ntype = ascender;\n},', '{\ntype = "cap height";\n},', '{\ntype = "x-height";\n},', '{\ntype = baseline;\n},', '{\ntype = descender;\n}', ');', ...kernLines, `unitsPerEm = ${r(upm)};`, '}')
   return lines.join('\n') + '\n'
 }
 

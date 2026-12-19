@@ -2,7 +2,7 @@
 title: The Randomiser
 type: guide
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: The Randomiser screen at #/randomiser, a short flow that puts a random generator or an effect on a stage and rolls it; its three cards, its live panel with four tabs, what it keeps and what a phone gets.
 tags:
@@ -40,7 +40,9 @@ sources:
 ![[randomiser-screen-live-rail.png]]
 *The Randomiser live on Flow, Obstacle flow: the stage at 4:5 and the right rail on its Generate tab.*
 
-The Randomiser is a simplified Labs. You pick a generator, or an image or video to put effects on, and then keep pressing buttons that roll it. There is no tree to browse and nothing is saved unless you save.
+`#/randomiser` opens Labs on its Randomiser tab ([[07-labs|Labs]]), on a desk and on a phone (2026-12-17). The screen on this page opens only for a saved Randomiser file (`?open=`) and for the two doors `?start=category` and `?start=effects`.
+
+It is a simplified Labs. You pick a generator, or an image or video to put effects on, and then keep pressing buttons that roll it. There is no tree to browse and nothing is saved unless you save.
 
 | | |
 |---|---|
@@ -78,6 +80,8 @@ A picture layer has no Generate tab. The Effects tab is absent where the layer t
 
 R resets and Shift R rolls everything with the effect chain, the same keys as Labs. A tap on the stage plays and pauses (not on Penrose, whose presses are the piece); two fingers pinch about their midpoint and move the stage until Start over. What each roll button changes is in [[03-scoped-randomise|Scoped randomise]].
 
+The Generate and Effects tabs' rolls are the same ones as Labs' Randomiser tab ([[07-labs|Labs]]).
+
 ## What it keeps
 
 Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 655 preset pool as Labs (565 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
@@ -90,6 +94,7 @@ The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", 
 
 ## History
 
+- 2026-12-17: the address opens Labs' Randomiser tab; this screen is left for saved files and the two doors.
 - 2026-11-29: new. The code header of the Kolbox view still says a phone opens on the Randomiser; the code opens the landing.
 
 ## Build notes

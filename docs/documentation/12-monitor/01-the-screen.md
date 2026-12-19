@@ -2,7 +2,7 @@
 title: The screen
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-17
 verified: 2026-11-29
 description: What is where on the Monitor screen: the left rail, the rack on its stage, the right rail, the dock, the keys, and the address that opens a patch.
 tags:
@@ -43,7 +43,8 @@ The screen is the kolbox frame (switcher, rails, dock) round Monitor's rack. The
 | Left rail | left, titled by its view | Three views: Edit, Rack, Library (see below) |
 | Stage | centre | The rack: rows of modules in a case, with the cables drawn over them |
 | Right rail | right, titled Rack | Sections View, Patch table, Presets |
-| Dock | bottom centre | 8 tools and 2 dividers (see below) |
+| Dock | bottom centre | 9 tools and 2 dividers (see below) |
+| Output in the corner | bottom right of the stage | The patch's picture, small and live, wherever the rack is scrolled to; a press takes the rack to its module |
 | Frame rate chip | bottom right of the stage | Shown by `F`, reads `NN fps` |
 
 ## The rack
@@ -81,6 +82,7 @@ Right-click a module in the Rack view or a parked module for a menu with Park (R
 
 | Tool | Key | What it does |
 |---|---|---|
+| Output in the corner | | Shows or hides the small picture; kept across reloads |
 | Run or stop | `Space` | Toggles the patch's timing roots (see below) |
 | Modules | `E` | Turns edit mode on and off: a module under the pointer shows arrows to move it along its row or to the row above or below, and a button to park it |
 | Mute all | `M` | Turns every module off or on |
@@ -138,6 +140,7 @@ The zoom, the pan, the cable lock and the cable visibility are held in session s
 |---|---|
 | `src/editor/pages/Monitor.jsx` | The route: modal and rack providers, the screen, patch autosave |
 | `src/monitor/rack/VideoModulo.jsx` | The screen: dock tools, address reading, loading a patch, the frame |
+| `src/monitor/rack/OutputCorner.jsx` | The small picture: `pictureModule` picks the module (the Output first, then the Console and the other screens with a cable in) and its canvas is copied once a frame |
 | `src/monitor/rack/RailModules.jsx` | The left rail: KOL's `RailModules` (Edit, Rack, Library) on fxr's module catalog and menu |
 | `src/monitor/rack/RailRack.jsx` | The right rail: KOL's `RailRack` (View, Patch table, Presets) on fxr's registry, routing and patches |
 | `src/monitor/rack/RackViewport.jsx` | The stage: pan, zoom, snap, `F`, `Z`, `Space` |

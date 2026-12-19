@@ -27,14 +27,20 @@ export function boxOf(d) {
   try { const b = path.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height } } finally { host.remove() }
 }
 
-/* the frame's SVG for a form `{ d, fillRule }` and the settings */
-export function frameSvg({ d, fillRule = 'nonzero' }, o = FRAME_START) {
+/* where the settings put a form in the frame: the frame's size, the form's scale `k` and where its 0,0 lands */
+export function placeIn({ d }, o = FRAME_START) {
   const [W, H] = RATIOS[o.ratio] ?? RATIOS['1:1']
   const clear = o.transparent === true || o.transparent === 'true'
   const fit = Math.max(0.05, Math.min(1, +o.fit || 0.7))
   const b = d ? boxOf(d) : { x: 0, y: 0, w: 0, h: 0 }
   const s = fit * Math.min(W, H) / Math.max(b.w, b.h, 1e-6)
-  const at = `translate(${W / 2} ${H / 2}) scale(${r4(s)}) translate(${r4(-(b.x + b.w / 2))} ${r4(-(b.y + b.h / 2))})`
+  return { W, H, clear, k: r4(s), cx: r4(-(b.x + b.w / 2)), cy: r4(-(b.y + b.h / 2)), get x() { return W / 2 + this.k * this.cx }, get y() { return H / 2 + this.k * this.cy } }
+}
+
+/* the frame's SVG for a form `{ d, fillRule }` and the settings */
+export function frameSvg({ d, fillRule = 'nonzero' }, o = FRAME_START) {
+  const { W, H, clear, k, cx, cy } = placeIn({ d }, o)
+  const at = `translate(${W / 2} ${H / 2}) scale(${k}) translate(${cx} ${cy})`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${clear ? '' : `<rect width="${W}" height="${H}" fill="${o.surface}"/>`}<g transform="${at}"><path d="${d}" fill="${o.foreground}" fill-rule="${fillRule}"/></g></svg>`
 }
 

@@ -2,8 +2,8 @@
 title: Windows
 type: reference
 status: active
-updated: 2026-12-15
-verified: 2026-11-29
+updated: 2026-12-17
+verified: 2026-12-17
 description: Every window the frame can open, its title, what opens it and where it is mounted: the 13 registered windows, the hosts beside them, and the shell's doors.
 tags:
   - project/kol-fxr
@@ -50,7 +50,7 @@ A menu row opens a window only if it is one of these 13; any other row is greyed
 | Swatches | Window › Left rail › Swatches |
 | Output | Window › Left rail › Output; the dock's Output slot in Labs |
 | File | Window › Left rail › File; the dock's File slot in Labs |
-| Export | File › Export…; the Export button at the top of the right rail in the Editor, Labs and Morph |
+| Export | File › Export…; the Export button at the top of the right rail in the Editor, Labs and Morph; `Cmd+Shift+E` in the Editor. A press outside it closes it, unless a file is being written |
 
 Eight of them are panes: Assets, History, Navigator, Stroke, Color, Swatches, Output and File are what the old left rail's tabs became. Each is a popover whose left edge is the left rail's right edge, top level with the rail's, 320 wide, titled by the tab.
 

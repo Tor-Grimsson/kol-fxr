@@ -83,7 +83,7 @@ Inside a letter, Select and Node edit the same way.
 | Right-click a node | Its menu: Make Node First, Reverse Contour, Make Smooth or Make Corner, Open Contour Here or Close Contour, Delete Node. Each is one undo step |
 | Drag | Moves the picked nodes or one handle |
 | Arrow keys | Nudge by 1 unit; with Shift by 10 |
-| Delete or Backspace | Removes the picked nodes |
+| Delete or Backspace | Removes the picked nodes. In a stroke letter they are its knots, and a line never goes to one knot |
 | Double-click a node | Switches corner and smooth |
 | Draw | Click for a corner, drag for a curve, click a segment to insert. The path stays open while you draw, a line from the first point to the last with no segment back. With 2 or more points the pointer turns to a hand over the first point, and a click there closes the path without adding a point. Enter, Escape or picking another tool ends a path of 2 or more points open: it stays drawn as a line and can be selected. The right rail's Contours and Points count the path while it is drawn. An open path fills no ink, and a Glyphs file keeps it open (`closed = 0`) |
 | Add point | A click on a segment inserts a node |

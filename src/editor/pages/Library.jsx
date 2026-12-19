@@ -11,6 +11,7 @@ import { BrowserTopBar } from '@kolkrabbi/kol-shell'
 import RailFile from '../home/RailFile.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { getMediaClient } from '../shell/engine.js'
+import { ModalEngineProvider } from '../shell/Windows.jsx'
 import { SAMPLE_LINE } from '../app/sampleMedia.js'
 import { IconFrame, MediaLibrary, Menu } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
@@ -208,10 +209,12 @@ function Screen() {
 export function Media() {
   const client = getMediaClient()
   return (
+    <ModalEngineProvider>
     <CatalogPage browser>
       <BrowserTopBar crumbs={['Media']} />
       <MediaLibrary variant="browse" client={client} title="Media" banner={client.sample ? SAMPLE_LINE : undefined} className="px-8 pt-3 pb-8 max-md:px-4" />
     </CatalogPage>
+    </ModalEngineProvider>
   )
 }
 

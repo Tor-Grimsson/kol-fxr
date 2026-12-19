@@ -48,6 +48,8 @@ function VideoModuloInner() {
   const viewLockedRef = useRef(false)
   const [cableLocked, setCableLocked] = usePersistedState('rack-cableLocked', false)
   const [cableVisibility, setCableVisibility] = usePersistedState('rack-cableVis', 'trans')
+  /* the picture in the stage's corner (OutputCorner, plan 105 4.2), on until it is turned off */
+  const [output, setOutput] = usePersistedState('rack-output', true)
   const [showLibrarySearch, setShowLibrarySearch] = useState(false)
   /* the Patch table's add row (`P`, the section's plus) */
   const [adding, setAdding] = useState(false)
@@ -103,6 +105,7 @@ function VideoModuloInner() {
     { id: 'cables', icon: `cable-${cableVisibility}`, label: 'Cable visibility', kbd: 'O', onClick: () => setCableVisibility(nextVis) },
     { id: 'cablelock', icon: cableLocked ? 'cable-lock' : 'cable-unlock', label: 'Cable lock', kbd: 'C', lit: cableLocked, onClick: () => setCableLocked((v) => !v) },
     { id: 'show', icon: displayHidden ? 'eye-off' : 'eye-on', label: 'Show', kbd: 'D', onClick: () => setDisplayHidden((v) => !v) },
+    { id: 'output', icon: 'desktop-play', label: 'Output in the corner', lit: output, onClick: () => setOutput((v) => !v) },
     { divider: true },
     { id: 'add', icon: 'search', label: 'Search modules…', kbd: '⌘K', onClick: () => setShowLibrarySearch(true) },
   ]
@@ -150,7 +153,7 @@ function VideoModuloInner() {
         <div data-monitor className="relative flex h-full overflow-hidden"
           style={{ transform: 'translateZ(0)', backgroundColor: 'var(--kol-fg-04)' }}>
           <RackViewport viewLockedRef={viewLockedRef} onZoomChange={onZoom} zoomSetterRef={zoomSetterRef}
-            cableVisibility={cableVisibility} cableLocked={cableLocked} onCableLocked={setCableLocked} />
+            cableVisibility={cableVisibility} cableLocked={cableLocked} onCableLocked={setCableLocked} output={output} />
         </div>
       </div>
       <ModalSearchModules open={showLibrarySearch} onClose={() => setShowLibrarySearch(false)} rows={rack.rows} capacity={rack.caseHp} onAdd={rack.addModule} />
