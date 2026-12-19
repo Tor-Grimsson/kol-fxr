@@ -36,7 +36,7 @@ function kolFor(tag, a) {
   if (tag === 'select') return 'Dropdown'
   if (tag === 'textarea') return 'Textarea'
   if (role) return ({ button: 'Button', switch: 'ToggleSwitch', slider: 'Slider', tab: 'TabsRow', tablist: 'TabsRow', menu: 'Menu', menuitem: 'Menu', menuitemcheckbox: 'Menu', listbox: 'Dropdown', option: 'Dropdown', checkbox: 'ToggleCheckbox', radio: 'SegmentedToggle', radiogroup: 'SegmentedToggle' })[role] ?? null
-  if (tag === 'button') return /aria-pressed/.test(a) ? 'IconToggle' : 'Button'
+  if (tag === 'button') return /aria-pressed/.test(a) ? 'Toggle' : 'Button'
   return null
 }
 
@@ -48,7 +48,7 @@ export const openingTag = (text, at) => {
 }
 const FORCED = /^(-?(size|h|w|min-h|min-w|p|px|py|pl|pr|pt|pb|rounded|gap|text|bg|border)-|rounded!?$|border!?$)/
 const PLACES = new Set(['size-4!', 'w-4!', 'size-6!'])
-const KOL_CONTROLS = 'Button|Dropdown|Input|IconToggle|ToggleSwitch|Slider|SegmentedToggle|ButtonGroup|ButtonSplit|Textarea'
+const KOL_CONTROLS = 'Button|Dropdown|Input|Toggle|ToggleGroup|ToggleSwitch|Slider|SegmentedToggle|ButtonGroup|ButtonSplit|Textarea'
 
 export function audit() {
   const files = []

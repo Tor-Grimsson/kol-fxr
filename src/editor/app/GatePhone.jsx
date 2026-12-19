@@ -38,8 +38,8 @@ export default function GatePhone({ path, children }) {
         </div>
         <div className="flex flex-col gap-3">
           <Button size="lg" variant="accent" className="w-full" onClick={go('#/labs')}>Labs</Button>
-          <Button size="lg" tone="primary" className="w-full" onClick={go('#/randomiser')}>Randomiser</Button>
-          <Button size="lg" tone="primary" className="w-full" onClick={go('#/home')}>Home</Button>
+          <Button size="lg" variant="secondary" className="w-full" onClick={go('#/randomiser')}>Randomiser</Button>
+          <Button size="lg" variant="secondary" className="w-full" onClick={go('#/home')}>Home</Button>
         </div>
       </div>
     </MobileScreen>

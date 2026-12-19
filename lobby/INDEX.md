@@ -31,11 +31,10 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 3 open
+## Queue — 0 open
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
-| 🔵 | [KolRelease1217-fxr](inbox/KolRelease1217-fxr.md) | **kol-ds-ui** — move to the 2026-12-17 KOL release | 2026-12-17 | 🔵 filed |
 | 🟢 | [OldColourNames-fxr](done/OldColourNames-fxr.md) | **kol-ds-ui** — off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 | 2026-12-16 | 🟢 closed |
 | 🟢 | [ColourOwnSwatches-fxr](done/ColourOwnSwatches-fxr.md) | **kol-ds-ui** — no brand swatches: drop the brand sheet, the user's saved palettes, the generator on hex only, a neutral new pattern, the folder star on the accent | 2026-12-16 | 🔵 filed |
 | 🟢 | [MinimizedUI-fxr](done/MinimizedUI-fxr.md) | **kol-ds-ui** — the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers | 2026-12-16 | 🔵 filed |
@@ -74,6 +73,7 @@ Parking, declaring stale, reopening and any design decision stay the **user's ca
 
 | | Entry | About | Staged | Closed | State |
 |---|---|---|---|---|---|
+| 🟢 | [KolRelease1217-fxr](done/KolRelease1217-fxr.md) | **kol-ds-ui → here.** Move to the 2026-12-17 KOL release: kolbox default, `sm` to `xs`, Button `variant`, IconToggle and ViewToggle out | 2026-12-17 | 2026-12-19 | 🟢 closed |
 | 🟢 | [media-client-0-4-1-api-on-media](done/media-client-0-4-1-api-on-media.md) | **kol-website → here.** Bump `kol-media-client` 0.4.0 → 0.4.1 and redeploy: the media API is on `media.kolkrabbi.io`, `admin.` only redirects until detached | 2026-10-06 | 2026-10-08 | 🟢 `closed` — 0.4.1 pinned 2026-10-07, no `adminBase` passed anywhere; **the live bundle measured 2026-10-08** (`index-BRkByJQN.js`): `media.` × 1, `admin.` × 0. No receipt written to kol-website (user ruling: other repos' lobbies are theirs) |
 | 🟢 | [design-editor-0-23-0-the-ds-modal-library](done/design-editor-0-23-0-the-ds-modal-library.md) | **kol-ds-ui → here.** Bump design-editor 0.23.0 (+ kol-component 0.241.0 · kol-theme 0.167.0): the editor's own media picker is retired and labs' From library, the footer and the inspector open the DS modal | 2026-10-08 | 2026-10-08 | 🟢 `closed` — pinned exact, build clean, **verified by running it**: at 1600 the modal over a scrim with the Store dropdown (three buckets) and a pick landing on the layer; at 390 a full-height sheet with the `···`, nothing off the edge; 0 console errors both widths |
 | 🟢 | [editor-pin-is-30-versions-back](done/editor-pin-is-30-versions-back.md) | **kol-client-olina → here.** Bump, retire every editor fork onto its DS counterpart, report the leftovers | 2026-09-03 | 2026-09-03 | 🟢 `closed` — all three answered, then superseded. Bumped to component 0.197.0; the adoption ran and INVERTED the premise (fxr is the reference — three of twelve at parity, WheelTriangle's ring 90° off its own handles), filed as `editor-set-is-behind-its-source`, ten fixed same-day, five consumed back and browser-verified; leftovers filed as `editor-panels-the-held-specs`, six shipped since. Then the editor itself moved to kol-ds-ui/packages/design-editor — there are no forks left to retire and no editor source here |
@@ -96,6 +96,8 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🟢 | [BrowseViewSwitchLook](outbox/BrowseViewSwitchLook.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-component 0.458.0 and kol-shell 0.175.0 | none: bumped 2026-12-19, Home shows the joined icons |
+| 🟢 | [HardwareButtonTone](outbox/HardwareButtonTone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-hardware 0.13.7 | none: bumped 2026-12-19, Monitor shows no KOL warning |
 | 🔵 | [PhoneRail](outbox/PhoneRail.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
 | 🔵 | [PhoneTopBar](outbox/PhoneTopBar.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
 | 🔵 | [PhoneCatalog](outbox/PhoneCatalog.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
@@ -542,3 +544,6 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-15 | **`BrowseAlignment-fxr` closed** → **kol-shell@0.170.0**. Bumped to kol-shell 0.170.0, kol-component 0.451.0, kol-theme 0.289.0 and kol-folio 0.13.0. Home hands CatalogHome its controls as data (Tags and Type as filters, the sort, Trash's own sort there, onView), so the Dropdowns are filled and the switch is the track; no fused={false} in pages/Home.jsx. Home and Library draw kol-shell's BrowserTopBar (49 high, measured); fxr's is in _local/retired/127-browse-alignment/. The rail head is useThemeAction() in place of the bell; the phone's Settings Mode row goes through kol-framework's useTheme (the window's Mode row was KOL's already). Measured: the rail toggle, the Mode row and a reload agree on light and dark. kolbox.css now sources BrowseControls, BrowserTopBar, SectionSplit, Carousel, IconToggle and FileTable for Tailwind. Docs: 02-home-and-library/01-home.md. |
 | 2026-12-16 | **`MinimizedUI-fxr` closed** → **kol-shell 0.172.0**. Bumped kol-theme 0.291.0, kol-component 0.452.0, kol-shell 0.172.0. The right rail floats whole in RailPillRight under its RailTop; the section trick and View › Panels' right rows are gone; EditorShell docked gets rulers. Measured at 1440×900: pill 48 at radius 12, Layers 8 under it, card top level with the pill at 30 with rulers and 12 without. |
 | 2026-12-16 | **`ColourOwnSwatches-fxr` closed** → **no bump**. No brand swatches: pools.js keeps one seed pool on a neutral six; the pattern's swatches and random colours are the user's saved ones (kol.editor.swatches), else a rolled OKLCH pair; resolveCssVar gone from the generator; kol-brand-color.css and kol-color-handback.css no longer imported. Old files: src/editor/color/legacyColors.js turns the retired token names into their hex on open (checked: a draft with var(--kol-color-red-200) opened as #AD5038). The deck keeps its own greys (GREYS in slideDoc.js, defined on the slide), reading nothing from KOL. The folder star stays on --kol-accent-secondary, still yellow in the kolbox variant, until StarredColourRole gives it a role; the accent-primary swap would have made it blue. |
+| 2026-12-19 | **`KolRelease1217-fxr` closed** → **kol-component 0.457.0**. Bumped kol-theme 0.298.0, kol-component 0.457.0, kol-framework 0.90.0, kol-shell 0.174.0, kol-hardware 0.13.6, kol-icons 0.83.0, kol-folio 0.15.0, kol-brand 0.4.0. `sm` is `xs` on KOL controls and the rail, Button `tone` is `variant`, Type's eye is Toggle. One warning left is KOL's: HardwareButtonTone. |
+| 2026-12-19 | **`HardwareButtonTone` returned** → **kol-hardware 0.13.7**. Bumped; Monitor's console has no KOL warning. |
+| 2026-12-19 | **`BrowseViewSwitchLook` returned** → **kol-component 0.458.0, kol-shell 0.175.0**. Bumped; Home's grid and list switch is the joined icon group, light and dark, no warnings. |

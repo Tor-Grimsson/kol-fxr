@@ -17,7 +17,7 @@ export default function FxChangelog() {
   return (
     <section className="flex flex-col gap-6 pb-24">
       <SectionText level="content" eyebrow="Dev" headline="FX changelog" body="Effects and generators by the day they landed, newest first, with where to find them." />
-      <Input size="sm" chars={24} placeholder="Filter" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input size="xs" chars={24} placeholder="Filter" value={q} onChange={(e) => setQ(e.target.value)} />
       <ul className="flex flex-col">
         {rows.map((r) => (
           <li key={`${r.date}-${r.name}`} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-fg-08 py-3 md:grid-cols-[7rem_16rem_1fr]">

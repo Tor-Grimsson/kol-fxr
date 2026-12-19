@@ -45,7 +45,7 @@ export default function MenuZoom({ anchor, open, onClose, zoom = 1, onZoom = to,
   }, [open, select])
   const field = (
     <div ref={fieldAt} className="flex shrink-0" data-menu-field data-chosen>
-      <Input size="sm"
+      <Input size="xs"
         aria-label="Zoom"
         className="flex-1"
         value={draft ?? pct}

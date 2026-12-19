@@ -26,7 +26,7 @@ export default function StylesPopover({ kind, ...props }) {
    minus (Figma's row with a style) */
 export function StyledPaintRow({ style, palette, hidden, onOpen, onDetach, actions }) {
   return (
-    <FieldPair size="sm" span data-style-paint={style.name} trailing={(
+    <FieldPair size="xs" span data-style-paint={style.name} trailing={(
       <>
         <Act icon="link" label="Detach style" onClick={onDetach} />
         {actions}

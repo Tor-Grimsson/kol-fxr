@@ -13,8 +13,8 @@ import { Button, ModalShell } from '@kolkrabbi/kol-component'
    rows: the Labs catalog (labs/useCatalog.js: { key, icon, label, run, sub }). */
 const MEDIA_DOORS = new Set(['sec:effects'])
 
-const Row = ({ icon, label, tone = 'secondary', onClick }) => (
-  <Button tone={tone} className="w-full justify-between!" iconLeft={icon} onClick={onClick}>
+const Row = ({ icon, label, variant = 'ghost', onClick }) => (
+  <Button variant={variant} className="w-full justify-between!" iconLeft={icon} onClick={onClick}>
     {label}
     <Icon name={icon} />
   </Button>
@@ -51,7 +51,7 @@ export default function LabsStartPicker({ rows, initialOpen = null, hasMedia = t
               }}
             />
           ))}
-          {section && <Row icon="arrow-left" label="Back" tone="ghost" onClick={() => setOpen(null)} />}
+          {section && <Row icon="arrow-left" label="Back" variant="ghost" onClick={() => setOpen(null)} />}
         </div>
       </ModalShell>
     </div>,

@@ -173,7 +173,7 @@ function TextActions({ layer }) {
         </LabeledControl>
       )}
       {isOutlineFamily(layerFamily(layer)) && (
-        <FieldPair size="sm" span first={<Button className="w-full" aria-label="Flatten the text to glyph-outline shapes (one-way)" onClick={() => flattenText(layer.id)}>Flatten</Button>} />
+        <FieldPair size="xs" span first={<Button className="w-full" aria-label="Flatten the text to glyph-outline shapes (one-way)" onClick={() => flattenText(layer.id)}>Flatten</Button>} />
       )}
     </LabeledControlSection>
   )

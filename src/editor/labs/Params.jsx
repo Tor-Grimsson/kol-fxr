@@ -37,7 +37,7 @@ export function OffOn({ on, onChange, label }) {
 /* a text box that commits on Enter or blur (an expression, a seed) */
 export function CommitInput({ value, onCommit, lead, ...rest }) {
   return (
-    <Input size="sm"
+    <Input size="xs"
       prefix={lead}
       className="min-w-0 flex-1"
       value={String(value)}
@@ -264,7 +264,7 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
         </div>
       ))}
       {!phone && order.filter(bound).map((k) => (
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           key={k}
           first={<Dropdown fused={false} className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
           second={(
@@ -308,7 +308,7 @@ export function RollScopes({ scopes, onRoll, onReset, extra = null }) {
   return (
     <ButtonGroup layout="grid" data-roll-scopes>
       {scopes.map((s) => (
-        <Button key={s.id} tone="primary" className="min-w-0 pr-1 pl-1" onClick={(e) => (e.altKey ? onReset(s) : onRoll(s))}>
+        <Button key={s.id} variant="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => (e.altKey ? onReset(s) : onRoll(s))}>
           <span className="truncate">{s.label}</span>
         </Button>
       ))}
@@ -396,14 +396,14 @@ function ModulationEditor({ layer, param, setProp }) {
       )}
       {source === 'midi' && (
         <LabeledControl horizontal label={tr.cc != null ? `MIDI, CC ${tr.cc}` : 'MIDI, no CC yet'}>
-          <Button tone="primary" onClick={async () => { setLearning(true); const cc = await learnCC(); setLearning(false); if (cc != null) patchTransform({ cc }) }}>
+          <Button variant="secondary" onClick={async () => { setLearning(true); const cc = await learnCC(); setLearning(false); if (cc != null) patchTransform({ cc }) }}>
             {learning ? 'Move a knob…' : 'Learn'}
           </Button>
         </LabeledControl>
       )}
       {isGamepadSource(source) && (
         <LabeledControl horizontal label={getSource(source) ? sourceLabel(source) : 'Gamepad'}>
-          <Button tone="primary" onClick={async () => { setPadLearning(true); const id = await learnGamepad(); setPadLearning(false); if (id) setProp(param.key, { ...value, source: id }) }}>
+          <Button variant="secondary" onClick={async () => { setPadLearning(true); const id = await learnGamepad(); setPadLearning(false); if (id) setProp(param.key, { ...value, source: id }) }}>
             {padLearning ? 'Move a control…' : 'Learn'}
           </Button>
         </LabeledControl>

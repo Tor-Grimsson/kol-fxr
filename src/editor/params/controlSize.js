@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect } from 'react'
 
 /**
- * The size group a rail renders at — 'sm' | 'md' | 'lg', the DS button ladder
- * (26 / 32 / 40) that Input, Dropdown, SegmentedToggle, ToggleSwitch, ViewToggle,
+ * The size group a rail renders at — 'xs' | 'sm' | 'md' | 'lg', KOL's control ladder
+ * (24 / 28 / 32 / 40, since kol-theme 0.297.0) that Input, Dropdown, SegmentedToggle, ToggleSwitch,
  * Textarea and Button all speak.
  *
- * 'sm' is the desktop inspector and needs no provider. LabsView provides 'md'
+ * 'xs' is the desktop inspector and needs no provider. LabsView provides 'md'
  * on touch so the whole params drawer is ONE group. Until 2026-09-01 the rail
  * was 'sm' everywhere and kol-theme 0.112.0's coarse-pointer floor pushed only
  * the INPUTS to 16px: a 16px number beside a 12px dropdown, boxes a third
@@ -21,9 +21,9 @@ import { createContext, useContext, useEffect } from 'react'
  * and index.html's `maximum-scale=1` closes the iOS focus-zoom it guarded.
  *
  * A context, not a prop: the rail is a dozen components deep and every one of
- * them wrote `size="sm"` as a literal.
+ * them wrote `size="sm" (now `xs`)` as a literal.
  */
-export const ControlSizeContext = createContext('sm')
+export const ControlSizeContext = createContext('xs')
 export const useControlSize = () => useContext(ControlSizeContext)
 
 /* THE STRIP MUST NEVER OVERFLOW (the mobile chrome's law, MobileOverlay). A
@@ -36,7 +36,7 @@ export const useControlSize = () => useContext(ControlSizeContext)
    cell, and kol-theme's rule is unguarded, so the rest ink wins where hover
    cannot exist — never on the ACTIVE cell, whose ink is the selection. */
 export const STRIP_CLAMP = '[&_.kol-seg-cell]:min-w-0 [&_.kol-seg-cell]:px-1 [&_.kol-seg-cell]:overflow-hidden [@media(hover:none)]:[&_.kol-seg-cell:hover:not(.is-active)]:text-[var(--kol-oq-48)]'
-export const stripClamp = (cs) => (cs === 'sm' ? undefined : STRIP_CLAMP)
+export const stripClamp = (cs) => (cs === 'xs' ? undefined : STRIP_CLAMP)
 
 /* The labs rail's inline label column — wide enough for "ORIGINAL COLOR".
    Shared by every row shape in the rail (AutoControls' schema rows, the

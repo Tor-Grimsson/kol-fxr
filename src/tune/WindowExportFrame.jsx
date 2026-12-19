@@ -12,8 +12,8 @@ export default function WindowExportFrame({ onDesign, onClip, ...props }) {
     <>
       <RailTweaks labels={labelsOf(frame.FRAME_SPEC)} {...p} />
       <div className="flex gap-2 px-4 pt-3">
-        <Button tone="primary" className="flex-1" disabled={!props.form?.d} onClick={() => onDesign(p.values)}>Use in a new design</Button>
-        {onClip && <Button tone="primary" className="flex-1" onClick={onClip}>Export animation…</Button>}
+        <Button variant="secondary" className="flex-1" disabled={!props.form?.d} onClick={() => onDesign(p.values)}>Use in a new design</Button>
+        {onClip && <Button variant="secondary" className="flex-1" onClick={onClip}>Export animation…</Button>}
       </div>
     </>
   )

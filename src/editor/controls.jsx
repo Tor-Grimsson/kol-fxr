@@ -1,6 +1,6 @@
 import {
   Button as KButton, ButtonGroup as KButtonGroup, ToggleSwitch as KToggleSwitch, Dropdown as KDropdown,
-  Slider as KSlider, Input as KInput, Textarea as KTextarea, ViewToggle as KViewToggle,
+  Slider as KSlider, Input as KInput, Textarea as KTextarea,
   LabeledControl as KLabeledControl, SettingsRow as KSettingsRow, LabeledControlSection as KLabeledControlSection, AccordionPanel as KAccordionPanel,
 } from '@kolkrabbi/kol-component'
 
@@ -15,7 +15,6 @@ export function Dropdown(p) { return <KDropdown {...p} /> }
 export function Slider(p) { return <KSlider {...p} /> }
 export function Input(p) { return <KInput {...p} /> }
 export function Textarea(p) { return <KTextarea {...p} /> }
-export function ViewToggle(p) { return <KViewToggle {...p} /> }
 export function LabeledControl(p) { return <KLabeledControl {...p} /> }
 
 export function SettingsRow({ label, hint, align = 'end', labelWidth = 160, text = false, stack = false, children }) {

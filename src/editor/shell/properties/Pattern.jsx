@@ -68,7 +68,7 @@ export default function PatternSurface({ layer, edit }) {
             onReroll={() => setRules(rules.map((x, k) => (k === i ? { ...randomRule(), id: x.id } : x)))}
           />
         ))}
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Button iconLeft="plus" className="w-full" onClick={() => setRules([...rules, newRule()])}>Add rule</Button>}
           second={<Button className="w-full" onClick={() => setRules(Array.from({ length: Math.floor(Math.random() * 3) + 1 }, randomRule))}>Randomize</Button>}
         />
@@ -77,7 +77,7 @@ export default function PatternSurface({ layer, edit }) {
         <TabsRow variant="track" className="w-full" tabs={COLOR_TABS} value={tab} onChange={setTab} />
         <SwatchGrid colors={swatches} value={current?.toUpperCase?.()} onChange={onColor} />
         <ColorInputRow variant="joined" picker={PopoverSolid} label={tab === 'color' ? 'Pattern color' : 'Pattern background'} value={current ?? ''} onChange={onColor} />
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Button className="w-full" onClick={copyCss}>Copy CSS</Button>}
           second={<Button className="w-full" onClick={resetColors}>Reset</Button>}
         />
@@ -96,7 +96,7 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
   const showN = ['every-col', 'every-row', 'every-nth', 'both'].includes(rule.selectKind)
   const int = (n, min) => Math.max(min, Math.round(n))
   const chip = (key, label, title) => (
-    <Button tone={rule[key] ? 'primary' : 'secondary'} aria-label={title} aria-pressed={!!rule[key]} onClick={() => set({ [key]: !rule[key] })}>{label}</Button>
+    <Button variant={rule[key] ? 'secondary' : 'ghost'} aria-label={title} aria-pressed={!!rule[key]} onClick={() => set({ [key]: !rule[key] })}>{label}</Button>
   )
   return (
     <div className="flex flex-col gap-2" data-rule>
@@ -106,24 +106,24 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
         <Button iconOnly="x" aria-label="Delete rule" onClick={onRemove}/>
       </div>
       {showN && (
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Cell label="N"><Field aria-label="N" value={rule.n} onCommit={(n) => set({ n: int(n, 1) })} /></Cell>}
           second={<Cell label="Offset"><Field aria-label="Offset" value={rule.offset} onCommit={(n) => set({ offset: int(n, 0) })} /></Cell>}
         />
       )}
       {rule.selectKind === 'both' && (
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Cell label="Row N"><Field aria-label="Row N" value={rule.n2} onCommit={(n) => set({ n2: int(n, 1) })} /></Cell>}
           second={<Cell label="Row offset"><Field aria-label="Row offset" value={rule.offset2} onCommit={(n) => set({ offset2: int(n, 0) })} /></Cell>}
         />
       )}
       {rule.selectKind === 'expression' && (
         <Cell label="Expression, matches when > 0">
-          <Input size="sm" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
+          <Input size="xs" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
           <span className="font-mono text-meta text-oq-64">vars: i, col, row, cols, rows, Math.* in scope</span>
         </Cell>
       )}
-      <FieldPair size="sm"
+      <FieldPair size="xs"
         first={<Cell label="Group W"><Field aria-label="Group W" value={rule.groupW} onCommit={(n) => set({ groupW: int(n, 1) })} /></Cell>}
         second={<Cell label="Group H"><Field aria-label="Group H" value={rule.groupH} onCommit={(n) => set({ groupH: int(n, 1) })} /></Cell>}
       />

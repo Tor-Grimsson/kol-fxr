@@ -56,13 +56,13 @@ export default function ExportSection({ page = false }) {
             const format = <Dropdown fused={false} ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
             return (
               <div key={i} className="flex flex-col gap-2" data-export-row={i}>
-                <FieldPair size="sm" span={!raster}
+                <FieldPair size="xs" span={!raster}
                   first={raster ? <Dropdown fused={false} ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
                   second={raster && format}
                   trailing={<Act icon="minus" label="Remove export" onClick={() => put(rows.filter((_, j) => j !== i))} />}
                 />
-                <FieldPair size="sm" span
-                  first={<Input size="sm" aria-label="Suffix" placeholder="Suffix" value={r.suffix ?? ''} onChange={(e) => set(i, { suffix: e.target.value })} className="min-w-0 flex-1" />}
+                <FieldPair size="xs" span
+                  first={<Input size="xs" aria-label="Suffix" placeholder="Suffix" value={r.suffix ?? ''} onChange={(e) => set(i, { suffix: e.target.value })} className="min-w-0 flex-1" />}
                 />
               </div>
             )

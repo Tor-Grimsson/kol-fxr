@@ -78,7 +78,7 @@ export const randomRule = () => ({
 function NumInput({ value, onChange, min = 0, max = 99 }) {
   return (
     <Stepper
-      size="sm"
+      size="xs"
       value={value}
       min={min}
       max={max}
@@ -92,8 +92,8 @@ function NumInput({ value, onChange, min = 0, max = 99 }) {
 function ToggleChip({ active, onClick, children, title, 'aria-label': name }) {
   return (
     <Tooltip label={title}><Button aria-label={name ?? title}
-      tone={active ? 'primary' : 'outline'}
-      size="sm"
+      variant={active ? 'secondary' : 'outline'}
+      size="xs"
       onClick={onClick}
       aria-pressed={active}
     >
@@ -114,7 +114,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
         <div className="flex-1 min-w-0">
           <Dropdown
             variant="subtle"
-            size="sm"
+            size="xs"
             className="w-full"
             options={SELECT_OPTIONS}
             value={rule.selectKind}
@@ -122,8 +122,8 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
           />
         </div>
         <Tooltip label="Re-randomize this rule"><Button
-          tone="ghost"
-          size="sm"
+          variant="ghost"
+          size="xs"
           iconOnly="refresh"
           iconSize={12}
           onClick={onReroll}
@@ -132,8 +132,8 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
           style={{ padding: 6 }}
         /></Tooltip>
         <Tooltip label="Delete rule"><Button
-          tone="ghost"
-          size="sm"
+          variant="ghost"
+          size="xs"
           iconOnly="x"
           iconSize={12}
           onClick={onRemove}
@@ -169,7 +169,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
         <LabeledControlSection variant="inspector" label="Expression" hint="matches when > 0">
           <Input
             variant="filled"
-            size="sm"
+            size="xs"
             value={rule.expression}
             onChange={(e) => set({ expression: e.target.value })}
             placeholder="sin(col * 0.6) + cos(row * 0.6)"
@@ -190,7 +190,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
       <div className="flex flex-wrap gap-1">
         <Dropdown
           variant="subtle"
-          size="sm"
+          size="xs"
           options={ROTATE_OPTIONS}
           value={rule.rotate}
           onChange={(v) => set({ rotate: Number(v) })}

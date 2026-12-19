@@ -13,7 +13,7 @@ function Tools() {
     <Dropdown fused={false} tone="primary" ariaLabel="Paragraph style" value="p" onChange={none} options={[{ value: 'p', label: 'Body' }]} className="w-27.5 shrink-0" />
     <Dropdown fused={false} tone="primary" ariaLabel="Font" value="Inter" onChange={none} options={[{ value: 'Inter', label: 'Inter' }]} className="w-27.5 shrink-0" />
     <Dropdown fused={false} tone="primary" ariaLabel="Size" value={16} onChange={none} options={[{ value: 16, label: '16 pt' }]} className="w-24.25 shrink-0" />
-    {['B', 'I', 'U', 'S'].map((l) => <Button key={l} tone="ghost" aria-label={l} className="w-8 shrink-0 px-0">{l}</Button>)}
+    {['B', 'I', 'U', 'S'].map((l) => <Button key={l} variant="ghost" aria-label={l} className="w-8 shrink-0 px-0">{l}</Button>)}
     {['text-align-left', 'text-align-center', 'text-align-right'].map((i) => <Button key={i} iconOnly={i} aria-label={i} />)}
   </>
 }

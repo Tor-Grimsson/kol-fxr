@@ -46,12 +46,12 @@ export default function WindowClip({ name: named, seconds, loop, frame, size, on
           {failed && <span className="kol-ui-help text-oq-64">{failed}</span>}
           <span className="flex-1" />
           <Button onClick={onClose}>Cancel</Button>
-          <Button tone="accent" iconLeft="download" disabled={done != null} onClick={run}>{done == null ? 'Export' : `${Math.round(done * 100)}%`}</Button>
+          <Button variant="accent" iconLeft="download" disabled={done != null} onClick={run}>{done == null ? 'Export' : `${Math.round(done * 100)}%`}</Button>
         </>
       )}>
       <LabeledControlSection variant="editor" label="File">
         <LabeledControl label="Format"><TabsRow variant="track" choice ariaLabel="Format" className="w-full" tabs={[{ value: 'mp4', label: 'MP4' }, { value: 'gif', label: 'GIF' }]} value={o.format} onChange={set('format')} /></LabeledControl>
-        <LabeledControl label="Name"><Input size="sm" aria-label="File name" value={name} onChange={(e) => setName(e.target.value)} className="w-full" /></LabeledControl>
+        <LabeledControl label="Name"><Input size="xs" aria-label="File name" value={name} onChange={(e) => setName(e.target.value)} className="w-full" /></LabeledControl>
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Picture">
         <LabeledControl label="Size"><TabsRow variant="track" choice ariaLabel="Size" className="w-full" tabs={Object.keys(SIZES).map((k) => ({ value: k, label: k }))} value={o.size} onChange={set('size')} /></LabeledControl>

@@ -237,7 +237,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {colorParams.length > 0 && (
             <LabeledControl label="Palette">
               <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-              <Button tone="primary" onClick={() => rollColors()}>Roll</Button>
+              <Button variant="secondary" onClick={() => rollColors()}>Roll</Button>
               {/* Color Modes is a desk window (plan 103 3.4) */}
               {!phone && <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>}
             </LabeledControl>
@@ -249,7 +249,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <ButtonGroup layout="wrap">
                 {colorParams.map((p) => (
                   /* on (rolls) lit, off (held) ghost: the real one's dark and light */
-                  <Button key={p.key} tone="ghost" pressed={!keep.has(p.key)} aria-pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onClick={() => toggleKeep(p.key)}>{p.label}</Button>
+                  <Button key={p.key} variant="ghost" pressed={!keep.has(p.key)} aria-pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onClick={() => toggleKeep(p.key)}>{p.label}</Button>
                 ))}
               </ButtonGroup>
             </LabeledControl>
@@ -272,13 +272,13 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           )}
           <ButtonGroup layout="wrap">
             {[['type', 'Type'], ['category', 'Category'], ['preset', 'Preset']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => (
-              <Button key={lvl} tone="primary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
+              <Button key={lvl} variant="secondary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
                 const s = seed.take()
                 const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS)
                 if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s })
               }}>{label}</Button>
             ))}
-            <Button tone="primary" aria-label="Randomize settings" onClick={(e) => {
+            <Button variant="secondary" aria-label="Randomize settings" onClick={(e) => {
               if (e.altKey) return resetScope(allScopeParams(schema, layer))
               const s = seed.take()
               updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s })
@@ -295,7 +295,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
             onReset={(s) => resetScope(s.params)}
             extra={layer.loopId === 'math-expression' && (
               /* Wild: the oscilloscope's second expression button, seeded through the same _rollSeed flow; alt resets */
-              <Button tone="primary" className="min-w-0 pr-1 pl-1" onClick={(e) => {
+              <Button variant="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => {
                 if (e.altKey) return resetScope(scopes.find((s) => s.id === 'Expression')?.params ?? [])
                 const s = seed.take()
                 updateLayer(layer.id, { expr: wildExpression(mulberry32(s >>> 0)), _rollSeed: s })
@@ -318,8 +318,8 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         {layer.loopId === 'math-expression' && (
           <LabeledControlSection variant="editor">
             <ButtonGroup layout="grid">
-              <Button tone="primary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
-              <Button tone="primary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
+              <Button variant="secondary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
+              <Button variant="secondary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
             </ButtonGroup>
           </LabeledControlSection>
         )}

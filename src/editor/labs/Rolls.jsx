@@ -14,15 +14,15 @@ export default function Rolls({ all, onScopes, groups, grid }) {
     <div data-rolls>
       <LabeledControlSection variant="editor">
         <div className="flex items-center gap-1">
-          <Button tone="accent" iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
+          <Button variant="accent" iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
           {onScopes && <Button iconOnly="nav-settings" aria-label="What Randomize all rolls" onClick={onScopes} />}
         </div>
-        {grid && <Button tone="primary" className="w-full" pressed={grid.on} aria-pressed={grid.on} onClick={grid.toggle}>{grid.on ? 'Back to one' : 'Nine at once'}</Button>}
+        {grid && <Button variant="secondary" className="w-full" pressed={grid.on} aria-pressed={grid.on} onClick={grid.toggle}>{grid.on ? 'Back to one' : 'Nine at once'}</Button>}
       </LabeledControlSection>
       {shown.map((g, i) => (
         <LabeledControlSection key={g.label ?? i} variant="editor" label={g.label}>
           <ButtonGroup layout="grid">
-            {g.rows.map((r) => <Button key={r.label} tone="primary" className="min-w-0" onClick={r.run}>{r.label}</Button>)}
+            {g.rows.map((r) => <Button key={r.label} variant="secondary" className="min-w-0" onClick={r.run}>{r.label}</Button>)}
           </ButtonGroup>
         </LabeledControlSection>
       ))}

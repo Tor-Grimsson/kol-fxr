@@ -221,7 +221,7 @@ export function ParatypeFlatten({ layer }) {
   if (layer?.loopId !== 'paratype-glyph' || !flattenParatype) return null
   return (
     <LabeledControlSection variant="editor">
-      <Button tone="primary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
+      <Button variant="secondary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
     </LabeledControlSection>
   )
 }
@@ -243,7 +243,7 @@ export function ParatypeExplore({ layer, patch }) {
   const options = axes.map((a) => ({ value: a.key, label: a.label }))
   return (
     <LabeledControlSection variant="editor" label="Explore">
-      <FieldPair size="sm"
+      <FieldPair size="xs"
         first={<LabeledControl label="X axis"><RailDropdown name="X axis" className="min-w-0 flex-1" options={options} value={xKey} onChange={(v) => patch({ _xyX: v })} /></LabeledControl>}
         second={<LabeledControl label="Y axis"><RailDropdown name="Y axis" className="min-w-0 flex-1" options={options} value={yKey} onChange={(v) => patch({ _xyY: v })} /></LabeledControl>}
       />
@@ -279,7 +279,7 @@ export function SweepStack({ sweeps, onChange }) {
       <LabeledControlSection variant="editor" label="Motion">
         <ParamSelect action value="" className="w-full" options={[{ value: '', label: 'Add motion…' }, ...SWEEP_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
           onChange={(name) => { const p = SWEEP_PRESETS.find((x) => x.name === name); if (p) add(p) }} />
-        <Button tone="primary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
+        <Button variant="secondary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
       </LabeledControlSection>
       {sweeps.map((sw, i) => {
         const enabled = sw.enabled !== false

@@ -424,11 +424,11 @@ function MultiProperties({ ids }) {
     >
       <LabeledControlSection variant="editor" label="Position">
         <AlignmentRow onAlign={alignSelected} />
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Field lead="X" aria-label="X position" {...num((l) => l.x)} onCommit={(n) => writeAll({ x: Math.round(n) })} />}
           second={<Field lead="Y" aria-label="Y position" {...num((l) => l.y)} onCommit={(n) => writeAll({ y: Math.round(n) })} />}
         />
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Field icon="rotate-left" aria-label="Rotation" {...num((l) => l.rotation)} onCommit={(n) => writeAll({ rotation: ((Math.round(n) % 360) + 360) % 360 })} />}
           second={(() => {
             const group = <ButtonGroup layout="joined" variant="icons" className="w-full" options={[
@@ -441,12 +441,12 @@ function MultiProperties({ ids }) {
         />
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Layout">
-        <FieldPair size="sm"
+        <FieldPair size="xs"
           first={<Field lead="W" aria-label="Width" {...num((l) => l.w)} onCommit={(n) => writeAll({ w: Math.max(8, Math.round(n)) })} />}
           second={<Field lead="H" aria-label="Height" {...num((l) => l.h)} onCommit={(n) => writeAll({ h: Math.max(8, Math.round(n)) })} />}
         />
         {gapOrder.length >= 2 && (
-          <FieldPair size="sm"
+          <FieldPair size="xs"
             first={<Field icon={gapAxis === 'x' ? 'space-evenly-horizontal' : 'space-evenly-vertical'} aria-label="Gap between" {...(gap == null ? { value: '', placeholder: 'Mixed' } : { value: gap })} onCommit={(n) => setGap(Math.round(n))} />}
             second={null}
           />
@@ -975,7 +975,7 @@ function LayerProperties({ layer }) {
       {/* text: the real Transform pane's resizing row (fixed keeps the box; the auto modes measure the text) */}
       {positioned && layer.type === 'text' && (
         <LabeledControlSection variant="editor">
-          <FieldPair size="sm"
+          <FieldPair size="xs"
             first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
               .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
             second={null}
@@ -1009,7 +1009,7 @@ function LayerProperties({ layer }) {
               solid; a press on the row opens the fill's picker (PopoverPaint) on its kind */}
           {paintFill && (
             <div ref={fillRef}>
-            <FieldPair size="sm" span data-fill-row={paintKindOf(paintFill).toLowerCase()} trailing={(
+            <FieldPair size="xs" span data-fill-row={paintKindOf(paintFill).toLowerCase()} trailing={(
               <>
                 <Act icon={layer.fill.hidden ? 'eye-off' : 'eye-on'} label={layer.fill.hidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fill', { ...layer.fill, hidden: !layer.fill.hidden })} />
                 <Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} />
@@ -1105,7 +1105,7 @@ function LayerProperties({ layer }) {
               settings={<Act icon="sliders-rows" label="Stroke settings" lit={open === 'stroke'} onClick={() => toggle('stroke')} />} />
           )}
           {/* plan 59 W2.1: an open path's two end points, Figma's third row */}
-          {hasStroke && layer.type === 'path' && !layer.closed && strokeModeOf(layer) !== 'brush' && (() => { const ends = pathEndsOf(layer); const w = (e) => edit.patch({ strokeStart: e[0], strokeEnd: e[1] }); return <div className="contents" data-end-points><FieldPair size="sm" first={<EndPointSelect start end={ends[0]} onChange={(v) => w([v, ends[1]])} className="w-full" />} second={<EndPointSelect end={ends[1]} onChange={(v) => w([ends[0], v])} className="w-full" />} /></div> })()}
+          {hasStroke && layer.type === 'path' && !layer.closed && strokeModeOf(layer) !== 'brush' && (() => { const ends = pathEndsOf(layer); const w = (e) => edit.patch({ strokeStart: e[0], strokeEnd: e[1] }); return <div className="contents" data-end-points><FieldPair size="xs" first={<EndPointSelect start end={ends[0]} onChange={(v) => w([v, ends[1]])} className="w-full" />} second={<EndPointSelect end={ends[1]} onChange={(v) => w([ends[0], v])} className="w-full" />} /></div> })()}
         </LabeledControlSection>
       )}
 

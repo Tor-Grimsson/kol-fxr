@@ -262,7 +262,7 @@ function FrameProperties({ frame }) {
               const on = e.enabled !== false
               return (
                 <div key={e.key} ref={openFx?.key === e.key ? fxRowRef : undefined} data-effect-row={effectDef(e.id)?.label ?? e.id}>
-                  <FieldPair size="sm" span trailing={(
+                  <FieldPair size="xs" span trailing={(
                     <>
                       <Act icon={on ? 'eye-on' : 'eye-off'} label={on ? 'Hide effect' : 'Show effect'} onClick={() => writeFx(effects.map((x) => (x.key === e.key ? { ...x, enabled: !on } : x)))} />
                       <Act icon="minus" label="Remove effect" onClick={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />

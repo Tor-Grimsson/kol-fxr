@@ -79,7 +79,7 @@ export default function GenerateLabs({ layer, tab = 'generate', grid }) {
       <ParamList schema={schema} layer={layer} setProp={setProp} palette={palette} />
       <LabeledControlSection variant="editor">
         <ButtonGroup layout="wrap">
-          <Button tone="accent" className="flex-1" onClick={roll}>Randomize</Button>
+          <Button variant="accent" className="flex-1" onClick={roll}>Randomize</Button>
           <Button onClick={reset}>Reset</Button>
         </ButtonGroup>
       </LabeledControlSection>

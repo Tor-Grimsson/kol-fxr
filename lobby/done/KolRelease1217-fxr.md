@@ -16,3 +16,11 @@
 - [ ] the KOL packages bumped to the versions above
 - [ ] the app looks as intended in its chosen variant, light and dark
 - [ ] 0 dev warnings from KOL in the console
+
+## Resolution — 2026-12-19
+Moved to the release after it, which carries these changes and the fixes for fxr's eleven tickets: kol-theme 0.298.0, kol-component 0.457.0, kol-framework 0.90.0, kol-shell 0.174.0, kol-hardware 0.13.6, kol-icons 0.83.0, kol-folio 0.15.0, kol-brand 0.4.0.
+- Variant: fxr already stamps its own `data-theme-variant` (`src/main.jsx`, `src/editor/variant.js`); nothing to set.
+- Sizes: every KOL control's `size="sm"` is `"xs"` (22 files); the rail's size word (`src/editor/params/controlSize.js`) defaults to `xs`. RailHeader and the panel Knob keep `sm`, their own ladders.
+- Buttons: every `tone` on a Button is a `variant` (primary to secondary, inverted to primary, the old page-ground secondary to ghost); LabsStartPicker's row takes `variant`.
+- IconToggle in Type's layers is Toggle (`src/typelab/LayersPanel.jsx`); the unused ViewToggle wrapper left `src/editor/controls.jsx`; the checks name Toggle.
+- Checked: all 55 checks and the docs check green; Home, Editor, Labs, Type, Tuner, Monitor, Morph and Randomiser in light and dark (`_local/tmp/064-kol-release-move/`). One KOL warning left, from kol-hardware's own rack Buttons: filed back as HardwareButtonTone.

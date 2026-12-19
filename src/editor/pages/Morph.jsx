@@ -213,7 +213,7 @@ function Screen() {
           {/* a morph needs two steps to save; until then the button is not drawn */}
           {steps.length >= 2 && (
             <LabeledControlSection variant="editor">
-              <Button tone="accent" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
+              <Button variant="accent" className="w-full" onClick={saving.save}>{morph.fileId ? 'Save' : 'Save…'}</Button>
             </LabeledControlSection>
           )}
     </>

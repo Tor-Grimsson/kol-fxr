@@ -5,7 +5,7 @@
  * right. The eye: on an inactive layer it shows that layer faint behind the letter (its ghost); on the active one it
  * hides the letter's own ink in the edit view (letterView.js). Replaces the rail's "Layers of <letter>" (the old section
  * is in _local/retired/088-type-right-rail-before-12.2-12.4-12.11/). */
-import { IconToggle, LabeledControlSection, TreeRow } from '@kolkrabbi/kol-component'
+import { LabeledControlSection, Toggle, TreeRow } from '@kolkrabbi/kol-component'
 import { Act } from '../editor/shell/properties/parts.jsx'
 import { duplicateLayer } from './letterState.js'
 import { toggleHidden, useLetterView } from './letterView.js'
@@ -31,8 +31,8 @@ export default function LayersPanel({ ch, ops, onAdd }) {
             <div key={l.id} data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
               <TreeRow list label={l.name} active={l.active}
                 className="[--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]"
-                leading={<IconToggle size="2xs" icon={shown ? 'eye-on' : 'eye-off'} label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
-                  onClick={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />}
+                leading={<Toggle plain size="2xs" icon={shown ? 'eye-on' : 'eye-off'} iconOn="eye-on" label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
+                  onChange={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />}
                 onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)} />
             </div>
           )

@@ -55,7 +55,7 @@ export function TuneBoard({ store, className = 'absolute inset-0 z-[6]' }) {
     <div data-tune-stage data-peek={s.peek ? '' : undefined} data-solid={solid ? '' : undefined} data-theme="dark" className={`${className} bg-(--kol-kolbox-canvas) p-6`}>
       <Board s={s} solid={solid} onDrag={drag} onDragReset={(k) => store.set((t) => ({ gen: systemDragWrite(t.gen, k, SYSTEM_START[k]) }))} onFile={s.tab === 'generate' ? loadRef : load} />
       {s.tab === 'generate' && s.gen.upload && !s.peek && !solid && (
-        <Button tone="accent" className="absolute right-10 bottom-10" onClick={pickRef}>Add a reference image</Button>
+        <Button variant="accent" className="absolute right-10 bottom-10" onClick={pickRef}>Add a reference image</Button>
       )}
     </div>
   )
@@ -136,7 +136,7 @@ export function TuneRail({ store, onDone, onCancel }) {
       groups={[[{ label: 'From a saved form…', disabled: !menu?.files.length, submenu: [(menu?.files ?? []).map((f) => ({ label: f.name || 'Untitled', value: f.id }))] }]]}
       onSelect={(row) => { const f = menu?.files.find((x) => x.id === row.value); setMenu(null); if (f) load(f) }} />
     <RightRail title="Tune" titleMenu={openMenu} tabs={TABS} tab={s.tab} onTab={(tab) => store.set({ tab })}
-      actions={<><Button tone="ghost" onClick={onCancel}>Cancel</Button><Button tone="accent" onClick={() => onDone(resultOf(store.get()))}>Done</Button></>}>
+      actions={<><Button variant="ghost" onClick={onCancel}>Cancel</Button><Button variant="accent" onClick={() => onDone(resultOf(store.get()))}>Done</Button></>}>
       <TunePanels store={store} />
     </RightRail>
     </>

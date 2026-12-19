@@ -35,8 +35,8 @@ export function PictureButtons({ onPick, children }) {
   const library = () => pickMedia({ place: false }).then((p) => { if (p) take({ src: proxied(p.url), srcType: p.kind === 'video' ? 'video' : 'image', fit: 'fill' }) })
   return (
     <ButtonGroup layout="wrap">
-      <Button tone="primary" className="flex-1" onClick={upload}>Upload</Button>
-      <Button tone="primary" className="flex-1" onClick={library}>Library</Button>
+      <Button variant="secondary" className="flex-1" onClick={upload}>Upload</Button>
+      <Button variant="secondary" className="flex-1" onClick={library}>Library</Button>
       {children}
     </ButtonGroup>
   )

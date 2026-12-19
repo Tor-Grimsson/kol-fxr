@@ -39,12 +39,12 @@ export default class EditorErrorBoundary extends Component {
           {String(this.state.error?.message ?? this.state.error)}
         </span>
         <div className="flex items-center gap-2">
-          <Button tone="primary" size="sm" onClick={() => window.location.reload()}>
+          <Button variant="secondary" size="xs" onClick={() => window.location.reload()}>
             Reload (keep canvas)
           </Button>
           <Button
-            tone="primary"
-            size="sm"
+            variant="secondary"
+            size="xs"
             onClick={() => {
               try { localStorage.removeItem('kol.editor.draft') } catch { /* ignore */ }
               window.location.reload()

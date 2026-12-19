@@ -85,7 +85,7 @@ export function NibsRows({ lab }) {
   return nibs.map((x) => (
     <div key={x.id} className="flex flex-col gap-2" data-named-nib={x.name}>
       <div className="flex items-center gap-2">
-        <Input size="sm" className="min-w-0 flex-1" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
+        <Input size="xs" className="min-w-0 flex-1" aria-label="Nib name" value={x.name} data-nib-name onChange={(e) => setNamed(x.id, { name: e.target.value })} />
         <Act icon="trash" label={`Remove ${x.name}`} onClick={() => removeNib(x.id)} data-remove-nib />
       </div>
       <div className="grid grid-cols-3 gap-2">
@@ -149,7 +149,7 @@ export default function RailSections({ lab }) {
           {/* TUNE (plan 72 3.2): the Editor's effect row (Tune, its glyph), with no eye or minus: it opens the mode on the letter */}
           <EffectRow icon="bezier" label="Tune" on onOpen={openTune} />
           {/* EXPAND STROKE (plan 73 7.1): the stroke as drawn, frozen to an outline with its points; gone once it is drawn */}
-          {expandStroke && <Button tone="primary" className="w-full" onClick={expandStroke} data-expand-stroke>Expand stroke</Button>}
+          {expandStroke && <Button variant="secondary" className="w-full" onClick={expandStroke} data-expand-stroke>Expand stroke</Button>}
         </>}
       </LabeledControlSection>
     )
@@ -192,7 +192,7 @@ export default function RailSections({ lab }) {
             <Pick label="Join" set={JOINS} value={one(knotPick.joins)} onChange={knotPick.setJoin} />
           </LabeledControl>
         )}
-        <Button tone="primary" className="w-full" disabled={!knotPick.knots.some((k) => k.nib)} onClick={knotPick.reset} data-reset-nib>Reset nib</Button>
+        <Button variant="secondary" className="w-full" disabled={!knotPick.knots.some((k) => k.nib)} onClick={knotPick.reset} data-reset-nib>Reset nib</Button>
       </LabeledControlSection>
     )
   })()

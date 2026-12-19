@@ -528,8 +528,8 @@ function Screen() {
                   ? <Button ref={createRef} size="lg" radius="full" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} data-create-pill="more">More<Icon name="chevron-down" size={12} /></Button>
                   /* All folders makes folders (Figma's "+ Folder", his picture 16) */
                   : allFolders
-                    ? <Button ref={createRef} tone="accent" iconLeft="plus" size="lg" onClick={newFolder} data-create-folder>Folder</Button>
-                    : <Button ref={createRef} tone="accent" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>}
+                    ? <Button ref={createRef} variant="accent" iconLeft="plus" size="lg" onClick={newFolder} data-create-folder>Folder</Button>
+                    : <Button ref={createRef} variant="accent" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="lg">Create<Icon name="chevron-down" size={12} /></Button>}
               <Menu aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
                 size="lg" minWidth={208}
                 /* audit 2026-12-03: the header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
@@ -548,13 +548,13 @@ function Screen() {
                   /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
                   /* the three as one group, as before plan 91 4.1 (audit 2026-12-03: no line Figma lacks) */
                   [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }, { label: 'From a Glyphs package folder', icon: 'folder', run: openPackage }]]} />
-              {!listTop && <Button tone="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>}
+              {!listTop && <Button variant="outline" size="lg" onClick={() => navigator.clipboard?.writeText(location.href)}>Share</Button>}
               {!listTop && !allFolders && <>
-              <Tooltip label="View options"><Button ref={adjustRef} tone="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
+              <Tooltip label="View options"><Button ref={adjustRef} variant="outline" size="lg" iconOnly="nav-settings-vertical" aria-label="View options" aria-haspopup="menu" aria-expanded={adjustOpen} onClick={() => setAdjustOpen((o) => !o)}><Icon name="nav-settings-vertical" size={20} /></Button></Tooltip>
               <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
                 groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
               {/* the folder's star: yellow only while it is starred, else the outline (plan 101 W4, his picture 3) */}
-              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button tone="outline" size="lg" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
+              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="outline" size="lg" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
               </>}
             </>
           )}

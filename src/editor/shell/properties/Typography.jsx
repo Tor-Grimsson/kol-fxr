@@ -110,15 +110,15 @@ export default function Typography({ layer, edit: own }) {
     >
       {/* the style in use, as Figma's: its name and size over the rows, detach beside it */}
       {textStyle && (
-        <FieldPair size="sm" span data-text-style={textStyle.name}
+        <FieldPair size="xs" span data-text-style={textStyle.name}
           first={<span className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-ui-field px-2 text-help text-surface-on-primary"><span aria-hidden style={{ fontFamily: familyCssFor(textStyle.value), fontWeight: textStyle.value.weight }}>Ag</span><span className="min-w-0 flex-1 truncate">{textStyle.name}</span><span className="shrink-0 text-oq-64">{Math.round(textStyle.value.size ?? 0)}</span></span>}
           trailing={<Act icon="link" label="Detach style" onClick={() => own.patch({ textStyle: undefined })} />} />
       )}
-      <FieldPair size="sm" span className={FULL}
+      <FieldPair size="xs" span className={FULL}
         first={<Dropdown fused={false} ariaLabel="Font family" className="w-full" value={family} options={FAMILY_OPTIONS}
           onChange={(id) => { ensureFamilyLoaded(id); edit.patch(familyPatch(layer, id)) }} />}
       />
-      <FieldPair size="sm" className={FULL}
+      <FieldPair size="xs" className={FULL}
         first={<Dropdown fused={false} ariaLabel="Weight" className="min-w-0 flex-1" value={weights.value} options={weights.rows.map(({ value, label }) => ({ value, label }))}
           onChange={(v) => { const s = weights.rows.find((x) => x.value === v); if (s) edit.patch(s.patch) }} />}
         second={(
@@ -129,11 +129,11 @@ export default function Typography({ layer, edit: own }) {
           </span>
         )}
       />
-      <FieldPair size="sm" className={FULL}
+      <FieldPair size="xs" className={FULL}
         first={<Metric layer={layer} k="lineHeight" icon="line-height" aria-label="Line height" value={Math.round((layer.lineHeight ?? 1) * 100)} trailing="%" onCommit={(n) => set('lineHeight', Math.round(n) / 100)} />}
         second={<Metric layer={layer} k="tracking" icon="letter-spacing" aria-label="Letter spacing" value={Math.round((layer.tracking ?? 0) * 1000) / 10} trailing="%" onCommit={(n) => set('tracking', Math.round(n / 100 / 0.005) * 0.005)} />}
       />
-      <FieldPair size="sm"
+      <FieldPair size="xs"
         first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['left', 'text-align-left', 'Align text left'], ['center', 'text-align-center', 'Center text'], ['right', 'text-align-right', 'Align text right']]
           .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.textAlign ?? 'center') === v, onPress: () => set('textAlign', v) }))}/>}
         second={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['top', 'text-valign-top', 'Align top'], ['middle', 'text-valign-middle', 'Align middle'], ['bottom', 'text-valign-bottom', 'Align bottom']]

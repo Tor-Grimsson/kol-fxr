@@ -19,7 +19,7 @@ export default function LibraryPicker({ onPick, onClose }) {
   const names = lib ? lib.names.filter((n) => n.includes(find)) : []
   return (
     <WindowPane title="Library" name="tune-library" onClose={onClose}>
-      <Input size="sm" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Input size="xs" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
       {failed ? <p className="text-help text-oq-64">The library could not be read.</p>
         : !lib ? <p className="text-help text-oq-64">Loading…</p>
           : (
