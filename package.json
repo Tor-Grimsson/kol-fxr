@@ -78,7 +78,7 @@
     "@kolkrabbi/kol-icons": "0.83.0",
     "@kolkrabbi/kol-identity": "0.1.0",
     "@kolkrabbi/kol-media-client": "0.8.0",
-    "@kolkrabbi/kol-theme": "0.298.0",
+    "@kolkrabbi/kol-theme": "0.299.0",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/cli": "2.12.6",
     "@vitejs/plugin-react": "^6.0.5",

@@ -96,6 +96,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🟢 | [FxrTextAndHoverAfterRelease](outbox/FxrTextAndHoverAfterRelease.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-theme 0.299.0 | none: bumped 2026-12-19, all six measured in fxr |
 | 🟢 | [BrowseViewSwitchLook](outbox/BrowseViewSwitchLook.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-component 0.458.0 and kol-shell 0.175.0 | none: bumped 2026-12-19, Home shows the joined icons |
 | 🟢 | [HardwareButtonTone](outbox/HardwareButtonTone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-hardware 0.13.7 | none: bumped 2026-12-19, Monitor shows no KOL warning |
 | 🔵 | [PhoneRail](outbox/PhoneRail.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🔵 `filed` 2026-12-17 | none until it returns |
@@ -547,3 +548,5 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-19 | **`KolRelease1217-fxr` closed** → **kol-component 0.457.0**. Bumped kol-theme 0.298.0, kol-component 0.457.0, kol-framework 0.90.0, kol-shell 0.174.0, kol-hardware 0.13.6, kol-icons 0.83.0, kol-folio 0.15.0, kol-brand 0.4.0. `sm` is `xs` on KOL controls and the rail, Button `tone` is `variant`, Type's eye is Toggle. One warning left is KOL's: HardwareButtonTone. |
 | 2026-12-19 | **`HardwareButtonTone` returned** → **kol-hardware 0.13.7**. Bumped; Monitor's console has no KOL warning. |
 | 2026-12-19 | **`BrowseViewSwitchLook` returned** → **kol-component 0.458.0, kol-shell 0.175.0**. Bumped; Home's grid and list switch is the joined icon group, light and dark, no warnings. |
+| 2026-12-19 | 🔵 **`FxrTextAndHoverAfterRelease` filed to kol-ds-ui**: 14 text on 32 high buttons and the rail's top tabs, the account photo's ring, the split button's hover, the border round dark menus, the slider's track |
+| 2026-12-19 | **`FxrTextAndHoverAfterRelease` returned** → **kol-theme 0.299.0**. Bumped; control text 11, the photo's ring, the split's hover, no line round dark menus and the 2 high slider track measured in light and dark. |

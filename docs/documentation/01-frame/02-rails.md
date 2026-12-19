@@ -114,7 +114,7 @@ Pages and Layers in the Editor's left rail are two of these: Pages opens closed 
 
 A rail row fills with the hover colour (the text at 4 percent) on hover. In Home's rail (`sm`) the row of the place on screen is lit: Figma's selected fill (`--kol-ui-selected`, 57 67 96 in the dark theme), a colour of its own and never the hover's, on exactly one row (plan 93 2.1). In the other sizes the place on screen has no fill, no accent, no bar. Four sizes: `xs` 24, `sm` 28 (Home's rail), `md` 30, `lg` 40. A row that files are dragged over takes the field fill. The trees (Layers, the lab picker) draw a separate tree row.
 
-Buttons in a rail follow the same law: the tile button (KOL's `Button size="lg"`, 32 square, corners 4) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu wears KOL's pressed look on the tile and the selected pair on the split's arrow.
+Buttons in a rail follow the same law: the tile button (KOL's `Button size="md"`, 32 square, corners 4) and the split button (main half 32, arrow half 16, 1 apart) have no fill at rest and the field fill on hover; an open menu wears KOL's pressed look on the tile and the selected pair on the split's arrow.
 
 ## Resizing and hiding
 

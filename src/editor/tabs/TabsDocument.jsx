@@ -100,7 +100,7 @@ export default function TabsDocumentFxr() {
     <div className="contents" data-tabs-strip>
       <TabsDocument ariaLabel="Open files" tabs={strip} value={active} onChange={activateTab} onClose={closeTabId} closeLabel="Close tab" shrink
         onNew={askCreate} newLabel="Create" dragRegion={drag} inset={TAURI ? 80 : undefined}
-        trailing={<Button ref={more} size="lg" iconOnly="chevron-down" iconSize={16} aria-label="Search tabs" pressed={open} aria-haspopup="menu" aria-expanded={open}
+        trailing={<Button ref={more} size="md" iconOnly="chevron-down" iconSize={16} aria-label="Search tabs" pressed={open} aria-haspopup="menu" aria-expanded={open}
           onClick={() => setOpen((o) => !o)} data-tabs-more />} />
       <MenuTabs anchor={more} open={open} onClose={() => setOpen(false)} tabs={tabs} closed={closed} active={active} files={files} />
     </div>
