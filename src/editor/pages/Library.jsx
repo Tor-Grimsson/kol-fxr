@@ -16,6 +16,7 @@ import { SAMPLE_LINE } from '../app/sampleMedia.js'
 import { IconFrame, MediaLibrary, Menu } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
 import { kindTile } from '../files/kindIcon.js'
+import { isStarred, toggleStar, usePlaces } from '../files/places.js'
 
 /* The Library (round 4, W10): the real Library page (apps/editor-hub pages/Library.jsx on kol-shell's CatalogPage) in
    kolbox's kit. "Library", "Everything the app ships with, by chrome.", the view strip EDITOR, LABS, RANDOMISER, MORPH
@@ -73,6 +74,9 @@ function Screen() {
   useEffect(() => { Object.assign(kept, { groups: s.groups, query: s.query, filters: s.filters, view: s.view }) }, [s])
   const [railId, setRailId] = useState(null)
   const [menu, setMenu] = useState(null)
+  /* the Library's files act like Home's (plan 115 3.1): a click selects, Cmd and Shift add, the star keeps */
+  const [sel, setSel] = useState(() => new Set())
+  usePlaces()
 
   useEffect(() => {
     const on = (e) => {
@@ -101,6 +105,7 @@ function Screen() {
       thumb: x.cover ?? f.cover, modified: f.date, created: f.date, size: formatSize(f.bytes),
       mark: { icon: CHROMES[f.chrome].icon, label: CHROMES[f.chrome].label },
       kind: f.chrome,
+      starred: isStarred(f.id),
     }
   })
   const groups = [...new Set(all.map((f) => f.group).filter(Boolean))]
@@ -167,8 +172,9 @@ function Screen() {
           view={s.view} onView={(view) => { kept.scroll = 0; set({ view }) }}
           groups={{ label: 'Group', options: groups, selected: s.groups, onToggle: toggleGroup }}
           cards={files.map((f) => (f.kind ? { ...f, icon: <IconFrame {...kindTile(f.kind)} /> } : f))}
-          cardProps={{ onOpen: page, onDownload: verbs.download, onSettings: (x) => setRailId(x.id), onRemove: verbs.remove, onMenu }}
-          list={<Table rows={files} sort="modified" onOpen={page} onSettings={(f) => setRailId(f.id)} onRemove={verbs.remove} onMenu={onMenu} />}
+          cardProps={{ onOpen: page, onDownload: verbs.download, onStar: (x) => toggleStar(x.id), onSettings: (x) => setRailId(x.id), onRemove: verbs.remove, onMenu }}
+          list={(v) => <Table rows={files} sort="modified" {...v} />}
+          selected={sel} onSelect={setSel}
           scroll={kept.scroll} onScroll={(top) => { kept.scroll = top }}
         />
       )}
@@ -197,6 +203,7 @@ function Screen() {
           /* the file's FILE rail, the cog's (plan 90 3.3: the cog left the rows and cards on a fine pointer) */
           { label: 'Settings', icon: 'settings-01', run: () => setRailId(menu.file.id) },
           { label: 'Duplicate', icon: 'copy', run: () => verbs.duplicate(menu.file) },
+          { label: menu.file.starred ? 'Unstar' : 'Star', icon: 'star', run: () => toggleStar(menu.file.id) },
           { label: 'Delete', icon: 'trash', run: () => verbs.remove(menu.file) },
         ]] : []}
       />

@@ -26,6 +26,8 @@ import { MORE_IDS, START, TABS, decode, effectParams, encode, presetsOf } from '
 import { countFiles, findFile, freshId, keptFx, newFx, saveFx } from './fxFiles.js'
 import { placeInDesign } from './toDesign.js'
 import { lastEditorFile, placeLive } from './placeLive.js'
+import ColorModesFx from './ColorModesFx.jsx'
+import { openColorModes } from '../editor/color/ModalColorModes.jsx'
 
 /* the address: #/fx/<id>?s=<settings> */
 const parse = () => {
@@ -231,6 +233,8 @@ export default function FxScreen() {
     ['File', fileRows],
     ['View', [[playing ? 'Pause' : 'Play', () => setPlaying((p) => !p), 'Space'], '-', ...TABS.map((t) => [t.label, () => setTab(t.value), '', e.tab === t.value]), '-',
       ['Left rail', () => setLeft((v) => !v), '[', left], ['Right rail', () => setRight((v) => !v), ']', right]]],
+    /* Color is a tool in every file (plan 115 4.1, his P15): Color Modes on the selected effect's colours (ColorModesFx.jsx) */
+    ['Tools', [['Color Modes', openColorModes]]],
   ]
   const commands = [['Capture', () => capture(1)], ['Record', () => record()], ['Copy link', copyLink], ['Upload…', upload], ['New FX', openNew]]
   const sheet = [{ section: 'FX', items: [['Play or pause', 'Space'], ['Left rail', '['], ['Right rail', ']'], ['Save', '⌘S'], ['Undo', '⌘Z'], ['Redo', '⇧⌘Z']].map(([label, key], i) => ({ id: `fx-${i}`, label, combo: key, keys: key })) }]
@@ -263,6 +267,7 @@ export default function FxScreen() {
   return (
     <div className="h-full overflow-hidden" data-fx-screen>
       <MainMenu menus={menus} />
+      <ColorModesFx effect={e} sel={sel} setEffect={setEffect} />
       <ModalSearchHost mode="fx" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'fx' })] }]} />
       <EditorShell docked
         left={left && (

@@ -5,8 +5,9 @@
 export const KIND_ICON = {
   editor: 'pen-nib',
   labs: 'keyframe',
-  randomiser: 'refresh',
-  morph: 'swap',
+  /* one kind, Labs (plan 115 2.3): a randomiser or morph file is a Labs file, its tile Labs' */
+  randomiser: 'keyframe',
+  morph: 'keyframe',
   monitor: 'rack-h',
   write: 'file-text',
   type: 'type',
@@ -28,7 +29,7 @@ export const KIND_COLOR = {
   editor: 'blue',
   labs: 'purple',
   randomiser: 'purple',
-  morph: 'teal',
+  morph: 'purple',
   monitor: 'green',
   write: 'neutral',
   type: 'yellow',
@@ -36,8 +37,8 @@ export const KIND_COLOR = {
   /* FX (plan 110 1.1): the one key two kinds share, the effect beside its picture (labs and randomiser share purple) */
   fx: 'teal',
   deck: 'red',
-  /* LYR (plan 113 1.1): the Editor's own document at a set size, so the design file's blue */
-  lyr: 'blue',
+  /* LYR (plan 113 1.1; its own colour, plan 115 2.3): the tuned form's orange, free since tune files became LYR */
+  lyr: 'orange',
 }
 /* the props of a kind's tile, KOL's IconFrame at its 16 rung: `<IconFrame {...kindTile(type)} />` */
 export const kindTile = (type) => ({ size: '3xs', color: KIND_COLOR[type] ?? KIND_COLOR.editor, name: kindIcon(type) })

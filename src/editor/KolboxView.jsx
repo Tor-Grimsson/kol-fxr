@@ -69,6 +69,8 @@ const TAURI = !!window.__TAURI_INTERNALS__
 /* the screens that hold no file: on them the switcher's File tile is not lit (plan 90 3.10) */
 const NO_FILE = new Set(['/home', '/library', '/media', '/dev'])
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
+/* Labs' picture, above Settings (plan 115 4.2, his P11): it asks for the page's picture again (pages/Labs.jsx hears it) */
+const LABS_FOOT = [{ icon: 'image', label: 'Picture', onClick: () => window.dispatchEvent(new CustomEvent('fxr:labs-picture')) }, ...FOOT]
 /* the switcher's spaces under the mark, top to bottom (plan 91 8.1, his word 2026-12-03: "put file above home") */
 const SWITCHER = ['/editor', '/home'].map((v) => SPACES.find((r) => r.value === v))
 /* the one row Home's press opens from a file (plan 91 8.3) */
@@ -121,7 +123,7 @@ function Switcher({ shown, available }) {
     <>
       {!minimized && !editorAway && !onHome && (
         <RailSwitcher ref={mark} markOpen={open} onMark={() => setOpen((o) => !o)}
-          items={SWITCHER.filter((r) => available[r.value])} foot={FOOT} value={lit}
+          items={SWITCHER.filter((r) => available[r.value])} foot={base === '/labs' ? LABS_FOOT : FOOT} value={lit}
           onSelect={(r, el) => {
             /* File pressed while lit: the screen hears it and brings its own rail back from a tool's panel (plan 91 8.2) */
             if (r.value === lit) { window.dispatchEvent(new CustomEvent('fxr:switcher-file')); return }

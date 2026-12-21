@@ -26,11 +26,7 @@ export function appRows({ mode, settings } = {}) {
     /* a phone lists its own places only (plan 80 1.3) */
     { label: 'Chromes', submenu: [
       SPACES.filter((r) => !phoneNow() || PHONE_SPACES.has(r.value)).map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) })),
-      /* the Tuner's row, since the screen retired (plan 113 1.5): its two ways in, each an LYR file with the tool open */
-      ...(phoneNow() ? [] : [[
-        { label: 'New from Generate', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
-        { label: 'New from Tune', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
-      ]]),
+      /* Generate and Tune are a LYR file's tools, not files (plan 115 2.3): no rows here */
     ] },
     ...(import.meta.env.DEV ? [{ label: 'Dev', run: go('#/dev/controls') }] : []),
     ...(phoneNow() ? [] : [{ label: 'Media', run: openMedia }]),
@@ -47,12 +43,9 @@ export const LABS_MENUS = [
   { label: 'File', groups: [
     [{ label: 'Save', shortcut: '⌘S', run: labsAction('save') }, { label: 'Files…', shortcut: '⌘O', run: labsAction('files') }],
     [{ label: 'Export PNG', run: labsAction('export-png') }, { label: 'Export loop (webm)', run: labsAction('export-loop') }],
-    /* plan 113 1.3: Generate and Tune from Labs, each an LYR file with its form, opened in the Editor with the tool on it */
-    [
-      { label: 'New from Generate', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
-      { label: 'New from Tune', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
-    ],
   ] },
+  /* Color is a tool in every file (plan 115 4.1, his P15): Color Modes from Tools, as the Editor's */
+  { label: 'Tools', groups: [[{ label: 'Color Modes', run: () => window.dispatchEvent(new CustomEvent('kol:open-color-modes')) }]] },
   { label: 'Window', groups: [
     [{ label: 'Output', run: labsAction('output') }, { label: 'File', run: labsAction('file') }],
     [{ label: 'Shortcuts', shortcut: 'S', run: labsAction('shortcuts') }, { label: 'Settings', shortcut: '⌘,', run: labsAction('settings') }, { label: 'Media', run: labsAction('media') }],

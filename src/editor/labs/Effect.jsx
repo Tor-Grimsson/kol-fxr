@@ -6,6 +6,9 @@ import { categoryOf, paramTab, resolvedChain } from './engine.js'
 import { InputList, ModulateList, ParamList } from './Params.jsx'
 import { SweepStack } from './Parts.jsx'
 import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
+import { useState } from 'react'
+import { Menu } from '@kolkrabbi/kol-component'
+import { APP_PICTURES } from '../app/sampleMedia.js'
 
 /* The effect page's settings are KOL's `EffectBody` (kol-component 0.423.0, Effect and Motion tabs over the layer's
    filter chain), on fxr's engine module and its schema renderers. `effectTitle` stays fxr's. fxr's panel is in
@@ -29,10 +32,22 @@ export function EffectChips(props) {
   return <KolEffectChips engine={engine} {...props} />
 }
 
+/* a picture from the app, the media bucket (From library) or an upload (plan 115 4.2, his P10); Camera stays */
 export function SourceCard(props) {
-  return <EffectSourceCard engine={engine} onLibrary={(layerId) => pickMedia({ layerId })} {...props} />
+  const { updateLayer } = engine.useComposeState()
+  const [app, setApp] = useState(null)
+  return (
+    <>
+      <EffectSourceCard engine={engine} onLibrary={(layerId) => pickMedia({ layerId })} onApp={(id, el) => setApp({ id, el })} {...props} />
+      <Menu aria-label="From the app" anchor={app?.el} open={!!app} placement="right-start" onClose={() => setApp(null)}
+        groups={[APP_PICTURES]} onSelect={(r) => { updateLayer(app.id, { src: r.src, srcType: 'image' }); setApp(null) }} />
+    </>
+  )
 }
 
+/* in Labs a picture's fit is the Frame section's Fill (pages/Labs.jsx, plan 115 4.3), so the body leaves it out; the
+   Editor's Parameters keep it */
+const LABS_ENGINE = { ...engine, PHOTO_SCHEMA: engine.PHOTO_SCHEMA.filter((p) => p.key !== 'fit') }
 export default function EffectBody(props) {
-  return <KolEffectBody engine={engine} parts={PARTS} {...props} />
+  return <KolEffectBody engine={props.editor ? engine : LABS_ENGINE} parts={PARTS} {...props} />
 }

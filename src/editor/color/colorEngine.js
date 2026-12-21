@@ -7,7 +7,7 @@ import { findLayerDeep } from '../compose/helpers'
 import { useGeneratorLibrary } from '../library/LibraryProvider'
 import { pack } from '../packs'
 
-const MODULE = {
+export const MODULE = {
   ROLES, RELATIONS, generatePalette, assignRoles, contrast, oklchToHex, resolvePalette, allPalettes, mulberry32, randomSeed,
   findLayerDeep, loopById: (id) => pack('generators')?.loopById(id),
 }

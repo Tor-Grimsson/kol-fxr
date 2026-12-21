@@ -35,7 +35,9 @@ import { canvasOutline } from './masks'
 import RepeatLayer from '../generate/RepeatLayer'
 import { expandLayer, hasVehicles } from './layerModel'
 import { pathStrokeSvg, strokeRing } from './stroke'
-import { mediaBox, strokeMaskSvg } from './build'
+import { focusPosition, mediaBox, strokeMaskSvg } from './build'
+/* mesh and freeform paints, drawn by KOL's painters (plan 115 5.1) */
+import './gradientRaster.js'
 
 /* the CSS mask of a painted stroke, kept per carrier (layerModel memoises the carriers on the layer) */
 const maskCache = new WeakMap()
@@ -930,6 +932,7 @@ function PhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
+        objectPosition: focusPosition(layer),
         ...layerStyle,
       }}
     />
@@ -1063,6 +1066,7 @@ function VideoPhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
+        objectPosition: focusPosition(layer),
         ...layerStyle,
       }}
     />
@@ -1113,6 +1117,7 @@ function WebcamPhotoLayer({ layer, layerStyle }) {
         /* the frame's clip wrapper is 0 wide: preflight's max-width 100% would draw a placed picture 0 wide */
         maxWidth: 'none',
         objectFit: layer.fit ?? 'cover',
+        objectPosition: focusPosition(layer),
         ...layerStyle,
         transform,
       }}
@@ -1126,14 +1131,14 @@ function WebcamPhotoLayer({ layer, layerStyle }) {
  * fitted pixels must follow). `mirror` (webcam only) flips horizontally
  * pre-filter — the source pixels are mirrored so an asymmetric filter sees the
  * selfie-view frame, not a post-hoc CSS flip. */
-function drawFitted(media, c, fit, mirror = false) {
+function drawFitted(media, c, fit, mirror = false, focus) {
   const g = c.getContext('2d')
   const sw = media.naturalWidth || media.videoWidth || media.width
   const sh = media.naturalHeight || media.videoHeight || media.height
   g.clearRect(0, 0, c.width, c.height)
   g.save()
   if (mirror) { g.translate(c.width, 0); g.scale(-1, 1) }
-  const r = mediaBox({ w: c.width, h: c.height, fit }, sw, sh)
+  const r = mediaBox({ w: c.width, h: c.height, fit, focus }, sw, sh)
   g.drawImage(media, r.x, r.y, r.w, r.h)
   g.restore()
 }
@@ -1143,12 +1148,12 @@ function drawFitted(media, c, fit, mirror = false) {
  * per-source pixel/luma caches on canvas identity, so a rebuild must change
  * identity. (GL video is the one exception: it redraws IN place via
  * drawFitted + touchSource to keep the CanvasTexture binding.) */
-function fitSource(media, w, h, fit, scale = 1, mirror = false) {
+function fitSource(media, w, h, fit, scale = 1, mirror = false, focus) {
   const c = document.createElement('canvas')
   c.width = Math.max(1, Math.round(w * scale))
   c.height = Math.max(1, Math.round(h * scale))
   c.getContext('2d', { willReadFrequently: true })   /* the chain's first stage reads it back (plan 27 § 4) */
-  drawFitted(media, c, fit, mirror)
+  drawFitted(media, c, fit, mirror, focus)
   return c
 }
 
@@ -1374,9 +1379,9 @@ function FilteredPhotoLayer({ layer, stages, pxStages = [], layerStyle }) {
     const mirror = isWebcam && !!layer.mirror
     /* Fitted source backed at dpr so the chain output keeps full retina
      * resolution (filters size their work off src's own pixel dims). */
-    const key = `${w}x${h}|${fit}@${dpr}`
+    const key = `${w}x${h}|${fit}|${layer.focus ?? ''}@${dpr}`
     if (isLive || !fittedRef.current || fittedRef.current.key !== key || fittedRef.current.media !== media) {
-      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, dpr, mirror) }
+      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, dpr, mirror, layer.focus) }
     }
     const bw = Math.round(w * dpr)
     const bh = Math.round(h * dpr)
@@ -1506,13 +1511,13 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
     const h = Math.max(1, Math.round(layer.h ?? 1))
     const fit = layer.fit ?? 'cover'
     const mirror = isWebcam && !!layer.mirror
-    const key = `${w}x${h}|${fit}`
+    const key = `${w}x${h}|${fit}|${layer.focus ?? ''}`
     if (!fittedRef.current || fittedRef.current.key !== key || fittedRef.current.media !== media) {
-      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, 1, mirror) }
+      fittedRef.current = { key, media, canvas: fitSource(shownFrame(media), w, h, fit, 1, mirror, layer.focus) }
     } else if (isLive) {
       /* Live frames (video/webcam) advance — redraw INTO the same canvas so the
        * engine's CanvasTexture binding survives; touchSource below re-uploads. */
-      drawFitted(shownFrame(media), fittedRef.current.canvas, fit, mirror)
+      drawFitted(shownFrame(media), fittedRef.current.canvas, fit, mirror, layer.focus)
       invalidateSource(fittedRef.current.canvas)   /* chain caches re-read */
     }
     const pixi = pxStages.length

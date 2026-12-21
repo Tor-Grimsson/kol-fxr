@@ -41,6 +41,7 @@ sources:
   - src/editor/compose/labels.js
   - src/editor/compose/frame.js
   - src/editor/shell/layers/LayersList.jsx
+  - src/editor/ui/layerRows.js
 ---
 
 # Layers and Layer Model 3
@@ -128,7 +129,7 @@ A check holds these rules: a photo, a clip, a pattern and a generator become the
 
 ## The Layers list
 
-The left rail's Layers section lists the page's layers, top of the stack first, inside a Canvas root row. A group or boolean is a container with its children one step in; a frame holds the layers that carry its `frameId`.
+The left rail's Layers section lists the page's layers, top of the stack first, inside a Canvas root row. The rows are built in `src/editor/ui/layerRows.js`, which the Editor and Labs both draw. A group or boolean is a container with its children one step in; a frame holds the layers that carry its `frameId`.
 
 | Row part | Behaviour |
 |---|---|

@@ -28,6 +28,7 @@ import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { setLayout, toggleLeftRail, useLayout } from '../shell/windows/workspace.js'
 import LayersList, { collapseAllLayers } from '../shell/layers/LayersList.jsx'
+import { iconFor, useLayerRows } from '../ui/layerRows.js'
 import LayerMenuHost, { pointAnchor } from '../shell/layers/LayerMenu.jsx'
 import { TuneLeft, TuneRail, TuneStage } from '../shell/tune/TuneMode.jsx'
 import { FormIntent } from '../shell/tune/forms.js'
@@ -41,18 +42,6 @@ import PlayHost from '../play/play.jsx'
 setMediaClient(hostClient() ?? sampleMediaClient)
 setSettingsStore(hostStore('kolbox-editor'))
 
-/* the type icon of a Layers row, by the layer's real type (the engine's LayerStack map, then by meaning): a shape by its
-   kind, a boolean by its operation, a photo by its source, a generative layer (loop, misc) as sparkles */
-/* a frame draws the dock's Frame tool icon, `frame` (plan 95 1.2, his word: one frame icon; it was KOL's `hash`) */
-const TYPE_ICONS = { frame: 'frame', background: 'square', pattern: 'ptrn-dot', photo: 'image', text: 'type', group: 'layers', bool: 'boolean-unite', path: 'pen', loop: 'sparkles', misc: 'sparkles', kinetic: 'type' }
-const SHAPE_ICONS = { logo: 'shapes', rect: 'rectangle', ellipse: 'circle', triangle: 'triangle', polygon: 'polygon', star: 'star', line: 'line', flatten: 'vector-nodes' }
-const iconFor = (l) => {
-  if (l.type === 'shape') return SHAPE_ICONS[l.kind ?? 'logo'] ?? 'rectangle'
-  if (l.type === 'bool') return l.op ? `boolean-${l.op}` : TYPE_ICONS.bool
-  if (l.type === 'photo' && l.srcType === 'video') return 'video'
-  return TYPE_ICONS[l.type] ?? 'rectangle'
-}
-
 /* a few shapes on an empty document, so a layer can be selected (palette references, as the engine's own defaults) */
 const SEED_OFF = true
 const SEED = [
@@ -60,18 +49,6 @@ const SEED = [
   ['shape', { kind: 'ellipse', name: 'Ellipse', x: 520, y: 560, w: 400, h: 400, color: 'palette:secondary' }],
   ['text', { name: 'Title', family: 'inter', x: 140, y: 1040, w: 800, h: 120 }],
 ]
-
-function useLayerRows() {
-  const { layers, selectedIds, select } = useComposeState()
-  const rows = (list, depth) => [...list].reverse().flatMap((l) => {
-    const kids = (l.type === 'group' || l.type === 'bool') && Array.isArray(l.children) ? l.children : null
-    return [
-      { id: l.id, label: rowLabelForLayer(l), icon: iconFor(l), depth, open: kids ? true : undefined, selected: selectedIds.includes(l.id), onClick: () => select(l.id) },
-      ...(kids ? rows(kids, depth + 1) : []),
-    ]
-  })
-  return rows(layers, 0)
-}
 
 /* The timeline (round 3, 4.1: Window › Timeline), the real Timeline's rows on the floating MotionTimeline: a row per
    layer in reading order, its first keyframe track's keys on its lane, its further tracks as rows under it named by

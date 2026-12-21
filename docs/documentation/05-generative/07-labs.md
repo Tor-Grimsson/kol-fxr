@@ -2,9 +2,9 @@
 title: Labs
 type: guide
 status: active
-updated: 2026-12-17
+updated: 2026-12-21
 verified: 2026-11-29
-description: The Labs screen at #/labs, one generator or effect on a stage with a left rail that picks it and a right rail that tunes it; what is on screen, the keys, what it saves and how a file of it opens.
+description: The Labs screen at #/labs, one generator or effect on a stage in the Editor's chrome, with the Effects or Generative switch and the frame in the right rail; what is on screen, the keys, what it saves and how a file of it opens.
 tags:
   - project/kol-fxr
   - domain/generative
@@ -39,6 +39,10 @@ sources:
   - src/editor/app/labsAddress.js
   - src/editor/app/LabsStartPicker.jsx
   - src/editor/ui/MenuMain.jsx
+  - src/editor/ui/LeftRail.jsx
+  - src/editor/ui/layerRows.js
+  - src/editor/app/sampleMedia.js
+  - src/editor/compose/build.js
   - src/editor/KolboxView.jsx
   - src/editor/library/files.js
   - src/editor/compose/useComposeFile.js
@@ -53,7 +57,7 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 
 | | |
 |---|---|
-| Route | `#/labs`, opened from the main menu's Chromes row (icon globe). Alt and 4 jumps to it |
+| Route | `#/labs`, opened from the main menu's Chromes row (icon globe) or Home's Labs tile. Alt and 4 jumps to it |
 | File kind | `labs`: a saved Labs file stores `mode: 'labs'` |
 | One layer | the stage holds one layer; a pick swaps it, it never stacks |
 | Draft | its own slot, never the Editor's |
@@ -61,46 +65,62 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 
 ## The screen
 
+Labs wears the Editor's chrome (plan 115 4.1 to 4.3): the same shell, left rail, right-rail top row and dock, with Labs' own body in the right rail.
+
 | Part | What it is |
 |---|---|
-| Left rail | the picker: Color, Effects, Generative, Vector, Composition, then a Randomiser row |
+| Left rail | the file's name and its place, then Pages and Layers; the catalog rows are gone |
 | Stage | the output of the one layer, with its on-canvas editors |
-| Right rail | the open lab's title (type, then family), the preset name, tabs and settings |
-| Transport bar | play and pause, rewind, stop, time, loop switch and length, Undo, Redo, Output, File, hide the rails |
-| Top of right rail | Preview and Export |
-| Windows | Output, File, Shortcuts, Settings, Media, the bake, Files |
+| Right rail | the Editor's top row, then the Effects or Generative switch and the page's settings |
+| Dock | kol-shell's Transport alone: play and pause, rewind, stop, time, loop |
+| Toolbar | the dice, a split button that rolls |
+| Windows | Output, File, Shortcuts, Settings, Media, the bake, Files, Color Modes |
 
 ### Left rail
 
-| Row | Opens |
-|---|---|
-| Color | the Color Modes window, not a section |
-| Effects | the effect families, each effect with its path in [[../06-effects/02-effects-catalog|the effects catalog]] |
-| Generative | the 12 types of [[05-hierarchy|the hierarchy]] and Generate (its styles, [[06-generate-styles|Generate styles and Line Swell]]) |
-| Vector | Distressor and Modulator |
-| Composition | Type and Kinetic (the kinetic type tree), and Para Type |
-| Randomiser | the Randomiser tab of the right rail, on the piece on the stage |
+The Editor's (`ui/LeftRail.jsx`, the Layers rows from `ui/layerRows.js`): the file's name, its place (a saved file's folder, a link to `#/home?place=<folder id>`), Pages, Layers. "From a picture" and Color are not rows any more. The switcher's Picture button above Settings asks for the picture again (below). With an empty stage and no `?preset=` in the address, a desktop Labs opens on Flow; a phone does not.
 
-A row opens the first page of its type, and the rail marks what is open. With an empty stage and no `?preset=` in the address, a desktop Labs opens on Flow; a phone does not.
-
-The Catalog also builds a Morph section. Labs leaves it out of the rail because Morph has its own screen ([[09-morph|Morph]]); on the phone's start picker the Morph row opens `#/morph`.
+On a phone the catalog still builds the start picker's rows, and Morph has its own screen ([[09-morph|Morph]]); the Morph row opens `#/morph`.
 
 ### Right rail
+
+The top row is `RightRailTop` with zoom and play, the Editor's seven parts (Account, Present, Play options, Export, Design, Prototype, Zoom). Under it a two-chip switch, Effects or Generative: a page is one or the other, never both.
+
+| Choice | What it does |
+|---|---|
+| Effects | makes an empty picture, so the source card asks where it comes from; an effect picker under the switch lists the effect kinds, each a submenu of its effects |
+| Generative | opens Flow, one generative layer (a loop, Generate, Para Type or kinetic type) |
+
+The head reads Effects or Generative with the kind. The source card has From the app (the app's own pictures, `APP_PICTURES` in `app/sampleMedia.js`), From library (the media bucket), Upload, and Camera. The switcher's Picture button above Settings (`LABS_FOOT` in `KolboxView.jsx`) opens the same card again.
+
+The **Frame** section sits in the rail under the choice:
+
+| Control | On | Does |
+|---|---|---|
+| Ratio | every page | the page's aspect |
+| Fill | a picture | Fit, Fill or Stretch |
+| Focus | a picture | KOL's `OriginPicker`; stored as `layer.focus`, read in `compose/build.js` (`mediaBox`, `focusOf`), so the stage, the effect chain and the SVG export follow it |
+
+Theme, Invert, Palette, Rolls, the roll buttons and the Roll tab are no longer on the desk (the phone is unchanged, and the seed stays). Color Modes opens from Tools in the menu, as in the Editor.
 
 Tabs depend on the layer:
 
 | Layer | Tabs |
 |---|---|
-| a loop or Generate or Para Type | Generate, Style, Animation, Randomiser (Generate has no Style; Para Type has no Randomiser) |
+| a loop or Generate or Para Type | Generate, Style, Animation (Generate has no Style) |
 | a Line Swell loop | none: its board's own panel |
 | an effect on a photo | Effect, Motion |
 | a kinetic type | its own composer |
 
-On a loop, Generate holds Type, Category and Preset, each a stepper with the previous and next arrows, round the ends, labels beside (Preset with the info button; Kinetic's picker the same, plan 79 3.3), Look where there is one, Theme, Invert, Palette (relation, Roll, Color Modes), Rolls chips, Background, the Generate-tab params, and the randomise block: Type, Category, Preset, Settings, the scope buttons and Reset. Style holds the Style-tab params and Post-Processing (the canvas effects stacked on the frame, Add FX up to 8). Animation holds Modulation, Motion Frame and Form, Interaction (Drag, key C) or 3D (Orbit, key C and 3D zoom), the Animation params, camera params and pose slots. Details: [[02-engines-and-schema|Engines and schema]], [[03-scoped-randomise|Scoped randomise]], [[04-motion-and-look-presets|Motion and look presets]].
+On a loop, Generate holds Type, Category and Preset, each a stepper with the previous and next arrows, round the ends, labels beside (Preset with the info button; Kinetic's picker the same, plan 79 3.3), Look where there is one, Background and the Generate-tab params. Style holds the Style-tab params and Post-Processing (the canvas effects stacked on the frame, Add FX up to 8). Animation holds Modulation, Motion Frame and Form, Interaction (Drag, key C) or 3D (Orbit, key C and 3D zoom), the Animation params, camera params and pose slots. Details: [[02-engines-and-schema|Engines and schema]], [[03-scoped-randomise|Scoped randomise]], [[04-motion-and-look-presets|Motion and look presets]].
+
+### The dice
+
+The foot of the toolbar holds `LabsDice` (`labs/Transport.jsx`), a KOL `ToolSplit`. A press rolls the settings; the arrow lists Roll settings, Preset, Category, Type, each scope and Reset. Each row rolls its part, as described in [[03-scoped-randomise|Scoped randomise]].
 
 ### The Randomiser tab
 
-Its rolls stand in the rail, so nothing covers the picture being rolled. `#/randomiser` opens Labs on this tab.
+On the phone only; the desk rolls from the dice above. Its rolls stand in the rail, so nothing covers the picture being rolled. `#/randomiser` opens Labs on this tab.
 
 | Button | Does |
 |---|---|
@@ -149,7 +169,7 @@ Space plays and pauses. In Labs only:
 
 Labs has its own draft slot. A file saved from Labs is written to the file library as a Labs file; the Randomiser writes the same kind. The Library lists a Labs tab: 655 files, one per loop preset (565) and per kinetic preset (90). A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick in the address without adding a history step, so Back leaves Labs instead of walking presets.
 
-New motion on Home makes an empty Labs file and opens `#/labs`.
+New Labs on Home makes an empty Labs file and opens `#/labs`. Randomiser and Morph files are Labs files and open here too.
 
 ## Phone
 
@@ -167,10 +187,10 @@ Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key 
 
 | Part | File |
 |---|---|
-| Left rail | `labs/catalog.js`, `labs/useCatalog.js` |
+| Left rail | `ui/LeftRail.jsx`, `ui/layerRows.js`; the phone picker `labs/catalog.js`, `labs/useCatalog.js` |
 | Stage | `labs/Stage.jsx` |
-| Right rail | `pages/Labs.jsx` |
-| Transport bar | `labs/Transport.jsx` |
+| Right rail, Frame | `pages/Labs.jsx` |
+| Dock and dice | `labs/Transport.jsx` (`LabsDice`) |
 | Preview, Export, Windows | `labs/LabsWindows.jsx` |
 
 ### Code map
@@ -184,11 +204,11 @@ Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key 
 | `src/editor/labs/Generative.jsx` | the loop rail: Picker, `GenerativeBody`, the three tabs |
 | `src/editor/labs/Generate.jsx` | the generate style rail |
 | `src/editor/labs/LineSwellLabs.jsx` | a Line Swell board's page |
-| `src/editor/labs/Effect.jsx` | the effect rail and source card: KOL's `EffectBody` and `EffectSourceCard` on fxr's engine; `effectTitle` |
+| `src/editor/labs/Effect.jsx` | the effect rail and source card (with From the app): KOL's `EffectBody` and `EffectSourceCard` on fxr's engine; `effectTitle` |
 | `src/editor/labs/Kinetic.jsx` | the kinetic type rail |
 | `src/editor/labs/Params.jsx`, `Parts.jsx` | `ParamList`, bind dot, modulation list, roll scopes, camera poses, Penrose and Soft forms parts |
 | `src/editor/labs/Stage.jsx` | the stage view and on-canvas editors |
-| `src/editor/labs/Transport.jsx` | the clock hook and the transport bar |
+| `src/editor/labs/Transport.jsx` | the clock hook, the transport bar and `LabsDice` |
 | `src/editor/labs/LabsWindows.jsx` | the editor windows Labs mounts |
 | `src/editor/labs/useLabsBoot.js` | default aspect and loop length once; `LABS_DRAFT_KEY` |
 | `src/editor/labs/useLabsKeys.js` | R and Shift R |

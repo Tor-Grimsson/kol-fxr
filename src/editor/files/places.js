@@ -94,6 +94,9 @@ export function forget(fileId) {
 /* Trash, as Figma's file browser has it: Delete moves a file there (it keeps its folder), Restore brings it back to that
    folder; the time it was trashed, for Trash's "Date trashed" order */
 export const trashedAt = (fileId) => read().trashed[fileId] ?? null
+/* TRASH EMPTIES ITSELF (plan 115 2.2): a file 30 days in the Trash is gone; the ids past it, for the host to delete */
+export const TRASH_DAYS = 30
+export const expiredTrash = (now = Date.now()) => Object.entries(read().trashed).filter(([, at]) => now - at > TRASH_DAYS * 86400000).map(([id]) => id)
 export function trashFile(fileId) {
   const s = read()
   write({ ...s, trashed: { ...s.trashed, [fileId]: Date.now() }, starred: s.starred.filter((x) => x !== fileId) })

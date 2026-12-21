@@ -19,6 +19,8 @@ related:
   - "[[../11-media/INDEX|media]]"
 sources:
   - src/editor/pages/Library.jsx
+  - src/editor/files/places.js
+  - node_modules/@kolkrabbi/kol-shell/src/CatalogListing.jsx
   - src/editor/library/files.js
   - src/editor/library/covers.js
   - src/editor/library/LibraryFile.jsx
@@ -42,9 +44,10 @@ The Library is what the app ships with: examples to look at, open and copy. Rout
 | Lists | Your files | The app's examples |
 | Made by | You: Create, Open file, Duplicate, saving in a screen | The code: built or loaded when the screen opens, never written to your library |
 | Syncs to the account | Yes, as files do (see [[../03-files-and-accounts/INDEX\|files and accounts]]), except the 14 seeded examples | Never |
-| Folders, Trash, stars | Yes | None |
+| Folders, Trash | Yes | None |
+| Stars | Yes | Yes, kept on this device in the places store |
 | Create, Open file | Yes | None |
-| Card | Download, Star, cog and Delete (Trash); the cog and Delete on touch screens, in the right-click menu otherwise | Download, cog and Delete (hides it on this device); the cog and Delete on touch screens only |
+| Card and rows | Download, Star, cog and Delete (Trash); the cog and Delete on touch screens, in the right-click menu otherwise | The same card and rows (kol-shell `CatalogListing`); Delete hides it on this device |
 | Opening a card | The file in its screen | The example's own page, whose Open loads it in its screen |
 
 Duplicate is the bridge: an example duplicated becomes a file of yours, named after it with "copy" added, and lists on Home. Duplicating happens in the example's page or the right-click menu.
@@ -81,7 +84,7 @@ The tab, chips, search, view and scroll position are kept for the session, so Ba
 
 ## A card
 
-Same card as Home (see [[01-home|home]]), with these differences: no Star; the mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Settings (the file rail, as the cog), Duplicate, Delete. Download writes the portable file, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
+The Library draws Home's rows and cards through kol-shell's `CatalogListing` (plan 115 3.1), so it selects and stars as Home does: a click selects one, Cmd or Ctrl adds or takes one away, Shift selects a range, a drag over empty ground draws a band, and Delete or Backspace hides the selection. The star turns yellow and sits in the places store. The mark is the kind's; the date is the set's ship date (see below). A double click or Enter opens the example's page. The right-click menu has Rename, Settings (the file rail, as the cog), Duplicate, Star, Delete; there is no Move to, because a shipped file lives in no folder, and Duplicate makes it yours. Download writes the portable file, as Home's does, which Open file reads back (plan 77 1.4). The cog opens the file rail with Date, Size, Chrome, then the example's details; its tags and note are held for the session (a shipped card is not a file of yours).
 
 Rename and Delete act on this device only, stored as an override of the shipped list; they do not change the app. Delete asks `Delete "name"?`.
 
@@ -93,7 +96,7 @@ Rename and Delete act on this device only, stored as an override of the shipped 
 
 ## An example's page
 
-`#/library/<tab>/<id>`: a Back button, the name, a subtitle line (kind, group, category), then Description, Specifications (a detail per line), Steps for a Morph (its steps numbered), Tags, and at the foot **Open** and **Duplicate**, with the cover beside. An id not in the list shows "File not found".
+`#/library/<tab>/<id>`: a Back button, the name, a subtitle line (kind, group, category), with **Open** and **Duplicate** beside the title (visible with no scroll), then Description, Specifications (a detail per line), Steps for a Morph (its steps numbered), Tags, with the cover beside. An id not in the list shows "File not found".
 
 Details by kind:
 
@@ -132,10 +135,11 @@ Where each tab's examples are defined: Editor in `src/editor/library/shipped.js`
 
 | File | What it holds |
 |---|---|
-| `src/editor/pages/Library.jsx` | The screen: tabs, filters, search, verbs, the address |
+| `src/editor/pages/Library.jsx` | The screen: tabs, filters, search, selection, star, verbs, the address |
 | `src/editor/library/files.js` | What each tab lists, the tab labels, the marks (a file kind's icon comes from `src/editor/files/kindIcon.js`), how Open goes to a screen |
 | `src/editor/library/shipped.js` | The Editor and Morph examples; the rename and remove overrides |
 | `src/editor/library/covers.js` | The generated cover pictures |
 | `src/editor/library/LibraryFile.jsx` | An example's own page |
 | `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
+| `node_modules/@kolkrabbi/kol-shell/src/CatalogListing.jsx` | The rows, cards and selection Home and the Library share |
 | `src/editor/library/starters.js` | The starter presets (the File menu's Templates; used by Home's example files) |

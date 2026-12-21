@@ -13,6 +13,7 @@ aliases:
 sources:
   - src/editor/pages/Fx.jsx
   - src/fx/FxScreen.jsx
+  - src/fx/ColorModesFx.jsx
   - src/fx/Stage.jsx
   - src/fx/SourceRail.jsx
   - src/fx/EffectsRail.jsx
@@ -83,6 +84,8 @@ A dither draws in its palette's colours only, sorted dark to light; a preset pal
 
 Every number in either rail has the bind dot. A bound setting is resolved each frame on the FX clock, whose loop is 4 seconds. The Image source with no picture of its own reads the source's own light.
 
+Tools › Color Modes opens the Editor's Color Modes window on the selected effect's colour fields: its colour rows, or a dither's palette colours (the palette then reads Custom). Apply to layer writes the palette to them; Apply to document fills them in order. Saved palettes are the app's library.
+
 ## Out
 
 | Command | Writes |
@@ -101,6 +104,7 @@ The file autosaves a second after the last change, with versions, and lists on H
 | File | Holds |
 |---|---|
 | `src/fx/FxScreen.jsx` | The frame, the address, autosave, undo, the menus and keys |
+| `src/fx/ColorModesFx.jsx` | Color Modes on the selected effect's colours |
 | `src/fx/Stage.jsx` | The canvas, the frame loop, binding, Capture and Record |
 | `src/fx/source.js` | Pictures, GIF frames, video, the 3D scene and the shader engines |
 | `src/fx/engine/pipeline.js` | The passes in order, the read back for the CPU steps |

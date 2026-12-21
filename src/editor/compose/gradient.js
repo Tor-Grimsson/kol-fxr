@@ -18,7 +18,16 @@ export const GRADIENT_KINDS = [
   { value: 'radial', label: 'Radial' },
   { value: 'angular', label: 'Angular' },
   { value: 'diamond', label: 'Diamond' },
+  /* plan 115 5.1 (his P17): KOL's mesh and freeform, their points on the fill (`mesh`, `freeform`), drawn by KOL's own
+     painters through ./gradientRaster.js */
+  { value: 'mesh', label: 'Mesh' },
+  { value: 'freeform', label: 'Freeform' },
 ]
+
+/* the painter of a mesh or freeform paint, `(g, w, h) => svg markup`, set by ./gradientRaster.js in the browser (it needs a
+   canvas and KOL); unset (node's checks) the paint is its first stop */
+let raster = null
+export const setGradientRaster = (fn) => { raster = fn }
 const LEGACY_KINDS = { elliptical: 'radial', conical: 'angular' }
 
 export function defaultHandles(kind, angle = 0) {
@@ -33,7 +42,7 @@ export function gradientOf(f = {}) {
   const stops = Array.isArray(f.stops) && f.stops.length >= 2 ? f.stops
     : [{ pos: 0, color: f.from ?? '#000000' }, { pos: 1, color: f.to ?? '#FFFFFF' }]
   const handles = Array.isArray(f.handles) && f.handles.length === 3 ? f.handles : defaultHandles(kind, Number(f.angle) || 0)
-  return { kind, stops: [...stops].sort((a, b) => a.pos - b.pos), handles }
+  return { kind, stops: [...stops].sort((a, b) => a.pos - b.pos), handles, mesh: f.mesh, freeform: f.freeform }
 }
 
 /* '#rgb' '#rrggbb' '#rrggbbaa' → [r, g, b, a]; anything else is black */
@@ -84,6 +93,12 @@ const stopTags = (stops) => stops.map((s) => { const c = colorAt([s], 0); return
 /* the paint as SVG markup in the box's px (origin 0,0), ids prefixed with `id`; stop colours must be resolved (hex) */
 export function gradientSvg(fill, w, h, id = 'g') {
   const g = gradientOf(fill)
+  if (g.kind === 'mesh' || g.kind === 'freeform') {
+    const drawn = raster?.(g, w, h)
+    if (drawn) return drawn
+    const s = colorAt(g.stops, 0)
+    return `<rect width="${n(w)}" height="${n(h)}" fill="${s.hex}"${s.opacity < 1 ? ` fill-opacity="${n(s.opacity)}"` : ''}/>`
+  }
   const [a, b, c, d, e, f] = gradientFrame(g, w, h)
   const det = a * d - b * c
   if (Math.abs(det) < 1e-9) {

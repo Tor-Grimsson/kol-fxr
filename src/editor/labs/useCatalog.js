@@ -30,7 +30,8 @@ export function useCatalog() {
     const pages = e.pages ?? []
     const run = e.onSelect ?? pages[0]?.onSelect ?? pages[0]?.children?.[0]?.onSelect
     const active = pages.some((p) => p.active || p.children?.some((c) => c.active))
-    const row = { key: e.id, icon: e.icon, label: e.label, run, active }
+    /* `pages`: the leaves, for the rail's effect picker (plan 115 4.2) */
+    const row = { key: e.id, icon: e.icon, label: e.label, run, active, pages }
     const section = rows[rows.length - 1]
     if (section?.sub) section.sub.push(row)
     else rows.push(row)

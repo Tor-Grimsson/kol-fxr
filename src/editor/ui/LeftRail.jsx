@@ -18,10 +18,17 @@ const SHORTCUTS = () => ({
   inserts: comboLabel(shortcutById('inserts').combo),
 })
 
+/* the line under the title is the file's real place: a saved file's folder (Drafts until moved), a link to it on Home
+   (plan 115 4.1, his P9: "it should hover state and clicking takes you there"); an unsaved canvas says so, and is no link */
 function usePlace() {
   const { currentPresetId, persistDraft, layers } = useComposeState()
   usePlaces()
-  return currentPresetId ? folderOf(placeOf(currentPresetId)).name : persistDraft && layers.length ? 'Draft saved' : 'Not saved'
+  if (!currentPresetId) return persistDraft && layers.length ? 'Draft saved' : 'Not saved'
+  const folder = folderOf(placeOf(currentPresetId))
+  return (
+    <button type="button" className="cursor-pointer rounded-[2px] hover:text-surface-on-primary hover:underline" data-file-place-link
+      onClick={() => { window.location.hash = `#/home?place=${encodeURIComponent(folder.id)}` }}>{folder.name}</button>
+  )
 }
 
 function Document({ findRows, layers = [], ...props }) {

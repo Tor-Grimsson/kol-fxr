@@ -3,7 +3,8 @@
    address; every other kind carries `?open=<id>` to its screen, which loads it on mount (library/UrlIntents.jsx).
    `hash`: the screen, when it is not the kind's own (a new motion file opens in Labs, plan 61 W3). */
 const BY_ID = { monitor: '#/monitor/', write: '#/write/', type: '#/type/', tune: '#/tune/', fx: '#/fx/', deck: '#/deck/' }
-const BY_OPEN = { labs: '#/labs', randomiser: '#/randomiser', morph: '#/morph' }
+/* a randomiser or morph file opens in Labs (plan 115 2.3: one kind; UrlIntents loads the morph in any chrome) */
+const BY_OPEN = { labs: '#/labs', randomiser: '#/labs', morph: '#/labs' }
 
 /* the address a file opens at, from the current one: `{ hash, open }` (open: the `?open=` id, or null) */
 export function fileAddress(id, mode, hash) {

@@ -25,6 +25,8 @@ sources:
   - src/editor/compose/paintSlot.js
   - src/editor/compose/gradient.js
   - src/editor/compose/gradient.check.mjs
+  - src/editor/compose/gradientRaster.js
+  - src/editor/compose/CanvasGradient.jsx
   - src/editor/compose/stroke.js
   - src/editor/compose/stroke.check.mjs
   - src/editor/compose/blend.js
@@ -57,7 +59,9 @@ The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]])
 
 ### Gradients
 
-4 kinds: Linear, Radial, Angular, Diamond. Three handles in the layer's unit box define the frame, so the paint follows a resize: handle 0 is the start (the centre for radial, angular, diamond), handle 1 ends the first axis, handle 2 ends the second axis (linear ignores it). Linear and radial are SVG gradients; diamond is four quadrant gradients; angular is 360 one-degree wedges. A file with the old fields (`from`, `to`, `angle`, kinds elliptical and conical) reads as two stops and default handles.
+6 kinds: Linear, Radial, Angular, Diamond, Mesh, Freeform. Three handles in the layer's unit box define the frame, so the paint follows a resize: handle 0 is the start (the centre for radial, angular, diamond), handle 1 ends the first axis, handle 2 ends the second axis (linear ignores it). Linear and radial are SVG gradients; diamond is four quadrant gradients; angular is 360 one-degree wedges. A file with the old fields (`from`, `to`, `angle`, kinds elliptical and conical) reads as two stops and default handles.
+
+Mesh and Freeform keep their points on the fill (`mesh`, `freeform`), made from the stops until one moves; `gradientRaster.js` draws them with KOL's `drawMesh` and `drawFreeform` into an image for the stage and the export. While the picker is open on Gradient, the canvas shows KOL's `ObjectControlGradient` in the layer's box (`CanvasGradient.jsx`): the handles, the stop flags, or a mesh's or freeform's points.
 
 | Gesture on the stop bar | Result |
 |---|---|
@@ -79,7 +83,7 @@ A layer's own fill and stroke are the bottom row of each list. The plus in the F
 
 | Control | Sets |
 |---|---|
-| Colour swatch, hex, opacity | The paint and its alpha; a non-solid paint shows a swatch and its name instead (Linear, Radial, Angular, Diamond, Pattern, Generator, Image, Video) |
+| Colour swatch, hex, opacity | The paint and its alpha; a non-solid paint shows a swatch and its name instead (Linear, Radial, Angular, Diamond, Mesh, Freeform, Pattern, Generator, Image, Video) |
 | Eye | Hides the row |
 | Minus | Removes the row |
 | Styles (header) | Applies or saves a colour style; styles belong to the file |
@@ -181,7 +185,8 @@ A Brush stroke hides Style, End points and Join, which it does not draw. A path'
 | `src/editor/compose/paintFill.js` | `PAINT_TYPES`, the CSS and SVG form of a paint |
 | `src/editor/compose/paintSlot.js` | `paintAt`, `paintPatch`, `paintDraws` |
 | `src/editor/compose/gradient.js` | `GRADIENT_KINDS`, `gradientOf`, `colorAt`, `gradientSvg`, `gradientT` |
-| `src/editor/compose/GradientHandles.jsx` | The on-canvas gradient handles |
+| `src/editor/compose/gradientRaster.js` | Mesh and freeform paints drawn by KOL's painters |
+| `src/editor/compose/CanvasGradient.jsx` | The on-canvas gradient controls, KOL's `ObjectControlGradient` |
 | `src/editor/compose/stroke.js` | Position, sides, ends, joins, `PATH_ENDS`, dynamic and brush strokes |
 | `src/editor/compose/blend.js` | Object blend |
 | `src/editor/compose/shape-math.js` | Shape outlines, arcs, stars |

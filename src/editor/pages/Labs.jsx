@@ -11,7 +11,7 @@ import GenerativeBody, { generativeTitle } from '../labs/Generative.jsx'
 import GenerateLabs, { generateTitle } from '../labs/Generate.jsx'
 import KineticBody from '../labs/Kinetic.jsx'
 import EffectBody, { EFFECT_TABS, EffectChips, effectTitle, SourceCard } from '../labs/Effect.jsx'
-import LabsTransport from '../labs/Transport.jsx'
+import LabsTransport, { LabsDice } from '../labs/Transport.jsx'
 import LabsStage from '../labs/Stage.jsx'
 import LabsWindows from '../labs/LabsWindows.jsx'
 import FromPicture from '../labs/FromPicture.jsx'
@@ -19,6 +19,9 @@ import LineSwellLabs from '../labs/LineSwellLabs.jsx'
 import { PictureRolls } from '../labs/Rolls.jsx'
 import Variations, { variesInGrid } from '../labs/Variations.jsx'
 import LeftRail from '../ui/LeftRail.jsx'
+import LayersList from '../shell/layers/LayersList.jsx'
+import { iconFor, useLayerRows } from '../ui/layerRows.js'
+import PlayHost from '../play/play.jsx'
 import { RailResize } from '@kolkrabbi/kol-component'
 import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { appRows, labsAction, LABS_MENUS } from '../ui/MenuMain.jsx'
@@ -27,7 +30,9 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
 import LabsStartPicker from '../app/LabsStartPicker.jsx'
 import { useLabsAddress } from '../app/labsAddress.js'
-import { Button, EditorShell } from '@kolkrabbi/kol-component'
+import { Button, EditorShell, LabeledControl, LabeledControlSection, Menu, OriginPicker, TabsRow } from '@kolkrabbi/kol-component'
+import RailDropdown from '../phone/RailDropdown.jsx'
+import { ASPECTS } from '../shell/aspects.js'
 import { loopById, resolveCameraKeys, useAppSettings } from '../labs/engine.js'
 import PhoneRail from '../phone/PhoneRail.jsx'
 import { PhoneCatalog, PlayLoop, UndoRedo, PhoneTabs, PhoneTop, PLACES, RollTap, Tap } from '../phone/PhoneParts.jsx'
@@ -42,14 +47,9 @@ import { onRolls, openRolls, ROLLS_TAB, setRest, takeRolls, usePhone } from '../
 setMediaClient(hostClient() ?? sampleMediaClient)
 setSettingsStore(hostStore('kolbox-labs'))
 
-/* round 4, W11, his ruling: the Randomiser is reached from the Labs rail, a row at the foot of the picker (the real
-   rail's glyph) */
-const RANDOMISER_ROW = { key: 'randomiser', icon: 'refresh', label: 'Randomiser', run: () => openRolls() }
 
 /* the Randomiser, a tab of the rail (plan 103 4.1, plan 105 3.6): for a piece that rolls */
 const ROLLS = { value: ROLLS_TAB, label: 'Randomiser' }
-/* a desk's rail holds four tabs only with a short name on the last */
-const ROLLS_DESK = { value: ROLLS_TAB, label: 'Roll' }
 const rolls = (l) => variesInGrid(l) || (l?.type === 'photo' && !!l.filters?.length)
 /* a Line Swell board and a Generate style: their settings are one panel, so they have no Style tab (plan 104 3.5) */
 const SWELL = (l) => l?.type === 'loop' && l.loopGroup === 'lineswell'
@@ -66,6 +66,47 @@ function GlyphChips({ layer }) {
         <Button key={p.id} variant={p.id === layer.presetId ? 'secondary' : 'ghost'} onClick={() => p.id !== layer.presetId && setOnly(layer.type, presetLayerPatch(p, layer.loopGroup))}>{p.label}</Button>
       ))}
     </div>
+  )
+}
+
+/* THE EFFECT (plan 115 4.2, his P13: "'Effects' with the effect type that was selected"): the catalog's Effects, each
+   category a submenu of its effects, the one on the page checked */
+const effectKinds = (rows) => rows.find((r) => r.key === 'sec:effects')?.sub ?? []
+function EffectPicker({ rows }) {
+  const [at, setAt] = useState(null)
+  const cats = effectKinds(rows)
+  const label = cats.find((c) => c.active)?.label ?? 'Choose an effect'
+  const groups = [cats.map((c) => ({ label: c.label, icon: c.icon, submenu: [c.pages.flatMap((p) => p.children ?? [p]).map((p) => ({ label: p.label, check: !!p.active, run: p.onSelect }))] }))]
+  return (
+    <div className="flex px-4 pb-3" data-labs-effect>
+      <Button variant="secondary" iconRight="chevron-down" aria-haspopup="menu" aria-expanded={!!at} className="w-full justify-between" onClick={(e) => setAt(at ? null : e.currentTarget)}>{label}</Button>
+      <Menu aria-label="Effect" anchor={at} open={!!at} onClose={() => setAt(null)} onSelect={(r) => r.run?.()} groups={groups} placement="bottom-start" />
+    </div>
+  )
+}
+
+/* THE FRAME (plan 115 4.3, his P12): the page's ratio; a picture's fill (Fit, Fill, Stretch: contain, cover, fill) and
+   the point of it the frame holds (KOL's OriginPicker, compose/build.js focusOf) */
+const FILLS = [{ value: 'contain', label: 'Fit' }, { value: 'cover', label: 'Fill' }, { value: 'fill', label: 'Stretch' }]
+function FrameSection({ layer }) {
+  const { aspect, setAspect, updateLayer } = useComposeState()
+  const picture = layer?.type === 'photo' && (!!layer.src || layer.srcType === 'webcam')
+  return (
+    <LabeledControlSection variant="editor" label="Frame" data-labs-frame>
+      <LabeledControl horizontal label="Ratio">
+        <RailDropdown name="ratio" className="min-w-0 flex-1" value={aspect} options={ASPECTS.filter((a) => a.id !== 'custom').map((a) => ({ value: a.id, label: a.label }))} onChange={setAspect} />
+      </LabeledControl>
+      {picture && (
+        <>
+          <LabeledControl horizontal label="Fill">
+            <TabsRow variant="track" className="w-full" tabs={FILLS} value={layer.fit ?? 'cover'} onChange={(fit) => updateLayer(layer.id, { fit })} />
+          </LabeledControl>
+          <LabeledControl horizontal label="Focus">
+            <OriginPicker value={Array.isArray(layer.focus) ? layer.focus : [0.5, 0.5]} onChange={(focus) => updateLayer(layer.id, { focus })} />
+          </LabeledControl>
+        </>
+      )}
+    </LabeledControlSection>
   )
 }
 
@@ -154,7 +195,8 @@ function Screen() {
   const isGen = layer && layer.type !== 'photo'
   const own = SWELL(layer) || layer?.type === 'generate' ? GEN_TABS.filter((t) => t.value !== 'style') : GEN_TABS
   const bare = isGen ? own : EFFECT_TABS
-  const tabs = rolls(layer) ? [...bare, phone ? ROLLS : ROLLS_DESK] : bare
+  /* the desk rolls from the toolbar's dice (plan 115 4.1); a phone keeps its Randomiser tab */
+  const tabs = rolls(layer) && phone ? [...bare, ROLLS] : bare
   const [tab, setTab] = useState(null)
   /* a phone sent here for the Randomiser opens on its tab, once there is a piece */
   const lastId = useRef(null)
@@ -183,21 +225,39 @@ function Screen() {
   const nineView = showNine ? <Variations layer={layer} onClose={closeNine} /> : null
 
   const needsSource = layer?.type === 'photo' && !layer.src && layer.srcType !== 'webcam'
+  /* A PAGE IS EFFECTS OR GENERATIVE (plan 115 4.2, his P10): one switch at the rail's head. Effects makes the page's one
+     layer an empty picture, so the source card asks for it; Generative opens Flow, the desk's first piece */
+  const kind = layer?.type === 'photo' ? 'effects' : 'generative'
+  const setKind = (k) => {
+    if (k === kind) return
+    if (k === 'effects') setOnly('photo', { filters: [], fxGroup: null })
+    else rows.flatMap((r) => r.sub ?? [r]).find((r) => r.label === 'Flow')?.run?.()
+  }
+  /* the switcher's picture, above Settings (KolboxView's LABS_FOOT): the card asks again, on Effects */
+  const [asking, setAsking] = useState(false)
+  const kindRef = useRef(setKind); kindRef.current = setKind
+  useEffect(() => {
+    const on = () => { if (ref.current.layer?.type === 'photo') setAsking(true); else kindRef.current('effects') }
+    window.addEventListener('fxr:labs-picture', on)
+    return () => window.removeEventListener('fxr:labs-picture', on)
+  }, [])
+  useEffect(() => { setAsking(false) }, [layer?.src, layer?.srcType, layer?.id])
   /* a kinetic layer's preset is the composer's own, never the generic loop list's (which answered Circle morph) */
   const presetLabel = layer?.presetId
     ? ((layer.type === 'kinetic' ? KINETIC_PRESETS.find((p) => p.id === layer.presetId) : presetById(layer.presetId))?.label ?? layer.presetLabel)
     : null
-  const pick = (row) => { if (row.key !== 'picture' && row.run) setFromPicture(false); row.run?.() }
 
   /* the switcher's mark opens Labs' menus (the retired top rail's, W1.2) */
   useMainMenu({ menus: LABS_MENUS, app: appRows({ mode: 'labs' }) })
   const body = (
     <>
+      {!phone && layer?.type === 'photo' && <EffectPicker rows={rows} />}
       {layer && (layer.type === 'photo' || layer.loopGroup === 'paratype') && (
         <div className="flex flex-col gap-2 px-4 pb-3 empty:hidden">
           {layer.type === 'photo' ? <EffectChips layer={layer} /> : <GlyphChips layer={layer} />}
         </div>
       )}
+      {!phone && layer && <FrameSection layer={layer} />}
       {layer?.type === 'photo' && (current === ROLLS_TAB ? <PictureRolls key={layer.id} layer={layer} /> : <EffectBody key={layer.id} layer={layer} tab={current} />)}
       {layer?.type === 'loop' && (SWELL(layer) && current === 'generate' ? <LineSwellLabs key={layer.id} layer={layer} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} />)}
       {layer?.type === 'generate' && <GenerateLabs key={layer.id} layer={layer} tab={current} grid={grid} />}
@@ -207,7 +267,7 @@ function Screen() {
   )
   const windows = (
     <>
-      {needsSource && <SourceCard layer={layer} title={sheetLabels(layer).title} onBack={() => removeLayer(layer.id)} />}
+      {(needsSource || (asking && layer?.type === 'photo')) && <SourceCard layer={layer} title={sheetLabels(layer).title} onBack={() => (asking ? setAsking(false) : removeLayer(layer.id))} />}
       <ModalSearchHost mode="labs" />
       <LabsWindows />
     </>
@@ -239,16 +299,19 @@ function Screen() {
     )
   }
   return (
+    /* ONE CHROME (plan 115 4.1): the Editor's rails, the file head, Pages and Layers at the left; the Editor's top row at
+       the right, then the piece under Effects or Generative with the kind it is; at the foot the transport alone, the
+       dice beside it */
     <EditorShell docked
-      toolbar={<LabsTransport railsHidden={railsHidden} onRails={() => setRailsHidden((v) => !v)} />}
+      toolbar={<div className="flex items-center gap-2"><LabsTransport />{!railsHidden && <LabsDice layer={layer} />}</div>}
       /* the rails take the Editor's resize edges (his, 2026-11-28: "why cant i grab to resize the rails?"), on the same
          two sizes, so a width set on one screen holds on the others */
-      left={!railsHidden && <RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={[pictureRow, ...rows, RANDOMISER_ROW]} onPick={pick} /></RailResize>}
+      left={!railsHidden && <RailResize token="kol-kolbox-rail-left" side="left"><LabsLeft /></RailResize>}
       right={!railsHidden && (
         <RailResize token="kol-kolbox-rail-right" side="right">
-        <RailTop.Provider value={<RightRailTop onPreview={labsAction('preview')} onExport={labsAction('export')} />}>
-        <RightRail variant="labs" title={fromPicture ? pictureRow.label : railTitle(layer)} meta={fromPicture ? null : presetLabel} tabs={fromPicture ? null : tabs} tab={current} onTab={setTab}>
-          {fromPicture ? <FromPicture onPicked={() => setFromPicture(false)} /> : body}
+        <RailTop.Provider value={<RightRailTop zoom play onPreview={labsAction('preview')} onExport={labsAction('export')} />}>
+        <RightRail variant="labs" title={<TabsRow variant="chip" size="xs" value={kind} onChange={setKind} tabs={[{ id: 'effects', label: 'Effects' }, { id: 'generative', label: 'Generative' }]} />} meta={layer?.type === 'photo' ? effectKinds(rows).find((c) => c.active)?.label : (presetLabel ?? railTitle(layer))} tabs={tabs} tab={current} onTab={setTab}>
+          {body}
         </RightRail>
         </RailTop.Provider>
         </RailResize>
@@ -269,7 +332,21 @@ function Screen() {
       {/* the editor's windows on Labs: Output, File, Batch export, the bake, Shortcuts, Settings, the media picker (it
           serves the source card's From library too) and Files (round 4, 6.1, 6.2, 7.3) */}
       {windows}
+      <PlayHost />
     </EditorShell>
+  )
+}
+
+/* THE LEFT RAIL (plan 115 4.1, his P9, P10): the Editor's, the file's name and its real place, then Pages and Layers */
+function LabsLeft() {
+  const { pages, pageId, setPage, addPage, currentPresetName } = useComposeState()
+  return (
+    <LeftRail variant="editor"
+      file={<span className="truncate">{currentPresetName || 'Untitled'}</span>}
+      pages={pages.map((p) => ({ id: p.id, label: p.name, selected: p.id === pageId, onClick: () => setPage(p.id) }))}
+      onAddPage={() => addPage()}
+      layers={useLayerRows()}
+      list={<LayersList iconFor={iconFor} />} />
   )
 }
 

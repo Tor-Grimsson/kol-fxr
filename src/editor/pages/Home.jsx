@@ -13,7 +13,7 @@ import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import { SPACES } from '../nav/spaces.js'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
 import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
-import { createFolder, DRAFTS, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
+import { createFolder, DRAFTS, expiredTrash, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
@@ -91,17 +91,23 @@ const BY = {
 /* Trash's own order first (plan 94 1.4, Figma's "Date trashed") */
 const TRASH_SORTS = [{ value: 'trashed', label: 'Date trashed' }, ...SORTS]
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
-const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck', fx: 'FX', lyr: 'LYR' }
+const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Labs', randomiser: 'Labs', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck', fx: 'FX', lyr: 'LYR' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
 const MOTION = new Set(['labs', 'morph', 'randomiser'])
+const kindOf = (t) => (MOTION.has(t) ? 'labs' : t)
 /* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1), a type project the type lab's (plan 68 3.1),
    a deck Decks' (plan 89 1.2). A tuned form (plan 72 2.2) has no place since plan 114 2.2: the library converts each to
    LYR when it loads (LibraryProvider) */
-const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck' && f.type !== 'fx' && f.type !== 'lyr', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', decks: (f) => f.type === 'deck', fx: (f) => f.type === 'fx', lyr: (f) => f.type === 'lyr' }
+const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck' && f.type !== 'fx' && f.type !== 'lyr', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', decks: (f) => f.type === 'deck', fx: (f) => f.type === 'fx', lyr: (f) => f.type === 'lyr',
+  /* plan 115 2.1: Filetypes is every file, the kind a filter (Type); User is the account's own files, everything outside
+     Drafts (Drafts: on this device, not saved anywhere) */
+  filetypes: () => true, user: (f) => placeOf(f.id) !== DRAFTS.id }
+/* a kind view's title, reached by link since the kind rows left the rail (plan 115 2.1) */
+const KIND_TITLES = { designs: 'Designs', motion: 'Motion', patches: 'Patches', documents: 'Documents', type: 'Type', decks: 'Decks', fx: 'FX', lyr: 'LYR' }
 /* places that are views over the files, not folders a file lives in */
-const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'decks', 'fx', 'lyr', 'folders', 'trash']
+const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'decks', 'fx', 'lyr', 'filetypes', 'user', 'folders', 'trash']
 
 
 
@@ -113,6 +119,8 @@ function Screen() {
   /* a library with no files of its own gets the sample files, once (home/samples.js) */
   useSampleFiles()
   usePlaces()
+  /* a file 30 days in the Trash is deleted for good when Home opens (plan 115 2.2) */
+  useEffect(() => { expiredTrash().forEach((id) => { removeItem('preset', id); forget(id) }) }, [removeItem])
   const [createOpen, setCreateOpen] = useState(false)
   const [adjustOpen, setAdjustOpen] = useState(false)
   const adjustRef = useRef(null)
@@ -121,10 +129,11 @@ function Screen() {
   /* where the screen has been (plan 93 2.2, Figma's back and forward arrows): the places gone to, in order, and which
      of them is on screen; going somewhere new drops what lay ahead. Figma in a browser has no arrows of its own
      (his pictures 14 to 17); the arrows are the app's (pictures 08 and 09) */
-  /* #/home?place=<id> opens on that place (plan 113 1.5: #/tune lands on LYR) */
+  /* #/home?place=<id> opens on that place (plan 113 1.5: #/tune lands on LYR), a folder too (plan 115 4.1: a file's place
+     line in the left rail links here) */
   const [trail, setTrail] = useState(() => {
     const asked = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('place')
-    return { list: [asked && Object.hasOwn(KIND, asked) ? asked : 'recents'], at: 0 }
+    return { list: [asked && (Object.hasOwn(KIND, asked) || listFolders().some((d) => d.id === asked)) ? asked : 'recents'], at: 0 }
   })
   const place = trail.list[trail.at]
   const setPlace = (id) => setTrail((t) => (t.list[t.at] === id ? t : { list: [...t.list.slice(0, t.at + 1), id], at: t.at + 1 }))
@@ -212,7 +221,8 @@ function Screen() {
     }
   })
   const live = all.filter((f) => !f.trashed)
-  const types = [...new Set(all.map((f) => f.type))]
+  /* a randomiser or morph file filters as Labs (plan 115 2.3) */
+  const types = [...new Set(all.map((f) => kindOf(f.type)))]
   const tags = [...new Set(all.flatMap((f) => f.tags))]
   /* the account's folders as cards (All folders): last modified is their newest file's */
   const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
@@ -228,7 +238,7 @@ function Screen() {
   const pool = place === 'folders' ? folderCards() : inTrashFolders ? trashFolderCards() : place === 'trash' ? all.filter((f) => f.trashed)
     : KIND[place] ? live.filter(KIND[place]) : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
   const files = pool
-    .filter((f) => (f.folder || ((type === 'all' || f.type === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))))
+    .filter((f) => (f.folder || ((type === 'all' || kindOf(f.type) === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))))
     .sort(BY[place === 'trash' ? trashSort : sort])
 
   /* CREATE BY KIND (plan 61 W3, Figma's create row): a new, empty file of each kind in the library, in the folder on
@@ -360,25 +370,21 @@ function Screen() {
     ]
   }
 
+  /* THE PLACES (plan 115 2.1, his order 2026-12-21): the kinds are no longer rows of their own, Filetypes holds them as
+     its Type filter; the kind views stay reachable by link (#/home?place=lyr) */
   const PLACES = [
     { id: 'recents', icon: 'clock', label: 'Recents' },
-    { id: 'designs', icon: KIND_ICON.editor, label: 'Designs' },
-    { id: 'motion', icon: KIND_ICON.labs, label: 'Motion' },
-    { id: 'patches', icon: KIND_ICON.monitor, label: 'Patches' },
-    { id: 'documents', icon: KIND_ICON.write, label: 'Documents' },
-    { id: 'type', icon: KIND_ICON.type, label: 'Type' },
-    { id: 'decks', icon: KIND_ICON.deck, label: 'Decks' },
-    { id: 'fx', icon: KIND_ICON.fx, label: 'FX' },
-    { id: 'lyr', icon: KIND_ICON.lyr, label: 'LYR' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
+    { id: 'filetypes', icon: 'files', label: 'Filetypes' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
+    { id: 'user', icon: 'user', label: 'User' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
     /* fxr's settings space is the Settings window (plan 94 1.5, his ruling 2026-12-04, where Figma has Admin): the
        row opens it and is never the place on screen */
     { id: 'settings', icon: 'settings-01', label: 'Settings', run: () => openSettings() },
   ]
   const folders = listFolders().filter((f) => !f.builtIn)
-  const title = PLACES.find((p) => p.id === place)?.label ?? folderOf(place).name
+  const title = PLACES.find((p) => p.id === place)?.label ?? KIND_TITLES[place] ?? folderOf(place).name
   /* a folder of the account (not Drafts, not a place) has its own rows and its own star */
   const folder = folders.find((f) => f.id === place)
   const renameAsk = async (d) => {
@@ -478,7 +484,7 @@ function Screen() {
         /* the phone makes what it can work on (plan 80 1.3): a motion file, in Labs; a design, patch, document, type
            project or tuned form is made on a desk, where its tools are */
         createRows={[[
-          { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
+          { label: 'New Labs', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
         ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
       />
     )
@@ -501,7 +507,7 @@ function Screen() {
   /* THE CREATE BUTTONS (plan 93 2.4, his ruling 2026-12-04; Figma's row read from its page in Chrome): five kinds, each
      a 32 pill in the field fill with its kind's 16 tile 16 in, the label 8 after it and 16 to the end, 8 apart; then
      More, the rest of Create's rows. On every list's top but Trash, where nothing is made */
-  const PILLS = [['editor', 'Design', create], ['labs', 'Motion', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
+  const PILLS = [['editor', 'Design', create], ['labs', 'Labs', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
   /* the browse controls as data (ticket BrowseAlignment-fxr): kol-shell's BrowseControls draws Tags and Type as filled
      Dropdowns, the sort (Trash's own there) and the grid or list switch on its track */
   const controls = {
@@ -551,7 +557,7 @@ function Screen() {
                 /* the kinds first, each with its place's icon, then New folder and Open file (plan 61 W3) */
                 groups={[[
                   { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create, pill: true },
-                  { label: 'New motion', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
+                  { label: 'New Labs', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
                   { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
                   { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
                   { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
@@ -559,8 +565,6 @@ function Screen() {
                   { label: 'New FX', icon: <IconFrame {...kindTile('fx')} />, run: createFx },
                   { label: 'New LYR', icon: <IconFrame {...kindTile('lyr')} />, run: createLyr },
                   /* plan 113 1.2: an LYR file with one form, the tool open on it */
-                  { label: 'New from Generate', icon: <IconFrame {...kindTile('lyr')} />, run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
-                  { label: 'New from Tune', icon: <IconFrame {...kindTile('lyr')} />, run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
                 /* under More the five kinds the pills make are left out */
                 ].filter((r) => !(listTop && r.pill)),
                   /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */

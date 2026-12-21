@@ -187,7 +187,8 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const phone = usePhone()
   const rollSettings = () => { const s = seed.take(); updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s }) }
   const rollLevel = (lvl) => { const s = seed.take(); const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS); if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s }) }
-  const phoneRolls = phone && !editor ? ([
+  /* the desk's toolbar dice lists the same rows (plan 115 4.1) */
+  const phoneRolls = !editor ? ([
       { label: 'Roll settings', run: rollSettings },
       ...[['preset', 'Preset'], ['category', 'Category'], ['type', 'Type']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => ({ label: `Roll ${label.toLowerCase()}`, run: () => rollLevel(lvl) })),
       ...scopes.map((sc) => ({ label: `Roll ${sc.label ?? sc.id}`, run: () => roll(sc.params, sc) })),
@@ -229,6 +230,8 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <RailDropdown name="look" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
             </LabeledControl>
           )}
+          {/* Theme, Invert, Palette and Rolls are Color Modes' on the Labs desk (plan 115 4.1, his P15: "Color is a tool") */}
+          {(editor || phone) && <>
           <LabeledControl horizontal label={mixedLabel('Theme', mixedTheme)}>
             <RailDropdown name="theme" className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
           </LabeledControl>
@@ -255,6 +258,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               </ButtonGroup>
             </LabeledControl>
           )}
+          </>}
           {loopBgToggleable(loop) && (
             <LabeledControl horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
           )}
@@ -262,7 +266,8 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         </LabeledControlSection>
         <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="generate" />
         {/* the randomise block as the real rail has it; untitled (Figma plan, left for later). A phone keeps only the seed */}
-        {phone && !editor ? (allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
+        {/* off the Editor the rolls are the dice's (the desk's toolbar, a phone's Roll): the foot keeps the seed */}
+        {!editor ? (allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
           <LabeledControlSection variant="editor">
             <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
           </LabeledControlSection>

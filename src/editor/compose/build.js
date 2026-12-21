@@ -243,8 +243,16 @@ export function mediaBox(layer, sw, sh) {
   if (layer.imgW != null) return { x: layer.imgX ?? 0, y: layer.imgY ?? 0, w: layer.imgW, h: layer.imgH ?? h }
   if (layer.fit === 'fill' || !sw || !sh) return { x: 0, y: 0, w, h }
   const k = (layer.fit === 'contain' ? Math.min : Math.max)(w / sw, h / sh)
-  return { x: (w - sw * k) / 2, y: (h - sh * k) / 2, w: sw * k, h: sh * k }
+  const [fx, fy] = focusOf(layer)
+  return { x: (w - sw * k) * fx, y: (h - sh * k) * fy, w: sw * k, h: sh * k }
 }
+
+/* THE FOCUS (plan 115 4.3): the point of the picture held at the same point of its box, `[x, y]` each 0, 0.5 or 1 from
+   the top left (KOL's OriginPicker); the centre when unset. Its CSS object-position and its SVG preserveAspectRatio */
+export const focusOf = (layer) => (Array.isArray(layer.focus) ? layer.focus : [0.5, 0.5])
+export const focusPosition = (layer) => focusOf(layer).map((v) => `${v * 100}%`).join(' ')
+const ALIGN = (v) => (v <= 0 ? 'Min' : v >= 1 ? 'Max' : 'Mid')
+const focusAlign = (layer) => { const [fx, fy] = focusOf(layer); return `x${ALIGN(fx)}Y${ALIGN(fy)}` }
 
 function photoLayerSvg(layer, w, h, idx, defs, snapScale) {
   if (!layer.src) return ''
@@ -291,7 +299,7 @@ function photoLayerSvg(layer, w, h, idx, defs, snapScale) {
     defs.push(`<clipPath id="${clipId}"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}"/></clipPath>`)
     return `<g clip-path="url(#${clipId})"><image href="${escapeXml(layer.src)}" x="${(lx + layer.imgX).toFixed(2)}" y="${(ly + layer.imgY).toFixed(2)}" width="${layer.imgW.toFixed(2)}" height="${layer.imgH.toFixed(2)}" preserveAspectRatio="none"/></g>`
   }
-  const par = layer.fit === 'contain' ? 'xMidYMid meet' : layer.fit === 'fill' ? 'none' : 'xMidYMid slice'
+  const par = layer.fit === 'contain' ? `${focusAlign(layer)} meet` : layer.fit === 'fill' ? 'none' : `${focusAlign(layer)} slice`
   return `<image href="${escapeXml(layer.src)}" x="${lx}" y="${ly}" width="${lw}" height="${lh}" preserveAspectRatio="${par}"/>`
 }
 

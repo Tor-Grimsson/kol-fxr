@@ -12,6 +12,8 @@ const FILES = [
   ['sample/blocks.svg', svg('<rect width="800" height="1000" fill="#f4f1ea"/><rect x="80" y="120" width="380" height="380" fill="#1f3a5f"/><rect x="340" y="420" width="380" height="460" fill="#d94f30"/>')],
 ]
 const url = new Map(FILES)
+/* the app's own pictures, a Labs effect's "From the app" (plan 115 4.2): each by its name */
+export const APP_PICTURES = FILES.map(([key, src]) => { const n = key.split('/').pop().replace(/\.svg$/, ''); return { label: n[0].toUpperCase() + n.slice(1), src } })
 
 export const sampleMediaClient = {
   sample: true,

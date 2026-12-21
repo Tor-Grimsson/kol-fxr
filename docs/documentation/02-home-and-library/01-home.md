@@ -20,6 +20,8 @@ related:
 sources:
   - src/editor/pages/Home.jsx
   - src/editor/files/kindIcon.js
+  - src/editor/files/openFile.js
+  - src/editor/files/places.js
   - node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx
   - node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx
   - src/editor/home/liveCovers.js
@@ -46,28 +48,26 @@ The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 ci
 | Elsewhere | Docs (`/docs`), Landing (the app carousel, `#/home/start`) |
 | Settings | Settings…, `⌘,` |
 
-A file is made with Create; Designs, Motion, Patches, Documents and Type in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+A file is made with Create; Filetypes in the rail lists every kind, and the Type filter picks one. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
 
 ![[home-recents-grid.png]]
-*Home, Recents, grid view, on a fresh browser. The rail lists 9 places and the Starred group; the account chip is at its foot.*
+*Home, Recents, grid view, on a fresh browser. The rail lists the places and the Starred group; the account chip is at its foot.*
 
 ## The places
 
-The rail's 11 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5).
+The rail's 7 rows, top to bottom (plan 115 2.1). Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5). The nine kind rows are gone: the kinds are a filter now.
 
 | Place | Lists | The rule |
 |---|---|---|
 | Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
-| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type or Deck (and not FX or LYR) |
-| Motion | 6 | Labs, Morph and Randomiser files |
-| Patches | 0 | Monitor files |
-| Documents | 0 | Write files |
-| Type | 0 | Type files |
-| Decks | 0 | Deck files |
-| LYR | 0 | LYR files: sheets of a set size, and the forms New from Generate and New from Tune make ([[../04-editor/10-lyr-files\|LYR files]]) |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
+| Filetypes | 14 | Every file, with the Type filter to pick a kind |
 | All folders | 0 | Your folders, as cards of three covers in grid view, 4 a row at 1680 wide. Last modified of a folder is its newest file's |
-| Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good |
+| User | 14 | Every file outside Drafts, the account's own |
+| Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good; files over 30 days in it are deleted when Home opens |
+| Settings | | Opens the Settings window |
+
+A kind's view is still reachable by link: `#/home?place=<kind>` (for example `#/home?place=lyr`) opens it, and `#/home?place=<folder id>` opens that folder.
 
 The counts are what a fresh browser shows (read from the running app on 2026-11-29): the first visit seeds 14 example files, 8 designs and 6 motion. They are real files, stored like any other and marked as samples so they never sync. They are seeded once: a flag in the browser is set the moment the seed runs, or when your library already holds a file, so an emptied library is not seeded again.
 
@@ -79,27 +79,27 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A design file draws a pen nib, never a monitor.
 
-A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: a key of KOL's palette: design `blue` (kolbox's is Figma's blue, `#0c8ce9`, since kol-theme 0.252.0), motion and randomiser purple, morph teal, patch green, document neutral, type project yellow (plan 95 3.1: `blue` was kolbox's grey green until that bump made it the design file's blue), tuned form orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
+A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: a key of KOL's palette: design `blue` (kolbox's is Figma's blue, `#0c8ce9`, since kol-theme 0.252.0), Labs, Randomiser and Morph files purple (one kind, Labs, plan 115 2.3), patch green, document neutral, type project yellow (plan 95 3.1: `blue` was kolbox's grey green until that bump made it the design file's blue), LYR orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
 
 | Kind label | Icon | Place | Opens in |
 |---|---|---|---|
-| Editor | `pen-nib` | Designs | the Editor, `#/editor` |
-| Labs | `keyframe` | Motion | the Editor, `#/editor` (see the note below) |
-| Morph | `swap` | Motion | Morph, `#/morph` |
-| Randomiser | `refresh` | Motion | the Editor, `#/editor` (see the note below) |
-| Monitor | `rack-h` | Patches | Monitor, `#/monitor/<id>` |
-| Write | `file-text` | Documents | Write, `#/write/<id>` |
-| Type | `type` | Type | the type lab, `#/type/<id>` |
-| LYR | `layers` | LYR | the Editor, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) |
-| Deck | `presentation` | Decks | Decks, `#/deck/<id>` |
+| Editor | `pen-nib` | Filetypes | the Editor, `#/editor` |
+| Labs | `keyframe` | Filetypes | Labs, `#/labs` |
+| Morph | `keyframe` | Filetypes | Labs, `#/labs` (the morph loads there) |
+| Randomiser | `keyframe` | Filetypes | Labs, `#/labs` |
+| Monitor | `rack-h` | Filetypes | Monitor, `#/monitor/<id>` |
+| Write | `file-text` | Filetypes | Write, `#/write/<id>` |
+| Type | `type` | Filetypes | the type lab, `#/type/<id>` |
+| LYR | `layers` | Filetypes | the Editor, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) |
+| Deck | `presentation` | Filetypes | Decks, `#/deck/<id>` |
 
-Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
+Note: Randomiser and Morph files are Labs files: they open in Labs and carry the Labs tile (`src/editor/files/openFile.js`; the morph loads in any chrome). Everything but Monitor, Write, Type and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
 ## The top bar and the title row
 
-Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, the kinds Designs, Motion, Patches, Documents, Type, Decks, FX and LYR, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
+Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, Drafts, Filetypes, User and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
 
-The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Motion, Document, Deck, Type; a press makes that kind's file. More, the sixth, opens the rest of Create's rows: New patch, New FX, New LYR, New from Generate, New from Tune, New folder, Open file, From a Glyphs package folder. New LYR asks for a size and makes an LYR file; New from Generate and New from Tune make an LYR file with one form layer and open the tool on it ([[../15-tuner/01-the-screen|Generate and Tune]]). The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
+The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Labs, Document, Deck, Type; a press makes that kind's file (Labs replaces Motion). More, the sixth, opens the rest of Create's rows: New patch, New FX, New LYR, New folder, Open file, From a Glyphs package folder. There is one LYR row: New LYR asks for a size and makes an LYR file, and Generate and Tune are reached inside LYR ([[../15-tuner/01-the-screen|Generate and Tune]]); "New from Generate" and "New from Tune" are no longer Create rows. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
 
 | Control | What it does |
 |---|---|
@@ -206,6 +206,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
+| `src/editor/files/openFile.js` | Where each kind opens (Randomiser and Morph in Labs) |
 | `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
 | `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |

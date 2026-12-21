@@ -9,7 +9,7 @@ import VECTOR_ENGINE from './vector/engine.js'
 import { scaleRegions } from './vector/regions.js'
 import ShapeBuilder from './vector/ShapeBuilder.jsx'
 import ShapeHandles from './ShapeHandles.jsx'
-import GradientHandles from './GradientHandles.jsx'
+import CanvasGradient from './CanvasGradient.jsx'
 import { paintBackground } from './paintFill'
 import { paintDraws } from './paintSlot'
 import { isBooleanable } from './boolean-ops.js'
@@ -2165,9 +2165,9 @@ export default function CanvasArea() {
             && !selectedLayer.locked && nodeEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (
             <InGroup within={homeOf(selectedLayer)}><ShapeHandles layer={selectedLayer} scale={screenScale} toVirtual={toLocal} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
           )}
-          {/* a gradient's direction while its picker is open (plan 59 W3.1; plan 60 W1: the stroke's and a row's too, GradientHandles picks the open one) */}
+          {/* a gradient's controls while its picker is open (plan 59 W3.1; plan 60 W1: the stroke's and a row's too; KOL's ObjectControlGradient since plan 115 5.1) */}
           {kolboxSel && selectedLayer && !isMultiSel && !selectedLayer.locked && typeof selectedLayer.x === 'number' && (
-            <InGroup within={homeOf(selectedLayer)}><GradientHandles layer={selectedLayer} scale={screenScale} toVirtual={toLocal} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
+            <InGroup within={homeOf(selectedLayer)}><CanvasGradient layer={selectedLayer} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
           )}
           {cropLayer && (
             <InGroup within={homeOf(cropLayer)} live>

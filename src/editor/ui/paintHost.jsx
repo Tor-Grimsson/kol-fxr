@@ -8,7 +8,8 @@ import { FILL_SOURCES } from '../compose/layerModel'
 import { paintAt, paintPatch } from '../compose/paintSlot'
 import { paintBackground } from '../compose/paintFill'
 import { colorAt, defaultHandles, GRADIENT_KINDS, gradientOf, stopsCss } from '../compose/gradient'
-import { setGradientEdit } from '../compose/GradientHandles.jsx'
+import { setGradientEdit } from '../compose/CanvasGradient.jsx'
+import { freeformOf, meshOf } from '../compose/gradientRaster.js'
 import { pack } from '../packs'
 import { stillToDataUrl } from '../lib/stillUpload'
 import { InlineParams } from '../shell/properties/Parameters.jsx'
@@ -136,6 +137,9 @@ export function usePaint({ layer, layers, slot = 'fill', paint, onPaint, palette
       setSel(0)
     },
     onColor: ({ value, opacity }) => writeStops(fillRef.current.stops.map((s, k) => (k === at ? { ...s, color: value, opacity: opacity / 100 } : s)), 'coalesce'),
+    /* mesh and freeform (plan 115 5.1): their points on the fill, made from the stops until one moves */
+    ...(g.kind === 'mesh' ? { mesh: meshOf(g), onMesh: (mesh) => write(fillWith({ mesh }), 'coalesce') } : {}),
+    ...(g.kind === 'freeform' ? { freeform: freeformOf(g), onFreeform: (freeform) => write(fillWith({ freeform }), 'coalesce') } : {}),
   }
 
   /* Image and Video: an upload (an image a data URL that travels in the file; a clip an object URL, its Blob kept in
