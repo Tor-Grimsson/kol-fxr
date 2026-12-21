@@ -13,7 +13,7 @@ import { recordVersion } from '../editor/files/versions.js'
 import { defaults } from './params.js'
 import { layoutText } from './layout.js'
 import './unite.js'
-import { newProject, projectFromFont, SAMPLES } from './project.js'
+import { drawnOverrides, newProject, projectFromFont, SAMPLES } from './project.js'
 import { readGlyphsPackage, readGlyphsText } from './glyphsFile.js'
 
 const SLOT = 'preset'
@@ -34,7 +34,7 @@ const INK = '#262922'
 export function coverOf(p) {
   const params = { ...defaults(), ...p.params }
   const text = p.text || p.settings?.defaultString || 'hello'
-  const layout = layoutText(text, params, p.locks || {}, p.overrides || {}, p.own || {}, p.kern || {})
+  const layout = layoutText(text, params, p.locks || {}, drawnOverrides(p), p.own || {}, p.kern || {})
   const w = Math.max(1, ...layout.lines.map((l) => l.width))
   const h = params.ascender - params.descender + (layout.lines.length - 1) * layout.lh
   const W = Math.round(Math.max(w * 2, h * 2.2 * 16 / 9))
@@ -87,3 +87,20 @@ export const SAMPLE_PROJECTS = SAMPLES.map(([name, text, p]) => newProject(name,
   id: `ship:type:${slugOf(name)}`, text, params: { ...defaults(), ...p }, settings: { defaultString: text }, created: SHIP_DATE, updated: SHIP_DATE,
 }))
 export const findSample = (id) => SAMPLE_PROJECTS.find((p) => p.id === id)
+
+/* SKETCHES (plan 109 5.5): a Generate sheet kept without a font, a library file of the Type kind beside the projects
+     { v: 1, id, savedAt, updatedAt, name, mode: 'type', kind: 'sketch', ..., coverSvg, sketch: { st, keeps } }
+   `st` the window's settings (its letters, seed and spread among them), `keeps` its kept sheets. A sketch has no
+   `typelab`, so the lab never opens it as a project: the screen opens a new file with the Generate window on it. */
+const sketchFiles = () => (loadLibrary()[SLOT] ?? []).filter((f) => f.mode === MODE && f.kind === 'sketch' && f.sketch)
+export const listSketches = () => sketchFiles().map((f) => ({ id: f.id, name: f.name, sketch: f.sketch, coverSvg: f.coverSvg }))
+export const findSketch = (id) => sketchFiles().find((f) => f.id === id)
+export async function saveSketch({ name, sketch, coverSvg }) {
+  const lib = loadLibrary()
+  const now = Date.now()
+  const id = `s-${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`
+  const file = { v: 1, id, savedAt: now, updatedAt: now, name, mode: MODE, kind: 'sketch', intent: 'whole', aspect: '16:9', layers: [], palette: null, coverSvg, sketch }
+  saveLibrary({ ...lib, [SLOT]: [...(lib[SLOT] ?? []), file] })
+  push({ op: 'put', kind: SLOT, item: file })
+  return file
+}

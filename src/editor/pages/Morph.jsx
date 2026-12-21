@@ -1,4 +1,4 @@
-import { AppFloatNav } from '@kolkrabbi/kol-shell'
+import { Transport } from '@kolkrabbi/kol-shell'
 import { useEffect, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
@@ -22,7 +22,7 @@ import PhoneRail from '../phone/PhoneRail.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { PhoneCatalog, PhoneTabs, PhoneTop, PLACES, PlayLoop, Tap, UndoRedo } from '../phone/PhoneParts.jsx'
 import { usePhone } from '../phone/phone.js'
-import { Button, Dropdown, EditorShell, LabeledControl, LabeledControlSection, Slider, StepList, TimelineDock, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, EditorShell, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, StepList, TimelineDock, Switch, ToolSplit } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
    store, presets and stage rule through ../morph/. LeftRail labs picks (the Morph section of the real Labs picker: the
@@ -81,17 +81,16 @@ function MorphTimeline({ morph, onClose }) {
 function MorphTransport({ onTimeline }) {
   const c = useClock()
   return (
-    <AppFloatNav variant="toolbar"
+    <Transport
       playing={c.playing}
       time={c.time}
       loop={c.loop}
-      loopLength={Math.round(c.loopSeconds * 100) / 100}
+      length={Math.round(c.loopSeconds * 100) / 100}
       onPlay={(on) => (on ? c.play() : c.pause())}
-      onRewind={c.rewind}
-      onStop={c.stop}
+      before={<><ToolSplit icon="rewind" label="Rewind" onClick={c.rewind} /><ToolSplit icon="stop" label="Stop" onClick={c.stop} /></>}
       onLoop={c.setLoop}
-      onLoopLength={c.setLoopSeconds}
-      onTimeline={onTimeline}
+      onLength={c.setLoopSeconds}
+      end={<ToolSplit icon="panel-bottom" label="Timeline" onClick={onTimeline} />}
     />
   )
 }
@@ -203,10 +202,10 @@ function Screen() {
           <LabeledControlSection variant="editor">
             <LabeledControl horizontal label="Curve"><RailDropdown name="curve" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
             <LabeledControl horizontal label="Cycle"><RailDropdown name="cycle" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
-            <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
+            <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><Switch variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
             {mode === 'shape' && (
               <LabeledControl horizontal label="Resolution">
-                <Slider variant="minimal" readout="value" className="min-w-0 flex-1" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)} />
+                <ControlGroup className="inline-flex min-w-0 flex-1" readout="text" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)}><ControlSlider /></ControlGroup>
               </LabeledControl>
             )}
           </LabeledControlSection>
@@ -286,13 +285,13 @@ function Screen() {
         <RightRail variant="labs" title="Morph" meta={morph.fileName} tabs={modeTabs(blocked)} tab={mode} onTab={(v) => !blocked[v] && setMorph({ mode: v })}>
           <LabeledControlSection variant="editor">
             <LabeledControl horizontal label="Type">
-              <Dropdown fused={false} className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
+              <MenuDropdown fused={false} className="min-w-0 flex-1" value={type} options={MODE_TABS} onChange={(t) => loadMorphPreset(firstMorphPreset(t))} />
             </LabeledControl>
             <LabeledControl horizontal label="Category">
-              <Dropdown fused={false} className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
+              <MenuDropdown fused={false} className="min-w-0 flex-1" value={category} options={categoriesOf(type)} onChange={(c) => loadMorphPreset(firstMorphPreset(type, c))} />
             </LabeledControl>
             <LabeledControl label="Preset">
-              <Dropdown fused={false} className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
+              <MenuDropdown fused={false} className="min-w-0 w-full" ariaLabel="Preset" value={current?.id ?? ''} options={current ? presets.map((p) => ({ value: p.id, label: p.label })) : []} onChange={pickPreset} />
             </LabeledControl>
           </LabeledControlSection>
           {morphSettings}

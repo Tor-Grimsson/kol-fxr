@@ -133,8 +133,16 @@ function validatePreset(spec) {
     ...(spec.write && typeof spec.write === 'object' ? { write: spec.write } : {}),
     /* a type project (plan 68 3.1, mode 'type'): the lab's project JSON, kept whole (typelab/typeFiles.js) */
     ...(spec.typelab && typeof spec.typelab === 'object' ? { typelab: spec.typelab } : {}),
+    /* a Generate sketch (plan 109 5.5, mode 'type', kind 'sketch'): the sheet's settings and its kept ones, kept whole */
+    ...(spec.kind === 'sketch' && spec.sketch && typeof spec.sketch === 'object' ? { kind: 'sketch', sketch: spec.sketch } : {}),
     /* a tuned form (plan 72 2.2, mode 'tune'): its mode, settings, amount and Modify's source, kept whole (tune/tunerFiles.js) */
     ...(spec.tune && typeof spec.tune === 'object' ? { tune: spec.tune } : {}),
+    /* an FX file (plan 110 1.1, mode 'fx'): its source and effects, kept whole (fx/fxFiles.js) */
+    ...(spec.fx && typeof spec.fx === 'object' ? { fx: spec.fx } : {}),
+    /* an LYR file (plan 113 1.1, mode 'lyr'): its set size (lyr/lyr.js) */
+    ...(spec.lyr && typeof spec.lyr === 'object' ? { lyr: { w: +spec.lyr.w || null, h: +spec.lyr.h || null } } : {}),
+    /* a kept rule set (plan 113 3.2, mode 'rules'): parts, relations and criteria, kept whole (tune/Rules.jsx) */
+    ...(spec.rules && typeof spec.rules === 'object' ? { rules: spec.rules } : {}),
     /* a deck (plan 89 1.2, mode 'deck'): its slides, `{ slides: [{ id, doc }] }`, kept whole (deck/deckFiles.js) */
     ...(spec.deck && typeof spec.deck === 'object' ? { deck: spec.deck } : {}),
     /* the frame's place, fill, opacity and page color (plan-2026-11-18-kolbox-system 11.3, compose/frame.js) */
@@ -400,6 +408,30 @@ export function GeneratorLibraryProvider({ children }) {
     })
     return () => { alive = false }
   }, [session, push])
+
+  /* THE TUNER'S FILES BECOME LYR (plan 114 2.2): any `mode: 'tune'` file in the library, on load or arriving with a
+     sign-in's merge, converts once in place, each kept as a version first (lyr/fromTune.js), so nothing is left for a
+     Tuner place to list. A file whose form cannot be drawn stays as it is */
+  const converting = useRef(false)
+  const hasTune = (library.preset ?? []).some((f) => f?.mode === 'tune' && f.tune)
+  useEffect(() => {
+    if (!hasTune || converting.current) return
+    converting.current = true
+    ;(async () => {
+      const [{ convertTuneFile }, { recordVersion }] = await Promise.all([import('../../lyr/fromTune.js'), import('../files/versions.js')])
+      const done = new Map()
+      for (const f of (libRef.current.preset ?? []).filter((x) => x?.mode === 'tune' && x.tune)) {
+        const file = await convertTuneFile(f).catch(() => null)
+        if (!file) continue
+        await recordVersion(f).catch(() => { /* no IndexedDB: converted without the version */ })
+        done.set(f.id, file)
+      }
+      if (done.size) {
+        setLibrary((prev) => ({ ...prev, preset: (prev.preset ?? []).map((x) => done.get(x.id) ?? x) }))
+        for (const item of done.values()) push({ op: 'put', kind: 'preset', item })
+      }
+    })().finally(() => { converting.current = false })
+  }, [hasTune, push])
 
   const addItem = useCallback((slot, spec) => {
     if (!SLOT_KEYS.includes(slot) || !spec) return null

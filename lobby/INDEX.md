@@ -31,10 +31,12 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 0 open
+## Queue — 1 open
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
+| 🔵 | [MenuPartsAndPickers-fxr](inbox/MenuPartsAndPickers-fxr.md) | **kol-ds-ui** — PickerFill, ObjectControlGradient, MenuSelect ready; Dropdown is MenuDropdown | 2026-12-21 | 🔵 `filed` |
+| 🟢 | [ButtonSevenLooks-fxr](done/ButtonSevenLooks-fxr.md) | **kol-ds-ui** — Button's new names, with the uses here | 2026-12-19 | 🟢 closed 2026-12-21 |
 | 🟢 | [OldColourNames-fxr](done/OldColourNames-fxr.md) | **kol-ds-ui** — off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 | 2026-12-16 | 🟢 closed |
 | 🟢 | [ColourOwnSwatches-fxr](done/ColourOwnSwatches-fxr.md) | **kol-ds-ui** — no brand swatches: drop the brand sheet, the user's saved palettes, the generator on hex only, a neutral new pattern, the folder star on the accent | 2026-12-16 | 🔵 filed |
 | 🟢 | [MinimizedUI-fxr](done/MinimizedUI-fxr.md) | **kol-ds-ui** — the minimized UI as Figma's: 48 pill, the right rail floats whole, 12 inside the rulers | 2026-12-16 | 🔵 filed |
@@ -96,6 +98,9 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🟢 | [MenuButtonKeepsItsFill](outbox/MenuButtonKeepsItsFill.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19 | none. kol-theme 0.300.0 is in; Home's More pill keeps its fill and ink at rest, hovered and open, light and dark |
+| 🟢 | [SplitArrowGreyWhenOpen](outbox/SplitArrowGreyWhenOpen.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19 | none. kol-theme 0.300.0 is in; the file title's open arrow is grey with the plain ink, light and dark |
+| 🟢 | [PagesSearchAndFindBar](outbox/PagesSearchAndFindBar.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19 | none. kol-component 0.459.0 is in; Pages shows search with one page, and the find bar measures 12, 12, 16, 68, 16 and 8, light and dark |
 | 🟢 | [FxrTextAndHoverAfterRelease](outbox/FxrTextAndHoverAfterRelease.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-theme 0.299.0 | none: bumped 2026-12-19, all six measured in fxr |
 | 🟢 | [BrowseViewSwitchLook](outbox/BrowseViewSwitchLook.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-component 0.458.0 and kol-shell 0.175.0 | none: bumped 2026-12-19, Home shows the joined icons |
 | 🟢 | [HardwareButtonTone](outbox/HardwareButtonTone.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19, kol-hardware 0.13.7 | none: bumped 2026-12-19, Monitor shows no KOL warning |
@@ -550,3 +555,11 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-19 | **`BrowseViewSwitchLook` returned** → **kol-component 0.458.0, kol-shell 0.175.0**. Bumped; Home's grid and list switch is the joined icon group, light and dark, no warnings. |
 | 2026-12-19 | 🔵 **`FxrTextAndHoverAfterRelease` filed to kol-ds-ui**: 14 text on 32 high buttons and the rail's top tabs, the account photo's ring, the split button's hover, the border round dark menus, the slider's track |
 | 2026-12-19 | **`FxrTextAndHoverAfterRelease` returned** → **kol-theme 0.299.0**. Bumped; control text 11, the photo's ring, the split's hover, no line round dark menus and the 2 high slider track measured in light and dark. |
+| 2026-12-19 | 🔵 **`MenuButtonKeepsItsFill` filed to kol-ds-ui**: Home's More pill loses its grey on hover |
+| 2026-12-19 | 🔵 **`SplitArrowGreyWhenOpen` filed to kol-ds-ui**: the file title's open arrow is blue, the user wants it grey |
+| 2026-12-19 | 🔵 **`PagesSearchAndFindBar` filed to kol-ds-ui**: the search icon in Pages with one page, and the find bar's line, spacing and icon |
+| 2026-12-21 | 🔵 **`MenuPartsAndPickers-fxr` filed from kol-ds-ui**: PickerFill, ObjectControlGradient, MenuSelect; Dropdown is MenuDropdown |
+| 2026-12-19 | 🔵 **`ButtonSevenLooks-fxr` filed from kol-ds-ui**: Button's new names |
+| 2026-12-19 | 🟢 **`MenuButtonKeepsItsFill` returned and closed**: kol-theme 0.300.0 is in; Home's More pill keeps its fill and ink at rest, hovered and open, light and dark |
+| 2026-12-19 | 🟢 **`SplitArrowGreyWhenOpen` returned and closed**: kol-theme 0.300.0 is in; the file title's open arrow is grey with the plain ink, light and dark |
+| 2026-12-19 | 🟢 **`PagesSearchAndFindBar` returned and closed**: kol-component 0.459.0 is in; Pages shows search with one page, and the find bar measures 12, 12, 16, 68, 16 and 8, light and dark |

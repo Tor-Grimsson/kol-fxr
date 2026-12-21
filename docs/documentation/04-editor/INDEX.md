@@ -2,8 +2,8 @@
 title: Editor
 type: index
 status: active
-updated: 2026-12-03
-description: The File screen: pages, frames, layers (layer model 3), the tools and the dock, vector editing, paints and stroke, auto layout, booleans, groups and masks.
+updated: 2026-12-21
+description: The File screen: pages, frames, layers (layer model 3), the tools and the dock, vector editing, paints and stroke, auto layout, booleans, groups and masks, LYR files.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -14,6 +14,7 @@ related:
   - "[[../01-frame/02-rails|rails]]"
   - "[[../01-frame/03-dock-and-timeline|dock, transport and timeline]]"
   - "[[../01-frame/INDEX|the frame]]"
+  - "[[10-lyr-files|LYR files]]"
   - "[[../06-effects/INDEX|effects]]"
   - "[[../08-motion/INDEX|motion]]"
   - "[[../09-type-layers/INDEX|type layers]]"
@@ -36,8 +37,9 @@ The File screen is the design editor, at `#/editor`. It has a left rail (Pages a
 | [[07-paints-and-stroke\|paints and stroke]] | The five paint kinds, the picker, fill and stroke rows, position, sides, ends, joins, the stroke settings window |
 | [[08-auto-layout\|auto layout]] | Stacks on frames and groups, sizing, wrap, how the reflow behaves |
 | [[09-booleans-groups-and-masks\|booleans, groups and masks]] | The four operations, flatten and release, group, mask, the shape builder |
+| [[10-lyr-files\|LYR files]] | A file kind with a set size that opens locked on its one frame, the infinite view, Document size, form layers |
 
-Elsewhere: [[../06-effects/INDEX|effects]], [[../07-parameters-and-binding/INDEX|parameters and binding]], [[../08-motion/INDEX|motion]], [[../09-type-layers/INDEX|type layers]], [[../10-export/INDEX|export]], [[../11-media/INDEX|media]], and [[../01-frame/INDEX|the frame]] every screen shares, whose [[../01-frame/02-rails|rails]] and [[../01-frame/03-dock-and-timeline|dock, transport and timeline]] this screen is built from.
+Elsewhere: [[../15-tuner/INDEX|Generate and Tune]] (the tools that open on a layer), [[../06-effects/INDEX|effects]], [[../07-parameters-and-binding/INDEX|parameters and binding]], [[../08-motion/INDEX|motion]], [[../09-type-layers/INDEX|type layers]], [[../10-export/INDEX|export]], [[../11-media/INDEX|media]], and [[../01-frame/INDEX|the frame]] every screen shares, whose [[../01-frame/02-rails|rails]] and [[../01-frame/03-dock-and-timeline|dock, transport and timeline]] this screen is built from.
 
 ## Build notes
 

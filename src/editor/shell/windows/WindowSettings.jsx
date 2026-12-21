@@ -4,7 +4,7 @@ import { keymap } from './WindowShortcuts.jsx'
 import Profile from './Profile.jsx'
 import { useAccount } from '../../library/libraryApi.js'
 import { STYLE_OPTIONS, useVariant } from '../../variant.js'
-import { ColorInputRow, Dropdown, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { ColorInputRow, MenuDropdown, Switch as KolSwitch } from '@kolkrabbi/kol-component'
 import { HubSettingsRail } from '@kolkrabbi/kol-shell'
 import { useTheme } from '@kolkrabbi/kol-framework/src/theme.js'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
@@ -73,12 +73,12 @@ export const PhoneControls = createContext(null)
 const Switch = ({ label, on, onChange, disabled }) => {
   const phone = useContext(PhoneControls)
   if (phone) return <phone.Switch label={label} on={!!on} onChange={onChange} disabled={disabled} />
-  return <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={label} checked={!!on} onChange={onChange} disabled={disabled} /></span>
+  return <span className="flex flex-1 justify-end"><KolSwitch variant="bare" aria-label={label} checked={!!on} onChange={onChange} disabled={disabled} /></span>
 }
 const Choice = ({ label, options, value, onChange }) => {
   const phone = useContext(PhoneControls)
   if (phone) return <phone.Choice label={label} options={options} value={value} onChange={onChange} />
-  return <Dropdown fused={false} ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
+  return <MenuDropdown fused={false} ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
 }
 /* a row as KOL's data: a choice hands back the option's own value (a number stays a number) */
 const choice = (label, options, value, set) => ({ id: label, label, type: 'choice', options, value, onChange: (v) => set(options.find((o) => String(o.value) === String(v))?.value ?? v) })

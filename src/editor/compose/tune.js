@@ -134,5 +134,29 @@ export function tuneBody(body, row) {
   const to = p.rings.map((r) => r.map((n) => mapNode(n, (q) => ({ x: q.x * w, y: q.y * h }))))
   const rings = t >= 1 ? to : morphRings(outlineRings(body) ?? [], to, t)
   if (!rings.length) return body
-  return { ...body, type: 'path', kind: undefined, closed: true, nodes: rings[0], holes: rings.slice(1) }
+  return { ...body, type: 'path', kind: undefined, closed: true, nodes: rings[0], holes: rings.slice(1), ...(t >= 1 ? { formPaint: formPaintOf(p.enginePath, w, h) } : {}) }
 }
+
+/* PLAN 114 2.1: the engine's own path at 100, laid on the layer's box: `{ d, fillRule, m }`, `m` the matrix from the
+   form's frame to layer-local px. The rings stay the layer's geometry (strokes, hits, booleans); only the fill paints
+   this, so the export is the screen's to the pixel. None for a row kept before, or with a vector effect on the layer,
+   which works on the rings */
+export function formPaintOf(form, w, h) {
+  const s = form?.s
+  if (!form?.d || !Array.isArray(s) || s.length !== 4) return undefined
+  return { d: form.d, fillRule: form.fillRule ?? 'nonzero', m: [s[0] * w, 0, 0, s[1] * h, s[2] * w, s[3] * h] }
+}
+/* the row's `enginePath`: path `d` in `frame` (its own units; the rings' bounds when none) fitted into `box` as fitRings fits
+   the rings, written as shares of the layer's w and h `[sx, sy, tx, ty]`: local x = (sx * x + tx) * w */
+export function enginePathOf(r, rings, frame, box, l) {
+  const f = frame ?? bounds(rings)
+  if (!r?.d || !f || !(f.w > 0) || !(f.h > 0)) return undefined
+  const k = Math.min(box.w / f.w, box.h / f.h)
+  const ox = box.x + (box.w - f.w * k) / 2, oy = box.y + (box.h - f.h * k) / 2
+  const w = Math.max(1, l.w ?? 1), h = Math.max(1, l.h ?? 1)
+  return { d: r.d, fillRule: r.fillRule ?? 'nonzero', s: [k / w, k / h, (ox - f.x * k) / w, (oy - f.y * k) / h] }
+}
+export const paintsForm = (l) => !!l?.formPaint && !['offsetOn', 'smoothOn', 'puckerOn', 'twistOn', 'warpOn', 'zigzagOn', 'distressOn'].some((k) => l[k])
+/* the fill's SVG transform: the layer's place (full precision, not the 2-place translate) then the form's matrix */
+export const formPaintAt = (l, own = true) => `${own ? `translate(${l.x ?? 0} ${l.y ?? 0}) ` : ''}matrix(${l.formPaint.m.join(' ')})`
+/* (end plan 114 2.1) */

@@ -106,6 +106,19 @@ export function skeletonFor(ch, p) {
   return L ? L(p).strokes : null
 }
 
+/* THE INK of strokes (plan 73 6.1): the nib placed along each line and united, else the pen's edges; in skeleton units,
+   before slant (plan 108 3.5: Expand turns it into shapes) */
+export function sweepStrokes(strokes, p) {
+  const w = pen(p), nib = letterNib(p)
+  let contours = sweep && usesNib(strokes, nib) ? sweep(strokes, w, nib, p.ends) : null
+  /* a nib of no size sweeps no ink: the edge sweep's lines of no width keep the letter's place and advance */
+  if (!contours?.length) {
+    contours = strokes.flatMap((s) => expandStroke(s, w, nib, p.ends))
+    if (unite && usesNib(strokes, nib)) contours = unite(contours)
+  }
+  return contours
+}
+
 export function buildGlyph(ch, p, override) {
   /* a glyph Dylgjur has comes in as its outline until it is drawn over */
   if (!LETTERS[ch] && !override) {
@@ -122,15 +135,14 @@ export function buildGlyph(ch, p, override) {
   } else {
     /* A PATH CLOSED WITH THE PEN in a stroke letter is an outline and fills (plan 91 12.15, audit 2026-12-03): its first
        knot carries `fill`, and it is drawn as its own points, never swept as a ring */
-    const swept = strokes.filter((s) => !s.knots[0]?.fill)
+    /* A LETTER OF PATHS AND SHAPES (plan 108 W4, `mixed`): a path is inked only while its first knot carries `ink`
+       (and the letter's Ink is not off, `inkOff`); a path Ink is not on is a bare line, drawn and never swept */
+    const bareOf = (s) => !s.knots[0]?.fill && !!override?.mixed && (!!override.inkOff || !s.knots[0]?.ink)
+    const swept = strokes.filter((s) => !s.knots[0]?.fill && !bareOf(s))
     const filled = strokes.filter((s) => s.knots[0]?.fill).map((s) => s.knots.map(({ x, y, hin, hout }) => ({ x, y, hin: hin ?? null, hout: hout ?? null })))
-    if (sweep && usesNib(swept, nib)) contours = sweep(swept, w, nib, p.ends)
-    /* a nib of no size sweeps no ink: the edge sweep's lines of no width keep the letter's place and advance */
-    if (!contours?.length) {
-      contours = swept.flatMap((s) => expandStroke(s, w, nib, p.ends))
-      if (unite && usesNib(swept, nib)) contours = unite(contours)
-    }
-    if (filled.length) contours = [...contours, ...filled]
+    const bare = strokes.filter(bareOf).map((s) => s.knots.map(({ x, y, hin, hout }, i) => ({ x, y, hin: hin ?? null, hout: hout ?? null, ...(i === 0 && { open: true }) })))
+    contours = sweepStrokes(swept, p)
+    if (filled.length || bare.length) contours = [...contours, ...filled, ...bare]
     /* slant: skew x by y */
     const sk = Math.tan((p.slant * Math.PI) / 180)
     if (sk) contours = contours.map((c) => c.map((n) => mapNode(n, (q) => ({ x: q.x + q.y * sk, y: q.y }))))

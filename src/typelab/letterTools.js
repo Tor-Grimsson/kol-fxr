@@ -69,6 +69,29 @@ export function alignPaths(contours, sel, how) {
   return contours.map((c, ci) => (boxes[ci] ? c.map((n) => shift(n, at(all) - at(boxes[ci]))) : c))
 }
 
+/* DISTRIBUTE (plan 109 3.1): three or more paths the selection touches get equal gaps between their boxes along `axis`
+   ('h' or 'v'), the two ends staying; three or more points picked on fewer paths are spaced evenly instead */
+export function distributePaths(contours, sel, axis) {
+  const k = axis === 'h' ? 'x' : 'y', lo = `${k}0`, hi = `${k}1`
+  const move = (n, d) => { const s = (q) => q && { ...q, [k]: q[k] + d }; return { ...n, [k]: n[k] + d, ...(n.hin && { hin: s(n.hin) }), ...(n.hout && { hout: s(n.hout) }) } }
+  const touched = sel?.length ? [...new Set(sel.map((key) => parse(key)[0]))] : contours.map((_, i) => i)
+  if (touched.length >= 3) {
+    const boxes = touched.map((i) => ({ i, b: moving([contours[i]], null) })).filter((t) => t.b).sort((a, b) => a.b[lo] - b.b[lo])
+    if (boxes.length < 3) return contours
+    const span = boxes.at(-1).b[hi] - boxes[0].b[lo]
+    const gap = (span - boxes.reduce((s, t) => s + t.b[hi] - t.b[lo], 0)) / (boxes.length - 1)
+    const d = {}
+    let at = boxes[0].b[lo]
+    for (const t of boxes) { d[t.i] = at - t.b[lo]; at += t.b[hi] - t.b[lo] + gap }
+    return contours.map((c, ci) => (d[ci] ? c.map((n) => move(n, d[ci])) : c))
+  }
+  if ((sel?.length ?? 0) < 3) return contours
+  const pts = sel.map((key) => { const [ci, ni] = parse(key); return { ci, ni, v: contours[ci]?.[ni]?.[k] } }).filter((p) => p.v != null).sort((a, b) => a.v - b.v)
+  const step = (pts.at(-1).v - pts[0].v) / (pts.length - 1)
+  const d = new Map(pts.map((p, j) => [`${p.ci}:${p.ni}`, pts[0].v + step * j - p.v]))
+  return contours.map((c, ci) => c.map((n, ni) => (d.has(`${ci}:${ni}`) ? move(n, d.get(`${ci}:${ni}`)) : n)))
+}
+
 /* ---------- a line across the letter: the knife and the measurement (12.16) ---------- */
 
 /* where segment n of contour c crosses the line a to b: [{ n, t, u }], t along the segment, u (0 to 1) along a to b */

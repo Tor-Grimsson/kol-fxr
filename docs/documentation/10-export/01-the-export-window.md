@@ -2,7 +2,7 @@
 title: The Export window
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-21
 verified: 2026-11-29
 description: The one window that writes a file out of the Editor: what to export, the format, the scale, the frame fill, the name and a preview, plus the Export section of the right rail that keeps per-layer settings.
 tags:
@@ -22,6 +22,8 @@ related:
   - "[[../../operations/06-the-mac-app/INDEX|the Mac app]]"
   - "[[../04-editor/01-the-screen|the Editor screen]]"
   - "[[../01-frame/06-windows|windows]]"
+  - "[[../04-editor/10-lyr-files|LYR files]]"
+  - "[[../15-tuner/06-export|export of a form]]"
 covers:
   - 5 formats (PNG, JPG, SVG, PDF, Video)
   - 5 scales for stills, 3 for video in the browser, 8 in the Mac app
@@ -29,6 +31,8 @@ covers:
   - 3 contents and 2 page scopes, plus a Line Swell mark at 9 ratios
 sources:
   - src/editor/shell/export/WindowExport.jsx
+  - src/lyr/LyrExport.jsx
+  - src/editor/shell/Windows.jsx
   - src/editor/shell/export/render.js
   - src/editor/shell/export/renderQueue.jsx
   - src/editor/shell/export/nativeSink.js
@@ -46,6 +50,21 @@ sources:
 *The Export window over the Editor, opened with nothing drawn: the page, PNG at 1x, and a preview that says there is nothing to export.*
 
 The window that writes a picture, a PDF or a video out of the Editor. It is the same window for a frame, a selection, or every frame, and it writes one file or one `.zip` of several. Opening it: the blue **Export** button at the top of the right rail (in the Editor, and in Labs and Morph, where it opens this window on the built-in stage; the wave mark's menu rows Export PNG and Export loop (webm) are unchanged), or **Export…** in the File menu. It is a window on the shared frame, so it drags and closes like the others ([[../01-frame/06-windows|windows]]). What it remembers while the app is open: the content, the format, the scale, the fill, the pages scope, and for Video the length, rate, warm up and codec. The name is never kept. In the browser Video is a WebM. The Mac app adds a codec and a folder, see [[../../operations/06-the-mac-app/INDEX|the Mac app]].
+
+## In an LYR file
+
+When the open file is LYR, both doors open a different window: KOL's frame window, set up for the file (`src/lyr/LyrExport.jsx`, routed by `ExportWindow` in `src/editor/shell/Windows.jsx`). The rest of this page is the window of every other file.
+
+| Section | Control | What it does |
+|---|---|---|
+| Frame | Size | 1080 square, 1920 × 1080, 1080 × 1920, A4, A3, or Your own |
+| Frame | Width, Height | A change resizes the file from the centre (`setDocumentSize`) |
+| Color | Surface | The frame's fill |
+| Color | Transparent | Leaves the surface out |
+| Format | SVG or PNG | PNG at 1 pixel to the unit |
+| Name | Text | Starts as the file's name |
+
+The preview shows the whole frame and its size. It writes the Editor's own SVG of the frame (`regionSvg`), so it equals the Editor's frame export; measured, pixel difference 0. See [[../04-editor/10-lyr-files|LYR files]].
 
 ## The controls
 
@@ -129,7 +148,7 @@ On a layer or a frame the settings are saved in the file and undone like any edi
 | Open output window | File menu, and the Preview button (play icon) at the top of the right rail | the same |
 | Export as file… | File menu: the document itself | [[../03-files-and-accounts/03-the-portable-file\|the portable file]] |
 | Type's SVG and Glyphs export | The Type screen | [[../14-type/08-files-glyphs-and-export\|Type's files]] |
-| The Tuner's export frame | The Tuner screen | [[../15-tuner/06-export\|the Tuner's export frame]] |
+| A form from Generate or Tune | An LYR file's frame window; Export animation… for a moving form | [[../15-tuner/06-export\|export of a form]] |
 
 ## Build notes
 

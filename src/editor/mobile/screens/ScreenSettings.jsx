@@ -1,4 +1,4 @@
-import { Dropdown, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { MenuDropdown, Switch } from '@kolkrabbi/kol-component'
 import { ScreenSettings as KolScreenSettings } from '@kolkrabbi/kol-shell'
 import { PhoneControls, useHubSections } from '../../shell/windows/WindowSettings.jsx'
 import { useAccount } from '../../library/libraryApi.js'
@@ -16,8 +16,8 @@ import Profile from '../../shell/windows/Profile.jsx'
 /* every control is KOL's at the finger's size: the sections' through PhoneControls, the account's in SettingsAccount */
 const opts = (options) => options.map((o) => (typeof o === 'object' ? o : { value: o, label: String(o) }))
 const CONTROLS = {
-  Switch: ({ label, on, onChange, disabled }) => <ToggleSwitch size="touch" aria-label={label} checked={on} onChange={onChange} disabled={disabled} />,
-  Choice: ({ label, options, value, onChange }) => { const list = opts(options); return <Dropdown ariaLabel={label} options={list} value={value} onChange={(v) => onChange?.(list.find((o) => String(o.value) === String(v))?.value ?? v)} /> },
+  Switch: ({ label, on, onChange, disabled }) => <Switch size="touch" aria-label={label} checked={on} onChange={onChange} disabled={disabled} />,
+  Choice: ({ label, options, value, onChange }) => { const list = opts(options); return <MenuDropdown ariaLabel={label} options={list} value={value} onChange={(v) => onChange?.(list.find((o) => String(o.value) === String(v))?.value ?? v)} /> },
 }
 
 export default function ScreenSettings({ onClose, tab }) {

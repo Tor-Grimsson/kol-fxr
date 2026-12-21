@@ -8,11 +8,12 @@ import {
   CONTENT_LABELS, contentOf, ContentScope, editContent, familyOf, makeContent, morphRowOf, paramsForFamily, tunable, tuneRowOf,
 } from './engine.js'
 import { openInTuner, openTune } from './tune/TuneMode.jsx'
+import { addForm } from './tune/forms.js'
 import { pointAnchor } from './layers/LayerMenu.jsx'
 import { editContentAll } from './generate/GeneratorWindow.jsx'
 import ContentScopeAll from './generate/ContentScopeAll.jsx'
 import { pickMedia } from './windows/WindowMediaPicker.jsx'
-import { LabeledControlSection, Menu } from '@kolkrabbi/kol-component'
+import { LabeledControlSection, Menu, RailFieldButton } from '@kolkrabbi/kol-component'
 import { paramTab } from '../labs/engine.js'
 import { FX_TABS, StageHead, StageRolls } from './properties/Effects.jsx'
 import { SweepStack } from '../labs/Parts.jsx'
@@ -88,7 +89,7 @@ const VFX_PARAMS = Object.fromEntries(VECTOR_EFFECTS.map((e) => {
 }))
 
 /* an effect row is KOL's RailEffectRow (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): FillRow's look with the effect's
-   glyph and name, then eye and minus; a Tune row's `onMenu` is its right click (Open in Tuner, plan 72 3.1) */
+   glyph and name, then eye and minus; a Tune row's `onMenu` is its right click (Open as LYR file, plan 72 3.1 and 113 1.5) */
 
 /* Window › Right rail (round 3, 4.1): Inspector, Parameters and Effects ask the rail for that part of the selection by
    `kolbox:rail-tab`, as the real rows' `kol:open-tab` asks for a tab: the rail opens the tab that holds it (the open
@@ -388,6 +389,7 @@ function MultiProperties({ ids }) {
   }
   const addPicked = (v) => {
     if (v === 'tune') { const [l, ...rest] = sel.map(fxView).filter(tunable); if (l) openTune(l, tuneRowOf(l), rest); return undefined }
+    if (v === 'gen:form') { addForm(state, 'generate'); return undefined }
     if (v === 'gen:motion') { window.dispatchEvent(new CustomEvent('kol:open-motion-window')); return undefined }
     if (v.startsWith('gen:')) {
       const fam = v.slice(4)
@@ -423,7 +425,7 @@ function MultiProperties({ ids }) {
       )}
     >
       <LabeledControlSection variant="editor" label="Position">
-        <AlignmentRow onAlign={alignSelected} />
+        <AlignmentRow onAlign={alignSelected} onDistribute={(axis) => alignSelected(axis, 'distribute')} distributeReason={sel.length >= 3 ? undefined : 'Needs three or more layers'} />
         <FieldPair size="xs"
           first={<Field lead="X" aria-label="X position" {...num((l) => l.x)} onCommit={(n) => writeAll({ x: Math.round(n) })} />}
           second={<Field lead="Y" aria-label="Y position" {...num((l) => l.y)} onCommit={(n) => writeAll({ y: Math.round(n) })} />}
@@ -431,7 +433,7 @@ function MultiProperties({ ids }) {
         <FieldPair size="xs"
           first={<Field icon="rotate-left" aria-label="Rotation" {...num((l) => l.rotation)} onCommit={(n) => writeAll({ rotation: ((Math.round(n) % 360) + 360) % 360 })} />}
           second={(() => {
-            const group = <ButtonGroup layout="joined" variant="icons" className="w-full" options={[
+            const group = <ButtonGroup variant="icons" className="w-full" options={[
               { icon: 'space-evenly-horizontal', ariaLabel: 'Distribute horizontal spacing', onPress: () => alignSelected('h', 'distribute') },
               { icon: 'space-evenly-vertical', ariaLabel: 'Distribute vertical spacing', onPress: () => alignSelected('v', 'distribute') },
             ]}/>
@@ -576,6 +578,8 @@ function multiFxGroups(sel) {
       ...FAMILIES.map((f) => ({ label: f.label, value: `gen:${f.id}` })),
       { label: 'Repeat', value: 'gen:repeat' },
       { label: 'Motion', value: 'gen:motion' },
+      /* plan 113 1.3: a new form layer in the open frame, Generate open on it */
+      { label: 'Form', value: 'gen:form' },
     ]] },
     { label: 'Tune', icon: 'bezier', value: 'tune', disabled: !sel.some(tunable) },
     { label: 'Morph', icon: CONTENT_ICONS.morph, value: 'morph', disabled: !sel.some((l) => l.type === 'text' && !morphRowOf(l) && l.axisOn !== true) },
@@ -742,6 +746,8 @@ function LayerProperties({ layer }) {
       ...FAMILIES.map((f) => ({ label: f.label, value: `gen:${f.id}` })),
       { label: 'Repeat', value: 'gen:repeat' },
       { label: 'Motion', value: 'gen:motion' },
+      /* plan 113 1.3: a new form layer in the open frame, Generate open on it */
+      { label: 'Form', value: 'gen:form' },
     ]] },
     /* C6.2: the tune mode on this shape, its own row beside Generate (on the layer's Tune row when it has one) */
     { label: 'Tune', icon: 'bezier', value: 'tune', disabled: !tunable(layer) },
@@ -955,6 +961,7 @@ function LayerProperties({ layer }) {
           onX={(n) => set('x', n)} onY={(n) => set('y', n)}
           onRotation={(n) => { const next = ((Math.round(n) % 360) + 360) % 360; edit.patch({ rotation: next, ...rotateAboutAnchor(layer, next, anchorStore.value) }) }}
           onAlign={alignSelected}
+          onDistribute={(axis) => alignSelected(axis, 'distribute')} distributeReason="Needs three or more layers"
           onRotate={() => rotateBy(90)}
           onFlip={(axis) => flipLayer(layer.id, axis)} flipX={!!layer.flipX} flipY={!!layer.flipY}
         />
@@ -976,7 +983,7 @@ function LayerProperties({ layer }) {
       {positioned && layer.type === 'text' && (
         <LabeledControlSection variant="editor">
           <FieldPair size="xs"
-            first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
+            first={<ButtonGroup variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
               .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
             second={null}
           />
@@ -1015,10 +1022,10 @@ function LayerProperties({ layer }) {
                 <Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} />
               </>
             )} first={(
-              <Button variant="field" onClick={() => toggle('color-fill')} aria-label="Edit fill" aria-expanded={open === 'color-fill'}
-                iconComponent={<span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={layer.fill.type === 'gradient' || (layer.fill.type === 'image' && layer.fill.src && layer.fill.srcType !== 'video') ? paintBackground({ ...layer.fill, mode: 'fill' }, palette, layer) : undefined} />}>
+              <RailFieldButton onClick={() => toggle('color-fill')} aria-label="Edit fill" aria-expanded={open === 'color-fill'} pressed={open === 'color-fill'}
+                icon={<span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={layer.fill.type === 'gradient' || (layer.fill.type === 'image' && layer.fill.src && layer.fill.srcType !== 'video') ? paintBackground({ ...layer.fill, mode: 'fill' }, palette, layer) : undefined} />}>
                 {paintRowLabel(layer.fill)}
-              </Button>
+              </RailFieldButton>
             )} />
             </div>
           )}
@@ -1147,12 +1154,13 @@ function LayerProperties({ layer }) {
         groups={[[{ label: 'Solid', value: 'solid', icon: 'paint-solid' }, { label: 'Image', value: 'image', icon: 'image' }]]}
         onSelect={(row) => { close(); if (row.value === 'image') pickImage(); else if (paintFill || layer.color == null) edit.patch({ fill: null, ...(layer.color == null ? { color: 'palette:primary' } : {}) }); else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL]) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={layer.blend ?? 'normal'} onChange={(v) => set('blend', v)} />
-      {/* a Tune row's menu (plan 72 3.1): its settings open as a form in the Tuner, the layer as it is */}
+      {/* a Tune row's menu (plan 72 3.1, 113 1.5): its settings open as a form in a new LYR file, the layer as it is */}
       <Menu aria-label="Tune" anchor={tuneMenuAt.current} open={open === 'tune-row'} onClose={closeIf('tune-row')}
-        groups={[[{ label: 'Open in Tuner', value: 'tuner', icon: 'bezier' }]]}
+        groups={[[{ label: 'Open as LYR file', value: 'tuner', icon: 'bezier' }]]}
         onSelect={() => { close(); openInTuner(layer, content.find((c) => c.key === tuneMenuRow.current)) }} />
       <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={menuGroups} onSelect={(row) => {
         if (row.value === 'tune') { close(); return openTune(layer, tuneRowOf(layer)) }
+        if (row.value === 'gen:form') { close(); return addForm(state, 'generate') }
         if (row.value === 'line-swell') return setOpen('line-swell')
         /* R4.2: Morph adds its row (on) and opens its card; the layer's own axisOn stays off, the row is the switch */
         if (row.value === 'morph') {

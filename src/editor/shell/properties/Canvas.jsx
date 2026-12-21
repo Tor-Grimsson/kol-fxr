@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button, ColorInputRow, FieldPair, LabeledControlSection, ToggleCheckbox } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, FieldPair, LabeledControlSection, Checkbox, RailFieldButton } from '@kolkrabbi/kol-component'
 import { BLEND_MODES, effectDef, LAYER_EFFECTS, layerEffectsOf, makeEffect, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import RightRail from '../../ui/RightRail.jsx'
 import MenuBlendMode from '../../ui/MenuBlendMode.jsx'
@@ -205,7 +205,7 @@ function FrameProperties({ frame }) {
         /* W5: Figma's Clip content; on unless turned off */
         const clip = (
           <div className="flex items-center gap-2" data-clip-content>
-            <ToggleCheckbox checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
+            <Checkbox checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
             <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-surface-on-primary" onClick={() => set('clip', f.clip === false)}>Clip content</span>
           </div>
         )
@@ -268,10 +268,10 @@ function FrameProperties({ frame }) {
                       <Act icon="minus" label="Remove effect" onClick={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />
                     </>
                   )} first={(
-                    <Button variant="field" onClick={() => toggle(`fx:${e.key}`)} pressed={open === `fx:${e.key}`} muted={!on}
-                      iconComponent={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-oq-64" />}>
+                    <RailFieldButton onClick={() => toggle(`fx:${e.key}`)} pressed={open === `fx:${e.key}`} aria-expanded={open === `fx:${e.key}`} muted={!on}
+                      icon={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-oq-64" />}>
                       {effectDef(e.id)?.label ?? e.id}
-                    </Button>
+                    </RailFieldButton>
                   )} />
                 </div>
               )

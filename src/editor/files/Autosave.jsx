@@ -44,7 +44,12 @@ export function AutosaveHost() {
   /* leaving for another tab (plan 77 10.1): the pending write now, and the move waits for it */
   useSaveOnLeave(dirty, write)
 
-  return <VersionsHost fileId={currentPresetId} onRestore={(v) => state.loadPreset({ ...v.item, id: currentPresetId })} />
+  /* a version kept while the file was the Tuner's opens as LYR, as the file did (plan 113 1.5) */
+  const restore = async (v) => {
+    const item = v.item?.mode === 'tune' ? await import('../../lyr/fromTune.js').then((m) => m.convertTuneFile(v.item)) : v.item
+    if (item) state.loadPreset({ ...item, id: currentPresetId })
+  }
+  return <VersionsHost fileId={currentPresetId} onRestore={restore} />
 }
 
 const ago = (t) => {

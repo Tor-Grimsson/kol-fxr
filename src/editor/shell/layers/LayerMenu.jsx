@@ -123,7 +123,7 @@ function useRows(layer, onReplace, at, onRow = false) {
     { label: 'Send to back', run: () => moveLayer(layer.id, backAt()) },
   ]
   const make = frame ? [] : [
-    { label: 'Group', run: () => groupLayers(picked), disabled: picked.length < 2 },
+    { label: 'Group', run: () => groupLayers(picked), disabled: picked.length < 1 },
     { label: 'Flatten', run: () => flattenSelected(), disabled: !(picked.length >= 2 || t === 'bool') },
     ...(!layer.isMask && canMask(layer) && below ? [{ label: 'Use as mask', run: useAsMask }] : []),
   ]

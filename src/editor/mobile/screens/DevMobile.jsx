@@ -1,7 +1,5 @@
 import { useState } from 'react'
-import { Avatar, Button, Divider, Dropdown, MenuFloat, MenuFloatRows, MobileActionsPill, MobileAnnouncementCard, MobileEmptyState, MobileFileCard,
-  MobileFileRow, MobileLargeTitle, MobileNotification, MobileSectionHeader, MobileThumbnail, MobileTitlePill, OptionRow, Rail, SearchInput,
-  TabsRow, ToggleSwitch, TooltipMobile, floatSurfaceClass } from '@kolkrabbi/kol-component'
+import { Avatar, Button, ButtonGroup, Divider, Input, MenuDropdown, MenuFloat, MenuFloatRows, MobileAnnouncementCard, MobileEmptyState, MobileFileCard, MobileFileRow, MobileLargeTitle, MobileNotification, MobileSectionHeader, MobileThumbnail, MobileTitlePill, OptionRow, Rail, TabsRow, Switch, TooltipMobile, floatSurfaceClass, ButtonBase } from '@kolkrabbi/kol-component'
 import { AppFloatNav, MobileNavBar, MobileScreen, MobileSettingsRow } from '@kolkrabbi/kol-shell'
 
 /* THE PHONE'S PARTS (plan 63 1.1), one of each with the frames' words, at #/dev/mobile (dev server only). A part that is
@@ -44,14 +42,14 @@ export default function DevMobile() {
       <Part name="MobileFileRow" className="px-4"><MobileFileRow glyph="desktop" name="◇  typelab--kol-ds-ui" sub="kol-ds-ui [library files]" starred onLongPress={noop} /></Part>
       <Part name="MobileFileCard" className="flex gap-3 overflow-x-auto px-[17px]"><MobileFileCard glyph="desktop" name="Untitled" /><MobileFileCard glyph="desktop" name="❖ library--atlas" sub="atlas" /></Part>
       <Part name="MobileSectionHeader" className="flex flex-col gap-4 px-4"><MobileSectionHeader onClick={noop}>Drafts</MobileSectionHeader><MobileSectionHeader large>Your plans</MobileSectionHeader></Part>
-      <Part name="SearchInput" className="px-5"><SearchInput value="" onChange={noop} placeholder="Find files or folders" aria-label="Find files or folders" /></Part>
+      <Part name="SearchInput" className="px-5"><Input type="search" value="" onChange={noop} placeholder="Find files or folders" aria-label="Find files or folders" /></Part>
       <Part name="MobileEmptyState" className="flex flex-col items-center gap-8">
         <MobileEmptyState compact icon="folder" title="No files found" lines={['Could not find any files associated', 'with this project.']} />
         <MobileEmptyState icon="cursor-click" title="Select a frame or component" lines={['Click a top-level frame or component on', 'computer to get started.']} />
       </Part>
       <Part name="Button lg" className="flex flex-col items-center gap-4 px-4">
         <Button size="lg" variant="primary" className="w-[350px]">Sign in</Button>
-        <Button size="lg" variant="bare" className="w-[350px]">Sign up</Button>
+        <ButtonBase className="w-[350px]">Sign up</ButtonBase>
         <Button size="lg" variant="accent" className="w-[312px]">Got it</Button>
         <Button size="lg" variant="secondary">Done</Button>
       </Part>
@@ -68,8 +66,8 @@ export default function DevMobile() {
       <Part name="OptionRow (profile)" className="pr-[17px] pl-5"><OptionRow as="button" height={44} leading={<Avatar size="xs" initial="T" />} label="TōЯ G" description="thordur.grimsson@gmail.com" /></Part>
       <Part name="OptionRow (plan)" className="pr-[19px] pl-5"><OptionRow as="button" height={44} selected leading={<Avatar size="xs" initial="K" />} label="Kolkrabbi's Starter team" /></Part>
       <Part name="MobileSettingsRow" className="flex flex-col gap-4 pr-[17px] pl-[33px]">
-        <MobileSettingsRow label="Notifications"><ToggleSwitch size="touch" aria-label="Notifications" checked={on} onChange={setOn} /></MobileSettingsRow>
-        <MobileSettingsRow label="Filter"><Dropdown ariaLabel="Filter" options={[{ value: 'All', label: 'All' }, { value: 'Unread', label: 'Unread' }]} value={choice} onChange={setChoice} /></MobileSettingsRow>
+        <MobileSettingsRow label="Notifications"><Switch size="touch" aria-label="Notifications" checked={on} onChange={setOn} /></MobileSettingsRow>
+        <MobileSettingsRow label="Filter"><MenuDropdown ariaLabel="Filter" options={[{ value: 'All', label: 'All' }, { value: 'Unread', label: 'Unread' }]} value={choice} onChange={setChoice} /></MobileSettingsRow>
         <MobileSettingsRow label="Clear cache" tone="muted" />
         <MobileSettingsRow label="Delete account" tone="error" />
       </Part>
@@ -80,7 +78,7 @@ export default function DevMobile() {
       <Part name="Divider"><Divider ink="oq" opacity="24" /></Part>
       <Part name="MobileNotification" className="px-4"><MobileNotification initial="E" who="eliasragnar@gmail.com" when="1 Jul" what="Made you viewer in Contract IQ" /></Part>
       <Part name="MobileTitlePill" className="px-4"><MobileTitlePill name="Untitled" page="Page 1" /></Part>
-      <Part name="MobileActionsPill" className="px-4"><MobileActionsPill /></Part>
+      <Part name="MobileActionsPill" className="px-4"><ButtonGroup><Button variant="ghost" iconOnly="message" aria-label="Comments" /><Button variant="ghost" iconOnly="more" aria-label="More" aria-haspopup="menu" /></ButtonGroup></Part>
       <Part name="TooltipMobile" className="px-4"><TooltipMobile className="w-[194px]">Tap &amp; hold anywhere on the canvas to add a comment</TooltipMobile></Part>
       <Phone name="MenuFloat (pages)"><Float className="top-[50px] left-[76px] w-[250px]" title="Untitled" groups={[[{ label: 'Page 1', checked: true, onPress: noop }]]} /></Phone>
       <Phone name="Rail bottom">

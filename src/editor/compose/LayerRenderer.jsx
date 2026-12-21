@@ -8,6 +8,7 @@ import { useTool } from '../state/tools'
 import { shapeOutlineD, drawsAsOutline } from './shape-math'
 import { applyVectorFx } from './vectorEffects'
 import { pathD } from './path-math'
+import { paintsForm, formPaintAt } from './tune'
 import { computeBooleanCached } from './boolean-ops'
 import { hasBindings, resolveLayer } from '../params/resolve'
 import { shapeMorphDef, crossfadeMorphDef } from '../morph/shape'
@@ -2123,13 +2124,25 @@ function PathLayer({ layer, palette, layerStyle }) {
       {regionShapes(layer).map((r, i) => (
         <path key={`r${i}`} d={r.d} fill={resolveColor(r.color, palette) ?? r.color} stroke="none" pointerEvents="visiblePainted" data-path-region />
       ))}
-      <path
-        d={d}
-        pointerEvents="visiblePainted"
-        fillRule={hasHoles ? 'evenodd' : undefined}
-        fill={hasFill ? 'currentColor' : 'none'}
-        stroke="none"
-      />
+      {/* plan 114 2.1: a tuned form at 100 paints the engine's own path, as the export does (./tune.js formPaintOf) */}
+      {paintsForm(layer) ? (
+        <path
+          d={layer.formPaint.d}
+          transform={formPaintAt(layer, false)}
+          pointerEvents="visiblePainted"
+          fillRule={layer.formPaint.fillRule}
+          fill={hasFill ? 'currentColor' : 'none'}
+          stroke="none"
+        />
+      ) : (
+        <path
+          d={d}
+          pointerEvents="visiblePainted"
+          fillRule={hasHoles ? 'evenodd' : undefined}
+          fill={hasFill ? 'currentColor' : 'none'}
+          stroke="none"
+        />
+      )}
       {/* plan 59 W2: the stroke (position, end points, join, and a variable width's outline) as the export draws it (./stroke.js pathStrokeSvg) */}
       {sw > 0 && <g pointerEvents="visiblePainted" data-path-stroke dangerouslySetInnerHTML={{ __html: pathStrokeSvg(layer, d, strokeColor ?? 'currentColor', layer.id, { holes: hasHoles }) }} />}
     </svg>

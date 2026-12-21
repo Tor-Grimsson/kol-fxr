@@ -2,7 +2,7 @@
 title: Screens and tabs
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-21
 verified: 2026-11-29
 description: The 768 line, the bottom bar's five items, each of the phone's 10 screen files, the landing, the view-only file and signing in.
 tags:
@@ -56,7 +56,7 @@ The bottom bar is drawn under 768: KOL's `AppFloatNav` with labels, five items (
 | Item | Address | Opens |
 |---|---|---|
 | Home | `#/home` | Recents |
-| File | `#/home/designs` | Designs, every file not made in Labs, Morph, the Randomiser, Monitor, Write, Type or Tuner |
+| File | `#/home/designs` | Designs, every file not made in Labs, Morph, the Randomiser, Monitor, Write, Type, FX or LYR |
 | Labs | `#/labs` | Labs |
 | Morph | `#/morph` | Morph |
 | More | a menu | Randomiser, Write, Settings; on Write also Main menu |
@@ -85,12 +85,12 @@ Every file in the library, newest first, in one list. The files are Home's own, 
 | Control | Rows |
 |---|---|
 | Long press menu | Rename, Duplicate, Move to (the folders, then New folder…), Star or Unstar, Delete |
-| Create (the plus) | New motion; then New folder…, Open file… (a design, patch, document, type project or tuned form is made on a desk, plan 80 1.3) |
+| Create (the plus) | New motion; then New folder…, Open file… (a design, patch, document, type project, LYR file or form is made on a desk, plan 80 1.3) |
 | Avatar | Signed in: Settings. Signed out: the Log in screen |
 
 A first visit shows a card over Recents, "Review, share, and export on the go", with Got it. Once pressed, it stays away. An empty library shows "No files found".
 
-Search's "Designs" list is the carousel's File card: `#/home/designs` draws Search opened on Designs, the files that are not Labs, Morph, Randomiser, Monitor, Write, Type or Tuner files.
+Search's "Designs" list is the carousel's File card: `#/home/designs` draws Search opened on Designs, the files that are not Labs, Morph, Randomiser, Monitor, Write, Type, FX or LYR files.
 
 ## The landing
 
@@ -108,7 +108,7 @@ The stills come in two sets. Under 768 a card shows the phone's own screen, shot
 | Arrows, bottom left | Step one card back or forward; the arrow keys do too, Enter opens the centre card |
 | Breadcrumb, bottom right | What the row holds, the group, and the centre card |
 
-On a phone 4 cards, in order: Home, File, Labs, Randomiser; Morph is reached from Labs' picker. On a desk the 9 apps: Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner. Library and Media have no card. On a phone File opens the Designs list, not the Editor. The picker swaps the row for the Library's lists (Editor, Labs, Randomiser, Morph), each card a shipped file's cover that opens as the Library opens it. On a desk (768 and wider) the same landing fills the window with bigger cards.
+On a phone 4 cards, in order: Home, File, Labs, Randomiser; Morph is reached from Labs' picker. On a desk the 9 apps: Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner (a card that lands on Home's LYR place, since the Tuner screen retired). Library and Media have no card. On a phone File opens the Designs list, not the Editor. The picker swaps the row for the Library's lists (Editor, Labs, Randomiser, Morph), each card a shipped file's cover that opens as the Library opens it. On a desk (768 and wider) the same landing fills the window with bigger cards.
 
 ## The view-only file
 

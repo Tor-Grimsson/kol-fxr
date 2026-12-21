@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AppFloatNav } from '@kolkrabbi/kol-shell'
+import { Transport } from '@kolkrabbi/kol-shell'
+import { ToolSplit } from '@kolkrabbi/kol-component'
 import RailTweaks from '../editor/ui/RailTweaks.jsx'
 import { MOVE_HELP, MOVE_LABELS, MOVE_SPEC, between, movesOf, partsSvg, secondsOf, swing } from './move.js'
 
@@ -49,9 +50,9 @@ export default function MoveStage({ store }) {
         </div>
       )}
       <div className="absolute bottom-10 left-1/2 z-[8] -translate-x-1/2" data-move-transport>
-        <AppFloatNav variant="toolbar" playing={playing} time={(t ?? 0) * seconds} loop={loop} loopLength={seconds} rewindLabel="To the start"
-          onPlay={play} onRewind={() => { at.current = 0; if (t != null) setT(0); draw() }} onStop={() => { setPlaying(false); at.current = 0; setT(null) }}
-          onLoopLength={(n) => store.set((x) => ({ gen: { ...x.gen, moveSeconds: Math.min(20, Math.max(1, n)) } }))} onLoop={(v) => store.set((x) => ({ gen: { ...x.gen, moveLoop: v } }))} />
+        <Transport playing={playing} time={(t ?? 0) * seconds} loop={loop} length={seconds}
+          before={<><ToolSplit icon="rewind" label="To the start" onClick={() => { at.current = 0; if (t != null) setT(0); draw() }} /><ToolSplit icon="stop" label="Stop" onClick={() => { setPlaying(false); at.current = 0; setT(null) }} /></>}
+          onPlay={play} onLength={(n) => store.set((x) => ({ gen: { ...x.gen, moveSeconds: Math.min(20, Math.max(1, n)) } }))} onLoop={(v) => store.set((x) => ({ gen: { ...x.gen, moveLoop: v } }))} />
       </div>
     </>
   )

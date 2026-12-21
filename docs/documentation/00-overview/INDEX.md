@@ -63,7 +63,7 @@ One row each, in the order of the app's list of screens. Only Home and File have
 | Monitor | `#/monitor` | A rack of modules patched with cables | [[../12-monitor/INDEX\|Monitor]] |
 | Write | `#/write` | Documents: Text, and Code with Markdown | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | The type lab: letters built from a centre line and a nib | [[../14-type/INDEX\|Type]] |
-| Tuner | `#/tune` | Rebuilds a form from circles and straight lines | [[../15-tuner/INDEX\|Tuner]] |
+| Generate and Tune (tools in the Editor; `#/tune` converts an old file) | `#/tune` | Builds a form from measures or rules, or rebuilds one from circles and straight lines | [[../15-tuner/INDEX\|Generate and Tune]] |
 | Deck | `#/deck` | Slides: a deck of 1920 by 1080 slides | [[../19-decks/INDEX\|Decks]] |
 
 The switcher holds the wave mark at its head, the File and Home tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
@@ -99,7 +99,7 @@ The subject is these documentation pages, 21 sections in the order the app is me
 | 12 | [[../12-monitor/INDEX\|Monitor]] | The rack and patches as files | 5 |
 | 13 | [[../13-write/INDEX\|Write]] | Text and Code, the page, a document as a file | 6 |
 | 14 | [[../14-type/INDEX\|Type]] | The type lab | 10 |
-| 15 | [[../15-tuner/INDEX\|Tuner]] | System, the Tuner, the Tune effect | 10 |
+| 15 | [[../15-tuner/INDEX\|Generate and Tune]] | System, rules from criteria, Tune, the Tune effect, LYR files | 11 |
 | 16 | [[../16-construction/INDEX\|Construction]] | The six marks | 1 |
 | 17 | [[../17-phone/INDEX\|Phone]] | The phone's screens | 4 |
 | 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07, kept as written | 4 |

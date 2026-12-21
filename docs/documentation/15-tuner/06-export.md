@@ -1,93 +1,70 @@
 ---
-title: Export frame
+title: Export
 type: reference
 status: active
-updated: 2026-12-17
-verified: 2026-11-29
-description: "The Tuner's export window: the form in a frame of one of 9 ratios, its fit, colours and format, written as SVG or PNG."
+updated: 2026-12-21
+verified: 2026-12-21
+description: "How a form is exported now: an LYR file's frame window, Export animation… for Generate's move, and the old export frame's sizes."
 tags:
   - project/kol-fxr
   - domain/export
 aliases:
   - tuner-export
 sources:
-  - src/tune/WindowExportFrame.jsx
+  - src/lyr/LyrExport.jsx
+  - src/editor/shell/Windows.jsx
   - src/tune/exportFrame.js
-  - src/tune/TunerScreen.jsx
+  - src/editor/shell/tune/TuneMode.jsx
+  - src/lyr/fromTune.js
   - src/tune/tunerFiles.js
 related:
-  - "[[INDEX|Tuner]]"
-  - "[[01-the-screen|The Tuner screen]]"
+  - "[[INDEX|Generate and Tune]]"
+  - "[[01-the-screen|Where the tools open]]"
   - "[[02-system|System]]"
   - "[[03-the-tuner|The Tuner's settings]]"
   - "[[04-the-board|The board]]"
   - "[[05-sources-and-library|Sources and the library]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
   - "[[09-the-engine|The Tuner's engine]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
+  - "[[../10-export/01-the-export-window|The Export window]]"
+  - "[[../04-editor/10-lyr-files|LYR files]]"
 ---
 
-# Export frame
+# Export
 
-The tuned form, centred in a frame, written as an SVG or a PNG. It is the Tuner's own export window, built on the Editor's window frame; the Editor's export is another thing ([[../10-export/INDEX|export]]).
+Purpose: how a form leaves the app now that the Tuner screen and its own export window are retired. A form is a layer in an LYR file, so it exports as any layer does.
 
-![[tuner-export-frame-window.png]]
-*The export window on a System form: Frame, Color and Format at the left, the preview at the right.*
+## The form as a file
 
-## Where it opens
-
-| From | How |
+| What | How |
 |---|---|
-| The right rail | Export, top right |
-| The form's menu | Export… |
-| Cmd+K | Export… |
+| A still (SVG or PNG) | The frame window of an LYR file: File › Export… or the Export button at the top of the right Rail ([[../10-export/01-the-export-window|the Export window]]). The frame's fill is the surface, the form is the layer |
+| The size | The LYR file's size, 1080 by 1080 for a converted tune file, or what New LYR asked for ([[../04-editor/10-lyr-files|LYR files]]) |
+| Colours | The form layer's fill and the frame's fill, set as for any layer. A converted tune file takes the old export frame's foreground and surface |
+| Use in a new design | Not a separate step: the form is already a layer of an Editor file |
 
-The window takes the form as it is on screen when it opens (the tab on screen, its settings, with `effect` and the rest applied).
+An LYR export equals the old screen's export of the same settings, to the pixel. A form layer at amount 100 paints the generator's own path, the one the screen drew, not the united outline of its rings ([[07-the-tune-effect|the Tune effect]]). This holds for New from Generate, the 24 examples and converted files. A vector effect on the layer, or a row saved before the path was kept, paints the rings instead.
 
-## The controls
+## The frame window
 
-| Section | Control | Range or options | Default |
-|---|---|---|---|
-| Frame | `ratio` | the 9 ratios below | 1:1 |
-| Frame | `fit` | 0.2 to 1, step 0.01 | 0.7 |
-| Color | `foreground` | colour; swatches #1e1e1e, #fafafa, #0a1fff, #e5303f | #1e1e1e |
-| Color | `surface` | colour; swatches #fafafa, #1e1e1e, #0a1fff, #35363a | #fafafa |
-| Color | `transparent` | switch | off |
-| Format | SVG or PNG | two tabs | SVG |
-| Format | Name | text; `.svg` or `.png` follows | the form's name |
+In an LYR file the window is KOL's `WindowExportFrame`, set up for the file (`src/lyr/LyrExport.jsx`), the same frame window the Tuner screen had. Any other file keeps the Editor's Export window.
 
-Under them, Use in a new design opens the Editor on a new design holding this frame: the surface as the frame's fill and the form as one path, at the same size and place. With a roll to go to set, Export animation… stands beside it.
+| Section | Control | What it does |
+|---|---|---|
+| Frame | Size | 1080 square, 1920 × 1080, 1080 × 1920, A4, A3, or Your own |
+| Frame | Width, Height | The frame's pixels. A change resizes the file from the centre (Document size) |
+| Color | Surface | The frame's fill |
+| Color | Transparent | Leaves the surface out |
+| Format | SVG or PNG | PNG is at 1 pixel to the unit |
+| Name | A text field | Starts as the file's name |
 
-The footer holds Reset (back to the defaults above, and SVG), Cancel and Export. Export downloads `<name>.svg` or `<name>.png` and closes the window. The preview is the very SVG that is written, on a checker ground, with the pixel size under it. The settings are remembered while the app is open, not after.
+The preview shows the whole frame and its size. The file written is the Editor's own SVG of the frame, and the PNG is that SVG, so it equals the Editor's frame export (measured: pixel difference 0). See [[../10-export/01-the-export-window|the Export window]].
 
-## The 9 ratios
+## Export animation
 
-The short side is 1080 for all of them.
-
-| Ratio | Pixels | | Ratio | Pixels |
-|---|---|---|---|---|
-| 1:1 | 1080 by 1080 | | 5:4 | 1350 by 1080 |
-| 4:5 | 1080 by 1350 | | 3:2 | 1620 by 1080 |
-| 3:5 | 1080 by 1800 | | 5:3 | 1800 by 1080 |
-| 9:16 | 1080 by 1920 | | 16:9 | 1920 by 1080 |
-| 2:3 | 1080 by 1620 | | | |
-
-## How the frame is made
-
-| Step | Rule |
-|---|---|
-| The form's box | Measured by the browser from the path |
-| Scale | The form's larger side becomes `fit` of the frame's short side |
-| Place | Centred in the frame |
-| Surface | A rectangle of `surface` over the whole frame, unless `transparent` is on, when there is none |
-| Form | The path in `foreground`, with the fill rule the tuner gave it |
-| PNG | That SVG drawn at its own size, one pixel to one unit |
-
-`foreground` and `surface` are the frame's own. The form's `palette`, `ink` and `ground` colour its cover and the Preview, not this export ([[02-system|System]]).
-
-## The form as a clip
-
-Export animation… (here, in the form's menu and in Cmd+K) opens the window Type's animation uses.
+Generate's Move (To roll and Seconds, [[01-the-screen|where the tools open]]) makes a loop. **Export animation…** in the right Rail's title menu opens the clip window, on once To roll is set.
 
 | Control | Options | Default |
 |---|---|---|
@@ -96,19 +73,19 @@ Export animation… (here, in the form's menu and in Cmd+K) opens the window Typ
 | Colours | Black on white, White on black | Black on white |
 | Frames a second | 24, 25, 30 | 30 |
 
-The form's square is 0.7 of the frame's short side. The length is Move's Seconds, and a loop's last frame runs on into its first. See [[../10-export/04-formats|formats]].
+The length is Move's Seconds, and a loop's last frame runs on into its first. A 2 second loop at 30 frames a second is 60 frames. See [[../10-export/04-formats|formats]].
 
-## Preview is another thing
+## The old export frame
 
-The play button in the right rail opens the form's SVG in a new browser tab: the 1200 by 800 board frame, the form in the settings' ink on their ground, with no frame choice.
+The Tuner's own export window offered 9 ratios (the short side 1080: 1:1, 4:5, 3:5, 9:16, 2:3, 5:4, 3:2, 5:3, 16:9) with a fit of 0.7 and the colours #1e1e1e on #fafafa. Its sizes and colours are kept as the defaults of the conversion of an old tune file ([[08-files|files]]). `src/tune/WindowExportFrame.jsx`, fxr's wrapper of it, is no longer mounted; KOL's component is what an LYR file uses.
 
 ## Build notes
 
 | File | What it holds |
 |---|---|
-| `src/tune/WindowExportFrame.jsx` | The window, KOL's `WindowExportFrame` on fxr's `exportFrame.js`: controls, preview, Reset, Cancel, Export |
-| `src/tune/exportFrame.js` | `RATIOS` (the 9), `FRAME_SPEC`, `FRAME_START`, `frameSvg`, `framePng`, `boxOf` |
-| `src/tune/toDesign.js` | `designLayers`, `openInDesign`: the frame as an Editor file |
+| `src/tune/exportFrame.js` | `RATIOS`, `FRAME_START`, `frameSvg`, `framePng`: the frame's maths, now read by the conversion |
 | `src/tune/move.js` | `moveClip`: a clip's frames |
-| `src/tune/tunerFiles.js` | `formSvg`: the Preview's and the cover's SVG |
-| `src/tune/TunerScreen.jsx` | `exportSvg`: opens the window on the form's result |
+| `src/editor/shell/tune/TuneMode.jsx` | Opens the clip window from the title menu (`toClip`) |
+| `src/lyr/fromTune.js` | The old export frame's size and colours carried into an LYR file |
+| `src/lyr/LyrExport.jsx` | The frame window of an LYR file |
+| `src/editor/shell/Windows.jsx` | `ExportWindow`: routes the `export` window to it when the open file is LYR |

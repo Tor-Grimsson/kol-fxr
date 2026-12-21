@@ -42,7 +42,7 @@ Type has 16 tools in six dock groups, grouped as Glyphs groups its toolbar. Each
 | 3 | Draw | `P` | Draws a new path on the points canvas, closed or open |
 | 3 | Pencil | `B` | Draws freehand; the trail is fitted to a smooth path left open |
 | 3 | Add point | `A` | Adds a node on a segment |
-| 3 | Knot | `K` | Edits the letter's skeleton: knots, nibs, ends and corners. Makes a spline override of the letter if it has none |
+| 3 | Ink | `I` | LTTR/INK's variable stroke (the Ink tool folded in, plan 108): a path picked takes Ink, each knot a nib (30, 15, 45° by default) dragged on the canvas and typed in the Ink bar. Makes the letter one of paths and shapes |
 | 4 | Knife | `E` | A drag across cuts the paths it crosses: a closed path into two closed paths (4 points more), an open path at every crossing |
 | 4 | Rotate | `R` | A drag turns the selection, else the whole line, round the Transformations origin |
 | 4 | Scale | `S` | A drag sizes the selection, else the whole line, round the same origin |
@@ -55,9 +55,9 @@ Type has 16 tools in six dock groups, grouped as Glyphs groups its toolbar. Each
 Every edit a tool makes is one undo step. On the word, a tool that works on points first goes into the letter in work, in its place. Glyphs' Pixel, Annotations, Higher-Order Interpolation and TrueType Instructor do not come: fxr's letters are swept lines, not pixels; it has no store for notes; its parameters are continuous, with no masters between which to interpolate; and it exports SVG, not a font file to hint.
 
 ![[type-letter-knot-tool-nibs.png]]
-*The Knot tool inside the letter h: the skeleton as a dashed line, a nib ellipse on each of its 6 knots, and four diamond handles on each ellipse.*
+*The Ink tool inside the letter h: the skeleton as a dashed line, a nib ellipse on each of its 6 knots, and four diamond handles on each ellipse.*
 
-## The Knot tool
+## The Ink tool
 
 | Gesture | Result |
 |---|---|
@@ -131,6 +131,6 @@ The tools' count, groups and keys equal `T` and `GROUPS` in `src/typelab/tools.j
 | `src/typelab/letterTool.jsx` | Lasso, Pencil, Knife, Rotate, Scale, Hand, Zoom and Measurement on the letter's canvas |
 | `src/typelab/letterTools.js` | Their maths |
 | `src/typelab/TypeScreen.jsx` | `pickTool`, the key handler, the menus, the search commands, the shortcuts sheet |
-| `src/typelab/canvas/Canvas.jsx` | The Knot tool's gestures on the string and in the letter frame |
+| `src/typelab/canvas/Canvas.jsx` | The Ink tool's gestures on the string and in the letter frame |
 | `src/typelab/views/Editor.jsx` | The points canvas and its keys |
 | `src/typelab/edit.js` | The pure edits the gestures call: `moveKnot`, `setKnotType`, `insertKnot`, `moveNode`, `setSmooth` |

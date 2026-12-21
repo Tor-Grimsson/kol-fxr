@@ -40,7 +40,7 @@ export function AutoLayoutSection({ frame, edit, size, children }) {
       <LabeledControlSection variant="editor" label="Auto layout" end={end}>
         {al && (<>
           <FieldPair size="xs" span
-            first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
+            first={<ButtonGroup variant="icons" className="w-full" options={FLOWS.map(([v, icon, label]) => ({
               icon, ariaLabel: label, tooltip: label,
               pressed: v === 'horizontal' ? horiz : al.direction === v, onPress: () => flow(v),
             }))}/>}

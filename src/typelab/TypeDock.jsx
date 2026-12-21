@@ -15,7 +15,7 @@ export default function TypeDock({ tool, onPick }) {
   const [open, setOpen] = useState(null)
   return (
     <>
-      <ToolRail variant="dock" tools={tools} value={tool} onChange={onPick} onVariants={(f, el) => setOpen({ f, el })} variantsOpen={open?.f.id} />
+      <ToolRail tools={tools} value={tool} onChange={onPick} onVariants={(f, el) => setOpen({ f, el })} variantsOpen={open?.f.id} />
       <Menu aria-label="Tool variants" anchor={open?.el} open={!!open} onClose={() => setOpen(null)}
         onSelect={(row) => onPick(row.id)}
         groups={open ? [open.f.more.map((v) => ({ id: v.id, icon: v.icon, label: v.label, shortcut: v.kbd, check: v.id === tool }))] : []} />

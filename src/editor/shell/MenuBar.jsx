@@ -12,6 +12,8 @@ import { openShapeParams, vectorGroups } from '../ui/MenuVector.jsx'
 import { insertImage } from './windows/InsertImage.jsx'
 import { applyWorkspace, currentWorkspaceName, resetWorkspace, saveWorkspace, setLayout, toggleLeftRail, useLayout } from './windows/workspace.js'
 import { askPrompt } from '../ui/ask.js'
+import { SIZE_HINT, readSize } from '../../lyr/lyr.js'
+import { addForm } from './tune/forms.js'
 import { askConfirm } from '../ui/ask.js'
 import { toast } from '@kolkrabbi/kol-component'
 import { openSaveAs, useFileVerbs } from '../files/useFileVerbs.js'
@@ -92,7 +94,15 @@ export function useMenus({ onWindow, windows = [] } = {}) {
     beginTransaction, commitTransaction, canUndo, canRedo, undo, redo, undoLabel, clearLayers, currentPresetId,
     loadPreset, loadPalette, insertFromLibrary, snapEnabled, toggleSnap, showGrid, toggleGrid, showRulers,
     duplicateLayer, deleteSelected,
+    lyr, lyrView, setLyrView, setDocumentSize,
   } = useComposeState()
+  const composeAll = useComposeState()
+  /* DOCUMENT SIZE (plan 113 1.1): an LYR file's frame to a new size, its layers held at the centre */
+  const askDocumentSize = async () => {
+    const raw = await askPrompt({ title: 'Document size', value: `${lyr?.w ?? 1080} × ${lyr?.h ?? 1080}`, placeholder: SIZE_HINT, action: 'Resize' })
+    const size = raw == null ? null : readSize(raw)
+    if (size) setDocumentSize(size.w, size.h)
+  }
   /* the dock's old paint pair (W19.2), its swap and its none, now Tools rows */
   const paint = useColorTarget({ history: 'coalesce' })
   const { library } = useGeneratorLibrary()
@@ -230,6 +240,11 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         { label: 'Files…', shortcut: key('open-files'), run: () => openFiles() },
         { label: 'Starters', submenu: [STARTERS.map((s) => ({ label: s.name, run: async () => { if (await confirmReplace()) loadPreset(s.preset) } }))] },
       ],
+      /* plan 113 1.2: a form layer in the open frame, the tool open on it */
+      [
+        { label: 'New from Generate', run: () => addForm(composeAll, 'generate') },
+        { label: 'New from Tune', run: () => addForm(composeAll, 'modify') },
+      ],
       [
         { label: currentPresetId ? 'Save' : 'Save…', shortcut: key('save'), run: verbs.save },
         { label: 'Save as…', shortcut: key('save-as'), run: openSaveAs },
@@ -293,8 +308,8 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         { label: 'Delete', run: deleteSelected, disabled: sel.length === 0 },
       ],
       [
-        { label: 'Group selection', shortcut: key('group'), run: cmd('group'), disabled: sel.length < 2 },
-        { label: 'Ungroup', shortcut: key('ungroup'), run: cmd('ungroup'), disabled: layer?.type !== 'group' },
+        { label: 'Group selection', shortcut: key('group'), run: cmd('group'), disabled: sel.length < 1 },
+        { label: 'Ungroup', shortcut: key('ungroup'), run: cmd('ungroup'), disabled: !(layer?.type === 'group' || (layer?.type === 'frame' && layer.children?.length)) },
       ],
       [
         { label: 'Align', disabled: !positioned, submenu: [
@@ -408,6 +423,11 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         [[1, 'zoom-100'], [2, 'zoom-200'], [4, 'zoom-400'], [8, 'zoom-800']].map(([z, id]) => ({ label: `${z * 100}%`, check: Math.abs(zoom - z) < 0.005, shortcut: key(id), run: cmd(id) })),
       ] }],
       [{ label: 'Preview mode', shortcut: key('view-preview'), run: cmd('view-preview') }],
+      /* an LYR file (plan 113 1.1): locked on its frame, or the page around it for this visit; and its size */
+      ...(lyr ? [[
+        { label: 'Infinite canvas', check: lyrView === 'infinite', run: () => setLyrView(lyrView === 'infinite' ? 'locked' : 'infinite') },
+        { label: 'Document size…', run: askDocumentSize },
+      ]] : []),
       [
         { label: 'Show / hide rulers', check: !!showRulers, shortcut: key('toggle-rulers'), run: cmd('toggle-rulers') },
         { label: 'Show/hide grid', check: !!showGrid, shortcut: key('toggle-grid'), run: toggleGrid },

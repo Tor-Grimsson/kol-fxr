@@ -31,7 +31,7 @@ export default function StepPicker() {
       rows.push({ id: 'stage', label: layer.presetLabel || 'Current stage', group: 'Current stage', hint: groupById(layer.loopGroup)?.label })
       make.set('stage', () => stepFromLayer(layer))
     }
-    for (const it of (loadLibrary().preset ?? []).filter((x) => !x.shipped)) {
+    for (const it of (loadLibrary().preset ?? []).filter((x) => !x.shipped && x.mode !== 'rules')) {
       if (it.mode === 'morph' || !(only ? loopSnapshot(it, only) : (it.layers ?? []).some((x) => x?.type === 'loop'))) continue
       const id = `file:${it.id}`
       rows.push({ id, label: it.name || 'Untitled', group: 'My files' })

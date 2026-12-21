@@ -64,7 +64,7 @@ export default function VectorSection({ layer, sel, edit }) {
         first={<Field lead="X" aria-label="Node X" {...(one ? { value: r(layer.x + one.x) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => setAxis('x', n)} />}
         second={<Field lead="Y" aria-label="Node Y" {...(one ? { value: r(layer.y + one.y) } : { value: '', placeholder: 'Mixed' })} onCommit={(n) => setAxis('y', n)} />}
       />
-      <ButtonGroup layout="joined" variant="icons" className="w-full" options={HANDLE_MODES.map((m) => ({
+      <ButtonGroup variant="icons" className="w-full" options={HANDLE_MODES.map((m) => ({
         icon: MODE_UI[m][0], ariaLabel: MODE_UI[m][1], pressed: modes.length === 1 && modes[0] === m, onPress: () => setMode(m),
       }))}/>
       <FieldPair size="xs"

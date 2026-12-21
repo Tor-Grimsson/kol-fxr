@@ -75,7 +75,7 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 | Row | Opens |
 |---|---|
 | Color | the Color Modes window, not a section |
-| Effects | the effect families; see [[../06-effects/INDEX|Effects]] |
+| Effects | the effect families, each effect with its path in [[../06-effects/02-effects-catalog|the effects catalog]] |
 | Generative | the 12 types of [[05-hierarchy|the hierarchy]] and Generate (its styles, [[06-generate-styles|Generate styles and Line Swell]]) |
 | Vector | Distressor and Modulator |
 | Composition | Type and Kinetic (the kinetic type tree), and Para Type |

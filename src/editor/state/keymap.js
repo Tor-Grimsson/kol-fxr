@@ -52,6 +52,9 @@ export const SHORTCUTS = [
   { id: 'align-v-end',     combo: 'Alt+S', label: 'Align bottom',             section: 'Selection', views: ['editor'] },
   { id: 'align-h-center',  combo: 'Alt+H', label: 'Align horizontal centers', section: 'Selection', views: ['editor'] },
   { id: 'align-v-center',  combo: 'Alt+V', label: 'Align vertical centers',   section: 'Selection', views: ['editor'] },
+  /* Figma's distribute keys (plan 109 3.2), the Position row's More actions */
+  { id: 'distribute-h',    combo: 'Ctrl+Alt+H', label: 'Distribute horizontal spacing', section: 'Selection', views: ['editor'] },
+  { id: 'distribute-v',    combo: 'Ctrl+Alt+V', label: 'Distribute vertical spacing',   section: 'Selection', views: ['editor'] },
 
   /* Layer */
   { id: 'toggle-lock',       combo: 'Mod+Shift+L',        label: 'Toggle lock',          section: 'Layer', views: ['editor'] },
@@ -210,6 +213,7 @@ export const SHORTCUTS = [
 const KEY_LABELS = {
   Plus:       '+',
   Mod:        '⌘',
+  Ctrl:       '⌃',
   Shift:      '⇧',
   Alt:        '⌥',
   Ctrl:       '⌃',
@@ -248,6 +252,8 @@ function parseCombo(combo) {
     needsMod:   parts.includes('Mod'),
     needsShift: parts.includes('Shift'),
     needsAlt:   parts.includes('Alt'),
+    /* ⌃ on a Mac, apart from ⌘ (plan 109 3.2: Figma's ⌃⌥H and ⌃⌥V distribute); elsewhere Ctrl is Mod */
+    needsCtrl:  parts.includes('Ctrl'),
     key:        parts[parts.length - 1],
   }
 }
@@ -260,8 +266,11 @@ export function shortcutById(id) {
 }
 
 export function matchCombo(event, combo) {
-  const { needsMod, needsShift, needsAlt, key } = parseCombo(combo)
-  const modPressed = isMac() ? event.metaKey : event.ctrlKey
+  const { needsMod: mod0, needsShift, needsAlt, needsCtrl, key } = parseCombo(combo)
+  const mac = isMac()
+  const modPressed = mac ? event.metaKey : event.ctrlKey
+  const needsMod = mod0 || (!mac && needsCtrl)
+  if (mac && needsCtrl !== event.ctrlKey) return false
 
   /* `?` is a shifted glyph on every layout — match the glyph itself, not the shift state */
   if (key === '?') return event.key === '?' && !modPressed && !event.altKey

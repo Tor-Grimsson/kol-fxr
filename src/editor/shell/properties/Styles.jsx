@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, FieldPair, OptionRow, PopoverStyles } from '@kolkrabbi/kol-component'
+import { Button, FieldPair, OptionRow, PopoverStyles, RailFieldButton } from '@kolkrabbi/kol-component'
 import { FAMILY_OPTIONS, familyCssFor, useComposeState } from '../engine.js'
 import { colorPatch, detachPatch, styleAt, textPatch, textValueOf } from '../../compose/styles.js'
 import { Act, shown, useBeside } from './parts.jsx'
@@ -32,8 +32,8 @@ export function StyledPaintRow({ style, palette, hidden, onOpen, onDetach, actio
         {actions}
       </>
     )} first={(
-      /* KOL's field-looking button (plan 90 4.3, ButtonFieldVariant): the swatch its leading node, muted when hidden */
-      <Button variant="field" iconComponent={swatch(style, palette)} muted={hidden} onClick={onOpen} aria-label={`Style ${style.name}`}>{style.name}</Button>
+      /* KOL's RailFieldButton (plan 90 4.3): the swatch its leading node, muted when hidden */
+      <RailFieldButton icon={swatch(style, palette)} muted={hidden} onClick={onOpen} aria-label={`Style ${style.name}`}>{style.name}</RailFieldButton>
     )} />
   )
 }

@@ -75,12 +75,12 @@ A boolean can only hold what contributes: reparenting anything else into it is r
 
 | Verb | Key | Does |
 |---|---|---|
-| Group | `Cmd+G`; Layer, Group selection; right rail More, Group selection; right-click | Needs 2 or more layers. They become the children of a `group` layer at the box that holds them all, in coordinates relative to it; the group is selected |
-| Ungroup | `Cmd+Shift+G` | The group is replaced by its children with the group's rotation and flip composed in, so ungrouping changes nothing on screen; the children are selected |
+| Group | `Cmd+G`; Layer, Group selection; right rail More, Group selection; right-click | Any selection, one layer or a frame alone too. The layers become the children of a `group` layer at the box that holds them all, in coordinates relative to it; the group is selected |
+| Ungroup | `Cmd+Shift+G` | A group, or a frame holding layers, is replaced by its children with the group's rotation and flip composed in, so ungrouping changes nothing on screen; the children are selected |
 | Move in or out | Drag in Layers | Reparents; coordinates go through the canvas space so nothing moves. Cycles are refused |
 | Auto layout on a group | `Shift+A`, the Auto layout section | See [[08-auto-layout\|auto layout]] |
 
-Frames are never grouped. A group is a container: its children draw inside it, one step in the Layers list. The group's default name is Layer.
+`Cmd+G` and `Cmd+Shift+G` are always the editor's: the browser's Find never opens on them, whatever is selected. A group is a container: its children draw inside it, one step in the Layers list. The group's default name is Layer.
 
 ## Masks
 

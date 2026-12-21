@@ -1,5 +1,5 @@
 import { MenuBar, ToolRail } from '@kolkrabbi/kol-shell'
-import { Button, Dropdown, EditorShell, Input, LabeledControl, LabeledControlSection, Rail, RailHeader } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, EditorShell, Input, LabeledControl, LabeledControlSection, Rail, RailHeader } from '@kolkrabbi/kol-component'
 import { RightRailTop } from '../editor/ui/RightRail.jsx'
 
 /* #/dev/write-top/b and #/dev/write-top/c: the two other arrangements of Write's top (plan 65 2.1), as pictures for his
@@ -10,9 +10,9 @@ const none = () => {}
 
 function Tools() {
   return <>
-    <Dropdown fused={false} tone="primary" ariaLabel="Paragraph style" value="p" onChange={none} options={[{ value: 'p', label: 'Body' }]} className="w-27.5 shrink-0" />
-    <Dropdown fused={false} tone="primary" ariaLabel="Font" value="Inter" onChange={none} options={[{ value: 'Inter', label: 'Inter' }]} className="w-27.5 shrink-0" />
-    <Dropdown fused={false} tone="primary" ariaLabel="Size" value={16} onChange={none} options={[{ value: 16, label: '16 pt' }]} className="w-24.25 shrink-0" />
+    <MenuDropdown fused={false} variant="primary" ariaLabel="Paragraph style" value="p" onChange={none} options={[{ value: 'p', label: 'Body' }]} className="w-27.5 shrink-0" />
+    <MenuDropdown fused={false} variant="primary" ariaLabel="Font" value="Inter" onChange={none} options={[{ value: 'Inter', label: 'Inter' }]} className="w-27.5 shrink-0" />
+    <MenuDropdown fused={false} variant="primary" ariaLabel="Size" value={16} onChange={none} options={[{ value: 16, label: '16 pt' }]} className="w-24.25 shrink-0" />
     {['B', 'I', 'U', 'S'].map((l) => <Button key={l} variant="ghost" aria-label={l} className="w-8 shrink-0 px-0">{l}</Button>)}
     {['text-align-left', 'text-align-center', 'text-align-right'].map((i) => <Button key={i} iconOnly={i} aria-label={i} />)}
   </>
@@ -34,7 +34,7 @@ export default function DevWriteTop() {
     </Rail>
   )
   return (
-    <EditorShell docked left={left} right={right} toolbar={c && <ToolRail variant="dock"><div className="flex items-center gap-2"><Tools /></div></ToolRail>}>
+    <EditorShell docked left={left} right={right} toolbar={c && <ToolRail><div className="flex items-center gap-2"><Tools /></div></ToolRail>}>
       <div className="flex h-full flex-col">
         {!c && <MenuBar variant="rail" menus={MENUS}><Tools /></MenuBar>}
         <div className="min-h-0 flex-1 p-6">

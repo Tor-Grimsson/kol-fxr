@@ -45,7 +45,7 @@ const BOX_SIZE = 6
    are the outline, filled, with its points; `bearings` [lsb, rsb] are a stroke letter's, read off its ink. A side-bearing dragged commits with `bearing` ('lsb' or 'rsb') */
 /* audit 2026-12-03: `numbers` the glyph's own L, R and W with their setters (the screen's letterNums), typed into the first
    info box; `ch` '' is a tab with no glyph yet: the view draws its lines and nothing to edit */
-export default function Editor({ ch, kind = 'outline', ink, bearings, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [], ghosts = [], onPen, infoBottom = 72, numbers }) {
+export default function Editor({ ch, kind = 'outline', ink, bearings, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [], ghosts = [], onPen, infoBottom = 72, numbers, nibs, onNib, onEnd, bar, plain, onGround }) {
   const ref = useRef(null)
   const [size, setSize] = useState(null)
   const [t, setT] = useState(null) /* { z, x, y }: font units to px, y up */
@@ -57,6 +57,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
   const [menu, setMenu] = useState(null) /* the node menu: { x, y, c, n } */
   const [seen, setSeen] = useState(`${ch}/${fitKey}`)
   const drag = useRef(null)
+  const [nibDraft, setNibDraft] = useState(null) /* { key, nib } while a nib's handle is dragged (plan 108 3.2) */
 
   /* a new glyph, or the fit button, starts the view again */
   if (seen !== `${ch}/${fitKey}`) { setSeen(`${ch}/${fitKey}`); setPen(null); setDraft(null); setT(null) }
@@ -106,7 +107,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); setSel(contours.flatMap((c, ci) => c.map((_, ni) => key(ci, ni)))); return }
       if (mod) return
       /* a path being drawn ends open on Escape or Enter (plan 83), as Glyphs ends it */
-      if (e.key === 'Escape') { if (pen?.length >= 2) commit(addContour(contours, openPath(pen))); setPen(null); setSel([]); return }
+      if (e.key === 'Escape') { if (pen?.length >= 2) commit(addContour(contours, openPath(pen))); else if (!pen?.length && !sel.length) onGround?.(); setPen(null); setSel([]); return }
       if (e.key === 'Enter' && pen?.length >= 2) { e.preventDefault(); commit(addContour(contours, openPath(pen))); setPen(null); return }
       if ((e.key === 'Backspace' || e.key === 'Delete') && sel.length) { e.preventDefault(); const next = deleteNodes(contours, sel, kind === 'stroke'); if (next.flat().length < contours.flat().length) { commit(next); setSel([]) } return }
       const step = e.shiftKey ? 10 : 1
@@ -182,7 +183,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
   const outside = (e) => !e.currentTarget.contains(e.target)
   const onPointerDown = (e) => {
     /* a press in an info box is the box's own (its fields, its origin) */
-    if (e.button !== 0 || !t || outside(e) || e.target.closest?.('[data-info-box]')) return
+    if (plain || e.button !== 0 || !t || outside(e) || e.target.closest?.('[data-info-box]')) return
     e.currentTarget.setPointerCapture(e.pointerId)
     const p = toFont(e)
     if (lt.down(e, p)) return
@@ -235,7 +236,9 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
     }
     if (hit?.kind === 'rsb' || hit?.kind === 'lsb') { drag.current = { kind: hit.kind, start: p }; return }
     if (!e.shiftKey) setSel([])
-    drag.current = { kind: 'marquee', start: p, base: e.shiftKey ? sel : [] }
+    /* a press on the ground outside the letter's box with nothing picked leaves the letter (plan 109 1.1) */
+    const off = p.x < 0 || p.x > advance || p.y > params.ascender || p.y < params.descender
+    drag.current = { kind: 'marquee', start: p, base: e.shiftKey ? sel : [], ground: off && !sel.length && !e.shiftKey }
     setMarquee({ a: p, b: p })
   }
 
@@ -276,6 +279,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
     drag.current = null
     if (!d) return
     if (d.kind === 'marquee' && marquee) {
+      if (d.ground && Math.hypot(px(marquee.a).x - px(marquee.b).x, px(marquee.a).y - px(marquee.b).y) < 4) { setMarquee(null); onGround?.(); return }
       const x0 = Math.min(marquee.a.x, marquee.b.x), x1 = Math.max(marquee.a.x, marquee.b.x), y0 = Math.min(marquee.a.y, marquee.b.y), y1 = Math.max(marquee.a.y, marquee.b.y)
       const inside = contours.flatMap((c, ci) => c.map((n, ni) => (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 ? key(ci, ni) : null))).filter(Boolean)
       setSel([...new Set([...d.base, ...inside])])
@@ -288,7 +292,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
   }
 
   const onDoubleClick = (e) => {
-    if (tool !== 'select' || !t || outside(e)) return
+    if (plain || tool !== 'select' || !t || outside(e)) return
     const hit = hitAt(toFont(e))
     if (hit?.kind !== 'node') return
     const node = contours[hit.c][hit.n]
@@ -337,7 +341,17 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       data-advance={Math.round(adv)} data-selected={sel.length} data-zoom={t?.z}
       data-pen-close={canClose || undefined} style={{ cursor: lt.cursor ?? (tool === 'select' ? 'default' : canClose ? 'pointer' : 'crosshair') }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
-      {t && size && (
+      {/* PLAIN (plan 109 1.1, 1.2): out of the letter, or with the Text tool, the string as text, black on white as Glyphs'
+          preview: every letter filled, no points, no lines, no boxes */}
+      {t && size && plain && (
+        <svg width={size.w} height={size.h} className="block" data-plain>
+          <rect width={size.w} height={size.h} fill="#fff" />
+          <g transform={`translate(${t.x} ${t.y}) scale(${t.z} ${-t.z})`}>
+            {plain.map((o, i) => <path key={i} data-plain-glyph d={o.d} transform={`translate(${o.x} ${o.y})`} fill="#000" fillRule="nonzero" />)}
+          </g>
+        </svg>
+      )}
+      {t && size && !plain && (
         <svg width={size.w} height={size.h} className="block text-surface-on-primary">
           {/* the metric lines and their names: Frame lines (plan 73 5.1) */}
           {/* plan 83: in its word the lines run over the letter alone, their names in the margin left of it (as the
@@ -396,6 +410,57 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
           {shown.map((c, ci) => isOpen(c) && c.length > 1 && [[0, 'start'], [c.length - 1, 'end']].map(([ni, end]) => (
             <circle key={`e${ci}${end}`} cx={px(c[ni]).x} cy={px(c[ni]).y} r={ANCHOR} fill="none" stroke={accent} strokeWidth={1} data-path-end={end} pointerEvents="none" />
           )))}
+          {/* THE NIBS (plan 108 3.2, LTTR/INK's ovals): with the Ink tool each knot of an inked path draws its nib, the
+              ellipse at its angle; the dot on its long axis sets the width, on its short axis the height, the arrow's
+              head the angle; at an open end the triangle steps the end (flat, round, square) */}
+          {nibs?.map((nb) => {
+            const [ci, ni] = nb.key.split(':').map(Number)
+            const node = shown[ci]?.[ni]
+            if (!node) return null
+            const { w, h, a } = nibDraft?.key === nb.key ? nibDraft.nib : nb
+            const p = px(node), r = (a * Math.PI) / 180
+            const u = { x: Math.cos(r), y: -Math.sin(r) }, v = { x: -Math.sin(r), y: -Math.cos(r) }
+            const rw = (w / 2) * t.z, rh = (h / 2) * t.z
+            const at = (d, l) => ({ x: p.x + d.x * l, y: p.y + d.y * l })
+            const tip = at(u, rw + 18), wd = at(u, rw), hd = at(v, rh)
+            const grab = (part) => (e) => {
+              if (e.button !== 0) return
+              e.stopPropagation(); e.preventDefault()
+              const start = { w, h, a }
+              let cur = start
+              const move = (ev) => {
+                const f = toFont(ev), dx = f.x - node.x, dy = f.y - node.y
+                const ur = (cur.a * Math.PI) / 180
+                if (part === 'a') cur = { ...cur, a: Math.round((Math.atan2(dy, dx) * 180) / Math.PI) }
+                else if (part === 'w') cur = { ...cur, w: Math.max(0, Math.round(2 * Math.abs(dx * Math.cos(ur) + dy * Math.sin(ur)))) }
+                else cur = { ...cur, h: Math.max(0, Math.round(2 * Math.abs(-dx * Math.sin(ur) + dy * Math.cos(ur)))) }
+                setNibDraft({ key: nb.key, nib: cur })
+              }
+              const up = () => {
+                window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+                setNibDraft(null)
+                if (cur !== start) onNib?.(nb.key, cur)
+              }
+              window.addEventListener('pointermove', move); window.addEventListener('pointerup', up)
+            }
+            /* the end's triangle, out past the nib along the line's last step */
+            const c = shown[ci], nb2 = nb.end ? c[ni === 0 ? 1 : ni - 1] : null
+            const dl = nb2 ? Math.hypot(node.x - nb2.x, node.y - nb2.y) || 1 : 1
+            const out = nb2 ? { x: (node.x - nb2.x) / dl, y: -(node.y - nb2.y) / dl } : null
+            const tri = out && at(out, Math.max(rw, rh) + 14)
+            const triPts = tri && [[tri.x + out.x * 6, tri.y + out.y * 6], [tri.x - out.x * 4 - out.y * 5, tri.y - out.y * 4 + out.x * 5], [tri.x - out.x * 4 + out.y * 5, tri.y - out.y * 4 - out.x * 5]].map((q) => q.join(',')).join(' ')
+            return (
+              <g key={`nib${nb.key}`} data-nib={nb.key} data-nib-w={w} data-nib-h={h} data-nib-a={a} {...(nb.end && { 'data-nib-end': nb.end })}>
+                <ellipse cx={p.x} cy={p.y} rx={rw} ry={rh} transform={`rotate(${-a} ${p.x} ${p.y})`} fill={accentTint(10)} stroke={accent} strokeWidth={1} pointerEvents="none" />
+                <line x1={p.x} y1={p.y} x2={tip.x} y2={tip.y} stroke={accent} strokeWidth={1} pointerEvents="none" />
+                <circle cx={tip.x} cy={tip.y} r={4} fill={accent} data-nib-handle="a" style={{ cursor: 'grab' }} onPointerDown={grab('a')} />
+                <circle cx={wd.x} cy={wd.y} r={3} fill={MARK_FILL} stroke={accent} strokeWidth={1} data-nib-handle="w" style={{ cursor: 'ew-resize' }} onPointerDown={grab('w')} />
+                <circle cx={hd.x} cy={hd.y} r={3} fill={MARK_FILL} stroke={accent} strokeWidth={1} data-nib-handle="h" style={{ cursor: 'ns-resize' }} onPointerDown={grab('h')} />
+                {triPts && <polygon points={triPts} fill={nb.end === 'flat' ? MARK_FILL : accent} stroke={accent} strokeWidth={1} data-nib-handle="end" style={{ cursor: 'pointer' }}
+                  onPointerDown={(e) => { if (e.button) return; e.stopPropagation(); e.preventDefault(); onEnd?.(nb.key) }} />}
+              </g>
+            )
+          })}
           {/* the nodes: a square is a corner, a circle is smooth */}
           {shown.map((c, ci) => c.map((n, ni) => {
             const on = sel.includes(key(ci, ni))
@@ -422,7 +487,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       )}
       {/* THE INFO BOXES (plan 91 12.10): Glyphs' two, at the foot of the edit view above the dock; the selection's box, or
           the glyph's when nothing is selected */}
-      {t && size && (() => {
+      {t && size && !plain && (() => {
         const picked = sel.map((k) => { const [c, n] = k.split(':').map(Number); return shown[c]?.[n] }).filter(Boolean)
         const all = shown.flat()
         const bb = picked.length ? bounds(picked.map((q) => [q])) : all.length ? b : null
@@ -432,10 +497,14 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
         const keys = sel.length ? sel : shown.flatMap((c, ci) => c.map((_, ni) => key(ci, ni)))
         const onBox = bb && ch ? (next) => commit(scaleNodes(contours, keys, bb, next)) : null
         return (
+          <>
+          {/* the Ink bar (plan 108 3.1), its own row over the two boxes */}
+          {bar && <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2" style={{ bottom: infoBottom + 64 }} data-info-box="ink">{bar}</div>}
           <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-end gap-0.5" style={{ bottom: infoBottom }} data-cards>
             <LetterBox name={ch ? glyphName(ch) : ''} unicode={ch ? ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : ''} lsb={stroke && bearings ? bearings[0] : b.x0} rsb={stroke && bearings ? bearings[1] : adv - b.x1} width={adv} numbers={ch ? numbers : null} />
             <SelectionBox box={bb} points={all.length + (pen?.length || 0)} picked={picked.length} contours={shown.length + (pen?.length ? 1 : 0)} distance={distance} onBox={onBox} />
           </div>
+          </>
         )
       })()}
       <Menu aria-label="Node" anchor={menu ? { x: menu.x, y: menu.y } : null} open={!!menu} onClose={() => setMenu(null)} onSelect={runRow}

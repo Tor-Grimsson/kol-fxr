@@ -91,7 +91,7 @@ Under File and Home the switcher draws the open screen's own tools, as Figma giv
 | 8 | Monitor | `#/monitor` | the rack | main menu | [[../12-monitor/INDEX\|Monitor]] |
 | 9 | Write | `#/write` | the writer | main menu | [[../13-write/INDEX\|Write]] |
 | 10 | Type | `#/type` | the type lab | main menu | [[../14-type/INDEX\|Type]], [[../14-type/01-the-screen\|the Type screen]] |
-| 11 | Tuner | `#/tune` | System and the Tuner | main menu | [[../15-tuner/INDEX\|Tuner]], [[../15-tuner/01-the-screen\|the Tuner screen]] |
+| 11 | Tuner (retired) | `#/tune` | Not a screen: it converts an old tune file to an LYR file and opens it in the Editor. The main menu's Chromes row has New from Generate and New from Tune instead | main menu | [[../15-tuner/INDEX\|Generate and Tune]], [[../15-tuner/01-the-screen\|where the tools open]] |
 | 12 | Deck | `#/deck` | slides | main menu | [[../19-decks/INDEX\|Decks]] |
 
 A screen's icon, on the switcher and in the main menu, comes from `spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A file's icon is its kind's and comes from `src/editor/files/kindIcon.js`, see [[../02-home-and-library/01-home|Home]].
@@ -154,7 +154,7 @@ The app is one page. The app splits three routes: `/output` (the output window, 
 | `#/monitor`, `#/monitor/<id>` | Monitor, or a patch file | `<id>` is URL encoded |
 | `#/write`, `#/write/<id>` | Write, or a document file | |
 | `#/type`, `#/type/<id>` | Type, or a project file | |
-| `#/tune`, `#/tune/<id>` | the Tuner, or a form file | |
+| `#/tune`, `#/tune/<id>` | a tune file (the Library's examples), converted to an LYR file and opened in the Editor; `#/tune` redirects to Home's LYR place | |
 | `#/deck`, `#/deck/<id>` | Decks, or a deck file | |
 | `#/settings` | the Settings window over the screen beneath it | closing puts that screen's address back; with nothing beneath it, Home |
 | `#/dev` and `#/dev/...` | the Dev page | dev server only, and the wave mark's "Dev" row |

@@ -45,9 +45,10 @@ A source gives a number from 0 to 1. Before that number moves a slider it is sha
 | 1 Invert | `invert` | off | `1 - x` |
 | 2 Smooth | `smooth` | 0 | A lag: each frame moves the value `1 - min(0.95, smooth)` of the way to the new reading. 0 is raw, 0.95 is heavy |
 | 3 Curve | `curve` | 1 | `x ^ curve`. Above 1 it hugs the low end, below 1 the high end |
+| 3b Response | `points` | none | A drawn curve (KOL `Bezier` points, 0 to 1, y down): the value is the curve's height at x (`responseAt`). Presets: linear, ease in, ease out, ease in-out, steps (`RESPONSES`) |
 | 4 Range | `range` | the row's `[min, max]` | Maps 0..1 onto `[lo, hi]`: `lo + (hi - lo) * x`. The two ends can be typed in either order, so a range can run backward |
 
-Two more keys belong to particular sources: `rate` and `phase` for the three LFOs (rate is cycles per loop, phase is an offset of 0 to 1), `cc` for MIDI, and `expr` for Expression.
+More keys belong to particular sources: `rate`, `phase`, `bpm` and `beats` for the six LFOs, `salt` and `roll` for Dice, `scale` and `speed` for Noise, `image` for Image (rate is cycles per loop, phase is an offset of 0 to 1), `cc` for MIDI, and `expr` for Expression.
 
 Smoothing remembers the last value per binding, keyed on the binding object itself, so rewriting a binding resets it. A frame-by-frame bake of a clip gets a private store (`makeSmoothingState()`, passed as `ctx.smoothState`) so it neither starts from the live value nor moves it.
 
@@ -64,8 +65,13 @@ The Animation tab lists every row bound to a source in a **Modulation** section 
 | Invert, Off or On | `invert` | | every source |
 | Smooth | `smooth` | 0 to 0.95, step 0.05 | every source |
 | Curve | `curve` | 0.25 to 4, step 0.05 | every source |
-| Rate | `rate` | 0.25 to 16, step 0.25 | the three LFOs |
-| Phase | `phase` | 0 to 1, step 0.01 | the three LFOs |
+| Rate | `rate` | 0.25 to 16, step 0.25 | the six LFOs |
+| Phase | `phase` | 0 to 1, step 0.01 | the six LFOs |
+| Sync, then Tempo and Beats | `bpm`, `beats` | 30 to 240; 0.25 to 16 | the six LFOs; Rate hides while Sync is on |
+| Roll again | `roll` | | Dice |
+| Scale, Speed | `scale`, `speed` | 0.02 to 2; 0 to 4 | Noise |
+| Picture, Choose or a drop | `image` | | Image |
+| Response, a preset list and the curve | `points` | | every source |
 | Expression box, plot, example list | `expr` | | Expression |
 | Learn | `cc`, or the source | | MIDI CC, and any pad source |
 

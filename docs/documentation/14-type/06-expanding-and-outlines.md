@@ -35,7 +35,7 @@ A letter is in one of three states. Each is a different thing stored in the proj
 | State | Stored as `overrides[<character>]` | What the parameters do |
 |---|---|---|
 | Generated | nothing | Redraw it |
-| Spline | `{ kind: 'spline', strokes }`: the skeleton as the Knot tool edited it | Still redraw it: the pen or nib is live on your knots |
+| Spline | `{ kind: 'spline', strokes }`: the skeleton as the Ink tool edited it | Still redraw it: the pen or nib is live on your knots |
 | Outline | `{ kind: 'outline', contours, advance, prev }`: nodes and handles | Stop. The outline is fixed |
 
 `prev` is what the letter was before it became an outline (a spline override, or nothing). It is what the two Reset buttons go back to.
@@ -90,11 +90,11 @@ The parameters are not part of this history: a slider change is not an undo step
 
 ## Tune
 
-The letter's section has a Tune row. It opens the Tuner on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about the Tuner is in [[../15-tuner/INDEX|the Tuner]].
+The letter's section has a Tune row. It opens Tune on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about the Tuner is in [[../15-tuner/INDEX|the Tuner]].
 
 ## Known limits
 
-- A drawn letter has no knots, no nib and no ends. The Knot tool on it asks nothing and shows nothing to move; use Reset to spline or Reset to generated first.
+- A drawn letter has no knots, no nib and no ends. The Ink tool on it asks nothing and shows nothing to move; use Reset to spline or Reset to generated first.
 - Undo history is not saved with the project.
 
 ## Build notes

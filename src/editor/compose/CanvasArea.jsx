@@ -2,6 +2,7 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'r
 import { editLayer, editContent } from '../generate/store'
 import { contentOf, DRAWN_FILL, hasImageFill, photoOf } from './layerModel'
 import Canvas, { CANVAS_VIRTUAL_W } from '../shell/Canvas'
+import { lyrFrame } from '../../lyr/lyr.js'
 import { useComposeState, resolveColor, COVER_TYPES, CANVAS_W } from './state'
 import LayerRenderer from './LayerRenderer'
 import VECTOR_ENGINE from './vector/engine.js'
@@ -220,8 +221,22 @@ export default function CanvasArea() {
     undo, redo, canUndo, canRedo,
     beginTransaction, commitTransaction, cancelTransaction,
     frameMode, activeFrame, placeLayer,
+    lyr, lyrView,
   } = useComposeState()
   const { tool, setTool } = useTool()
+  /* LYR (plan 113 1.1): locked on its one frame, fitted on open and on coming back from the infinite view; the frame tool
+     is off, one frame being what makes it one */
+  const lyrFrameNow = lyr ? lyrFrame(layers) : null
+  const lockId = lyr && lyrView === 'locked' ? lyrFrameNow?.id ?? null : null
+  useEffect(() => {
+    if (!lockId) return
+    const f = lyrFrame(layers)
+    if (!f) return
+    const t = setTimeout(() => zoomFit({ x: f.x, y: f.y, w: f.w, h: f.h }), 60)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lockId, lyr?.w, lyr?.h])
+  useEffect(() => { if (lyr && tool === 'frame') setTool('select') }, [lyr, tool, setTool])
   /* Paint shortcuts (D / X / Shift+X / N) write through useColorTarget so
    * the inspector, the picker, and the keymap share one writer. */
   const colorTarget = useColorTarget()
@@ -703,6 +718,16 @@ export default function CanvasArea() {
       e.preventDefault()
       beginTransaction()
       groupMovedRef.current = false
+      /* ⌥-drag on several copies every one of them and drags the copies together, one undo (plan 109 4.2) */
+      if (e.altKey) {
+        const copy = Object.fromEntries(selectedIds.map((id) => [id, duplicateLayer(id, { offset: 0 })]).filter(([, c]) => c))
+        const items = movedWith(layers, selectedIds).filter((it) => copy[it.id]).map((it) => ({ ...it, id: copy[it.id] }))
+        if (items.length) {
+          selectMany(Object.values(copy))
+          setDrag({ mode: 'move', layerId: copy[heldId] ?? items[0].id, items, startX: e.clientX, startY: e.clientY })
+          return
+        }
+      }
       setDrag({ mode: 'move', layerId: heldId, items: movedWith(layers, selectedIds), startX: e.clientX, startY: e.clientY })
       return
     }
@@ -1768,13 +1793,16 @@ export default function CanvasArea() {
           return
         }
 
+        /* ⌘G and ⇧⌘G are always the app's (plan 109 4.1): the browser's Find never opens on them */
         case 'group': {
+          e.preventDefault()
           const ids = layerOnlyIds()
-          if (ids.length >= 2) { e.preventDefault(); groupLayers(ids) }
+          if (ids.length) groupLayers(ids)
           return
         }
         case 'ungroup': {
-          if (layer && layer.type === 'group') { e.preventDefault(); ungroupLayer(layer.id) }
+          e.preventDefault()
+          if (layer && (layer.type === 'group' || (layer.type === 'frame' && layer.children?.length))) ungroupLayer(layer.id)
           return
         }
         /* plan 59 4.3: Figma's Shift+A, the selection wrapped in an auto layout frame (a frame or a group alone turns it on, plan 60 4.1) */
@@ -1794,6 +1822,11 @@ export default function CanvasArea() {
           e.preventDefault()
           const [, axis, mode] = shortcut.id.split('-')
           alignSelected(axis, mode)
+          return
+        }
+        case 'distribute-h': case 'distribute-v': {
+          e.preventDefault()
+          if (layerOnlyIds().length >= 3) alignSelected(shortcut.id.endsWith('h') ? 'h' : 'v', 'distribute')
           return
         }
         case 'export':            e.preventDefault(); window.dispatchEvent(new CustomEvent('kol:open-export')); return
@@ -1899,7 +1932,7 @@ export default function CanvasArea() {
           return
         }
         case 'tool-text':    e.preventDefault(); setTool('text');    return
-        case 'tool-frame':   e.preventDefault(); setTool('frame');   return
+        case 'tool-frame':   e.preventDefault(); if (!lyr) setTool('frame');   return
         case 'tool-pen':     e.preventDefault(); setTool('pen');     return
         case 'tool-rect':    e.preventDefault(); setTool('rect');    return
         case 'tool-ellipse': e.preventDefault(); setTool('ellipse'); return
@@ -2036,6 +2069,7 @@ export default function CanvasArea() {
         setGuides={setGuides}
         guidesInteractive={tool === 'select' && !drag}
         panEnabled
+        lock={lockId}
       >
         <ZoomProbe />
         <div

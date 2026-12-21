@@ -4,7 +4,7 @@ import {
   SWEEP_TARGET_OPTIONS, SWEEP_TRAVEL_OPTIONS, useComposeState, useLayerEdit, useRolesVersion, visibleParams,
 } from './engine.js'
 import { ParamList, ParamSelect } from './Params.jsx'
-import { Button, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, Slider, StepList, ToggleSwitch, XYPad } from '@kolkrabbi/kol-component'
+import { Button, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, ControlGroup, ControlSlider, StepList, Switch, XYPad } from '@kolkrabbi/kol-component'
 import RailDropdown from '../phone/RailDropdown.jsx'
 
 /* The labs' own parts (round 4 W7, 7.2), each the package's inspector of the same name carried row for row in
@@ -186,7 +186,7 @@ export function PenroseLayers({ layer, setProp, patch }) {
           const v = Number(layer[`${role}Opacity`] ?? DEFAULT_OPACITY[role])
           return {
             id: role, label, swatch: layer[role] ?? null, shown: v > 0,
-            below: <Slider variant="minimal" readout="value" className="min-w-0 pl-5" min={0} max={5} step={0.1} value={v} aria-label={`${label} opacity`} formatValue={(n) => n.toFixed(1)} onChange={(n) => setProp(`${role}Opacity`, n)} />,
+            below: <ControlGroup className="inline-flex min-w-0 pl-5" readout="text" min={0} max={5} step={0.1} value={v} aria-label={`${label} opacity`} formatValue={(n) => n.toFixed(1)} onChange={(n) => setProp(`${role}Opacity`, n)}><ControlSlider /></ControlGroup>,
           }
         })}
         onToggleShown={(i) => {
@@ -286,7 +286,7 @@ export function SweepStack({ sweeps, onChange }) {
         return (
           <LabeledControlSection variant="editor" key={i} label={shapeLabel(sw.shape ?? 'linear')} end={(
             <>
-              <ToggleSwitch variant="bare" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
+              <Switch variant="bare" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
               <Button iconOnly="x" aria-label="Delete sweep" onClick={() => removeAt(i)}/>
             </>
           )}>

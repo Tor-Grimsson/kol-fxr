@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LabeledControl, LabeledControlSection, MediaTile, ToggleSwitch } from '@kolkrabbi/kol-component'
+import { LabeledControl, LabeledControlSection, MediaTile, Switch } from '@kolkrabbi/kol-component'
 import { inksOf } from './inks.js'
 import { systemHelp, systemMeasures, systemSeeds, systemSpec, tunerAdvancedSpec, tunerDefaults, tunerPresets } from './engine/index.js'
 import RailTweaks from '../editor/ui/RailTweaks.jsx'
@@ -76,6 +76,16 @@ const SYSTEM_PANEL = {
 const TUNER_PANEL = { ...withBoardRows(tunerAdvancedSpec, 'Guides'), reset: { ...tunerAdvancedSpec.reset, editor: 'button', text: 'Reset' }, effect: { ...tunerAdvancedSpec.effect, min: 0, max: 100, step: 1, unit: '%', default: 100 } }
 const SYSTEM_LABELS = labelsOf(SYSTEM_PANEL), TUNER_LABELS = labelsOf(TUNER_PANEL)
 const SIMPLE = ['preset', 'effect', 'read', 'view', 'reset', 'keylines', 'grid', 'comb', ...Object.keys(BOARD_ROWS)]
+/* ON A SHAPE IN PLACE (fxr plan 107 4.1: Tune as a popover over the type lab): only the rows that change the shape
+   handed back. The board's own (Library, Grid, Guides, Show, Color, the view) draw nothing on the letter; nor do, on a
+   letter, Angle (the System's marks only), Read and Ends (a letter is handed in as an outline, they act on a form read
+   as strokes) or Harmonize and Curve drift (every letter's pieces are refused by it; checked on h, o, a and S) */
+const NOT_ON_A_LETTER = ['view', 'angle', 'read', 'ends', 'harmonize', 'curveDrift']
+const sectionKeys = (spec, sections) => Object.keys(spec).filter((k) => sections.includes(spec[k].section) && !NOT_ON_A_LETTER.includes(k))
+const SYSTEM_SHAPE = sectionKeys(SYSTEM_PANEL, ['Randomise', 'Measures', 'Arcs', 'Parts', 'Layout'])
+/* Your own parts (plan 113 W2): the mark's own measures are not its, the grid, the marks shown and the colours are */
+const SYSTEM_RULED = sectionKeys(SYSTEM_PANEL, ['Grid', 'Show', 'Color'])
+const TUNER_SHAPE = sectionKeys(TUNER_PANEL, ['Start here', 'Form', 'Follow the form', 'Ladder', 'Curves', 'Corners'])
 /* the settings as the panel shows them (Show by its name, effect as a percent) and a row's value back as the settings
    keep it. Effect is the one place the panel's value meets the engine's: the panel reads 0 to 100% (his, 2026-11-29,
    as before the port), the settings and the engine keep 0 to 1 (./tune.js EFFECT_SCALE) */
@@ -126,27 +136,28 @@ export function SystemRolls({ values, onPick }) {
 }
 
 /* `rolls`: the 24 rolls under the settings (the Tuner screen shows them in its left rail instead) */
-export function SystemPanel({ values, onChange, onLibrary, onReset, rolls = true }) {
+export function SystemPanel({ values, onChange, onLibrary, onReset, rolls = true, shape = false, ruled = false }) {
   return (
     <>
-      <RailTweaks spec={SYSTEM_PANEL} values={shownBoard(systemShown(values))} onChange={(k, x) => (k === 'library' ? onLibrary?.() : k === 'reset' ? onReset?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={SYSTEM_LABELS} />
-      {rolls && <SystemRolls values={values} onPick={(n) => onChange('random', n)} />}
-      <PeekHint />
+      <RailTweaks spec={SYSTEM_PANEL} keys={shape ? SYSTEM_SHAPE : ruled ? SYSTEM_RULED : null} values={shownBoard(systemShown(values))} onChange={(k, x) => (k === 'library' ? onLibrary?.() : k === 'reset' ? onReset?.() : onChange(k, keptBoard(k, x)))} help={systemHelp} labels={SYSTEM_LABELS} />
+      {rolls && !shape && <SystemRolls values={values} onPick={(n) => onChange('random', n)} />}
+      {!shape && <PeekHint />}
     </>
   )
 }
 
-export function TunerPanel({ values, onChange, onReset, advanced, onAdvanced }) {
+export function TunerPanel({ values, onChange, onReset, advanced, onAdvanced, shape = false }) {
+  const keys = shape ? TUNER_SHAPE.filter((k) => advanced || SIMPLE.includes(k)) : advanced ? null : SIMPLE
   return (
     <>
-      <RailTweaks spec={TUNER_PANEL} keys={advanced ? null : SIMPLE} values={shownBoard(advanced ? shownTuner(values) : values)} labels={TUNER_LABELS}
+      <RailTweaks spec={TUNER_PANEL} keys={keys} values={shownBoard(advanced ? shownTuner(values) : values)} labels={TUNER_LABELS}
         onChange={(k, x) => (k === 'reset' ? onReset() : onChange(k, keptBoard(k, x)))} />
       <LabeledControlSection variant="editor">
         <LabeledControl horizontal label="Advanced">
-          <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label="Advanced" checked={!!advanced} onChange={onAdvanced} /></span>
+          <span className="flex flex-1 justify-end"><Switch variant="bare" aria-label="Advanced" checked={!!advanced} onChange={onAdvanced} /></span>
         </LabeledControl>
       </LabeledControlSection>
-      <PeekHint />
+      {!shape && <PeekHint />}
     </>
   )
 }

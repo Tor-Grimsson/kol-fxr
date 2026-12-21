@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 import { grid, keylines, systemDrag } from './engine/index.js'
 import { boardView, isSentence } from './tune.js'
+import { isRuled } from './engine/rules.js'
+import { SYSTEM_HANDLES, spread } from './handles.js'
+import { ReadableHandle, RulesLayer, glided } from './Rules.jsx'
 
 /* THE TUNER'S BOARD, DRAWN BY FXR (plan 73 3.1, 2026-11-29), in place of kol-component's LogoSystem and LogoTuner. One
    board for both: System in Generate, the Tuner in Modify, from fxr's engine (./engine/, its lines handed by kind in
@@ -60,6 +63,18 @@ function placeNumbers(dims, units, formD, fillRule, handles, k, hw, hh) {
   }
   const clear = (b) => !onForm(b) && !taken.some((h) => hit(b, h)) && b[0] > -hw && b[2] < hw && b[1] > -hh && b[3] < hh
   const p = PAD / k
+  /* the measured brackets' lines are taken too (plan 114 2.3): a number set clear of the form must not sit on one */
+  for (const d of dims) if (d.x1 != null && d.x2 != null) taken.push([Math.min(d.x1, d.x2) - 6 / k, Math.min(d.y1, d.y2) - 6 / k, Math.max(d.x1, d.x2) + 6 / k, Math.max(d.y1, d.y2) + 6 / k])
+  /* and their own numbers, where KOL's ConstructionDimension sets them: beside an upright bracket's middle, under or
+     over a level one's */
+  for (const d of dims) {
+    if (d.x1 == null || d.x2 == null || d.n == null || d.d != null) continue
+    const up = Math.abs(d.y2 - d.y1) >= Math.abs(d.x2 - d.x1), side = d.side ?? 1, w = String(d.n).length * ADV / k
+    const mx = (d.x1 + d.x2) / 2 + (up ? side * 6 / k : 0), my = (d.y1 + d.y2) / 2 + (up ? 0 : side * 6 / k)
+    taken.push(up
+      ? [side > 0 ? mx - p : mx - w - p, my - 9 / k - p, side > 0 ? mx + w + p : mx + p, my + 9 / k + p]
+      : [mx - w / 2 - p, side > 0 ? my - p : my - 18 / k - p, mx + w / 2 + p, side > 0 ? my + 18 / k + p : my + p])
+  }
   /* the box of a text set at x (its anchor) on baseline y */
   const boxOf = (n, x, y, anchor) => {
     const w = String(n).length * ADV / k, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
@@ -97,7 +112,12 @@ function placeNumbers(dims, units, formD, fillRule, handles, k, hw, hh) {
 
 const OUTLINE = { fill: 'var(--kol-construction-ground)', stroke: 'var(--kol-construction-form)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke', paintOrder: 'stroke' }
 
-export default function Board({ s, solid = false, onDrag, onDragReset, onFile }) {
+/* a System measure's value, for its handle's name */
+const systemValue = (v, key) => { const m = v.measures; if (!m || m[key] == null) return ''; return key === 'angle' ? `${m[key]}°` : String(m[key]) }
+
+export default function Board({ s: given, store, solid = false, onDrag, onDragReset, onFile }) {
+  /* a Lock's glide draws the parts between where they were and where they lock (plan 113 2.2) */
+  const s = glided(given)
   const svg = useRef(null), dragging = useRef(null)
   const modify = s.tab === 'modify', p = modify ? s.mod : s.gen, peek = !!s.peek
   const [box, setBox] = useState({ w: 0, h: 0 })
@@ -154,8 +174,12 @@ export default function Board({ s, solid = false, onDrag, onDragReset, onFile })
   /* anchors once each, on the board */
   const seen = []
   const handleOn = !modify && !formOnly && on(p.handles, true)
+  /* plan 113 2.5: the System's handles set apart at 20px on screen, each marked by its kind and named on hover */
+  const sysHandles = handleOn ? spread(v.handlePts.map((h) => ({ k: h.k, p: h.p, axis: SYSTEM_HANDLES[h.k]?.axis, kind: SYSTEM_HANDLES[h.k]?.kind ?? 'place', label: `${SYSTEM_HANDLES[h.k]?.name ?? h.k} ${systemValue(v, h.k)}` })), k) : []
+  const [hover, setHover] = useState(null)
+  const ruledOn = !modify && !formOnly && isRuled(p) && store
   const [dimsAt, unitsAt] = placeNumbers(dims, units, v.d, v.fillRule || (modify ? 'evenodd' : 'nonzero'),
-    handleOn ? v.handlePts.map((h) => [h.p[0] - 9, h.p[1] - 9, h.p[0] + 9, h.p[1] + 9]) : [], k, hw, hh)
+    handleOn ? sysHandles.map((h) => [h.at[0] - 9, h.at[1] - 9, h.at[0] + 9, h.at[1] + 9]) : [], k, hw, hh)
   for (const a of anchors) if (Math.abs(a[0]) <= hw && Math.abs(a[1]) <= hh && !seen.some((b) => near(a[0], b[0]) && near(a[1], b[1]))) seen.push(a)
 
   const at = (e) => { const pt = svg.current.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.current.getScreenCTM().inverse()); return [q.x - W / 2, q.y - H / 2] }
@@ -180,12 +204,12 @@ export default function Board({ s, solid = false, onDrag, onDragReset, onFile })
           {show('guide') && guides.map((d, i) => <Guide key={`c${i}`} d={d} style={mark} />)}
           {show('anchor') && seen.map(([x, y], i) => <Anchor key={`a${i}`} x={x} y={y} style={mark} />)}
           {show('dimension') && dimsAt.map((d, i) => <Dimension key={`d${i}`} {...d} style={mark} />)}
-          {handleOn && v.handlePts.map((h) => (
-            <circle key={h.k} data-mark="handle" data-handle={h.k} cx={h.p[0]} cy={h.p[1]} r="9"
-              className="cursor-grab fill-accent-primary stroke-(--kol-accent-on-primary)"
+          {handleOn && sysHandles.map((h) => (
+            <ReadableHandle key={h.k} h={h} k={k} hovered={hover === h.k} onHover={setHover} data-mark="handle"
               onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); dragging.current = h.k; e.currentTarget.setPointerCapture(e.pointerId) }}
               onPointerMove={move} onPointerUp={() => { dragging.current = null }} onDoubleClick={(e) => { e.preventDefault(); dragging.current = null; onDragReset?.(h.k) }} />
           ))}
+          {ruledOn && <RulesLayer s={s} store={store} B={v.box || 480} k={k} at={at} />}
         </g>
       </ConstructionScale>
     </svg>

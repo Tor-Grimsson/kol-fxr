@@ -25,7 +25,7 @@ sources:
   - src/editor/files/useFileVerbs.js
   - src/typelab/canvas/Canvas.jsx
   - src/typelab/TypeScreen.jsx
-  - src/tune/TunerScreen.jsx
+  - src/editor/pages/TuneOpen.jsx
   - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx
   - src/monitor/rack/RackViewport.jsx
   - src-tauri/tauri.conf.json

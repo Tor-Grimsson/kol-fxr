@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { getAppSettings, setAppSetting } from '../lib/appSettings'
-import { LabeledControl, SettingsRow } from '@kolkrabbi/kol-component'
+import { LabeledControl } from '@kolkrabbi/kol-component'
+import { SettingsRow } from '../controls.jsx'
 import { NumberField } from '../compose/inspectors/NumberField'
 import { mulberry32, randomSeed, randomizeSchema, mergeRoll } from '../lib/rng'
 import { pack } from '../packs'
@@ -198,7 +199,7 @@ export function SeedField({ seed, inline = true }) {
   const cs = useControlSize()
   const field = (
       <NumberField
-        variant="filled" size={cs} chars={10}
+        variant="primary" size={cs} chars={10}
         value={seed.value}
         onCommit={(raw) => {
           const n = Math.floor(Number(raw))

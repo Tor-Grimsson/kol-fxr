@@ -38,6 +38,7 @@ import { EFFECTS_FX } from './fxEffects.js'
 import { SLICER_FX } from './fxSlicer.js'
 import { GL_FILTERS } from './gl/catalog.js'
 import { PIXI_FILTERS } from './pixi/defs.js'
+import { FX_GPU } from './fxGpu.js'
 
 export const FILTERS = [
   glass, scanline, dither,
@@ -50,6 +51,8 @@ export const FILTERS = [
   /* HALFTONE trio — labs radar Dither/ASCII (+ shared sweep rig, sweeps.js)
      and optic Bitmap (photo-luma halftone field) */
   ascii, halftoneDither, bitmap,
+  /* FX's own GPU effects on FX's engine (plan 110 6.2): Dither, ASCII, Dots */
+  ...FX_GPU,
   /* the growing line (plan 43 § 4.2) — one loop filling the photo; also a generator, Flow › Growth */
   growth,
   /* the image slicer (plan 37 § 6.6) — the zoom-wave grid and the two-ink riso screens */

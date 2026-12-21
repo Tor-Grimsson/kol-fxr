@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-11-29
-description: How a slider is bound: the three shapes a value takes, the bind dot and its 17-row menu, the 33 registered sources (30 offered), typing a number or a formula into the value box, the Modulate and Inputs rows, and the audio, MIDI and gamepad backends.
+description: How a slider is bound: the three shapes a value takes, the bind dot and its 17-row menu, the 39 registered sources (36 offered), typing a number or a formula into the value box, the Modulate and Inputs rows, and the audio, MIDI and gamepad backends.
 tags:
   - project/kol-fxr
   - editor/params
@@ -34,6 +34,7 @@ sources:
   - src/editor/shell/windows/WindowSettings.jsx
   - src/editor/state/keymap.js
 related:
+  - "[[../21-fx/01-the-screen|The FX screen]]"
   - "[[INDEX|parameters and binding]]"
   - "[[01-schema-and-controls|schema and controls]]"
   - "[[03-response-and-expression|response and expression]]"
@@ -78,7 +79,7 @@ A `color` row has no dot. Every `range` row has one.
 
 ### The menu
 
-Clicking the dot opens a menu 220 wide of 17 rows. It only picks; shaping is on the Modulation card ([[03-response-and-expression|response and expression]]). The tooltip says Modulate, or Modulated and the source once bound.
+Clicking the dot opens a menu 220 wide of 23 rows. It only picks; shaping is on the Modulation card ([[03-response-and-expression|response and expression]]). The tooltip says Modulate, or Modulated and the source once bound.
 
 | Row | Does |
 |---|---|
@@ -103,6 +104,12 @@ The source registry holds every source. A source is a function from the frame's 
 | `lfo-sine` | LFO, sine | A sine over the loop. Rate (cycles per loop) and Phase come from the binding | no |
 | `lfo-triangle` | LFO, triangle | A triangle wave | no |
 | `lfo-square` | LFO, square | A square wave | no |
+| `lfo-saw` | LFO, saw | Falls from 1 to 0 each cycle (Monitor's saw) | no |
+| `lfo-ramp` | LFO, ramp | Rises from 0 to 1 each cycle | no |
+| `lfo-hold` | LFO, sample and hold | A new seeded random each cycle, held | no |
+| `dice` | Dice | One seeded roll per letter of Generate's sheet (`ctx.index`, `ctx.seed`); a layer rolls on its id. `salt` keeps two bound settings apart, `roll` rolls them all again | no |
+| `noise` | Noise | Smooth noise across the letters (`scale`) and over time (`speed`, per second) | no |
+| `image` | Image | The luma of a picture (`transform.image`) under the letter's place on the sheet (`ctx.place`); a layer reads the picture's middle. With no picture of its own it reads the screen's (`ctx.picture`: FX's source light). Mid grey until it has loaded | no |
 | `expr` | Expression | A formula over loop seconds ([[03-response-and-expression\|response and expression]]) | yes |
 | `audio-level` | Audio, level | Overall loudness of the audio input | yes |
 | `audio-bass` | Audio, bass | The lowest 4 percent of the spectrum | yes |
@@ -129,7 +136,9 @@ The source registry holds every source. A source is a function from the frame's 
 | `padX` | (hidden) | Old alias of the left stick X | yes |
 | `padY` | (hidden) | Old alias of the left stick Y | yes |
 
-Count: 5 (time and pointer) + 3 (LFO) + 1 (Expression) + 4 (Audio) + 1 (MIDI) + 16 (pad) = 30 offered, plus 3 hidden aliases = 33. The pad rows are reached through Joystick on the dot's menu; the menu itself shows 14 + Joystick.
+Count: 5 (time and pointer) + 6 (LFO) + 3 (Dice, Noise, Image) + 1 (Expression) + 4 (Audio) + 1 (MIDI) + 16 (pad) = 36 offered, plus 3 hidden aliases = 39. The pad rows are reached through Joystick on the dot's menu; the menu itself shows 20 + Joystick.
+
+An LFO's cycle is its Rate (cycles per loop) or, with Sync on, `beats` beats at `bpm` in seconds of the host's clock (`ctx.seconds`, else the loop in the transport's seconds): 120 BPM and one beat is half a second.
 
 **Live** sources change without the clock or the mouse moving. While one is bound and active, the transport keeps notifying every frame even if paused, so a bound slider follows the input without pressing play.
 

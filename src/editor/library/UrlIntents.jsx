@@ -6,6 +6,8 @@ import { useComposeFile } from '../compose/useComposeFile'
 import { getMorph, resetMorph } from '../morph/morphStore'
 import { transport } from '../params/transport'
 import { keepDoc, keepView, keptDoc, tabsNow, viewOf } from '../tabs/tabs.js'
+import { takePlace } from '../files/place.js'
+import { saveClip } from '../lib/clipStore.js'
 
 /**
  * UrlIntents — what a chrome does with `?open=<id>` and `?new=…` on mount (plans 08 + 09). Once;
@@ -45,7 +47,7 @@ export function urlIntent() {
 }
 
 export default function UrlIntents() {
-  const { loadPreset, clearLayers, layers, selectedIds, selectMany, currentPresetName } = useComposeState()
+  const { loadPreset, clearLayers, layers, selectedIds, selectMany, currentPresetName, addLayer } = useComposeState()
   const { setThumb } = useGeneratorLibrary()
   /* the freshest capture — the one from this render would see the frame BEFORE the file loaded */
   const fileRef = useRef(null)
@@ -93,6 +95,13 @@ export default function UrlIntents() {
           loadPreset(item)
           pending.current = viewOf()?.selection?.length ? viewOf().selection : null
           ready.current = true
+          /* a layer FX placed here (plan 110 6.3): added once the file is in, a clip's bytes kept as a dropped clip's */
+          const place = takePlace(open)
+          if (place) setTimeout(() => {
+            pending.current = null
+            const id = addLayer(place[0], place[1])
+            if (place[1].srcType === 'video' && /^blob:/.test(place[1].src ?? '')) fetch(place[1].src).then((r) => r.blob()).then((b) => saveClip(id, b)).catch(() => {})
+          }, 0)
           /* the morph's length is the transport's (plan 14 § 4 — the rail has no Length of its own) */
           if ((kept || item.mode === 'morph') && item.morph?.seconds > 0) transport.setLoopSeconds(item.morph.seconds) /* NOTHING AUTO-STARTS (plan 49 10.1, user 2026-10-31: "NEVER AUTO START, just start on play") */
           /* a shipped file's cover is drawn on demand (FileCover) — never a data URL in the user's quota */
@@ -112,6 +121,6 @@ export default function UrlIntents() {
       url.searchParams.delete('open'); url.searchParams.delete('new')
       window.history.replaceState(window.history.state, '', url.pathname + (url.search || '') + url.hash)
     }, 0)
-  }, [loadPreset, clearLayers, setThumb])
+  }, [loadPreset, clearLayers, setThumb, addLayer])
   return null
 }

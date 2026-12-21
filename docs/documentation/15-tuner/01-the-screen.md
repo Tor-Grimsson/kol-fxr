@@ -1,95 +1,96 @@
 ---
-title: The Tuner screen
+title: Where the tools open
 type: reference
 status: active
-updated: 2026-12-17
-verified: 2026-11-29
-description: "The Tuner's place in the app: its route, its two rails, the board, the form's menu, the keys, and how a form is saved."
+updated: 2026-12-21
+verified: 2026-12-21
+description: "Where Generate and Tune open in the Editor: the entries, the left and right Rails, the title menu, Move and its transport, the keys, Done and Cancel."
 tags:
   - project/kol-fxr
   - domain/generative
 aliases:
   - tuner-screen
+  - generate-and-tune-entries
 sources:
-  - src/editor/pages/Tuner.jsx
-  - src/tune/TunerScreen.jsx
   - src/tune/TuneMode.jsx
+  - src/editor/shell/tune/TuneMode.jsx
+  - src/editor/shell/tune/forms.js
+  - src/tune/MoveStage.jsx
   - src/tune/tune.js
-  - src/App.jsx
-  - src/editor/KolboxView.jsx
+  - src/lyr/newForm.js
+  - src/editor/ui/MenuMain.jsx
+  - src/editor/shell/MenuBar.jsx
+  - src/editor/shell/Properties.jsx
+  - src/editor/pages/Home.jsx
+  - src/editor/pages/TuneOpen.jsx
 related:
-  - "[[INDEX|Tuner]]"
+  - "[[INDEX|Generate and Tune]]"
   - "[[02-system|System]]"
   - "[[03-the-tuner|The Tuner's settings]]"
   - "[[04-the-board|The board]]"
   - "[[05-sources-and-library|Sources and the library]]"
-  - "[[06-export|Export frame]]"
+  - "[[06-export|Export]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
   - "[[09-the-engine|The Tuner's engine]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
+  - "[[../04-editor/10-lyr-files|LYR files]]"
 ---
 
-# The Tuner screen
+# Where the tools open
 
-The Tuner is one of the app's twelve screens: the screen named Tuner in the main menu's Chromes row (the bezier icon). It holds one form at a time and has two tools on one board: **Generate** (System) and **Modify** (the Tuner). The screen is loaded when you first open it, not with the app.
+Purpose: where Generate and Tune start, and what the Editor shows while one is open. The Tuner screen (`#/tune`) is retired: its code is in `_local/retired/135-tuner-screen/`. The two tools now open on a layer in the Editor, and the board, the settings and the engine are the same ones the screen had.
 
-![[tuner-generate-screen.png]]
-*The Tuner in Generate: the 24 rolls in the left rail, the board, the System panel in the right rail.*
+## Entries
 
-## Where it opens
+| From | Row | Does |
+|---|---|---|
+| Home, Create | New from Generate, New from Tune | Makes an LYR file with one form layer and opens the Editor with the tool on it |
+| Labs, File menu | New from Generate, New from Tune | The same |
+| Main menu, Chromes row | New from Generate, New from Tune | The same (they stand where the Tuner entry stood) |
+| Editor, File menu | New from Generate, New from Tune | Adds a form layer to the open frame and opens the tool on it |
+| Editor, Effects, plus | Generate, then Form | Adds a form layer and opens Generate on it |
+| Editor, Effects, plus | Tune | Opens Tune on the selected shape (greyed unless a shape can be tuned) |
+| A Tune row in Effects | Click | Opens the tool again on the row's mode and settings |
 
-| Address | Opens |
+New from Tune asks for a picture or an SVG first, and does nothing if you cancel. Generate's left Rail lists the rule sets you kept under Yours ([[10-generate-from-criteria|Generate from criteria]]). A form made by any entry above is a layer with a Tune row, so the file keeps its settings and reopens the tool on them ([[07-the-tune-effect|the Tune effect]]).
+
+## The title
+
+In the right Rail the title reads **Generate** or **Tune**, with Cancel and Done. There is no tab between them: a form is one or the other, and the title menu hands Generate's form to Tune.
+
+| Title menu row | Does |
 |---|---|
-| `#/tune` | a new form, not a file yet |
-| `#/tune/<id>` | the form with that id: one of your files, one of the 24 examples, or a form the Editor just handed over (Open in Tuner) |
+| From a saved form… | Lists the library's saved tune forms; a pick loads its mode, settings and amount. Greyed when there are none |
+| Open in Tune | Generate only. Hands Generate's form, united to its outline, to Tune as its source, and the tool becomes Tune |
+| Export animation… | Generate only. The moving form as an MP4 or a GIF; on once Move's To roll is set ([[06-export|export]]) |
 
-An unknown id opens a new form. A new form becomes a file on its first change, and the address then names it.
+## The Rails
 
-## The parts
+While a tool is open the Editor's layout changes. The Tools dock hides, and the left Rail shows the tool's own list in place of Layers.
 
-| Part | What it holds |
+| Part | Holds |
 |---|---|
-| Left rail, header | The form's name with its menu (a split button), the saved line, a button that hides the rail |
-| Left rail, Generate | "Systems, 24 rolls": 24 small drawings of System, one per roll; a pick sets `random` |
-| Left rail, Modify | Source: the file the form is read from, with Replace… (the upload button); From the library… |
-| Board | The form and its construction on a light sheet, on the dark stage ([[04-the-board|the board]]) |
-| Transport, Generate | At the board's foot: Play, To the start, Stop, Loop and the length, for the form that moves (below) |
-| Right rail, top | The account, Preview (the play button: the form's SVG in a new browser tab), Export; under them the two tabs, Generate and Modify |
-| Right rail, panel | The settings of the tab ([[02-system|System]], [[03-the-tuner|the Tuner]]), then the Readout at the foot |
+| Left Rail, Generate with the mark | The 24 rolls of System ([[02-system|System]]) |
+| Left Rail, Generate with Your own parts | Yours (kept rule sets, with a plus to keep one) and the rolls rolled from the criteria ([[10-generate-from-criteria|Generate from criteria]]) |
+| Left Rail, Tune | Source: the file or mark the form is read from (its name, a click replaces it; "The layer's outline" when a shape is the source), and From the library… ([[05-sources-and-library|sources]]) |
+| Canvas | The board over the frame ([[04-the-board|the board]]) |
+| Canvas foot, Generate | The transport for Move |
+| Right Rail | Title, Cancel and Done; the settings of the tool ([[02-system|System]], [[03-the-tuner|Tune's settings]]); at the foot the Readout in Tune and Move in Generate |
 
-The Modify tab names the tool (the Tuner); the screen is also called the Tuner. The effect on a shape keeps the word Tune ([[07-the-tune-effect|the Tune effect]]).
-
-## The form's menu
-
-The split button in the left rail's header, and File under the wave mark, hold the same rows.
-
-| Row | Does |
-|---|---|
-| New form | Opens an empty Generate form, named `Untitled <n>`; the one on screen is saved first if it changed |
-| Rename… | Asks for a name |
-| Duplicate | A copy named `<name> copy`, opened at once |
-| Open file… | Picks an SVG or an image and opens it as a new form in Modify |
-| Export… | The export frame ([[06-export|export]]) |
-| Export animation… | The moving form as an MP4 or a GIF; on once a roll to go to is set ([[06-export|export]]) |
-| Use in a new design | Opens a new design in the Editor with the form in its export frame, as a path to edit |
-| Version history… | The form's versions (on once it is a file); Restore puts one back and writes it |
-| Back to library | Goes to `#/library` |
-
-The wave mark's View menu holds Generate, Modify, Shape alone (H), Left rail (`[`) and Right rail (`]`). Cmd+K lists five commands of the screen: Generate, Modify, Export…, Open file…, New form.
-
-## A form that moves
+## Move
 
 In Generate the form goes to another roll and back. It stands still until Play.
 
 | Control | Where | Does |
 |---|---|---|
-| To roll | Move, the last section of the right rail | The roll it goes to, 1 to 999; 0 leaves it still |
+| To roll | Move, in the right Rail | The roll it goes to, 1 to 999; 0 leaves it still |
 | Seconds | Move, and the transport's length | There and back, 1 to 20; 4 at first |
-| Play | The transport | Runs it, the form alone on the board's sheet. With no roll set it takes the next one |
+| Play | The transport at the canvas foot | Runs it, the form alone on the board |
 | Stop | The transport | The board and its handles again |
 | Loop | The transport | Off, it goes there and back once |
 
-The circles and the bars themselves move, so every moment between is circles and bars too. How the bands join and whether the picture is inverted are the form's own all the way. The three settings are kept in the file and undone like any other.
+The circles and bars themselves move, so every moment between is circles and bars too. The three settings are kept on the Tune row and undone like any other.
 
 ## Keys
 
@@ -97,44 +98,43 @@ The circles and the bars themselves move, so every moment between is circles and
 |---|---|
 | H | Shows the form alone and back again |
 | Space, held | Shows the form alone, filled, while held |
-| `[` and `]` | Hide or show the left and the right rail |
-| Cmd+S | Saves the form now |
-| Cmd+Z, Shift+Cmd+Z | Undo the last change of settings, and redo it |
-| S | Opens the shortcuts sheet, which has a Tuner heading listing H, `[`, `]`, Cmd+S, Cmd+Z and Shift+Cmd+Z |
+| L | Generate with Your own parts: Lock, or Unlock when locked ([[10-generate-from-criteria|Generate from criteria]]) |
+| ⌥⌘, | The locks window, once the parts are locked |
+| ⌘Z, ⇧⌘Z | Undo the last change of settings, and redo it |
+| Escape | Puts down an armed part tool first; then cancels the tool and writes nothing |
 
-Every key but Cmd+S stands down while a field, a menu or a dialog has focus. Space is also left alone while a menu or an overlay is open.
+Every key stands down while a field, a menu or a dialog has focus. While the tool is open the Editor's own keys (tools, Delete) stand down except inside the right Rail. L here is the tool's own: the Editor's layer lock is ⇧⌘L and is untouched.
 
-## Saved as you go
+## Done and Cancel
 
-There is no Done and no Cancel on this screen. A form is a library file of kind `tune` ([[08-files|the file]]) and is written to its file one second after the last change (a moved setting, a picture read in, a rename). Cmd+S writes at once. The left rail's saved line reads "Not saved yet" until the first write, then "Saved <time ago>", or "Not saved" if the write failed. Switching to another form (New form, Duplicate, Open file…) saves the one on screen first if it changed.
+| | Does |
+|---|---|
+| Done | Writes the layer's Tune row: amount, mode, settings, the Tune source and the form as geometry fitted to the layer's box. One undo step. A form that cannot be drawn keeps the tool open |
+| Cancel, or Escape | Leaves with nothing written |
+
+Nothing is written while the tool is open, and the tool saves nothing of its own: the file saves as the Editor's file does. In an LYR file the form is drawn at amount 100, because a form layer has no outline of its own to morph from.
 
 ## Undo and Reset
 
 | What | Rule |
 |---|---|
-| Cmd+Z | Steps back through the settings of both tabs. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. Shift+Cmd+Z steps forward again, until a new change is made |
-| Reset | A button in Modify's first section (Start here) and at the foot of Generate's Randomise section. Puts every setting of the tab on screen back to its start, as one undo step |
+| ⌘Z | Steps back through the settings of the open tool. Changes less than 0.6 seconds apart are one step (a slider or a handle being dragged). The last 100 steps are kept. ⇧⌘Z steps forward again, until a new change is made |
+| Reset | A button in Tune's first section (Start here) and at the foot of System's Randomise section. Puts every setting of the tool back to its start, as one undo step |
 
-What is a setting: everything in the panels. The form's name, its source file and the reference image are not undone.
+The source file and the reference image are not undone.
+
+## The old addresses
+
+`#/tune/<id>` converts that old tune file to an LYR file in place and opens it. `#/tune` lands on Home's LYR place (`#/home?place=lyr`). See [[08-files|files]].
 
 ## Build notes
 
 | File | What it holds |
 |---|---|
-| `src/editor/pages/Tuner.jsx` | The page box: loads the screen lazily |
-| `src/tune/TunerScreen.jsx` | The screen: address, menus, keys, autosave, export and library windows; its frame is KOL's `TunerScreenChrome` |
-| `src/tune/TuneMode.jsx` | `TuneBoard` (the stage), `TunePanels` (the panels and the Readout), and the Editor's `TuneStage` and `TuneRail` |
+| `src/tune/TuneMode.jsx` | `TuneStage` (the board and its keys), `TuneRail` (title, Cancel, Done, panels, Move), `TuneLeft` (the left Rail), `handToTune` |
+| `src/editor/shell/tune/TuneMode.jsx` | The Editor's feed: `openTune`, `openInTuner` (Open as LYR file), Done writing the Tune row |
+| `src/editor/shell/tune/forms.js` | `addForm` (a form layer in the open frame), the intent a new file carries (`kol.formIntent` in session storage) |
+| `src/lyr/newForm.js` | `newFormFile`: New from Generate and New from Tune outside the Editor |
 | `src/tune/MoveStage.jsx` | The transport, the moving form over the board, the Move section |
-| `src/tune/move.js` | `partsOf`, `movesOf`, `between`, `swing`, `partsSvg`, `moveClip`: the move, drawn as SVG circles cut with masks |
-| `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result of a visit, the effect scale stamp |
-| `src/tune/TunePanel.jsx` | System's and the Tuner's panels, the starts, the 24 rolls |
-| `src/editor/KolboxView.jsx` | The Tuner entry in `SPACES` and the page table |
-
-### Where the pieces are
-
-| Part | Where |
-|---|---|
-| Route `#/tune` | `PAGES` in `src/App.jsx`, `src/editor/pages/Tuner.jsx` |
-| Route `#/tune/<id>`, example ids `ship:tune:<n>` | `openForm()` in `src/tune/TunerScreen.jsx` |
-| Cmd+Z, Shift+Cmd+Z | `createTuneStore` in `src/tune/tune.js` |
-| Reset | `reset` in `src/tune/tune.js`, `TunerPanel` and `SystemPanel` in `src/tune/TunePanel.jsx` |
+| `src/tune/tune.js` | The visit's store: open, set, undo, reset, the result, the effect scale stamp |
+| `src/editor/pages/TuneOpen.jsx` | `#/tune` and `#/tune/<id>` |

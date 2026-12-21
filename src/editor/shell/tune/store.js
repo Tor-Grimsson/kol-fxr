@@ -6,3 +6,6 @@ import { createTuneStore } from '../../../tune/tune.js'
 export const tune = createTuneStore()
 export const getTune = tune.get
 export const useTune = tune.use
+
+/* the checks read the visit (development builds only) */
+if (import.meta.env.DEV) window.__kolboxTune = tune

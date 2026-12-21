@@ -60,7 +60,7 @@ export default function ToolDockEditor() {
 
   return (
     <>
-      <ToolRail variant="dock" tools={[...tools, ...actions]} value={current} onChange={setTool} onVariants={(t, el) => setVariants({ t, el })} variantsOpen={variants?.t.id} />
+      <ToolRail tools={[...tools, ...actions]} value={current} onChange={setTool} onVariants={(t, el) => setVariants({ t, el })} variantsOpen={variants?.t.id} />
       <Menu
         aria-label="Tool variants"
         anchor={variants?.el}

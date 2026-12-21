@@ -16,7 +16,8 @@ import { ROLLS_TAB, setPhoneRoll, usePhone } from '../phone/phone.js'
 import { TouchRows } from '../phone/PhoneParts.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { computePresetRoll } from '../params/rolls.jsx'
-import { Button, ButtonGroup, DropdownStepper, LabeledControl, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle } from '@kolkrabbi/kol-component'
+import DropdownStepper from '../ui/DropdownStepper.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
 /* The generator's settings (the package's GenerativeSurface, LoopPicker and LoopFields), as
@@ -246,10 +247,10 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
             /* the real LoopFields' Rolls: one label, the chips wrapping in a row after it; stacked, as Palette, so the
                chips get the rail's width and wrap as the real one's do (two, then one), not one per line */
             <LabeledControl label="Rolls">
-              <ButtonGroup layout="wrap">
+              <ButtonGroup wrap>
                 {colorParams.map((p) => (
                   /* on (rolls) lit, off (held) ghost: the real one's dark and light */
-                  <Button key={p.key} variant="ghost" pressed={!keep.has(p.key)} aria-pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onClick={() => toggleKeep(p.key)}>{p.label}</Button>
+                  <Toggle key={p.key} variant="ghost" pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onChange={() => toggleKeep(p.key)}>{p.label}</Toggle>
                 ))}
               </ButtonGroup>
             </LabeledControl>
@@ -270,7 +271,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
             <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
           )}
-          <ButtonGroup layout="wrap">
+          <ButtonGroup wrap>
             {[['type', 'Type'], ['category', 'Category'], ['preset', 'Preset']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => (
               <Button key={lvl} variant="secondary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
                 const s = seed.take()
@@ -317,7 +318,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
         {/* the oscilloscope's view: Fit snaps min and max to the curve, Reset puts the View section back */}
         {layer.loopId === 'math-expression' && (
           <LabeledControlSection variant="editor">
-            <ButtonGroup layout="grid">
+            <ButtonGroup columns={2}>
               <Button variant="secondary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
               <Button variant="secondary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
             </ButtonGroup>

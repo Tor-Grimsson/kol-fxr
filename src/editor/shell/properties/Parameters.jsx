@@ -11,7 +11,7 @@ import KineticBody from '../../labs/Kinetic.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import { ParamList } from '../../labs/Params.jsx'
 import PatternSurface from './Pattern.jsx'
-import { Button, Dropdown, FieldPair, LabeledControl, LabeledControlSection, Slider, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, FieldPair, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, TabsRow } from '@kolkrabbi/kol-component'
 
 /* The selected layer's Parameters (the real ParametersPanel, round 3, 2.1) and the type's own inspector panes (the real
    LayerInspector's Image, Path, Parameters and Group). For the layers that keep tabs (paramTabs) the rail's tabs are the
@@ -168,7 +168,7 @@ function TextActions({ layer }) {
     <LabeledControlSection variant="editor">
       {specs.length > 0 && (
         <LabeledControl horizontal label="Apply saved spec">
-          <Dropdown fused={false} ariaLabel="Apply saved spec" className="min-w-0 flex-1" value="" onChange={pick}
+          <MenuDropdown fused={false} ariaLabel="Apply saved spec" className="min-w-0 flex-1" value="" onChange={pick}
             options={[{ value: '', label: '— free-form' }, ...specs.map((t, i) => ({ value: t.id, label: t.text?.slice(0, 24) || `Spec ${i + 1}` }))]} />
         </LabeledControl>
       )}
@@ -196,7 +196,7 @@ function PatternActions({ layer, fill }) {
     <LabeledControlSection variant="editor">
       {patterns.length > 0 && (
         <LabeledControl horizontal label="Apply saved pattern">
-          <Dropdown fused={false} ariaLabel="Apply saved pattern" className="min-w-0 flex-1" value="" onChange={pick}
+          <MenuDropdown fused={false} ariaLabel="Apply saved pattern" className="min-w-0 flex-1" value="" onChange={pick}
             options={[{ value: '', label: '— pick spec' }, ...patterns.map((p, i) => ({ value: p.id, label: `Pattern ${i + 1}` }))]} />
         </LabeledControl>
       )}
@@ -218,31 +218,30 @@ export function MorphSettings({ layer, setProp }) {
     const d = key === 'curveCp1' ? 0.33 : 0.66
     return (
       <LabeledControl horizontal key={label} label={label}>
-        <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d}
-          onChange={(v) => setProp(key, { ...(layer[key] ?? { x: d, y: d }), [axis]: v })} />
+        <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d} onChange={(v) => setProp(key, { ...(layer[key] ?? { x: d, y: d }), [axis]: v })}><ControlSlider /></ControlGroup>
       </LabeledControl>
     )
   }
   return (
     <>
       <LabeledControl horizontal label="Mode">
-        <Dropdown fused={false} ariaLabel="Mode" className="min-w-0 flex-1" value={mode} options={[{ value: 'morph', label: 'Morph' }, { value: 'fade', label: 'Fade' }, { value: 'random', label: 'Random' }]} onChange={(v) => setProp('axisMode', v)} />
+        <MenuDropdown fused={false} ariaLabel="Mode" className="min-w-0 flex-1" value={mode} options={[{ value: 'morph', label: 'Morph' }, { value: 'fade', label: 'Fade' }, { value: 'random', label: 'Random' }]} onChange={(v) => setProp('axisMode', v)} />
       </LabeledControl>
       {(mode === 'morph' || mode === 'fade') && (
         <LabeledControl horizontal label="Weight B">
-          <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))} />
+          <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))}><ControlSlider /></ControlGroup>
         </LabeledControl>
       )}
       {mode === 'morph' && (
         <LabeledControl horizontal label="Curve">
-          <Dropdown fused={false} ariaLabel="Curve" className="min-w-0 flex-1" value={layer.axisCurve ?? 'flat'} options={AXIS_CURVE_OPTIONS} onChange={(v) => setProp('axisCurve', v)} />
+          <MenuDropdown fused={false} ariaLabel="Curve" className="min-w-0 flex-1" value={layer.axisCurve ?? 'flat'} options={AXIS_CURVE_OPTIONS} onChange={(v) => setProp('axisCurve', v)} />
         </LabeledControl>
       )}
       {mode === 'morph' && (layer.axisCurve ?? 'flat') === 'custom' && [cp('P1 X', 'curveCp1', 'x'), cp('P1 Y', 'curveCp1', 'y'), cp('P2 X', 'curveCp2', 'x'), cp('P2 Y', 'curveCp2', 'y')]}
       <LabeledControl horizontal label={mode === 'random' ? 'Seed' : 'Blend'}>
         {isBinding(layer.axisBlend)
           ? <span className="text-help text-oq-64 italic">animated</span>
-          : <Slider variant="minimal" readout="input" className="min-w-0 flex-1" aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)} />}
+          : <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)}><ControlSlider /></ControlGroup>}
       </LabeledControl>
     </>
   )

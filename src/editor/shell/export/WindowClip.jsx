@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Dropdown, Input, LabeledControl, LabeledControlSection, TabsRow, WindowFrame, downloadBlob } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, Input, LabeledControl, LabeledControlSection, TabsRow, WindowFrame, downloadBlob } from '@kolkrabbi/kol-component'
 import { exportClip } from './clip.js'
 
 /* EXPORT A CLIP (plan 105 1.5 and 2.4), one window for Type's animation and the Tuner's moving form. `frame(u, { w, h, ink, ground })`
@@ -56,7 +56,7 @@ export default function WindowClip({ name: named, seconds, loop, frame, size, on
       <LabeledControlSection variant="editor" label="Picture">
         <LabeledControl label="Size"><TabsRow variant="track" choice ariaLabel="Size" className="w-full" tabs={Object.keys(SIZES).map((k) => ({ value: k, label: k }))} value={o.size} onChange={set('size')} /></LabeledControl>
         <LabeledControl label="Colours"><TabsRow variant="track" choice ariaLabel="Colours" className="w-full" tabs={[{ value: 'paper', label: 'Black on white' }, { value: 'ink', label: 'White on black' }]} value={o.colours} onChange={set('colours')} /></LabeledControl>
-        <LabeledControl label="Frames a second"><Dropdown fused={false} className="w-full" ariaLabel="Frames a second" value={String(o.fps)} options={['24', '25', '30'].map((v) => ({ value: v, label: v }))} onChange={(v) => set('fps')(+v)} /></LabeledControl>
+        <LabeledControl label="Frames a second"><MenuDropdown fused={false} className="w-full" ariaLabel="Frames a second" value={String(o.fps)} options={['24', '25', '30'].map((v) => ({ value: v, label: v }))} onChange={(v) => set('fps')(+v)} /></LabeledControl>
       </LabeledControlSection>
     </WindowFrame>
   )

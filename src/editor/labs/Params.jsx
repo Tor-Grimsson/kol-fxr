@@ -3,8 +3,9 @@ import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { Button, ButtonGroup, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, Slider, TabsRow, Textarea, ToggleSwitch, Tooltip } from '@kolkrabbi/kol-component'
+import { Bezier, Button, ButtonGroup, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, ControlGroup, ControlSlider, TabsRow, Textarea, Switch, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
+import { RESPONSES } from '../params/resolve.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
 import { usePhone } from '../phone/phone.js'
 import RailDropdown from '../phone/RailDropdown.jsx'
@@ -21,7 +22,7 @@ const opts = (options) => options.map((o) => (typeof o === 'object' && o !== nul
 /* a select whose options carry numbers hands the number back, not its text */
 /* `action`: the pick adds something and the value goes back to its first row, so there is nothing to step through */
 export function ParamSelect({ value, options, onChange, className = 'min-w-0 flex-1', name, action = false }) {
-  const Part = action ? Dropdown : RailDropdown
+  const Part = action ? MenuDropdown : RailDropdown
   return <Part {...(action ? { fused: false } : { name })} value={String(value)} options={opts(options)} className={className} onChange={(v) => onChange(options.find((o) => String(o?.value ?? o) === v)?.value ?? v)} />
 }
 
@@ -30,7 +31,7 @@ const OFF_ON = [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]
 export function OffOn({ on, onChange, label }) {
   /* a phone draws a switch (plan 102 3.7) */
   const phone = usePhone()
-  if (phone) return <span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={label} checked={!!on} onChange={(v) => onChange(!!v)} /></span>
+  if (phone) return <span className="flex flex-1 justify-end"><Switch variant="bare" aria-label={label} checked={!!on} onChange={(v) => onChange(!!v)} /></span>
   return <TabsRow variant="track" className="w-full" tabs={OFF_ON} value={on ? 'on' : 'off'} onChange={(v) => onChange(v === 'on')} />
 }
 
@@ -50,8 +51,9 @@ export function CommitInput({ value, onCommit, lead, ...rest }) {
 /* The modulation dot (round 4, W5: M), the real BindDot (editor/params/BindDot.jsx) carried: beside a slider while the
    dots are on (M, Settings' Modulation dots) or the value is bound; its menu is Constant, Keyframes, every source but
    the gamepad's, which are one Joystick row, and a pick binds as the real one binds. Hollow, filled once bound. */
-export function BindDot({ param, layer, setProp }) {
-  const dotsOn = useBindDots()
+/* `always` (Generate, plan 109 10.1): the dot shows whatever the app's dot setting says */
+export function BindDot({ param, layer, setProp, always = false }) {
+  const dotsOn = useBindDots() || always
   const value = layer[param.key]
   const bound = isBinding(value)
   if (!dotsOn && !bound) return null
@@ -64,7 +66,7 @@ export function BindDot({ param, layer, setProp }) {
   const pick = (m) => {
     if (m === 'none') setProp(param.key, current())
     else if (m === 'track') { const v = current(); setProp(param.key, { bind: 'track', keys: [{ t: 0, v, easing: 'linear' }, { t: 1, v, easing: 'linear' }] }) }
-    else { getSource(m)?.ensure?.().catch(() => {}); setProp(param.key, { bind: 'mod', source: m, transform: { range: range() } }) }
+    else { getSource(m)?.ensure?.().catch(() => {}); setProp(param.key, { bind: 'mod', source: m, transform: { range: range(), ...(m === 'dice' || m === 'noise' ? { salt: Math.floor(Math.random() * 1e6) } : {}) } }) }
   }
   const srcs = getSources().filter((s) => !s.hidden)
   const firstPad = srcs.find((s) => isGamepadSource(s.id))
@@ -107,7 +109,7 @@ function RangeRow({ param: p, layer, setProp, wide }) {
     <LabeledControl horizontal label={mixedLabel(p.label, mixed)} labelWidth={wide ? 160 : undefined}>
       {bound
         ? <CommitInput value={shown} onCommit={commit} aria-label={p.label} />
-        : <Slider variant="minimal" readout="input" className="min-w-0 flex-1" value={dec ? Number(num.toFixed(dec)) : num} min={p.min} max={p.max} step={p.step ?? 1} aria-label={p.label} onChange={(v) => setProp(p.key, v)} />}
+        : <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} value={dec ? Number(num.toFixed(dec)) : num} min={p.min} max={p.max} step={p.step ?? 1} aria-label={p.label} onChange={(v) => setProp(p.key, v)}><ControlSlider /></ControlGroup>}
       {p.animatable !== false && <BindDot param={p} layer={layer} setProp={setProp} />}
     </LabeledControl>
   )
@@ -137,7 +139,7 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
       const [off, on] = p.labels
       return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><TabsRow variant="track" className="w-full" tabs={[{ value: 'off', label: off }, { value: 'on', label: on }]} value={value ? 'on' : 'off'} onChange={(v) => setProp(p.key, v === 'on')} /></LabeledControl>
     }
-    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><span className="flex flex-1 justify-end"><ToggleSwitch variant="bare" aria-label={p.label} checked={!!value} onChange={(v) => setProp(p.key, v)} /></span></LabeledControl>
+    return <LabeledControl horizontal label={label} labelWidth={wide ? 160 : undefined}><span className="flex flex-1 justify-end"><Switch variant="bare" aria-label={p.label} checked={!!value} onChange={(v) => setProp(p.key, v)} /></span></LabeledControl>
   }
   if (p.type === 'text') {
     /* multi-line: ui/Textarea */
@@ -266,9 +268,9 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
       {!phone && order.filter(bound).map((k) => (
         <FieldPair size="xs"
           key={k}
-          first={<Dropdown fused={false} className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
+          first={<MenuDropdown fused={false} className="min-w-0 flex-1" value={layer[k].source} options={SOURCES} onChange={(v) => (v === 'off' ? unbind(k) : bind(k, v))} />}
           second={(
-            <Dropdown fused={false}
+            <MenuDropdown fused={false}
               className="min-w-0 flex-1"
               value={k}
               options={order.map((x) => ({ value: x, label: byKey.get(x).label + (best.includes(x) ? ' ★' : '') }))}
@@ -306,7 +308,7 @@ export function AboutButton({ about, still = false }) {
 export function RollScopes({ scopes, onRoll, onReset, extra = null }) {
   if (!scopes.length && !extra) return null
   return (
-    <ButtonGroup layout="grid" data-roll-scopes>
+    <ButtonGroup columns={2} data-roll-scopes>
       {scopes.map((s) => (
         <Button key={s.id} variant="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => (e.altKey ? onReset(s) : onRoll(s))}>
           <span className="truncate">{s.label}</span>
@@ -353,7 +355,7 @@ export function ModulationList({ layer, schema, setProp }) {
   )
 }
 
-function ModulationEditor({ layer, param, setProp }) {
+export function ModulationEditor({ layer, param, setProp, grow = false }) {
   const [learning, setLearning] = useState(false)
   const [padLearning, setPadLearning] = useState(false)
   const value = layer[param.key]
@@ -365,7 +367,7 @@ function ModulationEditor({ layer, param, setProp }) {
   const exprStr = tr.expr ?? 'wave(t)'
   const slider = (label, min, max, step, v, key) => (
     <LabeledControl horizontal label={label}>
-      <Slider variant="minimal" readout="input" className="min-w-0 flex-1" min={min} max={max} step={step} value={v} aria-label={label} formatValue={(x) => x.toFixed(2)} onChange={(x) => patchTransform({ [key]: x })} />
+      <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} min={min} max={max} step={step} value={v} aria-label={label} formatValue={(x) => x.toFixed(2)} onChange={(x) => patchTransform({ [key]: x })}><ControlSlider /></ControlGroup>
     </LabeledControl>
   )
   return (
@@ -378,8 +380,24 @@ function ModulationEditor({ layer, param, setProp }) {
       <LabeledControl horizontal label="Invert"><OffOn on={!!tr.invert} onChange={(v) => patchTransform({ invert: v })} /></LabeledControl>
       {slider('Smooth', 0, 0.95, 0.05, tr.smooth ?? 0, 'smooth')}
       {slider('Curve', 0.25, 4, 0.05, tr.curve ?? 1, 'curve')}
-      {source.startsWith('lfo-') && slider('Rate', 0.25, 16, 0.25, tr.rate ?? 1, 'rate')}
+      {source.startsWith('lfo-') && (
+        <LabeledControl horizontal label="Sync">
+          <OffOn on={tr.bpm > 0} onChange={(v) => patchTransform({ bpm: v ? 120 : undefined })} label="Sync to tempo" />
+        </LabeledControl>
+      )}
+      {source.startsWith('lfo-') && tr.bpm > 0 && slider('Tempo', 30, 240, 1, tr.bpm, 'bpm')}
+      {source.startsWith('lfo-') && tr.bpm > 0 && slider('Beats', 0.25, 16, 0.25, tr.beats ?? 1, 'beats')}
+      {source.startsWith('lfo-') && !(tr.bpm > 0) && slider('Rate', 0.25, 16, 0.25, tr.rate ?? 1, 'rate')}
       {source.startsWith('lfo-') && slider('Phase', 0, 1, 0.01, tr.phase ?? 0, 'phase')}
+      {source === 'dice' && (
+        <LabeledControl horizontal label="Roll">
+          <Button variant="secondary" iconLeft="dices" data-roll onClick={() => patchTransform({ roll: (tr.roll ?? 0) + 1 })}>Roll again</Button>
+        </LabeledControl>
+      )}
+      {source === 'noise' && slider('Scale', 0.02, 2, 0.01, tr.scale ?? 0.3, 'scale')}
+      {source === 'noise' && slider('Speed', 0, 4, 0.05, tr.speed ?? 0.5, 'speed')}
+      {source === 'image' && <PicturePick value={tr.image} onChange={(image) => patchTransform({ image })} />}
+      <ResponseCurve points={tr.points} onChange={(points) => patchTransform({ points })} grow={grow} />
       {source === 'expr' && (
         <>
           <LabeledControl horizontal label="Expression">
@@ -409,6 +427,39 @@ function ModulationEditor({ layer, param, setProp }) {
         </LabeledControl>
       )}
     </>
+  )
+}
+
+/* THE DRAWN RESPONSE (plan 109 10.2): KOL's Bezier, from the presets or by hand; the curve the resolver reads */
+function ResponseCurve({ points, onChange, grow }) {
+  const named = Object.entries(RESPONSES).find(([, v]) => JSON.stringify(v) === JSON.stringify(points))?.[0]
+  return (
+    <div className={`flex flex-col gap-2 ${grow ? 'min-h-0 flex-1' : ''}`} data-response={named ?? (points ? 'drawn' : 'linear')}>
+      <LabeledControl horizontal label="Response">
+        <ParamSelect value={named ?? (points ? 'drawn' : 'linear')} name="Response"
+          options={[...Object.keys(RESPONSES).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })), ...(points && !named ? [{ value: 'drawn', label: 'Drawn' }] : [])]}
+          onChange={(v) => v !== 'drawn' && onChange(v === 'linear' ? undefined : RESPONSES[v])} />
+      </LabeledControl>
+      <div className={grow ? 'min-h-40 flex-1' : 'h-40'} data-response-curve>
+        <Bezier value={points ?? RESPONSES.linear} onChange={onChange} size="xs" ariaLabel="Response curve" className="size-full" />
+      </div>
+    </div>
+  )
+}
+
+/* a picture for the Image source: picked from disk, or dropped on the row; kept as its address */
+function PicturePick({ value, onChange }) {
+  const input = useRef(null)
+  const take = (file) => { if (!file) return; const r = new FileReader(); r.onload = () => onChange(String(r.result)); r.readAsDataURL(file) }
+  return (
+    <LabeledControl horizontal label="Picture">
+      <div className="flex min-w-0 flex-1 items-center gap-2" data-picture={value ? 'set' : 'none'}
+        onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files?.[0]) }}>
+        {value && <img src={value} alt="" className="size-6 shrink-0 rounded-(--kol-radius-4) object-cover" />}
+        <Button variant="secondary" onClick={() => input.current?.click()}>{value ? 'Change' : 'Choose…'}</Button>
+        <input ref={input} type="file" accept="image/*" hidden data-picture-input onChange={(e) => take(e.target.files?.[0])} />
+      </div>
+    </LabeledControl>
   )
 }
 

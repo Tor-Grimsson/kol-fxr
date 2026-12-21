@@ -42,6 +42,7 @@ import { shapeOutlineD, drawsAsOutline } from './shape-math'
 import { applyVectorFx } from './vectorEffects'
 import { canvasOutline } from './masks'
 import { pathD } from './path-math'
+import { paintsForm, formPaintAt } from './tune'
 import { computeBooleanCached } from './boolean-ops'
 import { hasEnabledFilters } from './filterChain'
 import { svgToPngBlob } from '@kolkrabbi/kol-component'
@@ -428,7 +429,11 @@ function pathLayerSvg(layer, palette) {
   const regions = regionShapes(layer).map((r) => `<path ${at} d="${r.d}" fill="${resolveColor(r.color, palette) ?? r.color}"/>`).join('')
   /* plan 59 W2: the stroke as the canvas draws it, a variable width's outline included (./stroke.js pathStrokeSvg) */
   const strokeSvg = strokeAttrs ? pathStrokeSvg(layer, d, strokeColor ?? (hasFill ? fill : 'none'), layer.id, { holes: hasHoles }) : ''
-  return `${regions}<path ${at} d="${d}" fill="${fill}"${fillRuleAttr}/>${strokeSvg ? `<g ${at}>${strokeSvg}</g>` : ''}`
+  /* plan 114 2.1: a tuned form at 100 paints the engine's own path (./tune.js formPaintOf) */
+  const body = paintsForm(layer)
+    ? `<path transform="${formPaintAt(layer)}" d="${layer.formPaint.d}" fill="${fill}" fill-rule="${layer.formPaint.fillRule}"/>`
+    : `<path ${at} d="${d}" fill="${fill}"${fillRuleAttr}/>`
+  return `${regions}${body}${strokeSvg ? `<g ${at}>${strokeSvg}</g>` : ''}`
 }
 
 /* Bool layer — the live boolean result over `children`, exported as the

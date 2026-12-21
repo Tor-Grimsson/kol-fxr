@@ -26,7 +26,7 @@ export default function DevConstruction() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-dev-construction>
       <div className="flex shrink-0 gap-2 p-4">
-        {ZOOMS.map((z) => <Button key={z} pressed={zoom === z} aria-pressed={zoom === z} onClick={() => setZoom(z)}>{z * 100}%</Button>)}
+        {ZOOMS.map((z) => <Button key={z} variant={zoom === z ? 'secondary' : 'ghost'} aria-current={zoom === z || undefined} onClick={() => setZoom(z)}>{z * 100}%</Button>)}
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <ConstructionScale value={zoom}>

@@ -2,7 +2,7 @@
 title: The Library
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-21
 verified: 2026-11-29
 description: "The Library: the examples that ship with the app, its 7 tabs with their counts, how a card and an example's page behave, and what opening an example does."
 tags:
@@ -61,9 +61,9 @@ Duplicate is the bridge: an example duplicated becomes a file of yours, named af
 | MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 |
 | MONITOR | Patches the standalone Monitor ships, one group "Patch" | 41 |
 | TYPE | The type lab's samples, one group "Example" | 5 |
-| TUNER | The Tuner's rolls, one group "Example" | 24 |
+| GENERATE | Generate's rolls, one group "Example" | 24 |
 
-The counts total 1,398 cards. They were read in the running app on 2026-11-29 (cards on each tab), and the Labs split from the Kinetic type group (90 cards), the Monitor count from the patches file (43 entries). Monitor, Type and Tuner load when the Library is first opened, so those tabs are empty for a moment.
+The counts total 1,398 cards. They were read in the running app on 2026-11-29 (cards on each tab), and the Labs split from the Kinetic type group (90 cards), the Monitor count from the patches file (43 entries). Monitor, Type and Generate load when the Library is first opened, so those tabs are empty for a moment.
 
 The Labs tab's group chips are Simple, Pattern, Pattern Loops, Penrose, Field, Scanline, Optic, Abstract, Math, Para-type, Modulator, Distressor, Flow, Letter gap, Drift, Gradients, Soft forms, Soft forms 3D, 3D scene, Forms, Environment, Ribbon, Line Swell and Kinetic type. The Randomiser has the same 24. The Editor's are Preset, Type, Logo, Vector form; Morph's are Simple, Field, Optic, Math, Flow, Line Swell, Gradients.
 
@@ -89,7 +89,7 @@ Rename and Delete act on this device only, stored as an override of the shipped 
 |---|---|
 | Date | The date the set shipped, the same on every card |
 | Size | The size of the example's spec as JSON, what Download writes before its media is inlined (plan 77 1.17) |
-| Cover | Editor, Labs, Randomiser, Morph, Monitor: one of 40 generated abstract pictures (a gradient wash, triangles, a bent line grid, neon strokes or concentric rings, picked by position), not a render of the file. Type and Tuner: the example drawn for real, in its own letters or as the form on its board |
+| Cover | Editor, Labs, Randomiser, Morph, Monitor: one of 40 generated abstract pictures (a gradient wash, triangles, a bent line grid, neon strokes or concentric rings, picked by position), not a render of the file. Type and Generate: the example drawn for real, in its own letters or as the form on its board |
 
 ## An example's page
 
@@ -104,7 +104,7 @@ Details by kind:
 | Morph | Steps, From, To |
 | Monitor | Modules, Cables |
 | Type | Text |
-| Tuner | Mode (Generate) |
+| Generate | Mode (Generate) |
 
 ## What opening an example does
 
@@ -118,7 +118,7 @@ Open does not copy anything into your library: it loads the example in its scree
 | Morph | `#/morph` | `?open=<ship id>`, the steps load |
 | Monitor | `#/monitor/<name>` | the patch by name |
 | Type | `#/type/<id>` | the sample |
-| Tuner | `#/tune/<id>` | the roll |
+| Generate | `#/tune/<id>` | the roll, as a new LYR file with the form on its Generate roll |
 
 It is a new history entry, so Back returns to the Library. To keep an example, Duplicate it: that writes a file of yours, listed on Home.
 
@@ -126,7 +126,7 @@ On the landing, a row held on one of the Library's lists (Editor, Labs, Randomis
 
 ## Build notes
 
-Where each tab's examples are defined: Editor in `src/editor/library/shipped.js` (`editorFiles`); Labs and Randomiser from `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`); Morph in `src/editor/library/shipped.js` (`morphs`); Monitor in `src/monitor/data/patches.js` (43 entries less `ref` and `empty`); Type from `SAMPLES` in `src/typelab/project.js`, made into files in `src/typelab/typeFiles.js`; Tuner from `SEEDS` in `src/tune/tunerFiles.js`. Rename and Delete are overrides read by `readShippedRaw`. The ship date is `SHIP_DATE` in `src/editor/library/files.js`. Download writes `<name>.kol.json`. A duplicate is named `<name> copy`. The tab is written as `#/library/<tab>`.
+Where each tab's examples are defined: Editor in `src/editor/library/shipped.js` (`editorFiles`); Labs and Randomiser from `src/loops/registry.js` and `src/kinetic/presets.js`, built in `src/editor/library/files.js` (`pool`); Morph in `src/editor/library/shipped.js` (`morphs`); Monitor in `src/monitor/data/patches.js` (43 entries less `ref` and `empty`); Type from `SAMPLES` in `src/typelab/project.js`, made into files in `src/typelab/typeFiles.js`; Generate from `SEEDS` in `src/tune/tunerFiles.js`. Rename and Delete are overrides read by `readShippedRaw`. The ship date is `SHIP_DATE` in `src/editor/library/files.js`. Download writes `<name>.kol.json`. A duplicate is named `<name> copy`. The tab is written as `#/library/<tab>`.
 
 ### Code map
 

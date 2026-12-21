@@ -1,7 +1,7 @@
 import { Button, LabeledControlSection, Tooltip } from '@kolkrabbi/kol-component'
-import { Dropdown } from '@kolkrabbi/kol-component'
+import { MenuDropdown } from '@kolkrabbi/kol-component'
 import { Input } from '@kolkrabbi/kol-component'
-import { Slider } from '@kolkrabbi/kol-component'
+import { ControlGroup, ControlSlider } from '@kolkrabbi/kol-component'
 import { Stepper } from '@kolkrabbi/kol-component'
 
 /**
@@ -112,7 +112,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
     <div className="flex flex-col gap-2 p-2 border border-oq-08 rounded">
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
-          <Dropdown
+          <MenuDropdown
             variant="subtle"
             size="xs"
             className="w-full"
@@ -168,7 +168,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
       {showExpr && (
         <LabeledControlSection variant="inspector" label="Expression" hint="matches when > 0">
           <Input
-            variant="filled"
+            variant="primary"
             size="xs"
             value={rule.expression}
             onChange={(e) => set({ expression: e.target.value })}
@@ -188,7 +188,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
       </div>
 
       <div className="flex flex-wrap gap-1">
-        <Dropdown
+        <MenuDropdown
           variant="subtle"
           size="xs"
           options={ROTATE_OPTIONS}
@@ -207,12 +207,7 @@ export default function RuleRow({ rule, onChange, onRemove, onReroll }) {
       </div>
 
       <LabeledControlSection variant="inspector" label="Opacity" hint={`${Math.round(rule.opacity * 100)}%`}>
-        <Slider
-          min={0}
-          max={100}
-          value={Math.round(rule.opacity * 100)}
-          onChange={(v) => set({ opacity: v / 100 })}
-        />
+        <ControlGroup className="inline-flex" chars={6} min={0} max={100} value={Math.round(rule.opacity * 100)} onChange={(v) => set({ opacity: v / 100 })}><ControlSlider /></ControlGroup>
       </LabeledControlSection>
     </div>
   )

@@ -19,7 +19,7 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch } from '@kolkrabbi/kol-component'
+import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch, ButtonBase } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -91,16 +91,17 @@ const BY = {
 /* Trash's own order first (plan 94 1.4, Figma's "Date trashed") */
 const TRASH_SORTS = [{ value: 'trashed', label: 'Date trashed' }, ...SORTS]
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
-const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck' }
+const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Morph', randomiser: 'Randomiser', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck', fx: 'FX', lyr: 'LYR' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
 const MOTION = new Set(['labs', 'morph', 'randomiser'])
 /* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1), a type project the type lab's (plan 68 3.1),
-   a tuned form the Tuner's (plan 72 2.2), a deck Decks' (plan 89 1.2) */
-const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', tuner: (f) => f.type === 'tune', decks: (f) => f.type === 'deck' }
+   a deck Decks' (plan 89 1.2). A tuned form (plan 72 2.2) has no place since plan 114 2.2: the library converts each to
+   LYR when it loads (LibraryProvider) */
+const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck' && f.type !== 'fx' && f.type !== 'lyr', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', decks: (f) => f.type === 'deck', fx: (f) => f.type === 'fx', lyr: (f) => f.type === 'lyr' }
 /* places that are views over the files, not folders a file lives in */
-const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'tuner', 'decks', 'folders', 'trash']
+const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'decks', 'fx', 'lyr', 'folders', 'trash']
 
 
 
@@ -120,7 +121,11 @@ function Screen() {
   /* where the screen has been (plan 93 2.2, Figma's back and forward arrows): the places gone to, in order, and which
      of them is on screen; going somewhere new drops what lay ahead. Figma in a browser has no arrows of its own
      (his pictures 14 to 17); the arrows are the app's (pictures 08 and 09) */
-  const [trail, setTrail] = useState({ list: ['recents'], at: 0 })
+  /* #/home?place=<id> opens on that place (plan 113 1.5: #/tune lands on LYR) */
+  const [trail, setTrail] = useState(() => {
+    const asked = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('place')
+    return { list: [asked && Object.hasOwn(KIND, asked) ? asked : 'recents'], at: 0 }
+  })
   const place = trail.list[trail.at]
   const setPlace = (id) => setTrail((t) => (t.list[t.at] === id ? t : { list: [...t.list.slice(0, t.at + 1), id], at: t.at + 1 }))
   const step = (d) => setTrail((t) => ({ ...t, at: Math.min(t.list.length - 1, Math.max(0, t.at + d)) }))
@@ -180,7 +185,8 @@ function Screen() {
     return () => window.removeEventListener('kolbox:account', on)
   }, [])
 
-  const stored = useMemo(() => (library.preset ?? []).filter((p) => !p.shipped), [library])
+  /* a kept rule set (mode 'rules', plan 113 3.2) is Generate's starting point, not a file */
+  const stored = useMemo(() => (library.preset ?? []).filter((p) => !p.shipped && p.mode !== 'rules'), [library])
   const liveCovers = useLiveCovers(stored)
   const all = stored.map((p) => {
     const type = p.mode ?? 'editor'
@@ -247,12 +253,19 @@ function Screen() {
   /* a type project: the lab's new project, its cover drawn with its own letters (typelab/typeFiles.js, loaded here) */
   const createType = async () => {
     const [{ newProject }, { fileSpec }] = await Promise.all([import('../../typelab/project.js'), import('../../typelab/typeFiles.js')])
-    make(fileSpec(newProject(`Untitled ${stored.filter((p) => p.mode === 'type').length + 1}`)))
+    make(fileSpec(newProject(`Untitled ${stored.filter((p) => p.mode === 'type').length + 1}`, { blank: true })))
   }
-  /* a tuned form: Generate on the board's starts, its cover the mark itself (tune/tunerFiles.js, loaded here) */
-  const createTune = async () => {
-    const { fileSpec, newForm } = await import('../../tune/tunerFiles.js')
-    make(fileSpec(newForm(`Untitled ${stored.filter((p) => p.mode === 'tune').length + 1}`)))
+  /* an FX file (plan 110 1.1): the torus knot through Floyd-Steinberg, its cover drawn on its first save (fx/fxFiles.js) */
+  const createFx = async () => {
+    const { fileSpec, newFx } = await import('../../fx/fxFiles.js')
+    make(fileSpec(newFx(`Untitled ${stored.filter((p) => p.mode === 'fx').length + 1}`)))
+  }
+  /* an LYR file (plan 113 1.1): a size asked first, then one frame at it, opened locked in the Editor (lyr/lyr.js) */
+  const createLyr = async () => {
+    const [{ lyrSpec, readSize, SIZE_HINT }, { askPrompt }] = await Promise.all([import('../../lyr/lyr.js'), import('../ui/ask.js')])
+    const raw = await askPrompt({ title: 'New LYR', value: '1080 × 1080', placeholder: SIZE_HINT, action: 'Create' })
+    const size = raw == null ? null : readSize(raw)
+    if (size) make({ ...lyrSpec(size), name: `Untitled ${stored.filter((p) => p.mode === 'lyr').length + 1}` })
   }
   /* a deck: one blank slide, its cover that slide (deck/deckFiles.js, loaded here) */
   const createDeck = async () => {
@@ -354,8 +367,9 @@ function Screen() {
     { id: 'patches', icon: KIND_ICON.monitor, label: 'Patches' },
     { id: 'documents', icon: KIND_ICON.write, label: 'Documents' },
     { id: 'type', icon: KIND_ICON.type, label: 'Type' },
-    { id: 'tuner', icon: KIND_ICON.tune, label: 'Tuner' },
     { id: 'decks', icon: KIND_ICON.deck, label: 'Decks' },
+    { id: 'fx', icon: KIND_ICON.fx, label: 'FX' },
+    { id: 'lyr', icon: KIND_ICON.lyr, label: 'LYR' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
     { id: 'trash', icon: 'trash', label: 'Trash' },
@@ -471,7 +485,7 @@ function Screen() {
   }
   /* HOME'S HEAD MENU (plan 88 1.2, built for his review): the screens that hold no file kind of their own, read from the
      one list of screens; then the docs and the landing; then Settings. A file kind is made with Create, not opened bare */
-  const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune', '/deck'])
+  const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune', '/deck', '/fx'])
   const homeMenu = [
     SPACES.filter((r) => !FILE_SCREENS.has(r.value)).map((r) => ({ label: r.label, icon: r.icon, run: () => { window.location.hash = `#${r.to ?? r.value}` } })),
     [{ label: 'Docs', icon: 'book-open', run: () => { window.location.href = '/docs/' } }, { label: 'Landing', icon: 'home-01', run: () => { window.location.hash = '#/home/start' } }],
@@ -541,8 +555,12 @@ function Screen() {
                   { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
                   { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
                   { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
-                  { label: 'New tuned form', icon: <IconFrame {...kindTile('tune')} />, run: createTune },
                   { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck, pill: true },
+                  { label: 'New FX', icon: <IconFrame {...kindTile('fx')} />, run: createFx },
+                  { label: 'New LYR', icon: <IconFrame {...kindTile('lyr')} />, run: createLyr },
+                  /* plan 113 1.2: an LYR file with one form, the tool open on it */
+                  { label: 'New from Generate', icon: <IconFrame {...kindTile('lyr')} />, run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
+                  { label: 'New from Tune', icon: <IconFrame {...kindTile('lyr')} />, run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
                 /* under More the five kinds the pills make are left out */
                 ].filter((r) => !(listTop && r.pill)),
                   /* 2026-11-28, the user: "I need option to create a folder" (the prompt Move to › New folder… already uses) */
@@ -554,7 +572,7 @@ function Screen() {
               <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
                 groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
               {/* the folder's star: yellow only while it is starred, else the outline (plan 101 W4, his picture 3) */}
-              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="outline" size="md" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
+              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="outline" size="md" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" aria-pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
               </>}
             </>
           )}
@@ -592,10 +610,10 @@ function Screen() {
          (kol-icons 0.75.0, FolderSolidIcon). No folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */
       glyph={folder ? (
         <>
-          <Button variant="bare" ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
+          <ButtonBase ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
             className="flex shrink-0 rounded-control text-surface-on-primary">
             <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
-          </Button>
+          </ButtonBase>
           <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
             color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
             onChange={({ value }) => setFolderColor(folder.id, value)} />

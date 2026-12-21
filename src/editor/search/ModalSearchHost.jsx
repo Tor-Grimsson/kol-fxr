@@ -62,7 +62,7 @@ const go = (hash) => () => { window.location.hash = hash }
 /* a file opens as Home opens one (pages/Home.jsx): its id to the package's `?open=` intent, its own mode, a new entry */
 /* a file's hint is when it was last edited (C5.1b: two "Untitled" files told apart) */
 const edited = (t) => (t ? `Edited ${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}` : undefined)
-const filesOf = () => (loadLibrary().preset ?? []).filter((p) => !p.shipped)
+const filesOf = () => (loadLibrary().preset ?? []).filter((p) => !p.shipped && p.mode !== 'rules')
   .map((p) => ({ id: p.id, name: p.name || 'Untitled', hint: edited(p.updatedAt ?? p.savedAt), run: () => openFile(p.id, p.mode ?? 'editor') }))
 
 /* The pages: the rail's spaces top to bottom (nav/spaces.js, the one list since plan 77 1.8: this copy had stopped at six

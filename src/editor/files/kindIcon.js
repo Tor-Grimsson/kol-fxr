@@ -11,7 +11,10 @@ export const KIND_ICON = {
   write: 'file-text',
   type: 'type',
   tune: 'drafting-compass',
+  fx: 'sparkles',
   deck: 'presentation',
+  /* LYR (plan 113 1.1): a set-size document of layers */
+  lyr: 'layers',
 }
 /* a type with no entry is drawn as a design */
 export const kindIcon = (type) => KIND_ICON[type] ?? KIND_ICON.editor
@@ -30,7 +33,11 @@ export const KIND_COLOR = {
   write: 'neutral',
   type: 'yellow',
   tune: 'orange',
+  /* FX (plan 110 1.1): the one key two kinds share, the effect beside its picture (labs and randomiser share purple) */
+  fx: 'teal',
   deck: 'red',
+  /* LYR (plan 113 1.1): the Editor's own document at a set size, so the design file's blue */
+  lyr: 'blue',
 }
 /* the props of a kind's tile, KOL's IconFrame at its 16 rung: `<IconFrame {...kindTile(type)} />` */
 export const kindTile = (type) => ({ size: '3xs', color: KIND_COLOR[type] ?? KIND_COLOR.editor, name: kindIcon(type) })

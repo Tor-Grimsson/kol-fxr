@@ -18,15 +18,16 @@ sources:
   - src/tune/tune.js
   - src/tune/TuneMode.jsx
 related:
-  - "[[INDEX|Tuner]]"
-  - "[[01-the-screen|The Tuner screen]]"
+  - "[[INDEX|Generate and Tune]]"
+  - "[[01-the-screen|Where the tools open]]"
   - "[[02-system|System]]"
   - "[[04-the-board|The board]]"
   - "[[05-sources-and-library|Sources and the library]]"
   - "[[06-export|Export frame]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
   - "[[09-the-engine|The Tuner's engine]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
 ---
 
 # The Tuner (Modify)

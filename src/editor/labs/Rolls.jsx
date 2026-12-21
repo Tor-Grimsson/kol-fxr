@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControlSection, Toggle } from '@kolkrabbi/kol-component'
 import { computeRoll, deriveScopes, resolvedChain, useComposeState, useRollSeed } from './engine.js'
 import { computeFilterRoll } from '../params/rolls.jsx'
 import { PhoneRolls } from '../phone/PhoneParts.jsx'
@@ -17,11 +17,11 @@ export default function Rolls({ all, onScopes, groups, grid }) {
           <Button variant="accent" iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
           {onScopes && <Button iconOnly="nav-settings" aria-label="What Randomize all rolls" onClick={onScopes} />}
         </div>
-        {grid && <Button variant="secondary" className="w-full" pressed={grid.on} aria-pressed={grid.on} onClick={grid.toggle}>{grid.on ? 'Back to one' : 'Nine at once'}</Button>}
+        {grid && <Toggle variant="primary" className="w-full" pressed={grid.on} onChange={() => grid.toggle()}>{grid.on ? 'Back to one' : 'Nine at once'}</Toggle>}
       </LabeledControlSection>
       {shown.map((g, i) => (
         <LabeledControlSection key={g.label ?? i} variant="editor" label={g.label}>
-          <ButtonGroup layout="grid">
+          <ButtonGroup columns={2}>
             {g.rows.map((r) => <Button key={r.label} variant="secondary" className="min-w-0" onClick={r.run}>{r.label}</Button>)}
           </ButtonGroup>
         </LabeledControlSection>

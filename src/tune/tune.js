@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { system, tuner } from './engine/index.js'
+import { isRuled, ruled } from './engine/rules.js'
 import { SYSTEM_START, TUNER_START } from './TunePanel.jsx'
 
 /* THE TUNE MODE'S STATE, OWNED BY NO SCREEN (plan 72 1.1, 2026-11-29). The mode takes a vector form in and hands a
@@ -7,7 +8,7 @@ import { SYSTEM_START, TUNER_START } from './TunePanel.jsx'
    `{ svg, w, h }`, or nothing (a fresh mark). A result is `{ mode, settings, amount, d, fillRule, frame, source }`: `d` the
    tuned form as one SVG path (drawn with `fillRule`), `frame` the board box it sits in (Generate's square, centred on 0; null in Modify, where the
    form's own bounds are its frame), `source` Modify's (what the form is read from). Each screen that mounts the mode
-   makes its own store (the Editor's in shell/tune/store.js, the Tuner's in TunerScreen.jsx), so two never share a visit.
+   makes its own store (the Editor's in shell/tune/store.js), so two never share a visit.
    `peek` (H) is how the stage is looked at, not what is made, so it never marks the visit changed. */
 
 export const TABS = [{ value: 'generate', label: 'Generate' }, { value: 'modify', label: 'Modify' }]
@@ -72,7 +73,7 @@ export function boardView(s, peek = false) {
   const modify = s.tab === 'modify', settings = modify ? s.mod : s.gen
   const hit = views.find((m) => m.modify === modify && m.settings === settings && m.img === s.img && m.peek === peek)
   if (hit) return hit.v
-  const v = modify ? tuner(peek ? { ...settings, view: 'tuned' } : settings, s.img) : system(settings)
+  const v = modify ? tuner(peek ? { ...settings, view: 'tuned' } : settings, s.img) : isRuled(settings) ? ruled(settings) : system(settings)
   views.unshift({ modify, settings, img: s.img, peek, v })
   views.length = Math.min(views.length, 4)
   return v
@@ -90,7 +91,7 @@ export function readoutOf(s) {
 /* the result of a visit; `img` another form's image to read instead (Modify on a form given in) */
 export function resultOf(s, img = s.img) {
   const modify = s.tab === 'modify'
-  const v = modify ? tuner(s.mod, img) : system(s.gen)
+  const v = modify ? tuner(s.mod, img) : isRuled(s.gen) ? ruled(s.gen) : system(s.gen)
   return {
     mode: s.tab, settings: modify ? s.mod : s.gen, amount: s.amount, d: v.d || '', fillRule: v.fillRule || (modify ? 'evenodd' : 'nonzero'),
     frame: modify ? null : { x: -v.box / 2, y: -v.box / 2, w: v.box, h: v.box },
@@ -107,12 +108,13 @@ export function createTuneStore() {
   /* UNDO (plan 73 4.1): the settings (Generate's and Modify's) before a change, one step per change; changes within
      a moment of each other (a slider or a handle being dragged) are one step, and `step` starts a new one (Reset) */
   let past = [], ahead = [], lastAt = 0
-  const set = (patch, { step = false } = {}) => {
+  /* `join`: part of the step already open (a drag's moves after its first, plan 113 2.1) */
+  const set = (patch, { step = false, join = false } = {}) => {
     if (!state) return
     const next = { ...state, ...(typeof patch === 'function' ? patch(state) : patch), dirty: true }
     if (next.gen !== state.gen || next.mod !== state.mod) {
       const now = Date.now()
-      if (step || now - lastAt > 600) past = [...past.slice(-99), { gen: state.gen, mod: state.mod }]
+      if (!join && (step || now - lastAt > 600)) past = [...past.slice(-99), { gen: state.gen, mod: state.mod }]
       ahead = []
       lastAt = step ? 0 : now
     }

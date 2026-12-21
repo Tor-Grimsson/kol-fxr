@@ -72,7 +72,7 @@ The header is the generator and preset names (the generator on top), a chevron t
 |---|---|
 | Generate (a loop) | Preset (shuffles the preset), Generator (reopens the generator list), Randomize all, What Randomize all rolls (gear), Reset to defaults (R), one button per scope, Re-trigger (rewinds) |
 | Generate (a generate style) | Preset, Style, Randomize all, Generator, Reset to defaults |
-| Effects | Add effect (categories, then effects), Randomize, then the chain in render order: a row removes its effect and its scopes sit under it |
+| Effects | Add effect (categories, then effects, as listed in [[../06-effects/02-effects-catalog|the effects catalog]]), Randomize, then the chain in render order: a row removes its effect and its scopes sit under it |
 | Transport | Play and Pause, Loop length, Stop, Rewind, and the 2, 4, 8 and 16 second chips |
 | Output | aspects 9:16, 3:5, 4:5, 1:1, then 5:4, 5:3, 16:9 and Fill; Save, Download, Hide UI, Start over |
 

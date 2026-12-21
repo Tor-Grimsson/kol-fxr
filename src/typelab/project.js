@@ -104,15 +104,27 @@ export function projectFromFont(font) {
   })
 }
 
+/* A BLANK FILE (plan 108 1.1): a file made new since plan 108 holds the glyph set's names and nothing drawn. Every glyph
+ * it has not drawn reads as an empty outline here, so the engine generates nothing for it; Generate places a letter
+ * (plan 108 W2). A file without `blank` (made before, the samples, a font taken in) draws as it always has */
+export const BLANK_ADVANCE = 600
+export function drawnOverrides(project, overrides = project.overrides || {}) {
+  if (!project.blank) return overrides
+  const out = { ...overrides }
+  for (const ch of [...dylgjurChars(), ...(project.glyphs || []).map((g) => g.char)]) if (!out[ch]) out[ch] = { kind: 'outline', contours: [], advance: BLANK_ADVANCE, blank: true }
+  return out
+}
+
 /* THE FONT'S GLYPHS (plan 91 12.13). Every glyph Dylgjur has a character for, in its order, then every character the
  * project took in that Dylgjur lacks (typed, pasted or added: `project.glyphs`, [{ char, name, unicode }], kept in the
  * file), then any letter drawn under a character neither lists. Each as
  *   { char, name, unicode, category, case, script, kind: 'stroke' | 'outline', ink: boolean } */
 export function fontGlyphs(project) {
   const chars = [...new Set([...dylgjurChars(), ...(project.glyphs || []).map((g) => g.char), ...Object.keys(project.overrides || {})])]
+  const drawn = drawnOverrides(project)
   const named = new Map((project.glyphs || []).map((g) => [g.char, g.name]))
   return chars.map((ch) => {
-    const ov = project.overrides?.[ch]
+    const ov = drawn[ch]
     const ink = ov ? (ov.kind === 'outline' ? ov.contours.some((c) => c.length) : ov.strokes?.length > 0) : canDraw(ch)
     return { ...glyphInfo(ch), ...(named.has(ch) && { name: named.get(ch) }), kind: letterKind(ch, ov), ink }
   })

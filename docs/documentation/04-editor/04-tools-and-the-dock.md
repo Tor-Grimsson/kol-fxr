@@ -15,6 +15,7 @@ aliases:
   - tool-dock
   - tools-and-the-dock
 related:
+  - "[[10-lyr-files|LYR files]]"
   - "[[01-the-screen|the screen]]"
   - "[[05-selection-and-the-layer-menu|selection and the layer menu]]"
   - "[[06-vector-editing|vector editing]]"

@@ -12,6 +12,8 @@ import WindowSwatches from './windows/WindowSwatches.jsx'
 import WindowOutput from './windows/WindowOutput.jsx'
 import WindowFile from './windows/WindowFile.jsx'
 import WindowExport from './export/WindowExport.jsx'
+import LyrExport from '../../lyr/LyrExport.jsx'
+import { useComposeState } from './engine.js'
 import { SaveAsHost } from './windows/WindowSaveAs.jsx'
 import { EyedropHost } from './windows/eyedrop.jsx'
 import { InsertImageHost } from './windows/InsertImage.jsx'
@@ -28,6 +30,11 @@ import { askConfirm } from '../ui/ask.js'
    the real ones do. Color Modes' rows fire the engine's kol:open-color-modes, which kolbox's ColorModesHost answers
    (app/Providers.jsx, C5.1), so Labs and the menus open the one window; it is not listened for here. Files stays the
    package's own window. */
+/* Export: an LYR file's is the frame window (plan 114 1.1, ../../lyr/LyrExport.jsx), every other file's the Editor's own */
+function ExportWindow(props) {
+  const { lyr } = useComposeState()
+  return lyr ? <LyrExport {...props} /> : <WindowExport {...props} />
+}
 const WINDOWS_BY_ID = {
   'batch-export': { event: 'kol:open-batch-export', Window: WindowBatchExport },
   'color-modes': { event: 'kol:open-color-modes', Window: null },
@@ -45,7 +52,7 @@ const WINDOWS_BY_ID = {
   output: { event: null, Window: WindowOutput },
   file: { event: null, Window: WindowFile },
   /* plan-2026-11-19 C8: the one Export window (the top rail's Export, File › Export…) */
-  export: { event: 'kol:open-export', Window: WindowExport },
+  export: { event: 'kol:open-export', Window: ExportWindow },
 }
 export const WINDOWS = Object.keys(WINDOWS_BY_ID)
 

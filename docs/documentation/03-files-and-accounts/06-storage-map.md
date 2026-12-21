@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-15
 verified: 2026-11-29
-description: Every key the app keeps in the browser, counted from the code with a script: 34 localStorage keys, 5 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
+description: Every key the app keeps in the browser, counted from the code with a script: 34 localStorage keys, 6 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -51,7 +51,7 @@ sources:
 
 # Storage map
 
-One table for every place the app keeps something in the browser: 34 `localStorage` keys, 5 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
+One table for every place the app keeps something in the browser: 34 `localStorage` keys, 6 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
 
 Status words: **live** is read and written today; **legacy** is only read to migrate or remove an old copy; **read only** is read and never written by the app; **dead** is declared with no caller.
 
@@ -98,7 +98,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 
 Totals: 28 live, 5 legacy, 1 read only, 34 in all.
 
-## sessionStorage: 5 keys
+## sessionStorage: 6 keys
 
 Kept for the tab only; closing it clears them.
 
@@ -109,6 +109,7 @@ Kept for the tab only; closing it clears them.
 | `caseName` | sessionStorage | The rack's case name, which a Save names the patch after | live |
 | `caseDescription` | sessionStorage | The rack's case description | live |
 | `customPatch` | sessionStorage | A custom patch to load; read, and nothing writes it | read only |
+| `fxr.place` | sessionStorage | A layer FX's Place asks the Editor to add to the file it opens; taken once (`src/editor/files/place.js`) | live |
 
 ## IndexedDB: 2 databases
 

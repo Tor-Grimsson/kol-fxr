@@ -2,7 +2,7 @@
    anything else that opens a stored file. A patch, a document, a type project, a tuned form and a deck carry their id in the
    address; every other kind carries `?open=<id>` to its screen, which loads it on mount (library/UrlIntents.jsx).
    `hash`: the screen, when it is not the kind's own (a new motion file opens in Labs, plan 61 W3). */
-const BY_ID = { monitor: '#/monitor/', write: '#/write/', type: '#/type/', tune: '#/tune/', deck: '#/deck/' }
+const BY_ID = { monitor: '#/monitor/', write: '#/write/', type: '#/type/', tune: '#/tune/', fx: '#/fx/', deck: '#/deck/' }
 const BY_OPEN = { labs: '#/labs', randomiser: '#/randomiser', morph: '#/morph' }
 
 /* the address a file opens at, from the current one: `{ hash, open }` (open: the `?open=` id, or null) */

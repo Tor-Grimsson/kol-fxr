@@ -36,17 +36,17 @@ A nib is the shape a pen leaves as it moves: an ellipse with three numbers. With
 
 | Question | Answer |
 |---|---|
-| How is the width set? | Three ways. For the whole letter: turn on Nib in the Shape section and set Nib width, Nib height and Nib angle. For one knot: pick the Knot tool, press the letter, and drag the diamond at the end of the knot's long axis; or type in the Knot section's Width field. For many knots at once: Shift-press each knot, then drag one of their handles or type a number (all picked knots take it). |
+| How is the width set? | Three ways. For the whole letter: turn on Nib in the Shape section and set Nib width, Nib height and Nib angle. For one knot: pick the Ink tool, press the letter, and drag the diamond at the end of the knot's long axis; or type in the Ink bar's Width field. For many knots at once: Shift-press each knot, then drag one of their handles or type a number (all picked knots take it). |
 | Is it set per side? | No. The nib is an ellipse centred on the line, so a width is always shared by both sides: dragging one handle moves the opposite one with it. What differs from side to side is the angle: a nib held at 45 degrees is thick where the line runs across it and thin where it runs along it. |
-| How is the angle set? | The Nib angle row for the letter, or turning a knot's handle round the knot (Shift snaps to 15 degrees), or the Angle field in the Knot section. 0 is level; it runs from -90 to 90. |
+| How is the angle set? | The Nib angle row for the letter, or turning a knot's handle round the knot (Shift snaps to 15 degrees), or the Angle field in the Ink bar. 0 is level; it runs from -90 to 90. |
 | How does it blend along the line? | Evenly. Between two knots, width, height and angle move in a straight line from the first knot's values to the second's, the angle the short way round. A knot without a nib of its own uses the letter's nib, so a single knot with a wide nib swells the stroke towards it and back. |
 
 ## Using it
 
 1. In the Font window's Shape tab (Font settings, at the foot of the right rail), turn on Nib. The letters are redrawn with the nib; the pen's weight and contrast no longer set the thickness.
 2. Set Nib width, Nib height and Nib angle. Height 0 is a flat edge, like a broad pen; equal width and height is a round nib.
-3. To change one part of a letter, pick the Knot tool (K), press the letter in the word, and drag a knot's handles. Double-click a handle to give the knot back to the letter's nib.
-4. To reuse a nib, add it in the Nibs section, name it, and give it to knots from the Knot section's Nib list. Changing the named nib changes every knot that has it.
+3. To change one part of a letter, pick the Ink tool (I), press the letter in the word, and drag a knot's handles. Double-click a handle to give the knot back to the letter's nib.
+4. To reuse a nib, add it in the Nibs section, name it, and give it to knots from the Ink bar's style list. Changing the named nib changes every knot that has it.
 
 ## The three numbers
 
@@ -77,7 +77,7 @@ The Font window's Shape tab has a Nib switch, then Nib width, Nib height and Nib
 
 ## A knot's own nib
 
-With the Knot tool, every knot of the letter in work shows its nib: the ellipse in outline, its two axes, and a diamond handle at each of the four axis ends. A knot without a nib of its own shows the letter's nib, or the pen's width there as a round nib, so every knot has handles. A knot with its own nib has its handles filled.
+With the Ink tool, every knot of the letter in work shows its nib: the ellipse in outline, its two axes, and a diamond handle at each of the four axis ends. A knot without a nib of its own shows the letter's nib, or the pen's width there as a round nib, so every knot has handles. A knot with its own nib has its handles filled.
 
 | Gesture | Result |
 |---|---|
@@ -88,11 +88,11 @@ With the Knot tool, every knot of the letter in work shows its nib: the ellipse 
 
 The angle is kept between -90 and 90; numbers are rounded to hundredths. A handle never sits under the knot's own mark: under that size it stands 9 pixels off the knot.
 
-The Knot section in the right rail shows the picked knot's nib as Width, Height and Angle fields, a Nib dropdown, End, Join and Reset nib. With several knots picked the section reads "N knots" and a field shows the common value, or stays empty with the word "Mixed" when they differ. Typing a number sets that one number on every picked knot, keeps their other two, and gives each a nib of its own (width and height are never below 0). Reset nib is off until a picked knot has a nib of its own. End and Join are in [[05-knots-ends-and-corners|knots, ends and corners]].
+The Ink bar over the info boxes shows the picked knot's nib as Width, Height and Angle fields, a Nib dropdown, End, Join and Reset nib. With several knots picked the section reads "N knots" and a field shows the common value, or stays empty with the word "Mixed" when they differ. Typing a number sets that one number on every picked knot, keeps their other two, and gives each a nib of its own (width and height are never below 0). Reset nib is off until a picked knot has a nib of its own. End and Join are in [[05-knots-ends-and-corners|knots, ends and corners]].
 
 ## Named nibs
 
-The Nibs section holds the project's short list. The plus button ("Add a nib") adds one called "Nib 1", "Nib 2", and so on, at 30 by 15 at 45 degrees, with a name field and W, H and A fields. In the Knot section, the Nib dropdown gives the picked knots a named nib's numbers and its id. A knot's dropdown reads the name, "None" (no named nib) or "Mixed".
+The Nibs section holds the project's short list. The plus button ("Add a nib") adds one called "Nib 1", "Nib 2", and so on, at 30 by 15 at 45 degrees, with a name field and W, H and A fields. In the Ink bar, the Nib dropdown gives the picked knots a named nib's numbers and its id. A knot's dropdown reads the name, "None" (no named nib) or "Mixed".
 
 Changing a named nib's width, height or angle changes every knot that holds its id, in every letter . Renaming it changes nothing in the letters. Changing a knot's own numbers, by a field or a handle, takes its id off: it keeps its numbers and no longer follows the name. The trash button beside a named nib's name ("Remove <name>") takes it off the list; every knot that held it keeps its numbers as its own.
 
@@ -107,10 +107,10 @@ The nib is placed along the whole line, not only on the knots. Between two knots
 | Where | What it is | Stored in the project as | Set by |
 |---|---|---|---|
 | The letter | One nib for the whole letter | `params.nib` (a boolean), `params.nibW`, `params.nibH`, `params.nibA` | The Shape section: the Nib switch and the three rows under it |
-| A knot | A nib of one knot's own | `overrides[<character>].strokes[s].knots[k].nib`: `{ w, h, a }`, plus `id` when it is a named nib | The Knot tool and the Knot section |
+| A knot | A nib of one knot's own | `overrides[<character>].strokes[s].knots[k].nib`: `{ w, h, a }`, plus `id` when it is a named nib | The Ink tool and the Ink bar |
 | A name | A short list of nibs shared by id | `nibs`: `[{ id, name, w, h, a }]` | The Nibs section |
 
-The code is `nibAt` in `src/typelab/edit.js` for what the Knot tool shows, and `edgePoint` in `src/typelab/engine/stroke.js` for what is drawn.
+The code is `nibAt` in `src/typelab/edit.js` for what the Ink tool shows, and `edgePoint` in `src/typelab/engine/stroke.js` for what is drawn.
 
 ### Known limits
 
@@ -128,6 +128,6 @@ The code is `nibAt` in `src/typelab/edit.js` for what the Knot tool shows, and `
 | `src/typelab/unite.js` | `sweepStrokes`: the union of the pieces |
 | `src/typelab/edit.js` | `nibAt`, `setKnotNibs`, `applyNamedNib`, `detachNamedNib` |
 | `src/typelab/canvas/Canvas.jsx` | The nib marks and their handles |
-| `src/typelab/RailSections.jsx` | The Nib switch, the Knot section, the Nibs section |
+| `src/typelab/RailSections.jsx` | The Nib switch, the Ink bar, the Nibs section |
 | `src/typelab/TypeScreen.jsx` | `knotPick` (the picked knots' nib and the changes), `addNib`, `setNamed` |
 | `src/typelab/engine/stroke.check.mjs` | The nib's numbers, run with `node src/typelab/engine/stroke.check.mjs` |

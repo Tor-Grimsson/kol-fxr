@@ -1,4 +1,4 @@
-import { AccountMenu, Dropdown, Tooltip } from '@kolkrabbi/kol-component'
+import { AccountMenu, MenuDropdown, Tooltip } from '@kolkrabbi/kol-component'
 import { EditorRightRail, RailPillRight, RailTop, RAIL_ZOOM, RightRailTop as KolRightRailTop } from '@kolkrabbi/kol-shell'
 import { sessionUser } from '../files/account.js'
 import { signIn } from '../app/SettingsHost.jsx'
@@ -15,7 +15,7 @@ export default EditorRightRail
 /* the zoom field: the editor's live percent (1 = 100%), opening MenuZoom */
 export function ZoomField({ className = '' }) {
   const scale = useZoom()
-  return <Dropdown fused={false} tone="primary" ariaLabel="Zoom" value={`${Math.round(scale * 100)}%`} className={className || undefined} data-zoom menu={(m) => <MenuZoom {...m} zoom={scale} />} />
+  return <MenuDropdown fused={false} variant="primary" ariaLabel="Zoom" value={`${Math.round(scale * 100)}%`} className={className || undefined} data-zoom menu={(m) => <MenuZoom {...m} zoom={scale} />} />
 }
 
 /* the account chip at the rail top's left: here, and in kol-folio's writer through its host (Write.jsx) */

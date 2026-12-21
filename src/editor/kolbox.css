@@ -36,7 +36,7 @@
 @source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Link.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Textarea.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/atoms/ToggleCheckbox.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/ToggleSwitch.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Switch.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/DividerLabel.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/FieldPair.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/LabeledControl.jsx";

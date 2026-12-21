@@ -25,7 +25,7 @@ related:
   - "[[../04-editor/INDEX|the Editor]]"
   - "[[../11-media/INDEX|media]]"
   - "[[../14-type/08-files-glyphs-and-export|Type's files]]"
-  - "[[../15-tuner/06-export|the Tuner's export frame]]"
+  - "[[../15-tuner/06-export|export of a form]]"
   - "[[../01-frame/06-windows|windows]]"
 ---
 
@@ -35,7 +35,7 @@ The Editor writes out a picture, a PDF, a vector file or a video. The front door
 
 | Doc | What it covers |
 |---|---|
-| [[01-the-export-window\|The Export window]] | Every control: content, pages, name, 5 formats, 5 scales, frame fill, and for Video length, rate and warm up; preview; the right rail's Export section |
+| [[01-the-export-window\|The Export window]] | In an LYR file, the frame window; every control: content, pages, name, 5 formats, 5 scales, frame fill, and for Video length, rate and warm up; preview; the right rail's Export section |
 | [[02-pipeline\|The export pipeline]] | Regions, the steps for a still and for a video, what each layer type becomes in the SVG, the compose hook |
 | [[03-sizing-and-aspects\|Sizing and aspects]] | The 7 aspects and Custom, a frame's size, the scales (to 8 in the Mac app) and where each is offered |
 | [[04-formats\|Formats]] | PNG, JPG, SVG, PDF and Video (WebM; in the Mac app also a PNG sequence, ProRes 4444, H.264): what is vector, alpha, motion |
@@ -45,7 +45,7 @@ The Editor writes out a picture, a PDF, a vector file or a video. The front door
 
 The Mac app, the same Editor in its own window, writes video to a folder and keeps rendering when its window is hidden: [[../../operations/06-the-mac-app/INDEX|the Mac app]].
 
-Two other screens write files of their own and have their own docs: [[../14-type/08-files-glyphs-and-export|Type's SVG and Glyphs export]] and [[../15-tuner/06-export|the Tuner's export frame]]. The document itself as a file is in [[../03-files-and-accounts/03-the-portable-file|the portable file]].
+Two other screens write files of their own and have their own docs: [[../14-type/08-files-glyphs-and-export|Type's SVG and Glyphs export]] and [[../15-tuner/06-export|export of a form]]. The document itself as a file is in [[../03-files-and-accounts/03-the-portable-file|the portable file]].
 
 ## Build notes
 

@@ -28,7 +28,29 @@ const GRID = <div className="kol-grid-bg absolute" style={{ left: '-200%', top: 
 /* Settings › pinch strength, read at each draw */
 const pinchTuning = () => { try { return Number(localStorage.getItem('kol.editor.pinchStrength')) || 1 } catch { return 1 } }
 
-export default function Canvas({ showGrid = true, showRulers = true, ...props }) {
+/* LOCKED ON A FRAME (plan 113 1.1, an LYR file): the pan and zoom as asked, then held so the frame never leaves the
+   view by more than MARGIN. A frame smaller than the view (with its margins) stays centred on that axis; a larger one
+   can be panned until its edge plus the margin meets the view's edge. Read off the frame's own box on screen, so the
+   rule holds at any zoom: the viewport's transform is translate(x, y) scale(zoom) from 0 0. */
+/* the viewport's own fit margin (KOL Canvas FIT_MARGIN), so a fitted frame does not move at all */
+const MARGIN = 24
+export function lockedView(v, cur, frameId) {
+  const el = frameId ? document.querySelector(`[data-frame-chrome][data-frame-id="${CSS.escape(frameId)}"]`) : null
+  const box = el?.closest('.select-none.overflow-hidden')
+  if (!el || !box || !(cur?.zoom > 0)) return v
+  const cr = box.getBoundingClientRect(), fr = el.getBoundingClientRect()
+  /* the frame where it sits with no pan and no zoom, then under the asked view */
+  const ax = (fr.left - cr.left - cur.x) / cur.zoom, ay = (fr.top - cr.top - cur.y) / cur.zoom
+  const w = (fr.width / cur.zoom) * v.zoom, h = (fr.height / cur.zoom) * v.zoom
+  const hold = (pan, a, size, span) => {
+    const lo = pan + a * v.zoom
+    const at = size + 2 * MARGIN <= span + 1 ? (span - size) / 2 : Math.min(MARGIN, Math.max(span - MARGIN - size, lo))
+    return at - a * v.zoom
+  }
+  return { ...v, x: hold(v.x, ax, w, cr.width), y: hold(v.y, ay, h, cr.height) }
+}
+
+export default function Canvas({ showGrid = true, showRulers = true, lock = null, ...props }) {
   /* the open tab's pan and zoom, back where it was left */
   const [view, setView] = useState(() => viewOf()?.pan ?? { zoom: 1, x: 0, y: 0 })
   return (
@@ -38,7 +60,7 @@ export default function Canvas({ showGrid = true, showRulers = true, ...props })
       cmdDragPan={false}
       pinchStrength={pinchTuning()}
       view={view}
-      onViewChange={(v) => { setView(v); keepView({ pan: v }) }}
+      onViewChange={(asked) => { const v = lock ? lockedView(asked, view, lock) : asked; setView(v); keepView({ pan: v }) }}
       backdrop={showGrid ? GRID : undefined}
       rulers={showRulers}
       onSpaceTap={pack('motion') ? () => transport.toggle() : undefined}

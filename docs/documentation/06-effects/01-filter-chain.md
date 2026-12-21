@@ -42,7 +42,7 @@ The filter chain is the list of **shader effects** on one layer. It holds at mos
 | Fact | Value |
 |---|---|
 | Cap | 8 effects per layer |
-| Filters registered | 73: 32 Canvas-2D, 35 Pixi, 6 GL engine ([[02-effects-catalog\|effects catalog]]) |
+| Filters registered | 77: 32 Canvas-2D, 35 Pixi, 6 GL engine, 4 FX's GPU ([[02-effects-catalog\|effects catalog]]) |
 | GL engines per layer | 1, always the last effect |
 | Tier of a filter | Canvas-2D by default, Pixi for the GPU batch, GL engine for the terminal stage |
 

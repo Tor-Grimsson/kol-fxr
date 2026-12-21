@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-16
+updated: 2026-12-21
 verified: 2026-12-03
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
 tags:
@@ -46,25 +46,25 @@ The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 ci
 | Elsewhere | Docs (`/docs`), Landing (the app carousel, `#/home/start`) |
 | Settings | Settings…, `⌘,` |
 
-A file is made with Create; Designs, Motion, Patches, Documents, Type and Tuner in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+A file is made with Create; Designs, Motion, Patches, Documents and Type in the rail list that kind of file and stay on Home. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
 
 ![[home-recents-grid.png]]
-*Home, Recents, grid view, on a fresh browser. The rail lists 10 places and the Starred group; the account chip is at its foot.*
+*Home, Recents, grid view, on a fresh browser. The rail lists 9 places and the Starred group; the account chip is at its foot.*
 
 ## The places
 
-The rail's 12 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5).
+The rail's 11 rows, top to bottom. Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5).
 
 | Place | Lists | The rule |
 |---|---|---|
 | Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
-| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type, Tuner or Deck |
+| Designs | 8 | Files of the Editor, plus any file stored with no kind (older files count as Editor): every file that is not Labs, Morph, Randomiser, Monitor, Write, Type or Deck (and not FX or LYR) |
 | Motion | 6 | Labs, Morph and Randomiser files |
 | Patches | 0 | Monitor files |
 | Documents | 0 | Write files |
 | Type | 0 | Type files |
-| Tuner | 0 | Tuner files |
 | Decks | 0 | Deck files |
+| LYR | 0 | LYR files: sheets of a set size, and the forms New from Generate and New from Tune make ([[../04-editor/10-lyr-files\|LYR files]]) |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
 | All folders | 0 | Your folders, as cards of three covers in grid view, 4 a row at 1680 wide. Last modified of a folder is its newest file's |
 | Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good |
@@ -90,16 +90,16 @@ A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2,
 | Monitor | `rack-h` | Patches | Monitor, `#/monitor/<id>` |
 | Write | `file-text` | Documents | Write, `#/write/<id>` |
 | Type | `type` | Type | the type lab, `#/type/<id>` |
-| Tuner | `drafting-compass` | Tuner | the Tuner, `#/tune/<id>` |
+| LYR | `layers` | LYR | the Editor, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) |
 | Deck | `presentation` | Decks | Decks, `#/deck/<id>` |
 
-Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type, Tuner and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
+Note: double-clicking a Labs or Randomiser file on Home opens it in `#/editor`, checked in the running app on 2026-11-29. Only Create's New motion row opens Labs. Everything but Monitor, Write, Type and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
 ## The top bar and the title row
 
-Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, the kinds Designs, Motion, Patches, Documents, Type, Tuner and Decks, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
+Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, the kinds Designs, Motion, Patches, Documents, Type, Decks, FX and LYR, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
 
-The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Motion, Document, Deck, Type; a press makes that kind's file. More, the sixth, opens the rest of Create's rows: New patch, New tuned form, New folder, Open file, From a Glyphs package folder. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
+The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Motion, Document, Deck, Type; a press makes that kind's file. More, the sixth, opens the rest of Create's rows: New patch, New FX, New LYR, New from Generate, New from Tune, New folder, Open file, From a Glyphs package folder. New LYR asks for a size and makes an LYR file; New from Generate and New from Tune make an LYR file with one form layer and open the tool on it ([[../15-tuner/01-the-screen|Generate and Tune]]). The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
 
 | Control | What it does |
 |---|---|
@@ -156,7 +156,7 @@ The cover is first found, in this order, and the card draws the first that exist
 
 | Order | Source | When |
 |---|---|---|
-| 1 | The stored vector cover | A file saved by a screen that stores one: the Editor, the type lab, the Tuner (a Generate form), the 14 example files |
+| 1 | The stored vector cover | A file saved by a screen that stores one: the Editor, the type lab, a form layer, the 14 example files |
 | 2 | A cover drawn on the spot | A file with no stored vector cover and with layers (none of them a frame), or a document: Home draws its layers as an SVG, text as outlines, and writes nothing back |
 | 3 | The stored raster | Older files, files built of frames, files with an uploaded cover (Upload image in the file rail) |
 | 4 | Nothing | The cover stays empty (a new empty patch, a Modify form read from a file, until their first save) |
@@ -168,7 +168,7 @@ By kind:
 | Editor, Labs, Morph, Randomiser | The file's layers drawn as SVG. A file built of frames keeps its raster, because the drawn path does not choose a frame |
 | Write | Drawn on the spot, never stored: the document's first 4 non-empty lines, 110 characters at most, set on a white 16:9 page in dark ink. Markdown loses its `---` frontmatter block, HTML its tags |
 | Type | The project drawn in its own letters, stored with the file |
-| Tuner | The form's mark on its board; a Modify form read from a file has none until its first save |
+| Tuner (the Library's Generate examples) | The form's mark on its board |
 | Deck | Slide 1 as SVG, stored with the file |
 | Monitor | None is stored by Create |
 

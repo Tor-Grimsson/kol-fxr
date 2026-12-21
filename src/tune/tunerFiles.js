@@ -67,6 +67,8 @@ export function sourceOf(file) {
   if (/svg/.test(file.type) || /\.svg$/i.test(file.name)) return read('readAsText').then((svg) => ({ kind: 'file', name: file.name, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, svg }))
   return read('readAsDataURL').then((src) => ({ kind: 'file', name: file.name, src, svg: null }))
 }
+/* Modify's start, for a picture opened as an LYR file (editor/files/portable.js) */
+export const TUNER_START_SETTINGS = TUNER_START
 export const specFromFile = async (file) => {
   const source = await sourceOf(file)
   return fileSpec(newForm(file.name.replace(/\.\w+$/, '') || 'Untitled', { source }))

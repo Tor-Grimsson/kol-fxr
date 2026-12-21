@@ -37,7 +37,7 @@ export default defineConfig({
   // Single react / react-dom copy — the published DS packages peer-depend on
   // React, and a duplicated copy crashes at runtime with a null dispatcher.
   resolve: {
-    dedupe: ['react', 'react-dom'],
+    dedupe: ['react', 'react-dom', '@kolkrabbi/kol-icons', '@kolkrabbi/kol-markdown', '@kolkrabbi/kol-search'],
   },
   // THE RAW-SOURCE KOL PACKAGES ARE NOT PRE-BUNDLED. They publish JSX, and two
   // things in them break under the dep optimizer: kol-icons builds its registry

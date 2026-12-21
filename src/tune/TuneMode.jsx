@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Button, LabeledControlSection, Menu } from '@kolkrabbi/kol-component'
+import { Button, LabeledControlSection, Menu, NavRow, Rail } from '@kolkrabbi/kol-component'
+import paper from 'paper/dist/paper-core'
+import { ensurePaper } from '../editor/compose/boolean-ops'
 import Board from './Board.jsx'
+import { MovePanel } from './MoveStage.jsx'
+import { LocksWindow, RuleRolls, RulesPanel, lockGlide } from './Rules.jsx'
+import { isRuled } from './engine/rules.js'
+
+const openLocks = (store) => { const t = store.get(); if (t?.gen.rules?.locked) store.start({ ...t, locksOpen: true }) }
 import LibraryPicker from './LibraryPicker.jsx'
 import RightRail from '../editor/ui/RightRail.jsx'
-import { TABS, engineSettings, imageOf, readFile, readoutOf, resultOf } from './tune.js'
+import { engineSettings, imageOf, libraryImage, readFile, readoutOf, resultOf } from './tune.js'
 import { askConfirm } from '../editor/ui/ask.js'
-import { SYSTEM_START, SystemPanel, TUNER_START, TunerPanel, systemDragWrite, systemWrite } from './TunePanel.jsx'
+import { SYSTEM_START, SystemPanel, SystemRolls, TUNER_START, TunerPanel, systemDragWrite, systemWrite } from './TunePanel.jsx'
 
 /* THE TUNE MODE (plan-2026-11-19 C6.2, his ruling 27.5b: "the way I thought about it was 'glyphs' where you are working
    on one shape and you get speed punk heatmap and all these tools that analyse curvature"; "it has 2 modes, generate,
@@ -53,7 +60,7 @@ export function TuneBoard({ store, className = 'absolute inset-0 z-[6]' }) {
   const pickRef = () => { const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); input.onchange = () => loadRef(input.files[0]); input.click() }
   return (
     <div data-tune-stage data-peek={s.peek ? '' : undefined} data-solid={solid ? '' : undefined} data-theme="dark" className={`${className} bg-(--kol-kolbox-canvas) p-6`}>
-      <Board s={s} solid={solid} onDrag={drag} onDragReset={(k) => store.set((t) => ({ gen: systemDragWrite(t.gen, k, SYSTEM_START[k]) }))} onFile={s.tab === 'generate' ? loadRef : load} />
+      <Board s={s} store={store} solid={solid} onDrag={drag} onDragReset={(k) => store.set((t) => ({ gen: systemDragWrite(t.gen, k, SYSTEM_START[k]) }))} onFile={s.tab === 'generate' ? loadRef : load} />
       {s.tab === 'generate' && s.gen.upload && !s.peek && !solid && (
         <Button variant="accent" className="absolute right-10 bottom-10" onClick={pickRef}>Add a reference image</Button>
       )}
@@ -63,7 +70,7 @@ export function TuneBoard({ store, className = 'absolute inset-0 z-[6]' }) {
 
 /* the panels: System in Generate, Tuner (with its advanced switch) in Modify. `rolls`: System's 24 rolls under its
    panel (false where the screen shows them elsewhere) */
-export function TunePanels({ store, rolls = true }) {
+export function TunePanels({ store, rolls = true, shape = false }) {
   const s = store.use()
   const [advanced, setAdvanced] = useState(false)
   const [library, setLibrary] = useState(false)
@@ -74,11 +81,14 @@ export function TunePanels({ store, rolls = true }) {
   const mod = (k, v) => store.set((t) => ({ mod: { ...t.mod, [k]: v } }))
   return (
     <div data-tune-rail>
+      {/* plan 113 W2: the rule set first; Your own parts keeps the System's Grid, Show and Color */}
+      {s.tab === 'generate' && !shape && <RulesPanel store={store} onLocks={() => openLocks(store)} />}
       {s.tab === 'generate'
-        ? <SystemPanel values={s.gen} onChange={gen} onLibrary={() => setLibrary(true)} onReset={store.reset} rolls={rolls} />
-        : <TunerPanel values={s.mod} onChange={mod} onReset={store.reset} advanced={advanced} onAdvanced={setAdvanced} />}
-      <Readout s={s} />
+        ? <SystemPanel values={s.gen} onChange={gen} onLibrary={() => setLibrary(true)} onReset={store.reset} rolls={rolls && !isRuled(s.gen)} shape={shape} ruled={isRuled(s.gen)} />
+        : <TunerPanel values={s.mod} onChange={mod} onReset={store.reset} advanced={advanced} onAdvanced={setAdvanced} shape={shape} />}
+      {!shape && <Readout s={s} />}
       {library && <LibraryPicker onPick={pickRef} onClose={() => setLibrary(false)} />}
+      {s.locksOpen && <LocksWindow store={store} onClose={() => store.start({ ...store.get(), locksOpen: false })} />}
     </div>
   )
 }
@@ -104,10 +114,16 @@ export function TuneStage({ store, onCancel }) {
     const onKey = (e) => {
       const t = e.target ?? {}
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName ?? '') || t.isContentEditable
+      /* the locks window closes first (plan 113 2.4), then an armed part tool is put down (2.1) */
+      if (e.key === 'Escape' && store.get()?.locksOpen) { e.preventDefault(); e.stopPropagation(); return store.start({ ...store.get(), locksOpen: false }) }
+      if (e.key === 'Escape' && store.get()?.ruleTool) { e.preventDefault(); e.stopPropagation(); return store.start({ ...store.get(), ruleTool: null }) }
       /* an open menu (a Dropdown's) and a field being typed in take their own Escape first */
       if (e.key === 'Escape' && !typing && !document.querySelector('[data-kolbox-overlay]')) { e.preventDefault(); e.stopPropagation(); return onCancel() }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); e.stopPropagation(); return e.shiftKey ? store.redo() : store.undo() }
       if ((e.key === 'h' || e.key === 'H') && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing) { e.preventDefault(); e.stopPropagation(); return store.togglePeek() }
+      /* plan 113 2.2, 2.4: L locks and unlocks Your own parts; ⌥⌘, the locks window */
+      if (e.code === 'KeyL' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !typing && store.get()?.tab === 'generate' && isRuled(store.get().gen)) { e.preventDefault(); e.stopPropagation(); return lockGlide(store) }
+      if (e.code === 'Comma' && e.altKey && (e.metaKey || e.ctrlKey) && !typing && store.get()?.gen.rules?.locked && isRuled(store.get().gen)) { e.preventDefault(); e.stopPropagation(); return openLocks(store) }
       if (e.target?.closest?.('[data-tune-rail]')) return
       e.stopPropagation()
     }
@@ -117,9 +133,25 @@ export function TuneStage({ store, onCancel }) {
   return <TuneBoard store={store} />
 }
 
+/* OPEN IN TUNE (plan 113 1.3): Generate's form as Tune's source, an SVG of the form at its frame */
+export function handToTune(store) {
+  const t = store.get()
+  if (!t) return
+  const r = resultOf(t), f = r.frame ?? { x: -240, y: -240, w: 480, h: 480 }
+  /* Generate draws in thin slices, thousands of parts: united, the form is its outline, which is what Tune reads */
+  ensurePaper()
+  const sliced = paper.PathItem.create(r.d), united = sliced.unite(new paper.Path(), { insert: false })
+  const d = united.pathData
+  sliced.remove(); united.remove()
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.x} ${f.y} ${f.w} ${f.h}" width="${f.w}" height="${f.h}"><path d="${d}" fill="#000" fill-rule="evenodd"/></svg>`
+  const source = { kind: 'file', name: 'Generated form.svg', src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, svg }
+  store.set({ tab: 'modify', source }, { step: true })
+  imageOf(source, (img) => { const now = store.get(); if (now?.source === source) store.start({ ...now, img }) })
+}
+
 /* the right rail in place: Cancel and Done, Generate (System) and Modify (Tuner), the panels. Done hands out what the
    stage shows (a changed visit or not: Done is the ask) */
-export function TuneRail({ store, onDone, onCancel }) {
+export function TuneRail({ store, onDone, onCancel, rolls = true, onClip = null }) {
   const s = store.use()
   /* FROM A SAVED FORM… (plan 72 3.1): the title's menu lists the library's tuned forms (./tunerFiles.js, read when it
      opens); a pick loads that form's mode, settings and amount into the visit, the shape given in staying the source */
@@ -133,12 +165,52 @@ export function TuneRail({ store, onDone, onCancel }) {
   return (
     <>
     <Menu aria-label="Tune" anchor={menu?.at} open={!!menu} onClose={() => setMenu(null)}
-      groups={[[{ label: 'From a saved form…', disabled: !menu?.files.length, submenu: [(menu?.files ?? []).map((f) => ({ label: f.name || 'Untitled', value: f.id }))] }]]}
-      onSelect={(row) => { const f = menu?.files.find((x) => x.id === row.value); setMenu(null); if (f) load(f) }} />
-    <RightRail title="Tune" titleMenu={openMenu} tabs={TABS} tab={s.tab} onTab={(tab) => store.set({ tab })}
+      groups={[
+        [{ label: 'From a saved form…', disabled: !menu?.files.length, submenu: [(menu?.files ?? []).map((f) => ({ label: f.name || 'Untitled', value: f.id }))] }],
+        /* plan 113 1.3: the form made here handed to Tune, read as its source */
+        ...(s.tab === 'generate' ? [[{ label: 'Open in Tune', value: 'to-tune' }]] : []),
+        /* plan 113 1.4: the form going to its other roll and back, as a clip (the Tuner screen's Export animation…) */
+        ...(onClip && s.tab === 'generate' ? [[{ label: 'Export animation…', value: 'clip', disabled: !(+s.gen.moveTo > 0) }]] : []),
+      ]}
+      onSelect={(row) => { if (row.value === 'to-tune') { setMenu(null); return handToTune(store) } if (row.value === 'clip') { setMenu(null); return onClip() } const f = menu?.files.find((x) => x.id === row.value); setMenu(null); if (f) load(f) }} />
+    {/* TWO ENTRIES, NO TAB (plan 113 1.3, his: "Modify is a completely different thing, but its just put on a tab"): the
+        tool opens as Generate or as Tune, named so, and Open in Tune is the way from one to the other */}
+    <RightRail title={s.tab === 'modify' ? 'Tune' : 'Generate'} titleMenu={openMenu}
       actions={<><Button variant="ghost" onClick={onCancel}>Cancel</Button><Button variant="accent" onClick={() => onDone(resultOf(store.get()))}>Done</Button></>}>
-      <TunePanels store={store} />
+      <TunePanels store={store} rolls={rolls} />
+      {/* plan 113 1.4: Generate's motion, the Tuner screen's Move to and Seconds */}
+      <MovePanel store={store} />
     </RightRail>
     </>
+  )
+}
+
+/* THE TOOL'S LEFT RAIL (plan 113 1.4, what only the Tuner screen had): Generate's 24 rolls; Tune's source, Replace… and
+   From the library…. The Editor shows it in place of its layers while the tool is open */
+export function TuneLeft({ store }) {
+  const s = store.use()
+  const [library, setLibrary] = useState(false)
+  if (!s) return null
+  const replace = () => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*,.svg' })
+    input.onchange = () => readFile(input.files[0], (source) => imageOf(source, (img) => store.set({ source, img }))) || askConfirm({ title: 'Not an SVG or an image', action: 'OK', cancel: null })
+    input.click()
+  }
+  const fromLibrary = (m) => { setLibrary(false); const source = { kind: 'library', ...m }; store.set({ source, img: libraryImage(source) }) }
+  const source = s.source?.kind === 'file' || s.source?.kind === 'library' ? s.source : null
+  return (
+    <Rail mode="docked" side="left" aria-label="Form" data-tune-left>
+      {s.tab === 'generate'
+        ? <><RuleRolls store={store} rolls={isRuled(s.gen)} />{!isRuled(s.gen) && <SystemRolls values={s.gen} onPick={(n) => store.set((t) => ({ gen: systemWrite(t.gen, 'random', n) }))} />}</>
+        : (
+          <LabeledControlSection variant="editor" label="Source">
+            {source
+              ? <nav className="-mx-1.5 flex flex-col"><NavRow size="xs" label={source.name} onClick={replace} data-tune-source /></nav>
+              : <nav className="-mx-1.5 flex flex-col"><NavRow size="xs" label="The layer's outline" onClick={replace} data-tune-source /></nav>}
+            <nav className="-mx-1.5 flex flex-col"><NavRow size="xs" label="From the library…" onClick={() => setLibrary(true)} data-tune-library /></nav>
+          </LabeledControlSection>
+        )}
+      {library && <LibraryPicker onPick={fromLibrary} onClose={() => setLibrary(false)} />}
+    </Rail>
   )
 }

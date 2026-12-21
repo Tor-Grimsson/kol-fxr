@@ -1,7 +1,7 @@
-import { AppFloatNav } from '@kolkrabbi/kol-shell'
+import { Transport } from '@kolkrabbi/kol-shell'
 import { transport, useComposeState, useTransport } from './engine.js'
 import { labsAction } from '../ui/MenuMain.jsx'
-import { ToolRailSlot } from '@kolkrabbi/kol-component'
+import { ToolSplit } from '@kolkrabbi/kol-component'
 import { useMediaQuery } from '@kolkrabbi/kol-component'
 
 /* The engine's clock as kolbox's parts read it: the position in the loop in seconds, the loop's length and the loop
@@ -26,24 +26,23 @@ export default function LabsTransport({ railsHidden = false, onRails }) {
   const { canUndo, canRedo } = useComposeState()
   const phone = useMediaQuery('(max-width: 767px)')
   return (
-    <AppFloatNav variant="toolbar"
+    <Transport
       playing={c.playing}
       time={c.time}
       loop={c.loop}
-      loopLength={Math.round(c.loopSeconds * 100) / 100}
+      length={Math.round(c.loopSeconds * 100) / 100}
       onPlay={(on) => (on ? c.play() : c.pause())}
-      onRewind={c.rewind}
-      onStop={c.stop}
+      before={<><ToolSplit icon="rewind" label="Rewind" onClick={c.rewind} /><ToolSplit icon="stop" label="Stop" onClick={c.stop} /></>}
       onLoop={c.setLoop}
-      onLoopLength={c.setLoopSeconds}
-      more={(
+      onLength={c.setLoopSeconds}
+      end={(
         <>
-          <ToolRailSlot icon="undo" label="Undo" kbd="⌘Z" disabled={!canUndo} className="disabled:opacity-50" onClick={labsAction('undo')} />
-          <ToolRailSlot icon="redo" label="Redo" kbd="⇧⌘Z" disabled={!canRedo} className="disabled:opacity-50" onClick={labsAction('redo')} />
+          <ToolSplit icon="undo" label="Undo" shortcut="⌘Z" disabled={!canUndo} className="disabled:opacity-50" onClick={labsAction('undo')} />
+          <ToolSplit icon="redo" label="Redo" shortcut="⇧⌘Z" disabled={!canRedo} className="disabled:opacity-50" onClick={labsAction('redo')} />
           {/* a phone keeps two rows (plan 79 1.1): the Output window is the desk's; Export and Preview are in the rail's top */}
-          {!phone && <ToolRailSlot icon="download" label="Output" onClick={labsAction('output')} />}
-          <ToolRailSlot icon="file" label="File" onClick={labsAction('file')} />
-          <ToolRailSlot icon={railsHidden ? 'sidebar-expand' : 'sidebar-collapse'} label={railsHidden ? 'Expand navigation' : 'Collapse navigation'} kbd="⇧\" onClick={onRails} />
+          {!phone && <ToolSplit icon="download" label="Output" onClick={labsAction('output')} />}
+          <ToolSplit icon="file" label="File" onClick={labsAction('file')} />
+          <ToolSplit icon={railsHidden ? 'sidebar-expand' : 'sidebar-collapse'} label={railsHidden ? 'Expand navigation' : 'Collapse navigation'} shortcut="⇧\" onClick={onRails} />
         </>
       )}
     />

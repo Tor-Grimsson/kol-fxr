@@ -74,6 +74,11 @@ function construct(props, pos) {
         extraL.push({ x: r2(ax + 34 * Math.cos(am) + (Math.cos(am) < 0 ? -at.length * 7.8 : 4)), y: r2(ay - 34 * Math.sin(am) + 4), t: at });
         mk.dims.push({ d: arc, n: at, at: [r2(ax + 34 * Math.cos(am)), r2(ay - 34 * Math.sin(am) + 4)], anchor: Math.cos(am) < 0 ? 'end' : 'start' });
       }
+      else if (kd === 'quad' && a.length >= 5) { // fxr (plan 113 2.0): a rect turned about its centre: quad cx cy w h degrees, w and h in shares of the frame
+        var qc = X(a[0]), qy = Y(a[1]), qw = W * a[2] / 2, qh = HT * a[3] / 2, qa = a[4] * Math.PI / 180, qcos = Math.cos(qa), qsin = Math.sin(qa);
+        var qp = [[-qw, -qh], [qw, -qh], [qw, qh], [-qw, qh]].map(function (c) { return [qc + c[0] * qcos - c[1] * qsin, qy + c[0] * qsin + c[1] * qcos]; });
+        shapes.push({ kind: 'quad', op: op, cx: qc, cy: qy, pts: qp, y0: Math.min.apply(null, qp.map(function (c) { return c[1]; })), y1: Math.max.apply(null, qp.map(function (c) { return c[1]; })) });
+      }
       else if ((kd === 'bar' || kd === 'slant') && a.length >= 4) shapes.push({ kind: kd, op: op, cx: X(a[0]), cy: Y(a[1]), x0: X(Math.min(a[0], a[2])), x1: X(Math.max(a[0], a[2])), y0: Y(Math.min(a[1], a[3])), y1: Y(Math.max(a[1], a[3])), sl: kd === 'slant' ? Math.tan((a[4] || 0) * Math.PI / 180) : 0 });
     });
     written = shapes.length > 0;
@@ -112,6 +117,12 @@ function construct(props, pos) {
       if (sh.kind === 'circle') return [[sh.cx - wo, sh.cx + wo]];
       var ri = sh.r - sh.th; if (Math.abs(dy) >= ri) return [[sh.cx - wo, sh.cx + wo]];
       var wi = Math.sqrt(ri * ri - dy * dy); return [[sh.cx - wo, sh.cx - wi], [sh.cx + wi, sh.cx + wo]];
+    }
+    if (sh.kind === 'quad') { // a convex outline crossed by one line: its leftmost and rightmost crossing
+      if (y < sh.y0 || y > sh.y1) return [];
+      var qx = [], qk;
+      for (qk = 0; qk < 4; qk++) { var c0 = sh.pts[qk], c1 = sh.pts[(qk + 1) % 4]; if ((c0[1] <= y && c1[1] >= y) || (c1[1] <= y && c0[1] >= y)) { if (c1[1] === c0[1]) qx.push(c0[0], c1[0]); else qx.push(c0[0] + (c1[0] - c0[0]) * (y - c0[1]) / (c1[1] - c0[1])); } }
+      return qx.length >= 2 ? [[Math.min.apply(null, qx), Math.max.apply(null, qx)]] : [];
     }
     if (y < sh.y0 || y > sh.y1) return [];
     var lean = sh.sl * ((sh.y0 + sh.y1) / 2 - y); return [[sh.x0 + lean, sh.x1 + lean]];
@@ -167,6 +178,7 @@ function construct(props, pos) {
   for (i = 0; i < shapes.length; i++) {
     var s2 = shapes[i];
     if (s2.kind === 'crescent') { g += ring(s2.cx, s2.cy, s2.r) + ring(s2.cx2, s2.cy2, s2.r2); continue; }
+    if (s2.kind === 'quad') { g += 'M' + s2.pts.map(function (c) { return r2(c[0]) + ' ' + r2(c[1]); }).join('L') + 'Z'; continue; }
     if (s2.kind === 'circle' || s2.kind === 'band') {
       g += ring(s2.cx, s2.cy, s2.r); if (s2.kind === 'band') g += ring(s2.cx, s2.cy, s2.r - s2.th);
       if (written) continue;

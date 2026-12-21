@@ -14,13 +14,15 @@
    THE FRAME IS KOL's `TypeScreenChrome` (kol-component 0.424.0): the rails, the tabs, the ruler, the bar under the canvas,
    the timeline's place. This file keeps the project, the engines, the keys, the menus and every window, and hands them
    in. fxr's own frame is in `_local/retired/102-fxr-48-to-kol/`. */
-import { AppFloatNav as Transport } from '@kolkrabbi/kol-shell'
+import { Transport } from '@kolkrabbi/kol-shell'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { toast, TypeScreenChrome } from '@kolkrabbi/kol-component'
+import { toast, ToolSplit, TypeScreenChrome } from '@kolkrabbi/kol-component'
 import { TOOLS, toolForKey } from './tools.js'
 import TypeDock from './TypeDock.jsx'
-import { RailTop, RightRailTop } from '../editor/ui/RightRail.jsx'
+import LayersPanel, { addLayer } from './LayersPanel.jsx'
+import { folderOf, placeOf, usePlaces } from '../editor/files/places.js'
+import { RightRailTop } from '../editor/ui/RightRail.jsx'
 import MenuZoom from '../editor/ui/MenuZoom.jsx'
 import MenuFile from '../editor/ui/MenuFile.jsx'
 import { appRows } from '../editor/ui/MenuMain.jsx'
@@ -28,7 +30,7 @@ import { useMainMenu } from '../editor/app/chrome.js'
 import { askConfirm, askPrompt } from '../editor/ui/ask.js'
 import { mainMenus, ago } from '@kolkrabbi/kol-folio'
 import { PARAMS, defaults, clampParam, randomParams } from './params.js'
-import { buildGlyph, canDraw, letterNib, emptyGlyph, glyphName, letterKind, centreLine, strokesOf, spaceAdvance } from './engine/index.js'
+import { buildGlyph, canDraw, letterNib, emptyGlyph, uniteNib, glyphName, letterKind, centreLine, strokesOf, spaceAdvance } from './engine/index.js'
 import { uniteContours } from './unite.js'
 import { layoutText, findItem, paramsFor, caretAt } from './layout.js'
 import { splineOverride, outlineOverride, nibAt, setKnotNibs, setKnotProp, applyNamedNib, detachNamedNib } from './edit.js'
@@ -40,8 +42,8 @@ import { writeGlyphsText } from './glyphsFile.js'
 import { pairsAt, setKern } from './kern.js'
 import { key as nodeKey, rounded } from './glyph.js'
 import { newMotion, paramsAt, setKey } from './motion.js'
-import { newProject, LAYERS, fontGlyphs, addGlyphs, FONT_TAB, tabsOf, setTabText, selectTab, openTab, closeTab, moveTab } from './project.js'
-import { countFiles, findFile, findSample, projectOf, saveProject } from './typeFiles.js'
+import { newProject, drawnOverrides, LAYERS, fontGlyphs, addGlyphs, FONT_TAB, tabsOf, setTabText, selectTab, openTab, closeTab, moveTab } from './project.js'
+import { countFiles, findFile, findSample, findSketch, listSketches, projectOf, saveProject, saveSketch } from './typeFiles.js'
 import { VersionsHost, openVersions } from '../editor/files/Autosave.jsx'
 import CodeEditor from './views/CodeEditor.jsx'
 import Editor from './views/Editor.jsx'
@@ -54,7 +56,11 @@ import { layersOf, stateOf, duplicateLayer, activateLayer, removeLayer, renameLa
 import ModalSearchHost from '../editor/search/ModalSearchHost.jsx'
 import WindowShortcuts from '../editor/shell/windows/WindowShortcuts.jsx'
 import { createTuneStore } from '../tune/tune.js'
-import { TuneRail, TuneStage } from '../tune/TuneMode.jsx'
+import TunePopover from './TunePopover.jsx'
+import GenerateLetter from './GenerateLetter.jsx'
+import InkBar from './InkBar.jsx'
+import { DEFAULT_NIB, expandInk, inkedPaths, inkOff, inkOn, isInked, pathsOf, toMixed } from './ink.js'
+import { resultOf } from '../tune/tune.js'
 import { letterForm, tunedContours } from './tuneLetter.js'
 
 /* THE TUNE MODE ON A LETTER (plan 72 3.2): the screen's own visit of src/tune/'s mode, fed by Type as the Editor feeds a
@@ -65,8 +71,8 @@ const tune = createTuneStore()
 /* Code's key: the lab's 3 (it was Code's view key; nothing else wants it now) */
 const CODE_KEY = '3'
 const PROOF_TAB = 'proof'
-/* the canvas's 7 layers (the lab's LAYER_LIST, word for word): the zoom menu's show and hide rows (plan 68 2.3) */
-const LAYER_LIST = [['grid', 'Grid', 'G'], ['metrics', 'Metrics', 'M'], ['fill', 'Fill'], ['outline', 'Outline'], ['skeleton', 'Skeleton'], ['sections', 'Cross-sections'], ['handles', 'Handles']]
+/* the canvas's 7 layers and the rulers (the lab's LAYER_LIST, word for word): the zoom menu's show and hide rows (plan 68 2.3) */
+const LAYER_LIST = [['rulers', 'Rulers', '⇧R'], ['grid', 'Grid', 'G'], ['metrics', 'Metrics', 'M'], ['fill', 'Fill'], ['outline', 'Outline'], ['skeleton', 'Skeleton'], ['sections', 'Cross-sections'], ['handles', 'Handles']]
 
 
 /* the project on the address: #/type/<id>, a file of kind type or one of the Library's samples (ship:type:<slug>). A
@@ -74,13 +80,18 @@ const LAYER_LIST = [['grid', 'Grid', 'G'], ['metrics', 'Metrics', 'M'], ['fill',
    sample's under its own name) and the address names it, as a new document in Write is made on its first save */
 const idOf = () => { const m = /^#\/type\/([^/?]+)/.exec(window.location.hash); return m ? decodeURIComponent(m[1]) : null }
 const freshId = () => `t-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+let PENDING = null
 function openProject() {
   const id = idOf()
   const file = id && findFile(id)
   if (file) return { project: projectOf(file), stored: true }
+  /* a sketch (plan 109 5.5) opens a new file with the Generate window on it; the window stays on that file while the
+     first save re-addresses the screen (PENDING) */
+  const sketch = id && findSketch(id)
+  if (sketch) { const project = newProject(`Untitled ${countFiles() + 1}`, { id: freshId(), blank: true }); PENDING = { id: project.id, sketch: sketch.sketch }; return { project, stored: false, sketch: sketch.sketch } }
   const sample = id && findSample(id)
   if (sample) return { project: { ...structuredClone(sample), id: freshId(), created: Date.now(), updated: Date.now() }, stored: false }
-  return { project: newProject(`Untitled ${countFiles() + 1}`, { id: freshId() }), stored: false }
+  return { project: newProject(`Untitled ${countFiles() + 1}`, { id: freshId(), blank: true }), stored: false }
 }
 /* the address names the file, and its tab is added or lit (plan 77 10.1) with the screen kept mounted */
 const here = (id) => { window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/type/${encodeURIComponent(id)}`); adoptAddress() }
@@ -88,7 +99,7 @@ const here = (id) => { window.history.replaceState(window.history.state, '', `${
 /* the canvas's 7 layers are this viewer's, not the project's: kept in this browser, with the construction's opacity
    beside them (plan 73 5.2: `construction`, 0 to 100) */
 const LAYERS_KEY = 'kol-typelab-layers'
-const readLayers = () => { try { return { ...LAYERS, construction: 100, ...JSON.parse(localStorage.getItem(LAYERS_KEY) ?? '{}') } } catch { return { ...LAYERS, construction: 100 } } }
+const readLayers = () => { try { return { ...LAYERS, rulers: true, construction: 100, ...JSON.parse(localStorage.getItem(LAYERS_KEY) ?? '{}') } } catch { return { ...LAYERS, rulers: true, construction: 100 } } }
 
 /* the screen's menus under the wave mark (MenuMain), as Write publishes its own */
 function MainMenu({ menus }) {
@@ -114,6 +125,7 @@ export default function TypeScreen() {
      address then naming it), as Write's autosave; ⌘S writes at once. `clean` is the project as last stored */
   const clean = useRef(opened.stored ? opened.project : null)
   const [saved, setSaved] = useState(opened.stored ? project.updated ?? Date.now() : null)
+  usePlaces()
   const [failed, setFailed] = useState(false)
   const saveNow = useCallback(async (p) => {
     if (p === clean.current) return
@@ -141,7 +153,15 @@ export default function TypeScreen() {
   /* another project from the menu (New project…, Duplicate): the one on screen is written first, the new one at once */
   const switchTo = (p) => { if (project !== clean.current && (opened.stored || project !== opened.project)) saveNow(project); setProject(p); saveNow(p) }
 
-  const { text, locks, overrides, focus } = project
+  const { text, locks, overrides: storedOverrides, focus } = project
+  /* EFFECTS (plan 107 7.2): a tuned letter whose Tune eye is off draws as it was before Tune; the result stays kept */
+  const overrides = useMemo(() => {
+    const o = storedOverrides || {}
+    const shown = Object.values(o).some((v) => v?.tune && v.tuneOff)
+      ? Object.fromEntries(Object.entries(o).flatMap(([k, v]) => (v?.tune && v.tuneOff ? (v.prev ? [[k, v.prev]] : []) : [[k, v]])))
+      : o
+    return drawnOverrides(project, shown)
+  }, [storedOverrides, project.blank, project.glyphs]) // eslint-disable-line react-hooks/exhaustive-deps
   /* THE TABS (plan 91 12.14): the Font tab, the overview, then the edit tabs, each a string (project.js) */
   const { tabs, tab } = tabsOf(project)
   const inFont = tab === FONT_TAB
@@ -240,7 +260,10 @@ export default function TypeScreen() {
   /* WHAT THE RIGHT RAIL AND THE INFO BOXES DESCRIBE (plan 91 12.10, 12.13, audit 2026-12-03): the selected cell in the Font
      tab, the live glyph in an edit tab, else nothing */
   const liveCh = inFont ? fontSel : inPlace?.ch === focus ? focus : null
-  const target = liveCh
+  /* OUT OF THE LETTER (plan 109 1.1, 1.2): a press on the ground or Esc with nothing picked, or the Text tool, shows the
+     string as plain text and no letter is in work; a press on a letter or a point tool goes back in */
+  const [out, setOut] = useState(false)
+  const target = out || tool === 'type' ? null : liveCh
   /* ONE EDIT VIEW (plan 91 12.14): a glyph is always made live where it stands in its tab's string, the string drawn round
      it; never alone in another view. From the letter already live the view keeps its zoom and moves to the new one;
      from the string canvas it opens at the string's own place; else the string is fitted to the stage (`fitWord`) */
@@ -277,11 +300,12 @@ export default function TypeScreen() {
         : fitWord(it)
     setInPlace(it && at ? { i: it.i, ch, fitKey, ...at } : null)
     setFocus(ch)
+    setOut(false)
     const g = opts.all ? glyphOf(ch) : null
     setEdSel(g ? g.contours.flatMap((c, ci) => c.map((_, ni) => nodeKey(ci, ni))) : [])
     setZoomTo(null)
     /* a letter the engine has no centre line for opens empty with the pen, to be drawn (plan 87 1.2) */
-    if (!canDraw(ch) && !overrides[ch] && tool !== 'type') setTool('pen')
+    if (((!canDraw(ch) && !overrides[ch]) || (overrides[ch]?.blank && !overrides[ch].contours.length)) && tool !== 'type') setTool('pen')
   }
   /* a glyph made live after the string changes (a tab opened, a glyph put in from the rail): by its index, once the
      layout holds it */
@@ -316,11 +340,13 @@ export default function TypeScreen() {
     if (inMotion) setPropTab('design')
     /* Text (plan 91 12.14): the tool only; the view stays, and the caret shows when a press places it in the string (in
        an empty tab at once) */
-    if (id === 'type') { setTool('type'); setCaret(text.length); setCaretOn(!liveCh); return }
+    if (id === 'type') { setTool('type'); setCaret(text.length); setCaretOn(true); setEdSel([]); return }
     if (id === 'select') { setTool('select'); setCaretOn(false); return }
+    setOut(false)
     const ch = ensureTarget()
     if (!ch) return
-    if (id === 'knot' && !overrides[ch] && letterKind(ch, null) === 'stroke') setOverrides((o) => ({ ...o, [ch]: splineOverride(glyphOf(ch)) }))
+    /* INK (plan 108 3.1): the letter becomes one of paths and shapes, and the paths picked take Ink */
+    if (id === 'ink') inkPicked(ch, edSel, true)
     setTool(id)
   }
   /* Reset to spline and Reset to generated are one undo step each (plan 77 W1), as History's Generated is */
@@ -335,6 +361,18 @@ export default function TypeScreen() {
     setTool('select')
   }
   /* EVERY EDIT of the letter in work from the rail's Knot section comes through here, and each is an undo step */
+  /* Ink on the paths `sel` touches (plan 108 3.1), the letter made mixed first; one undo step, and none when nothing changes */
+  const inkPicked = (ch, sel, convert) => {
+    const ov = overrides[ch]
+    if (!convert && !ov?.mixed) return
+    const g = glyphOf(ch) ?? emptyGlyph(paramsFor(ch, params, locks, own))
+    const mixed = toMixed(ov, g, paramsFor(ch, params, locks, own))
+    const ss = pathsOf(mixed, sel).filter((s) => !isInked(mixed, s))
+    const next = ss.length ? inkOn(mixed, ss) : mixed
+    if (next === ov) return
+    setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), project.overrides?.[ch] ?? null], future: [] } }))
+    setOverrides((o) => ({ ...o, [ch]: next }))
+  }
   const editOv = (fn) => {
     if (!target) return
     pushHist()
@@ -357,6 +395,8 @@ export default function TypeScreen() {
      points with handles, the pen's sweep drawn under it); an outline letter on its outline. No edit freezes anything:
      a commit writes the same kind back, a stroke letter's as its centre line (a 'spline' override), one undo step */
   const [edSel, setEdSel] = useState([])
+  /* with the Ink tool a bare path picked takes Ink at once (plan 108 3.1) */
+  useEffect(() => { if (tool === 'ink' && target && !inFont && edSel.length) inkPicked(target, edSel, false) }, [tool, edSel]) // eslint-disable-line react-hooks/exhaustive-deps
   /* the path the pen is drawing, not yet in the letter: the rail counts it (plan 91 12.15) */
   const [edPen, setEdPen] = useState(null)
   const [hist, setHist] = useState({})
@@ -374,9 +414,9 @@ export default function TypeScreen() {
      change in its place (the engine sets the ink on the side-bearing) */
   const edInk = useCallback((contours) => {
     const { glyph, p } = edGlyph
-    const g = buildGlyph(edCh, p, { kind: 'spline', strokes: strokesOf(contours, glyph, p) })
+    const g = buildGlyph(edCh, p, { kind: 'spline', strokes: strokesOf(contours, glyph, p), ...(edOv?.mixed && { mixed: true, inkOff: edOv.inkOff }) })
     return { d: g?.d ?? '', dx: glyph.skeletonShift - (g?.skeletonShift ?? glyph.skeletonShift) }
-  }, [edGlyph, edCh])
+  }, [edGlyph, edCh, edOv?.mixed, edOv?.inkOff])
   const edCommit = (value) => {
     if (!edCh) return
     const { kind, glyph, p } = edGlyph
@@ -387,7 +427,7 @@ export default function TypeScreen() {
       return
     }
     setHist((h) => ({ ...h, [focus]: { past: [...(h[focus]?.past || []), edOv ?? null], future: [] } }))
-    if (kind === 'stroke') setOverrides((o) => ({ ...o, [focus]: { kind: 'spline', strokes: strokesOf(value.contours, glyph, p), shift: glyph.skeletonShift, advance: glyph.advance } }))
+    if (kind === 'stroke') setOverrides((o) => ({ ...o, [focus]: { ...(o[focus]?.mixed && { mixed: true, inkOff: o[focus].inkOff, prev: o[focus].prev ?? null }), kind: 'spline', strokes: strokesOf(value.contours, glyph, p), shift: glyph.skeletonShift, advance: glyph.advance } }))
     else setOverrides((o) => ({ ...o, [focus]: { kind: 'outline', contours: value.contours, advance: value.advance, prev: o[focus]?.kind === 'outline' ? o[focus].prev ?? null : o[focus] ?? null } }))
   }
   /* undo and redo step the letter in work's history: inside a letter the letter, on the string the one picked there
@@ -402,6 +442,8 @@ export default function TypeScreen() {
   const removedLive = !!removed && removed.ch === hk && (hist[hk]?.past.length || 0) === removed.len
   const putBack = (o, k, v) => { const all = { ...(o || {}) }; if (v === undefined || v === null) delete all[k]; else all[k] = v; return all }
   const batchLive = !!batch && batch.chs.every((ch) => hist[ch]?.past.length === batch.at[ch])
+  const [redoBatch, setRedoBatch] = useState(null)
+  const redoLive = !!redoBatch && redoBatch.chs.every((ch) => hist[ch]?.future.length === redoBatch.at[ch])
   const edUndo = () => {
     if (removedLive) {
       const r = removed
@@ -411,7 +453,9 @@ export default function TypeScreen() {
     }
     if (batchLive) {
       setOverrides((o) => { const rest = { ...o }; batch.chs.forEach((ch) => { const ov = hist[ch].past.at(-1); if (ov) rest[ch] = ov; else delete rest[ch] }); return rest })
-      setHist((x) => ({ ...x, ...Object.fromEntries(batch.chs.map((ch) => [ch, { past: x[ch].past.slice(0, -1), future: [overrides[ch] ?? null, ...x[ch].future] }])) }))
+      setHist((x) => ({ ...x, ...Object.fromEntries(batch.chs.map((ch) => [ch, { past: x[ch].past.slice(0, -1), future: [storedOverrides?.[ch] ?? null, ...x[ch].future] }])) }))
+      /* and one redo brings the lot back (plan 109 5.3) */
+      setRedoBatch({ chs: batch.chs, at: Object.fromEntries(batch.chs.map((ch) => [ch, (hist[ch]?.future.length || 0) + 1])) })
       setBatch(null); setEdSel([])
       return
     }
@@ -421,6 +465,14 @@ export default function TypeScreen() {
     setHist((x) => ({ ...x, [hk]: { past: h.past.slice(0, -1), future: [hOv ?? null, ...h.future] } }))
   }
   const edRedo = () => {
+    if (redoLive) {
+      const rb = redoBatch
+      setOverrides((o) => { const rest = { ...o }; rb.chs.forEach((ch) => { const ov = hist[ch].future[0]; if (ov) rest[ch] = ov; else delete rest[ch] }); return rest })
+      setHist((x) => ({ ...x, ...Object.fromEntries(rb.chs.map((ch) => [ch, { past: [...x[ch].past, storedOverrides?.[ch] ?? null], future: x[ch].future.slice(1) }])) }))
+      setBatch({ chs: rb.chs, at: Object.fromEntries(rb.chs.map((ch) => [ch, (hist[ch]?.past.length || 0) + 1])) })
+      setRedoBatch(null); setEdSel([])
+      return
+    }
     const h = hist[hk]
     if (!h?.future.length) return
     edRestore(h.future[0]); setEdSel([])
@@ -429,7 +481,7 @@ export default function TypeScreen() {
   /* one step for one gesture (a nib's drag): the letter as it was before it */
   const pushHist = () => setHist((h) => ({ ...h, [hk]: { past: [...(h[hk]?.past || []), hOv ?? null], future: [] } }))
   /* History's Generated (the lab's): back to the generated letter, as a step undo walks back */
-  const edGenerated = edOv && canDraw(focus) && !project.source
+  const edGenerated = edOv && !edOv.blank && canDraw(focus) && !project.source
     ? () => { setHist((h) => ({ ...h, [focus]: { past: [...(h[focus]?.past || []), edOv], future: [] } })); edRestore(null); setEdSel([]) }
     : null
 
@@ -500,6 +552,66 @@ export default function TypeScreen() {
     return out
   }, [project, params, locks])
   const [fontOpen, setFontOpen] = useState(false)
+  /* GENERATE (plan 108 W2, plan 109 W5): the window on the letter in work, or on none (a sketch). Each entry it hands
+     back `{ target, src, p }` places the generator's `src` drawn at `p` into glyph `target`, beside what it holds, as
+     Paths (centre lines, inked: a stroke letter) or Forms (closed outlines). Live preview writes them with no history,
+     `genSnap` keeping each letter as it was; Apply writes them as one undo step (several letters: `batch`); Cancel, or
+     Live preview turned off, puts the letters back */
+  const [gen, setGen] = useState(() => {
+    const sketch = opened.sketch ?? (PENDING?.id === opened.project.id ? PENDING.sketch : null)
+    return sketch ? { ch: null, start: { ...defaults(), ...opened.project.params }, sketch } : null
+  })
+  const genSnap = useRef(null)
+  const openGenerate = () => { const ch = ensureTarget(); setGen({ ch: ch ?? null, start: paramsFor(ch ?? 'a', baseParams, locks, own) }) }
+  /* `given` (plan 109 9.2): an estimate's outline ({ contours, advance }), placed as it is */
+  const placeOne = (ch, src, pw, ov, stored, given) => {
+    const pl = paramsFor(ch, baseParams, locks, own)
+    const gl = (canDraw(ch) || ov ? buildGlyph(ch, pl, ov) : null) ?? emptyGlyph(pl)
+    const gw0 = given ? { contours: given.contours, advance: given.advance, d: given.contours.length ? 'given' : '' } : buildGlyph(src, pw)
+    if (!gw0?.d) return null
+    /* forms are placed as one clean outline, the generator's overlapping strokes united */
+    const gw = pw.placeAs === 'Forms' ? { ...gw0, contours: uniteNib(gw0.contours) } : gw0
+    const empty = !gl.contours?.some((c) => c.length)
+    const advance = empty ? gw.advance : gl.advance
+    const stroke = letterKind(ch, ov) === 'stroke'
+    if ((pw.placeAs === 'Forms' || !gw.strokes) && !stroke) {
+      return { next: { kind: 'outline', contours: [...(empty ? [] : gl.contours), ...gw.contours], advance, prev: stored?.kind === 'outline' ? stored.prev ?? null : stored } }
+    }
+    /* into a stroke letter: what it holds as centre lines (an outline's closed paths filled, its open ones bare), then
+       the placed lines (inked, the window's nib on each knot) or forms (filled) */
+    const flag = (c) => c.map((n, i) => (i ? n : { ...n, ...(c[0]?.open ? { bare: true } : { fill: true }) }))
+    const held = empty ? [] : stroke ? centreLine(gl, pl) : gl.contours.map(flag)
+    const nib = pw.nib ? { w: pw.nibW, h: pw.nibH, a: pw.nibA } : null
+    const placed = pw.placeAs === 'Forms' || !gw.strokes ? gw.contours.map(flag) : centreLine(gw, pw).map((c) => c.map((n) => ({ ...n, ...(nib && { nib }) })))
+    const base = stroke ? gl : { skeletonShift: 0 }
+    return {
+      next: { kind: 'spline', strokes: strokesOf([...held, ...placed], base, pl), shift: base.skeletonShift || 0, advance },
+      own: pw.placeAs === 'Paths' && gw.strokes && !nib ? { weight: pw.weight, contrast: pw.contrast } : null,
+    }
+  }
+  const genWrite = (list, history) => {
+    const snap = genSnap.current || {}
+    const was = (t) => snap[t] ?? { stored: storedOverrides?.[t] ?? null, ov: overrides[t] }
+    const placed = list.flatMap(({ target, src, p, g }) => { const w = was(target); const r = placeOne(target, src, p, w.ov, w.stored, g); return r ? [{ target, ...r }] : [] })
+    const back = Object.keys(snap).filter((t) => !placed.some((x) => x.target === t))
+    setOverrides((o) => {
+      const n = { ...(o || {}) }
+      back.forEach((t) => { if (snap[t].stored) n[t] = snap[t].stored; else delete n[t] })
+      placed.forEach((x) => { n[x.target] = x.next })
+      return n
+    })
+    if (!history) {
+      genSnap.current = Object.fromEntries(placed.map((x) => [x.target, was(x.target)]))
+      return
+    }
+    genSnap.current = null
+    if (!placed.length) return
+    setHist((h) => ({ ...h, ...Object.fromEntries(placed.map((x) => [x.target, { past: [...(h[x.target]?.past || []), was(x.target).stored], future: [] }])) }))
+    setBatch(placed.length > 1 ? { chs: placed.map((x) => x.target), at: Object.fromEntries(placed.map((x) => [x.target, (hist[x.target]?.past.length || 0) + 1])) } : null)
+    placed.forEach((x) => x.own && setOwnOf(x.target, x.own))
+  }
+  const genPreview = (list) => { if (list) genWrite(list, false); else if (genSnap.current) genWrite([], false) }
+  const genClose = () => { if (genSnap.current) genWrite([], false); genSnap.current = null; PENDING = null; setGen(null) }
 
   /* EXPAND STROKE (plan 73 7.1): the letter's outline as the engine draws it (with a nib, the nib's united sweep) written
      as its drawn outline, with points to edit; one undo step, `prev` what it was, so Reset to generated (or Reset to
@@ -515,7 +627,7 @@ export default function TypeScreen() {
     setBatch(todo.length > 1 ? { chs: todo, at: Object.fromEntries(todo.map((ch) => [ch, (hist[ch]?.past.length || 0) + 1])) } : null)
     return todo.length
   }
-  const expandStroke = () => { const ch = ensureTarget(); if (ch) expandLetters([ch]) }
+  const expandStroke = () => { const ch = ensureTarget(); if (!ch) return; if (overrides[ch]?.mixed) expandInkOf(ch, edSel); else expandLetters([ch]) }
   /* every letter of the project's string not drawn already, behind a confirm naming how many */
   const expandAll = async () => {
     const todo = [...new Set([...text].filter((c) => c.trim()))].filter(expandable)
@@ -532,6 +644,9 @@ export default function TypeScreen() {
      to generated, or Reset to spline, brings that back); Cancel or Escape writes nothing */
   const tuning = !!tune.use()
   useEffect(() => () => tune.end(), [])
+  /* plan 107 4.1: the letter as it was when Tune opened (its undo step) and the row it opened from (the popover's anchor) */
+  const tuneFrom = useRef(null)
+  const tuneRow = useRef(null)
   const tuneBase = (ch) => {
     const cur = overrides[ch]
     const base = cur?.tune ? cur.prev : cur
@@ -544,15 +659,63 @@ export default function TypeScreen() {
     if (!g) return
     if (inMotion) setPropTab('design')
     const t = cur?.tune
+    tuneFrom.current = { ch, cur: cur ?? null }
     tune.open({ mode: t?.mode ?? 'modify', settings: t?.settings, amount: t?.amount ?? 100, form: letterForm(g), source: t?.source?.kind === 'file' ? t.source : { kind: 'letter' }, owner: { ch } })
   }
-  const tuneDone = (r) => {
-    const ch = tune.get()?.owner?.ch
-    const { cur, base, g } = ch ? tuneBase(ch) : {}
+  /* the result on the letter while the popover is open, written live without an undo step */
+  const tuneState = tune.use()
+  useEffect(() => {
+    const ch = tuneState?.owner?.ch
+    if (!ch) return
+    const { base, g } = tuneBase(ch)
+    const r = resultOf(tuneState)
     const contours = g && tunedContours(r, g)
     if (!contours?.length) return
-    setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), cur ?? null], future: [] } }))
     setOverrides((o) => ({ ...o, [ch]: { kind: 'outline', contours, advance: g.advance, prev: base ?? null, tune: { mode: r.mode, settings: r.settings, amount: r.amount, ...(r.source?.kind === 'file' ? { source: r.source } : {}) } } }))
+  }, [tuneState]) // eslint-disable-line react-hooks/exhaustive-deps
+  /* the letter's effects for the rail (plan 107 7.2): Tune once it is added, its eye and its minus */
+  const tuneOf = (ch) => storedOverrides?.[ch]?.tune ? storedOverrides[ch] : null
+  /* INK AS AN EFFECT (plan 108 3.4): this glyph's bare paths inked, every glyph's, and Expand, each one undo step */
+  const putOv = (ch, next) => { setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), project.overrides?.[ch] ?? null], future: [] } })); setOverrides((o) => ({ ...o, [ch]: next })) }
+  const inkThis = (ch) => {
+    const pl = paramsFor(ch, params, locks, own)
+    const mixed = toMixed(overrides[ch], glyphOf(ch) ?? emptyGlyph(pl), pl)
+    const ss = mixed.strokes.map((s, i) => (!s.knots[0]?.fill && !s.knots[0]?.ink ? i : -1)).filter((i) => i >= 0)
+    if (ss.length || mixed !== overrides[ch]) putOv(ch, inkOn(mixed, ss))
+  }
+  const inkAll = () => {
+    const todo = Object.entries(overrides).filter(([, ov]) => ov?.mixed && ov.strokes.some((s) => !s.knots[0]?.fill && !s.knots[0]?.ink)).map(([ch]) => ch)
+    if (!todo.length) return
+    setHist((h) => ({ ...h, ...Object.fromEntries(todo.map((ch) => [ch, { past: [...(h[ch]?.past || []), project.overrides?.[ch] ?? null], future: [] }])) }))
+    setOverrides((o) => ({ ...o, ...Object.fromEntries(todo.map((ch) => [ch, inkOn(o[ch], o[ch].strokes.map((s, i) => (!s.knots[0]?.fill && !s.knots[0]?.ink ? i : -1)).filter((i) => i >= 0))])) }))
+    setBatch(todo.length > 1 ? { chs: todo, at: Object.fromEntries(todo.map((ch) => [ch, (hist[ch]?.past.length || 0) + 1])) } : null)
+  }
+  /* EXPAND (plan 108 3.5): the picked inked paths (else every one) to shapes, the rest of the letter as it is */
+  const expandInkOf = (ch, sel = []) => {
+    const ov = overrides[ch]
+    if (!ov?.mixed) return
+    const picked = pathsOf(ov, sel).filter((s) => isInked(ov, s))
+    const next = expandInk(ov, paramsFor(ch, params, locks, own), picked.length ? picked : inkedPaths(ov))
+    if (next !== ov) { putOv(ch, next); setEdSel([]) }
+  }
+  const inkFx = edCh && !inFont && overrides[edCh]?.mixed && (inkedPaths(overrides[edCh]).length || overrides[edCh].inkOff) ? {
+    on: !overrides[edCh].inkOff,
+    eye: () => setOverrides((o) => ({ ...o, [edCh]: { ...o[edCh], inkOff: !o[edCh].inkOff } })),
+    remove: () => putOv(edCh, inkOff(overrides[edCh])),
+    all: inkAll, this: () => inkThis(edCh), expand: () => expandInkOf(edCh),
+  } : null
+  const effects = edCh && !inFont ? {
+    ink: inkFx, inkAdd: () => inkThis(edCh),
+    tune: tuneOf(edCh) && { on: !tuneOf(edCh).tuneOff,
+      eye: () => setOverrides((o) => ({ ...o, [edCh]: { ...o[edCh], tuneOff: !o[edCh].tuneOff } })),
+      remove: () => { const cur = storedOverrides[edCh]; setHist((h) => ({ ...h, [edCh]: { past: [...(h[edCh]?.past || []), cur], future: [] } })); setOverrides((o) => { const n = { ...o }; if (cur.prev) n[edCh] = cur.prev; else delete n[edCh]; return n }) } },
+  } : null
+  /* closing keeps what is drawn: one undo step back to the letter as Tune found it */
+  const tuneClose = () => {
+    const from = tuneFrom.current
+    tuneFrom.current = null
+    if (from && tune.get()?.dirty) setHist((h) => ({ ...h, [from.ch]: { past: [...(h[from.ch]?.past || []), from.cur], future: [] } }))
+    else if (from) setOverrides((o) => { const n = { ...o }; if (from.cur) n[from.ch] = from.cur; else delete n[from.ch]; return n })
     tune.end()
   }
   /* every glyph of the font (plan 91 12.13: Dylgjur's, then what the project took in, project.js fontGlyphs) */
@@ -634,7 +797,7 @@ export default function TypeScreen() {
     const glyphs = outGlyphs().map((g) => ({ ...g, contours: uniteContours(g.contours.filter((c) => !c[0]?.open)) }))
     download(fontToOTF({ family: project.name, metrics: outMetrics, glyphs, space: spaceAdvance(baseParams), kern }), 'font/otf', 'otf')
   }
-  const openNew = () => switchTo(newProject(`Untitled ${countFiles() + 1}`, { id: freshId() }))
+  const openNew = () => switchTo(newProject(`Untitled ${countFiles() + 1}`, { id: freshId(), blank: true }))
   const rename = async () => { const n = (await askPrompt({ title: 'Rename', value: project.name, placeholder: 'Project name', action: 'Rename' }))?.trim(); if (n) update((p) => ({ ...p, name: n })) }
   const duplicate = () => switchTo(newProject(`${project.name} copy`, { ...structuredClone(project), id: freshId(), name: `${project.name} copy`, pinned: false, created: Date.now(), updated: Date.now() }))
   const projectRows = [['New project…', openNew], ['Rename…', rename], ['Duplicate', duplicate], '-', ['Font settings…', () => setFontOpen(true)], '-', ['Export SVG', exportSvg], ['Export animation…', exportClip], ['Export Glyphs file', exportGlyphs], ['Export font (OTF)', exportOTF], '-', ['Version history…', saved ? openVersions : null], '-', ['Back to library', () => { window.location.hash = '#/library' }]]
@@ -642,7 +805,7 @@ export default function TypeScreen() {
   /* UNDO and REDO: the letter in work's point history (the lab has no other), on their keys and in the Edit menu, as
      the Editor has them; the points canvas answers the keys itself while it is on */
   const canUndo = removedLive || batchLive || !!hist[hk]?.past.length
-  const canRedo = !!hist[hk]?.future.length
+  const canRedo = redoLive || !!hist[hk]?.future.length
 
   /* KEYS (the lab's, less what fxr holds: \ is fxr's switcher, ⌘K its search, ⌘, its Settings, ? its sheet on S); the
      rails on [ and ] (as Write's). One listener for the screen's life, reading the latest handler: a listener added again
@@ -688,7 +851,7 @@ export default function TypeScreen() {
         return
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (tool === 'type' && e.key === 'Escape') { e.preventDefault(); setTool('select'); setCaretOn(false); return }
+      if (tool === 'type' && e.key === 'Escape') { e.preventDefault(); setTool('select'); setCaretOn(false); setOut(true); return }
       if (typing) {
         /* the caret steps a code point at a time (a character past U+FFFF is two units) */
         const step = (dir) => (dir < 0 ? (caret > 1 && text.codePointAt(caret - 2) > 0xffff ? 2 : 1) : text.codePointAt(caret) > 0xffff ? 2 : 1)
@@ -709,6 +872,7 @@ export default function TypeScreen() {
       if (e.code === 'BracketLeft') { e.preventDefault(); setLeft((v) => !v); return }
       if (e.code === 'BracketRight') { e.preventDefault(); setRight((v) => !v); return }
       const k = e.key.toLowerCase()
+      if (k === 'r' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleLayer('rulers'); return }
       const tl = toolForKey(k)
       if (tl) { e.preventDefault(); pickTool(tl.id) }
       else if (k === CODE_KEY) setCodeOn((o) => !o)
@@ -745,9 +909,9 @@ export default function TypeScreen() {
      ci:ni is stroke ci's knot ni, engine centreLine), their nibs as drawn, for the right rail's Knot section; a
      number typed sets that one number on every picked knot (a nib of its own each, the other two kept), a named nib
      picked gives them its numbers and its id, Reset nib gives them back to the letter's nib */
-  const knotOv = tool === 'knot' && target && !inFont ? overrides[target] : null
+  const knotOv = tool === 'ink' && target && !inFont ? overrides[target] : null
   const knotGlyph = knotOv?.kind === 'spline' ? glyphOf(target) : null
-  const picks = knotGlyph ? edSel.map((k) => k.split(':').map(Number)).filter(([s, k]) => knotOv.strokes[s]?.knots[k]) : []
+  const picks = knotGlyph ? edSel.map((k) => k.split(':').map(Number)).filter(([s, k]) => knotOv.strokes[s]?.knots[k] && !knotOv.strokes[s].knots[0]?.fill && (!knotOv.mixed || isInked(knotOv, s))) : []
   /* each change from the rail is ONE undo step, as a drag is (editOv opens it) */
   const knotNib = (knot, s, k) => nibAt(knot, knotGlyph.sections[s][k], letterNib(paramsFor(target, params, locks, own)))
   /* the picked knots that end an open stroke take an end, the inner corner knots a join (plan 71 3.1, 3.2) */
@@ -761,13 +925,31 @@ export default function TypeScreen() {
     nibs: picks.map(([s, k]) => knotNib(knotOv.strokes[s].knots[k], s, k)),
     setNum: (key, v) => { if (picks.every(([s, k]) => knotNib(knotOv.strokes[s].knots[k], s, k)[key] === v)) return; editOv((o) => setKnotNibs(o, picks, (knot, s, k) => { const { w, h, a } = knotNib(knot, s, k); return { w, h, a, [key]: key === 'a' ? v : Math.max(0, v) } })) },
     give: (id) => { const nb = (project.nibs || []).find((x) => x.id === id); if (nb) { editOv((o) => setKnotNibs(o, picks, () => ({ w: nb.w, h: nb.h, a: nb.a, id }))) } },
-    reset: () => { editOv((o) => setKnotNibs(o, picks, () => null)) },
+    /* the bar's style (plan 108 3.3): Reset to the style's nib, else the default; Create a style of the first knot's nib
+       for every picked knot; Detach keeps the numbers */
+    reset: () => { editOv((o) => setKnotNibs(o, picks, (knot) => { const nb = (project.nibs || []).find((x) => x.id === knot.nib?.id); return nb ? { w: nb.w, h: nb.h, a: nb.a, id: nb.id } : knotOv.mixed ? { ...DEFAULT_NIB } : null })) },
+    create: () => {
+      const { w, h, a } = knotNib(knotOv.strokes[picks[0][0]].knots[picks[0][1]], ...picks[0])
+      const nid = `nib-${Date.now().toString(36)}`
+      update((p) => ({ ...p, nibs: [...(p.nibs || []), { id: nid, name: `Style ${(p.nibs || []).length + 1}`, w, h, a }] }))
+      editOv((o) => setKnotNibs(o, picks, () => ({ w, h, a, id: nid })))
+    },
+    detach: () => { editOv((o) => setKnotNibs(o, picks, (knot, s, k) => { const { w, h, a } = knotNib(knot, s, k); return { w, h, a } })) },
     /* the end each picked end knot draws with: its own, the letter's, else the nib's own outline or the flat cut */
     ends: endPicks.map(([s, k]) => { const kn = knotOv.strokes[s].knots[k]; return kn.end ?? pickedParams.ends ?? (kn.nib || pickedParams.nib ? 'round' : 'flat') }),
     setEnd: (v) => { editOv((o) => setKnotProp(o, endPicks, 'end', v)) },
     joins: cornerPicks.map(([s, k]) => knotOv.strokes[s].knots[k].join ?? 'miter'),
     setJoin: (v) => { editOv((o) => setKnotProp(o, cornerPicks, 'join', v === 'miter' ? null : v)) },
   } : null
+  /* THE NIBS ON THE CANVAS (plan 108 3.2): every knot of the inked paths, its nib as drawn and, at an open end, its end;
+     a drag on one is one undo step, a press on an end's triangle the next end */
+  const ENDS_CYCLE = ['flat', 'round', 'square']
+  const canvasNibs = knotGlyph ? knotOv.strokes.flatMap((st, s) => (st.knots[0]?.fill || (knotOv.mixed && !isInked(knotOv, s)) ? [] : st.knots.map((kn, k) => {
+    const end = isEnd([s, k]) ? kn.end ?? pickedParams.ends ?? (kn.nib || pickedParams.nib ? 'round' : 'flat') : null
+    return { key: `${s}:${k}`, ...knotNib(kn, s, k), end }
+  }))) : []
+  const onNib = (key, nib) => { const [s, k] = key.split(':').map(Number); editOv((o) => setKnotNibs(o, [[s, k]], () => ({ w: Math.max(0, Math.round(nib.w)), h: Math.max(0, Math.round(nib.h)), a: Math.round(nib.a) }))) }
+  const onEnd = (key) => { const [s, k] = key.split(':').map(Number); const cur = canvasNibs.find((x) => x.key === key)?.end; editOv((o) => setKnotProp(o, [[s, k]], 'end', ENDS_CYCLE[(ENDS_CYCLE.indexOf(cur) + 1) % 3])) }
   /* THE NAMED NIBS (plan 71 2.4): the project's short list; a change to one reaches every knot that has it, in every letter */
   const nibs = project.nibs || []
   const addNib = () => update((p) => ({ ...p, nibs: [...(p.nibs || []), { id: `nib-${Date.now().toString(36)}`, name: `Nib ${(p.nibs || []).length + 1}`, w: 30, h: 15, a: 45 }] }))
@@ -818,9 +1000,20 @@ export default function TypeScreen() {
   })() : null
   /* THE ONE STAGE (plan 91 12.14): the edit view for every tool (Node and Knot pick points as Select does) and in Animate,
      where it draws at the playhead; a tab with no glyph yet draws it empty, its caret waiting */
-  const stage = <><div ref={edBox} className="absolute inset-0 top-4.5 left-4.5" onDoubleClickCapture={liveAt}>
-    <Editor key={`${tab}/${inPlace?.i ?? ''}`} ch={edCh} kind={edGlyph.kind} ink={edGlyph.kind === 'stroke' ? edInk : null} bearings={[edGlyph.glyph.lsb, edGlyph.glyph.rsb]} contours={edGlyph.contours} advance={edGlyph.advance} params={params} tool={tool === 'node' || tool === 'knot' || !edCh ? 'select' : tool} sel={edSel} onSel={setEdSel}
-      onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} ghosts={ghosts[edCh]} onPen={setEdPen} infoBottom={INFO_BOTTOM} numbers={letterNums} />
+  /* out of the letter: the string's glyphs, the live one with them, drawn plain; a press on one goes into it */
+  const plain = !inFont && ctxItem && (out || tool === 'type') ? layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph').map((x) => ({ d: x.glyph.d, x: x.x - ctxItem.x, y: x.y - ctxItem.y })) : null
+  const enterAt = (e) => {
+    if (!out || tool !== 'select' || !font || !ctxItem) return
+    const p = strAt(e), l = lineAt(p.y)
+    const it = l?.items.find((x) => p.x >= x.x && p.x < x.x + x.advance)
+    if (!it || (it.kind !== 'glyph' && it.kind !== 'box')) return
+    e.stopPropagation()
+    goIn(it.ch, { i: it.i })
+  }
+  const stage = <><div ref={edBox} className="absolute inset-0 top-4.5 left-4.5" onDoubleClickCapture={liveAt} onPointerDownCapture={enterAt}>
+    <Editor key={`${tab}/${inPlace?.i ?? ''}`} ch={edCh} kind={edGlyph.kind} ink={edGlyph.kind === 'stroke' ? edInk : null} bearings={[edGlyph.glyph.lsb, edGlyph.glyph.rsb]} contours={edGlyph.contours} advance={edGlyph.advance} params={params} tool={tool === 'node' || tool === 'ink' || !edCh ? 'select' : tool} sel={edSel} onSel={setEdSel}
+      onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} ghosts={ghosts[edCh]} onPen={setEdPen} infoBottom={INFO_BOTTOM} numbers={letterNums} plain={plain} onGround={() => { setOut(true); setEdSel([]) }}
+      {...(knotGlyph && { nibs: canvasNibs, onNib, onEnd, bar: <InkBar pick={knotPick} styles={nibs} /> })} />
     {/* the Text tool over the edit view: a press places the caret in the string */}
     {tool === 'type' && <div className="absolute inset-0 cursor-text" data-text-layer onPointerDown={placeCaret}>{caretMark}</div>}
   </div></>
@@ -849,9 +1042,10 @@ export default function TypeScreen() {
   const setLoop = (on) => setMotion((m) => ({ ...(m || newMotion()), loop: on }))
   const writeKeys = (id, keys) => setMotion((m) => ({ ...m, tracks: m.tracks.map((x) => (x.id === id ? { ...x, keys } : x)) }))
   const transport = (
-    <Transport variant="toolbar" playing={playing} time={t * dur} loop={motion.loop} loopLength={dur} rewindLabel="To the start"
-      onPlay={setPlaying} onRewind={() => setT(0)} onStop={() => { setPlaying(false); setT(0) }} onLoop={setLoop}
-      onLoopLength={(n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))} timeline />
+    <Transport playing={playing} time={t * dur} loop={motion.loop} length={dur}
+      before={<><ToolSplit icon="rewind" label="To the start" onClick={() => setT(0)} /><ToolSplit icon="stop" label="Stop" onClick={() => { setPlaying(false); setT(0) }} /></>}
+      onPlay={setPlaying} onLoop={setLoop}
+      onLength={(n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))} />
   )
   const timeline = {
     title: project.name, time: t * dur, duration: dur, playing, loop: motion.loop,
@@ -897,7 +1091,7 @@ export default function TypeScreen() {
       '-', ['Left rail', () => setLeft((v) => !v), '[', left], ['Right rail', () => setRight((v) => !v), ']', right],
       '-', ...LAYER_LIST.map(([k, label, key]) => [label, () => toggleLayer(k), key ?? '', !!layers[k]]),
     ]],
-    ['Tools', [...TOOLS.map((x) => [x.label, () => pickTool(x.id), x.kbd, tool === x.id]), '-', ['Tune', openTune], '-', ['Expand stroke', expandable(target) ? expandStroke : null], ['Expand all', [...text].some((c) => c.trim() && expandable(c)) ? expandAll : null],
+    ['Tools', [...TOOLS.map((x) => [x.label, () => pickTool(x.id), x.kbd, tool === x.id]), '-', ['Generate…', openGenerate], ['Tune', openTune], '-', ['Expand stroke', expandable(target) ? expandStroke : null], ['Expand all', [...text].some((c) => c.trim() && expandable(c)) ? expandAll : null],
       /* the resets the rail's "<letter> is drawn" section held (audit 2026-12-03: the rail holds the glyph's panels only) */
       '-', ['Reset to spline', drawnOv?.kind === 'outline' && drawnOv.prev ? () => resetTo(target, 'spline') : null], ['Reset to generated', drawnOv ? () => resetTo(target, 'generated') : null]]],
   ]
@@ -921,13 +1115,14 @@ export default function TypeScreen() {
   return (
     <TypeScreenChrome
       projectName={project.name} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)} projectMenuRef={fileAt}
-      savedAgo={saved ? ago(saved) : null} saveFailed={failed}
+      place={failed || !saved ? 'Not saved' : folderOf(placeOf(project.id)).name}
       left={left} onLeft={setLeft} right={right}
       leftBar={inFont
         ? <FontBar list={glyphs} pick={barPick} onPick={setBarPick} search={barSearch} onSearch={setBarSearch}
           glyph={glyphs.find((g) => g.char === fontSel)} nums={fontNums} label={labels[fontSel]} onLabel={(k) => fontSel && setLabel(fontSel, k)} />
         : <EditBar list={glyphs} tiles={tiles} params={baseParams} pick={barPick} search={barSearch} onSearch={setBarSearch}
-          view={barView} onView={setBarView} live={liveCh} onPress={putGlyph} />}
+          view={barView} onView={setBarView} live={liveCh} onPress={putGlyph}
+          layers={layerOps && <LayersPanel ch={letterCh} ops={layerOps} onAdd={() => update((p) => addLayer(p, letterCh))} />} />}
       rightTop={(row) => <RightRailTop row={row} onPreview={preview} onExport={onExport} />}
       rightRail={proof ? (
         <ProofSections text={project.settings?.proof ?? PROOF_TEXT} onText={(v) => update((p) => ({ ...p, settings: { ...p.settings, proof: v } }))}
@@ -938,31 +1133,27 @@ export default function TypeScreen() {
                     project, update, motion, setMotion, keyed, keyParam, t, setT, playing, setPlaying, layers, setLayers, toggleLayer,
                     edGlyph, edPen, edSel, setEdSel, edCommit, hist, overrides, setOverrides, resetTo,
                     edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })),
-                    knotPick, nibs, addNib, setNamed, removeNib, openTune, expandStroke: expandable(target) ? expandStroke : null,
+                    knotPick, nibs, addNib, setNamed, removeNib, openTune, tuneRow, effects, expandStroke: expandable(target) ? expandStroke : null,
                     kern, pairs, kernOf,
                     letterCh, letterNums, transform, align, layerOps, openFont: () => setFontOpen(true),
                   }} />
       )}
-      tuning={tuning}
-      tuneRail={(
-        <RailTop.Provider value={<RightRailTop onPreview={preview} onExport={onExport} />}>
-          <TuneRail store={tune} onDone={tuneDone} onCancel={tune.end} />
-        </RailTop.Provider>
-      )}
       code={codeOn && <CodeEditor name={codeCh} recipe={recipe} />}
-      tabs={[{ value: FONT_TAB, label: 'Font' }, ...(proofTab ? [{ value: PROOF_TAB, label: 'Proof' }] : []), ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ' }))]}
+      tabs={[{ value: FONT_TAB, label: 'Font', icon: 'font' }, ...(proofTab ? [{ value: PROOF_TAB, label: 'Proof', icon: 'file-text' }] : []), ...tabs.map((t) => ({ value: t.id, label: t.text.replace(/\n/g, ' ') || ' ', icon: 'type' }))]}
       tab={proof ? PROOF_TAB : tab} onTab={toTab} onCloseTab={(v) => { if (v !== PROOF_TAB) return update((p) => closeTab(p, v)); setProofOn(false); setProofTab(false); if (proof) update(backToEdit) }}
       onNewTab={() => update((p) => openTab(p, ''))} onMoveTab={(id, over) => id !== PROOF_TAB && update((p) => moveTab(p, id, over === PROOF_TAB ? tabs[0]?.id : over))}
       inFont={inFont} inMotion={inMotion} propTab={propTab} onPropTab={setPropTab}
       zoom={zoom} zoomMenu={zoomMenu} onZoomIn={() => zoomSet(zoom * 1.2)} onZoomOut={() => zoomSet(zoom / 1.2)}
-      stageRef={stageRef} font={font} construction={layers.construction ?? 100} showOnly={showOnly} previewOn={previewOn} onPreview={setPreviewOn}
+      stageRef={stageRef} font={font} rulers={layers.rulers !== false} construction={layers.construction ?? 100} showOnly={showOnly} previewOn={previewOn} onPreview={setPreviewOn}
       fontView={proof ? <Proof text={project.settings?.proof || PROOF_TEXT} params={baseParams} locks={locks} overrides={overrides} own={own} kern={kern} /> : <FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
             onSelect={setFontSel} onOpen={openGlyph} size={cellSize} onSize={setCellSize} onAdd={addGlyph} onRemove={removable(fontSel) ? () => removeGlyph(fontSel) : null} />}
-      stageOverlay={tuning && <TuneStage store={tune} onCancel={tune.end} />}
       timeline={timeline} transport={transport} dock={dock}
       onFontHome={() => { if (proof) { setProofOn(false); return } return update((p) => (tabsOf(p).tab === FONT_TAB ? backToEdit(p) : selectTab(p, FONT_TAB))) }}
       hosts={<>
         <MainMenu menus={menus} />
+        {gen && <GenerateLetter ch={gen.ch} start={gen.start} sketch={gen.sketch} sketches={listSketches()} fontGlyph={glyphOf}
+          onPreview={genPreview} onApply={(list) => { genWrite(list, true); PENDING = null; setGen(null) }} onSave={saveSketch} onClose={genClose} />}
+        {tuning && <TunePopover store={tune} anchor={tuneRow.current ? tuneRow : stageRef} onClose={tuneClose} />}
         <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
         {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
         {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock, kern, kernOf }} />}

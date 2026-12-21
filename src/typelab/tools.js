@@ -15,7 +15,8 @@ export const T = {
   pen: { id: 'pen', icon: 'pen-nib', label: 'Draw', kbd: 'P' },
   pencil: { id: 'pencil', icon: 'pencil-plain', label: 'Pencil', kbd: 'B' },
   add: { id: 'add', icon: 'plus', label: 'Add point', kbd: 'A' },
-  knot: { id: 'knot', icon: 'bezier', label: 'Knot', kbd: 'K' },
+  /* Ink (plan 108 3.1): LTTR/INK's variable stroke, the Knot tool folded in */
+  ink: { id: 'ink', icon: 'bezier', label: 'Ink', kbd: 'I' },
   knife: { id: 'knife', icon: 'cut', label: 'Knife', kbd: 'E' },
   rotate: { id: 'rotate', icon: 'rotate-object', label: 'Rotate', kbd: 'R' },
   scale: { id: 'scale', icon: 'expand', label: 'Scale', kbd: 'S' },
@@ -30,7 +31,7 @@ export const T = {
 export const GROUPS = [
   [T.select, T.lasso, T.node],
   [T.type],
-  [T.pen, T.pencil, T.add, T.knot],
+  [T.pen, T.pencil, T.add, T.ink],
   [T.knife, T.rotate, T.scale],
   [T.rect, T.ellipse],
   [T.hand, T.zoom, T.measure],

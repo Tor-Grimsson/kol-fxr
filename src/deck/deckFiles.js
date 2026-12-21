@@ -11,7 +11,8 @@
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'
 import { getLibrarySession } from '../editor/library/libraryApi.js'
 import { recordVersion } from '../editor/files/versions.js'
-import { BLANK_LAYOUT, clone, newId } from './slideDoc.js'
+import { clone, newId } from './slideDoc.js'
+import { LAYOUTS } from './layouts.js'
 import { slideToSvg } from './slideExport.js'
 
 const SLOT = 'preset'
@@ -24,13 +25,13 @@ export const findFile = (id) => files().find((f) => f.id === id)
 export const countFiles = () => files().length
 export const setFiles = () => files().filter((f) => f.deck.set)
 
-/* a new deck: one blank slide */
-export const newDeck = (name, id = newId('deck')) => ({ id, name, slides: [{ id: newId('slide'), doc: clone(BLANK_LAYOUT.doc) }] })
+/* a new deck: one cover slide from the starter set (plan 112 2.3) */
+export const newDeck = (name, id = newId('deck')) => ({ id, name, slides: [{ id: newId('slide'), doc: clone(LAYOUTS[0].doc) }] })
 /* the deck a file holds: its id and name are the file's */
 export const deckOf = (f) => ({ id: f.id, name: f.name || 'Untitled', slides: f.deck.slides, ...(f.deck.fonts ? { fonts: f.deck.fonts } : {}), ...(f.deck.from ? { from: f.deck.from } : {}), ...(f.deck.set ? { set: true } : {}) })
 
 /* a deck as a new file's spec (Home's Create, and saveDeck) */
-export const fileSpec = (d) => ({ mode: MODE, intent: 'whole', aspect: '16:9', layers: [], palette: null, name: d.name, ...(d.slides[0] ? { coverSvg: slideToSvg(d.slides[0].doc) } : {}), deck: { slides: d.slides, ...(d.fonts ? { fonts: d.fonts } : {}), ...(d.from ? { from: d.from } : {}), ...(d.set ? { set: true } : {}) } })
+export const fileSpec = (d) => (({ mode: MODE, intent: 'whole', aspect: '16:9', layers: [], palette: null, name: d.name, ...(d.slides[0] ? { coverSvg: slideToSvg(d.slides[0].doc) } : {}), deck: { slides: d.slides, ...(d.fonts ? { fonts: d.fonts } : {}), ...(d.from ? { from: d.from } : {}), ...(d.set ? { set: true } : {}) } }))
 
 /* one deck written into the library (new or in place), then pushed to the account; the copy it replaces is kept as a
    version first (one every few minutes, files/versions.js) */

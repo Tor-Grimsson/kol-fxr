@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { RailFind } from '@kolkrabbi/kol-component'
-import { matchCombo, rowLabelForLayer, useComposeState } from '../shell/engine.js'
+import { isTyping, matchCombo, rowLabelForLayer, useComposeState } from '../shell/engine.js'
 import { setLayout } from '../shell/windows/workspace.js'
 
 /* FIND AND REPLACE (plan-2026-11-20 W12), Figma's find as read in his file 2026-11-20: ⌘F (or the Pages search icon)
@@ -33,10 +33,16 @@ const closeFind = () => { setFind({ open: false, cursor: 0 }); document.activeEl
    own find bar never opens while it is bound */
 let mounts = 0
 const onKey = (e) => { if (matchCombo(e, 'Mod+F')) { e.preventDefault(); e.stopPropagation(); openFind() } }
+/* Escape closes find from anywhere, before it deselects. On the document's way up: a drag, the pen and an armed tool
+   take theirs first (window, capture); an open menu or window, and any other field, keep theirs */
+const onEscape = (e) => {
+  if (e.key !== 'Escape' || !state.open || e.defaultPrevented || isTyping(e) || document.querySelector('[role="menu"], [data-kolbox-overlay]')) return
+  e.preventDefault(); e.stopPropagation(); closeFind()
+}
 export function useFindKey() {
   useEffect(() => {
-    if (mounts++ === 0) window.addEventListener('keydown', onKey, true)
-    return () => { if (--mounts === 0) window.removeEventListener('keydown', onKey, true) }
+    if (mounts++ === 0) { window.addEventListener('keydown', onKey, true); document.addEventListener('keydown', onEscape) }
+    return () => { if (--mounts === 0) { window.removeEventListener('keydown', onKey, true); document.removeEventListener('keydown', onEscape) } }
   }, [])
 }
 

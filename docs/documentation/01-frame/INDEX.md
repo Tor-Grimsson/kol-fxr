@@ -65,7 +65,7 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 | Monitor | `#/monitor` | [[../12-monitor/INDEX\|Monitor]] |
 | Write | `#/write` | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | [[../14-type/INDEX\|Type]] |
-| Tuner | `#/tune` | [[../15-tuner/INDEX\|Tuner]] |
+| Tuner (retired; Generate and Tune open in the Editor) | `#/tune` | [[../15-tuner/INDEX\|Generate and Tune]] |
 | Deck | `#/deck` | [[../19-decks/INDEX\|Decks]] |
 
 ## The house rules, as the code keeps them

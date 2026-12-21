@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Button, Menu, SearchInput, TabsDocument, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Button, Input, Menu, TabsDocument, useMediaQuery } from '@kolkrabbi/kol-component'
 import { loadLibrary, readLibraryRaw, subscribeLibrary } from '../library/LibraryProvider.jsx'
 import { listShipped } from '../library/shipped.js'
 import { matchCombo } from '../state/keymap.js'
@@ -66,7 +66,7 @@ function MenuTabs({ anchor, open, onClose, tabs, closed, active, files }) {
     <Menu aria-label="Tabs" anchor={anchor} open={open} onClose={onClose} align="end" minWidth={280}
       groups={groups} onSelect={(r) => r.run?.()}>
       <div ref={box} className="pb-1" data-tabs-search onKeyDown={onKey}>
-        <SearchInput variant="outline" size="xs" value={q} onChange={(e) => setQ(e.target?.value ?? e)} onClear={() => setQ('')} placeholder="Search tabs" shortcutHint="⇧⌘Y" />
+        <Input type="search" variant="outline" size="xs" value={q} onChange={(e) => setQ(e.target?.value ?? e)} onClear={() => setQ('')} placeholder="Search tabs" shortcut="⇧⌘Y" />
       </div>
     </Menu>
   )
@@ -100,7 +100,7 @@ export default function TabsDocumentFxr() {
     <div className="contents" data-tabs-strip>
       <TabsDocument ariaLabel="Open files" tabs={strip} value={active} onChange={activateTab} onClose={closeTabId} closeLabel="Close tab" shrink
         onNew={askCreate} newLabel="Create" dragRegion={drag} inset={TAURI ? 80 : undefined}
-        trailing={<Button ref={more} size="md" iconOnly="chevron-down" iconSize={16} aria-label="Search tabs" pressed={open} aria-haspopup="menu" aria-expanded={open}
+        trailing={<Button ref={more} size="md" iconOnly="chevron-down" iconSize={16} aria-label="Search tabs" aria-haspopup="menu" aria-expanded={open}
           onClick={() => setOpen((o) => !o)} data-tabs-more />} />
       <MenuTabs anchor={more} open={open} onClose={() => setOpen(false)} tabs={tabs} closed={closed} active={active} files={files} />
     </div>

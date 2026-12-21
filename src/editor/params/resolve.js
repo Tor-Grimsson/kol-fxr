@@ -186,9 +186,37 @@ function resolveMod(binding, ctx, layer) {
   /* curve — response exponent on the (0..1) signal; 1 is linear/identity. */
   const curve = tr?.curve
   if (curve > 0 && curve !== 1) raw = Math.pow(raw < 0 ? 0 : raw, curve)
+  /* the drawn response (plan 109 10.2): KOL Bezier's points, 0 to 1 across, y down, read as the curve's height at raw */
+  if (tr?.points?.length >= 2) raw = responseAt(tr.points, raw)
   const range = tr?.range
   if (range) return range[0] + (range[1] - range[0]) * raw
   return raw
+}
+
+/* A drawn response's height at x (0 to 1): the segment whose ends hold x, its cubic solved for x by halving, the points
+   in KOL Bezier's units (y runs down, so the height is 1 - y) */
+export function responseAt(points, x) {
+  const pts = [...points].sort((a, b) => a.x - b.x)
+  if (x <= pts[0].x) return 1 - pts[0].y
+  const last = pts[pts.length - 1]
+  if (x >= last.x) return 1 - last.y
+  let i = 0
+  while (i < pts.length - 2 && pts[i + 1].x < x) i++
+  const a = pts[i], b = pts[i + 1]
+  const p1 = { x: a.x + (a.hr?.x ?? 0), y: a.y + (a.hr?.y ?? 0) }, p2 = { x: b.x + (b.hl?.x ?? 0), y: b.y + (b.hl?.y ?? 0) }
+  const at = (s, k) => { const u = 1 - s; return u * u * u * a[k] + 3 * u * u * s * p1[k] + 3 * u * s * s * p2[k] + s * s * s * b[k] }
+  let lo = 0, hi = 1
+  for (let n = 0; n < 24; n++) { const m = (lo + hi) / 2; if (at(m, 'x') < x) lo = m; else hi = m }
+  return Math.min(1, Math.max(0, 1 - at((lo + hi) / 2, 'y')))
+}
+/* the response presets: KOL Bezier points for each */
+const P = (x, y, hl, hr) => ({ x, y, ...(hl && { hl }), ...(hr && { hr }), ...(hl || hr ? { mode: 'angle' } : {}) })
+export const RESPONSES = {
+  linear: [P(0, 1), P(1, 0)],
+  'ease in': [P(0, 1, null, { x: 0.42, y: 0 }), P(1, 0, { x: 0, y: 0 }, null)],
+  'ease out': [P(0, 1, null, { x: 0, y: 0 }), P(1, 0, { x: -0.42, y: 0 }, null)],
+  'ease in-out': [P(0, 1, null, { x: 0.42, y: 0 }), P(1, 0, { x: -0.42, y: 0 }, null)],
+  steps: [P(0, 1), P(0.25, 1), P(0.25, 0.67), P(0.5, 0.67), P(0.5, 0.33), P(0.75, 0.33), P(0.75, 0), P(1, 0)],
 }
 
 /* ── dev self-check ─────────────────────────────────────────────────── */

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { findLayerDeep, pathD, rowLabelForLayer, setHoverLayer, shapeOutlineD, useComposeState, useHoverLayer } from '../engine.js'
 import Icon from '../../ui/Icon.jsx'
 import { openLayerMenu } from './LayerMenu.jsx'
-import { Button, LayerRow as KolLayerRow } from '@kolkrabbi/kol-component'
+import { LayerRow as KolLayerRow } from '@kolkrabbi/kol-component'
 import { isTyping, matchCombo } from '../../state/keymap.js'
 
 /* The Layers list (round 4, W1), the real LayerStack's behaviour (design-editor compose/LayerStackView.jsx) on kolbox's
@@ -88,7 +88,7 @@ function LayerRow({ layer, depth, iconFor, selected, tinted, open, onToggle, dra
    sits at the top level. A frame's layers stay top-level layers in the engine (they carry its `frameId`); a drop moves a
    layer into a frame, out to the page, or among the rows (THE DRAG below, R5). */
 export default function LayersList({ iconFor }) {
-  const { layers, selectedIds, select, selectMany, toggleSelection, reparentLayer, groupLayers, placeLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
+  const { layers, selectedIds, select, selectMany, toggleSelection, reparentLayer, placeLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
   /* frames are not grouped (C1) */
   const picked = selectedIds.filter((id) => id !== 'canvas' && layers.find((l) => l.id === id)?.type !== 'frame')
   const [shut, setShut] = useState(() => keptShut)
@@ -267,11 +267,6 @@ export default function LayersList({ iconFor }) {
        rows (each tinted row's shadow fills the gap above it) */
     <div ref={listRef} className="flex flex-col gap-2 px-2 pt-1" data-layers-list>
       {list}
-      {picked.length >= 2 && (
-        <div className="relative mt-3 pt-3 before:absolute before:-inset-x-4 before:top-0 before:h-px before:bg-ui-line">
-          <Button iconLeft="layers" onClick={() => groupLayers(picked)}>Group {picked.length}</Button>
-        </div>
-      )}
     </div>
   )
 }

@@ -1,6 +1,10 @@
-import { contentOf, findLayerDeep, rowLabelForLayer, fitRings, makeContent, outlineBox, outlineSvg, ringsFromD, tuneRowOf, useComposeState } from '../engine.js'
+import { contentOf, findLayerDeep, rowLabelForLayer, fitRings, enginePathOf, makeContent, outlineBox, outlineSvg, ringsFromD, tuneRowOf, useComposeState } from '../engine.js'
 import { formImage, resultOf } from '../../../tune/tune.js'
-import { TuneRail as ModeRail, TuneStage as ModeStage } from '../../../tune/TuneMode.jsx'
+import { useState } from 'react'
+import { TuneLeft as ModeLeft, TuneRail as ModeRail, TuneStage as ModeStage } from '../../../tune/TuneMode.jsx'
+import MoveStage from '../../../tune/MoveStage.jsx'
+import { moveClip, secondsOf } from '../../../tune/move.js'
+import WindowClip from '../export/WindowClip.jsx'
 import { tune } from './store.js'
 
 /* THE EDITOR'S FEED OF THE TUNE MODE (plan 72 1.1, 2026-11-29). The mode is src/tune/: it takes a form and hands a
@@ -17,25 +21,31 @@ const formOf = (layer) => { const svg = outlineSvg(layer); return svg ? { svg, w
 export function openTune(layer, row, more = []) {
   const p = row?.params ?? {}
   tune.open({
-    mode: p.mode, settings: p.settings, amount: p.amount ?? 100, form: formOf(layer),
-    source: p.source?.kind === 'file' ? p.source : { kind: 'layer' },
+    /* a shape with no Tune row opens as Tune on its own outline (plan 113 1.3: Tune is the + menu's Tune; Generate is Form) */
+    mode: p.mode ?? 'modify', settings: p.settings, amount: p.amount ?? 100, form: formOf(layer),
+    source: p.source?.kind === 'file' || p.source?.kind === 'library' ? p.source : { kind: 'layer' },
     owner: { layerId: layer.id, rowKey: row?.key ?? null, also: more.map((l) => ({ layerId: l.id, rowKey: tuneRowOf(l)?.key ?? null })) },
   })
 }
 
-/* OPEN IN TUNER (plan 72 3.1): a Tune row's settings as a form on the Tuner's screen (#/tune/<id>), the layer's outline
-   its source (an SVG file of the outline, as the Tuner's Open file reads one; a row read from a file keeps that file).
-   The form is the Tuner's from here: a file of its own when it saves, and the layer is never written */
+/* OPEN AS LYR FILE (plan 72 3.1's Open in Tuner, plan 113 1.5 since the Tuner retired): a Tune row's settings as a form
+   in a new LYR file, the layer's outline its source (an SVG of the outline; a row read from a file or the library keeps
+   that). The new file is its own from here, and the layer is never written */
 export async function openInTuner(layer, row) {
   const p = row?.params ?? {}
   const svg = outlineSvg(layer)
   const name = rowLabelForLayer(layer) || 'Shape'
-  const source = p.source?.kind === 'file' ? p.source
+  const source = p.source?.kind === 'file' || p.source?.kind === 'library' ? p.source
     : svg ? { kind: 'file', name: `${name}.svg`, src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, svg } : null
-  const { freshId, handForm } = await import('../../../tune/tunerFiles.js')
-  const form = { id: freshId(), name, tune: { mode: p.mode === 'modify' ? 'modify' : 'generate', settings: p.settings, amount: p.amount ?? 100, ...(source ? { source } : {}) } }
-  handForm(form)
-  window.location.hash = `#/tune/${encodeURIComponent(form.id)}`
+  const [{ lyrOfTune }, { freshId }, { loadLibrary, saveLibrary }, { openFile, whenStored }] = await Promise.all([
+    import('../../../lyr/fromTune.js'), import('../../../tune/tunerFiles.js'), import('../../library/LibraryProvider.jsx'), import('../../files/openFile.js'),
+  ])
+  const spec = await lyrOfTune({ mode: p.mode === 'modify' ? 'modify' : 'generate', settings: p.settings, amount: p.amount ?? 100, ...(source ? { source } : {}) }, name)
+  if (!spec) return
+  const now = Date.now(), id = freshId(), lib = loadLibrary()
+  saveLibrary({ ...lib, preset: [...(lib.preset ?? []), { v: 1, id, savedAt: now, updatedAt: now, name, ...spec }] })
+  await whenStored(id)
+  openFile(id, 'lyr')
 }
 
 /* a result, as the row keeps it, fitted to the layer's box */
@@ -46,6 +56,8 @@ function rowParams(r, layer) {
     amount: r.amount, mode: r.mode, settings: r.settings,
     ...(r.mode === 'modify' ? { source: r.source } : {}),
     rings: fitRings(rings, r.frame, outlineBox(layer), layer),
+    /* plan 114 2.1: the engine's own path, painted at 100 (compose/tune.js enginePathOf) */
+    enginePath: enginePathOf(r, rings, r.frame, outlineBox(layer), layer),
   }
 }
 
@@ -79,11 +91,24 @@ function useLeave() {
 /* the canvas inside the mode: the shape alone, on its board */
 export function TuneStage() {
   const { cancel } = useLeave()
-  return <ModeStage store={tune} onCancel={cancel} />
+  /* plan 113 1.4: Generate's motion plays here, as it did on the Tuner screen */
+  return <><ModeStage store={tune} onCancel={cancel} /><MoveStage store={tune} /></>
+}
+
+/* the left rail inside the mode: the rolls, or Tune's source and the library (plan 113 1.4) */
+export function TuneLeft() {
+  return <ModeLeft store={tune} />
 }
 
 /* the right rail inside the mode: Cancel and Done, Generate (System) and Modify (Tuner), his panels */
 export function TuneRail() {
   const { done, cancel } = useLeave()
-  return <ModeRail store={tune} onDone={done} onCancel={cancel} />
+  const [clip, setClip] = useState(null)
+  const toClip = () => { const g = tune.get()?.gen; if (g) setClip({ frame: moveClip(g), seconds: secondsOf(g), loop: g.moveLoop !== false }) }
+  return (
+    <>
+      <ModeRail store={tune} onDone={done} onCancel={cancel} rolls={false} onClip={toClip} />
+      {clip && <WindowClip name="Form" seconds={clip.seconds} loop={clip.loop} size="1:1" frame={clip.frame} onClose={() => setClip(null)} />}
+    </>
+  )
 }

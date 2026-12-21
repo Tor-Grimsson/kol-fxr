@@ -34,8 +34,15 @@ export async function readPortable(file) {
      its export wraps */
   /* A GLYPHS FILE (plan 68 3.2): a type project, read by the type lab (loaded here) */
   if (/\.glyphs$/i.test(file.name)) return (await import('../../typelab/typeFiles.js')).specFromGlyphs(await file.text())
-  /* AN SVG OR AN IMAGE (plan 72 2.2): a tuned form in Modify, read from that file (the Tuner, loaded here) */
-  if (/^image\//.test(file.type) || /\.svg$/i.test(file.name)) return (await import('../../tune/tunerFiles.js')).specFromFile(file)
+  /* AN SVG OR AN IMAGE (plan 72 2.2; plan 113 1.5 since the Tuner retired): an LYR file with one form layer, Tune
+     reading it from that file (lyr/fromTune.js) */
+  if (/^image\//.test(file.type) || /\.svg$/i.test(file.name)) {
+    const [{ sourceOf, TUNER_START_SETTINGS }, { lyrOfTune }] = await Promise.all([import('../../tune/tunerFiles.js'), import('../../lyr/fromTune.js')])
+    const name = file.name.replace(/\.\w+$/, '') || 'Untitled'
+    const spec = await lyrOfTune({ mode: 'modify', settings: TUNER_START_SETTINGS, amount: 100, source: await sourceOf(file) }, name)
+    if (!spec) throw new Error('No form could be read from that picture')
+    return { ...spec, name }
+  }
   const ext = /\.(md|txt|html)$/i.exec(file.name)?.[1]?.toLowerCase()
   if (ext) {
     const text = await file.text()

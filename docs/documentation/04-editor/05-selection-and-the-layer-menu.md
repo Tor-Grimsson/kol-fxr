@@ -61,7 +61,7 @@ Selection is one list of layer ids in the document store. The canvas routes ever
 | Drag | Moves the selection; every other selected layer moves with it. A group takes its new size when one of its layers has moved |
 | `Shift` while moving | Holds the move level or upright |
 | `Escape` while dragging | Puts the layers back, with no undo step |
-| `Option` drag, then `Cmd+D` | Copies the layer, then repeats the copy at the same distance |
+| `Option` drag, then `Cmd+D` | Copies the layer, then repeats the copy at the same distance. On one of several selected, copies them all and drags the copies together, one undo |
 | `Option` over another layer | Shows how far it is from the selected one, in px |
 | Arrow keys | Nudge 1 px, every selected layer that is positioned and not locked |
 | Shift and arrow keys | Nudge 10 px |
@@ -94,13 +94,13 @@ Rows that depend on the layer:
 | Boolean | Convert to path, Release boolean |
 | A mask | Release mask |
 | A picture (a photo layer, or a shape or path with an image fill) | Crop image, Replace image. Replace keeps the fill and puts the new image in it |
-| Frame | No order rows, no Group, Flatten or flip rows. Rename frame. A frame is never grouped |
+| Frame | No order rows, no Flatten or flip rows. Group, and `Cmd+Shift+G` gives its layers back. Rename frame |
 | Nothing under the pointer | Undo, Redo, then Paste and Paste here |
 
 Rules the menu keeps:
 
 - A locked layer greys Duplicate, Delete and Cut.
-- Group is greyed under two selected layers; Flatten needs two or more or a boolean.
+- Group takes any selection; Flatten needs two or more or a boolean.
 - A layer inside a frame goes back no further than just above its frame.
 - Paste puts a copy in place, Paste here puts its centre at the pointer; each lands in the frame under it or on the page. The copy is one undo step.
 - Copy properties keeps the look only: colour, opacity, blend and every key that starts with `fill` or `stroke`. Paste properties writes those and clears the look keys the source lacks. One set is held per session.

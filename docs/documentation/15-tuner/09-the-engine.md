@@ -24,15 +24,16 @@ sources:
   - src/tune/tune.js
   - src/tune/TunePanel.jsx
 related:
-  - "[[INDEX|Tuner]]"
-  - "[[01-the-screen|The Tuner screen]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
+  - "[[INDEX|Generate and Tune]]"
+  - "[[01-the-screen|Where the tools open]]"
   - "[[02-system|System]]"
   - "[[03-the-tuner|The Tuner's settings]]"
   - "[[04-the-board|The board]]"
   - "[[05-sources-and-library|Sources and the library]]"
   - "[[06-export|Export frame]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
 ---
 
 # The Tuner's engine

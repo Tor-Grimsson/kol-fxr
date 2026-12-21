@@ -21,6 +21,7 @@ import { hydrateVideoClips } from '../lib/clipStore'
 import { marksCount, marksToShapes } from '../../generate/geom.js'
 import { REPEAT_DEFAULTS, copyMatrices, decompose, apply as applyMatrix } from '../../generate/repeat.js'
 import { plainBackgrounds } from './background.js'
+import { lyrFrame, resized } from '../../lyr/lyr.js'
 import { FRAME_DEFAULTS, FRAME_MODEL, frameSpec, frameFromSpec, toFramesDoc, activeFrameOf, membersOf, frameAt, PAGE_NAME, toPages, pagesSpec, everyFrameOf, placePaste, placeInList, turnMembers } from './frame'
 import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorOf, stylesFrom } from './styles'
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
@@ -647,6 +648,13 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   }, [])
   /* the frame's name (plan-2026-11-18-kolbox-system 28.1), renamed on its canvas label or its Layers row; null = "Canvas" */
   const [canvasName,        setCanvasNameState]   = useState(FRAME_DEFAULTS.canvasName)
+  /* LYR (plan 113 1.1, ../../lyr/lyr.js): the open file's set size, null for any other file; `lyrView` how it is looked at
+     this visit, 'locked' on its frame (every open) or 'infinite' (View › Infinite canvas) */
+  const [lyr, setLyrState] = useState(null)
+  const [lyrView, setLyrView] = useState('locked')
+  /* A DECK (plan 112 1.1, ../../deck/deckDoc.js): the open file's slide facts (order, notes, sections, the deck's fonts)
+     keyed by frame id, null for any other file */
+  const [deck, setDeck] = useState(null)
   const setCanvasName = useCallback((n) => setCanvasNameState(typeof n === 'string' && n.trim() ? n.trim() : null), [])
 
   /* ─── Frame: position (plan-2026-11-18-kolbox-system 11.3) ───
@@ -1262,6 +1270,12 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     })
   }, [setLayersTracked])
 
+  /* DOCUMENT SIZE (plan 113 1.1): an LYR file's frame to w by h, its layers held against the anchor, one undo step */
+  const setDocumentSize = useCallback((w, h, anchor) => {
+    setLayersTracked((prev) => { const f = lyrFrame(prev); return f ? resized(prev, f.id, w, h, anchor) : prev })
+    setLyrState((v) => (v ? { ...v, w, h } : v))
+  }, [setLayersTracked])
+
   /* R5: a layer (or a frame with its members) moved in the list and into, out of or between frames, one undo step
      (./frame.js placeInList) */
   const placeLayer = useCallback((id, targetId, position) => {
@@ -1668,6 +1682,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (framesRef.current) writeDoc({ pages: [{ id: 'page-1', name: PAGE_NAME(1), color: FRAME_DEFAULTS.infiniteFill, layers: [] }], pageId: 'page-1', layers: [] })
     else setLayersTracked(() => [])
     stylesRef.current = EMPTY_STYLES; setStylesState(EMPTY_STYLES)
+    setLyrState(null); setLyrView('locked'); setDeck(null)
     setSelectedIds([])
     setCurrentPresetId(null)
     setCurrentPresetName(null)
@@ -1683,7 +1698,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * as a unit. The group lands at the top of the stack; the user can
    * reorder afterward. */
   const groupLayers = useCallback((ids) => {
-    if (!Array.isArray(ids) || ids.length < 2) return
+    /* any selection groups, one layer or one frame alone too (plan 109 4.1) */
+    if (!Array.isArray(ids) || ids.length < 1) return
     const groupId = newId('group')
     let didCreate = false
     setLayersTracked((prev) => {
@@ -1702,7 +1718,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         }
       }
       collect(prev, 0, 0)
-      if (picked.length < 2) return prev
+      if (picked.length < 1) return prev
 
       const xs  = picked.map((l) => l.x)
       const ys  = picked.map((l) => l.y)
@@ -1821,7 +1837,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     setLayersTracked((prev) => {
       const found = locateLayer(prev, id)
       const group = found?.layer
-      if (group?.type !== 'group') return prev
+      /* a group, or a frame (plan 109 4.1: ⇧⌘G on a frame, as Figma's), gives its layers back */
+      if (!(group?.type === 'group' || (group?.type === 'frame' && group.children?.length))) return prev
       /* its layers take its place: its frame, or the group it was in (plan 106 4.1) */
       const restored = (group.children ?? []).map((c) => composeContainerTransform(group, c)).map((c) => (group.frameId ? { ...c, frameId: group.frameId } : c))
       restoredIds = restored.map((c) => c.id)
@@ -2270,6 +2287,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (!saved) return
     /* a file saved with the retired brand colours' names opens in their hex (ColourOwnSwatches-fxr) */
     const preset = legacyToHex(saved)
+    setLyrState(preset.mode === 'lyr' ? { w: preset.lyr?.w ?? null, h: preset.lyr?.h ?? null } : null)
+    setDeck(preset.mode === 'deck' && preset.deck ? preset.deck : null)
+    setLyrView('locked')
     /* Raw setters so a saved custom canvas keeps its stored W/H. Presets
      * without explicit dims fall back to the aspect preset table. */
     if (preset.aspect) setAspectState(preset.aspect)
@@ -2655,6 +2675,10 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     /* whether the canvas is autosaved to this browser (the File screen's head says so: audit 2026-12-03, 7.1) */
     persistDraft,
 
+    /* an LYR file's size and view (plan 113 1.1) */
+    lyr, lyrView, setLyrView, setDocumentSize,
+    /* a deck's slide facts (plan 112 1.1) */
+    deck, setDeck,
     /* aspect + canvas dimensions + view */
     aspect, setAspect,
     canvasW, canvasH, canvasRatio, setCanvasSize,
@@ -2718,6 +2742,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     aspect, setAspect, canvasW, canvasH, canvasRatio, setCanvasSize, canvasX, canvasY, setCanvasPos,
     showGrid, toggleGrid, showRulers, toggleRulers, guides, view,
     canvasFill, canvasFillOpacity, infiniteFill, canvasName, setCanvasName,
+    lyr, lyrView, setDocumentSize, deck,
     frameMode, frameList, activeFrame, moveFrame, placeLayer, undoLabel,
     pageList, pageId, setPage, addPage, renamePage, duplicatePage, deletePage, movePage, replaceTexts, everyFrame, pagesDoc, copySelected, pasteLayers, styles,
     activePaint, paintFill, paintStroke,

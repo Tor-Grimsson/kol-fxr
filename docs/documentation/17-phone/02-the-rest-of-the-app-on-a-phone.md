@@ -2,7 +2,7 @@
 title: The rest of the app on a phone
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-21
 verified: 2026-12-17
 description: Each screen of the app at 390 wide, what draws, what is covered by the bottom bar, and the Editor's three widths.
 tags:
@@ -29,7 +29,7 @@ related:
 
 # The rest of the app on a phone
 
-Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs and Morph have a phone layout of their own, the picture with one rail over it ([[../20-navigation/02-making-in-labs|Making in Labs]]). Write opens on a phone too. Monitor, Type, Tuner, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29; Labs, Morph and the Randomiser again 2026-12-17); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
+Only Home, Settings, signing in and a design file have phone screens ([[01-screens-and-tabs|Screens and tabs]]); Labs and Morph have a phone layout of their own, the picture with one rail over it ([[../20-navigation/02-making-in-labs|Making in Labs]]). Write opens on a phone too. Monitor, Type, Library and Media are desk places: under 768 each draws one card in its place, the place's name, the file's when the address names one, "Needs a window at least 768 wide", "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Chromes lists the phone's places only and has no Media row. Each row below was opened in a 390 by 844 window with touch on (2026-11-29; Labs, Morph and the Randomiser again 2026-12-17); "draws" means the screen loaded, showed its content and the page had no horizontal scroll.
 
 ## Screen by screen at 390
 
@@ -45,7 +45,7 @@ Only Home, Settings, signing in and a design file have phone screens ([[01-scree
 | Monitor | `#/monitor` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
 | Write | `#/write` | Opens (his ruling 2026-12-09); More in the tab bar lists it, and on Write More ends with Main menu (`src/editor/app/PhoneNav.jsx` `MENU_IN_MORE`) | Yes; the screen ends above it |
 | Type | `#/type` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
-| Tuner | `#/tune` | Draws the desk-only card, not the screen | Yes; the screen ends above it |
+| Tuner (retired) | `#/tune` | Not a screen: it redirects to Home's LYR place (`src/editor/pages/TuneOpen.jsx`). What a phone's Home shows for that address was not checked | Not checked |
 
 Where the bar is drawn, every screen but Home's ends 104 above the window's foot, the bar's strip; Home's own screens scroll under the pill.
 
@@ -84,9 +84,13 @@ From the code and the 390 run:
 | Leave a comment | The rail opens empty; nothing stores comments |
 | See Activity or Mirror content | Both are empty states, nothing is behind them |
 | Use the switcher | Not drawn under 768 |
-| Reach Library, Media, Monitor, Write, Type or Tuner from the tabs | The four tabs lead to Home's addresses; reach them from the landing's cards (Library and Media have none), a file you open, or the address |
+| Reach Library, Media, Monitor, Write or Type from the tabs | The four tabs lead to Home's addresses; reach them from the landing's cards (Library and Media have none), a file you open, or the address |
 
-Not checked: whether Monitor, Write, Type and Tuner are usable by touch. They draw, and have no phone layout of their own.
+Not checked: whether Monitor, Write and Type are usable by touch. They draw, and have no phone layout of their own.
+
+## LYR files and Generate and Tune on a phone
+
+From the code, not run in a phone window: an LYR file is left out of the Designs list (`NOT_DESIGN` in `src/editor/mobile/screens/HomePhone.jsx`), so File does not list it; Recents lists every file, and opening one goes to `#/editor`, the design file's phone screen. Whether that screen draws an LYR file's locked frame, and whether the export window and the Generate and Tune tools (opened from Effects, Tune, in the right rail) can be reached by touch there: not checked. The phone's Create has no New LYR, New from Generate or New from Tune row (a tuned form is made on a desk). The desk landing's Tuner card goes to `#/tune`, which lands on Home's LYR place.
 
 ## Build notes
 

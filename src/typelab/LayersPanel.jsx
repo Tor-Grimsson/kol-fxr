@@ -24,14 +24,14 @@ export default function LayersPanel({ ch, ops, onAdd }) {
   const active = ops.list.find((l) => l.active)
   return (
     <LabeledControlSection variant="editor" label="Layers">
-      <div className="-mx-2 flex flex-col" data-layers={ch}>
+      <div className="flex flex-col" data-layers={ch}>
         {ops.list.map((l) => {
           const shown = l.active ? !hidden.includes(ch) : !!l.ghost
           return (
             <div key={l.id} data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
               <TreeRow list label={l.name} active={l.active}
                 className="[--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]"
-                leading={<Toggle plain size="2xs" icon={shown ? 'eye-on' : 'eye-off'} iconOn="eye-on" label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
+                leading={<Toggle variant="plain" size="2xs" icon={shown ? 'eye-on' : 'eye-off'} iconOn="eye-on" label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
                   onChange={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />}
                 onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)} />
             </div>

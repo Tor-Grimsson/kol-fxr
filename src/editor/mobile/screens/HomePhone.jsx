@@ -18,8 +18,8 @@ const GOT_IT = 'kolbox.phone.got-it'
 const seen = () => { try { return localStorage.getItem(GOT_IT) === '1' } catch { return true } }
 
 /* #/home/designs: the design files, Home's Designs place (not motion, monitor, write, type or tune) */
-const NOT_DESIGN = new Set(['labs', 'morph', 'randomiser', 'monitor', 'write', 'type', 'tune'])
-const designsOf = (files) => files.filter((f) => !NOT_DESIGN.has(f.type)).sort((a, b) => b.modified - a.modified)
+const NOT_DESIGN = new Set(['labs', 'morph', 'randomiser', 'monitor', 'write', 'type', 'tune', 'fx', 'lyr'])
+const designsOf = (files) => files.filter((f) => !NOT_DESIGN.has(f.type) && f.type !== 'rules').sort((a, b) => b.modified - a.modified)
 /* the Got it card's words (3.2) */
 const CARD = { title: 'Review, share, and export on the go', line: "What's new: mobile-optimized frame previews, frame exports, and more.", action: 'Got it' }
 /* Log in's words and picture are fxr's own (6.2): the mark, the app's description (index.html), the sign-in window's words */

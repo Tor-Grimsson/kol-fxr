@@ -9,7 +9,7 @@ import { Act, Field, Narrow, useBeside } from './parts.jsx'
 import { TextStylesButton } from './Styles.jsx'
 import { TEXT_STYLE_KEYS } from '../../compose/styles.js'
 import { useComposeState } from '../engine.js'
-import { ButtonGroup, Dropdown, FieldPair, LabeledControlSection, Menu, PopoverTypeSettings } from '@kolkrabbi/kol-component'
+import { ButtonGroup, MenuDropdown, FieldPair, LabeledControlSection, Menu, PopoverTypeSettings } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* Typography, as Figma's text inspector: the styles action in the title, then four rows with no labels: the font; the
@@ -115,16 +115,16 @@ export default function Typography({ layer, edit: own }) {
           trailing={<Act icon="link" label="Detach style" onClick={() => own.patch({ textStyle: undefined })} />} />
       )}
       <FieldPair size="xs" span className={FULL}
-        first={<Dropdown fused={false} ariaLabel="Font family" className="w-full" value={family} options={FAMILY_OPTIONS}
+        first={<MenuDropdown fused={false} ariaLabel="Font family" className="w-full" value={family} options={FAMILY_OPTIONS}
           onChange={(id) => { ensureFamilyLoaded(id); edit.patch(familyPatch(layer, id)) }} />}
       />
       <FieldPair size="xs" className={FULL}
-        first={<Dropdown fused={false} ariaLabel="Weight" className="min-w-0 flex-1" value={weights.value} options={weights.rows.map(({ value, label }) => ({ value, label }))}
+        first={<MenuDropdown fused={false} ariaLabel="Weight" className="min-w-0 flex-1" value={weights.value} options={weights.rows.map(({ value, label }) => ({ value, label }))}
           onChange={(v) => { const s = weights.rows.find((x) => x.value === v); if (s) edit.patch(s.patch) }} />}
         second={(
           <span ref={sizeRef} className="flex min-w-0 flex-1">
             <Metric layer={layer} k="size" aria-label="Font size" value={Math.round(layer.size ?? 0)} onCommit={(n) => set('size', Math.max(1, Math.round(n)))}
-              /* the kit's 12 chevron (Dropdown's), inside the field */
+              /* the kit's 12 chevron (MenuDropdown's), inside the field */
               trailing={<Narrow icon="chevron-down" className="[&_svg]:size-3" label="Size presets" lit={open === 'size'} onClick={() => toggle('size')} />} />
           </span>
         )}
@@ -134,9 +134,9 @@ export default function Typography({ layer, edit: own }) {
         second={<Metric layer={layer} k="tracking" icon="letter-spacing" aria-label="Letter spacing" value={Math.round((layer.tracking ?? 0) * 1000) / 10} trailing="%" onCommit={(n) => set('tracking', Math.round(n / 100 / 0.005) * 0.005)} />}
       />
       <FieldPair size="xs"
-        first={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['left', 'text-align-left', 'Align text left'], ['center', 'text-align-center', 'Center text'], ['right', 'text-align-right', 'Align text right']]
+        first={<ButtonGroup variant="icons" className="w-full" options={[['left', 'text-align-left', 'Align text left'], ['center', 'text-align-center', 'Center text'], ['right', 'text-align-right', 'Align text right']]
           .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.textAlign ?? 'center') === v, onPress: () => set('textAlign', v) }))}/>}
-        second={<ButtonGroup layout="joined" variant="icons" className="w-full" options={[['top', 'text-valign-top', 'Align top'], ['middle', 'text-valign-middle', 'Align middle'], ['bottom', 'text-valign-bottom', 'Align bottom']]
+        second={<ButtonGroup variant="icons" className="w-full" options={[['top', 'text-valign-top', 'Align top'], ['middle', 'text-valign-middle', 'Align middle'], ['bottom', 'text-valign-bottom', 'Align bottom']]
           .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.verticalAlign ?? 'middle') === v, onPress: () => set('verticalAlign', v) }))}/>}
         trailing={<span ref={setRef} className="inline-flex"><Act icon="slider-01" label="Type settings" lit={open === 'settings'} onClick={() => toggle('settings')} /></span>}
       />

@@ -24,7 +24,7 @@ related:
 
 # Knots, ends and corners
 
-Every letter is a few strokes. A stroke is a list of knots along its centre line, either open (a start and an end) or closed (a loop, like the bowl of an o). With the Knot tool you move the knots and give each one a nib, an end or a corner join. The first time the Knot tool is used on a letter the letter becomes a spline override: its skeleton is copied into the project, and from then on the pen or nib still draws it live, so the parameters keep working. "Reset to generated" gives the generated skeleton back.
+Every letter is a few strokes. A stroke is a list of knots along its centre line, either open (a start and an end) or closed (a loop, like the bowl of an o). With the Ink tool you move the knots and give each one a nib, an end or a corner join. The first time the Ink tool is used on a letter the letter becomes a spline override: its skeleton is copied into the project, and from then on the pen or nib still draws it live, so the parameters keep working. "Reset to generated" gives the generated skeleton back.
 
 ## Corner and smooth
 
@@ -50,7 +50,7 @@ Which end a knot draws: its own `end`, else the letter's `ends`, else Round whil
 | Where | Stored in the project as | Set by |
 |---|---|---|
 | The letter | `params.ends`: `flat`, `round` or `square` | The Ends row, under the nib rows in Shape |
-| A knot | `overrides[<character>].strokes[s].knots[k].end` | The End row of the Knot section |
+| A knot | `overrides[<character>].strokes[s].knots[k].end` | The End row of the Ink bar |
 
 The End row shows only when a picked knot ends an open stroke. With several picked and different, no end is lit.
 

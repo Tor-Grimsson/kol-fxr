@@ -28,9 +28,10 @@ export const CHROMES = {
   morph: { icon: KIND_ICON.morph, label: 'Morph' },
   monitor: { icon: KIND_ICON.monitor, label: 'Monitor' },
   type: { icon: KIND_ICON.type, label: 'Type' },
-  tune: { icon: KIND_ICON.tune, label: 'Tuner' },
+  /* the 24 Generate rolls, each opening as an LYR file (plan 114 2.2: the Tuner screen is gone) */
+  tune: { icon: KIND_ICON.tune, label: 'Generate' },
 }
-export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'TUNER' }]
+export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'GENERATE' }]
 const ASPECTS = ['1:1', '4:5', '16:9']
 
 const groupLabel = (p) => { const gid = groupOfPreset(p.id); return GROUPS.find((g) => g.id === gid)?.label ?? gid ?? GROUPS[0].label }

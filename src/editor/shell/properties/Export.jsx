@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { findLayerDeep, useComposeState } from '../engine.js'
 import { regionFile, regionsOf, SCALES, STILL_FORMATS, writeFiles } from '../export/render.js'
 import { Act } from './parts.jsx'
-import { Button, Dropdown, FieldPair, Input, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, FieldPair, Input, LabeledControlSection } from '@kolkrabbi/kol-component'
 
 /* THE INSPECTOR'S EXPORT (plan-2026-11-19-kolbox-whats-left C8, W30.2): the Export window's settings, kept per layer or
    frame in the document (`layer.exports`, a list of { format, scale, suffix }, saved with the file and undone like any
@@ -53,11 +53,11 @@ export default function ExportSection({ page = false }) {
             /* on the rail's grid (R3.1): scale and format in the field columns (an SVG's format over both), the minus on
                the icon column; the suffix under them over both */
             const raster = r.format !== 'svg'
-            const format = <Dropdown fused={false} ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
+            const format = <MenuDropdown fused={false} ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
             return (
               <div key={i} className="flex flex-col gap-2" data-export-row={i}>
                 <FieldPair size="xs" span={!raster}
-                  first={raster ? <Dropdown fused={false} ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
+                  first={raster ? <MenuDropdown fused={false} ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
                   second={raster && format}
                   trailing={<Act icon="minus" label="Remove export" onClick={() => put(rows.filter((_, j) => j !== i))} />}
                 />

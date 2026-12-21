@@ -5,6 +5,7 @@ import { stillToDataUrl } from '../../lib/stillUpload'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import { WindowGenerator } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
+import KeepStrip from '../../ui/KeepStrip.jsx'
 
 /* The generator window is KOL's `WindowGenerator` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.8); fxr hands in the
    engine's tool, its state and previews (generate/tool.jsx, generate/store.js) and the sections and controls of
@@ -45,9 +46,20 @@ function useCanvasMap(t) {
   return { lightsCtl, centreCtl, radial }
 }
 
+/* KEPT SETTINGS AND LOCKS (plan 109 10.5, from the type lab's Generate): the kept stay per tool while the app is open */
+const KEPT = new Map()
+const LOCKS = new Map()
+
 export default function GeneratorWindow({ id, onClose }) {
-  const t = useGeneratorTool(id)
-  const { win, params, sections } = t
+  const t0 = useGeneratorTool(id)
+  const { win, params, sections } = t0
+  const [keeps, setKeeps] = useState(() => KEPT.get(id) ?? [])
+  const [locks, setLocks] = useState(() => LOCKS.get(id) ?? {})
+  const keep = () => { const next = [...keeps, { id: `${Date.now()}${keeps.length}`, params: { ...params } }]; KEPT.set(id, next); setKeeps(next) }
+  const back = (k) => t0.setParams(() => ({ ...k.params }))
+  /* a locked slider keeps its value through Randomise */
+  const randomise = () => { const held = Object.fromEntries(Object.keys(locks).filter((k) => locks[k]).map((k) => [k, params[k]])); t0.randomise(); t0.setParams((p) => ({ ...p, ...held })) }
+  const t = { ...t0, locked: (x) => !!locks[x.bind], lock: (x) => setLocks((l) => { const n = { ...l, [x.bind]: !l[x.bind] }; LOCKS.set(id, n); return n }) }
   const [section, setSection] = useState(sections[0].key)
   const current = sections.find((s) => s.key === section) ?? sections[0]
   const styleCtl = win.header.find((x) => x.id === 'style')
@@ -135,7 +147,8 @@ export default function GeneratorWindow({ id, onClose }) {
       live={t.live}
       onLive={t.setLive}
       onReset={t.reset}
-      onRandomise={t.randomise}
+      onRandomise={randomise}
+      below={<KeepStrip keeps={keeps} onKeep={keep} onBack={back} thumb={(k) => <ToolPreview t={{ ...t0, params: k.params, live: true }} className="size-full" />} />}
       onCancel={cancel}
       onApply={() => { applyAll(); onClose() }}
       preview={<ToolPreview t={t} className="size-full" />}

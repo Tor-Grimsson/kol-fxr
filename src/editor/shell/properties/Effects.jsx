@@ -1,6 +1,6 @@
 import { allScopeParams, computeRoll, deriveScopes, paramTab, SEED_MIN_PARAMS, tidyScopes, useRollSeed } from '../../labs/engine.js'
 import { CommitInput, OffOn } from '../../labs/Params.jsx'
-import { Button, ButtonGroup, Dropdown, LabeledControl, RailHint } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, MenuDropdown, LabeledControl, RailHint } from '@kolkrabbi/kol-component'
 
 /* The real effect card's parts (EffectsPanel's open slot, round 4, 2.3), drawn in kolbox's kit for PopoverEffect: the
    Preset row, the cropped-photo note, Camera drag and the rolls block (StageRolls); the sweep rig is labs' SweepStack (labs/Parts.jsx). Same
@@ -15,7 +15,7 @@ export function StageHead({ layer, stage, presetParam, onPreset, onCameraDrag })
     <>
       {presetParam && (
         <LabeledControl horizontal label="Preset">
-          <Dropdown fused={false} ariaLabel="Preset" className="min-w-0 flex-1" value={String(stage.params[presetParam.key] ?? presetParam.default)}
+          <MenuDropdown fused={false} ariaLabel="Preset" className="min-w-0 flex-1" value={String(stage.params[presetParam.key] ?? presetParam.default)}
             options={(presetParam.options ?? []).map((o) => (typeof o === 'object' ? { value: String(o.value), label: String(o.label ?? o.value) } : { value: String(o), label: String(o) }))}
             onChange={(v) => onPreset((presetParam.options ?? []).map((o) => (typeof o === 'object' ? o.value : o)).find((x) => String(x) === v) ?? v)} />
         </LabeledControl>
@@ -43,13 +43,13 @@ export function StageRolls({ def, view, tab, onPatch }) {
         <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(s) => { const n = Number(s); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
       )}
       {all.length > 0 && (
-        <ButtonGroup layout="wrap">
+        <ButtonGroup wrap>
           <Button className="min-w-0 flex-1" onClick={(e) => (e.altKey ? reset(all) : roll(all))}>{motion ? 'Randomize motion' : 'Randomize all'}</Button>
           <Button iconOnly="refresh" aria-label="Reset to defaults" onClick={() => reset(all)}/>
         </ButtonGroup>
       )}
       {scopes.length > 0 && (
-        <ButtonGroup layout="grid">
+        <ButtonGroup columns={2}>
           {scopes.map((sc) => <Button key={sc.id} onClick={(e) => (e.altKey ? reset(sc.params) : roll(sc.params, sc))}>{sc.label}</Button>)}
         </ButtonGroup>
       )}

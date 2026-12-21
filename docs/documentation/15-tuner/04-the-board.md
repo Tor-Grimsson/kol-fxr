@@ -17,15 +17,16 @@ sources:
   - src/tune/tune.js
   - node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx
 related:
-  - "[[INDEX|Tuner]]"
-  - "[[01-the-screen|The Tuner screen]]"
+  - "[[INDEX|Generate and Tune]]"
+  - "[[01-the-screen|Where the tools open]]"
   - "[[02-system|System]]"
   - "[[03-the-tuner|The Tuner's settings]]"
   - "[[05-sources-and-library|Sources and the library]]"
   - "[[06-export|Export frame]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
   - "[[09-the-engine|The Tuner's engine]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
   - "[[../16-construction/INDEX|construction]]"
 ---
 
@@ -96,7 +97,7 @@ The board is a drop target. In Modify, a dropped SVG or image is the form's sour
 
 | File | What it holds |
 |---|---|
-| `src/tune/Board.jsx` | The board: the six marks by kind, `SHOW_MARKS`, `showStep`, `placeNumbers`, the handles, the drop |
+| `src/tune/Board.jsx` | The board: the six marks by kind, `SHOW_MARKS`, `showStep`, `placeNumbers` (keeps ratio numbers clear of the measured brackets' lines and their own numbers), the handles, the drop |
 | `src/tune/TunePanel.jsx` | `SHOW_STEPS`, the Show and Construction rows (`BOARD_ROWS`) |
 | `src/tune/tune.js` | `boardView`: the engine's view of a visit, cached for the last 4; `readoutOf`, `isSentence` |
 | `src/tune/TuneMode.jsx` | `TuneBoard`, the stage; Space held (`useSpaceHeld`) |

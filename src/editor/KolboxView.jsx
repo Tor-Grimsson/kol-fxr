@@ -44,7 +44,8 @@ const sync = (p) => syncAddress(p, new URLSearchParams(window.location.search).g
 const routeOf = (pages) => read() || (pages['/home'] ? '/home' : '')
 const SCREENS = { '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser' }
 /* the host page an address names: its key, or a key it sits under ('/library/x' → '/library') */
-const hostKey = (pages, path) => Object.keys(pages).find((k) => path === k || path.startsWith(`${k}/`))
+/* and an address with a query after the key ('/fx?s=…', plan 110 1.2) */
+const hostKey = (pages, path) => Object.keys(pages).find((k) => path === k || path.startsWith(`${k}/`) || path.startsWith(`${k}?`))
 
 /* the page keys, as apps/kolbox's App: Option + digit, matched on e.code (Option rewrites e.key on macOS), never while
    typing, never with Command or Control. The order is apps/kolbox's own (the hub's rail top to bottom: Home, Library, Editor, Labs,

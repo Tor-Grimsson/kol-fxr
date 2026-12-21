@@ -42,7 +42,7 @@ sources:
   - src/writer/fxrClient.js
   - src/typelab/TypeScreen.jsx
   - src/typelab/typeFiles.js
-  - src/tune/TunerScreen.jsx
+  - src/editor/pages/TuneOpen.jsx
   - src/tune/tunerFiles.js
   - src/editor/lib/clipStore.js
 ---
@@ -62,7 +62,7 @@ Two different things keep your work, and they do not touch each other. The **dra
 | Monitor (`#/monitor/<id>`) | None | 3,000 ms after the last rack change, saved patches only | Yes, window File › Version history… | Save, autosave |
 | Write (`#/write/<id>`) | None | 1,000 ms after the last keystroke; a new document is made on its first save | Recorded on each save, no window | Autosave |
 | Type (`#/type/<id>`) | None | 1,000 ms after the last change; ⌘S writes at once | Recorded on each save, no window | Autosave, ⌘S |
-| Tuner (`#/tune/<id>`) | None | 1,000 ms after the last change; ⌘S writes at once | Recorded on each save, no window | Autosave, ⌘S |
+| Tuner (`#/tune/<id>`, retired) | None | Converts to an LYR file, which saves as the Editor does; the file as it was is kept as a version | Recorded before converting; restoring one converts it | [[../15-tuner/08-files\|files]] |
 
 Morph, the Randomiser, the Output tab and a file opened on a phone write no draft.
 
@@ -157,7 +157,7 @@ Type and the Tuner open the same window from File, Version history…; Restore p
 
 ### Where the numbers are
 
-Where the numbers are: the draft's timer is `}, 500)` in `src/editor/compose/state.jsx` (line 2482); `AUTOSAVE_MS = 3000` is `src/editor/files/Autosave.jsx` line 14, used by `PatchAutosave.jsx` line 49 as well; Write's is `setTimeout(save, 1000)` in `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` line 454; Type's is `src/typelab/TypeScreen.jsx` line 151; the Tuner's is `src/tune/TunerScreen.jsx` line 92. Morph, the Randomiser, the Output tab and a file opened on a phone mount with `persistDraft={false}` (`pages/Morph.jsx`, `pages/Randomiser.jsx`, `OutputView.jsx`, `mobile/screens/ScreenFile.jsx`), so they write no draft.
+Where the numbers are: the draft's timer is `}, 500)` in `src/editor/compose/state.jsx` (line 2482); `AUTOSAVE_MS = 3000` is `src/editor/files/Autosave.jsx` line 14, used by `PatchAutosave.jsx` line 49 as well; Write's is `setTimeout(save, 1000)` in `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` line 454; Type's is `src/typelab/TypeScreen.jsx` line 151; an old tune file is converted by `src/lyr/fromTune.js`. Morph, the Randomiser, the Output tab and a file opened on a phone mount with `persistDraft={false}` (`pages/Morph.jsx`, `pages/Randomiser.jsx`, `OutputView.jsx`, `mobile/screens/ScreenFile.jsx`), so they write no draft.
 
 ### The draft, in code
 
@@ -220,4 +220,4 @@ The window is enabled in `MenuBar.jsx` line 234 and `PatchAutosave.jsx` line 55.
 | `src/editor/app/draft.js` | `hasDraft`, `firstVisit` |
 | `src/editor/lib/clipStore.js` | Video clips in IndexedDB |
 | `src/monitor/rack/PatchAutosave.jsx` | Monitor's autosave and versions |
-| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`, `src/typelab/TypeScreen.jsx`, `src/tune/TunerScreen.jsx` | Their own autosave timers |
+| `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`, `src/typelab/TypeScreen.jsx` | Their own autosave timers |

@@ -7,7 +7,7 @@ import { membersOf } from './compose/frame'
 import { resolveColor, useComposeState } from './compose/state'
 import { transport } from './params/transport'
 import { useTheme } from '@kolkrabbi/kol-framework'
-import { CloseButton } from '@kolkrabbi/kol-component'
+import { Button } from '@kolkrabbi/kol-component'
 import { OUTPUT_SNAPSHOT_KEY } from './compose/useComposeFile'
 import { findFile } from './library/shipped'
 
@@ -135,7 +135,7 @@ function OutputBody() {
       <OutputStage />
       {back != null && (
         /* the way out on a phone (plan 79 3.1): back to the screen it was opened from */
-        <CloseButton variant="media" label="Close preview" data-output-close
+        <Button variant="ghost" iconOnly="x" aria-label="Close preview" data-output-close
           onClick={() => { if (window.history.length > 1) window.history.back(); else window.location.replace(`/${back}`) }}
           className="fixed top-[max(12px,env(safe-area-inset-top))] right-3 z-10" />
       )}

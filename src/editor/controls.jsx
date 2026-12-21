@@ -1,7 +1,7 @@
 import {
-  Button as KButton, ButtonGroup as KButtonGroup, ToggleSwitch as KToggleSwitch, Dropdown as KDropdown,
+  Button as KButton, ButtonGroup as KButtonGroup, Switch as KToggleSwitch, MenuDropdown as KDropdown,
   Slider as KSlider, Input as KInput, Textarea as KTextarea,
-  LabeledControl as KLabeledControl, SettingsRow as KSettingsRow, LabeledControlSection as KLabeledControlSection, AccordionPanel as KAccordionPanel,
+  LabeledControl as KLabeledControl, LabeledControlSection as KLabeledControlSection, AccordionPanel as KAccordionPanel,
 } from '@kolkrabbi/kol-component'
 
 /* THE SHARED PARAM PARTS (moved from float/controls.jsx 2026-11-27, float out): Labs' params, the effect / loop / kinetic
@@ -18,7 +18,8 @@ export function Textarea(p) { return <KTextarea {...p} /> }
 export function LabeledControl(p) { return <KLabeledControl {...p} /> }
 
 export function SettingsRow({ label, hint, align = 'end', labelWidth = 160, text = false, stack = false, children }) {
-  return <KSettingsRow label={label} hint={hint} align={align} labelWidth={labelWidth} text={text} stack={stack}>{children}</KSettingsRow>
+  /* KOL retired SettingsRow for LabeledControl with `align` (kol-ds-ui 04-retirements) */
+  return <KLabeledControl label={label} hint={hint} align={stack ? 'fill' : align} labelWidth={stack ? undefined : labelWidth} horizontal={!stack} text={text}>{children}</KLabeledControl>
 }
 
 export function LabeledControlSection({ label, divided = false, rowGap = 2, children, className = '' }) {

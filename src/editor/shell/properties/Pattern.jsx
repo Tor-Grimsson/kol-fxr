@@ -7,7 +7,7 @@ import {
 import { CommitInput, ParamList } from '../../labs/Params.jsx'
 import { mixedLabel, useMixed } from '../generate/ContentScopeAll.jsx'
 import { Cell, Field } from './parts.jsx'
-import { Button, ColorInputRow, Dropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Slider, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The pattern layer's own surface (the real PatternPanel, the Pattern tab, E209), in the Style tab: Randomize all and
@@ -101,7 +101,7 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
   return (
     <div className="flex flex-col gap-2" data-rule>
       <div className="flex items-center gap-1">
-        <Dropdown fused={false} ariaLabel="Select cells" className="min-w-0 flex-1" value={rule.selectKind} options={SELECT_OPTIONS} onChange={(v) => set({ selectKind: v })} />
+        <MenuDropdown fused={false} ariaLabel="Select cells" className="min-w-0 flex-1" value={rule.selectKind} options={SELECT_OPTIONS} onChange={(v) => set({ selectKind: v })} />
         <Button iconOnly="refresh" aria-label="Re-randomize rule" onClick={onReroll}/>
         <Button iconOnly="x" aria-label="Delete rule" onClick={onRemove}/>
       </div>
@@ -128,13 +128,13 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
         second={<Cell label="Group H"><Field aria-label="Group H" value={rule.groupH} onCommit={(n) => set({ groupH: int(n, 1) })} /></Cell>}
       />
       <div className="flex items-center gap-1">
-        <Dropdown fused={false} ariaLabel="Rotate" className="min-w-0 flex-1" value={rule.rotate} options={ROTATE_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))} onChange={(v) => set({ rotate: Number(v) })} />
+        <MenuDropdown fused={false} ariaLabel="Rotate" className="min-w-0 flex-1" value={rule.rotate} options={ROTATE_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))} onChange={(v) => set({ rotate: Number(v) })} />
         {chip('flipH', '⇋', 'Flip horizontal')}
         {chip('flipV', '⇵', 'Flip vertical')}
         {chip('hide', 'hide', 'Hide cell')}
       </div>
       <LabeledControl horizontal label="Opacity">
-        <Slider variant="minimal" readout="value" className="min-w-0 flex-1" aria-label="Rule opacity" min={0} max={100} value={Math.round(rule.opacity * 100)} formatValue={(v) => `${v}%`} onChange={(v) => set({ opacity: v / 100 })} />
+        <ControlGroup className="inline-flex min-w-0 flex-1" readout="text" aria-label="Rule opacity" min={0} max={100} value={Math.round(rule.opacity * 100)} formatValue={(v) => `${v}%`} onChange={(v) => set({ opacity: v / 100 })}><ControlSlider /></ControlGroup>
       </LabeledControl>
     </div>
   )

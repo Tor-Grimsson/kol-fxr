@@ -3,14 +3,14 @@
 // bump. A touch hold no longer opens the sheet by itself; it reports `onHold`, and
 // this seam renders `ParamSheet` for it, so no module changes beyond the import.
 import { useState } from 'react'
-import { Slider } from '@kolkrabbi/kol-component'
+import { ControlSlider } from '@kolkrabbi/kol-component'
 import { ParamSheet } from '@kolkrabbi/kol-hardware'
 
-export default function Fader({ value, onChange, ...props }) {
+export default function Fader({ value, onChange, height, ...props }) {
   const [held, setHeld] = useState(null)
   return (
     <>
-      <Slider variant="panel" value={value} onChange={onChange} onHold={setHeld} {...props} />
+      <ControlSlider variant="panel" value={value} onChange={onChange} onHold={setHeld} length={height} {...props} />
       {held && <ParamSheet {...held} value={value} onChange={onChange} onClose={() => setHeld(null)} />}
     </>
   )

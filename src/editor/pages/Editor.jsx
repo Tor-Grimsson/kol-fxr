@@ -1,5 +1,5 @@
-import { AppFloatNav } from '@kolkrabbi/kol-shell'
-import { Button, ButtonSplit, EditorShell, Menu, TimelineDock } from '@kolkrabbi/kol-component'
+import { Transport } from '@kolkrabbi/kol-shell'
+import { Button, ButtonSplit, EditorShell, Menu, TimelineDock, ToolSplit } from '@kolkrabbi/kol-component'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
@@ -29,7 +29,8 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { setLayout, toggleLeftRail, useLayout } from '../shell/windows/workspace.js'
 import LayersList, { collapseAllLayers } from '../shell/layers/LayersList.jsx'
 import LayerMenuHost, { pointAnchor } from '../shell/layers/LayerMenu.jsx'
-import { TuneRail, TuneStage } from '../shell/tune/TuneMode.jsx'
+import { TuneLeft, TuneRail, TuneStage } from '../shell/tune/TuneMode.jsx'
+import { FormIntent } from '../shell/tune/forms.js'
 import { useTune } from '../shell/tune/store.js'
 import PlayHost from '../play/play.jsx'
 
@@ -124,16 +125,15 @@ function EditorTimeline({ withTransport }) {
     <div className="relative h-full" data-motion-target={target?.layerId}>
       {withTransport && (
         <div className="absolute bottom-full left-2 mb-2" data-transport>
-          <AppFloatNav variant="toolbar"
+          <Transport
             playing={c.playing}
             time={c.t * c.loopSeconds}
             loop={loop}
-            loopLength={Math.round(c.loopSeconds * 100) / 100}
+            length={Math.round(c.loopSeconds * 100) / 100}
             onPlay={(on) => (on ? c.play() : c.pause())}
-            onRewind={c.rewind}
-            onStop={c.stop}
+            before={<><ToolSplit icon="rewind" label="Rewind" onClick={c.rewind} /><ToolSplit icon="stop" label="Stop" onClick={c.stop} /></>}
             onLoop={(on) => transport.clock.set({ looping: on })}
-            onLoopLength={c.setLoopSeconds}
+            onLength={c.setLoopSeconds}
           />
         </div>
       )}
@@ -328,7 +328,7 @@ function Screen() {
       onCollapse={toggleMinimize}
       file={(
         /* the file title is a SPLIT BUTTON (his words 2026-11-19: "this is a split button"), the DS's own
-           `ButtonSplit variant="joined"` in the ghost tone: no fill at rest, both halves take the field fill on hover
+           `ButtonSplit variant="ghost"` with `onMenu` (the menu is ours): no fill at rest, both halves take the field fill on hover
            and while the menu is open, the hovered half a step lighter. Both halves open the file menu. It is 24 high (his frame
            2386:62529), the name half padded 6, the chevron half 24 square; -ml-1.5 keeps the name on the rail's 16
            inset and -my-px lets the 24 button sit in the header's 22 title row (Figma's, W3). */
@@ -338,7 +338,7 @@ function Screen() {
           <Button ref={pillMark} variant="accent" iconOnly="wave" aria-label="Main menu" aria-haspopup="menu" onClick={() => setPillMenu((o) => !o)} data-mark />
         )}
         <span ref={fileRef} className="-ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="joined" tone="ghost" menuLabel="File menu" aria-expanded={fileOpen}
+          <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={fileOpen} aria-expanded={fileOpen}
             onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
             className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
             <span className="truncate">{currentPresetName || 'Untitled'}</span>
@@ -361,7 +361,7 @@ function Screen() {
         <>
         {/* the layer menu on a row and on the canvas (round 4, W1); mounted with the rail so a collapsed rail keeps it */}
         <LayerMenuHost />
-        {docked && !layout.leftCollapsed && <RailResize token="kol-kolbox-rail-left" side="left">{leftRail()}</RailResize>}
+        {docked && !layout.leftCollapsed && <RailResize token="kol-kolbox-rail-left" side="left">{tuning ? <TuneLeft /> : leftRail()}</RailResize>}
         </>
       )}
       right={docked && (
@@ -370,8 +370,9 @@ function Screen() {
         </RailResize>
       )}
       canvasFooter={!hidden && timelineUp && <EditorTimeline withTransport={layout.transport} />}
-      toolbar={!hidden && (
-        /* the real tools, the dock's two band actions and the paint pair (round 4, W3) */
+      toolbar={!hidden && !tuning && (
+        /* the real tools, the dock's two band actions and the paint pair (round 4, W3); none while Generate or Tune is
+           open (plan 113 1.4: their keys stand down there, and Generate's transport takes the dock's place) */
         <ToolDockEditor />
       )}
     >
@@ -407,6 +408,7 @@ function Screen() {
       <MenuFile anchor={fileRef} open={fileOpen} onClose={() => setFileOpen(false)} groups={fileRows} />
       <Windows open={win} onClose={() => setWin(null)} />
       <AutosaveHost />
+      <FormIntent />
       <ModalSearchHost mode="editor" menus={shellMenus} />
     </EditorShell>
   )

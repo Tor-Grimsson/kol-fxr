@@ -14,6 +14,7 @@ aliases:
   - frames
   - pages
 related:
+  - "[[10-lyr-files|LYR files]]"
   - "[[01-the-screen|the screen]]"
   - "[[03-layers|layers]]"
   - "[[08-auto-layout|auto layout]]"
@@ -41,7 +42,7 @@ A file holds one or more **pages**. A page is an unbounded board with a colour a
 | Move up, Move down | Row menu | One place in the list; greyed on the first or last page |
 | Delete | Row menu | Removes the page and its layers; greyed while it is the only page. The undo entry names it |
 | Copy link to page | Row menu | A link that opens this file on this page |
-| Find | Pages' search button, `Cmd+F` | Searches every page's layers; Enter opens the layer's page and selects it |
+| Find | Pages' search button, `Cmd+F` | Searches every page's layers; Enter opens the layer's page and selects it; `Escape` closes it from the field or the canvas |
 | Page colour | Right rail with nothing selected | The colour (or a paint) around the frames; its eye hides it |
 
 A page holds its name, its colour and its layers. An older file with no pages opens as one page holding everything. Pages are part of undo and of the draft.

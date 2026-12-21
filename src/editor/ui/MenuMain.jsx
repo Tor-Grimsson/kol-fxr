@@ -24,7 +24,14 @@ export function appRows({ mode, settings } = {}) {
     /* Home first among them, checked on Home, so each screen checks its own row (round 4 seams) */
     /* every screen, from the rail's one list (nav/spaces.js, plan 77 1.8), the current one checked */
     /* a phone lists its own places only (plan 80 1.3) */
-    { label: 'Chromes', submenu: [SPACES.filter((r) => !phoneNow() || PHONE_SPACES.has(r.value)).map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) }))] },
+    { label: 'Chromes', submenu: [
+      SPACES.filter((r) => !phoneNow() || PHONE_SPACES.has(r.value)).map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) })),
+      /* the Tuner's row, since the screen retired (plan 113 1.5): its two ways in, each an LYR file with the tool open */
+      ...(phoneNow() ? [] : [[
+        { label: 'New from Generate', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
+        { label: 'New from Tune', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
+      ]]),
+    ] },
     ...(import.meta.env.DEV ? [{ label: 'Dev', run: go('#/dev/controls') }] : []),
     ...(phoneNow() ? [] : [{ label: 'Media', run: openMedia }]),
     { label: isSignedIn() ? 'Signed in' : 'Sign in', run: signIn },
@@ -40,6 +47,11 @@ export const LABS_MENUS = [
   { label: 'File', groups: [
     [{ label: 'Save', shortcut: '⌘S', run: labsAction('save') }, { label: 'Files…', shortcut: '⌘O', run: labsAction('files') }],
     [{ label: 'Export PNG', run: labsAction('export-png') }, { label: 'Export loop (webm)', run: labsAction('export-loop') }],
+    /* plan 113 1.3: Generate and Tune from Labs, each an LYR file with its form, opened in the Editor with the tool on it */
+    [
+      { label: 'New from Generate', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('generate')) },
+      { label: 'New from Tune', run: () => import('../../lyr/newForm.js').then((m) => m.newFormFile('modify')) },
+    ],
   ] },
   { label: 'Window', groups: [
     [{ label: 'Output', run: labsAction('output') }, { label: 'File', run: labsAction('file') }],

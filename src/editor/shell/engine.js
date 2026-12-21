@@ -21,7 +21,7 @@ export { findLayerDeep } from '../compose/helpers.js'
 /* the layer model (W22): an image fill, the effect rows that draw, their settings scope */
 export { CONTENT_LABELS, contentOf, hasImageFill, photoOf, makeContent, morphRowOf } from '../compose/layerModel.js'
 /* the Tune row (C6.2): its geometry, written by the tune mode (./tune/) */
-export { fitRings, outlineBox, outlineSvg, ringsFromD, tunable, tuneRowOf } from '../compose/tune.js'
+export { fitRings, enginePathOf, outlineBox, outlineSvg, ringsFromD, tunable, tuneRowOf } from '../compose/tune.js'
 export { default as ContentScope } from '../compose/ContentScope.jsx'
 export { useLayerEdit } from '../compose/useLayerEdit.js'
 export { useComposeFile } from '../compose/useComposeFile.js'

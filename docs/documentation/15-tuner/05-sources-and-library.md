@@ -2,9 +2,9 @@
 title: Sources and the library
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-21
 verified: 2026-11-29
-description: "Where Modify reads its form from: a file, a dropped SVG or image, one of the 151 library marks, or the caller's own form."
+description: "Where Tune reads its form from: a file, a dropped SVG or image, one of the 151 library marks, or the caller's own form."
 tags:
   - project/kol-fxr
   - domain/generative
@@ -12,38 +12,39 @@ aliases:
   - tuner-sources
   - tuner-library
 sources:
-  - src/tune/TunerScreen.jsx
+  - src/tune/TuneMode.jsx
   - src/tune/tune.js
   - src/tune/tunerFiles.js
   - src/tune/LibraryPicker.jsx
   - src/tune/Board.jsx
   - public/tune/svg-library.json
 related:
-  - "[[INDEX|Tuner]]"
-  - "[[01-the-screen|The Tuner screen]]"
+  - "[[INDEX|Generate and Tune]]"
+  - "[[01-the-screen|Where the tools open]]"
   - "[[02-system|System]]"
   - "[[03-the-tuner|The Tuner's settings]]"
   - "[[04-the-board|The board]]"
   - "[[06-export|Export frame]]"
   - "[[07-the-tune-effect|The Tune effect]]"
-  - "[[08-files|The Tuner's files]]"
+  - "[[08-files|Files: LYR and the old tune files]]"
   - "[[09-the-engine|The Tuner's engine]]"
+  - "[[10-generate-from-criteria|Generate from criteria]]"
 ---
 
 # Sources and the library
 
-Modify needs a form to read. The left rail's **Source** section names it. With none chosen, Modify draws its built-in form, a crescent and a dot, and the rail says "Choose a logo: an SVG or a black and white image".
+Tune needs a form to read. The left Rail's **Source** section names it while the tool is open ([[01-the-screen|where the tools open]]). With a shape selected, the source is "The layer's outline". With none chosen, Tune draws its built-in form, a crescent and a dot, and the Rail says "Choose a logo: an SVG or a black and white image".
 
 ## The four sources
 
 | Source | How you give it | What is kept in the form's file |
 |---|---|---|
-| A file | Open file… (File menu or the form's menu) makes a new form from the file. In an open form, Replace… (the upload button beside Source, or a click on the file's name) reads another file in place. A click on the board, or a file dropped on it, does the same | `{ kind: 'file', name, src, svg }`: the picture as a data address, and an SVG's own text |
+| A file | New from Tune asks for the file first and makes an LYR file with the form. In an open tool, a click on the source's name in the left Rail reads another file in place; a file dropped on the board does the same | `{ kind: 'file', name, src, svg }`: the picture as a data address, and an SVG's own text |
 | From the library… | The second row of Source opens the picker; a pick becomes the source, its name shown in the rail | `{ kind: 'library', name, svg, w, h }` |
-| The caller's own form | The Editor's Open in Tuner hands over a shape's outline as an SVG file; the Tune effect on a shape and on a letter read the shape's or the letter's outline | In the Tuner: the file above. In the Editor: the Tune row keeps `{ kind: 'layer' }`; in Type the letter keeps no source. Both read the outline again each time they open ([[07-the-tune-effect|the Tune effect]]) |
-| Nothing | A new form in Modify | Nothing; the built-in form is drawn |
+| The caller's own form | The Tune effect on a shape and on a letter read the shape's or the letter's outline. A Tune row's Open as LYR file and Generate's Open in Tune hand an outline over as an SVG file | In the Editor: the Tune row keeps `{ kind: 'layer' }`; in Type the letter keeps no source. Both read the outline again each time they open ([[07-the-tune-effect|the Tune effect]]). In the new file the outline is a file source |
+| Nothing | A new form in Tune | Nothing; the built-in form is drawn |
 
-A file must be an SVG or an image. Open file…, Replace… and a drop answer anything else with "Not an SVG or an image". An SVG is read from its shapes, an image is traced from its pixels ([[03-the-tuner|what tuning means]]). Two readers of an SVG exist ([[09-the-engine|the engine]]).
+A file must be an SVG or an image. A file read or a drop answers anything else with "Not an SVG or an image". An SVG is read from its shapes, an image is traced from its pixels ([[03-the-tuner|what tuning means]]). Two readers of an SVG exist ([[09-the-engine|the engine]]).
 
 ## From the library
 
@@ -61,7 +62,7 @@ A window named Library with a Search field and the marks as tiles, three to a ro
 | Loaded | The first time the picker opens, never with the screen; if it cannot be read the window says "The library could not be read." |
 | Origin | The reorganized Line Swell canvas's svg-library, copied 2026-11-29 ([[09-the-engine|the engine]]) |
 
-The same picker is System's reference image: in Generate, From the library… (the first row of the panel) puts the mark behind the form to look at, and writes nothing.
+The same picker is System's reference image: in Generate, From the library… (the first row of the settings) puts the mark behind the form to look at, and writes nothing.
 
 ## Build notes
 
@@ -71,8 +72,8 @@ The same picker is System's reference image: in Generate, From the library… (t
 | `public/tune/svg-library.json` | The 151 marks: `source`, `names`, `svg` |
 | `src/tune/tunerFiles.js` | `sourceOf` (a file as a source), `isFormFile`, `specFromFile` |
 | `src/tune/tune.js` | `readFile`, `imageOf`, `libraryImage`: a source read back into the picture the engine reads |
-| `src/tune/TunerScreen.jsx` | The Source section, Replace…, Open file…, `fromLibrary` |
-| `src/editor/files/portable.js` | Home's Open file: an SVG or an image becomes a new tuned form |
+| `src/tune/TuneMode.jsx` | `TuneLeft`: the Source section, the replace click, From the library…, `fromLibrary` |
+| `src/editor/files/portable.js` | Home's Open file: an SVG or an image becomes an LYR file with one form layer, Tune reading it from that file ([[08-files\|files]]) |
 
 ### The library file
 

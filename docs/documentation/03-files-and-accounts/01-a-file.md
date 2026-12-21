@@ -56,7 +56,7 @@ Home lists the library as places and folders; the Library page lists the example
 
 ## The 8 kinds
 
-All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The five kinds added last each have a doc of their own: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]], [[../15-tuner/08-files|the Tuner]] and [[../19-decks/01-a-deck-as-a-file|Decks]].
+All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The five kinds added last each have a doc of their own: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]], [[../15-tuner/08-files|Generate and Tune]] and [[../19-decks/01-a-deck-as-a-file|Decks]]. Two rows after the table were added later: `lyr`, an Editor document with a set size ([[../04-editor/10-lyr-files|LYR files]]), and `rules`, a kept rule set.
 
 | Kind (`mode`) | Home labels it | Made by | Opens in | Body field | What the body holds | Cover |
 |---|---|---|---|---|---|---|
@@ -67,7 +67,9 @@ All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file wit
 | `monitor` | Monitor | Save on the rack; Create, New patch; Open file on a Monitor export | `#/monitor/<id>` | `patch` | `{ kind, description, data }`, `data` being the rack's rows and cables | The rack's output frame as `thumb` |
 | `write` | Write | Create, New document; Write's own autosave; Open file on a `.md`, `.txt` or `.html` | `#/write/<id>` | `write` | `{ ext, source, title, page }`; `page` holds the paper, ink and margins | The document's first lines set as text (up to 4 lines, 110 characters) |
 | `type` | Type | Create, New type project; the Type screen's autosave; Open file on a `.glyphs` file | `#/type/<id>` | `typelab` | The Type lab's project JSON | The text set in its own letters on a white page, 16:9 |
-| `tune` | Tuner | Create, New tuned form; the Tuner's autosave; Open file on an SVG or an image | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Modify's file | The form on its board as `coverSvg`, 3:2 |
+| `tune` | Tuner | None remain: the library converts each on load, since the Tuner screen retired (Open file on an SVG or an image now makes an `lyr` file). Opening one converts it to `lyr` ([[../15-tuner/08-files\|files]]) | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Tune's file | The form on its board as `coverSvg`, 3:2 |
+| `lyr` | LYR | Create, New LYR, New from Generate, New from Tune; converting a tune file | `#/editor`, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) | `layers` | The Editor document with one frame and a set size, `lyr: { w, h }` | As the Editor's |
+| `rules` | none | The plus beside Yours in Generate ([[../15-tuner/10-generate-from-criteria\|Generate from criteria]]) | none | `rules` | `{ set, criteria }`: a kept rule set; never listed on Home | none |
 | `deck` | Deck | Create, New deck; the Deck screen's autosave | `#/deck/<id>` | `deck` | `{ slides: [{ id, doc }] }`, `doc` a 1920 by 1080 slide | Slide 1 as `coverSvg`, 16:9 |
 
 Notes on the table:

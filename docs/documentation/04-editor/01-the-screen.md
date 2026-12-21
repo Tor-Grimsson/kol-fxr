@@ -71,7 +71,7 @@ Every section header carries its own actions: Appearance has the eye and the ble
 
 | Section | Sets |
 |---|---|
-| Position | Align row (six aligns), X, Y, rotation, Rotate 90° right, Flip horizontal, Flip vertical; the aligns and flips are fxr's own glyphs in Figma's shapes, registered in `src/editor/shell/properties/Sections.jsx` until kol-icons has them (plan 94 2.1) |
+| Position | Align row (six aligns, then More actions: Tidy up, off until it has an engine, Distribute vertical spacing `Ctrl+Option+V` and Distribute horizontal spacing `Ctrl+Option+H`, on three or more layers), X, Y, rotation, Rotate 90° right, Flip horizontal, Flip vertical; the aligns and flips are fxr's own glyphs in Figma's shapes, registered in `src/editor/shell/properties/Sections.jsx` until kol-icons has them (plan 94 2.1) |
 | Layout | W, H, Constrain proportions; W and H carry their sizing (Fixed, Hug, Fill) in the field when auto layout applies |
 | Appearance | Hide layer, Blend mode, Opacity, Corner radius, Independent corners (one field per corner) |
 | Fill | The fill rows. See [[07-paints-and-stroke\|paints and stroke]] |
@@ -96,7 +96,7 @@ The wave mark in the switcher opens them: FXR, File, Edit, Layer, Text, Vector, 
 | Text | Alignment, Vertical alignment, Case, Italic, Convert to path |
 | Vector | Unite, Subtract, Intersect, Exclude, Release boolean, Edit nodes, Shape parameters, Convert to path, Blend |
 | Tools | Generate, Repeat, Paratype letter, Generative, Pattern, Type, Color Modes, Insert image, Search, Swap fill and stroke, Set paint to none, Fill and stroke color |
-| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Minimize UI, Show/Hide UI, Panels |
+| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Minimize UI, Show/Hide UI, Panels; in an LYR file also Infinite canvas and Document size… ([[10-lyr-files\|LYR files]]) |
 | Window | Left rail (Layers, Assets, History, Navigator, Stroke, Color, Swatches, Transport, Output, File), Right rail, Timeline, Workspace, Show / hide rail, Show / hide settings |
 | Help | Show / hide shortcuts |
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Input, LabeledControl } from '@kolkrabbi/kol-component'
+import { Button, Input, LabeledControl, Toggle } from '@kolkrabbi/kol-component'
 import Canvas from '../typelab/canvas/Canvas.jsx'
 import { layoutText } from '../typelab/layout.js'
 import { PARAMS } from '../typelab/params.js'
@@ -44,7 +44,7 @@ export default function DevType() {
               onChange={(e) => { const n = parseFloat(e.target.value); if (Number.isFinite(n)) setParam(k, n) }} className="min-w-0 flex-1" />
           </LabeledControl>
         ))}
-        <Button pressed={playing} aria-pressed={playing} onClick={() => setPlaying((p) => !p)} data-play>{playing ? 'Pause' : 'Play'}</Button>
+        <Toggle pressed={playing} onChange={setPlaying} data-play>{playing ? 'Pause' : 'Play'}</Toggle>
       </div>
       <div className="relative min-w-0 flex-1 bg-(--kol-kolbox-canvas)">
         <Canvas layout={layout} params={params} view={LAYERS} tool="select" mode="generate" caret={0} edited={-1} sel={null}

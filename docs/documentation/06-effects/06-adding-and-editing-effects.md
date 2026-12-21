@@ -64,11 +64,11 @@ On a single layer the menu has seven entries.
 | Shader effects | Submenu of the 13 categories, each listing its filters ([[02-effects-catalog\|effects catalog]]). Picking one adds a stage and opens its card | The layer cannot host an effect, or the chain is full (8) |
 | Vector effects | Submenu of the seven ([[09-layer-and-vector-effects\|Layer Effects and Vector effects]]) | The layer is not a shape or a path, or that one is already on |
 | Generate | Submenu: Screens, Arrays, Repeat, Motion. A family adds a Generate row and opens its window; Repeat adds a Repeat row; Motion opens the motion window | Never |
-| Tune | Opens the Tuner's board on the layer, as an effect row | The layer cannot be tuned. See [[../15-tuner/07-the-tune-effect\|Tune effect]] |
+| Tune | Opens Tune on the layer, as an effect row | The layer cannot be tuned. See [[../15-tuner/07-the-tune-effect\|Tune effect]] |
 | Morph | Adds the Morph row | Not a text layer, or it already has one |
 | Line Swell | Opens the Line Swell picker: 30 tiles (made from 25 forms) in six groups (Swell 4, Half 3, Line effects 7, Gen 12, Image 3, Gradient 1). A pick adds a Line Swell row. See [[../05-generative/INDEX\|generative]] | Never |
 
-The Shader effects entry lists up to 73 effects (67 on a layer that cannot host a GL engine). Why a layer cannot host one, and the two messages the menu uses, are in [[01-filter-chain|filter chain]].
+The Shader effects entry lists up to 77 effects (71 on a layer that cannot host a GL engine). Why a layer cannot host one, and the two messages the menu uses, are in [[01-filter-chain|filter chain]].
 
 
 ## The rows
@@ -89,7 +89,7 @@ A row has the effect's icon (a vector effect has none) and name, then two button
 | The name | Opens the effect's card. The row gets an accent outline while its card is open. A Generate or Repeat row opens its family's window instead. A Tune row opens the Tuner |
 | Eye (Hide effect, Show effect) | Switches the effect off or on without removing it |
 | Minus (Remove effect) | Removes it |
-| Right click on a Tune row | A menu with Open in Tuner |
+| Right click on a Tune row | A menu with Open as LYR file |
 
 With several layers selected the rows show only if every layer has the same rows in the same order; otherwise the section reads "Click + to replace mixed content".
 

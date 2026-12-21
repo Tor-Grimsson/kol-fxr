@@ -143,7 +143,11 @@ export function useComposeFile() {
    * Randomiser saved as labs and its files reopened in Labs); a morph save overrides it with 'morph'. */
   const buildSpec = (name) => ({
     intent:  'whole',
-    mode:    currentView() === 'labs' || currentView() === 'randomiser' ? currentView() : 'editor',
+    mode:    composeState.deck ? 'deck' : composeState.lyr ? 'lyr' : currentView() === 'labs' || currentView() === 'randomiser' ? currentView() : 'editor',
+    /* an LYR file keeps its size (plan 113 1.1) */
+    ...(composeState.lyr ? { lyr: composeState.lyr } : {}),
+    /* a deck keeps its slide facts (plan 112 1.1) */
+    ...(composeState.deck ? { deck: composeState.deck } : {}),
     name:    name ?? null,
     aspect,
     canvasW, canvasH,

@@ -74,8 +74,18 @@ function makeNoiseCanvas(w, h, params) {
 export async function applyPixiStack(sourceCanvas, stack) {
   const enabled = Array.isArray(stack) ? stack : []
   if (enabled.length === 0) return null
+  return runStack(await getApp(), sourceCanvas, enabled)
+}
 
-  const app = await getApp()
+/* NOW, for a caller drawing every frame (FX's More tab, plan 110 6.1): the stack run at once when the app is ready,
+   null while it starts (its start is asked for here; the next frame has it) */
+let ready = null
+export function applyPixiStackNow(sourceCanvas, stack) {
+  if (!ready) { getApp().then((a) => { ready = a }).catch(() => {}); return null }
+  return Array.isArray(stack) && stack.length ? runStack(ready, sourceCanvas, stack) : null
+}
+
+function runStack(app, sourceCanvas, enabled) {
   const w = sourceCanvas.width
   const h = sourceCanvas.height
   app.renderer.resize(w, h)
