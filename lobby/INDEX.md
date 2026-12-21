@@ -98,6 +98,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 
 | | Receipt | Last known | Remainder here |
 |---|---|---|---|
+| 🟢 | [BrowseControlsViewIcons](outbox/BrowseControlsViewIcons.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-21 — kol-shell 0.177.1 | 📌 bump kol-shell to 0.177.1, look at Home's switch in light and dark |
 | 🟢 | [FolioResumeToggleCheckbox](outbox/FolioResumeToggleCheckbox.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-21 — kol-folio 0.18.0 | none. kol-folio 0.18.0 is in; `pnpm build` passes |
 | 🟢 | [MenuButtonKeepsItsFill](outbox/MenuButtonKeepsItsFill.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19 | none. kol-theme 0.300.0 is in; Home's More pill keeps its fill and ink at rest, hovered and open, light and dark |
 | 🟢 | [SplitArrowGreyWhenOpen](outbox/SplitArrowGreyWhenOpen.md) | **kol-ds-ui** — `~/dev/projects/kol-ds-ui/lobby/INDEX.md`, 🟢 `closed` 2026-12-19 | none. kol-theme 0.300.0 is in; the file title's open arrow is grey with the plain ink, light and dark |
@@ -567,3 +568,5 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-21 | 🟢 **`FolioResumeToggleCheckbox` returned from kol-ds-ui**: closed on kol-folio 0.18.0, the resume builder now inside it; owed here: bump and build |
 | 2026-12-21 | 🔵 **`FolioResumeToggleCheckbox` filed to kol-ds-ui**: kol-resume 0.3.0 imports `ToggleCheckbox`, gone in kol-component 0.460.0; fxr's build fails |
 | 2026-12-21 | 🟢 **`FolioResumeToggleCheckbox` remainder done**: kol-folio 0.18.0 is in (no kol-resume); `pnpm build` passes |
+| 2026-12-21 | 🟢 **`BrowseControlsViewIcons` returned from kol-ds-ui**: closed on kol-shell 0.177.1; owed here: bump and look |
+| 2026-12-21 | 🔵 **`BrowseControlsViewIcons` filed to kol-ds-ui**: kol-shell 0.177.0's view switch lost the icons look |

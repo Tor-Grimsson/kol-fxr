@@ -26,3 +26,8 @@
 ## Next Steps
 1. One look in dev, the folio's résumé page first
 2. Plan 112 still waits on his yes (see the 2026-12-21 handoff); lobby ticket MenuPartsAndPickers-fxr waits for his word
+
+## Amended — 2026-12-21
+
+- Home's grid or list switch drew ToggleGroup's grey track: kol-shell 0.177.0's `BrowseControls` lost `icons` without `variant="icons"`. Ticket BrowseControlsViewIcons filed to kol-ds-ui, closed as kol-shell 0.177.1
+- kol-shell bumped to 0.177.1 (exact); `pnpm build` passes. His look at Home's switch in light and dark is still owed, then the receipt's remainder is done
