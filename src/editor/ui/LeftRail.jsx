@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LeftRail as KolLeftRail, RailPill as KolRailPill } from '@kolkrabbi/kol-component'
+import { ButtonBase, LeftRail as KolLeftRail, RailPill as KolRailPill } from '@kolkrabbi/kol-component'
 import Find, { openFind, useFind, useFindKey } from './Find.jsx'
 import { useLayerKeys, useTouchHold } from './listMoves.js'
 import { comboLabel, matchCombo, shortcutById } from '../state/keymap.js'
@@ -26,8 +26,8 @@ function usePlace() {
   if (!currentPresetId) return persistDraft && layers.length ? 'Draft saved' : 'Not saved'
   const folder = folderOf(placeOf(currentPresetId))
   return (
-    <button type="button" className="cursor-pointer rounded-[2px] hover:text-surface-on-primary hover:underline" data-file-place-link
-      onClick={() => { window.location.hash = `#/home?place=${encodeURIComponent(folder.id)}` }}>{folder.name}</button>
+    <ButtonBase hover={false} className="cursor-pointer rounded-[2px] hover:text-surface-on-primary hover:underline" data-file-place-link
+      onClick={() => { window.location.hash = `#/home?place=${encodeURIComponent(folder.id)}` }}>{folder.name}</ButtonBase>
   )
 }
 

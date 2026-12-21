@@ -225,23 +225,6 @@ Not used: template.
 
 Not used: type layers for this screen (type layers are text in the File screen).
 
-### Tuner
-
-```feature
-/tune
-```
-
-- One board with two tools: System builds a mark from a few measures, the Tuner rebuilds a form from circles and straight lines.
-- To tune a form is to make its curves from circles whose sizes are all in proportion.
-- The same board opens as the Tune effect on a shape in the File screen and on a letter in Type.
-
-| Word | What it means |
-|---|---|
-| Form | the mark being tuned, a file |
-| System | the Generate tab: a mark from measures and 24 rolls |
-| Ladder | the one scale every radius moves onto |
-| Tune | to rebuild a curve from circles in proportion |
-
 ### Deck
 
 ```feature
@@ -256,6 +239,38 @@ Not used: type layers for this screen (type layers are text in the File screen).
 | Deck | a file of slides |
 | Slide | one 1920 by 1080 stage in a deck |
 | Layer | a text, image or rule on a slide |
+
+### FX
+
+```feature
+/fx
+```
+
+- A source (a picture, a video, a GIF, a 3D model or a shader) runs through effects live, at 60 frames a second.
+- An FX file keeps the source and every setting; the address carries them too, so a copied link opens the same frame.
+
+| Word | What it means |
+|---|---|
+| Source | what goes through the effects, picked in the left rail |
+| Effect | one step of the stack: dither, ASCII, halftone, glitch or art |
+| Stack | the effects in the order they run, in the right rail |
+| Capture | a still of the frame; Record is the same as a video |
+
+### Morfx
+
+```feature
+/morfx
+```
+
+- A line of type under a field: a point moves through the frame over one loop, and each letter's weight, width, stretch, slant and pull follow how near it is.
+- Its mark is MFX. A prototype: the settings last for the visit, and there is no Morfx file yet.
+
+| Word | What it means |
+|---|---|
+| Field | the moving point and the reach around it, drawn over the frame while you work |
+| Falloff | the curve that turns a letter's nearness into how far it moves |
+| Reach | how far from the point a letter still feels the field |
+| Loop | one pass of the point, the length a Record writes |
 
 ## The File screen's parts
 

@@ -56,11 +56,12 @@ The file stores `lyr: { w, h }` beside the usual frame and layer models. The fra
 
 | From | Row | Does |
 |---|---|---|
-| Home, Create | New LYR | Asks for a size, then makes the file named "Untitled N" and opens it |
+| Home, Create | New LYR | Makes the file at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", and opens it; it asks nothing |
+| Home, the New window | LYR, a size | Makes the file at the picked size, white or transparent ([[../02-home-and-library/03-create-and-open-file#The New window\|the New window]]) |
 | Home, Create; Labs, File; main menu, Chromes | New from Generate, New from Tune | Makes an LYR file at 1080 square with one form layer and opens the tool on it ([[../15-tuner/01-the-screen|where the tools open]]) |
 | One of the Library's 24 Generate examples | Opening it | Makes a new LYR file ([[../15-tuner/08-files|files]]). Tune files in the library are converted when it loads |
 
-The size is typed as pixels (`1080 x 1080`, `1920×1080`) or a name: 1080 square, 1920 × 1080, 1080 × 1920, A4 (2480 by 3508), A3 (3508 by 4961). The largest side is 16384.
+Document size… takes the size typed as pixels (`1080 x 1080`, `1920×1080`) or a name: 1080 square, 1920 × 1080, 1080 × 1920, A4 (2480 by 3508), A3 (3508 by 4961). The largest side is 16384.
 
 ## The locked view
 

@@ -22,6 +22,8 @@ export const SPACES = [
   { value: '/deck', icon: 'presentation', label: 'Deck' },
   /* FX (plan 110 1.1): a picture through effects, a screen of its own, not under Labs */
   { value: '/fx', icon: 'sparkles', label: 'FX' },
+  /* Morfx (plan 118): type under a field, promotional and experimental, a screen of its own */
+  { value: '/morfx', icon: 'letter-a', label: 'Morfx' },
 ]
 export const spaceWord = (path) => path.replace(/^\//, '')
 /* THE PHONE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then

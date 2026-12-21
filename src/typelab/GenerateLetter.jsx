@@ -21,7 +21,7 @@
  * Under the sheet: the kept sheets and a proof line setting the sheet's letters among the font's own. Randomise is a
  * menu of what it rolls (10.5). */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, Input, OptionRow, WindowGenerator } from '@kolkrabbi/kol-component'
+import { Button, ButtonBase, Input, OptionRow, WindowGenerator } from '@kolkrabbi/kol-component'
 import KeepStrip from '../editor/ui/KeepStrip.jsx'
 import { PARAMS, randomParams } from './params.js'
 import { buildGlyph, canDraw, glyphName, DRAWABLE } from './engine/index.js'
@@ -323,10 +323,10 @@ function Sketches({ sketches, onOpen }) {
       <h3 className="text-[length:var(--kol-kolbox-text)] font-[500] text-surface-on-primary">Sketches</h3>
       <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto">
         {sketches.map((s) => (
-          <button key={s.id} type="button" onClick={() => onOpen(s.id)} data-sketch={s.id} className="flex flex-col gap-1 text-left">
+          <ButtonBase key={s.id} hover={false} onClick={() => onOpen(s.id)} data-sketch={s.id} className="flex flex-col gap-1 text-left">
             <span className="aspect-video w-full overflow-hidden rounded-(--kol-radius-4) bg-surface-primary [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: s.coverSvg ?? '' }} />
             <span className={`${HELP} truncate`}>{s.name}</span>
-          </button>
+          </ButtonBase>
         ))}
       </div>
     </div>

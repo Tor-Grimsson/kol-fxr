@@ -41,7 +41,7 @@ Purpose: how a form leaves the app now that the Tuner screen and its own export 
 | What | How |
 |---|---|
 | A still (SVG or PNG) | The frame window of an LYR file: File › Export… or the Export button at the top of the right Rail ([[../10-export/01-the-export-window|the Export window]]). The frame's fill is the surface, the form is the layer |
-| The size | The LYR file's size, 1080 by 1080 for a converted tune file, or what New LYR asked for ([[../04-editor/10-lyr-files|LYR files]]) |
+| The size | The LYR file's size, 1080 by 1080 for a converted tune file, or the size it was made at ([[../04-editor/10-lyr-files|LYR files]]) |
 | Colours | The form layer's fill and the frame's fill, set as for any layer. A converted tune file takes the old export frame's foreground and surface |
 | Use in a new design | Not a separate step: the form is already a layer of an Editor file |
 

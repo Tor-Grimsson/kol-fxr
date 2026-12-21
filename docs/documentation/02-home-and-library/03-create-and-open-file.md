@@ -18,6 +18,7 @@ related:
   - "[[../03-files-and-accounts/INDEX|files and accounts]]"
 sources:
   - src/editor/pages/Home.jsx
+  - src/editor/home/newSizes.js
   - src/editor/files/portable.js
   - src/typelab/typeFiles.js
   - src/tune/tunerFiles.js
@@ -36,7 +37,7 @@ On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Desi
 | 3 | New patch | A Monitor patch named "Untitled" built from Monitor's empty patch, 1:1 | `#/monitor/<id>`, kind Monitor |
 | 4 | New document | A Write file: Text, empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
 | 5 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
-| 6 | New LYR | Asks for a size (pixels, or 1080 square, 1920 × 1080, 1080 × 1920, A4, A3), then an LYR file with one frame at it, named "Untitled N", N counted among LYR files | The Editor, locked on its frame, kind LYR ([[../04-editor/10-lyr-files\|LYR files]]) |
+| 6 | New LYR | An LYR file with one frame at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", N counted among LYR files. It asks nothing (plan 116 2.1); the New window picks another size | The Editor, locked on its frame, kind LYR ([[../04-editor/10-lyr-files\|LYR files]]) |
 | 6a | New from Generate, New from Tune | An LYR file at 1080 square with one form layer, the tool open on it. New from Tune asks for a picture or an SVG first and makes nothing if you cancel | The Editor with Generate or Tune open ([[../15-tuner/01-the-screen\|Generate and Tune]]) |
 | 7 | New deck | A deck of one blank slide named "Untitled N", N counted the same way | `#/deck/<id>`, kind Deck |
 | 8 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
@@ -46,6 +47,18 @@ On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Desi
 Rows 1 to 6 are the file kinds with a screen of their own. There is no row for a Morph or a Randomiser file: those are made in their own screens (and exist on Home once saved). The nine rows are the menu's whole content, counted in the running app on 2026-11-29.
 
 A file made by rows 1 to 6 or opened by 8 and 9 is placed in the folder on screen. From Recents and the kind places it goes to Drafts. See [[02-folders-trash-and-search|folders, Trash and search]].
+
+## The New window
+
+The plus beside Drafts in the rail opens KOL's `WindowNew`, and so does ⌘N in the Mac app (a browser tab keeps ⌘N for its own new window; the key does nothing while a field is typed in or a window is open). It is after Affinity's New (plan 116): the kinds down the left (Design, LYR, Labs), the kind's sizes as tiles in groups, and the picked size beside them with Width, Height, a swap and Transparent background. Create, a double-click on a tile or Enter in a size field makes the file; Escape closes. Save to My presets keeps the size in `fxr.new.mine`, listed first as My presets on every kind.
+
+| Kind | Groups | What Create makes |
+|---|---|---|
+| Design | Social, Screen, Print at 300 dpi | An Editor file with one frame at the size, white or transparent |
+| LYR | Social, Print at 300 dpi, Screen | An LYR file at the size, white or transparent |
+| Labs | Aspects | A Labs file at the aspect nearest the size: Labs draws at an aspect, so a typed size that is none of them gets the nearest; Labs has no Transparent background row |
+
+The sizes are `src/editor/home/newSizes.js`. Create's rows above still make their file at a press, without the window.
 
 Create waits up to one second for the library to write the new file before opening its screen, so the screen finds it.
 

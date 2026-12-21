@@ -19,7 +19,8 @@ import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch, ButtonBase } from '@kolkrabbi/kol-component'
+import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch, ButtonBase, WindowNew } from '@kolkrabbi/kol-component'
+import { GROUPS, KINDS, aspectFor, readMine, saveMine } from '../home/newSizes.js'
 import Table from '../layout/Table.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -122,6 +123,9 @@ function Screen() {
   /* a file 30 days in the Trash is deleted for good when Home opens (plan 115 2.2) */
   useEffect(() => { expiredTrash().forEach((id) => { removeItem('preset', id); forget(id) }) }, [removeItem])
   const [createOpen, setCreateOpen] = useState(false)
+  /* plan 116 2.3: the New window (KOL's WindowNew), its kind and the user's own sizes */
+  const [newKind, setNewKind] = useState(null)
+  const [mine, setMine] = useState(readMine)
   const [adjustOpen, setAdjustOpen] = useState(false)
   const adjustRef = useRef(null)
   const createRef = useRef(null)
@@ -270,13 +274,36 @@ function Screen() {
     const { fileSpec, newFx } = await import('../../fx/fxFiles.js')
     make(fileSpec(newFx(`Untitled ${stored.filter((p) => p.mode === 'fx').length + 1}`)))
   }
-  /* an LYR file (plan 113 1.1): a size asked first, then one frame at it, opened locked in the Editor (lyr/lyr.js) */
-  const createLyr = async () => {
-    const [{ lyrSpec, readSize, SIZE_HINT }, { askPrompt }] = await Promise.all([import('../../lyr/lyr.js'), import('../ui/ask.js')])
-    const raw = await askPrompt({ title: 'New LYR', value: '1080 × 1080', placeholder: SIZE_HINT, action: 'Create' })
-    const size = raw == null ? null : readSize(raw)
-    if (size) make({ ...lyrSpec(size), name: `Untitled ${stored.filter((p) => p.mode === 'lyr').length + 1}` })
+  /* an LYR file (plan 113 1.1): one frame, opened locked in the Editor (lyr/lyr.js). Plan 116 2.1, his word: "it
+     shouldnt ask for a size": it opens at the newest LYR file's size, 1080 × 1080 the first time; File › Document size
+     changes it */
+  const createLyr = async (size) => {
+    const { lyrSpec } = await import('../../lyr/lyr.js')
+    const last = stored.filter((p) => p.mode === 'lyr' && p.lyr?.w && !trashedAt(p.id)).sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0))[0]?.lyr
+    make({ ...lyrSpec(size?.w ? size : last ?? { w: 1080, h: 1080 }), name: `Untitled ${stored.filter((p) => p.mode === 'lyr').length + 1}` })
   }
+  /* plan 116 2.3: what the New window's Create makes, by kind; Design and LYR are one frame at the size, Labs the
+     aspect nearest it */
+  const createSized = async ({ kind, w, h, transparent }) => {
+    setNewKind(null)
+    const { lyrSpec, frameLayer } = await import('../../lyr/lyr.js')
+    const fill = transparent ? null : '#ffffff'
+    if (kind === 'lyr') return createLyrAt({ w, h }, fill, lyrSpec)
+    if (kind === 'labs') return make({ mode: 'labs', layers: [], intent: 'whole', palette: null, aspect: aspectFor(w, h) }, '#/labs')
+    make({ mode: 'editor', layers: [frameLayer(w, h, undefined, fill)], frameModel: FRAME_MODEL, layerModel: LAYER_MODEL, aspect: 'custom' })
+  }
+  const createLyrAt = (size, fill, lyrSpec) => make({ ...lyrSpec(size, { fill }), name: `Untitled ${stored.filter((p) => p.mode === 'lyr').length + 1}` })
+  /* ⌘N opens the New window on Home, in the Mac app (a browser tab keeps ⌘N for its own new window, so the plus is
+     the door there); not while a field is typed in or another window is open */
+  useEffect(() => {
+    const onKey = (e) => {
+      if (!e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'n') return
+      if (e.target?.closest?.('input, textarea, [contenteditable="true"]') || document.querySelector('[role="dialog"]')) return
+      e.preventDefault(); setNewKind((k) => k ?? 'editor')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   /* a deck: one blank slide, its cover that slide (deck/deckFiles.js, loaded here) */
   const createDeck = async () => {
     const { fileSpec, newDeck } = await import('../../deck/deckFiles.js')
@@ -530,7 +557,7 @@ function Screen() {
           homeMenu={homeMenu}
           starred={starred}
           {...s.field}
-          items={PLACES.map((p) => ({ ...p, selected: !s.open && p.id === place, onClick: p.run ?? (() => { leaveSearch(); setPlace(p.id) }), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: create } : undefined }))}
+          items={PLACES.map((p) => ({ ...p, selected: !s.open && p.id === place, onClick: p.run ?? (() => { leaveSearch(); setPlace(p.id) }), onDrop: DROPS[p.id], action: p.id === DRAFTS.id ? { label: 'New file', icon: 'plus', run: () => setNewKind('editor') } : undefined }))}
         />
   )
   const topBar = (
@@ -680,6 +707,8 @@ function Screen() {
         ]] : []}
       />
       <ModalSearchHost mode="home" search={s} onOpen={openHit} />
+      {newKind && <WindowNew onClose={() => setNewKind(null)} kinds={KINDS} kind={newKind} onKind={setNewKind}
+        groups={GROUPS[newKind]} mine={mine} onSaveMine={(p) => setMine(saveMine(p))} onCreate={createSized} />}
     </CatalogHome>
   )
 }

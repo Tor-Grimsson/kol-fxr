@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-15
 verified: 2026-11-29
-description: Every key the app keeps in the browser, counted from the code with a script: 34 localStorage keys, 6 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
+description: Every key the app keeps in the browser, counted from the code with a script: 35 localStorage keys, 6 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -51,13 +51,13 @@ sources:
 
 # Storage map
 
-One table for every place the app keeps something in the browser: 34 `localStorage` keys, 6 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
+One table for every place the app keeps something in the browser: 35 `localStorage` keys, 6 `sessionStorage` keys and 2 IndexedDB databases. Every key below is in the app's code, and every key in the code is below.
 
 Status words: **live** is read and written today; **legacy** is only read to migrate or remove an old copy; **read only** is read and never written by the app; **dead** is declared with no caller.
 
 Nothing here syncs to the account except the library itself, `kol.editor.library.v3`, and the versions ([[04-the-account|the account]]).
 
-## localStorage: 34 keys
+## localStorage: 35 keys
 
 | Key | Store | Holds | Status |
 |---|---|---|---|
@@ -66,6 +66,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.editor.labs-draft` | localStorage | Labs' own draft, same timing | live |
 | `kolbox.editor.seeded` | localStorage | The mark that the first-visit sample document was seeded | live |
 | `kol:output-snapshot` | localStorage | The document snapshot Open output writes for the Output tab to read | live |
+| `fxr.new.mine` | localStorage | The New window's My presets: `[{ id, name, w, h }]`, newest first (`src/editor/home/newSizes.js`, plan 116) | live |
 | `fxr.play.last` | localStorage | The play button's last used row, `present` or `preview`: the ticked one, which play runs (plan 91 9.1) | live |
 | `kol.fxr.library-session` | localStorage | The account session: `{ base, token, expiresAt, user }`, never the password | live |
 | `kolbox.export.folder.v1` | localStorage | The folder the Mac app writes renders to, as a path; read and written only in the app, where Choose… sets it ([[../../operations/06-the-mac-app/INDEX\|the Mac app]]) | live |

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { STILL_MAX, stillToDataUrl } from '../lib/stillUpload.js'
 import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { Bezier, Button, ButtonGroup, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, ControlGroup, ControlSlider, TabsRow, Textarea, Switch, Tooltip } from '@kolkrabbi/kol-component'
+import { Bezier, Button, ButtonGroup, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, pickImage, ControlGroup, ControlSlider, TabsRow, Textarea, Switch, Tooltip } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { RESPONSES } from '../params/resolve.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
@@ -447,17 +448,17 @@ function ResponseCurve({ points, onChange, grow }) {
   )
 }
 
-/* a picture for the Image source: picked from disk, or dropped on the row; kept as its address */
+/* a picture for the Image source: picked from disk (KOL's pickImage) or dropped on the row; kept as its address,
+   downscaled to 2048 webp as every upload is (lib/stillUpload.js) */
 function PicturePick({ value, onChange }) {
-  const input = useRef(null)
-  const take = (file) => { if (!file) return; const r = new FileReader(); r.onload = () => onChange(String(r.result)); r.readAsDataURL(file) }
+  const take = async (file) => { if (file) onChange(await stillToDataUrl(file)) }
+  const pick = async () => { const url = await pickImage({ max: STILL_MAX }); if (url) onChange(url) }
   return (
     <LabeledControl horizontal label="Picture">
       <div className="flex min-w-0 flex-1 items-center gap-2" data-picture={value ? 'set' : 'none'}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); take(e.dataTransfer.files?.[0]) }}>
         {value && <img src={value} alt="" className="size-6 shrink-0 rounded-(--kol-radius-4) object-cover" />}
-        <Button variant="secondary" onClick={() => input.current?.click()}>{value ? 'Change' : 'Choose…'}</Button>
-        <input ref={input} type="file" accept="image/*" hidden data-picture-input onChange={(e) => take(e.target.files?.[0])} />
+        <Button variant="secondary" onClick={pick}>{value ? 'Change' : 'Choose…'}</Button>
       </div>
     </LabeledControl>
   )

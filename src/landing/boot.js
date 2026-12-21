@@ -6,7 +6,7 @@
 /* the old addresses, carried here from App.jsx so the landing reads them too: the old chrome paths land on kolbox's hash
    address (/labs → /#/labs), so bookmarks keep their screen; the old account pages (/signin, /join?invite=…, /account)
    land on Home with `?signin`, which opens the sign-in window (SettingsHost, or the landing's own) */
-const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor', '/write', '/type', '/tune', '/fx']
+const OLD_PATHS = ['/editor', '/labs', '/morph', '/randomiser', '/settings', '/dev', '/library', '/media', '/monitor', '/write', '/type', '/tune', '/fx', '/morfx']
 const ACCOUNT_PATHS = ['/signin', '/join', '/account']
 /* and an address under one (/library/media, /monitor/<patch>; plan 77 1.18): it loaded at that path with the hash picking the screen */
 const oldPath = (p) => OLD_PATHS.some((o) => p === o || p.startsWith(`${o}/`))

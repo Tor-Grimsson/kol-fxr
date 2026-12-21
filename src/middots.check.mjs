@@ -11,6 +11,8 @@ const PICTURES = [
   ['generate/presets.js', /ramp: '/],
   ['loops/scanline/engine.js', /^\s*dots: '/],
   ['kinetic/presets.js', /text: '[A-Z ·]+'/],
+  /* the type lab's character set: periodcentered is a glyph to draw, by its own name */
+  ['typelab/marks.js', /\['periodcentered', '·'/],
 ]
 const strip = (t) => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
 export function middotsIn(file, text) {

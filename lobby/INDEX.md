@@ -31,11 +31,11 @@ Not documentation — a work queue, deliberately outside `docs/`.
 verified by running it, cited by file. **The agent closes on that evidence.**
 Parking, declaring stale, reopening and any design decision stay the **user's call**.
 
-## Queue — 1 open
+## Queue — 0 open
 
 | | Entry | About | Staged | State |
 |---|---|---|---|---|
-| 🔵 | [MenuPartsAndPickers-fxr](inbox/MenuPartsAndPickers-fxr.md) | **kol-ds-ui** — PickerFill, ObjectControlGradient, MenuSelect ready; Dropdown is MenuDropdown | 2026-12-21 | 🔵 `filed` |
+| 🟢 | [MenuPartsAndPickers-fxr](done/MenuPartsAndPickers-fxr.md) | **kol-ds-ui** — PickerFill, ObjectControlGradient, MenuSelect ready; Dropdown is MenuDropdown | 2026-12-21 | 🟢 closed 2026-12-21 |
 | 🟢 | [ButtonSevenLooks-fxr](done/ButtonSevenLooks-fxr.md) | **kol-ds-ui** — Button's new names, with the uses here | 2026-12-19 | 🟢 closed 2026-12-21 |
 | 🟢 | [OldColourNames-fxr](done/OldColourNames-fxr.md) | **kol-ds-ui** — off the old colour names, on kol-theme 0.295.0 and kol-component 0.455.0 | 2026-12-16 | 🟢 closed |
 | 🟢 | [ColourOwnSwatches-fxr](done/ColourOwnSwatches-fxr.md) | **kol-ds-ui** — no brand swatches: drop the brand sheet, the user's saved palettes, the generator on hex only, a neutral new pattern, the folder star on the accent | 2026-12-16 | 🔵 filed |
@@ -560,6 +560,10 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-19 | 🔵 **`MenuButtonKeepsItsFill` filed to kol-ds-ui**: Home's More pill loses its grey on hover |
 | 2026-12-19 | 🔵 **`SplitArrowGreyWhenOpen` filed to kol-ds-ui**: the file title's open arrow is blue, the user wants it grey |
 | 2026-12-19 | 🔵 **`PagesSearchAndFindBar` filed to kol-ds-ui**: the search icon in Pages with one page, and the find bar's line, spacing and icon |
+| 2026-12-21 | 🔵 **`WindowNewPerKind` filed to kol-ds-ui**: a kind may hide the New window's Transparent background |
+| 2026-12-21 | 🟢 **`WindowNew` returned and closed**: kol-component 0.462.0 is in, fxr off the link |
+| 2026-12-21 | 🔵 **`WindowNew` filed to kol-ds-ui**: the New file window, built in source |
+| 2026-12-21 | 🟢 **`MenuPartsAndPickers-fxr` closed**: already met in code; 0 `Dropdown` warnings across nine screens; `Knob` is `ControlKnob` |
 | 2026-12-21 | 🔵 **`MenuPartsAndPickers-fxr` filed from kol-ds-ui**: PickerFill, ObjectControlGradient, MenuSelect; Dropdown is MenuDropdown |
 | 2026-12-19 | 🔵 **`ButtonSevenLooks-fxr` filed from kol-ds-ui**: Button's new names |
 | 2026-12-19 | 🟢 **`MenuButtonKeepsItsFill` returned and closed**: kol-theme 0.300.0 is in; Home's More pill keeps its fill and ink at rest, hovered and open, light and dark |
@@ -570,3 +574,4 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-21 | 🟢 **`FolioResumeToggleCheckbox` remainder done**: kol-folio 0.18.0 is in (no kol-resume); `pnpm build` passes |
 | 2026-12-21 | 🟢 **`BrowseControlsViewIcons` returned from kol-ds-ui**: closed on kol-shell 0.177.1; owed here: bump and look |
 | 2026-12-21 | 🔵 **`BrowseControlsViewIcons` filed to kol-ds-ui**: kol-shell 0.177.0's view switch lost the icons look |
+| 2026-12-21 | 🔵 **`FigmaLibraryForFxrScreens` filed to kol-ds-ui**: the Figma library parts and variants fxr's screens need (34 parts, 22 variants), plan 117 |

@@ -9,4 +9,4 @@
 Home's grid or list switch draws ToggleGroup's default grey track, not the joined icon group: kol-shell 0.177.0's `BrowseControls` lost `icons` and never got `variant="icons"`. fxr can't pass a variant through it.
 
 ## What stays here
-**Remainder here:** bump kol-shell to 0.177.1, look at Home's switch in light and dark.
+**Remainder here:** none. kol-shell 0.178.0 is in; Home's switch checked in light and dark 2026-12-21 (plan 116 1.3).

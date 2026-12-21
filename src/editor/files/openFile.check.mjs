@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { fileAddress } from './openFile.js'
 
 const want = {
-  editor: ['#/editor', 'x'], labs: ['#/labs', 'x'], randomiser: ['#/randomiser', 'x'], morph: ['#/morph', 'x'],
+  editor: ['#/editor', 'x'], labs: ['#/labs', 'x'], /* a randomiser or morph file opens in Labs (plan 115 2.3: one Labs kind) */
+  randomiser: ['#/labs', 'x'], morph: ['#/labs', 'x'],
   monitor: ['#/monitor/x', null], write: ['#/write/x', null], type: ['#/type/x', null], tune: ['#/tune/x', null], deck: ['#/deck/x', null],
 }
 let ok = 0
