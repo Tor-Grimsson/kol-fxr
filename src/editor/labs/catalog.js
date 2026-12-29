@@ -46,6 +46,7 @@ export const GROUP_ICONS = {
   'gen:Generate': 'gen-wave',
   'gen:Flow': 'wave',                /* plan 37's intake had none — fell back to a square (plan 41 § 7.1) */
   'gen:Letter Gap': 'letter-spacing',
+  'gen:Interface': 'bento-grid',
   'gen:Drift': 'dith-flow',
   'gen:Gradients': 'circle',
   'gen:Soft Forms': 'paint-drop',

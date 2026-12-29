@@ -72,6 +72,10 @@ A tap on the handle steps bottom, half, whole and back. A drag on the handle (or
 
 On a desk From a picture is the left rail's first row, and its tiles open in the right rail. The picture sits at the top of a tool's Generate tab, with Upload, Library and Remove, and Fit, Size, Left right and Up down.
 
+## An Interface board
+
+A tap picks a slot, and the Rail's Generate tab holds its widget, size and knobs. A drag on a slot puts it in another's place. Roll is Shuffle ([[../05-generative/10-interface|Interface]]).
+
 ## Tune it
 
 The tabs are Generate, Style, Animation and Randomiser (Effect and Motion on an effect; Line Swell has no Style; Generate has Generate and Animation only; no Randomiser on Type or an effect). On a phone the Generate tab has no Type, Category or Preset rows (the name and the arrows do that), no "i", and no keyboard hints. Off and On are a switch. Every label is whole, and a slider has its label above it and the rail's width.

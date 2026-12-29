@@ -16,6 +16,8 @@ import LabsStage from '../labs/Stage.jsx'
 import LabsWindows from '../labs/LabsWindows.jsx'
 import FromPicture from '../labs/FromPicture.jsx'
 import LineSwellLabs from '../labs/LineSwellLabs.jsx'
+import InterfaceLabs from '../labs/InterfaceLabs.jsx'
+import { isBoard } from '../labs/boardEdit.js'
 import { PictureRolls } from '../labs/Rolls.jsx'
 import Variations, { variesInGrid } from '../labs/Variations.jsx'
 import LeftRail from '../ui/LeftRail.jsx'
@@ -263,7 +265,7 @@ function Screen() {
       )}
       {!phone && layer && <FrameSection layer={layer} />}
       {layer?.type === 'photo' && (current === ROLLS_TAB ? <PictureRolls key={layer.id} layer={layer} /> : <EffectBody key={layer.id} layer={layer} tab={current} />)}
-      {layer?.type === 'loop' && (SWELL(layer) && current === 'generate' ? <LineSwellLabs key={layer.id} layer={layer} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} />)}
+      {layer?.type === 'loop' && (SWELL(layer) && current === 'generate' ? <LineSwellLabs key={layer.id} layer={layer} /> : isBoard(layer) ? <InterfaceLabs key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} />)}
       {layer?.type === 'generate' && <GenerateLabs key={layer.id} layer={layer} tab={current} grid={grid} />}
       {layer?.type === 'misc' && <GenerativeBody key={layer.id} layer={layer} tab={current} tree={MISC_TREE} picker={!phone} grid={grid} />}
       {layer?.type === 'kinetic' && <KineticBody key={layer.id} layer={layer} tab={current} />}
@@ -298,7 +300,7 @@ function Screen() {
             onCloseCatalog: layer ? () => setPicker(false) : undefined,
             catalog: catalogOpen ? <PhoneCatalog title="Choose a piece" rows={pickerRows} onPicked={() => setPicker(false)} onClose={layer ? () => setPicker(false) : undefined} /> : null,
           }}>
-          {layer && <LabsStage phone grid={nineView} onMoved={setMoved} />}
+          {layer && <LabsStage phone slots grid={nineView} onMoved={setMoved} />}
         </MobileWork>
         {windows}
       </>
@@ -324,7 +326,7 @@ function Screen() {
       )}
     >
       {/* the output with the engine's on-canvas editors (round 4 W7), its zoom, pan and fps (round 4, 6.3) */}
-      <LabsStage grid={nineView} />
+      <LabsStage slots grid={nineView} />
       {picker && !needsSource && (
         <LabsStartPicker
           rows={pickerRows}

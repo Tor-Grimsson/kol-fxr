@@ -6,6 +6,7 @@ import { setStageShrink } from '../lib/previewScale.js'
 import { takeTurns, TransportTurn } from '../params/transport.js'
 import { setSimRoom } from '../../loops/lib/simRoom.js'
 import { rollGenerate } from '../generate/labsGenerate'
+import { isBoard, rollBoard } from './boardEdit.js'
 
 /* NINE AT ONCE (plan 105 3.7): the piece in the middle and eight variations round it, all playing. A press makes one the
    piece, with the very settings it shows, and eight more are rolled round it; a press on the middle one closes the grid.
@@ -16,6 +17,7 @@ export const variesInGrid = (layer) => ['loop', 'misc', 'generate'].includes(lay
 
 function vary(layer, seed) {
   if (layer.type === 'generate') return rollGenerate(layer, seed)
+  if (isBoard(layer)) return rollBoard(layer, seed)
   return { ...nudgeSettings(layer, allScopeParams(loopById(layer.loopId)?.params ?? [], layer), mulberry32(seed)), _rollSeed: seed }
 }
 

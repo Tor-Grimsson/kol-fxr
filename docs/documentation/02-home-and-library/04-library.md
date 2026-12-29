@@ -58,8 +58,8 @@ Duplicate is the bridge: an example duplicated becomes a file of yours, named af
 | Tab | Lists | Count |
 |---|---|---|
 | EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 |
-| LABS | Every loops preset (565) and every kinetic type preset (90), one file each, in 24 groups | 655 |
-| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 24 groups | 655 |
+| LABS | Every loops preset (569) and every kinetic type preset (90), one file each, in 25 groups | 659 |
+| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 25 groups | 659 |
 | MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 |
 | TYPE | The type lab's samples, one group "Example" | 5 |
 | GENERATE | Generate's rolls, one group "Example" | 24 |

@@ -10,11 +10,11 @@ const POINTER = new Set(['mouseX', 'mouseY', 'layerX', 'layerY'])
 const boundToPointer = (v) => isBinding(v) && v.bind === 'mod' && POINTER.has(v.source)
 
 const pieceOf = (layer) => (layer?.type === 'loop' || layer?.type === 'misc' ? loopById(layer.loopId) : null)
-export const isPressPiece = (layer) => pieceOf(layer)?.group === 'penrose'
+export const isPressPiece = (layer) => ['penrose', 'interface'].includes(pieceOf(layer)?.group)
 export function readsPointer(layer) {
   const loop = pieceOf(layer)
   if (!loop) return false
-  if (loop.group === 'penrose') return true
+  if (isPressPiece(layer)) return true
   if (Object.values(layer).some(boundToPointer)) return true
   return layer.mouse !== false && (OWN_LOOPS.has(loop.id) || OWN_ENGINES.has(loop.engine))
 }

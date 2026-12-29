@@ -2,9 +2,9 @@
 title: Loops and families
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 verified: 2026-11-29
-description: The 23 loop families the registry holds, the 147 loop definitions in them, the 565 presets, the contract a loop follows and how a loop reaches the canvas today.
+description: The 24 loop families the registry holds, the 148 loop definitions in them, the 569 presets, the contract a loop follows and how a loop reaches the canvas today.
 tags:
   - project/kol-fxr
   - domain/generative
@@ -23,6 +23,7 @@ related:
   - "[[06-generate-styles|Generate styles and Line Swell]]"
   - "[[09-morph|Morph]]"
   - "[[INDEX|Generative]]"
+  - "[[10-interface|Interface]]"
 sources:
   - src/loops/registry.js
   - src/loops/contract.js
@@ -46,20 +47,20 @@ A loop is a picture made from parameters that repeats seamlessly. A family (the 
 
 ## The counts
 
-Read from the registry on 2026-11-29 by loading it and counting.
+Read from the registry on 2026-11-29 by loading it and counting; Interface was added to the counts on 2026-12-29.
 
 | What | Count |
 |---|---|
-| Families (registry groups, `GROUPS`) | 23 |
-| Loop definitions | 147 (136 draw on a 2D canvas, 11 are 3D or shader engines) |
-| Presets (`PRESETS`) | 565 |
-| Generative types shown in the pickers (`GENERATIVE_TREE`) | 12 |
+| Families (registry groups, `GROUPS`) | 24 |
+| Loop definitions | 148 (137 draw on a 2D canvas, 11 are 3D or shader engines) |
+| Presets (`PRESETS`) | 569 |
+| Generative types shown in the pickers (`GENERATIVE_TREE`) | 13 |
 | Shape loops in the Simple family (`SHAPE_LOOPS`) | 26 |
 | Loops held back from the randomiser (`tool: true`) | 1 (Oscilloscope, `math-expression`) |
 
-Every one of the 147 definitions is reached by at least one preset. A type is a row in a picker and may hold several families; see [[05-hierarchy|the content hierarchy]] for the types and categories.
+Every one of the 148 definitions is reached by at least one preset. A type is a row in a picker and may hold several families; see [[05-hierarchy|the content hierarchy]] for the types and categories.
 
-## The 23 families
+## The 24 families
 
 "Type" is the row of `GENERATIVE_TREE` that lists the family. "Loops" counts definitions whose `group` is the family, so a family's presets may point at loops that live elsewhere (Math lists 8 presets of Penrose loops, see below).
 
@@ -75,6 +76,7 @@ Every one of the 147 definitions is reached by at least one preset. A type is a 
 | `flow` | Flow | Flow | 6 | 15 | canvas 2D |
 | `lettergap` | Letter gap | Letter Gap | 1 | 3 | canvas 2D |
 | `lineswell` | Line Swell | Line Swell | 33 | 57 | canvas 2D |
+| `interface` | Interface | Interface | 1 | 4 | canvas 2D |
 | `drift` | Drift | Drift | 3 | 18 | engine |
 | `gradients` | Gradients | Gradients | 1 | 22 | engine |
 | `softforms` | Soft forms | Soft Forms | 1 | 12 | engine |
@@ -91,13 +93,14 @@ Every one of the 147 definitions is reached by at least one preset. A type is a 
 
 Notes on the table:
 
-- The Loops column sums to 147 by the loop's own `group`. The Penrose family holds 55 simulations plus Game of Life (`life-game`, added to Reaction & Life), 56 in all. Eight of the Penrose simulations are listed under Math (Aizawa, Thomas, Hopf, Clifford, Apollonian, Alpha shape, Barabasi Albert, Maurer rose), which is why Penrose shows 48 presets and Math 72.
+- The Loops column sums to 148 by the loop's own `group`. The Penrose family holds 55 simulations plus Game of Life (`life-game`, added to Reaction & Life), 56 in all. Eight of the Penrose simulations are listed under Math (Aizawa, Thomas, Hopf, Clifford, Apollonian, Alpha shape, Barabasi Albert, Maurer rose), which is why Penrose shows 48 presets and Math 72.
 - Pattern, Pattern Loops and Field share the type Pattern, with Rules for `pattern`. Pattern Loops has no loop of its own: its presets drive the same `pattern-rules` loop.
 - The Abstract pieces are simulations: they step by the clock, 60 steps a second, so a 60 Hz and a 120 Hz screen play them alike.
 - The 3D Scene type holds six families: Primitive (`scene`), Ribbon, Forms, Environment, Abstract and Soft forms (`softforms3d`).
 - Optic, Para-type, Modulator and Distressor are not Generative types. Optic is listed under Effects, Pattern in Labs; Para-type belongs to `MISC_TREE`; Modulator and Distressor are the two entries of Labs' Vector section.
 - Simple holds two loops on the Atlas cube mechanism, both under Grids. Cube lattice (`cube-lattice`) is the boards' full control set on a clock that always closes. Cube pattern (`cube-pattern`) is Atlas Pattern 06 with its 13 controls: its clocks run free at the board's rates on fxr's clock, and Loop snaps them to whole cycles of the transport's loop length (at margin 0 with whole cubes it also tiles side to side). It draws with the Cube lattice's drawing, and a check holds it to the board pixel for pixel.
 - Line Swell holds 33 loops: 25 forms (Swell, Blinds, Warp, Radial, Moire, Pinch, Flow, Rotor, Vortex; the Gen page's Sun, Steps, Keys, Hex, Ridge, Glyph, Pulse, Telescope, Taper, Dash, Piano shape half and Piano shape; the Image page's Upload, Relief and Inverted; Gradient) and 8 moving or still boards (Wave loop, Keys loop, Spikes, Ribbon, Center bars, Capsules, Band, Manual home). See [[06-generate-styles|Generate styles and Line Swell]].
+- Interface is one loop whose picture is a whole board of widgets; the board is on the layer (`board`). See [[10-interface|Interface]].
 
 ## The 11 engines
 
@@ -159,6 +162,7 @@ The loop picker, the Generative submenu of Tools and Labs' left rail all read `G
 
 ## History
 
+- 2026-12-29: the Interface family joins, one loop and four presets.
 - 2026-11-29: the Cube pattern joins Simple, Grids (plan 76 W5): one loop and one preset.
 - 2026-11-29: rewritten from `01-loop-layer`. The old loop pickers were not the mounted ones; they left the tree with plan 77 W1.
 
@@ -178,6 +182,7 @@ The loop picker, the Generative submenu of Tools and Labs' left rail all read `G
 | `src/loops/penrose/presets.js` | 55 simulations (15 in `protos/`, 40 in `round2/`) |
 | `src/loops/math/presets.js` | the Math loops and presets |
 | `src/loops/flow/presets.js` | Flow and Letter gap |
+| `src/loops/interface/presets.js` | the Interface board and its presets |
 | `src/loops/gl/catalog.js` | `GL_GROUPS`, `GL_LOOPS`, the engine presets |
 | `src/generate/lineSwell/labs.js` | the 33 Line Swell loops and their 57 presets |
 | `src/packs/generators.js` | registers the generators pack into the editor core |

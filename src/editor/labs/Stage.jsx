@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  getAppSettings, isTyping, KineticElementOverlay, loopById, OutputCanvas, SoftformsHandleOverlay, transport, useAppSettings,
+  getAppSettings, isTyping, KineticElementOverlay, OutputCanvas, SoftformsHandleOverlay, transport, useAppSettings,
   useComposeState, useFps, useLabsLayer, useTool,
 } from './engine.js'
 import { isPressPiece, touchPair, valueAt } from '../phone/touch.js'
+import BoardOverlay from './BoardOverlay.jsx'
+import { isBoard } from './boardEdit.js'
 
 /* Labs' stage, the real LabsStage (editor/labs/LabsView.jsx) carried: the output with the engine's on-canvas editors
    (round 4 W7), and the stage's own view (round 4, 6.3). Edit on canvas (`kol:kinetic-edit`, Type and Kinetic) and Edit
@@ -30,7 +32,7 @@ const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))
 const HOLD = 500
 const STILL = 6
 const look = (on) => document.documentElement.toggleAttribute('data-phone-look', on)
-export default function Stage({ phone = false, grid = null, onMoved }) {
+export default function Stage({ phone = false, grid = null, slots = false, onMoved }) {
   const { layer } = useLabsLayer()
   const { layers, select, updateLayer, beginTransaction, commitTransaction, canvasW, canvasH } = useComposeState()
   const [mode, setMode] = useState(null)
@@ -99,7 +101,7 @@ export default function Stage({ phone = false, grid = null, onMoved }) {
   }, [])
 
   /* touch: two fingers pinch about their midpoint and move the frame, one tap plays and pauses */
-  const touchRef = useRef({ pts: new Map(), start: null, tap: null, one: null, hold: 0, looking: false, lastTap: 0 })
+  const touchRef = useRef({ pts: new Map(), start: null, tap: null, one: null, hold: 0, looking: false, lastTap: 0, pinches: 0 })
   const viewRef = useRef({ zoom, pan }); viewRef.current = { zoom, pan }
   const boxRef = useRef(null)
   /* the picture's centre with no pan or zoom: the cell's centre on a desk, the box's own place on a phone */
@@ -143,6 +145,7 @@ export default function Stage({ phone = false, grid = null, onMoved }) {
       if (!grid && !(inside && isPressPiece(layer))) t.hold = setTimeout(() => { t.looking = true; t.tap = null; look(true) }, HOLD)
     }
     if (t.pts.size === 2) {
+      t.pinches++
       endOne()
       const [a, b] = [...t.pts.values()]
       const { cx, cy } = centre()
@@ -180,11 +183,10 @@ export default function Stage({ phone = false, grid = null, onMoved }) {
     const tap = t.tap
     if (tap && tap.id === e.pointerId && e.type === 'pointerup' && !t.start
         && performance.now() - tap.at < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 12) {
-      const def = layer?.type === 'loop' ? loopById(layer.loopId) : null
       if (phone) {
         const now = performance.now()
         if (now - t.lastTap < 320) { setZoom(1); setPan({ x: 0, y: 0 }); t.lastTap = 0 } else t.lastTap = now
-      } else if (def?.group !== 'penrose') transport.toggle()
+      } else if (!isPressPiece(layer)) transport.toggle()
     }
     if (t.one?.id === e.pointerId) endOne()
     if (tap?.id === e.pointerId) t.tap = null
@@ -195,7 +197,7 @@ export default function Stage({ phone = false, grid = null, onMoved }) {
   const target = mode && layers.find((l) => l.id === mode.id)
   const exit = () => setMode(null)
   const shared = { layer: target, toVirtual: null, updateLayer, beginTransaction, commitTransaction, onExit: exit }
-  const overlay = !target ? undefined
+  const overlay = !target ? (slots && isBoard(layer) ? (toVirtual) => <BoardOverlay key={layer.id} layer={layer} toVirtual={toVirtual} pinches={() => touchRef.current.pinches} /> : undefined)
     : mode.kind === 'kinetic'
       ? (toVirtual) => <KineticElementOverlay {...shared} toVirtual={toVirtual} initialIndex={mode.index} />
       : (toVirtual) => <SoftformsHandleOverlay {...shared} toVirtual={toVirtual} />

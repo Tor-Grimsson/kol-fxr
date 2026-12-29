@@ -23,6 +23,7 @@ related:
   - "[[05-hierarchy|The content hierarchy]]"
   - "[[06-generate-styles|Generate styles and Line Swell]]"
   - "[[INDEX|Generative]]"
+  - "[[10-interface|Interface]]"
 sources:
   - src/editor/pages/Labs.jsx
   - src/editor/labs/catalog.js
@@ -32,6 +33,8 @@ sources:
   - src/editor/labs/Effect.jsx
   - src/editor/labs/Kinetic.jsx
   - src/editor/labs/LineSwellLabs.jsx
+  - src/editor/labs/InterfaceLabs.jsx
+  - src/editor/labs/BoardOverlay.jsx
   - src/editor/labs/Stage.jsx
   - src/editor/labs/Transport.jsx
   - src/editor/labs/LabsWindows.jsx
@@ -109,6 +112,7 @@ Tabs depend on the layer:
 |---|---|
 | a loop or Generate or Para Type | Generate, Style, Animation (Generate has no Style) |
 | a Line Swell loop | none: its board's own panel |
+| an Interface board | Generate, Style, Animation; the picked slot at the top of Generate ([[10-interface\|Interface]]) |
 | an effect on a photo | Effect, Motion |
 | a kinetic type | its own composer |
 
@@ -116,7 +120,7 @@ On a loop, Generate holds Type, Category and Preset, each a stepper with the pre
 
 ### The dice
 
-The foot of the toolbar holds `LabsDice` (`labs/Transport.jsx`), a KOL `ToolSplit`. A press rolls the settings; the arrow lists Roll settings, Preset, Category, Type, each scope and Reset. Each row rolls its part, as described in [[03-scoped-randomise|Scoped randomise]].
+The foot of the toolbar holds `LabsDice` (`labs/Transport.jsx`), a KOL `ToolSplit`. A press rolls the settings; the arrow lists Roll settings, Preset, Category, Type, each scope and Reset. Each row rolls its part, as described in [[03-scoped-randomise|Scoped randomise]]. On an Interface board a press is Shuffle.
 
 ### The Randomiser tab
 
@@ -167,7 +171,7 @@ Space plays and pauses. In Labs only:
 
 ## What it saves
 
-Labs has its own draft slot. A file saved from Labs is written to the file library as a Labs file; the Randomiser writes the same kind. The Library lists a Labs tab: 655 files, one per loop preset (565) and per kinetic preset (90). A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick in the address without adding a history step, so Back leaves Labs instead of walking presets.
+Labs has its own draft slot. A file saved from Labs is written to the file library as a Labs file; the Randomiser writes the same kind. The Library lists a Labs tab: 659 files, one per loop preset (569) and per kinetic preset (90). A file opened from there carries `?preset=<id>&cat=<group>`, which Labs reads once on arrival and writes back on every pick in the address without adding a history step, so Back leaves Labs instead of walking presets.
 
 New Labs on Home makes an empty Labs file and opens `#/labs`. Randomiser and Morph files are Labs files and open here too.
 
@@ -181,7 +185,7 @@ On mobile Labs opens on its catalog in the rail, under the title Labs (it adds M
 
 ## Build notes
 
-Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key `kol.editor.labs-draft` (`LABS_DRAFT_KEY`, in `useLabsBoot.js`). Saved file kind `mode: 'labs'`, written by `buildSpec` in `src/editor/compose/useComposeFile.js`. The 655-file pool is built in `src/editor/library/files.js`. The deep link is written with `replaceState` in `src/editor/app/labsAddress.js`. Keys are wired in `useLabsKeys.js` and `Labs.jsx`.
+Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key `kol.editor.labs-draft` (`LABS_DRAFT_KEY`, in `useLabsBoot.js`). Saved file kind `mode: 'labs'`, written by `buildSpec` in `src/editor/compose/useComposeFile.js`. The 659-file pool is built in `src/editor/library/files.js`. The deep link is written with `replaceState` in `src/editor/app/labsAddress.js`. Keys are wired in `useLabsKeys.js` and `Labs.jsx`.
 
 ### Screen parts
 
@@ -204,6 +208,7 @@ Screen file `src/editor/pages/Labs.jsx`, parts in `src/editor/labs/`. Draft key 
 | `src/editor/labs/Generative.jsx` | the loop rail: Picker, `GenerativeBody`, the three tabs |
 | `src/editor/labs/Generate.jsx` | the generate style rail |
 | `src/editor/labs/LineSwellLabs.jsx` | a Line Swell board's page |
+| `src/editor/labs/InterfaceLabs.jsx`, `BoardOverlay.jsx`, `boardEdit.js` | the Interface board: its slot's rows, the press and drag on the stage, its rolls |
 | `src/editor/labs/Effect.jsx` | the effect rail and source card (with From the app): KOL's `EffectBody` and `EffectSourceCard` on fxr's engine; `effectTitle` |
 | `src/editor/labs/Kinetic.jsx` | the kinetic type rail |
 | `src/editor/labs/Params.jsx`, `Parts.jsx` | `ParamList`, bind dot, modulation list, roll scopes, camera poses, Penrose and Soft forms parts |

@@ -2,7 +2,7 @@
 title: Motion and look presets
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: The Look dropdown and the Motion Frame and Form dropdowns on a loop's rail, the tables behind them for every loop that has one, and the Custom state that shows when you move a covered slider by hand.
 tags:
@@ -43,7 +43,7 @@ A motion or look preset is a named patch over a loop's raw sliders. It is a quic
 | Frame | Animation | Motion | 99 loops (5 with their own table, 94 on the viewport table) |
 | Form | Animation | Motion | the same 99 |
 
-The other 47 of the 147 loops have no motion table: the 17 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 11 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
+The other 48 of the 148 loops have no motion table: the Interface board, the 17 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 11 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
 
 ## Frame and Form
 

@@ -69,6 +69,7 @@ const BASIS = {
   'flow-voronoi': 'Voronoi diagram whose cells pulse',
   'flow-growth': 'Differential growth — one closed line that grows, splits and repels (Anders Hoff’s differential line)',
   'flow-letter-gap': 'Letter-gap flow — lines that route around set type',
+  'interface-board': 'Pixel instruments on a grid, after the lo-fi screens of kol-lofi-ani',
   /* Drift · Gradients · Soft forms · 3D */
   'drift-air': 'Clouds and sky — fractal noise with domain warping',
   'drift-water': 'Water — Gerstner-style waves and caustics',

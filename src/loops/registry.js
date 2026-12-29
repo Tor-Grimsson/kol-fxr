@@ -33,6 +33,7 @@ import { FLOW_LOOPS, FLOW_PRESETS } from './flow/presets.js'
 import { GL_GROUPS, GL_LOOPS, GL_PRESETS_BY_GROUP, MESH_PRESETS } from './gl/catalog.js'
 /* the generator engine's Line Swell family as still loops (W29.2) */
 import { LINE_SWELL_LOOPS, LINE_SWELL_LOOP_PRESETS } from '../generate/lineSwell/labs.js'
+import { INTERFACE_LOOPS, INTERFACE_PRESETS } from './interface/presets.js'
 
 export const GROUPS = [
   { id: 'shape', label: 'Simple' },
@@ -50,6 +51,7 @@ export const GROUPS = [
   { id: 'flow', label: 'Flow' },
   { id: 'lettergap', label: 'Letter gap' },
   { id: 'lineswell', label: 'Line Swell' },
+  { id: 'interface', label: 'Interface' },
   ...GL_GROUPS,
 ]
 export const groupById = (id) => GROUPS.find((g) => g.id === id) || GROUPS[0]
@@ -57,7 +59,7 @@ export const groupById = (id) => GROUPS.find((g) => g.id === id) || GROUPS[0]
 const LOOPS = [
   ...SHAPE_LOOPS, ...FIELD_LOOPS, ...PATTERN_LOOPS, ...PENROSE_LOOPS,
   ...SCANLINE_LOOPS, ...OPTIC_LOOPS, ...ABSTRACT_LOOPS,
-  ...MATH_LOOPS, ...PARATYPE_LOOPS, ...MODULATOR_LOOPS, ...DISTRESS_LOOPS, ...FLOW_LOOPS, ...GL_LOOPS, gameOfLife, ...LINE_SWELL_LOOPS,
+  ...MATH_LOOPS, ...PARATYPE_LOOPS, ...MODULATOR_LOOPS, ...DISTRESS_LOOPS, ...FLOW_LOOPS, ...GL_LOOPS, gameOfLife, ...LINE_SWELL_LOOPS, ...INTERFACE_LOOPS,
 ]
 /* THE TIME-SHAPE FOLD (plan 18 § 4): every def whose clock is `u` — 2d draws and the GL engines
  * alike — carries the three time params (editor/lib/viewport.js `TIME_PARAMS`), so the Animation tab shows
@@ -150,6 +152,7 @@ const PRESETS_BY_GROUP = {
   flow: FLOW_PRESETS.filter((p) => p.loop !== 'flow-letter-gap'),
   lettergap: FLOW_PRESETS.filter((p) => p.loop === 'flow-letter-gap'),
   lineswell: LINE_SWELL_LOOP_PRESETS,
+  interface: INTERFACE_PRESETS,
   ...GL_PRESETS_BY_GROUP,
 }
 export const PRESETS = [
@@ -157,7 +160,7 @@ export const PRESETS = [
   ...FIELD_PRESETS,
   ...SCANLINE_PRESETS, ...OPTIC_PRESETS, ...MESH_PRESETS, ...ABSTRACT_PRESETS,
   ...MATH_PRESETS, ...PENROSE_MATH, ...PARATYPE_PRESETS, ...MODULATOR_PRESETS, ...DISTRESS_PRESETS, ...FLOW_PRESETS,
-  ...Object.values(GL_PRESETS_BY_GROUP).flat(), ...LINE_SWELL_LOOP_PRESETS,
+  ...Object.values(GL_PRESETS_BY_GROUP).flat(), ...LINE_SWELL_LOOP_PRESETS, ...INTERFACE_PRESETS,
 ]
 
 export const loopById = (id) => LOOPS.find((l) => l.id === id) || LOOPS[0]

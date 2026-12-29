@@ -42,7 +42,7 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 | Folder | Files | What it holds |
 |---|---|---|
 | `src/editor/` | 360 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
-| `src/loops/` | 209 | The generators that move: 147 loops in 23 families |
+| `src/loops/` | 213 | The generators that move: 148 loops in 24 families |
 | `src/generate/` | 53 | The nine generate styles and Line Swell |
 | `src/typelab/` | 44 | Type: the engine, the canvas, the Proof, the animation as a clip, the files |
 | `src/filters/` | 29 | The shader effects: Canvas 2D, Pixi and GL |

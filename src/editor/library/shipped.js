@@ -95,7 +95,7 @@ const labsAndRandomiser = () => {
 function morphs() {
   const byLoop = new Map()
   for (const e of loopPool()) {
-    if (isToolPreset(e.p)) continue
+    if (isToolPreset(e.p) || e.gid === 'interface') continue   /* two boards have no step between them */
     if (!byLoop.has(e.p.loop)) byLoop.set(e.p.loop, [])
     byLoop.get(e.p.loop).push(e)
   }

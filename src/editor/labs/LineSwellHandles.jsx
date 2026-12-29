@@ -16,7 +16,7 @@ import { drawForm } from '../../generate/lineSwell/index.js'
 const round2 = (v) => Math.round(v * 100) / 100
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
-function useCanvasRect(layerId, target) {
+export function useCanvasRect(layerId, target) {
   const [rect, setRect] = useState(null)
   useEffect(() => {
     let raf = 0, last = ''

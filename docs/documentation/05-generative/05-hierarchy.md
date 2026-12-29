@@ -2,9 +2,9 @@
 title: The content hierarchy
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
-description: The four levels (method, type, category, preset) that every generative family sits in, the 12 Generative types with their categories and preset counts, and where each level is drawn in the app.
+description: The four levels (method, type, category, preset) that every generative family sits in, the 13 Generative types with their categories and preset counts, and where each level is drawn in the app.
 tags:
   - project/kol-fxr
   - domain/generative
@@ -22,6 +22,7 @@ related:
   - "[[06-generate-styles|Generate styles and Line Swell]]"
   - "[[../06-effects/INDEX|Effects]]"
   - "[[INDEX|Generative]]"
+  - "[[10-interface|Interface]]"
 sources:
   - src/loops/taxonomy.js
   - src/loops/registry.js
@@ -31,7 +32,7 @@ sources:
   - src/editor/shell/MenuBar.jsx
 covers:
   - the four levels
-  - the 12 Generative types, their families, categories and preset counts
+  - the 13 Generative types, their families, categories and preset counts
   - the other sections of the Labs rail
 ---
 
@@ -56,9 +57,9 @@ The data is the generative tree (types, as registry family ids), the registry's 
 
 A method is never a picker: it is implied by what you are doing. Effects are in [[../06-effects/INDEX|Effects]], and Composition (kinetic type, Para-type) in [[../09-type-layers/INDEX|Type layers]].
 
-## The 12 Generative types
+## The 13 Generative types
 
-Counted from the registry on 2026-11-29. A type with several families gets a second Type dropdown (its families); `labels` in the tree renames a family inside a type.
+Counted from the registry on 2026-11-29, Interface added on 2026-12-29. A type with several families gets a second Type dropdown (its families); `labels` in the tree renames a family inside a type.
 
 | Type | Families (registry ids) | Categories | Presets |
 |---|---|---|---|
@@ -70,12 +71,13 @@ Counted from the registry on 2026-11-29. A type with several families gets a sec
 | Flow | `flow` | 4: Streamlines, Glyphs, Cells, Growth | 15 |
 | Letter Gap | `lettergap` | 1 | 3 |
 | Line Swell | `lineswell` | 6: Presets, Master, Line Effects, References, Motion, Wave shapes | 41 |
+| Interface | `interface` | none | 4 |
 | Drift | `drift` | 3: Air, Water, Cloth | 18 |
 | Gradients | `gradients` | 4: Tunnel, Field, Pole, Volume | 22 |
 | Soft Forms | `softforms` | 3: Stack, Solo, Cluster | 12 |
 | 3D Scene | `scene` (Primitive), `ribbon`, `forms`, `environment`, `abstract`, `softforms3d` (Soft forms) | 4 in all: Abstract 2 (Reaction, Turing), Soft forms 3D 2 (Forms, Metaballs); the other four families have none | 67 |
 
-The 12 types hold 501 of the 565 presets. The other 64 are in families that are not Generative types: Optic 28, Para-type 22, Modulator 6, Distressor 8.
+The 13 types hold 505 of the 569 presets. The other 64 are in families that are not Generative types: Optic 28, Para-type 22, Modulator 6, Distressor 8.
 
 Two types span several families. Pattern holds the field loops and the pattern loops beside the rule-driven patterns, and 3D Scene holds Soft forms 3D as its Soft forms family. When a type has no categories under a family, the Category dropdown is not drawn and the Preset stepper lists the whole family.
 
@@ -98,6 +100,7 @@ Morph has the same ladder but its own screen. Its types are the three modes Shap
 
 ## History
 
+- 2026-12-29: Interface is the thirteenth type.
 - 2026-11-29: rewritten. The doc counted 11 types and omitted Line Swell; the code has 12. It named an effects menu and a loop picker that no longer mount.
 
 ## Build notes
@@ -108,7 +111,7 @@ The tree is `GENERATIVE_TREE` in `src/loops/taxonomy.js`. `useCatalog` is `src/e
 
 | File | Holds |
 |---|---|
-| `src/loops/taxonomy.js` | `GENERATIVE_TREE` (12), `MISC_TREE` (1), `PICKER_TREE`, `LEGACY_GROUP_LABELS` |
+| `src/loops/taxonomy.js` | `GENERATIVE_TREE` (13), `MISC_TREE` (1), `PICKER_TREE`, `LEGACY_GROUP_LABELS` |
 | `src/loops/registry.js` | `GROUPS`, `presetsInGroup`, `presetsInSub`, `groupOfPreset`, `firstPresetPatch` |
 | `src/editor/labs/catalog.js` | the rail's sections, rows and icons (`buildLabsCatalog`, `GROUP_ICONS`) |
 | `src/editor/labs/useCatalog.js` | folds the catalog into the two-level rail |

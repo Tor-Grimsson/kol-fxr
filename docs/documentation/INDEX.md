@@ -16,7 +16,7 @@ related:
 
 # Documentation
 
-What the app is and how each part works, in 21 numbered sections. Start at [[00-overview/INDEX|the overview]]. Status "written" means the section has its docs, counted with its INDEX: 132 docs in the 21 sections. The docs are kept true by `pnpm docs:check` ([[../operations/04-gates/INDEX|gates]]).
+What the app is and how each part works, in 21 numbered sections. Start at [[00-overview/INDEX|the overview]]. Status "written" means the section has its docs, counted with its INDEX: 133 docs in the 21 sections. The docs are kept true by `pnpm docs:check` ([[../operations/04-gates/INDEX|gates]]).
 
 | # | Section | What it holds | Status |
 |---|---|---|---|
@@ -25,7 +25,7 @@ What the app is and how each part works, in 21 numbered sections. Start at [[00-
 | 02 | [[02-home-and-library/INDEX\|Home and Library]] | Home's places, folders, Create, Open file; the Library and its tabs; cards and covers | written, 5 docs |
 | 03 | [[03-files-and-accounts/INDEX\|Files and accounts]] | A file and its kinds; autosave, versions, the project file; the account and sync; settings; the one map of every storage key | written, 7 docs |
 | 04 | [[04-editor/INDEX\|Editor]] | The Editor: pages and frames, layers, the tools and the dock, vector editing, paints and stroke, auto layout, booleans, the right rail | written, 10 docs |
-| 05 | [[05-generative/INDEX\|Generative]] | The content hierarchy, loops and families, scoped randomise, presets, engines; Labs, the Randomiser and Morph as the screens that drive them | written, 10 docs |
+| 05 | [[05-generative/INDEX\|Generative]] | The content hierarchy, loops and families, scoped randomise, presets, engines; Labs, the Randomiser and Morph as the screens that drive them; the Interface board | written, 11 docs |
 | 06 | [[06-effects/INDEX\|Effects]] | The filter chain and its tiers, sweeps, the effects rows, Line Swell forms, the Tune effect | written, 10 docs |
 | 07 | [[07-parameters-and-binding/INDEX\|Parameters and binding]] | Schema and controls, bind dots and sources, response and expressions | written, 4 docs |
 | 08 | [[08-motion/INDEX\|Motion]] | Camera and orbit, per-layer duration, keyframes, the transport and the timeline dock | written, 4 docs |

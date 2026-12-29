@@ -31,6 +31,7 @@ export const GENERATIVE_TREE = [
   { label: 'Letter Gap',    groups: ['lettergap'] },
   /* the generator's Line Swell family, still (W29.2) */
   { label: 'Line Swell',    groups: ['lineswell'] },
+  { label: 'Interface',     groups: ['interface'] },
   { label: 'Drift',         groups: ['drift'] },
   { label: 'Gradients',     groups: ['gradients'] },
   { label: 'Soft Forms',    groups: ['softforms'] },
@@ -43,8 +44,7 @@ export const GENERATIVE_TREE = [
 ]
 
 /* The `misc` layer's tree — home of the oddball rule-driven generators that
- * are neither Generative types nor Effects. Para Type first (labs Type Lab);
- * Interfaces (labs Composition screens/elements) joins later. */
+ * are neither Generative types nor Effects. Para Type (labs Type Lab). */
 export const MISC_TREE = [
   { label: 'Para Type', groups: ['paratype'] },
 ]

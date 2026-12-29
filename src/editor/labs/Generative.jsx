@@ -134,8 +134,9 @@ function Picker({ layer, tree = PICKER_TREE }) {
 /* picker: false leaves out Type, Category and Preset, as the real Morph rail edits a step (LoopFields picker={false}).
    editor: the body sits in the editor's rail, on one layer of many, as the real Parameters tab's LoopFields does: the
    R and Shift+R keys stay the editor's (R is its Rectangle tool) and Reset returns the params to their defaults on this
-   layer, never Labs' one-layer swap, which would drop every other layer. */
-export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false, grid }) {
+   layer, never Labs' one-layer swap, which would drop every other layer.
+   rolls: a piece's own rolls in place of the settings': `(take) => ({ all, rows })`, `take()` the seed to roll with. */
+export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false, grid, rolls }) {
   const { updateLayer, palette } = useComposeState()
   const { setOnly } = useLabsLayer()
   const edit = useLayerEdit(layer.id, { history: 'coalesce' })
@@ -149,7 +150,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
     else if (current) setOnly(layer.type, presetLayerPatch(current, layer.loopGroup))
   }
   /* `editor` is fixed for a mount, so the hook order never changes */
-  if (!editor) useLabsKeys(reset, () => updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), randomSeed(), { withFilters: true }))) // eslint-disable-line react-hooks/rules-of-hooks
+  if (!editor) useLabsKeys(reset, () => (rolls ? ownRolls.all() : updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), randomSeed(), { withFilters: true })))) // eslint-disable-line react-hooks/rules-of-hooks
 
   /* theme, invert, palette, rolls */
   const themeId = layer.themeId ?? DEFAULT_THEME
@@ -183,6 +184,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
 
   /* scoped, seeded rolls */
   const seed = useRollSeed(layer)
+  const ownRolls = rolls?.(seed.take)
   const scopes = tidyScopes(deriveScopes(schema, layer), allScopeParams(schema, layer))
   const roll = (params, scope) => {
     const patch = computeRoll(layer, params, seed.take(), { stripNoRandom: !!scope?.motion })
@@ -223,9 +225,9 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const rollLevel = (lvl) => { const s = seed.take(); const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS); if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s }) }
   /* the desk's toolbar dice lists the same rows (plan 115 4.1) */
   const phoneRolls = !editor ? ([
-      { label: 'Roll settings', run: rollSettings },
+      ...(ownRolls ? ownRolls.rows : [{ label: 'Roll settings', run: rollSettings }]),
       ...[['preset', 'Preset'], ['category', 'Category'], ['type', 'Type']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => ({ label: `Roll ${label.toLowerCase()}`, run: () => rollLevel(lvl) })),
-      ...scopes.map((sc) => ({ label: `Roll ${sc.label ?? sc.id}`, run: () => roll(sc.params, sc) })),
+      ...(ownRolls ? [] : scopes).map((sc) => ({ label: `Roll ${sc.label ?? sc.id}`, run: () => roll(sc.params, sc) })),
       { label: 'Reset to defaults', run: reset },
     ]) : null
   useEffect(() => { setPhoneRoll(phoneRolls) })
@@ -239,10 +241,10 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
     return (
       <>
         <Rolls grid={grid}
-          all={() => updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), seed.take(), { withFilters: true }))}
+          all={ownRolls?.all ?? (() => updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), seed.take(), { withFilters: true })))}
           onScopes={() => setScopesOpen(true)}
           groups={[
-            { rows: [{ label: 'Preset', run: shuffle }, level('category', 'Category'), level('type', 'Type'), { label: 'Settings', run: rollSettings }].filter(Boolean) },
+            { rows: [{ label: 'Preset', run: shuffle }, level('category', 'Category'), level('type', 'Type'), ...(ownRolls?.rows ?? [{ label: 'Settings', run: rollSettings }])].filter(Boolean) },
             { label: 'Settings', rows: scopes.map((sc) => ({ label: sc.label ?? sc.id, run: () => roll(sc.params, sc) })) },
             ...chainRolls,
             { rows: [{ label: 'Reset to defaults', run: reset }] },

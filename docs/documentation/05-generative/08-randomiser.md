@@ -58,7 +58,7 @@ The screen runs three steps. Each of the first two is a card over the stage; the
 | Step | Card or panel | Rows |
 |---|---|---|
 | 1. Entry | card "Randomiser" | Generate, Effects |
-| 2. Category | card "Pick a generator" | the 12 Generative types (Scanline, Pattern, Loops, Math, Penrose, Flow, Letter Gap, Line Swell, Drift, Gradients, Soft Forms, 3D Scene), Generate, Insert image or video, Back |
+| 2. Category | card "Pick a generator" | the 13 Generative types (Scanline, Pattern, Loops, Math, Penrose, Flow, Letter Gap, Line Swell, Interface, Drift, Gradients, Soft Forms, 3D Scene), Generate, Insert image or video, Back |
 | 3. Live | the right rail, or a bottom rail on a phone | tabs Generate, Effects, Transport, Output |
 
 Under the cards the stage already draws a roll of the dice (a Generate-style layer), so the first screen is never empty. Picking a type puts the first preset of its first family on the stage (`firstPresetPatch`), or on a layer of the same kind swaps it in place. Generate picks a style and one of its presets and rolls it. Effects asks for the media first (From library, Upload, Camera, Back) and then opens the effect list. A door in the address skips the card: `?start=category` opens step 2, `?start=effects` the Effects flow, `?preset=<id>&cat=<group>` lands live on a preset, `?open=` opens a file live.
@@ -83,7 +83,7 @@ The Generate and Effects tabs' rolls are the same ones as Labs' Randomiser tab (
 
 ## What it keeps
 
-Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 655 preset pool as Labs (565 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
+Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 659 preset pool as Labs (569 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
 
 ## A phone
 
