@@ -2,7 +2,7 @@
 title: Storage map
 type: reference
 status: active
-updated: 2026-12-15
+updated: 2026-12-29
 verified: 2026-11-29
 description: Every key the app keeps in the browser, counted from the code with a script: 35 localStorage keys, 6 sessionStorage keys and 2 IndexedDB databases, each with its owner file, what it holds and whether it is live, legacy or read only.
 tags:
@@ -46,7 +46,6 @@ sources:
   - src/editor/mode.js
   - node_modules/@kolkrabbi/kol-folio/src/settings.js
   - src/typelab/TypeScreen.jsx
-  - src/monitor/hooks/usePersistedState.js
 ---
 
 # Storage map
@@ -90,8 +89,8 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol-editor-timeline-pinned` | localStorage | The timeline dock pinned, `1` or `0` | live |
 | `kol.editor.pinchStrength` | localStorage | A multiplier on trackpad pinch zoom, default 1. Set it by hand in the console | read only |
 | `kol.editor.home.searches` | localStorage | Home's last 5 searches, newest first | live |
-| `fxr.phone.opened` | localStorage | A phone has opened the app once; the bare address then goes to Recents, not the landing | live |
-| `kolbox.phone.got-it` | localStorage | The phone's first-visit card was dismissed | live |
+| `fxr.landing.piece` | localStorage | The piece the landing page opened last, so the next visit opens another | live |
+| `kolbox.phone.got-it` | localStorage | Mobile's first-visit card was dismissed | dead, read by nothing since 2026-12-29 |
 | `folio-demo-4` | localStorage | Write's viewer state: reading size and family, theme, palette, accent, open documents, where each was left | live |
 | `folio-rich-view` | localStorage | Write's rich text view, default `wrap` | live |
 | `write-rich-margins` | localStorage | An old margins key; Write removes it on mount | legacy |
@@ -99,17 +98,13 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 
 Totals: 28 live, 5 legacy, 1 read only, 34 in all.
 
-## sessionStorage: 6 keys
+## sessionStorage: 2 keys
 
 Kept for the tab only; closing it clears them.
 
 | Key | Store | Holds | Status |
 |---|---|---|---|
 | `folio-write` | sessionStorage | Each open document's undo history and selection, so Vite's reload loses nothing | live |
-| `kol-monitor-state` | sessionStorage | Monitor's per-module state, one object | live |
-| `caseName` | sessionStorage | The rack's case name, which a Save names the patch after | live |
-| `caseDescription` | sessionStorage | The rack's case description | live |
-| `customPatch` | sessionStorage | A custom patch to load; read, and nothing writes it | read only |
 | `fxr.place` | sessionStorage | A layer FX's Place asks the Editor to add to the file it opens; taken once (`src/editor/files/place.js`) | live |
 
 ## IndexedDB: 2 databases
@@ -160,8 +155,8 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `kol-editor-timeline-pinned` | `src/editor/params/timelinePinned.js` |
 | `kol.editor.pinchStrength` | `node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx` |
 | `kol.editor.home.searches` | `src/editor/pages/Home.jsx` |
-| `fxr.phone.opened` | `src/editor/KolboxView.jsx` |
-| `kolbox.phone.got-it` | `src/editor/mobile/screens/HomePhone.jsx` |
+| `fxr.landing.piece` | `src/landing/Piece.jsx` |
+| `kolbox.phone.got-it` | `src/landing/boot.js` still seeds it |
 | `folio-demo-4` | `node_modules/@kolkrabbi/kol-folio/src/settings.js` |
 | `folio-rich-view` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |
 | `write-rich-margins` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |
@@ -172,10 +167,6 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | Key | Owner |
 |---|---|
 | `folio-write` | `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx` |
-| `kol-monitor-state` | `src/monitor/hooks/usePersistedState.js` |
-| `caseName` | `src/monitor/rack/VideoModulo.jsx` |
-| `caseDescription` | `src/monitor/rack/RailRack.jsx` |
-| `customPatch` | `src/monitor/rack/VideoModulo.jsx` |
 
 ### Owners: IndexedDB
 
@@ -194,4 +185,4 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `src/editor/files/places.js`, `src/editor/files/versions.js` | `kolbox.places.v1`, the versions database |
 | `src/editor/lib/appSettings.js`, `src/editor/shell/windows/WindowSettings.jsx` | Settings and theme keys |
 | `src/editor/lib/clipStore.js` | The clips database |
-| `src/writer/`, `src/typelab/`, `src/monitor/` | Their own viewer keys |
+| `src/writer/`, `src/typelab/` | Their own viewer keys |

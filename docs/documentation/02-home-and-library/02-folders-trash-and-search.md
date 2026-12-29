@@ -2,7 +2,7 @@
 title: Folders, Trash and search
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-11-29
 description: "Home's folders (make, rename, move, delete), starred files, Trash and restore, and the search, filter and sort controls."
 tags:
@@ -45,7 +45,7 @@ A file is in exactly one folder. **Drafts** is the built-in one and cannot be re
 
 The colour is kept on the folder. A folder card in All folders (grid view) shows the covers of the three newest files in it, 16:9 and 10 apart, an empty tile where there is none, then the folder's glyph, its name and "Updated" with its age (plan 94 1.2, as Figma's). A list row still draws the plain folder icon. Your icons have no solid folder, so the glyph is the outline one. A folder has no nesting.
 
-A new file (Create, or Open file) lands in the folder on screen. From Recents, Filetypes, User or a kind's view it lands in Drafts; from All folders or Trash it lands in Drafts too, because those are not folders a file can live in. See [[03-create-and-open-file|Create and Open file]].
+A new file (Create, or Open file) lands in the folder on screen. From Recents it lands in Drafts; from All folders or Trash it lands in Drafts too, because those are not folders a file can live in. See [[03-create-and-open-file|Create and Open file]].
 
 ## Starred
 
@@ -82,7 +82,7 @@ Trash and All folders have no Delete key action, and their cards cannot be dragg
 
 | Control | Options | Default |
 |---|---|---|
-| Type (title row) | All types, then each kind your files have (labels as on the card: Editor, Labs, Monitor, Write, Type, Tuner, Deck, FX, LYR; Morph and Randomiser files show as Labs) | All types |
+| Type (title row) | All types, then each kind your files have (labels as on the card: Editor, Labs, Monitor, Write, Type, Deck, FX, LYR; Morph and Randomiser files show as Labs) | All types |
 | Tags | All tags, then each tag set this session; shown only when one exists | All tags |
 | Sort | Last modified, Created, Name | Last modified |
 | View | Grid view, List view | List view |

@@ -5,7 +5,7 @@ import { OutputCanvas } from '../OutputView.jsx'
 
 /* MobileCanvasContent (plan 63 W7.1): the open page drawn by the editor's own renderer (CanvasArea's layer stack, every
    frame cut as the editor cuts it), view only: no layer takes a press, nothing selects, nothing is written. One finger
-   pans, two pinch about their middle. The page opens fitted to the screen's width, 16 a side, centred on its height.
+   pans, two pinch about their middle. The page opens fitted to the screen under the top bar, 16 a side, centred there.
    A page with no frames (an older file's one stage) is drawn by OutputCanvas, the output window's renderer, at the
    screen's width. `data-artboards`: the frames on the page. */
 const GUTTER = 16
@@ -30,8 +30,10 @@ export default function MobileCanvasContent() {
   useEffect(() => {
     const r = box.current?.getBoundingClientRect()
     if (!r || !bounds) { setView({ x: 0, y: 0, s: 1 }); return }
-    const s = Math.min((r.width - GUTTER * 2) / bounds.w, (r.height - GUTTER * 2) / bounds.h)
-    setView({ s, x: (r.width - bounds.w * s) / 2 - bounds.x0 * s, y: (r.height - bounds.h * s) / 2 - bounds.y0 * s })
+    const top = Math.max(0, (document.querySelector('[data-phone-top]')?.getBoundingClientRect().bottom ?? r.top) - r.top)
+    const h = r.height - top
+    const s = Math.min((r.width - GUTTER * 2) / bounds.w, (h - GUTTER * 2) / bounds.h)
+    setView({ s, x: (r.width - bounds.w * s) / 2 - bounds.x0 * s, y: top + (h - bounds.h * s) / 2 - bounds.y0 * s })
   }, [bounds])
 
   /* the gestures: the pointers down, and where the last move left them */

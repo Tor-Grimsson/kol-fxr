@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Input, MediaTile, WindowPane } from '@kolkrabbi/kol-component'
+import { Input, MediaTile, PopoverPanel } from '@kolkrabbi/kol-component'
 
 /* FROM THE LIBRARY… (plan 73 4.2, LogoShapesReorganized): the 151 marks of the reorganized canvas's svg-library.js
    (flow, piano, pshape, radial), copied as they are into public/tune/svg-library.json. Fetched the first time the
@@ -18,7 +18,7 @@ export default function LibraryPicker({ onPick, onClose }) {
   const find = q.trim().toLowerCase()
   const names = lib ? lib.names.filter((n) => n.includes(find)) : []
   return (
-    <WindowPane title="Library" name="tune-library" onClose={onClose}>
+    <PopoverPanel variant="window" title="Library" name="tune-library" onClose={onClose}>
       <Input size="xs" aria-label="Search the library" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
       {failed ? <p className="text-help text-oq-64">The library could not be read.</p>
         : !lib ? <p className="text-help text-oq-64">Loading…</p>
@@ -34,6 +34,6 @@ export default function LibraryPicker({ onPick, onClose }) {
               ))}
             </div>
           )}
-    </WindowPane>
+    </PopoverPanel>
   )
 }

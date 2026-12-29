@@ -2,7 +2,7 @@
 title: Adding and editing effects
 type: guide
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: How an effect is added, ordered, switched and edited in the Editor today: the Effects section of the right rail, the Effects menu, the effect rows, the effect card, and the other two ways in (Live Filters and the Layer Effects window).
 tags:
@@ -86,7 +86,7 @@ A row has the effect's icon (a vector effect has none) and name, then two button
 
 | Control | Does |
 |---|---|
-| The name | Opens the effect's card. The row gets an accent outline while its card is open. A Generate or Repeat row opens its family's window instead. A Tune row opens the Tuner |
+| The name | Opens the effect's card. The row gets an accent outline while its card is open. A Generate or Repeat row opens its family's window instead. A Tune row opens Tune |
 | Eye (Hide effect, Show effect) | Switches the effect off or on without removing it |
 | Minus (Remove effect) | Removes it |
 | Right click on a Tune row | A menu with Open as LYR file |

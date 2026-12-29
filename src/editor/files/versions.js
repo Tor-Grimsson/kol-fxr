@@ -5,7 +5,7 @@
  * table, the same 30 a file), and Version history lists this browser's and the account's together, one per id. A version
  * made signed out or offline goes up on the next sign-in (`uploadPendingVersions`, from libraryApi.js); its id is made
  * here once, so a retry never doubles it. Signed out, nothing leaves the browser. */
-import { getLibrarySession } from '../library/libraryApi'
+import { getLibraryApi, getLibrarySession } from '../library/libraryApi'
 import { mergeVersions } from '../library/mergeRemote'
 
 const DB = 'kol.fxr.versions'
@@ -37,15 +37,16 @@ const staysLocal = (row) => !!(row.item?.sample || row.item?.shipped)
 
 /* every version of a file, newest first: { key, id, fileId, at (when that state was saved), recordedAt, item }. Signed in,
  * the account's are merged in by id (an account-only row has no `key`: its `key` is its id); an unreachable account
- * lists this browser's alone. */
-export async function listVersions(fileId) {
+ * lists this browser's alone. `whole`: false when the account this library syncs to did not answer. */
+export async function versionsOf(fileId) {
   const rows = await localVersions(fileId)
   const b = backend()
-  if (!b) return rows
+  if (!b) return { rows, whole: !getLibraryApi() }
   let remote = []
-  try { remote = await b.listVersions(fileId) } catch { return rows }
-  return mergeVersions(rows, remote, MAX)
+  try { remote = await b.listVersions(fileId) } catch { return { rows, whole: false } }
+  return { rows: mergeVersions(rows, remote, MAX), whole: true }
 }
+export const listVersions = async (fileId) => (await versionsOf(fileId)).rows
 
 /* send one local row up and mark it sent; a refused row (too close to another, or its file deleted) is sent too */
 async function upload(row) {

@@ -2,7 +2,7 @@
 title: Generative
 type: index
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: The generative half of fxr: the loops and generate styles that make pictures from parameters, the hierarchy that organises them, randomise and presets, and the three screens that drive them, Labs, the Randomiser and Morph.
 tags:
@@ -77,11 +77,11 @@ Effects are in [[../06-effects/INDEX|Effects]], binding and expressions in [[../
 
 | Screen | Route | Opens from | File kind | Doc |
 |---|---|---|---|---|
-| Labs | `#/labs` | main menu, Chromes | `labs` | [[07-labs\|Labs]] |
-| Morph | `#/morph` | main menu, Chromes | `morph` | [[09-morph\|Morph]] |
-| Randomiser | `#/randomiser` | main menu, Chromes | saves as `labs`; a Library tab and a Home mark of its own | [[08-randomiser\|The Randomiser]] |
+| Labs | `#/labs` | main menu, Screens | `labs` | [[07-labs\|Labs]] |
+| Morph | `#/morph` | main menu, Screens | `morph` | [[09-morph\|Morph]] |
+| Randomiser | `#/randomiser` | main menu, Screens | saves as `labs`; a Library tab and a Home mark of its own | [[08-randomiser\|The Randomiser]] |
 
-On a phone none of the three is the front screen: the app opens on Recents (the carousel on a first visit), and the carousel lists them as apps. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
+On a phone none of the three is the front screen: the app opens on Home, whose Start has the Randomiser and Labs. A phone under 768 pixels gets the Randomiser's cards as a bottom rail.
 
 ## History
 

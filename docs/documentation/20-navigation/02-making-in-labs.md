@@ -2,7 +2,7 @@
 title: Making in Labs
 type: guide
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 verified: 2026-12-17
 description: Labs on a phone as a user meets it since plans 102 and 103. The picture is the screen, the top bar names the piece, one rail with three rests holds the rest. What one finger does, how to pick, change, roll, play and export.
 tags:
@@ -17,7 +17,6 @@ sources:
   - src/editor/phone/PhoneParts.jsx
   - src/editor/labs/Stage.jsx
   - src/editor/labs/FromPicture.jsx
-  - src/editor/phone/scrub.js
   - src/editor/phone/touch.js
   - src/editor/phone/phone.css
 related:
@@ -34,10 +33,10 @@ Measured at 390 by 844, in an emulated phone (plan 102, 2026-12-17). The 2026-12
 
 | Part | Where | Holds |
 |---|---|---|
-| Stage | The whole screen, behind everything | The picture, full width under the top bar: 374 by 467 for a 4:5 frame, from 60 |
+| Stage | The whole screen, behind everything | The picture, under the top bar, 16 from the sides: 358 by 448 for a 4:5 frame |
 | Top bar | 0 to 52, no band: each control on its own round ground, the picture between them | The piece's name (preset over family; a tap opens the catalog), the previous and next preset, Export, More |
 | Rail | Over the stage, from the foot | The handle; one row with Play, the loop length, Undo, Redo and Grab (pieces with a camera or a drag rig) at the left and Roll at the right; then the tabs and the settings |
-| Bar | 21 off the foot | Home, File, Labs, Morph, More, only while the rail is at its bottom rest |
+| Bar | 21 off the foot | Home, Files, Labs, Morph, More, only while the rail is at its bottom rest; on an upright tablet the rail stands at the right side with no rests, and the bar always shows |
 
 More holds Preview, Save, File, To start, and the other places (Home, Morph, Randomiser; the last opens the Randomiser tab here).
 
@@ -56,8 +55,8 @@ A tap on the handle steps bottom, half, whole and back. A drag on the handle (or
 | You do | You get |
 |---|---|
 | Open Labs on an empty stage | The rail opens whole on the catalog: From a picture, Effects, Generative, Morph, Vector, Composition |
-| Tap the name at the top | The catalog, open on the family of the piece on the stage, that piece lit; All goes back to the sections. The title, Done and All stay in place while the list scrolls |
-| Close the catalog | Done, or a swipe down: on the handle, the head row or the catalog's title at any scroll, on the list from its top. It closes on an empty stage too |
+| Tap the name at the top (a second tap closes it) | The catalog, open on the family of the piece on the stage, that piece lit; All goes back to the sections. The title, Done and All stay in place while the list scrolls |
+| Close the catalog | Done, or a swipe down: on the handle, the head row or the catalog's title at any scroll, on the list from its top. With nothing chosen it stays, and has no Done: the arrow by the title goes to Home |
 | Tap a family | Its first preset runs, the catalog closes, the rail goes back to its rest |
 | Tap the arrows at the top | The previous or next preset, 44 wide each |
 | Tap Roll | The settings roll, if the finger lifts on the button. A hold fills the button over 450 ms, then lists every roll and Reset to defaults |
@@ -80,7 +79,7 @@ The tabs are Generate, Style, Animation and Randomiser (Effect and Motion on an 
 | You do | You get |
 |---|---|
 | Drag a slider | The rest of the rail goes; that slider and its value stay over the picture until the finger lifts |
-| Move the finger off the track while dragging | The value moves slower: half speed at 40, a tenth at 120, the speed shown beside it |
+| Move the finger off the track while dragging | The value moves slower: half speed at 40, a tenth at 120, the speed shown over the track |
 | Tap a slider | The value goes to the place tapped |
 | Tap a value | It takes typing, with the number keyboard |
 | Tap the arrow at either side of a dropdown | The previous or next option, round the ends, without opening it |

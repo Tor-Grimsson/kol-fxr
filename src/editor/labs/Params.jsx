@@ -4,11 +4,10 @@ import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { Bezier, Button, ButtonGroup, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, pickImage, ControlGroup, ControlSlider, TabsRow, Textarea, Switch, Tooltip } from '@kolkrabbi/kol-component'
+import { Bezier, Button, ButtonGroup, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OptionRow, ParamBindDot, pickImage, ControlGroup, ControlSlider, TabsRow, Textarea, Switch, Tooltip, useMobile } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { RESPONSES } from '../params/resolve.js'
 import { PopoverSolid } from '../ui/PopoverPaint.jsx'
-import { usePhone } from '../phone/phone.js'
 import RailDropdown from '../phone/RailDropdown.jsx'
 
 /* The real rail's renderers (AutoControls, QuickMotion, InputRows in the package), as apps/minimal/src/labs/ParamsRail.jsx
@@ -31,7 +30,7 @@ const OFF_ON = [{ value: 'off', label: 'Off' }, { value: 'on', label: 'On' }]
 /* the real Off/On pair: a two-tab track */
 export function OffOn({ on, onChange, label }) {
   /* a phone draws a switch (plan 102 3.7) */
-  const phone = usePhone()
+  const phone = useMobile()
   if (phone) return <span className="flex flex-1 justify-end"><Switch variant="bare" aria-label={label} checked={!!on} onChange={(v) => onChange(!!v)} /></span>
   return <TabsRow variant="track" className="w-full" tabs={OFF_ON} value={on ? 'on' : 'off'} onChange={(v) => onChange(v === 'on')} />
 }
@@ -239,7 +238,7 @@ const SOURCES = [
 ]
 const IS_INPUT = new Set(SOURCES.map((s) => s.value))
 export function InputList({ schema, layer, setProp, inputs = null }) {
-  const phone = usePhone()
+  const phone = useMobile()
   const params = visibleParams(schema ?? [], layer).filter((p) =>
     p.type === 'range' && p.animatable !== false && p.min != null && p.max != null && !/seed/i.test(p.key))
   if (!params.length) return null
@@ -289,7 +288,7 @@ export function InputList({ schema, layer, setProp, inputs = null }) {
 export function AboutButton({ about, still = false }) {
   const [id] = useState(() => `about-${Math.random().toString(36).slice(2)}`)
   /* a phone has no "i": the name at the top says what the piece is (plan 102 3.7) */
-  const phone = usePhone()
+  const phone = useMobile()
   if (!about || phone) return null
   return (
     <>

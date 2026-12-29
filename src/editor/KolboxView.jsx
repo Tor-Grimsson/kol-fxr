@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Menu, ModalProvider, RailSwitcher, ToastHost, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Menu, ModalProvider, RailSwitcher, ToastHost, useMobile } from '@kolkrabbi/kol-component'
 import { SPACES, spaceWord } from './nav/spaces.js'
 import { VariantContext } from './variant.js'
 import Editor from './pages/Editor.jsx'
@@ -20,6 +20,8 @@ import { sampleMediaClient } from './app/sampleMedia.js'
 import { setMediaClient } from './shell/engine.js'
 import TabsDocument from './tabs/TabsDocument.jsx'
 import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
+import PatchHost from './files/PatchHost.jsx'
+import { PATCHES } from './files/openFile.js'
 
 /* THE EDITOR UNDER THE KOLBOX STYLE (plan-2026-11-19-kolbox-whats-left C3): what `<DesignEditor>`
  * mounts. The kolbox screens on the hash, as apps/kolbox routes them (its App.jsx, the Editor, Labs and Morph branches):
@@ -28,16 +30,9 @@ import { restoreOnBoot, syncAddress, useTabs } from './tabs/tabs.js'
  * them), the toasts, the shell's doors (Settings, the S sheet, Media, Sign in) and the phone's bottom bar. The Randomiser
  * is #/randomiser (batch 6). Home and Library are the host's pages, never the engine's (batch 7): a host hands them in
  * `pages` and they draw here on their addresses; with '/home' given the bare address is Home, on Recents, and stays
- * bare (plan 86 1.1, 1.2: no `#`; a phone's first visit opens the carousel, #/home/start, plan 79 0.1), else the Editor.
+ * bare (plan 86 1.1, 1.2: no `#`), else the Editor.
  * Every screen sits in the variant context at 'kolbox', which the Settings window reads to show its Style row. */
 const read = () => window.location.hash.replace(/^#/, '')
-/* a phone's first visit (plan 79 0.1): true once, then false; a desk is never asked */
-const OPENED = 'fxr.phone.opened'
-const phoneFirst = () => {
-  if (!window.matchMedia('(max-width: 767px)').matches) return false
-  try { if (localStorage.getItem(OPENED) === '1') return false; localStorage.setItem(OPENED, '1') } catch { /* this visit only */ }
-  return true
-}
 /* the address to the tabs (plan 77 10.1): the open file's tab is lit, or added */
 const sync = (p) => syncAddress(p, new URLSearchParams(window.location.search).get('open'))
 /* the address routed: the bare one is Home when the host has one (plan 86 1.2) */
@@ -59,6 +54,8 @@ function tidy(pages) {
   const view = url.searchParams.get('view')
   if (view) { url.searchParams.delete('view'); if (!p && (SCREENS[`/${view}`] || pages[`/${view}`])) p = `/${view}` }
   if (!['/labs', '/settings', '/randomiser'].includes(p)) { url.searchParams.delete('preset'); url.searchParams.delete('cat') }
+  /* Monitor's old addresses land on Home's Patches (review 2026-12-29 P6) */
+  if (/^\/monitor(\/|\?|$)/.test(p) && pages['/home']) { p = PATCHES; url.searchParams.delete('open') }
   /* Home's address is the plain one (plan 86 1.2): a move to #/home, or a link to it, leaves no `#` */
   if (p === '/home' && pages['/home']) p = ''
   url.hash = p ? `#${p}` : ''
@@ -66,7 +63,7 @@ function tidy(pages) {
 }
 
 const TAURI = !!window.__TAURI_INTERNALS__
-/* the screens that hold no file: on them the switcher's File tile is not lit (plan 90 3.10) */
+/* the screens that hold no file: on them the switcher's Editor tile is not lit (plan 90 3.10) */
 const NO_FILE = new Set(['/home', '/library', '/media', '/dev'])
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
 /* Labs' picture, above Settings (plan 115 4.2, his P11): it asks for the page's picture again (pages/Labs.jsx hears it) */
@@ -86,11 +83,11 @@ function RollsAddress({ go }) {
 
 /* The switcher on every screen at the left, full height; the screen beside it. Its mark opens the screen's main menu
    (published by the screen, app/chrome.js useMainMenu), else the app's rows. View › Minimize left navigation bar takes
-   it away; on the editor the undocked and hidden states take it away too (W2.1). Under 768 the phone's bottom bar is
+   it away; on the editor the undocked and hidden states take it away too (W2.1). On mobile the bottom bar is
    the way between spaces, so the switcher steps aside there. */
 function Switcher({ shown, available }) {
   const chrome = useChrome()
-  const narrow = useMediaQuery('(max-width: 767px)')
+  const narrow = useMobile()
   const mark = useRef(null)
   const [open, setOpen] = useState(false)
   /* the Home button while its one row menu is open (plan 91 8.3), else null */
@@ -143,17 +140,14 @@ function Switcher({ shown, available }) {
 
 export default function KolboxView({ pages = {} }) {
   const [path, setPath] = useState(() => {
-    const asked = read()
     tidy(pages)
     const p = read()
     if (SCREENS[p] || p === '/settings' || hostKey(pages, p) || !pages['/home']) { restoreOnBoot(p); sync(p); return p }
-    /* the bare or an unknown address: Home on Recents at the plain address, on a desk and a phone (plan 86 1.1, his word
-       2026-12-03, in place of plan 63 8.1's carousel on every load); a phone's first visit is the carousel (plan 79 0.1),
-       which keeps its own address. The carousel stays at #/home/start, the main menu's Landing */
-    const to = asked !== '/home' && phoneFirst() ? '/home/start' : '/home'
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${to === '/home' ? '' : `#${to}`}`)
-    sync(to)
-    return to
+    /* the bare or an unknown address: Home at the plain address, on a desk and on mobile, the first visit too (plan 86 1.1;
+       review 2026-12-29 P36) */
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`)
+    sync('/home')
+    return '/home'
   })
   useEffect(() => {
     const on = () => { tidy(pages); const p = routeOf(pages); sync(p); setPath(p) }
@@ -204,9 +198,10 @@ export default function KolboxView({ pages = {} }) {
         </div>
       </div>
       <ToastHost />
+      <PatchHost />
       <SettingsHost screen={shown} onLeave={() => window.location.replace(`#${under.current}`)} />
       <RollsAddress go={toRolls} />
-      <PhoneNav path={path} shown={shown} />
+      <PhoneNav shown={shown} />
     </VariantContext.Provider>
   )
 }

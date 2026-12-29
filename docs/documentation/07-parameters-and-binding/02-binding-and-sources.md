@@ -2,7 +2,7 @@
 title: Binding and sources
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: How a slider is bound: the three shapes a value takes, the bind dot and its 17-row menu, the 39 registered sources (36 offered), typing a number or a formula into the value box, the Modulate and Inputs rows, and the audio, MIDI and gamepad backends.
 tags:
@@ -104,7 +104,7 @@ The source registry holds every source. A source is a function from the frame's 
 | `lfo-sine` | LFO, sine | A sine over the loop. Rate (cycles per loop) and Phase come from the binding | no |
 | `lfo-triangle` | LFO, triangle | A triangle wave | no |
 | `lfo-square` | LFO, square | A square wave | no |
-| `lfo-saw` | LFO, saw | Falls from 1 to 0 each cycle (Monitor's saw) | no |
+| `lfo-saw` | LFO, saw | Falls from 1 to 0 each cycle | no |
 | `lfo-ramp` | LFO, ramp | Rises from 0 to 1 each cycle | no |
 | `lfo-hold` | LFO, sample and hold | A new seeded random each cycle, held | no |
 | `dice` | Dice | One seeded roll per letter of Generate's sheet (`ctx.index`, `ctx.seed`); a layer rolls on its id. `salt` keeps two bound settings apart, `roll` rolls them all again | no |

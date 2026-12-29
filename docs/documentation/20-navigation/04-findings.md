@@ -32,7 +32,7 @@ Five causes from the walk, and two found after it (6 and 7). Every failure belon
 | 1 | The phone stacks the desk screen | KOL's `EditorShell` | Labs, Morph |
 | 2 | Menus and windows keep their desk size | KOL's menus and windows; fxr's choice of size | More, Create, Morph's step list, Export |
 | 3 | An overlay is left open when another screen opens | fxr's wiring; the Randomiser's rail is KOL's | Settings over the Randomiser (fixed), Labs' start picker |
-| 4 | File in the bar goes to the editor's address | fxr's wiring | The File tab (fixed) |
+| 4 | File in the bar goes to the editor's address | fxr's wiring | The Files tab (fixed) |
 | 5 | Recents leaves its top band empty | KOL's `HomePhone` | Recents |
 | 6 | Controls nobody thought out for a hand | fxr's Labs bodies, KOL's transport | Labs, Morph |
 | 7 | The screen stops short of the glass | fxr's `kolbox.css`, KOL's `MobileScreen`, `index.html` | Every phone screen |
@@ -95,7 +95,7 @@ The Randomiser does the opposite and works: the picture rests at 58 % of the scr
 | Settings opened from More on the Randomiser draws over the Randomiser's open rail; the rail's modal overlay (`data-kolbox-overlay="modal"`) lies over Done, so Settings cannot be left | 390 and 430 |
 | Labs opened empty puts its start picker over the transport and the rail; the stage behind is an empty frame | Labs |
 
-Fixed 2026-12-17 for Settings: on a phone it sits one layer above the screen it opens over (`src/editor/mobile/screens/ScreenSettings.jsx`). The Randomiser's rail rests as a full-screen modal, which is the root; it goes with cause 1's rail (plan 102 3.1), and the start picker becomes that rail's generator list.
+Fixed 2026-12-17 for Settings: on a phone it sits one layer above the screen it opens over (now KOL's window in the rail, `src/editor/app/SettingsHost.jsx`). The Randomiser's rail rests as a full-screen modal, which is the root; it goes with cause 1's rail (plan 102 3.1), and the start picker becomes that rail's generator list.
 
 ## 4. File in the bar goes to the editor's address
 

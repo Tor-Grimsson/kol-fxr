@@ -1,20 +1,21 @@
-/* RAILSWITCHER'S SPACES (plan-2026-11-20-kolbox-everything-left W1.1): Home first, File (the editor) second, decided
+import { MOBILE_QUERY } from '@kolkrabbi/kol-component/hooks/useMobile'
+
+/* RAILSWITCHER'S SPACES (plan-2026-11-20-kolbox-everything-left W1.1): Home first, the Editor second, decided
    for his review; Media is its own page (#/media). A space is a row here. Settings at the foot opens the shell's Settings.
-   THE ONE LIST OF SCREENS (plan 77 1.8): the rail, the search modal's Pages and the main menu's Chromes all read it, so a
+   THE ONE LIST OF SCREENS (plan 77 1.8): the rail, the search modal's Pages and the main menu's Screens all read it, so a
    new screen lands once (the copies had stopped at six screens). A space's word (`home`, `editor`, `tune` …) is its path
    without the slash, the word the main menu checks. */
 export const SPACES = [
   /* the two the switcher draws, in its own order, are listed in KolboxView.jsx (plan 90 3.10, his word 2026-12-03, Figma's
-     own: File, Home and Settings; "others can be accessed from the logo"). Every other screen opens from the main menu's
-     Chromes and from Home */
+     own: Editor, Home and Settings; "others can be accessed from the logo"). Every other screen opens from the main menu's
+     Screens and from Home */
   { value: '/home', icon: 'home-01', label: 'Home' },
-  { value: '/editor', icon: 'file', label: 'File' },
+  { value: '/editor', icon: 'file', label: 'Editor' },
   { value: '/media', icon: 'image', label: 'Media' },
   { value: '/library', icon: 'library', label: 'Library' },
   { value: '/labs', icon: 'globe', label: 'Labs' },
   { value: '/morph', icon: 'swap', label: 'Morph' },
   { value: '/randomiser', icon: 'refresh', label: 'Randomiser' },
-  { value: '/monitor', icon: 'rack-h', label: 'Monitor' },
   { value: '/write', icon: 'file-pen', label: 'Write' },
   /* the type lab (plan 68 2.1) */
   { value: '/type', icon: 'type', label: 'Type' },
@@ -26,11 +27,20 @@ export const SPACES = [
   { value: '/morfx', icon: 'letter-a', label: 'Morfx' },
 ]
 export const spaceWord = (path) => path.replace(/^\//, '')
-/* THE PHONE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then
-   labs and randomiser"; his ruling 2026-12-09: Write opens on a phone): under 768 these and nothing else; Morph is reached from Labs' picker, File is the view-only
-   file. Every other place draws GatePhone's card on a phone (app/GatePhone.jsx) */
-export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/randomiser', '/write', '/settings', '/dev'])
-export const phoneNow = () => window.matchMedia('(max-width: 767px)').matches
+/* MOBILE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then
+   labs and randomiser"; his ruling 2026-12-09: Write opens on a phone; review 2026-12-29 P48: Media has a mobile view): on KOL's mobile rule (kol-component's
+   MOBILE_QUERY) these and nothing else; the Library opens Files; Morph is reached from Labs' picker, the Editor shows a
+   file view only. Every other place draws GatePhone's card on a phone (app/GatePhone.jsx) */
+export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/randomiser', '/write', '/media', '/settings'])
+/* the screens a menu or the search lists at this size. On mobile the Editor's place is Files, the list of your files
+   (Home's Designs): the editor's own address there is the last file, open view only (plan 102 3.4) */
+/* Media stands last, so the bar keeps Home, Files, Labs and Morph */
+const mobileScreens = [...SPACES.filter((s) => PHONE_SPACES.has(s.value) && s.value !== '/media'), SPACES.find((s) => s.value === '/media')].map((s) => (s.value === '/editor' ? { ...s, value: '/home/designs', label: 'Files' } : s))
+export const screensNow = () => (phoneNow() ? mobileScreens : SPACES)
+/* mobile's bar, on the app and on the docs */
+export const PHONE_ITEMS = [...mobileScreens, { value: '/docs', icon: 'book-open', label: 'Docs' }, { value: '/settings', icon: 'settings-01', label: 'Settings' }]
+  .map((s) => ({ label: s.label, icon: s.icon, path: s.value }))
+export const phoneNow = () => window.matchMedia(MOBILE_QUERY).matches
 /* the place an address is in: '/write/abc' → '/write' */
 export const screenOf = (path) => `/${path.replace(/^\//, '').split(/[/?]/)[0]}`
 export const deskOnly = (path) => !PHONE_SPACES.has(screenOf(path))

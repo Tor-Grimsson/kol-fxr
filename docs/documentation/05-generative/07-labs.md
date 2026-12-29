@@ -2,7 +2,7 @@
 title: Labs
 type: guide
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-11-29
 description: The Labs screen at #/labs, one generator or effect on a stage in the Editor's chrome, with the Effects or Generative switch and the frame in the right rail; what is on screen, the keys, what it saves and how a file of it opens.
 tags:
@@ -57,7 +57,7 @@ Labs is the generator bench. It shows one generator, effect or kinetic type at a
 
 | | |
 |---|---|
-| Route | `#/labs`, opened from the main menu's Chromes row (icon globe) or Home's Labs tile. Alt and 4 jumps to it |
+| Route | `#/labs`, opened from the main menu's Screens row (icon globe) or Home's Labs tile. Alt and 4 jumps to it |
 | File kind | `labs`: a saved Labs file stores `mode: 'labs'` |
 | One layer | the stage holds one layer; a pick swaps it, it never stacks |
 | Draft | its own slot, never the Editor's |
@@ -173,7 +173,7 @@ New Labs on Home makes an empty Labs file and opens `#/labs`. Randomiser and Mor
 
 ## Phone
 
-Under 768 pixels wide, Labs opens on a start picker, a card titled Labs whose rows are the catalog's sections (it adds Morph). A desktop never shows the picker. The Randomiser is a tab of the rail here too. On a phone's first visit the app opens on the carousel (`#/home/start`), and Labs, Morph and Randomiser are three apps on its carousel. The bottom bar is not drawn on Labs, Morph or Randomiser.
+On mobile Labs opens on its catalog in the rail, under the title Labs (it adds Morph). A desktop never shows the picker. The Randomiser is a tab of the rail here too. When the bottom bar shows is in [[../17-phone/02-the-rest-of-the-app-on-a-phone|The rest of the app on mobile]].
 
 ## History
 

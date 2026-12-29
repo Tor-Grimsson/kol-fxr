@@ -3,7 +3,7 @@
      { v: 1, id: 'w-…', savedAt, updatedAt, name: title, mode: 'write', intent, aspect, layers: [], palette: null,
        write: { ext, source, title, page } }
    (`page`: the page's own settings beside its source, plan 66 3.1 and 7.1: { margins: { l, r, t, b }, paper, ink })
-   in the `preset` slot, as Monitor's patches are (monitor/hooks/useLibraryStore.js). The writer's own autosave (a second
+   in the `preset` slot, as Monitor's patches are. The writer's own autosave (a second
    after typing) is the save; each save keeps the stored copy it replaces as a version (files/versions.js). Its shelves
    are fxr's folders. Media is fxr's (kol-media-client), read-only by ruling: `upload` hands the export over as a
    download. `check` is left out (optional in the contract): Code checks with its language's parser (CodeEditor.jsx). */

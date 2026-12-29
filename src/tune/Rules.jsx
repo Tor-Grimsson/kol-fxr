@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, MenuDropdown, LabeledControl, LabeledControlSection, MediaTile, NavRow, Switch, WindowPane } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, LabeledControl, LabeledControlSection, MediaTile, NavRow, PopoverPanel, Switch } from '@kolkrabbi/kol-component'
 import RailTweaks from '../editor/ui/RailTweaks.jsx'
 import { HARMONY } from './engine/harmonies.js'
 import {
@@ -259,7 +259,7 @@ export function LocksWindow({ store, onClose }) {
   const parts = r.solved, kept = new Set(r.relations.map(sig)), freeNow = new Set(freeOf(r).map((f) => `${f.part}.${f.key}`)), fixed = new Set(r.fixed ?? [])
   const rels = candidates(r)
   return (
-    <WindowPane title="Locks" name="tune-locks" onClose={onClose}>
+    <PopoverPanel variant="window" title="Locks" name="tune-locks" onClose={onClose}>
       <LabeledControlSection variant="editor" label="Relations">
         {rels.map((rel) => (
           /* a relation is a sentence: its own row, the words wrapping, so none is cut short */
@@ -282,7 +282,7 @@ export function LocksWindow({ store, onClose }) {
           )
         }))}
       </LabeledControlSection>
-    </WindowPane>
+    </PopoverPanel>
   )
 }
 

@@ -2,7 +2,7 @@
 title: Construction
 type: reference
 status: active
-updated: 2026-12-09
+updated: 2026-12-29
 verified: 2026-11-29
 description: The construction style, six SVG marks drawn from the Atlas lockup sheet: what each mark is, its numbers and colour roles in Light and Dark, how a screen draws a construction, and who does.
 tags:
@@ -29,8 +29,8 @@ covers:
 related:
   - "[[../01-frame/07-themes-and-roles|themes and roles]]"
   - "[[../14-type/INDEX|Type]]"
-  - "[[../15-tuner/INDEX|Tuner]]"
-  - "[[../15-tuner/04-the-board|the Tuner board]]"
+  - "[[../15-tuner/INDEX|Generate and Tune]]"
+  - "[[../15-tuner/04-the-board|the board]]"
   - "[[../14-type/01-the-screen|The Type screen]]"
 ---
 
@@ -39,12 +39,12 @@ related:
 ![[construction-atlas-lockup-dev-light.png]]
 *The Atlas lockup's own construction, drawn by the six marks on `#/dev/construction`, Light.*
 
-Construction is the picture of how a form is built: its box, its guides, the joints, the measures. fxr draws it in one style, six marks. The Tuner's board and the Type lab's canvas draw every construction line with these marks and nothing else.
+Construction is the picture of how a form is built: its box, its guides, the joints, the measures. fxr draws it in one style, six marks. The board of Generate and Tune and the Type lab's canvas draw every construction line with these marks and nothing else.
 
 | | |
 |---|---|
 | Proof page | `#/dev/construction` (dev server only): the Atlas lockup's construction at 50, 100 and 200 percent |
-| Drawn by | the Tuner ([[../15-tuner/INDEX\|Tuner]], its [[../15-tuner/04-the-board\|board]]), the Type lab ([[../14-type/INDEX\|Type]]) |
+| Drawn by | Generate and Tune ([[../15-tuner/INDEX\|Generate and Tune]], its [[../15-tuner/04-the-board\|board]]), the Type lab ([[../14-type/INDEX\|Type]]) |
 | Marks | `Form`, `FrameLine`, `Guide`, `Anchor`, `Dimension`, `UnitBlock` |
 
 ## Where it came from
@@ -54,7 +54,7 @@ The style is the "Lockup structure" sheet of the Atlas library in Figma (file `â
 ## The six marks
 
 ![[tuner-board-construction-at-40-percent.png]]
-*The Tuner's board in System, with Construction at 40 percent: frame lines, dashed guides, anchors, the rust dimensions and unit blocks, the form in ink. The blue dots are controls, not marks.*
+*The board in System, with Construction at 40 percent: frame lines, dashed guides, anchors, the rust dimensions and unit blocks, the form in ink. The blue dots are controls, not marks.*
 
 | Mark | Component | `data-mark` | What it is | Stroke | Dash | Size | Colour role | Props |
 |---|---|---|---|---|---|---|---|---|
@@ -122,7 +122,7 @@ In Light every role is a literal from the sheet except the guide, which is the f
 
 | Screen | Marks | How |
 |---|---|---|
-| Tuner, the board | all six | Form is the form (a line at Show's "outline only"); FrameLine the form's box and the grid and comb; Guide the circles, arcs, arms, keylines and the traced original; Anchor the joints and box corners; Dimension the measures; UnitBlock System's steps and the keylines' clear space. The board is always the style's Light roles. Show (five steps) keeps a subset of the marks and Construction (0 to 100 percent) is their opacity; both belong to [[../15-tuner/INDEX\|Tuner]] |
+| Generate and Tune, the board | all six | Form is the form (a line at Show's "outline only"); FrameLine the form's box and the grid and comb; Guide the circles, arcs, arms, keylines and the traced original; Anchor the joints and box corners; Dimension the measures; UnitBlock System's steps and the keylines' clear space. The board is always the style's Light roles. Show (five steps) keeps a subset of the marks and Construction (0 to 100 percent) is their opacity; both belong to [[../15-tuner/INDEX\|Generate and Tune]] |
 | Type lab, the canvas | five (no UnitBlock) | Form the glyphs; FrameLine the letter's box and the metric lines (the grid is two patterned rectangles carrying `data-mark="frame"`); Guide the skeleton, the cross-sections and the nib's ellipse and axes; Anchor the knots (a square for a corner knot); Dimension the advance and the side bearings |
 | Type lab, the Editor view | three | FrameLine for the metric lines and bearings, Dimension for the advance and the left side bearing, Form for the outline |
 | The proof page | all six | the Atlas lockup: 55 marks, counted from its drawing |
@@ -136,7 +136,7 @@ What the proof page draws: 5 unit blocks (4 clear spaces and 1 gap), 13 frame li
 ### Detail moved from the text
 
 - Lives in `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` (the marks) and `src/editor/kolbox.css` (the five colour roles); the roles are declared there.
-- The Tuner's board is `src/tune/Board.jsx`; the Type canvas `src/typelab/canvas/Canvas.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
+- The board of Generate and Tune is `src/tune/Board.jsx`; the Type canvas `src/typelab/canvas/Canvas.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
 - The proof page is `src/pages/DevConstruction.jsx`; its counts are taken from that source.
 
 ### How a screen draws a construction
@@ -159,10 +159,10 @@ import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide } from '..
 
 | Part | What it does |
 |---|---|
-| `ConstructionScale` | a context holding `k`, screen pixels per drawing unit; 1 when the drawing is shown at its own size. The Tuner's board passes `Math.min(box.w / 1200, box.h / 800)`; the proof page passes its zoom |
+| `ConstructionScale` | a context holding `k`, screen pixels per drawing unit; 1 when the drawing is shown at its own size. The board of Generate and Tune passes `Math.min(box.w / 1200, box.h / 800)`; the proof page passes its zoom |
 | The ground | the svg's background is `--color-construction-ground`; the Anchor fills with the same role so it reads hollow |
 | `data-mark` | every element carries its kind (`form`, `frame`, `guide`, `anchor`, `dimension`, `unit`), so a screen can count what it draws or restyle by kind |
-| What a screen adds | controls (the Tuner's handles are `data-mark="handle"`, filled in the app's accent, and a reference picture is `data-mark="reference"`) and its own labels; they are not marks of the style |
+| What a screen adds | controls (the board's handles are `data-mark="handle"`, filled in the app's accent, and a reference picture is `data-mark="reference"`) and its own labels; they are not marks of the style |
 
 ### Code map
 
@@ -171,8 +171,8 @@ import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide } from '..
 | `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` | the six marks, `ConstructionScale`, `onLeft` |
 | `src/editor/kolbox.css` | the five `--color-construction-*` roles, Dark and Light |
 | `src/pages/DevConstruction.jsx` | the proof page, `#/dev/construction` |
-| `src/pages/DevPage.jsx` | routes `#/dev/construction` to it |
-| `src/tune/Board.jsx` | the Tuner's board, all six marks |
+| `src/App.jsx` | opens it at `#/dev/construction` |
+| `src/tune/Board.jsx` | the board of Generate and Tune, all six marks |
 | `src/typelab/canvas/Canvas.jsx` | the Type canvas, five marks |
 | `src/typelab/views/Editor.jsx` | the Type lab's Editor view |
 | `src/typelab/TypeScreen.jsx`, `src/typelab/RailSections.jsx` | the Construction opacity |

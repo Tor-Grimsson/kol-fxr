@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
 import { cssColorHex, resolveColor } from '../engine.js'
-import { Button, Input, InputGroup, Menu, RailAct, RailDim, RailHeadAct, RailHeadSplit } from '@kolkrabbi/kol-component'
+import { Button, Input, InputGroup, Menu, RailAct, RailDim, RailHeadSplit } from '@kolkrabbi/kol-component'
 
 /* The right rail's small shared pieces (moved out of Properties.jsx, round 3, 2.1, so the per-type sections share them).
-   Act, HeadAct, HeadSplit, Dim, Field and ModeField are KOL's (`RailSections`, kol-ds-ui plan-2026-12-09-fxr-forks-home
+   Act, HeadSplit, Dim, Field and ModeField are KOL's (`RailSections`, kol-ds-ui plan-2026-12-09-fxr-forks-home
    3.17), under their old names here; fxr's own drawing is in `_local/retired/120-panels-rows/`. */
-export { RailAct as Act, RailHeadAct as HeadAct, RailHeadSplit as HeadSplit, RailDim as Dim }
+export { RailAct as Act, RailHeadSplit as HeadSplit, RailDim as Dim }
 
 /* Field and ModeField: KOL retired RailField and RailFieldMode for an Input with scrub and onCommit, and an InputGroup
    with an Input and a Menu (kol-ds-ui 04-retirements); these hand the inspector's numbers to those KOL parts */

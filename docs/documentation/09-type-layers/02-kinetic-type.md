@@ -56,7 +56,7 @@ Kinetic type is a composition of animated text. You pick a preset, and it gives 
 | Edit it | The right rail, tabs Generate, Style and Animation |
 | The Type screen | A different thing: [[../14-type/INDEX\|Type]] |
 
-On the File screen a kinetic is not a layer type of its own: adding one makes a rectangle with a Kinetic type row, and the row holds the composition. The rest of this page speaks of the layer.
+On the Editor a kinetic is not a layer type of its own: adding one makes a rectangle with a Kinetic type row, and the row holds the composition. The rest of this page speaks of the layer.
 
 ## The composition
 
@@ -152,7 +152,7 @@ The live SVG is saved as it stands, placed at the layer's bounds, with the fonts
 
 ## Build notes
 
-- Engine: `src/kinetic/KineticType.js`. On the File screen a kinetic is a rectangle with a Kinetic type row (layer model 3, `src/editor/compose/layerModel.js`); the code that draws it is the old kinetic layer.
+- Engine: `src/kinetic/KineticType.js`. On the Editor a kinetic is a rectangle with a Kinetic type row (layer model 3, `src/editor/compose/layerModel.js`); the code that draws it is the old kinetic layer.
 - A composition is `{ bg, instances[] }`, stored as one block on the layer (`comp`). The glyph draw and motion run in `renderAt(u)`.
 - The preset count is read from `KINETIC_PRESETS` in `src/kinetic/presets.js`.
 - Edit on canvas is `src/editor/compose/KineticElementOverlay.jsx`; morph outlines are `src/editor/modes/type/morph.js`.

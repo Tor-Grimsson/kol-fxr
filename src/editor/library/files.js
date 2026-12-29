@@ -26,12 +26,11 @@ export const CHROMES = {
   labs: { icon: KIND_ICON.labs, label: 'Labs' },
   randomiser: { icon: KIND_ICON.randomiser, label: 'Randomiser' },
   morph: { icon: KIND_ICON.morph, label: 'Morph' },
-  monitor: { icon: KIND_ICON.monitor, label: 'Monitor' },
   type: { icon: KIND_ICON.type, label: 'Type' },
   /* the 24 Generate rolls, each opening as an LYR file (plan 114 2.2: the Tuner screen is gone) */
   tune: { icon: KIND_ICON.tune, label: 'Generate' },
 }
-export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'monitor', label: 'MONITOR' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'GENERATE' }]
+export const VIEWS = [{ value: 'editor', label: 'EDITOR' }, { value: 'labs', label: 'LABS' }, { value: 'randomiser', label: 'RANDOMISER' }, { value: 'morph', label: 'MORPH' }, { value: 'type', label: 'TYPE' }, { value: 'tune', label: 'GENERATE' }]
 const ASPECTS = ['1:1', '4:5', '16:9']
 
 const groupLabel = (p) => { const gid = groupOfPreset(p.id); return GROUPS.find((g) => g.id === gid)?.label ?? gid ?? GROUPS[0].label }
@@ -96,23 +95,8 @@ function shipped(chrome, offset) {
   })
 }
 
-/* MONITOR'S PATCHES (plan 57 W2.1): the patches kol-monitor ships (`src/monitor/data/patches.js`), one file each. The
- * data is Monitor's and loads with the first look at the Library, not with the app; until then the tab is empty. A
- * patch opens on the rack by its name (#/monitor/<name>); Duplicate makes it the user's file. */
-let monitorPatches = null
-export const loadMonitorPatches = () => import('../../monitor/data/patches.js').then((m) => { monitorPatches = m.patches; built = null })
-const monitorList = () => Object.entries(monitorPatches ?? {}).filter(([name]) => name !== 'ref' && name !== 'empty').map(([name, p], i) => {
-  const modules = (p.rows ?? []).reduce((n, r) => n + r.modules.length, 0)
-  return item('monitor', i + 5, {
-    id: `ship:monitor:${name}`, slug: name, name: p.name ?? name, group: 'Patch', sub: null,
-    details: [{ label: 'Modules', value: modules }, { label: 'Cables', value: p.connections?.length ?? 0 }],
-    open: () => openAt({}, `#/monitor/${encodeURIComponent(name)}`),
-    spec: () => ({ mode: 'monitor', intent: 'whole', aspect: '1:1', palette: null, layers: [], patch: { kind: 'patch', description: p.description ?? '', data: { name, ...p } } }),
-  })
-})
-
 /* THE TYPE LAB'S SAMPLES (plan 68 3.1): the lab's five projects, one file each, never in the library (so never synced).
- * Like Monitor's patches they load with the first look at the Library (typelab/typeFiles.js, with the engine that
+ * They load with the first look at the Library (typelab/typeFiles.js, with the engine that
  * draws each cover in its own letters). A sample opens in the lab (#/type/<id>); its first change, or Duplicate, makes
  * it the user's file. */
 let typeSamples = null
@@ -145,7 +129,7 @@ const tunerList = () => (tunerSeeds ?? []).map(({ f, coverSvg, spec }, i) => ite
 /* the hub's place offsets per chrome: labs i, randomiser i + 7, morph i + 3, editor i + 11 */
 let built = null
 const shippedLists = () => (built ??= {
-  labs: pool('labs', 0), randomiser: pool('randomiser', 7), editor: shipped('editor', 11), morph: shipped('morph', 3), monitor: monitorList(), type: typeList(), tune: tunerList(),
+  labs: pool('labs', 0), randomiser: pool('randomiser', 7), editor: shipped('editor', 11), morph: shipped('morph', 3), type: typeList(), tune: tunerList(),
 })
 
 const overrides = () => { try { return JSON.parse(readShippedRaw() || '{}') } catch { return {} } }

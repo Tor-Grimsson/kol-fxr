@@ -45,7 +45,7 @@ Three kinds of layer set type in the Editor. (Their layer rows are in [[../04-ed
 | | Text layer | Kinetic type | Para Type |
 |---|---|---|---|
 | Add it | Text tool, T | Tools, Type, Kinetic type; or Add effect, Kinetic type | Tools, Type, Para Type |
-| Layer in the File screen | `text` | A row on a rectangle (layer model 3) | `misc` |
+| Layer in the Editor | `text` | A row on a rectangle (layer model 3) | `misc` |
 | What you type | The text, on the canvas | Each element's text, in the rail | Nothing: no text |
 | Animation | None; its size, spacing and line height can be bound | Built in, a loop of whole cycles | None; its numbers can be bound |
 | Edited in | Typography and Type settings | Generate, Style, Animation tabs | Generate, Style, Animation tabs |

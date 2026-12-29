@@ -1,4 +1,4 @@
-import { BrowserTopBar, CatalogHome, CatalogPage, CatalogSearch, useThemeAction } from '@kolkrabbi/kol-shell'
+import { BrowserTopBar, CatalogHome, CatalogFrame, CatalogSearch, useThemeAction } from '@kolkrabbi/kol-shell'
 import { createSearch, dateFilter } from '@kolkrabbi/kol-search'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
@@ -12,14 +12,15 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import { SPACES } from '../nav/spaces.js'
 import HomePhone from '../mobile/screens/HomePhone.jsx'
-import ScreenLanding from '../mobile/screens/ScreenLanding.jsx'
+import { openLanding } from '../../landing/boot.js'
 import { createFolder, DRAFTS, expiredTrash, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
+import { downloadForMonitor } from '../files/PatchHost.jsx'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMediaQuery, useSearch, ButtonBase, WindowNew } from '@kolkrabbi/kol-component'
+import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMobile, useSearch, ButtonBase, WindowNew } from '@kolkrabbi/kol-component'
 import { GROUPS, KINDS, aspectFor, readMine, saveMine } from '../home/newSizes.js'
 import Table from '../layout/Table.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
@@ -49,7 +50,7 @@ const MARK = (size) => <IconIdentity name="fxr" size={size} className="kol-icon-
    Files window's). Recents lists every live file; Drafts, the folders, Starred and Trash are files/places.js (C8 and
    T3.1 below).
    Opening a file goes to the screen that made it (files/openFile.js): Labs, the Randomiser and Morph files by the
-   package's `?open=` intent, which the screen loads on mount, a patch, a document, a type project or a tuned form by its
+   package's `?open=` intent, which the screen loads on mount, a document, a type project or a tuned form by its
    address; an Editor file in the Editor (round 4, W9; plan 77 1.2).
    Round 4, W13, the real Home's verbs (editor-hub AppLayout `home`, on the library's own calls): each card and row
    has the cog (the FILE rail, home/RailFile.jsx), the trash ("Delete “…”?", Delete), the cover's download (the stored
@@ -59,7 +60,7 @@ const MARK = (size) => <IconIdentity name="fxr" size={size} className="kol-icon-
    validator since plan 77 1.3, written by updateItem), so they outlive a reload and travel with the file; the Tags
    filter and its count read them.
    Round 4, W12, the way out: the KOL mark before the breadcrumb opens the one menu (MenuMain with appRows: Home, the
-   Chromes, Settings…, the one Settings through app/SettingsHost.jsx).
+   Screens, Settings…, the one Settings through app/SettingsHost.jsx).
    C8 (plan-2026-11-19-kolbox-whats-left, W30.3 and 30.4): Drafts and the account's folders are real (files/places.js):
    Drafts lists the files that live there, a folder its own; the rail's Folders group makes one; a file moves by its
    menu's Move to; Create makes the new file in the folder on screen, or opens a portable file (files/portable.js) into
@@ -92,25 +93,17 @@ const BY = {
 /* Trash's own order first (plan 94 1.4, Figma's "Date trashed") */
 const TRASH_SORTS = [{ value: 'trashed', label: 'Date trashed' }, ...SORTS]
 /* a file's type is the chrome it was saved from (the spec's `mode`, editor when older files carry none) */
-const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Labs', randomiser: 'Labs', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Tuner', deck: 'Deck', fx: 'FX', lyr: 'LYR' }
+const TYPE_LABEL = { editor: 'Editor', labs: 'Labs', morph: 'Labs', randomiser: 'Labs', monitor: 'Monitor', write: 'Write', type: 'Type', tune: 'Generate', deck: 'Deck', fx: 'FX', lyr: 'LYR' }
 /* DESIGNS AND MOTION (2026-11-28, the user: "editor files are figma files while labs files are mostly if not
    predominatly motion files"): two places of their own; a design is an Editor file, motion is what Labs, Morph and the
    Randomiser make. Each card still opens in the screen that made it. */
 const MOTION = new Set(['labs', 'morph', 'randomiser'])
 const kindOf = (t) => (MOTION.has(t) ? 'labs' : t)
-/* a patch is Monitor's file (plan 57 W2.1), a document the writer's (plan 61 2.1), a type project the type lab's (plan 68 3.1),
-   a deck Decks' (plan 89 1.2). A tuned form (plan 72 2.2) has no place since plan 114 2.2: the library converts each to
-   LYR when it loads (LibraryProvider) */
-const KIND = { designs: (f) => !MOTION.has(f.type) && f.type !== 'monitor' && f.type !== 'write' && f.type !== 'type' && f.type !== 'tune' && f.type !== 'deck' && f.type !== 'fx' && f.type !== 'lyr', motion: (f) => MOTION.has(f.type), patches: (f) => f.type === 'monitor', documents: (f) => f.type === 'write', type: (f) => f.type === 'type', decks: (f) => f.type === 'deck', fx: (f) => f.type === 'fx', lyr: (f) => f.type === 'lyr',
-  /* plan 115 2.1: Filetypes is every file, the kind a filter (Type); User is the account's own files, everything outside
-     Drafts (Drafts: on this device, not saved anywhere) */
-  filetypes: () => true, user: (f) => placeOf(f.id) !== DRAFTS.id }
-/* a kind view's title, reached by link since the kind rows left the rail (plan 115 2.1) */
-const KIND_TITLES = { designs: 'Designs', motion: 'Motion', patches: 'Patches', documents: 'Documents', type: 'Type', decks: 'Decks', fx: 'FX', lyr: 'LYR' }
+/* a kind's own address (#/home?place=lyr, and the Filetypes and User rows' old ones) is Recents with its Type filter set
+   (review 2026-12-29 P30) */
+const TYPE_AT = { designs: 'editor', motion: 'labs', patches: 'monitor', documents: 'write', type: 'type', decks: 'deck', fx: 'fx', lyr: 'lyr', filetypes: 'all', user: 'all' }
 /* places that are views over the files, not folders a file lives in */
-const VIEWS = ['recents', 'designs', 'motion', 'patches', 'documents', 'type', 'decks', 'fx', 'lyr', 'filetypes', 'user', 'folders', 'trash']
-
-
+const VIEWS = ['recents', 'folders', 'trash']
 
 /* a file opens in the screen that made it (files/openFile.js, plan 77 1.2) */
 const open = openFile
@@ -135,25 +128,32 @@ function Screen() {
      (his pictures 14 to 17); the arrows are the app's (pictures 08 and 09) */
   /* #/home?place=<id> opens on that place (plan 113 1.5: #/tune lands on LYR), a folder too (plan 115 4.1: a file's place
      line in the left rail links here) */
-  const [trail, setTrail] = useState(() => {
+  const askedPlace = () => {
     const asked = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('place')
-    return { list: [asked && (Object.hasOwn(KIND, asked) || listFolders().some((d) => d.id === asked)) ? asked : 'recents'], at: 0 }
-  })
+    if (asked && Object.hasOwn(TYPE_AT, asked)) return { id: 'recents', type: TYPE_AT[asked] }
+    return listFolders().some((d) => d.id === asked) ? { id: asked } : null
+  }
+  const [trail, setTrail] = useState(() => ({ list: [askedPlace()?.id ?? 'recents'], at: 0 }))
   const place = trail.list[trail.at]
   const setPlace = (id) => setTrail((t) => (t.list[t.at] === id ? t : { list: [...t.list.slice(0, t.at + 1), id], at: t.at + 1 }))
   const step = (d) => setTrail((t) => ({ ...t, at: Math.min(t.list.length - 1, Math.max(0, t.at + d)) }))
+  /* the same address while Home is already up */
+  useEffect(() => {
+    const on = () => { const to = askedPlace(); if (to) { setPlace(to.id); if (to.type) setType(to.type) } }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const [view, setView] = useState('list')
   const [sort, setSort] = useState('modified')
   /* Trash keeps its own order and its own tab (plan 94 1.4): files or folders */
   const [trashSort, setTrashSort] = useState('trashed')
   const [trashTab, setTrashTab] = useState('files')
-  const [type, setType] = useState('all')
+  const [type, setType] = useState(() => askedPlace()?.type ?? 'all')
   const [tagFilter, setTagFilter] = useState('all')
   const [railId, setRailId] = useState(null)
   const [menu, setMenu] = useState(null)
   const [railHidden, setRailHidden] = useState(false)
-  const phone = useMediaQuery('(max-width: 767px)')
-  const [loginOpen, setLoginOpen] = useState(false)
+  const phone = useMobile()
   /* the folder's colour picker, opened from the title row's glyph (plan 77 2.3) */
   const glyphRef = useRef(null)
   const [inkOpen, setInkOpen] = useState(false)
@@ -226,7 +226,7 @@ function Screen() {
   })
   const live = all.filter((f) => !f.trashed)
   /* a randomiser or morph file filters as Labs (plan 115 2.3) */
-  const types = [...new Set(all.map((f) => kindOf(f.type)))]
+  const types = [...new Set([...all.map((f) => kindOf(f.type)), ...(type === 'all' ? [] : [type])])]
   const tags = [...new Set(all.flatMap((f) => f.tags))]
   /* the account's folders as cards (All folders): last modified is their newest file's */
   const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
@@ -240,7 +240,7 @@ function Screen() {
   /* where the screen is: Recents holds every live file, Drafts and a folder the files that live there, Trash the
      trashed ones, All folders the folders */
   const pool = place === 'folders' ? folderCards() : inTrashFolders ? trashFolderCards() : place === 'trash' ? all.filter((f) => f.trashed)
-    : KIND[place] ? live.filter(KIND[place]) : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
+    : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
   const files = pool
     .filter((f) => (f.folder || ((type === 'all' || kindOf(f.type) === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))))
     .sort(BY[place === 'trash' ? trashSort : sort])
@@ -256,11 +256,6 @@ function Screen() {
   const create = () => make({ mode: 'editor', layers: [], frameModel: FRAME_MODEL, layerModel: LAYER_MODEL, ...aspectOf() })
   /* motion: an empty Labs file, opened in Labs (`?open=`), so Labs' Save writes it */
   const createMotion = () => make({ mode: 'labs', layers: [], intent: 'whole', palette: null, ...aspectOf() }, '#/labs')
-  /* a patch: Monitor's own empty patch (its utility row and two empty rows) */
-  const createPatch = async () => {
-    const { patches } = await import('../../monitor/data/patches.js')
-    make({ mode: 'monitor', intent: 'whole', aspect: '1:1', palette: null, layers: [], patch: { kind: 'patch', description: '', data: { name: 'Untitled', ...structuredClone(patches.empty) } } })
-  }
   /* a document: an empty Text file in the writer, as #/write and the library rail's plus make (plan 77 1.20; it was
      Markdown here alone); its Format menu changes it */
   const createDocument = () => make({ mode: 'write', intent: 'whole', aspect: '1:1', palette: null, layers: [], write: { ext: 'html', source: '', title: 'Untitled' } })
@@ -310,7 +305,7 @@ function Screen() {
     make(fileSpec(newDeck(`Untitled ${stored.filter((p) => p.mode === 'deck').length + 1}`)))
   }
   /* the folder a new file lands in: the one on screen, Drafts from Recents */
-  const here = place === 'recents' || KIND[place] ? DRAFTS.id : place
+  const here = place === 'recents' ? DRAFTS.id : place
   /* Open file…: a portable file from disk, a new file in the folder on screen, then opened */
   const openPortable = async () => {
     const file = await pickPortable(true)
@@ -362,6 +357,8 @@ function Screen() {
       const p = stored.find((x) => x.id === f.id)
       if (p) { const out = await portableFile(p, f.name); downloadBlob(out.blob, out.name) }
     },
+    /* patches as the one file Monitor's Import reads (files/portable.js monitorFile) */
+    toMonitor: (list) => downloadForMonitor(stored.filter((p) => list.some((f) => f.id === p.id))),
     cover: async (f) => { const src = await pickImage(); if (src) setThumb('preset', f.id, src) },
   }
   const askRename = async (f) => {
@@ -390,28 +387,28 @@ function Screen() {
     return [
       { label: 'Date', value: new Date(f.modified).toISOString().slice(0, 10) },
       { label: 'Size', value: f.size },
-      { label: 'Chrome', value: f.mark.label },
+      { label: 'Screen', value: f.mark.label },
       { label: 'Layers', value: p.layers?.length ?? 0 },
       { label: 'Aspect', value: p.aspect ?? '1:1' },
       { label: 'Location', value: folderOf(placeOf(f.id)).name },
     ]
   }
 
-  /* THE PLACES (plan 115 2.1, his order 2026-12-21): the kinds are no longer rows of their own, Filetypes holds them as
-     its Type filter; the kind views stay reachable by link (#/home?place=lyr) */
+  /* THE PLACES (plan 115 2.1; review 2026-12-29 P30): every file is in Recents, its kind a filter there (Type). Docs and
+     Settings leave Home: a row that opens them, never the place on screen */
+  const openDocs = () => { window.location.href = '/docs/' }
   const PLACES = [
     { id: 'recents', icon: 'clock', label: 'Recents' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
-    { id: 'filetypes', icon: 'files', label: 'Filetypes' },
     { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
-    { id: 'user', icon: 'user', label: 'User' },
+    { id: 'docs', icon: 'book-open', label: 'Docs', run: openDocs },
     { id: 'trash', icon: 'trash', label: 'Trash' },
     /* fxr's settings space is the Settings window (plan 94 1.5, his ruling 2026-12-04, where Figma has Admin): the
        row opens it and is never the place on screen */
     { id: 'settings', icon: 'settings-01', label: 'Settings', run: () => openSettings() },
   ]
   const folders = listFolders().filter((f) => !f.builtIn)
-  const title = PLACES.find((p) => p.id === place)?.label ?? KIND_TITLES[place] ?? folderOf(place).name
+  const title = PLACES.find((p) => p.id === place)?.label ?? folderOf(place).name
   /* a folder of the account (not Drafts, not a place) has its own rows and its own star */
   const folder = folders.find((f) => f.id === place)
   const renameAsk = async (d) => {
@@ -486,8 +483,8 @@ function Screen() {
   })
   /* the rail's places that take dragged files: Drafts moves them there, Trash trashes them */
   const DROPS = { drafts: (list) => moveAll(list, DRAFTS.id), trash: trashAll }
-  /* THE PHONE (plan 63 W3 to W6): under 768 Home is the phone's screens (mobile/screens/HomePhone.jsx), on the same files,
-     verbs and Create rows; at 768 and wider nothing below changes */
+  /* MOBILE (plan 63 W3 to W6): on KOL's mobile rule Home is the mobile screens (mobile/screens/HomePhone.jsx), on the same
+     files, verbs and Create rows; on the desktop nothing below changes */
   /* the rail head's light and dark toggle, in place of the bell that did nothing (ticket BrowseAlignment-fxr) */
   const themeAction = useThemeAction()
   if (phone) {
@@ -500,16 +497,15 @@ function Screen() {
         starredIds={starredIds()}
         user={user && { name: user.name, email: user.email, picture: user.picture }}
         onOpen={(f) => open(f.id, f.type)}
-        onAvatar={() => (user ? openSettings() : setLoginOpen(true))}
-        loginOpen={loginOpen && !user}
-        onLoginClose={() => setLoginOpen(false)}
+        onAvatar={() => (user ? openSettings() : signIn())}
         verbs={{
-          rename: askRename, duplicate: verbs.duplicate, remove: (f) => trashAll([f.id]), star: verbs.star,
+          rename: askRename, duplicate: verbs.duplicate, remove: (f) => trashAll([f.id]), star: verbs.star, toMonitor: verbs.toMonitor,
           folders: listFolders, placeOf: (f) => placeOf(f.id), move: (f, to) => moveAll([f.id], to),
           moveNew: async (f) => { const id = await newFolder(); if (id) moveAll([f.id], id) },
         }}
         /* the phone makes what it can work on (plan 80 1.3): a motion file, in Labs; a design, patch, document, type
            project or tuned form is made on a desk, where its tools are */
+        onNew={createMotion}
         createRows={[[
           { label: 'New Labs', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
         ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
@@ -521,14 +517,14 @@ function Screen() {
   const FILE_SCREENS = new Set(['/home', '/editor', '/write', '/type', '/tune', '/deck', '/fx'])
   const homeMenu = [
     SPACES.filter((r) => !FILE_SCREENS.has(r.value)).map((r) => ({ label: r.label, icon: r.icon, run: () => { window.location.hash = `#${r.to ?? r.value}` } })),
-    [{ label: 'Docs', icon: 'book-open', run: () => { window.location.href = '/docs/' } }, { label: 'Landing', icon: 'home-01', run: () => { window.location.hash = '#/home/start' } }],
+    [{ label: 'Docs', icon: 'book-open', run: openDocs }, { label: 'Landing', icon: 'home-01', run: openLanding }],
     /* the last group text-only, its label on the icon column's left edge, as Figma's Settings and Log out (images 5, 9) */
     [{ label: 'Settings…', shortcut: '⌘,', run: () => openSettings() }],
   ]
   /* which top a place draws (plan 93 2.2 and 2.5; Figma's pages read in Chrome, his pictures 08, 09 and 14 to 17): a list
-     over the files (Recents, the kinds, Drafts and Trash) has the list's top, a folder of the account the folder's,
+     over the files (Recents, Drafts and Trash) has the list's top, a folder of the account the folder's,
      All folders its own (the mark and Home's name large, "+ Folder" and Share in the bar, no path) */
-  const listTop = place === 'recents' || place === 'trash' || place === DRAFTS.id || !!KIND[place]
+  const listTop = place === 'recents' || place === 'trash' || place === DRAFTS.id
   const inFolder = !VIEWS.includes(place) && place !== DRAFTS.id
   const allFolders = place === 'folders'
   /* THE CREATE BUTTONS (plan 93 2.4, his ruling 2026-12-04; Figma's row read from its page in Chrome): five kinds, each
@@ -563,7 +559,7 @@ function Screen() {
   const topBar = (
         <BrowserTopBar
           /* plan 93 2.2 (his pictures 08 and 09): the arrows on every place; a folder's bar names where it lies (Home),
-             its own name large under it; a list over the files (Recents and the kinds) names itself in the bar */
+             its own name large under it; a list over the files (Recents) names itself in the bar */
           nav={{ back: trail.at > 0 ? () => step(-1) : undefined, forward: trail.at < trail.list.length - 1 ? () => step(1) : undefined }}
           crumbs={s.open ? ['Search results'] : allFolders ? [] : [inFolder ? 'Home' : title]}
           actions={place === 'trash' ? null : (
@@ -577,6 +573,7 @@ function Screen() {
                   : allFolders
                     ? <Button ref={createRef} variant="accent" iconLeft="plus" size="md" onClick={newFolder} data-create-folder>Folder</Button>
                     : <Button ref={createRef} variant="accent" iconLeft="plus" aria-haspopup="menu" aria-expanded={createOpen} onClick={() => setCreateOpen((o) => !o)} size="md">Create<Icon name="chevron-down" size={12} /></Button>}
+              {place === 'recents' && type === 'monitor' && <Button size="md" radius="full" disabled={!files.length} onClick={() => verbs.toMonitor(files)}>Download for Monitor</Button>}
               <Menu aria-label="Create" anchor={createRef} open={createOpen} onClose={() => setCreateOpen(false)} onSelect={(r) => r.run?.()}
                 size="lg" minWidth={208}
                 /* audit 2026-12-03: the header centres the 32 button in its 49, so the panel sat on half pixels: snapped to whole ones */
@@ -585,7 +582,6 @@ function Screen() {
                 groups={[[
                   { label: 'New file', icon: <IconFrame {...kindTile('editor')} />, run: create, pill: true },
                   { label: 'New Labs', icon: <IconFrame {...kindTile('labs')} />, run: createMotion, pill: true },
-                  { label: 'New patch', icon: <IconFrame {...kindTile('monitor')} />, run: createPatch },
                   { label: 'New document', icon: <IconFrame {...kindTile('write')} />, run: createDocument, pill: true },
                   { label: 'New type project', icon: <IconFrame {...kindTile('type')} />, run: createType, pill: true },
                   { label: 'New deck', icon: <IconFrame {...kindTile('deck')} />, run: createDeck, pill: true },
@@ -612,14 +608,14 @@ function Screen() {
   /* a search is open (Enter, or a link to one): KOL's results view where the listing was, under the same rail and bar */
   if (s.open) {
     return (
-      <CatalogPage browser sidebar={rail}>
+      <CatalogFrame sidebar={rail}>
         {topBar}
         <CatalogSearch {...s.results} onOpen={openHit}
           card={(item) => (item.folderCard
             ? <ContentCard file={{ id: item.id, name: item.title, icon: 'folder' }} meta={<span>Edited {ago(item.modified)}</span>} onOpen={() => openHit(item)} />
             : <ContentCard file={{ ...item.file, icon: <IconFrame {...kindTile(item.file.kind)} /> }} fit="cover" onOpen={() => openHit(item)} />)} />
         <ModalSearchHost mode="home" search={s} onOpen={openHit} />
-      </CatalogPage>
+      </CatalogFrame>
     )
   }
   return (
@@ -698,6 +694,7 @@ function Screen() {
           /* the file's FILE rail, the cog's (plan 90 3.3: the cog left the rows and cards on a fine pointer) */
           ...(menu.files.length === 1 ? [{ label: 'Settings', icon: 'settings-01', run: () => setRailId(menu.file.id) }] : []),
           { label: 'Duplicate', icon: 'copy', run: () => menu.files.forEach(verbs.duplicate) },
+          ...(menu.files.every((f) => f.type === 'monitor') ? [{ label: 'Download for Monitor', icon: 'download', run: () => verbs.toMonitor(menu.files) }] : []),
           { label: 'Move to', icon: 'folder', submenu: [
             listFolders().map((d) => ({ label: d.name, check: menu.files.every((f) => placeOf(f.id) === d.id), run: () => moveAll(menu.files.map((f) => f.id), d.id) })),
             [{ label: 'New folder…', run: async () => { const list = menu.files.map((f) => f.id); const id = await newFolder(); if (id) moveAll(list, id) } }],
@@ -713,17 +710,7 @@ function Screen() {
   )
 }
 
-/* #/home/start on a desk: the landing alone (a phone's is HomePhone's own) */
-const atStart = () => window.location.hash.split('?')[0] === '#/home/start'
 export default function Home() {
-  const desk = !useMediaQuery('(max-width: 767px)')
-  const [start, setStart] = useState(atStart)
-  useEffect(() => {
-    const on = () => setStart(atStart())
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
-  }, [])
-  if (start && desk) return <ScreenLanding desk />
   return (
     <GeneratorLibraryProvider>
       <Screen />

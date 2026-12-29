@@ -2,7 +2,7 @@
 title: A deck as a file
 type: reference
 status: draft
-updated: 2026-12-03
+updated: 2026-12-29
 description: "A deck as a library file of kind deck: what is stored, its cover, how it saves, and where it lists (Home's Decks place)."
 tags:
   - project/kol-fxr
@@ -67,7 +67,7 @@ Every layer also has `id` and `visible`, and may carry a `role` (`deck-name`, `d
 
 | Place | What it shows | How you make one |
 |---|---|---|
-| Home, the **Decks** place (the presentation icon, between Tuner and Drafts) | Your decks; also in Recents and in folders | Create, **New deck** |
+| Home, the **Decks** place (the presentation icon) | Your decks; also in Recents and in folders | Create, **New deck** |
 
 ## Build notes
 

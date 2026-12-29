@@ -7,8 +7,6 @@ import { askConfirm } from '../ui/ask.js'
 import WindowSignIn, { clearLink } from './WindowSignIn.jsx'
 import { openFiles } from '../library/filesDialogStore.js'
 import { sessionUser, signOut } from '../files/account.js'
-import { useMediaQuery } from '@kolkrabbi/kol-component'
-import ScreenSettings from '../mobile/screens/ScreenSettings.jsx'
 
 /* The shell's own doors, mounted once for the app (round 4, W12), as the real hub's AppHub holds them for every page:
    Settings, the S sheet, Media and Sign in. Anyone opens them with a window event, so a menu row, a search row and a key
@@ -24,19 +22,19 @@ import ScreenSettings from '../mobile/screens/ScreenSettings.jsx'
    own cancelable events (kol:open-settings, kol:show-shortcuts); a screen that mounts its windows (the editor, Labs,
    Morph: editor/Windows.jsx) answers and calls preventDefault, and only an unanswered ask opens this host's window. The
    keys: ⌘, from every screen (14.2), S only on a screen with no chrome
-   (Home, Library, Dev), as the hub's S key is off on the chrome routes: there the chrome's own S opens its sheet.
+   (Home, Library, Media), as the hub's S key is off on the chrome routes: there the chrome's own S opens its sheet.
    screen: the route shown ('/home', '/editor' …), its keymap's word picked here. onLeave: called when the window opened
    by the #/settings address closes (App puts the screen's address back). */
 /* the keymap's word for a screen; the Randomiser's S sheet lists its own keys (plan 77 1.8), though its S is this host's */
-const VIEW = { '/editor': 'editor', '/labs': 'labs', '/morph': 'labs', '/randomiser': 'randomiser' }
+const VIEW = { '/editor': 'editor', '/labs': 'labs', '/morph': 'morph', '/randomiser': 'randomiser', '/home': 'home' }
 const CHROMES = new Set(['/editor', '/labs', '/morph'])
-export const viewOf = (screen) => VIEW[screen] ?? 'home'
+export const viewOf = (screen) => VIEW[screen] ?? 'page'
 
 const send = (name, detail) => () => window.dispatchEvent(new CustomEvent(name, { detail }))
 export const openSettings = (tab) => send('kolbox:settings', { tab })()
 export const openShortcuts = send('kolbox:shortcuts')
 export const openMedia = send('kolbox:media')
-/* `side`: 'up' opens the window on its sign-up side (the phone's Log in screen, plan 63 6.2); anything else, Sign in */
+/* `side`: 'up' opens the window on its sign-up side (plan 63 6.2); anything else, Sign in */
 export const signIn = (side) => window.dispatchEvent(new CustomEvent('kolbox:sign-in', { detail: { side: side === 'up' ? 'up' : undefined } }))
 
 /* signed in is the host's session (files/account.js, the editor's `account` prop) */
@@ -48,8 +46,6 @@ export default function SettingsHost({ screen, onLeave }) {
   const scr = useRef(screen); scr.current = screen
   const onLeaveRef = useRef(onLeave); onLeaveRef.current = onLeave
   const view = viewOf(screen)
-  /* under 768 Settings is the phone's full screen (plan 63 6.1) */
-  const phone = useMediaQuery('(max-width: 767px)')
 
   useEffect(() => {
     /* ask the screen first; true when nothing there answered */
@@ -106,8 +102,9 @@ export default function SettingsHost({ screen, onLeave }) {
   }, [])
   const close = () => { setOpen(null); if (atAddress()) onLeave?.() }
 
-  if (open?.id === 'settings' && phone) return <ScreenSettings onClose={close} tab={open.tab} />
-  if (open?.id === 'settings') return <WindowSettings onClose={close} view={view} tab={open.tab} hubRows />
+  /* on mobile it is a page in the rail, one layer above the screen it opens over (plan 102 3.3): the Randomiser's rail is a
+     modal at the same z-50, portalled after this */
+  if (open?.id === 'settings') return <div className="relative z-60"><WindowSettings onClose={close} view={view} tab={open.tab} hubRows /></div>
   if (open?.id === 'shortcuts') return <WindowShortcuts onClose={close} view={view} />
   if (open?.id === 'sign-in') return <WindowSignIn onClose={close} start={open.side} />
   if (open?.id === 'media') return <WindowMediaPicker open onClose={close} onSelect={close} />

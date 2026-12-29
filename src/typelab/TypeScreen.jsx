@@ -1114,7 +1114,7 @@ export default function TypeScreen() {
   const preview = () => window.open(URL.createObjectURL(new Blob([stringToSVG(layout, params)], { type: 'image/svg+xml' })), '_blank', 'noopener')
   return (
     <TypeScreenChrome
-      projectName={project.name} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)} projectMenuRef={fileAt}
+      projectName={project.name} onRename={(text) => { const n = text.trim(); if (n) update((p) => ({ ...p, name: n })) }} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)} projectMenuRef={fileAt}
       place={failed || !saved ? 'Not saved' : folderOf(placeOf(project.id)).name}
       left={left} onLeft={setLeft} right={right}
       leftBar={inFont

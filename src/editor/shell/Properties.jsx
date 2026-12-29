@@ -24,7 +24,7 @@ import ShapeFields from './properties/Shape.jsx'
 import { AutoLayoutSection, sizingOf } from './properties/AutoLayout.jsx'
 import Typography from './properties/Typography.jsx'
 import { InlineParams, MorphSettings, ParametersBody, paramTabs, shapeParamsOf, TypePanes } from './properties/Parameters.jsx'
-import { Act, Dim, Field, HeadAct, HeadSplit, shown, useBeside, WHY } from './properties/parts.jsx'
+import { Act, Dim, Field, HeadSplit, shown, useBeside, WHY } from './properties/parts.jsx'
 import { AlignmentRow, AppearanceSection, HeaderActions, LayoutSection, PaintField, PaintRows, paintRowLabel, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './properties/Sections.jsx'
 import { canAlignStroke, canSideStroke, pathEndsOf, strokeModeOf } from '../compose/stroke.js'
 import { isBinding, resolveValue } from '../params/resolve.js'
@@ -416,11 +416,11 @@ function MultiProperties({ ids }) {
       title={`${ids.length} selected`}
       actions={(
         <span className="flex items-center gap-2">
-          <HeadAct icon="mask-solid" label="Use as mask" onClick={onMask} disabled={!canMaskSel} />
+          <Act size="xs" icon="mask-solid" label="Use as mask" onClick={onMask} disabled={!canMaskSel} />
           <span ref={boolRef} className="inline-flex">
             <HeadSplit icon={`${BOOLEAN_OPS.find((o) => o.value === op).icon}-solid`} label={BOOL_OP_LABELS[op]} menuLabel="Boolean operations" open={open === 'bool'} onClick={() => (canBool ? runOp(op) : toggle('bool'))} onMenu={() => toggle('bool')} />
           </span>
-          <span ref={moreRef} className="inline-flex"><HeadAct icon="more" label="More" lit={open === 'more'} onClick={() => toggle('more')} /></span>
+          <span ref={moreRef} className="inline-flex"><Act size="xs" icon="more" label="More" lit={open === 'more'} onClick={() => toggle('more')} /></span>
         </span>
       )}
     >

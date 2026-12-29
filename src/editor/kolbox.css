@@ -9,16 +9,18 @@
    kol-opacity.css also ships its text-role classes (`.text-meta` among them, a color); kolbox's `text-meta` is a size
    and every use carries its own color utility, which out-ranks the components layer.
    By the package specifier, from kolbox's own kol-theme workspace dependency. */
+@import "@kolkrabbi/kol-theme/kol-color-bases.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-base-tokens.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-color.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-construction.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-opacity.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-opaque.css" layer(components);
 @import "@kolkrabbi/kol-theme/kol-design-tokens.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-variants.css";
 /* kolbox's parts that are now kol-component's (plan-2026-11-18-kolbox-system W31.2): their chrome, in the components
    layer after the tokens (ARCHITECTURE §5). Batch 1: XYPad's kolbox look. Batch 2: ToggleSwitch, ToggleCheckbox, Textarea,
    Kbd, Link and the icon lift (atoms), LabeledControl and DividerLabel (molecules), WheelTriangle (organisms). Batch 3:
-   Button (with its icon button) and Input (atoms), Slider, TabsRow, ButtonSplit, ButtonGroup joined, AlignmentGrid (molecules).
+   Button (with its icon button) and Input (atoms), ControlSlider, TabsRow, ButtonSplit, ButtonGroup joined, AlignmentGrid (molecules).
    Batch 4: the one floating surface and the chevron (atoms), Menu, Dropdown, Tooltip, the panel shell, Toast, SwatchGrid
    and AccountMenu (molecules). */
 @import "@kolkrabbi/kol-theme/kol-components-atoms.css" layer(components);
@@ -46,11 +48,11 @@
 @source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Input.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/AlignmentGrid.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ButtonSplit.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Slider.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ControlSlider.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/TabsRow.jsx";
 /* batch 4 */
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Menu.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Dropdown.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MenuDropdown.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/DropdownStepper.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Modal.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ModalShell.jsx";
@@ -67,8 +69,7 @@
 @source "../../node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/TreeRow.jsx";
 @source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ColorInputRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/ColorPickerPopover.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PopoverPaint.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PickerFill.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/RightRail.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/AppLanding.jsx";
 /* the browse row, the top bar, the landing's split and the file stars (ticket BrowseAlignment-fxr, kol-shell 0.170.0,
@@ -116,6 +117,20 @@
 @source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogHome.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/WindowSignIn.jsx";
 @source "../../node_modules/@kolkrabbi/kol-shell/src/SettingsAccount.jsx";
+/* the phone's layout and a docs page (review 2026-12-29) */
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneTopBar.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneRail.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneCatalog.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneHoldButton.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneScreen.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneNav.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/HomeSections.jsx";
+@source "../../node_modules/@kolkrabbi/kol-shell/src/DocsArticle.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/MobileThumbnail.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MobileFileRow.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MobileLargeTitle.jsx";
+@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/EmptyState.jsx";
 
 /* IconLoader's own wrapper classes */
 @source "../../node_modules/@kolkrabbi/kol-icons/src";
@@ -289,7 +304,7 @@ textarea,
 /* THE PHONE SIZE (plan 59 W7.2): kolbox's touch height, text and the parts' least sizes are kol-theme's
    (kol-design-tokens.css, plan-2026-12-09-fxr-forks-home 3.19); fxr's own Tailwind sizes (h-control, h-row) follow the
    height here, on the same screens, and the rail top's head grows with it. */
-@media (max-width: 767px), (pointer: coarse) {
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) {
   body:not(:has([data-kolbox-screen="/editor"], [data-mobile-screen])),
   [data-kolbox-popover]:has([data-window="settings"]) {
     --spacing-control: var(--kol-kolbox-ctl);
@@ -368,18 +383,10 @@ body:has([data-window="media-picker"]) [data-source-card] {
    The selected pair, the focus ring, the corner 5 and the menu's check column are kol-theme's since 0.265.0
    (ticket MediaKolboxDrawFromKol); fxr's rules are in _local/retired/098-kolbox-css-before-media-kolbox/. */
 
-/* THE PHONE'S TOP (plan 102 3.8, 3.5): the home-screen app's status bar is opaque, so the page starts under it and
-   KOL's MobileScreen's 47 for the status bar is an empty band; the screens start 8 down, or under the notch where the
-   page reaches behind it. Recents' title goes up into the avatar's row, the avatar beside it. */
-[data-mobile-screen] { padding-top: max(8px, env(safe-area-inset-top)) !important; }
-[data-screen="recents"] [data-mobile-scroll] > :first-child { height: 64px; }
-[data-screen="recents"] [data-mobile-scroll] > :first-child > [data-avatar] { top: 4px; }
-[data-screen="recents"] [data-mobile-scroll] > :first-child > [data-mobile-large-title] { top: 6px; }
-
 /* MENUS AND WINDOWS AT PHONE SIZE OVER THE PHONE SCREENS (plan 102 3.2): KOL's phone sizes stand aside while a
    MobileScreen is up (its screens are drawn to the phone already), which left Home's menus and windows at desk size,
    24 rows of 11. Over those screens the menus and windows take the phone's 44 rows and 16 type too. */
-@media (max-width: 767px), (pointer: coarse) {
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) {
   body:has([data-mobile-screen]) :is([role="menu"], [role="dialog"], [data-kolbox-popover], [data-window]) {
     --kol-kolbox-ctl: var(--kol-ctl-44);
     --kol-ui-text: 16px;
@@ -409,7 +416,7 @@ body:has([data-window="media-picker"]) [data-source-card] {
 
 /* LIST ROWS IN WINDOWS ON A PHONE (plan 102 3.2): KOL's nav rows (Morph's Add step, the pickers' lists) are 24 high, a
    third of a finger; in a window under 768 they are 44, and so is the window's search field. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   :is([role="dialog"], [data-window]) .kol-nav-row { height: 44px !important; }
   :is([role="dialog"], [data-window]) :has(> :is(input[type="search"], input[placeholder^="Search"])) { height: 44px !important; min-height: 44px; }
   :is([role="dialog"], [data-window]) :is(input[type="search"], input[placeholder^="Search"]) { font-size: 16px; }
@@ -417,7 +424,7 @@ body:has([data-window="media-picker"]) [data-source-card] {
 
 /* THE RANDOMISER'S TRANSPORT ROW ON A PHONE (plan 102 3.2): KOL's panel draws Play, Pause, the loop length, Stop and
    Rewind at 24, the prefix folding over the value; under 768 the row is 44 high and every button 44 square. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) { min-height: 44px; }
   [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) > * { height: 44px; }
   [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) button { min-width: 44px; height: 44px; }
@@ -428,7 +435,7 @@ body:has([data-window="media-picker"]) [data-source-card] {
 
 /* TEXT FIELDS ON A PHONE (plan 102 3.2): a field in a window is 44 high, and every text field's type is 16, under which
    iOS zooms the page in on focus and leaves it zoomed. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
   :is([role="dialog"], [data-window]) label.kol-input { min-height: 44px; }
   :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) { font-size: 16px !important; }
 }

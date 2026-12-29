@@ -4,7 +4,7 @@ import { setClient, setSettings, setWriterHost, mainMenus } from '@kolkrabbi/kol
 import { fxrClient, SHELVES, DOCS, findDoc, urlOf } from '../../writer/fxrClient.js'
 import { useLocation, useNavigate, useParams, hrefOf } from '../../writer/route.jsx'
 import { readLibraryRaw, subscribeLibrary } from '../library/LibraryProvider.jsx'
-import { createFolder, usePlaces } from '../files/places.js'
+import { createFolder, trashFile, usePlaces } from '../files/places.js'
 import { askPrompt } from '../ui/ask.js'
 import { useAppSettings } from '../lib/appSettings.js'
 import { useMainMenu } from '../app/chrome.js'
@@ -40,6 +40,8 @@ setWriterHost({
     create: { label: 'New folder…', run: async () => { const n = (await askPrompt({ title: 'New folder', value: '', placeholder: 'Folder name', action: 'Create' }))?.trim(); return n ? createFolder(n) : null } },
   },
   home: '/library',
+  /* Delete in the writer's More on mobile: to Trash, as Home's Delete; the writer then leaves for `home`, Files there */
+  remove: async (id) => trashFile(id),
   rails: 'kol-kolbox-rail',
   RailLead: AccountChip,
   Menus,

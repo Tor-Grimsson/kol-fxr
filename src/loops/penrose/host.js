@@ -25,7 +25,7 @@ import { transport } from '../../editor/params/transport.js'
 import { stepper } from '../../editor/params/clock.js'
 import { simRoom } from '../lib/simRoom.js'
 import { themeById, DEFAULT_THEME } from '../../editor/lib/themes.js'
-import { setPalette, syncOpacity } from './palette.js'
+import { OUTLINE, setPalette, syncOpacity } from './palette.js'
 import { makeSDF, setLoopClock, collectSteps } from './common.js'
 import { makeMapper, tintedContext } from './tint.js'
 import { rasterizeGlyph, computeSDF } from './sdf.js'
@@ -299,6 +299,7 @@ export function protoLoop(proto, opts = {}) {
     draw(ctx, u, w, h, p) {
       const paletteSig = syncPalette(p)
       syncOpacity(p)
+      OUTLINE.on = p.outline !== false
       const s = getState(proto, structuralKeys, w, h, p)
       /* The layer's live box (virtual px) — s.pointer maps through it. */
       s.layerBox = p.mouse === false ? null : { x: p.x ?? 0, y: p.y ?? 0, w: p.w ?? 0, h: p.h ?? 0 } /* Mouse off → s.pointer() is null */

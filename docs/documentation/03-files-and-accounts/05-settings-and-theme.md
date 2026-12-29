@@ -44,7 +44,7 @@ Settings is one window, reached with ⌘, from every screen, from the wave mark'
 ![[settings-window-defaults.png]]
 *The Settings window opened on Home with ⌘, : the shorter row set, Display, Defaults, Transport and Write.*
 
-The window is KOL's, kol-shell's settings window (`HubSettingsRail frame="window"`); fxr hands it its rows. The title is Display settings on the Editor and Settings elsewhere. Signed in there are four tabs, **Account** first (Profile and Invites, [[04-the-account|the account]]); signed out three: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one key, Reset to defaults. Under 768 px wide the Settings tab is the phone's full screen instead.
+The window is KOL's, kol-shell's settings window (`HubSettingsRail frame="window"`); fxr hands it its rows. The title is Display settings on the Editor and Settings elsewhere. Signed in there are four tabs, **Account** first (Profile and Invites, [[04-the-account|the account]]); signed out three: **Settings**, **Shortcuts** (the keymap of the screen you came from) and **About** (the app's text, three links and the colophon). The foot has one key, Reset to defaults. On mobile the same window, with the same rows, stands in the rail.
 
 The window opens on Settings, or on the tab it is asked for (`openSettings('account')`, on every screen). The Settings tab holds the rows. The Editor shows the editor's rows; every other screen, Labs and Morph included, shows the shorter set, plus Write.
 
@@ -88,7 +88,7 @@ The settings are one object kept in the browser, read once at load and written o
 | `grab` | false | Grab is C's state, as a switch |
 | `interactions` | true | Off: the pointer reaches no generator |
 | `zoomLock` | false | Freezes the stage zoom |
-| `style` | `default` | `default` or `kolbox`; read by nothing, the phone's Style row still writes it |
+| `style` | `default` | `default` or `kolbox`; read and written by nothing |
 | `writePage` | null | What a new document's page starts with: `{ paper, ink, margins: { l, r, t, b } }` |
 
 While signed in, the account keeps a copy (plan 77 1.5): at sign-in the account's copy lands and wins, an account with none takes this browser's, and every change goes up. Signed out, the browser's copy is the only copy.
@@ -108,7 +108,7 @@ The page starts dark. Write's own palette, accent and reading size are Write's v
 
 ### The window, in code
 
-`src/editor/shell/windows/WindowSettings.jsx`; the phone screen and the opening (⌘, and `#/settings`) are `SettingsHost.jsx`. The Editor's rows are `Windows` with no view. Default aspect comes from `shell/aspects.js`. `DEFAULTS` in `WindowSettings.jsx` is what Reset writes, plus `labsModDots` and `writePage` on the shorter set.
+`src/editor/shell/windows/WindowSettings.jsx`; the opening (⌘, and `#/settings`) are `SettingsHost.jsx`. The Editor's rows are `Windows` with no view. Default aspect comes from `shell/aspects.js`. `DEFAULTS` in `WindowSettings.jsx` is what Reset writes, plus `labsModDots` and `writePage` on the shorter set.
 
 Stored as:
 
@@ -144,8 +144,8 @@ A host can attach a store (`setSettingsStore`, `{ load, save }`); its copy wins 
 | File | What it holds |
 |---|---|
 | `src/editor/lib/appSettings.js` | The store, defaults, the host store seam |
-| `src/editor/shell/windows/WindowSettings.jsx` | fxr's rows as data for kol-shell's window, what Reset writes, the phone's rows |
-| `src/editor/app/SettingsHost.jsx` | Opens it: ⌘, `#/settings`, the phone screen |
+| `src/editor/shell/windows/WindowSettings.jsx` | fxr's rows as data for kol-shell's window, what Reset writes |
+| `src/editor/app/SettingsHost.jsx` | Opens it: ⌘, `#/settings` |
 | `src/editor/lib/previewScale.js` | `previewRes` |
 | `src/editor/variant.js` | `STYLE_OPTIONS` |
 | `src/main.jsx`, `index.html`, `vite.config.js` | The theme variant stamp and the boot script |

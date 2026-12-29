@@ -47,7 +47,7 @@ Purpose: where Generate and Tune start, and what the Editor shows while one is o
 |---|---|---|
 | Home, Create | New from Generate, New from Tune | Makes an LYR file with one form layer and opens the Editor with the tool on it |
 | Labs, File menu | New from Generate, New from Tune | The same |
-| Main menu, Chromes row | New from Generate, New from Tune | The same (they stand where the Tuner entry stood) |
+| Main menu, Screens row | New from Generate, New from Tune | The same (they stand where the Tuner entry stood) |
 | Editor, File menu | New from Generate, New from Tune | Adds a form layer to the open frame and opens the tool on it |
 | Editor, Effects, plus | Generate, then Form | Adds a form layer and opens Generate on it |
 | Editor, Effects, plus | Tune | Opens Tune on the selected shape (greyed unless a shape can be tuned) |
@@ -125,7 +125,7 @@ The source file and the reference image are not undone.
 
 ## The old addresses
 
-`#/tune/<id>` converts that old tune file to an LYR file in place and opens it. `#/tune` lands on Home's LYR place (`#/home?place=lyr`). See [[08-files|files]].
+`#/tune/<id>` converts that old tune file to an LYR file in place and opens it. `#/tune` lands on Home's Recents, LYR files only (`#/home?place=lyr`). See [[08-files|files]].
 
 ## Build notes
 

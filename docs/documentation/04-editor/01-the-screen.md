@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-16
 verified: 2026-11-29
-description: The File screen at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
+description: The Editor at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -31,16 +31,16 @@ sources:
 
 # The File Screen
 
-The File screen is the design editor: a canvas of frames with a Layers list on the left, a Design rail on the right and a tool dock at the foot. It lives at `#/editor` and is the tile named File in the switcher, lit on every screen that holds a file. It is one screen of eleven; the frame every screen shares (the switcher, the menus under the wave mark, Cmd+K, windows) is in [[../01-frame/INDEX|the frame]].
+The Editor is the design editor: a canvas of frames with a Layers list on the left, a Design rail on the right and a tool dock at the foot. It lives at `#/editor` and is the tile named Editor in the switcher, lit on every screen that holds a file. It is one screen of eleven; the frame every screen shares (the switcher, the menus under the wave mark, Cmd+K, windows) is in [[../01-frame/INDEX|the frame]].
 
 ![[editor-file-screen-rails-canvas-dock.png]]
-*The File screen with a frame, a rectangle, an ellipse and a path. Left: the file name, Pages, Layers. Right: Position, Layout and the other sections of the selected layer. Foot: the dock.*
+*The Editor with a frame, a rectangle, an ellipse and a path. Left: the file name, Pages, Layers. Right: Position, Layout and the other sections of the selected layer. Foot: the dock.*
 
 ## The parts
 
 | Part | Where | What it holds |
 |---|---|---|
-| File header | top of the left rail | The file name as a split button (both halves open the file menu) and its saved state ("Draft saved" once a canvas not in the library has something on it, "Not saved" while it is empty) |
+| File header | top of the left rail | The file name as a split button (press the name to edit it (Enter saves, Escape cancels), press the chevron for the file menu) and its saved state ("Draft saved" once a canvas not in the library has something on it, "Not saved" while it is empty) |
 | Pages | left rail | The file's pages. With one page: a title and a plus. With more: one row each, selected row is the open page |
 | Layers | left rail | The layer tree of the open page; Collapse layers (Option+L) at its head's right while a frame or group is open |
 | Canvas | centre | The open page: rulers, frames, layers, guides. Zoom and pan; the grid and rulers can be switched off |
@@ -50,7 +50,7 @@ The File screen is the design editor: a canvas of frames with a Layers list on t
 | Rail top | top of the right rail | The account, play (a split button: its chevron holds Present and Preview, the last used ticked and run by play), Export, and the zoom field |
 | Timeline | over the canvas foot | Off until Window, Timeline pins it or a layer carries a track. See [[../08-motion/INDEX\|motion]] |
 
-The panel button in the left rail's header is Minimize UI (`Cmd+Shift+§`): the left rail becomes a pill over the canvas with its chosen sections under it, and the right rail floats whole as one card. Show/Hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which of the left rail's sections float under the pill while undocked: Pages and Layers.
+The panel button in the left rail's header is Dock / undock (`Cmd+Shift+§`): the left rail becomes a pill over the canvas with its chosen sections under it, and the right rail floats whole as one card. Show / hide UI (`§`) hides everything but the canvas. `Shift+\` hides the left rail alone and leaves a pill with the file name; `\` minimizes the switcher. View, Panels chooses which of the left rail's sections float under the pill while undocked: Pages and Layers.
 
 ## The right rail by selection
 
@@ -96,7 +96,7 @@ The wave mark in the switcher opens them: FXR, File, Edit, Layer, Text, Vector, 
 | Text | Alignment, Vertical alignment, Case, Italic, Convert to path |
 | Vector | Unite, Subtract, Intersect, Exclude, Release boolean, Edit nodes, Shape parameters, Convert to path, Blend |
 | Tools | Generate, Repeat, Paratype letter, Generative, Pattern, Type, Color Modes, Insert image, Search, Swap fill and stroke, Set paint to none, Fill and stroke color |
-| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Minimize UI, Show/Hide UI, Panels; in an LYR file also Infinite canvas and Document size… ([[10-lyr-files\|LYR files]]) |
+| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Dock / undock, Show / hide UI, Panels; in an LYR file also Infinite canvas and Document size… ([[10-lyr-files\|LYR files]]) |
 | Window | Left rail (Layers, Assets, History, Navigator, Stroke, Color, Swatches, Transport, Output, File), Right rail, Timeline, Workspace, Show / hide rail, Show / hide settings |
 | Help | Show / hide shortcuts |
 

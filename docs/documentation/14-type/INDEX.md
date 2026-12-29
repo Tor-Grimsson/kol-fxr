@@ -2,7 +2,7 @@
 title: Type
 type: index
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 description: "The Type screen, the type lab: letters drawn from a centre line and parameters, with a pen you can shape by hand and a nib you can set."
 tags:
   - project/kol-fxr
@@ -24,7 +24,7 @@ related:
   - "[[07-animate-and-code|Animate and Code]]"
   - "[[08-files-glyphs-and-export|Files, Glyphs and export]]"
   - "[[09-the-engine|The engine]]"
-  - "[[../15-tuner/INDEX|The Tuner]]"
+  - "[[../15-tuner/INDEX|Generate and Tune]]"
   - "[[../09-type-layers/INDEX|Type layers]]"
   - "[[../15-tuner/07-the-tune-effect|The Tune effect]]"
   - "[[../16-construction/INDEX|construction]]"
@@ -38,7 +38,7 @@ The lab began as the foundry's type lab (`kol-foundry`, `tools/kol-typelab`). It
 
 Type as layers inside the Editor (the text layer, kinetic type, Para Type) is a different thing: see [[../09-type-layers/INDEX|type layers]].
 
-The Tuner shares this lab's way of drawing a form: a letter can be tuned in place with [[../15-tuner/07-the-tune-effect|the Tune effect]], and the Tuner itself is [[../15-tuner/INDEX|its own screen]]. Every construction line on this screen's canvas is one of the six marks in [[../16-construction/INDEX|construction]].
+Generate and Tune share this lab's way of drawing a form: a letter can be tuned in place with [[../15-tuner/07-the-tune-effect|the Tune effect]], and both tools open on a layer in the Editor ([[../15-tuner/INDEX|Generate and Tune]]). Every construction line on this screen's canvas is one of the six marks in [[../16-construction/INDEX|construction]].
 
 ## The docs
 
@@ -73,5 +73,5 @@ The engine and canvas were copied into `src/typelab/`; kol-foundry is never writ
 | `src/typelab/engine/` | Letters, strokes, the nib, the engine's check |
 | `src/typelab/canvas/`, `src/typelab/views/` | The string's canvas, the letter's frame, the points canvas, the Code rail |
 | `src/typelab/params.js`, `project.js`, `typeFiles.js`, `glyphsFile.js` | Parameters, the project, the file kind, Glyphs files |
-| `src/typelab/edit.js`, `layout.js`, `motion.js`, `recipe.js`, `exportSvg.js`, `unite.js`, `tuneLetter.js` | Edits, layout, animation, the recipe, SVG, the union, the Tuner's feed |
+| `src/typelab/edit.js`, `layout.js`, `motion.js`, `recipe.js`, `exportSvg.js`, `unite.js`, `tuneLetter.js` | Edits, layout, animation, the recipe, SVG, the union, Tune's feed |
 

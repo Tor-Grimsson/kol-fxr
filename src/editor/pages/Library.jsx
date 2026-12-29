@@ -1,8 +1,8 @@
-import { CatalogLibrary, CatalogPage } from '@kolkrabbi/kol-shell'
+import { CatalogLibrary, CatalogFrame, PhonePage } from '@kolkrabbi/kol-shell'
 import { useEffect, useReducer, useState } from 'react'
 import { downloadBlob, formatSize, pickImage } from '../home/engine.js'
 import { GeneratorLibraryProvider, removeShipped, renameShipped, subscribeShipped, useGeneratorLibrary } from '../library/engine.js'
-import { CHROMES, VIEWS, libraryList, loadMonitorPatches, loadTunerSeeds, loadTypeSamples } from '../library/files.js'
+import { CHROMES, VIEWS, libraryList, loadTunerSeeds, loadTypeSamples } from '../library/files.js'
 import LibraryFile from '../library/LibraryFile.jsx'
 import { portableFile } from '../files/portable.js'
 import { askPrompt } from '../ui/ask.js'
@@ -13,7 +13,7 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { getMediaClient } from '../shell/engine.js'
 import { ModalEngineProvider } from '../shell/Windows.jsx'
 import { SAMPLE_LINE } from '../app/sampleMedia.js'
-import { IconFrame, MediaLibrary, Menu } from '@kolkrabbi/kol-component'
+import { IconFrame, MediaLibrary, Menu, useMobile } from '@kolkrabbi/kol-component'
 import Table from '../layout/Table.jsx'
 import { kindTile } from '../files/kindIcon.js'
 import { isStarred, toggleStar, usePlaces } from '../files/places.js'
@@ -54,9 +54,7 @@ function Screen() {
   const { addItem } = useGeneratorLibrary()
   const [, bump] = useReducer((n) => n + 1, 0)
   useEffect(() => subscribeShipped(bump), [])
-  /* Monitor's patches load with the Library, then the Monitor tab fills */
-  useEffect(() => { loadMonitorPatches().then(bump) }, [])
-  /* and the type lab's samples (plan 68 3.1), the Type tab */
+  /* the type lab's samples (plan 68 3.1) load with the Library, then the Type tab fills */
   useEffect(() => { loadTypeSamples().then(bump) }, [])
   /* and the tuner's 24 rolls (plan 72 3.1), the Tuner tab */
   useEffect(() => { loadTunerSeeds().then(bump) }, [])
@@ -140,7 +138,7 @@ function Screen() {
   const details = (f) => [
     { label: 'Date', value: new Date(f.date).toISOString().slice(0, 10) },
     { label: 'Size', value: f.size },
-    { label: 'Chrome', value: f.mark.label },
+    { label: 'Screen', value: f.mark.label },
     ...f.details,
   ]
 
@@ -148,7 +146,7 @@ function Screen() {
   const toggleGroup = (g) => set({ groups: s.groups.includes(g) ? s.groups.filter((x) => x !== g) : [...s.groups, g] })
 
   return (
-    <CatalogPage browser>
+    <CatalogFrame>
       <BrowserTopBar
         crumbs={['Library', ...(slug != null ? [file?.name ?? 'File not found'] : [])]}
       />
@@ -208,19 +206,31 @@ function Screen() {
         ]] : []}
       />
       <ModalSearchHost mode="library" />
-    </CatalogPage>
+    </CatalogFrame>
   )
 }
 
-/* the Media page, #/media: the buckets, on its own (the Library keeps Editor, Labs, Randomiser and Morph) */
+/* the Media page, #/media: the buckets, on its own (the Library keeps Editor, Labs, Randomiser and Morph). On mobile it is
+   KOL's explorer under the large title, as Media the app draws it (review 2026-12-29 P48) */
 export function Media() {
   const client = getMediaClient()
+  const mobile = useMobile()
+  if (mobile) return (
+    <ModalEngineProvider>
+      <div className="fixed inset-0 bg-surface-secondary" data-mobile-screen data-screen="media">
+        <PhonePage title="Media" wide>
+          {client.sample && <p className="text-help text-oq-64">{SAMPLE_LINE}</p>}
+          <MediaLibrary variant="explorer" titled={false} client={client} title="Media" bucketLevel />
+        </PhonePage>
+      </div>
+    </ModalEngineProvider>
+  )
   return (
     <ModalEngineProvider>
-    <CatalogPage browser>
+    <CatalogFrame>
       <BrowserTopBar crumbs={['Media']} />
       <MediaLibrary variant="browse" client={client} title="Media" banner={client.sample ? SAMPLE_LINE : undefined} className="px-8 pt-3 pb-8 max-md:px-4" />
-    </CatalogPage>
+    </CatalogFrame>
     </ModalEngineProvider>
   )
 }

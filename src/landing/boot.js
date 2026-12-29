@@ -30,13 +30,17 @@ export function signedIn() {
   } catch { return false }
 }
 
+/* signed out on the website: the docs stand there with no app behind them */
+export const signedOut = () => !import.meta.env.DEV && !!API && !window.__TAURI_INTERNALS__ && !signedIn()
+
 const ownPage = () => /^\/(docs|output)(\/|$)/.test(location.pathname) || new URLSearchParams(location.search).get('view') === 'output'
-/* ON THE DEV SERVER the plain address opens the app, signed in or not, and the landing stands at /home (his 2026-12-03:
-   "on dev you can skip home, or put it on /home since I wont really need it") */
-export const LANDING_PATH = import.meta.env.DEV ? '/home' : '/'
-export const opensOnLanding = () => (import.meta.env.DEV
-  ? location.pathname.replace(/\/+$/, '') === LANDING_PATH
-  : !!API && !window.__TAURI_INTERNALS__ && !ownPage() && !signedIn())
+/* THE LANDING STANDS AT /home everywhere, for the menus' Landing (review 2026-12-29 P31), and signed out on the website at
+   the plain address too. ON THE DEV SERVER the plain address opens the app, signed in or not (his 2026-12-03: "on dev you
+   can skip home, or put it on /home since I wont really need it") */
+const AT = '/home'
+export const landingPath = () => (signedOut() ? '/' : AT)
+export const opensOnLanding = () => location.pathname.replace(/\/+$/, '') === AT || (signedOut() && !ownPage())
+export const openLanding = () => window.location.assign(AT)
 
 /* THE DEMO'S SANDBOX (plan 86 1.0b, his 2026-12-03: "a sandboxed version"): the whole app on storage that lives in this
    page only. Before the app's code is loaded, the browser's localStorage and sessionStorage are swapped for two kept in
@@ -62,9 +66,8 @@ export function startDemo() {
   if (demo) return
   demo = true
   const real = window.localStorage
-  /* the theme the page was drawn in, and a phone past its first visit and its Got it card, so the demo opens on Home's
-     examples (plan 79 0.1) */
-  const seed = { 'fxr.phone.opened': '1', 'kolbox.phone.got-it': '1', ...(real.getItem('kol-theme') ? { 'kol-theme': real.getItem('kol-theme') } : {}) }
+  /* the theme the page was drawn in, so the demo opens on Home's examples (plan 79 0.1) */
+  const seed = real.getItem('kol-theme') ? { 'kol-theme': real.getItem('kol-theme') } : {}
   Object.defineProperty(window, 'localStorage', { configurable: true, value: memoryStorage(real, seed) })
   Object.defineProperty(window, 'sessionStorage', { configurable: true, value: memoryStorage(window.sessionStorage, {}) })
   const open = indexedDB.open.bind(indexedDB)

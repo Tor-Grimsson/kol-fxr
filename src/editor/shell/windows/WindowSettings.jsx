@@ -1,18 +1,17 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ASPECTS, pack, setAppSetting, toggleDots, transport, useAppSettings, useBindDots, useComposeState } from '../engine.js'
 import { keymap } from './WindowShortcuts.jsx'
 import Profile from './Profile.jsx'
 import { useAccount } from '../../library/libraryApi.js'
-import { STYLE_OPTIONS, useVariant } from '../../variant.js'
-import { ColorInputRow, MenuDropdown, Switch as KolSwitch } from '@kolkrabbi/kol-component'
+import { ColorInputRow, useMobile } from '@kolkrabbi/kol-component'
 import { HubSettingsRail } from '@kolkrabbi/kol-shell'
-import { useTheme } from '@kolkrabbi/kol-framework/src/theme.js'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 import { Field } from '../properties/parts.jsx'
 
 /* THE WINDOW IS KOL'S (ticket SettingsWindowFromKol, 2026-12-09): kol-shell's `HubSettingsRail frame="window"` draws the
    frame, the tabs, the Display section (Mode and Style, the skin, saved as `kol-style`), the Shortcuts and About tabs
-   and the reset key; fxr hands it its rows as data. fxr's own frame is in _local/retired/096-window-settings-own-frame/.
+   and the reset key; fxr hands it its rows as data. On mobile it is a page in
+   the rail, the same tabs and rows (review 2026-12-29 P48). fxr's own frame is in _local/retired/096-window-settings-own-frame/.
    The notes below describe the rows, which are fxr's.
    Display settings, as the real AppSettings drawer with the editor's host section: Display, Defaults, Canvas,
    Transport, then the editor's own Canvas (Show grid); the reset foot. Every row reads and writes the engine's
@@ -32,21 +31,6 @@ const LOOP_LENGTH_OPTIONS = [2, 4, 8, 12, 16].map((n) => ({ value: n, label: `${
    (kolbox.css: the construction roles, Inter and JetBrains Mono, Figma's accents) are kolbox's only, so any other pick drew
    a broken app. fxr is kolbox (main.jsx stamps it); the row is in _local/retired/080-w1-dead-code/. */
 
-/* light or dark within the theme, on the phone's Settings: kol-framework's useTheme, the one theme the window's own
-   Mode row, the rail's toggle and a reload all read (ticket BrowseAlignment-fxr) */
-const MODE_OPTIONS = ['dark', 'light', 'system']
-/* the editor's style (C3), shown only where these screens are the editor's kolbox style (`<DesignEditor variant>`), never
-   in apps/kolbox: the engine's Style row, in kolbox's kit. The host reloads on a change. */
-function useStyleRow() {
-  const s = useAppSettings()
-  if (useVariant() !== 'kolbox') return []
-  return [['Style', <Choice label="Style" options={STYLE_OPTIONS} value={s.style ?? 'default'} onChange={(v) => setAppSetting('style', v)} />]]
-}
-
-function ModeChoice() {
-  const { mode, setTheme } = useTheme()
-  return <Choice label="Mode" options={MODE_OPTIONS} value={mode} onChange={setTheme} />
-}
 /* AppSettings' DEFAULTS, written back through setAppSetting by the reset foot; the hub's (SETTING_DEFAULTS) add Write's
    page. Modulation dots is M's own switch (params/dotVisibility.js), not a setting the reset writes */
 const DEFAULTS = { defaultAspect: '4:5', defaultTheme: 'kol', autoplay: false, clipToFrame: true, defaultLoopSeconds: 4 }
@@ -67,24 +51,11 @@ const APP = {
   ],
 }
 
-/* THE PHONE'S CONTROLS: the phone's Settings (mobile/screens/ScreenSettings.jsx) hands in its own Switch and Choice at
-   the phone's sizes, so a row's control is a phone part there and KOL's desk part here, on the same value and call */
-export const PhoneControls = createContext(null)
-const Switch = ({ label, on, onChange, disabled }) => {
-  const phone = useContext(PhoneControls)
-  if (phone) return <phone.Switch label={label} on={!!on} onChange={onChange} disabled={disabled} />
-  return <span className="flex flex-1 justify-end"><KolSwitch variant="bare" aria-label={label} checked={!!on} onChange={onChange} disabled={disabled} /></span>
-}
-const Choice = ({ label, options, value, onChange }) => {
-  const phone = useContext(PhoneControls)
-  if (phone) return <phone.Choice label={label} options={options} value={value} onChange={onChange} />
-  return <MenuDropdown fused={false} ariaLabel={label} options={options} value={value} onChange={(v) => onChange(options.find((o) => String(o.value) === v)?.value ?? v)} className="flex-1" />
-}
 /* a row as KOL's data: a choice hands back the option's own value (a number stays a number) */
 const choice = (label, options, value, set) => ({ id: label, label, type: 'choice', options, value, onChange: (v) => set(options.find((o) => String(o.value) === String(v))?.value ?? v) })
 const toggle = (label, on, set) => ({ id: label, label, type: 'switch', on: !!on, onChange: set })
 
-/* the hub's Defaults and Transport, once: the window reads them as data, the phone (useHubSections) as its own controls */
+/* the hub's Defaults and Transport, the window's rows as data */
 function useHubData() {
   const s = useAppSettings()
   const gen = pack('generators')
@@ -134,19 +105,6 @@ function useEditorData() {
   ]
 }
 
-/* the hub's six (editor-hub AppLayout useSettings), in its order; the phone's Settings (plan 63 6.1) draws the same
-   sections, so they are one list */
-export function useHubSections() {
-  const style = useStyleRow()
-  const asControl = (r) => (r.type === 'switch' ? <Switch label={r.label} on={r.on} onChange={r.onChange} /> : <Choice label={r.label} options={r.options} value={r.value} onChange={r.onChange} />)
-  return [
-    ['Display', [
-      ['Mode', <ModeChoice />],
-      ...style,
-    ]],
-    ...useHubData().map((sec) => [sec.label, sec.rows.map((r) => [r.label, asControl(r)])]),
-  ]
-}
 /* Write's defaults (plan 66 7.2): the Paper, Ink and four margins a new document starts with (`writePage`, the same
    shape the document keeps, { paper, ink, margins: { l, r, t, b } }); an existing document keeps its own. Paper and Ink
    are the Editor's Page row (ColorInputRow with fxr's picker), the margins its number cells; emptied, a value is unset
@@ -175,10 +133,11 @@ function SettingsWindow({ onClose, view, first, title, data, defaults }) {
   useEffect(() => { setTab(first) }, [first])
   /* the Shortcuts tab draws a key's `combo` as caps: hand it the drawn keys (⌘Z), not the keymap's grammar (Mod+Z) */
   const user = useAccount()
+  const mobile = useMobile()
   const shortcuts = keymap(view).map(({ section, items }) => ({ section, items: items.map((k) => ({ id: k.id, label: k.label, combo: k.keys })) }))
   return (
     <HubSettingsRail frame="window" open onClose={onClose} title={title} tab={tab} onTabChange={setTab}
-      account={user ? { content: <Profile /> } : undefined} sections={data} shortcuts={shortcuts} app={APP} onReset={resetTo(defaults)} />
+      account={user ? { content: <Profile touch={mobile} /> } : undefined} sections={data} shortcuts={shortcuts} app={APP} onReset={resetTo(defaults)} />
   )
 }
 

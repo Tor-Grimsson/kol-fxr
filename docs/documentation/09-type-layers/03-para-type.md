@@ -53,7 +53,7 @@ Para Type draws lowercase letters from numbers: x-height, stem width, how open a
 | Edit it | The right rail, tabs Generate, Style and Animation |
 | Not this | Tools, Paratype letter... is a window of the generator tools and is not described here; the Type screen is [[../14-type/INDEX\|Type]] |
 
-On the File screen, pattern, loop, kinetic and generate become fills and rows. Para Type is not converted, so it stays a layer.
+On the Editor, pattern, loop, kinetic and generate become fills and rows. Para Type is not converted, so it stays a layer.
 
 ## The glyphs
 

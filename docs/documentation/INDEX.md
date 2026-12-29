@@ -2,7 +2,7 @@
 title: Documentation
 type: index
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 description: The kol-fxr subject documentation, 21 numbered sections ordered as the app is met: the whole, the frame, his files, then each place.
 tags:
   - project/kol-fxr
@@ -24,7 +24,7 @@ What the app is and how each part works, in 21 numbered sections. Start at [[00-
 | 01 | [[01-frame/INDEX\|Frame]] | What every screen shares: the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes and the colour and type roles | written, 8 docs |
 | 02 | [[02-home-and-library/INDEX\|Home and Library]] | Home's places, folders, Create, Open file; the Library and its tabs; cards and covers | written, 5 docs |
 | 03 | [[03-files-and-accounts/INDEX\|Files and accounts]] | A file and its kinds; autosave, versions, the project file; the account and sync; settings; the one map of every storage key | written, 7 docs |
-| 04 | [[04-editor/INDEX\|Editor]] | The File screen: pages and frames, layers, the tools and the dock, vector editing, paints and stroke, auto layout, booleans, the right rail | written, 10 docs |
+| 04 | [[04-editor/INDEX\|Editor]] | The Editor: pages and frames, layers, the tools and the dock, vector editing, paints and stroke, auto layout, booleans, the right rail | written, 10 docs |
 | 05 | [[05-generative/INDEX\|Generative]] | The content hierarchy, loops and families, scoped randomise, presets, engines; Labs, the Randomiser and Morph as the screens that drive them | written, 10 docs |
 | 06 | [[06-effects/INDEX\|Effects]] | The filter chain and its tiers, sweeps, the effects rows, Line Swell forms, the Tune effect | written, 10 docs |
 | 07 | [[07-parameters-and-binding/INDEX\|Parameters and binding]] | Schema and controls, bind dots and sources, response and expressions | written, 4 docs |
@@ -32,7 +32,7 @@ What the app is and how each part works, in 21 numbered sections. Start at [[00-
 | 09 | [[09-type-layers/INDEX\|Type layers]] | The text layer, kinetic type, Para Type: type as layers in the Editor | written, 4 docs |
 | 10 | [[10-export/INDEX\|Export]] | Sizing, formats, batch and record, clocks, parity; the export window | written, 8 docs |
 | 11 | [[11-media/INDEX\|Media]] | Photo, video and webcam sources; the Media screen and the media library | written, 5 docs |
-| 12 | [[12-monitor/INDEX\|Monitor]] | The rack: patches as files, the screen | written, 5 docs |
+| 12 | [[12-patches/INDEX\|Patches]] | Monitor patches as files, and how one goes to Monitor | written, 2 docs |
 | 13 | [[13-write/INDEX\|Write]] | Text and Code, the page, zoom, images, fonts, a document as a file | written, 6 docs |
 | 14 | [[14-type/INDEX\|Type]] | The type lab: one canvas at two depths, parameters, the nib, ends and corners, Expand, Animate, Code, Glyphs files | written, 10 docs |
 | 15 | [[15-tuner/INDEX\|Generate and Tune]] | The two tools that open on a layer: System, rules from criteria with Lock, Tune on a picture; the board, the library, export; LYR files; the Tune effect on a shape and on a letter; the engine | written, 11 docs |

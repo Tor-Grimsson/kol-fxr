@@ -2,7 +2,7 @@
 title: The account
 type: reference
 status: active
-updated: 2026-12-15
+updated: 2026-12-29
 verified: 2026-11-29
 description: Signing in, joining by invite, the profile and invite links; what syncs to the account and when, the merge rule, what never syncs, what happens signed out; and what the worker stores (14 routes, 6 tables).
 tags:
@@ -115,7 +115,7 @@ Signed in, Profile and Invites are the Settings window's **Account** tab, its fi
 
 The account holds your library files, nothing else of yours except their versions. The app writes it in two ways.
 
-**Push.** Each explicit write sends one change to the account after the local write, and does not wait: add, update, rename, set cover, duplicate (a put) and remove (a delete). Autosave's write is one of these. A failed push logs a warning and is reconciled by the next merge; a 401 signs you out. Write, Monitor, Type and the Tuner push the same put on their own saves.
+**Push.** Each explicit write sends one change to the account after the local write, and does not wait: add, update, rename, set cover, duplicate (a put) and remove (a delete). Autosave's write is one of these. A failed push logs a warning and is reconciled by the next merge; a 401 signs you out. Write and Type push the same put on their own saves.
 
 **Pull.** The library is fetched and merged when you sign in or sign up, when a stored session is restored on load, and whenever a screen mounts its library under a session. The merged library is written to storage at once, so Home and the Library show the account's files when sign-in returns.
 
@@ -147,7 +147,7 @@ The first account that signs up claims every row that has no owner, the library 
 |---|---|
 | The Editor's and Labs's drafts | The draft is the browser's safety copy; it never reaches the server |
 | Shipped files, and your renames and removals of them | Shipped files are skipped |
-| Type samples and Tuner examples | Never in the library |
+| Type samples and Generate examples | Never in the library |
 | Home's examples | Marked `sample`, skipped by push and merge; see [[01-a-file|a file]] |
 | The theme | A browser key |
 | Workspaces, the dock's height, the chrome, rulers, recent searches, the Type canvas layers, Write's viewer state | Browser keys, listed in [[06-storage-map|the storage map]] |

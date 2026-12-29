@@ -2,9 +2,9 @@
 title: Repo map
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
-description: The KOL packages with their pins, the notable dependencies, every folder of src/ counted, what is outside src/, and the Dev pages.
+description: The KOL packages with their pins, the notable dependencies, every folder of src/ counted, what is outside src/, and the proof page.
 tags:
   - project/kol-fxr
   - domain/architecture
@@ -15,7 +15,7 @@ aliases:
 sources:
   - package.json
   - src/App.jsx
-  - src/pages/DevPage.jsx
+  - src/pages/DevConstruction.jsx
   - src/editor/kolbox.css
   - src/controls.check.mjs
   - scripts/controls.audit.mjs
@@ -27,9 +27,9 @@ related:
 
 # Repo map
 
-This page is for people building fxr, not for people using it. It says what the app is made of: the packages it takes from the Kolkrabbi design system, the other libraries it leans on, how the code is split by screen, and the Dev pages that exist only while building.
+This page is for people building fxr, not for people using it. It says what the app is made of: the packages it takes from the Kolkrabbi design system, the other libraries it leans on, how the code is split by screen, and the proof page that exists only while building.
 
-fxr is one web page. Each of its 12 screens has its own code, the frame they share has its own, and the library of files has its own. The Dev pages are not part of the app and appear only on a developer's machine.
+fxr is one web page. Each of its 12 screens has its own code, the frame they share has its own, and the library of files has its own. The proof page is not part of the app and appears only on a developer's machine.
 
 The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
@@ -37,20 +37,19 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
 ### Folders of `src/`
 
-`src/` holds 16 folders and 7 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
+`src/` holds 15 folders and 7 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
 
 | Folder | Files | What it holds |
 |---|---|---|
 | `src/editor/` | 360 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
 | `src/loops/` | 209 | The generators that move: 147 loops in 23 families |
-| `src/monitor/` | 115 | Monitor: the rack, its 59 modules, its patch store |
 | `src/generate/` | 53 | The nine generate styles and Line Swell |
 | `src/typelab/` | 44 | Type: the engine, the canvas, the Proof, the animation as a clip, the files |
 | `src/filters/` | 29 | The shader effects: Canvas 2D, Pixi and GL |
 | `src/deck/` | 22 | Decks: the slide model (from kol-deck), the screen, Present, export, the starter layouts |
-| `src/tune/` | 25 | The Tuner: the screen, the board, the moving form, the engine |
+| `src/tune/` | 25 | Generate and Tune: the tool's stage and Rails, the board, the moving form, the engine |
 | `src/writer/` | 2 | Write: the Text and Code editors and the library client |
-| `src/pages/` | 8 | The Dev pages |
+| `src/pages/` | 1 | The proof page |
 | `src/kinetic/` | 7 | The kinetic type engine and its presets |
 | `src/brand/` | 6 | The brand logos |
 | `src/packs/` | 4 | The registration of generators, effects and motion into the engine |
@@ -76,7 +75,7 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 | `generate/` | 11 | The Generate and Repeat layers' rows and store |
 | `lib/` | 14 | App settings, the clip store, download, the theme helpers |
 | `app/` | 11 | The hosts the frame mounts: Settings, Sign in, the phone's bottom bar, the width gate |
-| `pages/` | 11 | One file per screen: Editor, Home, Library, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner, Deck |
+| `pages/` | 10 | One file per screen: Editor, Home, Library, Labs, Morph, Randomiser, Write, Type, Deck |
 | `files/` | 11 | Autosave, versions, places, the portable file, the account |
 | `home/` | 7 | Home's top bar, file rail, example files, covers |
 | `color/` | 7 | The palette and the colour picker's parts |
@@ -97,7 +96,7 @@ Outside `src/`:
 |---|---|
 | `api/` | The Worker, its schema and migrations |
 | `docs/` | This vault |
-| `public/` | Fonts, icons, the share image, the Tuner's library of 151 marks |
+| `public/` | Fonts, icons, the share image, Tune's library of 151 marks |
 | `scripts/` | `dev.mjs`, `invite.mjs`, `icons.mjs`, `docs.check.mjs`, `controls.audit.mjs` with its allow list, and five generator tools |
 | `.kol/` | Agent state: context, plans, the doc framework. Not part of the vault |
 | `_local/` | Everything kept out of the repo, gitignored: `retired/` (taken out of the tree, kept), `tmp/` (scratch), `screenshots/` (pictures for him, numbered), `trash/` (filled only on his word) |
@@ -110,14 +109,14 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns wha
 
 | Package | Pinned | What fxr uses it for |
 |---|---|---|
-| `@kolkrabbi/kol-component` | 0.381.0 | Components: buttons, inputs, menus, cards, tabs |
-| `@kolkrabbi/kol-icons` | 0.74.1 | The icon set |
-| `@kolkrabbi/kol-hardware` | 0.11.1 | Monitor's module panels and knobs |
-| `@kolkrabbi/kol-framework` | 0.74.1 | Theme boot, the loader, the Vite helpers |
-| `@kolkrabbi/kol-theme` | 0.227.0 | Colour and type tokens |
-| `@kolkrabbi/kol-media-client` | 0.7.0 | The media buckets |
-| `@kolkrabbi/kol-brand` | 0.2.0 | Named only in `vite.config.js`'s optimizer exclusions; no import in `src/` |
-| `@kolkrabbi/kol-search` | 0.3.0 | The index behind Cmd+K |
+| `@kolkrabbi/kol-component` | 0.471.0 | Components: buttons, inputs, menus, cards, tabs |
+| `@kolkrabbi/kol-icons` | 0.86.0 | The icon set |
+| `@kolkrabbi/kol-hardware` | 0.17.1 | The playback clock's parts, in `src/editor/params/transport.js` |
+| `@kolkrabbi/kol-framework` | 0.95.1 | Theme boot, the loader, the Vite helpers |
+| `@kolkrabbi/kol-theme` | 0.311.0 | Colour and type tokens |
+| `@kolkrabbi/kol-media-client` | 0.8.1 | The media buckets |
+| `@kolkrabbi/kol-brand` | 0.4.0 | Named only in `vite.config.js`'s optimizer exclusions; no import in `src/` |
+| `@kolkrabbi/kol-search` | 0.6.0 | The index behind Cmd+K |
 
 ### Notable dependencies
 
@@ -130,24 +129,14 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns wha
 | `spiro` | Type's curve through its knots |
 | `d3-delaunay`, `d3-force`, `simplex-noise` | Generators in `src/loops/` |
 | `colord` | Colour maths for blend |
-| `gsap` | The phone's app carousel |
-| `mediabunny`, `webm-muxer` | Writing video: export and Monitor's recorder |
+| `gsap` | Asked for by KOL's packages |
+| `mediabunny`, `webm-muxer` | Writing video: export |
 | `@codemirror/*`, `react-markdown`, `remark-gfm`, `react-syntax-highlighter` | Write's Code format and its Markdown preview |
 | `pdf-lib`, `pptxgenjs` | A deck's PDF and PPTX export |
-| `use-context-selector` | Monitor's patch routing |
 
-### The Dev pages
+### The proof page
 
-`#/dev` exists only under a dev server (`import.meta.env.DEV` in `src/App.jsx`) and is not part of the app. It stays in the tree on purpose.
-
-| Address | What it shows |
-|---|---|
-| `#/dev` | Two tabs: Cards, and FX changelog |
-| `#/dev/mobile` | The phone's parts at the phone's width |
-| `#/dev/splash` | A desktop demo of the phone's landing carousel |
-| `#/dev/write-top/b`, `#/dev/write-top/c` | Write's two other tops, drawn as pictures |
-| `#/dev/type` | The type lab's engine and canvas, bare |
-| `#/dev/construction` | The six construction marks drawing the Atlas lockup's construction |
+`#/dev/construction` draws the Atlas lockup's construction with the six construction marks. It exists only under a dev server (`import.meta.env.DEV` in `src/App.jsx`) and no menu or search lists it. The old Dev page and its other views are in `_local/retired/142-dev-views/`.
 
 ### Code map
 
@@ -158,5 +147,5 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns wha
 | `src/controls.check.mjs` | Every control is KOL's (plan 90): fails on a hand-made control or a look-changing forced style outside the phone code that `scripts/controls.allow.json` does not allow |
 | `scripts/controls.audit.mjs` | The sweep behind it (`pnpm controls`): each hit as swap, gap (its number), allowed or frozen phone code |
 | `scripts/controls.allow.json` | The allow list: file, a piece of the tag, the reason, the gap number for those waiting on a KOL ticket |
-| `src/App.jsx` | The Dev page mount, `PAGES`, behind `import.meta.env.DEV` |
-| `src/pages/DevPage.jsx` | The Dev page and its sub-addresses |
+| `src/App.jsx` | The proof page's mount, `PAGES`, behind `import.meta.env.DEV` |
+| `src/pages/DevConstruction.jsx` | The proof page |

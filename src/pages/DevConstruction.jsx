@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@kolkrabbi/kol-component'
-import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
+import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 
 /* #/dev/construction: the Atlas lockup's own construction drawn with fxr's six construction marks (plan 73 1.1), from
    the coordinates of Figma node 1182:45214 (_tmp/2026-11-29-plan73/atlas-measures.md), on the sheet's 1280 by 467. The
@@ -37,8 +37,8 @@ export default function DevConstruction() {
             {[[1227, 14, 2, 14], [2, 14, 2, 454], [2, 454, 1227, 454], [1227, 454, 1227, 14]].map(([a, b, c, d]) => <FrameLine key={`${a},${b},${c}`} x1={a} y1={b} x2={c} y2={d} />)}
             {ROWS.map((y) => <FrameLine key={y} x1={2} y1={y} x2={1227} y2={y} />)}
             {COLS.map((x) => <FrameLine key={x} x1={x} y1={14} x2={x} y2={454} />)}
-            {GUIDES.map((y) => <Guide key={y} x1={62} y1={y} x2={382} y2={y} />)}
-            <Guide x1={222} y1={74} x2={222} y2={394} />
+            {GUIDES.map((y) => <FrameLine guide key={y} x1={62} y1={y} x2={382} y2={y} />)}
+            <FrameLine guide x1={222} y1={74} x2={222} y2={394} />
             <Form d={MARK} transform={TRACED} data-form="mark" />
             <Form d={WORDMARK} transform={TRACED} data-form="wordmark" />
             {ANCHORS.map(([x, y]) => <Anchor key={x + ',' + y} x={x} y={y} />)}

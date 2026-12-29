@@ -6,6 +6,3 @@ import { createContext, useContext } from 'react'
  * choice (`data-theme-variant` on <html>); the style never writes it. */
 export const VariantContext = createContext(null)
 export const useVariant = () => useContext(VariantContext)
-
-/* the Style row's choices; the app setting `style` holds the value ('default' when unset) */
-export const STYLE_OPTIONS = [{ value: 'default', label: 'Default' }, { value: 'kolbox', label: 'Kolbox' }]

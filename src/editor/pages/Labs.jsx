@@ -30,13 +30,14 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
 import LabsStartPicker from '../app/LabsStartPicker.jsx'
 import { useLabsAddress } from '../app/labsAddress.js'
-import { Button, EditorShell, LabeledControl, LabeledControlSection, Menu, OriginPicker, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, EditorShell, LabeledControl, LabeledControlSection, Menu, OriginPicker, TabsRow, useMobile } from '@kolkrabbi/kol-component'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { ASPECTS } from '../shell/aspects.js'
 import { loopById, resolveCameraKeys, useAppSettings } from '../labs/engine.js'
 import PhoneRail from '../phone/PhoneRail.jsx'
-import { PhoneCatalog, PlayLoop, UndoRedo, PhoneTabs, PhoneTop, PLACES, RollTap, Tap } from '../phone/PhoneParts.jsx'
-import { onRolls, openRolls, ROLLS_TAB, setRest, takeRolls, usePhone } from '../phone/phone.js'
+import { PhoneButton, PhoneCatalog, PhoneTopBar } from '@kolkrabbi/kol-shell'
+import { PhoneHead, PhoneTabs, PLACES, PlayLoop, RollTap, UndoRedo } from '../phone/PhoneParts.jsx'
+import { onRolls, openRolls, ROLLS_TAB, setRest, takeRolls } from '../phone/phone.js'
 
 /* Labs (plan 4.1): the Shell with Labs lit; LeftRail labs is the lab picker, RightRail labs the open lab's title, tabs
    and settings; the canvas is the engine's output. State, catalog and every write are the package's own, through
@@ -136,7 +137,8 @@ function Screen() {
      door; the media landing opens the picker again on that door */
   /* his ruling 2026-11-18: "this is only a quick select for mobile, not a standard labs greeting". The picker shows on a
      phone only; on a desktop an empty stage opens Flow, as kolbox did before, and the left rail is the picker */
-  const phone = usePhone()
+  const phone = useMobile()
+  const topRef = useRef(null)
   /* From a picture, the catalog's first row (plan 104 4.1): on a desk its tiles take the right rail until one is picked, or
      another row is; on a phone they are a page of the catalog */
   const [fromPicture, setFromPicture] = useState(false)
@@ -273,24 +275,25 @@ function Screen() {
     </>
   )
   if (phone) {
-    /* THE PHONE (plan 102 3.1): the stage is the screen; the top bar names the piece; one rail holds the rest. The start
-       picker is the rail's catalog: open while the stage is empty, or from the name */
+    /* MOBILE (plan 102 3.1): the stage is the screen; the top bar names the piece; one rail holds the rest. The start
+       picker is the rail's catalog: open while the stage is empty, or from the name. With nothing chosen the bar names
+       Labs beside the way back to Home, and no picture, transport, undo, Export or Done is drawn (review 2026-12-29 P41) */
     const step = (dir) => { const pt = layer && stepPreset(layer, dir); if (pt) updateLayer(layer.id, pt) }
     return (
       <>
-        <LabsStage phone grid={nineView} />
-        <PhoneTop title={presetLabel ?? railTitle(layer)} sub={presetLabel ? railTitle(layer) : null} onName={() => setPicker(true)}
-          onStep={layer ? step : null} onExport={layer ? labsAction('export') : null}
+        {layer ? <LabsStage phone grid={nineView} /> : <div className="fixed inset-0 bg-surface-primary" data-stage />}
+        <PhoneTopBar ref={topRef} onBack={layer ? undefined : () => { window.location.hash = '#/home' }} title={layer ? (presetLabel ?? railTitle(layer)) : 'Labs'} sub={presetLabel ? railTitle(layer) : null} onName={layer ? () => setPicker((o) => !o) : undefined} nameLabel={layer ? 'Choose a piece' : undefined}
+          onStep={layer ? step : null} prevLabel="Previous preset" nextLabel="Next preset" primary={layer ? { label: 'Export', onPress: labsAction('export') } : null}
           more={[
-            [{ label: 'Preview', run: labsAction('preview') }, { label: 'Save', run: labsAction('save') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }],
+            ...(layer ? [[{ label: 'Preview', run: labsAction('preview') }, { label: 'Save', run: labsAction('save') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }]] : []),
             PLACES.filter((x) => x.label !== 'Labs' && (x.label !== 'Randomiser' || tabs?.includes(ROLLS))),
           ]} />
-        <PhoneRail screen="labs"
-          head={<LabsPhoneHead layer={layer} />}
+        <PhoneRail screen="labs" top={topRef}
+          head={layer && <LabsPhoneHead layer={layer} />}
           tabs={layer && <PhoneTabs tabs={tabs} value={current} onChange={setTab} />}
-          onCloseCatalog={() => setPicker(false)}
+          onCloseCatalog={layer ? () => setPicker(false) : undefined}
           catalog={picker && !needsSource && (
-            <PhoneCatalog rows={pickerRows} onPicked={() => setPicker(false)} onClose={() => setPicker(false)} />
+            <PhoneCatalog title="Choose a piece" rows={pickerRows} onPicked={() => setPicker(false)} onClose={layer ? () => setPicker(false) : undefined} />
           )}>
           {body}
         </PhoneRail>
@@ -366,12 +369,12 @@ function LabsPhoneHead({ layer }) {
   const loop = layer?.type === 'loop' || layer?.type === 'misc' ? loopById(layer.loopId) : null
   const grabbable = !!loop && (loop.orbit || !!resolveCameraKeys(loop) || (loop.params ?? []).some((p) => p.key === 'orbit'))
   return (
-    <>
+    <PhoneHead>
       <PlayLoop />
       <UndoRedo />
-      {grabbable && <Tap icon="hand" label="Grab" lit={grab} onClick={() => { setAppSetting('grab', !getAppSettings().grab); if (!grab) setRest('labs', 'min') }} />}
+      {grabbable && <PhoneButton icon="hand" label="Grab" pressed={grab} onClick={() => { setAppSetting('grab', !getAppSettings().grab); if (!grab) setRest('labs', 'min') }} />}
       <span className="flex-1" />
       <RollTap />
-    </>
+    </PhoneHead>
   )
 }

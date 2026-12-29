@@ -6,7 +6,8 @@ import { fileAddress } from './openFile.js'
 const want = {
   editor: ['#/editor', 'x'], labs: ['#/labs', 'x'], /* a randomiser or morph file opens in Labs (plan 115 2.3: one Labs kind) */
   randomiser: ['#/labs', 'x'], morph: ['#/labs', 'x'],
-  monitor: ['#/monitor/x', null], write: ['#/write/x', null], type: ['#/type/x', null], tune: ['#/tune/x', null], deck: ['#/deck/x', null],
+  /* a patch opens in Monitor: its address here is Home's Patches (review 2026-12-29 P6) */
+  monitor: ['#/home?place=patches', null], write: ['#/write/x', null], type: ['#/type/x', null], tune: ['#/tune/x', null], deck: ['#/deck/x', null],
 }
 let ok = 0
 for (const [mode, [hash, open]] of Object.entries(want)) {

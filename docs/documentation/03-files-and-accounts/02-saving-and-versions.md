@@ -2,9 +2,9 @@
 title: Saving and versions
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
-description: How each screen saves, with the code's own timings (the Editor's draft at 500 ms, autosave at 3,000 ms, Write, Type and the Tuner at 1,000 ms), how versions are kept (one every 5 minutes, 30 a file), and every restore prompt.
+description: How each screen saves, with the code's own timings (the Editor's draft at 500 ms, autosave at 3,000 ms, Write and Type at 1,000 ms), how versions are kept (one every 5 minutes, 30 a file), and every restore prompt.
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -20,7 +20,7 @@ related:
   - "[[04-the-account|the account]]"
   - "[[06-storage-map|the storage map]]"
   - "[[../04-editor/INDEX|the Editor]]"
-  - "[[../12-monitor/04-patches-as-files|Monitor patches as files]]"
+  - "[[../12-patches/01-patches|Monitor patches as files]]"
 covers:
   - the Editor's draft and how it is read back
   - autosave per screen
@@ -37,7 +37,6 @@ sources:
   - src/editor/shell/windows/WindowSaveAs.jsx
   - src/editor/EditorErrorBoundary.jsx
   - src/editor/labs/useLabsBoot.js
-  - src/monitor/rack/PatchAutosave.jsx
   - node_modules/@kolkrabbi/kol-folio/src/Writer.jsx
   - src/writer/fxrClient.js
   - src/typelab/TypeScreen.jsx
@@ -59,10 +58,9 @@ Two different things keep your work, and they do not touch each other. The **dra
 | Labs (`#/labs`) | same 500 ms | None | None | Save, Save as |
 | Morph (`#/morph`) | None | None | None | The rail's Save… (names the morph first), then Save |
 | Randomiser (`#/randomiser`) | None | None | None | Save as, which writes a Labs file |
-| Monitor (`#/monitor/<id>`) | None | 3,000 ms after the last rack change, saved patches only | Yes, window File › Version history… | Save, autosave |
 | Write (`#/write/<id>`) | None | 1,000 ms after the last keystroke; a new document is made on its first save | Recorded on each save, no window | Autosave |
 | Type (`#/type/<id>`) | None | 1,000 ms after the last change; ⌘S writes at once | Recorded on each save, no window | Autosave, ⌘S |
-| Tuner (`#/tune/<id>`, retired) | None | Converts to an LYR file, which saves as the Editor does; the file as it was is kept as a version | Recorded before converting; restoring one converts it | [[../15-tuner/08-files\|files]] |
+| An old tune file (`#/tune/<id>`) | None | Converts to an LYR file, which saves as the Editor does; the file as it was is kept as a version | Recorded before converting; restoring one converts it | [[../15-tuner/08-files\|files]] |
 
 Morph, the Randomiser, the Output tab and a file opened on a phone write no draft.
 
@@ -125,7 +123,7 @@ The Editor runs autosave. When a file has been saved once and the document diffe
 
 The "Saved" toast stays for ⌘S only: autosave writes quietly. A document that was never saved stays a draft until you name it; autosave never invents a file.
 
-Write, Type and the Tuner do the same job themselves and keep a "saved" time on screen; each keeps the stored copy as a version before it writes. Monitor does so on the rack's one changed signal, and writes only when the patch differs from the stored one.
+Write and Type do the same job themselves and keep a "saved" time on screen; each keeps the stored copy as a version before it writes. A patch gets no new versions in fxr; the ones it has are kept and go with it in Download for Monitor.
 
 ## Versions
 
@@ -143,7 +141,7 @@ A version holds when that state was saved, when it was kept, and the whole file 
 
 ### The window
 
-File › Version history… opens a window titled Version history. It is enabled for a saved file, in the Editor and in Monitor. Each row has the cover, the file's name, how long ago (just now, N min ago, N h ago, then a date) and a **Restore** button. Restore puts that version back on the canvas, or on the rack, and closes the window; it asks for no confirmation. The Editor's autosave then writes the restored state as a new save.
+File › Version history… opens a window titled Version history. It is enabled for a saved file, in the Editor. Each row has the cover, the file's name, how long ago (just now, N min ago, N h ago, then a date) and a **Restore** button. Restore puts that version back on the canvas and closes the window; it asks for no confirmation. The Editor's autosave then writes the restored state as a new save.
 
 | State | The window says |
 |---|---|
@@ -151,7 +149,7 @@ File › Version history… opens a window titled Version history. It is enabled
 | No rows | "No earlier versions yet. One is kept every few minutes while you edit." |
 
 
-Type and the Tuner open the same window from File, Version history…; Restore puts the version back and the next save writes it. Write records versions but has no menu row for the window today.
+Type opens the same window from File, Version history…; Restore puts the version back and the next save writes it. Write records versions but has no menu row for the window today.
 
 ## Build notes
 
@@ -189,7 +187,7 @@ Save as is `WindowSaveAs.jsx`. The keep choice is stored through `places.js`, `k
 
 ### Autosave, in code
 
-`AutosaveHost` is mounted on the Editor (`pages/Editor.jsx` line 424). The quiet write is the `isQuietSave` flag. Write, Type and the Tuner keep their "saved" time in `Writer.jsx`, `TypeScreen.jsx` and `TunerScreen.jsx`; each calls `recordVersion` on the stored copy before it writes, through `writer/fxrClient.js`, `typelab/typeFiles.js` and `tune/tunerFiles.js`. Monitor does the same in `PatchAutosave.jsx`.
+`AutosaveHost` is mounted on the Editor (`pages/Editor.jsx` line 424). The quiet write is the `isQuietSave` flag. Write and Type keep their "saved" time in `Writer.jsx` and `TypeScreen.jsx`; each calls `recordVersion` on the stored copy before it writes, through `writer/fxrClient.js`, `typelab/typeFiles.js` and `tune/tunerFiles.js`.
 
 ### Versions, in code
 
@@ -205,7 +203,7 @@ Save as is `WindowSaveAs.jsx`. The keep choice is stored through `places.js`, `k
 
 A version row is `{ id, fileId, at, recordedAt, item }`: `at` is when that state was saved, `recordedAt` when it was kept, `item` the whole file as it was.
 
-The window is enabled in `MenuBar.jsx` line 234 and `PatchAutosave.jsx` line 55. Type and the Tuner open it from `TypeScreen.jsx` and `TunerScreen.jsx`; `openVersions` is called from `MenuBar.jsx`, `PatchAutosave.jsx`, `TypeScreen.jsx` and `TunerScreen.jsx`.
+The window is enabled in `MenuBar.jsx` line 234. Type opens it from `TypeScreen.jsx`; `openVersions` is called from `MenuBar.jsx` and `TypeScreen.jsx`.
 
 ### Code map
 
@@ -219,5 +217,4 @@ The window is enabled in `MenuBar.jsx` line 234 and `PatchAutosave.jsx` line 55.
 | `src/editor/shell/windows/WindowSaveAs.jsx` | The Save as window |
 | `src/editor/app/draft.js` | `hasDraft`, `firstVisit` |
 | `src/editor/lib/clipStore.js` | Video clips in IndexedDB |
-| `src/monitor/rack/PatchAutosave.jsx` | Monitor's autosave and versions |
 | `node_modules/@kolkrabbi/kol-folio/src/Writer.jsx`, `src/typelab/TypeScreen.jsx` | Their own autosave timers |

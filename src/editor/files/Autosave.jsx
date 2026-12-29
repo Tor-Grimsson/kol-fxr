@@ -60,7 +60,7 @@ const ago = (t) => {
   return new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 
-/* the window, for any screen: `onRestore(version)` puts that version back (the editor on its canvas, Monitor on its rack,
+/* the window, for any screen: `onRestore(version)` puts that version back (the editor on its canvas,
    plan 61 4.1) */
 export function VersionsHost({ fileId, onRestore }) {
   const [open, setOpen] = useState(false)

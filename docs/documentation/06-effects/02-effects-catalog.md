@@ -2,7 +2,7 @@
 title: Effects catalog
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-12-21
 description: Every shader effect, 77 in 13 categories, one row each with what it does, its tier and every menu or window path that reaches it (Editor, Live Filters, Labs, Randomiser, FX), plus FX's own presets, the Preset setting and the Live Filters menu.
 tags:
@@ -52,7 +52,6 @@ A layer that cannot host a GL engine sees 71, the 6 engines left out ([[01-filte
 | Randomiser | Live panel, **Effects** tab, **Add effect**, then a category | The same categories as the Editor; engines only on a layer that hosts one ([[../05-generative/08-randomiser|Randomiser]]) |
 | FX | Right rail, the tabs **Dither**, **ASCII**, **Halftone**, **Glitch**, **Art**, **More**; Post Process stacks any of them | The tabs hold 25 of them; More holds every other Editor Shader effect, the 6 GL engines included ([[../21-fx/01-the-screen|The FX screen]]) |
 | FX, Place | FX **File** menu, **Place** | Puts the FX source and stack in as one layer of the last open Editor file, its effects as that layer's Shader effects. With no Editor file open it reads **Place in a new design** |
-| Monitor | none | Its modules are patch modules, not the filter catalog |
 | Type | none | Its Effects are Tune and Ink, not shader effects ([[../14-type/01-the-screen|Type]]) |
 
 The table's order is the Editor menu's. A filter appears once, under the first category that names it, so `fx-rgb`, `fx-posterize` and `fx-threshold`, which Post-processing also names, are listed under Color adjustments, Artistic effects and Utility.

@@ -83,8 +83,13 @@ export function addressOf(s, key) {
 
 /* ---- the store ---- */
 
+/* a patch's tab goes, its file stays: Monitor is an app of its own (review 2026-12-29 P6) */
+const gone = (t) => t.path?.startsWith('/monitor/')
 const read = () => {
-  try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY)) } } catch { return { ...EMPTY } }
+  try {
+    const s = { ...EMPTY, ...JSON.parse(sessionStorage.getItem(KEY)) }
+    return { ...s, tabs: s.tabs.filter((t) => !gone(t)), closed: s.closed.filter((t) => !gone(t)), active: s.tabs.some((t) => gone(t) && t.id === s.active) ? HOME : s.active }
+  } catch { return { ...EMPTY } }
 }
 let state = typeof window === 'undefined' ? { ...EMPTY } : read()
 const subs = new Set()

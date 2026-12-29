@@ -5,7 +5,7 @@ import { toAvatar } from './avatar.js'
 
 /* PROFILE (plan 56, 2026-11-27): Settings' first section while signed in (then Invites). The rows are KOL's
    SettingsAccount (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.16); the account is fxr's (PATCH /api/me, the invites).
-   Signed out, nothing is drawn. `touch`: the phone's rows (mobile/screens/ScreenSettings.jsx). */
+   Signed out, nothing is drawn. `touch`: mobile's rows. */
 export default function Profile({ touch = false }) {
   const account = useAccount()
   const [requests, setRequests] = useState([])

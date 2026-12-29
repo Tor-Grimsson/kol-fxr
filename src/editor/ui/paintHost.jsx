@@ -17,7 +17,7 @@ import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
 import { clipKey, saveClip } from '../lib/clipStore'
 import { proxied } from '../library/mediaLibrary.js'
 
-/* The paint picker's wiring: KOL's `PopoverPaint` draws it (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.2), this hands
+/* The paint picker's wiring: KOL's `PickerFill` draws it (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.2), this hands
    it fxr's paint. WHERE THE PAINT GOES (plan 60 W1): `slot` names it on the layer (compose/paintSlot.js: the fill, the
    stroke, a fill or stroke row); `layers` writes every selected layer at once; `paint` with `onPaint(next)` holds a
    paint that is not a layer's (the page's). Solid is the caller's (`color`, `opacity`, `onChange`); every other kind

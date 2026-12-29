@@ -575,3 +575,7 @@ last two to **kol-mirror** and **kol-monitor** (`~/dev/projects/<repo>/lobby/IND
 | 2026-12-21 | 🟢 **`BrowseControlsViewIcons` returned from kol-ds-ui**: closed on kol-shell 0.177.1; owed here: bump and look |
 | 2026-12-21 | 🔵 **`BrowseControlsViewIcons` filed to kol-ds-ui**: kol-shell 0.177.0's view switch lost the icons look |
 | 2026-12-21 | 🔵 **`FigmaLibraryForFxrScreens` filed to kol-ds-ui**: the Figma library parts and variants fxr's screens need (34 parts, 22 variants), plan 117 |
+| 2026-12-25 | 🔵 **`AppFloatNavToPhoneNav` filed from kol-ds-ui**: AppFloatNav, MenuFloat and MenuFloatRows are gone from KOL; two files here move to PhoneNav and MenuList |
+| 2026-12-25 | 🔵 **`CatalogPageBrowserToCatalogFrame` filed from kol-ds-ui**: CatalogPage loses `browser`; Home and Library here move to CatalogFrame |
+| 2026-12-26 | 🔵 **`KnobSeamDefaultSize` filed from kol-monitor**: the knob seam's default size name is one step too big since kol-hardware 0.15 |
+| 2026-12-29 | ⚫ **`AppFloatNavToPhoneNav`, `CatalogPageBrowserToCatalogFrame` and `KnobSeamDefaultSize` trashed on his word**: nothing left to build; the files are in `_local/trash/lobby-tickets-2026-12-29/` |

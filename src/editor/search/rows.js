@@ -7,7 +7,7 @@
    Round 4, 14.1, the real hub's search (kol-shell AppHub's ⌘K) on top of it: FILES (the library's saved files),
    PAGES (every page the app has, the rail as drawn) and SHORTCUTS (the screen's keymap, each section a fold that starts
    open), in that order and before float's Recent, Tools and Actions. Typed, a row matches on its label as the real
-   one's do, and the groups keep that order, so "grid" lights Show/hide grid before any Grid preset. */
+   one's do, and the groups keep that order, so "grid" lights Show / hide grid before any Grid preset. */
 import { createIndex, search } from '@kolkrabbi/kol-search'
 
 export const TABS = [{ value: 'all', label: 'Overview' }, { value: 'actions', label: 'Actions' }, { value: 'tools', label: 'Tools' }, { value: 'pages', label: 'Pages' }]

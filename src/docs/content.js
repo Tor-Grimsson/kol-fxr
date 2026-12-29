@@ -12,8 +12,8 @@ const RAW = import.meta.glob('/docs/documentation/**/*.md', { eager: true, query
 /* the docs' pictures (each section's _assets), by file name, for `![[file|caption]]` */
 export const PICTURES = Object.fromEntries(Object.entries(import.meta.glob('/docs/documentation/**/_assets/*.{png,jpg,jpeg,webp,gif,svg}', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [k.split('/').pop(), v]))
 
-/* the sections of the top rail and the left rail, by feature (his word 2026-12-03: "not by feature? editor, writer,
- * typelab, labs, randomiser, morph etc?"): the switcher's screens, the File screen's parts, and what every screen shares.
+/* the sections of the left rail and the front page, by feature (his word 2026-12-03: "not by feature? editor, writer,
+ * typelab, labs, randomiser, morph etc?"): the switcher's screens, the Editor's parts, and what every screen shares.
  * A group is [slug, title, icon (kol-icons), docs]; a doc is its path under docs/documentation without .md, a path
  * ending in "/" is the whole folder. The doc files stay in their folders; only the rail groups them */
 export const SECTIONS = [
@@ -24,13 +24,13 @@ export const SECTIONS = [
     ['labs', 'Labs', 'magic-wand', ['05-generative/07-labs']],
     ['morph', 'Morph', 'blend', ['05-generative/09-morph']],
     ['randomiser', 'Randomiser', 'sparkles', ['05-generative/08-randomiser', '05-generative/03-scoped-randomise']],
-    ['monitor', 'Monitor', 'monitor', ['12-monitor/']],
+    ['patches', 'Patches', 'rack-h', ['12-patches/']],
     ['write', 'Write', 'notebook-pen', ['13-write/']],
     ['type', 'Type', 'type', ['14-type/']],
-    ['tuner', 'Tuner', 'equalizer-line-knobs', ['15-tuner/']],
+    ['tuner', 'Generate, Tune', 'equalizer-line-knobs', ['15-tuner/']],
     ['deck', 'Deck', 'presentation', ['19-decks/']],
   ]],
-  ['File', [
+  ['Editor', [
     ['editor', 'Editor', 'layers', ['04-editor/']],
     ['generative', 'Generative', 'generator-wave', ['05-generative/INDEX', '05-generative/01-loops-and-families', '05-generative/02-engines-and-schema', '05-generative/04-motion-and-look-presets', '05-generative/05-hierarchy', '05-generative/06-generate-styles']],
     ['effects', 'Effects', 'paint-image', ['06-effects/']],
@@ -74,14 +74,16 @@ export const GROUPS = SECTIONS.flatMap(([section, gs]) => gs.map(([slug, title, 
 })).filter((g) => g.pages.length)
 export const RAIL = GROUPS.flatMap((g) => g.pages)
 /* a doc's ```feature fence (plan 88 4.1, Names and icons): a screen by its address in the app's list of screens (SPACES,
- * the strip's own list), or a part of the File screen by its rail group here; name, icon and address read from there */
+ * the strip's own list), or a part of the Editor by its rail group here; name, icon and address read from there */
 export function featureOf(id) {
   const s = SPACES.find((x) => x.value === id)
   if (s) return { label: s.label, icon: s.icon, address: `#${s.value}` }
-  const g = GROUPS.find((x) => x.slug === id && x.section === 'File')
+  const g = GROUPS.find((x) => x.slug === id && x.section === 'Editor')
   return g ? { label: g.title, icon: g.icon, address: '#/editor' } : null
 }
 export const pageAt = (path) => ALL.find((p) => p.route === path.replace(/\/$/, ''))
+/* Monitor left fxr (review 2026-12-29 P6): its docs' addresses open the page on patches */
+export const movedTo = (path) => (/^\/docs\/monitor(\/|$)/.test(path) ? '/docs/patches' : null)
 export const groupOf = (page) => GROUPS.find((g) => g.pages.includes(page))
 
 /* a link in a doc: a wikilink (`target.md#anchor`, from kol-markdown) or a markdown link to a .md file, relative to the
@@ -106,15 +108,4 @@ export function sourceOf(page) {
     .replace(/!\[\[([^\]|\\]+)\\?(?:\|([^\]]*))?\]\]/g, (_, f, cap) => { const file = f.trim().split('/').pop(); return `![${cap || ''}](${PICTURES[file] || ''})` })
     .replace(WIKI, (_, t, text) => { const [p, h] = t.trim().split('#'); return link(`${/\.\w+$/.test(p) ? p : `${p}.md`}${h ? `#${h}` : ''}`, text || p.split('/').pop()) })
     .replace(/(?<!!)\[([^\]]+)\]\(([^)\s]+\.md(?:#[^)\s]*)?)\)/g, (_, text, url) => link(url, text))
-}
-/* the right rail: the source's h1 to h3 outside its fences, each id as MarkdownBody makes it (`headingId`) */
-export function headsOf(source, headingId) {
-  let fence = false
-  return source.split('\n').flatMap((l) => {
-    if (/^\s*(```|~~~)/.test(l)) fence = !fence
-    const h = !fence && /^(#{1,3})\s+(.*)$/.exec(l.trim())
-    if (!h) return []
-    const label = h[2].replace(/`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__|\*/g, '')
-    return [{ id: headingId(label), label, level: Math.max(2, h[1].length) }]
-  })
 }

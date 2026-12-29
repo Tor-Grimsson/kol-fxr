@@ -3,8 +3,12 @@
    it only under the kolbox style, beside dist/design-editor.css. */
 @import "tailwindcss";
 @import "./editor/kolbox.css";
-/* Monitor's class packs (plan 57): see the file */
-@import "./monitor/monitor.css";
+/* the class packs kolbox's sheet leaves out; they draw nothing until a class is used */
+@import "@kolkrabbi/kol-theme/kol-type-ramp.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-type-mono-classes.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-utilities.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-components-controls.css" layer(components);
+@import "@kolkrabbi/kol-theme/kol-animation.css" layer(components);
 /* Tailwind never scans node_modules: the KOL parts kol-folio's writer draws that fxr's sheet does not already source
    (they stood in writer/writer.css, retired with fxr's copy of the writer, plan-2026-12-09-fxr-forks-home 2.2b) */
 @source "../node_modules/@kolkrabbi/kol-component/src/molecules/CodeBlock.jsx";

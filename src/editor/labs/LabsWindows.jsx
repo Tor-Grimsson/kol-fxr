@@ -15,7 +15,7 @@ import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
    cells (Labs) and the real keys: ⌘, Settings and ⌘O Home (app/SettingsHost.jsx), S Shortcuts, ⌘S and ⇧⌘S Save and
    Save as (Windows' SaveAsHost; plan 56 2.3 retired the old Files window these opened). The mounted chrome is 'labs' for
    the engine, as the real LabsView sets it (Morph is labs on /morph).
-   files: false on Morph, where ⌘S is bound here too (SaveAsHost takes it first).
+   files: false on Morph, where ⌘S is bound here too (SaveAsHost takes it first); its sheet lists Morph's own keys.
    Media: the media picker; its pick is the stage's photo layer, the real Labs' rule for a pick from the Media library
    (LabsBody's consumeMediaPicks: setOnly('photo')). */
 export default function LabsWindows({ files = true }) {
@@ -62,7 +62,7 @@ export default function LabsWindows({ files = true }) {
 
   return (
     <>
-      <Windows open={win} onClose={() => setWin(null)} view="labs" />
+      <Windows open={win} onClose={() => setWin(null)} view={files ? 'labs' : 'morph'} />
     </>
   )
 }

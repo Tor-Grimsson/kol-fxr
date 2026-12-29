@@ -2,7 +2,7 @@
 title: The Type screen
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 description: "The Type screen part by part: the tabs, the Font tab, the edit view and its info boxes, the left bar in its two states, the right rail's sections by depth and tab, the letter's layers, Transformations and Stroke, the Font window, the zoom menu with Construction, and holding Space."
 tags:
   - project/kol-fxr
@@ -53,7 +53,7 @@ Type is one canvas with a left rail, a right rail and a dock, on the frame every
 
 | Part | What it holds | Opens or closes with |
 |---|---|---|
-| Left rail, header | The project's name as a split button with the project menu, the file's place under it as the Editor's (its folder, else "Drafts" or "Not saved"), the rail's hide button | `[` |
+| Left rail, header | The project's name as a split button: press the name to edit it (Enter saves, Escape cancels), press the chevron for the project menu; the file's place under it as the Editor's (its folder, else "Drafts" or "Not saved"), the rail's hide button | `[` |
 | Tabs | The Editor's document tabs across the top of the canvas, each with its icon: Font, then Proof (its cross puts it away, View, Proof brings it back), then one edit tab per string, each titled by its string. The plus opens an empty edit tab; a tab's cross closes it and the tab before it is selected; a tab dragged before another moves there. Kept in the file with the selected tab | a press on a tab |
 | Left rail, in an edit tab | Two sections as the Editor's Pages and Layers, their boundary dragged: Glyphs (titled by the Font tab's pick, else Glyphs) with find and the grid or list choice at its head, every glyph in four columns drawn large with its name under it (the live one a filled block); find opens a field at its top, Escape closes it. Under it the letter's Layers. A press puts the glyph in the string at the caret (at the end with no caret) and makes it live; the view does not change | |
 | Left rail, in the Font tab | Search, All, then Categories (Letter, Figures, Separator, Punctuation, Symbol, Mark, Other), Languages (real scripts only: a figure, a mark or a sign has no language) and Filters (Drawn, Empty, Stroke, Outline), each row with its icon and count; a press narrows the grid. Under them the selected glyph: its name, L, R and W (typed, they are that glyph's own), its Unicode value and a colour label, one of Glyphs' 12 in Glyphs' order. Their boundary drags; the height is kept across reloads | |
@@ -127,7 +127,7 @@ Each letter keeps versions of itself, as Glyphs keeps layers. A letter starts wi
 | Rename | Double-click the layer's name |
 | Remove | The minus in the foot, no confirm: `⌘Z` brings it back. Off with one layer |
 
-A layer holds everything the letter carries of its own: its centre-line edits, its knots' nibs, its drawn outline and its own numbers. The rows are the File screen's layer rows (KOL's `TreeRow`), the active one a neutral fill.
+A layer holds everything the letter carries of its own: its centre-line edits, its knots' nibs, its drawn outline and its own numbers. The rows are the Editor's layer rows (KOL's `TreeRow`), the active one a neutral fill.
 
 ### Transformations
 
@@ -208,7 +208,7 @@ Every guide and control the canvas draws is one of the six construction marks (s
 | Construction rows | In the zoom menu: 100%, 50%, 25% or off, default 100%. They set the opacity of every mark except the letters' fill |
 | Hold Space | In Design, the canvas shows the letters alone, filled, until the key is let go, or the window loses focus. The ruler stays |
 
-Space does nothing while a pointer is down (a drag goes on as it was), while the Tuner mode is open, while a menu is open, or while the Text tool is typing (there it types a space). In Animate, Space plays and pauses instead.
+Space does nothing while a pointer is down (a drag goes on as it was), while Tune is open, while a menu is open, or while the Text tool is typing (there it types a space). In Animate, Space plays and pauses instead.
 
 ![[type-letter-space-held.png]]
 *Space held inside the letter h with the Ink tool: the skeleton, knots and frame lines are hidden and the letter is filled.*
@@ -231,7 +231,7 @@ The Construction value is stored with the canvas layers in `kol-typelab-layers`,
 | `src/typelab/analyse.js`, `marks.js`, `figures.js`, `accents.js` | The design read off the font, and the estimates built on it (from the old kol-foundry type lab) |
 | `src/typelab/letterTools.js` | The Transformations, Align, Stroke, Knife, Lasso, Pencil and Measurement maths |
 | `src/typelab/letterView.js` | The origin and the hidden ink, shared by the panel and the canvas |
-| `src/typelab/canvas/Canvas.jsx`, `Cards.jsx` | The string's old canvas and its card: drawn only on /dev/type now, never in Type |
+| `src/typelab/canvas/Canvas.jsx`, `Cards.jsx` | The string's old canvas and its card: drawn nowhere since /dev/type was retired |
 | `src/typelab/LeftBar.jsx` | The left bar in its two states: KOL's `EditBar` (the Glyphs section, Layers under it) and `FontBar` |
 | `src/typelab/views/FontView.jsx` | The Font tab's grid and its foot |
 | `src/typelab/views/InfoBoxes.jsx` | The edit view's two info boxes |

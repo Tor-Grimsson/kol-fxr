@@ -2,7 +2,7 @@
 title: Formats
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 verified: 2026-11-29
 description: What each export format holds: PNG, JPG, SVG, PDF and Video, with what stays vector, what is baked to pixels, what happens to motion and where alpha survives; in the Mac app Video also writes a PNG sequence, ProRes 4444 or H.264 to a folder.
 tags:
@@ -123,9 +123,9 @@ Video has a Codec row: PNG sequence, ProRes 4444, H.264 and WebM. WebM is the br
 | H.264 | `<name>.mp4`, even width and height | No: clear areas come out black | Yes |
 | WebM | `<name>.webm`, downloaded | No: the fill is always painted | No |
 
-## An animation from Type or the Tuner
+## An animation from Type or Generate
 
-Type's animation and the Tuner's moving form have a window of their own: MP4 or GIF, four sizes, two colourings, 24, 25 or 30 frames a second. Their drawing is a function of its time, so each frame is drawn at its own moment and nothing on the screen moves.
+Type's animation and Generate's moving form have a window of their own: MP4 or GIF, four sizes, two colourings, 24, 25 or 30 frames a second. Their drawing is a function of its time, so each frame is drawn at its own moment and nothing on the screen moves.
 
 | Format | Writes | Colours | Measured, 4 s at 30 |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Type's animation and the Tuner's moving form have a window of their own: MP4 or 
 | File | What it holds |
 |---|---|
 | `src/editor/shell/export/render.js` | `FORMATS`, `STILL_FORMATS`, `RATES`, `regionFile`, `jpgOf`, `pdfOf`, `render`, `webmSink`, `moves`, `inlineMedia` |
-| `src/editor/shell/export/WindowClip.jsx` | The clip's window, shared by Type and the Tuner |
+| `src/editor/shell/export/WindowClip.jsx` | The clip's window, shared by Type and Generate |
 | `src/editor/shell/export/clip.js` | `exportClip`, `clipTime`, `gifSink` |
 | `src/editor/shell/export/gif.js` | `gifWriter`: the GIF format |
 | `src/editor/shell/export/nativeSink.js` | The Mac app's sink: PNG sequence, ProRes 4444, H.264 |

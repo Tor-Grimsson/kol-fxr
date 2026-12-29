@@ -2,7 +2,7 @@
 title: A file
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: What a library file is, its 8 kinds (stored kind, the screen that opens it, what its body holds, where its cover comes from), the four slots of the library, and the examples and samples that are not your files.
 tags:
@@ -22,9 +22,9 @@ related:
   - "[[06-storage-map|the storage map]]"
   - "[[../02-home-and-library/INDEX|Home and the Library]]"
   - "[[../02-home-and-library/04-library|the Library]]"
-  - "[[../12-monitor/04-patches-as-files|Monitor patches as files]]"
+  - "[[../12-patches/01-patches|Monitor patches as files]]"
   - "[[../14-type/08-files-glyphs-and-export|Type files]]"
-  - "[[../15-tuner/08-files|Tuner files]]"
+  - "[[../15-tuner/08-files|tune files]]"
   - "[[../13-write/INDEX|Write]]"
   - "[[../13-write/05-a-document-as-a-file|a Write document]]"
 covers:
@@ -42,7 +42,6 @@ sources:
   - src/editor/home/docCover.js
   - src/editor/compose/useComposeFile.js
   - src/editor/pages/Morph.jsx
-  - src/monitor/hooks/useLibraryStore.js
   - src/writer/fxrClient.js
   - src/typelab/typeFiles.js
   - src/tune/tunerFiles.js
@@ -56,18 +55,18 @@ Home lists the library as places and folders; the Library page lists the example
 
 ## The 8 kinds
 
-All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The five kinds added last each have a doc of their own: [[../12-monitor/04-patches-as-files|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]], [[../15-tuner/08-files|Generate and Tune]] and [[../19-decks/01-a-deck-as-a-file|Decks]]. Two rows after the table were added later: `lyr`, an Editor document with a set size ([[../04-editor/10-lyr-files|LYR files]]), and `rules`, a kept rule set.
+All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file with none is read as an Editor file. The five kinds added last each have a doc of their own: [[../12-patches/01-patches|Monitor]], [[../13-write/05-a-document-as-a-file|Write]], [[../14-type/08-files-glyphs-and-export|Type]], [[../15-tuner/08-files|Generate and Tune]] and [[../19-decks/01-a-deck-as-a-file|Decks]]. Two rows after the table were added later: `lyr`, an Editor document with a set size ([[../04-editor/10-lyr-files|LYR files]]), and `rules`, a kept rule set.
 
 | Kind (`mode`) | Home labels it | Made by | Opens in | Body field | What the body holds | Cover |
 |---|---|---|---|---|---|---|
-| `editor` | Editor | Save or Save as in the File screen; Create, New file | `#/editor` (`?open=<id>`) | `layers`, or `pages` with frames | The document: aspect, canvas size, the frame's place and fill, layers (or pages of layers), the palette, styles, the layer and frame model marks | Raster `thumb` and, when small enough, a vector `coverSvg` |
+| `editor` | Editor | Save or Save as in the Editor; Create, New file | `#/editor` (`?open=<id>`) | `layers`, or `pages` with frames | The document: aspect, canvas size, the frame's place and fill, layers (or pages of layers), the palette, styles, the layer and frame model marks | Raster `thumb` and, when small enough, a vector `coverSvg` |
 | `labs` | Labs | Save in Labs; Create, New motion | `#/labs` (`?open=<id>`) | `layers` | The same document shape, its layers usually a loop or kinetic layer | Raster `thumb` and `coverSvg`, as the Editor |
 | `morph` | Morph | Save in Morph | `#/morph` | `morph` | `{ mode, loopId, steps, curve, cycle, resolution, syncLoop, seconds }` beside the layers | Raster `thumb` and `coverSvg`, as the Editor |
 | `randomiser` | Randomiser | Save in the Randomiser; the shipped Randomiser cards | `#/randomiser` (`?open=<id>`) | `layers` | One loop layer, a record of the pick | Raster `thumb` and `coverSvg`, as the Editor; a shipped card's drawn on demand |
-| `monitor` | Monitor | Save on the rack; Create, New patch; Open file on a Monitor export | `#/monitor/<id>` | `patch` | `{ kind, description, data }`, `data` being the rack's rows and cables | The rack's output frame as `thumb` |
+| `monitor` | Monitor | Open file on a Monitor export; the ones saved while Monitor was in fxr | Home's window: it opens in Monitor | `patch` | `{ kind, description, data }`, `data` being the rack's rows and cables | The rack's output frame as `thumb` |
 | `write` | Write | Create, New document; Write's own autosave; Open file on a `.md`, `.txt` or `.html` | `#/write/<id>` | `write` | `{ ext, source, title, page }`; `page` holds the paper, ink and margins | The document's first lines set as text (up to 4 lines, 110 characters) |
 | `type` | Type | Create, New type project; the Type screen's autosave; Open file on a `.glyphs` file | `#/type/<id>` | `typelab` | The Type lab's project JSON | The text set in its own letters on a white page, 16:9 |
-| `tune` | Tuner | None remain: the library converts each on load, since the Tuner screen retired (Open file on an SVG or an image now makes an `lyr` file). Opening one converts it to `lyr` ([[../15-tuner/08-files\|files]]) | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Tune's file | The form on its board as `coverSvg`, 3:2 |
+| `tune` | an old tune file | None remain: the library converts each on load (Open file on an SVG or an image now makes an `lyr` file). Opening one converts it to `lyr` ([[../15-tuner/08-files\|files]]) | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Tune's file | The form on its board as `coverSvg`, 3:2 |
 | `lyr` | LYR | Create, New LYR, New from Generate, New from Tune; converting a tune file | `#/editor`, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) | `layers` | The Editor document with one frame and a set size, `lyr: { w, h }` | As the Editor's |
 | `rules` | none | The plus beside Yours in Generate ([[../15-tuner/10-generate-from-criteria\|Generate from criteria]]) | none | `rules` | `{ set, criteria }`: a kept rule set; never listed on Home | none |
 | `deck` | Deck | Create, New deck; the Deck screen's autosave | `#/deck/<id>` | `deck` | `{ slides: [{ id, doc }] }`, `doc` a 1920 by 1080 slide | Slide 1 as `coverSvg`, 16:9 |
@@ -76,7 +75,7 @@ Notes on the table:
 
 - **A save is the kind of the screen that made it.** Labs saves `labs`, the Randomiser saves `randomiser`, everything else saves `editor`. A Randomiser file saved before the Randomiser had its own kind stays `labs` and opens in Labs. The Randomiser keeps no draft and autosaves nothing.
 - **Designs and motion are Home's two places over these kinds.** Designs is every kind that is not motion, Monitor, Write, Type or Tune; Motion is `labs`, `morph` and `randomiser`.
-- **Where a file opens.** One door opens every file, and Home and the search modal both use it: Monitor, Write, Type and Tune files open at their own address, and the rest open with `?open=<id>` on the Labs, Randomiser, Morph or Editor address, so each file opens in the screen that made it. A Library example opens in its own screen.
+- **Where a file opens.** One door opens every file, and Home and the search modal both use it: Write, Type and Tune files open at their own address, and the rest open with `?open=<id>` on the Labs, Randomiser, Morph or Editor address, so each file opens in the screen that made it. A patch opens no screen: a window says it opens in Monitor, with the download and a link ([[../12-patches/01-patches|patches]]). A Library example opens in its own screen.
 - **Cover rules.** A file saved from the Editor, Labs or Morph keeps a 240 px raster beside a vector copy when the frame's SVG is 64,000 characters or fewer; over that only a 720 px raster is kept. A file saved before vector covers existed is drawn live from its layers for display and nothing is written back. A file with no cover on open gets one 1,500 ms after it renders.
 
 ## What is on every file
@@ -119,8 +118,8 @@ Three things look like files and are not yours. The account merge and push skip 
 | What | Where it lives | Count | How it becomes yours |
 |---|---|---|---|
 | **Home's examples** | Written into your library once, marked `sample: true`; a flag stops a second seeding | Up to 14 (one that cannot be drawn is left out) | They are real files in your library, listed on Home. The `sample` mark keeps them off the account |
-| **Shipped files** | Built into the app, never written to your library; only your renames and removals are kept | 10 Editor, 10 Morph, 10 Labs and 10 Randomiser; the Library page lists the full Labs and Randomiser pool (654 each), 41 Monitor patches, 5 Type samples and 24 Tuner examples | Open runs them in their screen. Duplicate makes a file of yours and it then syncs |
-| **Type samples and Tuner examples** | Built into the app, never in the library | 5 and 24 | Open runs one in its screen; its first change or Duplicate makes your file |
+| **Shipped files** | Built into the app, never written to your library; only your renames and removals are kept | 10 Editor, 10 Morph, 10 Labs and 10 Randomiser; the Library page lists the full Labs and Randomiser pool (654 each), 5 Type samples and 24 Generate examples | Open runs them in their screen. Duplicate makes a file of yours and it then syncs |
+| **Type samples and Generate examples** | Built into the app, never in the library | 5 and 24 | Open runs one in its screen; its first change or Duplicate makes your file |
 
 **The `sample` mark survives a reload.** Before plan 77 a reload dropped it and the next sign-in sent the examples to the account. Shipped files stay local the same way: they carry a `shipped` mark and their ids start with `ship:`.
 
@@ -138,7 +137,7 @@ The Library page's tab counts total 1,398 cards; they are read in [[../02-home-a
 | Remove | The entry is removed locally and its versions deleted | One delete, a tombstone on the account |
 | Clear a slot, clear all, replace all | Local bulk resets | Nothing |
 
-Write, Monitor, Type and Tuner write the store directly and push the same put.
+Write and Type write the store directly and push the same put.
 
 ## Build notes
 
@@ -158,7 +157,7 @@ The kind is read from `mode`; a file with none is read as an Editor file (`Home.
 | `labs` | `src/editor/compose/useComposeFile.js` (`buildSpec`) |
 | `morph` | `src/editor/pages/Morph.jsx` (the save, `mode: 'morph'`) |
 | `randomiser` | `src/editor/library/shipped.js` (`base(... 'randomiser' ...)`) |
-| `monitor` | `src/monitor/hooks/useLibraryStore.js` (`toFile`) |
+| `monitor` | `src/editor/files/portable.js` (`readPortable`) |
 | `write` | `src/writer/fxrClient.js` (`put`) |
 | `type` | `src/typelab/typeFiles.js` (`fileSpec`, `saveProject`) |
 | `tune` | `src/tune/tunerFiles.js` (`fileSpec`, `saveForm`) |
@@ -167,12 +166,12 @@ The kind is read from `mode`; a file with none is read as an Editor file (`Home.
 
 - `buildSpec` writes `mode` from `currentView()`: `labs` in Labs, `randomiser` in the Randomiser (plan 77 1.2; before, the Randomiser saved as `labs`), `editor` otherwise. The Randomiser mounts with `persistDraft={false}` (`src/editor/pages/Randomiser.jsx`).
 - Designs and Motion are `Home.jsx`, `MOTION` and `KIND`.
-- The one door is `openFile` in `src/editor/files/openFile.js` (plan 77 1.2): `#/monitor/<id>`, `#/write/<id>`, `#/type/<id>`, `#/tune/<id>`, `#/deck/<id>`, and `?open=<id>` on `#/labs`, `#/randomiser`, `#/morph` or `#/editor`. A Library example opens through `src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`.
-- Cover rules: `useComposeFile.js`, `COVER_SVG_MAX`, `THUMB_PX`, `captureCover`. Live covers for old files: `src/editor/home/liveCovers.js`. The delayed cover: `src/editor/library/UrlIntents.jsx`, `COVER_DELAY_MS`. Write's cover is `docCover.js`; Type's is `coverOf`; the Tuner's is `formSvg`.
+- The one door is `openFile` in `src/editor/files/openFile.js` (plan 77 1.2): `#/write/<id>`, `#/type/<id>`, `#/tune/<id>`, `#/deck/<id>`, and `?open=<id>` on `#/labs`, `#/randomiser`, `#/morph` or `#/editor`. A Library example opens through `src/editor/library/files.js`, `openAt` with `SCREEN[chrome]`.
+- Cover rules: `useComposeFile.js`, `COVER_SVG_MAX`, `THUMB_PX`, `captureCover`. Live covers for old files: `src/editor/home/liveCovers.js`. The delayed cover: `src/editor/library/UrlIntents.jsx`, `COVER_DELAY_MS`. Write's cover is `docCover.js`; Type's is `coverOf`; a form's is `formSvg`.
 - The fields come from `validatePreset` and `pickEnvelope` in `LibraryProvider.jsx`; `validatePreset` returns `null` without a `layers` array. `tags` and `note` are kept with the file since plan 77 1.3. Write ids are `w-...`.
 - The palette Save buttons are in KOL's `WindowColorModes` and `ModalColorModes`, on fxr's `color/colorEngine.js`; the Pattern slot is written from `shell/properties/Pattern.jsx`; the File › Library submenu is `MenuBar.jsx`, `SLOTS`.
-- The merge and push skip examples and shipped files through `mergeRemote.js` and `isShippedOp` in `LibraryProvider.jsx`. The seeding flag is `kol.editor.library.samples.v1` (`src/editor/home/samples.js`; the list is `sources()`). Shipped overrides are kept under `kol.editor.library.shipped.v2` (`shipped.js`). `applyDuplicate` drops `shipped`. `validatePreset` carries `sample` (plan 77 1.3) and has `shipped` in its list. `src/editor/library/files.js` builds each Library list. The Type and Tuner samples are `typeFiles.js` `SAMPLE_PROJECTS` and `tunerFiles.js` `SEEDS`.
-- The verbs are the provider's `addItem`, `updateItem`, `renameItem`, `setThumb`, `duplicateItem`, `removeItem`, `clearSlot`, `clearAll`, `replaceAll` (`LibraryProvider.jsx`). Write, Monitor, Type and Tuner write through `saveLibrary` (`writer/fxrClient.js`, `monitor/hooks/useLibraryStore.js`, `typelab/typeFiles.js`, `tune/tunerFiles.js`).
+- The merge and push skip examples and shipped files through `mergeRemote.js` and `isShippedOp` in `LibraryProvider.jsx`. The seeding flag is `kol.editor.library.samples.v1` (`src/editor/home/samples.js`; the list is `sources()`). Shipped overrides are kept under `kol.editor.library.shipped.v2` (`shipped.js`). `applyDuplicate` drops `shipped`. `validatePreset` carries `sample` (plan 77 1.3) and has `shipped` in its list. `src/editor/library/files.js` builds each Library list. The Type and Generate samples are `typeFiles.js` `SAMPLE_PROJECTS` and `tunerFiles.js` `SEEDS`.
+- The verbs are the provider's `addItem`, `updateItem`, `renameItem`, `setThumb`, `duplicateItem`, `removeItem`, `clearSlot`, `clearAll`, `replaceAll` (`LibraryProvider.jsx`). Write and Type write through `saveLibrary` (`writer/fxrClient.js`, `typelab/typeFiles.js`, `tune/tunerFiles.js`).
 
 ### Code map
 
@@ -185,7 +184,6 @@ The kind is read from `mode`; a file with none is read as an Editor file (`Home.
 | `src/editor/home/samples.js` | Home's examples and their one-time seeding |
 | `src/editor/home/liveCovers.js`, `src/editor/home/docCover.js` | Covers drawn at display time |
 | `src/editor/compose/useComposeFile.js` | `buildSpec`, `buildSavedSpec`, `captureCover` |
-| `src/monitor/hooks/useLibraryStore.js` | Monitor patches as files |
 | `src/writer/fxrClient.js` | Documents as files |
 | `src/typelab/typeFiles.js`, `src/tune/tunerFiles.js` | Type projects and tuned forms as files |
 | `src/editor/pages/Home.jsx` | Kind labels, the Designs and Motion split, Create, Open |

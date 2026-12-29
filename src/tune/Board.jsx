@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
+import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 import { grid, keylines, systemDrag } from './engine/index.js'
 import { boardView, isSentence } from './tune.js'
 import { isRuled } from './engine/rules.js'
@@ -201,7 +201,7 @@ export default function Board({ s: given, store, solid = false, onDrag, onDragRe
           {show('unit') && unitsAt.map((u, i) => <UnitBlock key={`u${i}`} {...u} style={mark} />)}
           <Form d={v.d || ''} fillRule={v.fillRule || (modify ? 'evenodd' : 'nonzero')}
             {...(outline ? OUTLINE : {})} />
-          {show('guide') && guides.map((d, i) => <Guide key={`c${i}`} d={d} style={mark} />)}
+          {show('guide') && guides.map((d, i) => <FrameLine guide key={`c${i}`} d={d} style={mark} />)}
           {show('anchor') && seen.map(([x, y], i) => <Anchor key={`a${i}`} x={x} y={y} style={mark} />)}
           {show('dimension') && dimsAt.map((d, i) => <Dimension key={`d${i}`} {...d} style={mark} />)}
           {handleOn && sysHandles.map((h) => (

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useModal } from '@kolkrabbi/kol-component'
 import { currentView } from '../mode'
+import { phoneNow } from '../nav/spaces.js'
 import { useComposeState, resolveColor } from './state'
 import { useGeneratorLibrary } from '../library/LibraryProvider'
 import { buildLayersSvg as buildLayersSvgRaw, downloadComposePng, svgToPngBlob } from './build'
@@ -425,8 +426,8 @@ export function useComposeFile() {
         JSON.stringify({ page: SETTINGS_PAGE, version: SETTINGS_VERSION, spec: buildSpec(currentPresetName) }),
       )
     } catch { /* storage blocked/full — open anyway; output renders its default */ }
-    /* a phone opens it in place, as a screen with a way back (plan 79 3.1): a home-screen app has no tabs to close */
-    if (window.matchMedia('(max-width: 767px)').matches) window.location.assign(`/output?back=${encodeURIComponent(window.location.hash || '#/home')}`)
+    /* mobile opens it in place, as a screen with a way back (plan 79 3.1): a home-screen app has no tabs to close */
+    if (phoneNow()) window.location.assign(`/output?back=${encodeURIComponent(window.location.hash || '#/home')}`)
     else window.open(`${window.location.pathname}?view=output`, '_blank', 'noopener')
   }
 

@@ -2,7 +2,7 @@
 title: Search and shortcuts
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: Cmd+K, the search window every screen shares, what it lists and how it ranks; the shortcuts sheet on S, its sections and counts per screen; the keys the frame itself binds.
 tags:
@@ -40,11 +40,11 @@ Cmd+K (Ctrl+K off a Mac) opens one search window; S opens the shortcuts sheet. B
 
 | What sends it | Where |
 |---|---|
-| the key Cmd or Ctrl + K | Editor, Labs and Morph (bound by the frame); Home, Library, Randomiser, Type and the Tuner (each binds it itself). Never while a field, text area or editable text has the focus |
+| the key Cmd or Ctrl + K | Editor, Labs and Morph (bound by the frame); Home, Library, Randomiser and Type (each binds it itself). Never while a field, text area or editable text has the focus |
 | Actions… in the main menu | every screen; see [[04-wave-mark-menus\|the wave mark's menus]] |
 | Tools › Search… | the Editor's Tools menu |
 
-Two screens do not open it: Write (Cmd+K is its Link command) and Monitor (Cmd+K and the dock's "Search modules…" open the rack's own module search).
+One screen does not open it: Write (Cmd+K is its Link command).
 
 ### What it lists
 
@@ -52,8 +52,8 @@ Two screens do not open it: Write (Cmd+K is its Link command) and Monitor (Cmd+K
 |---|---|---|---|
 | Files | the library's saved presets, not the shipped ones: the name, "Edited 12 Nov, 14:05" under it; Enter opens it as Home opens one (in the Editor or Morph) | Overview | every screen |
 | Layers | every layer of the open document at every depth, by its row label; Enter selects it | typed only | Editor |
-| Pages | the destinations: Home, Library, Editor, Labs, Randomiser, Morph, Dev (dev server only), Media, Sign in (Signed in), Settings | Pages | every screen |
-| Shortcuts | the screen's keymap, one fold for each section | Overview | every screen |
+| Pages | every screen (`SPACES`, on mobile its places, with Files in the Editor's place), Sign in (Signed in), Settings | Pages | every screen |
+| Shortcuts | the keys that act on the screen and its selection, one fold for each section | Overview | every screen |
 | Recent | the last four rows run in this session; seeded with Text, Rectangle and Pen | Overview | |
 | Tools | the Editor's dock tools and more: 18 rows (19 with the motion pack, which adds Kinetic type) | Tools | Editor |
 | Actions | every leaf row of the screen's menus that has a verb and is not greyed, its menu as its hint | Actions | every screen |
@@ -84,17 +84,20 @@ The last 8 runs are kept for the session, across screens, not across reloads.
 | Typed | the sheet lists the keys that match; Enter presses the lit one |
 | Toggles | S again closes it |
 
-Who answers S: the Editor, Labs and Morph answer through their own windows; on every other screen the shell opens the sheet, except Write, Type and the Tuner, which answer with a sheet of their own keys.
+Who answers S: the Editor, Labs and Morph answer through their own windows; on every other screen the shell opens the sheet, except Write and Type, which answer with a sheet of their own keys.
 
-What the sheet lists depends on the view (88 entries, 13 hidden):
+The sheet lists only what does something on the screen and selection it is opened from. The keymap has 114 entries, 10 of them hidden:
 
 | View | Sections (rows) | Rows | Screens |
 |---|---|---|---|
-| editor | Edit 6, Selection 4, Layer 16, Tools 12, View 21, Color 5 | 64 | Editor |
-| labs | Tools 1, View 9, Labs 10 | 20 | Labs, Morph |
-| home | View 8 | 8 | Home, Library, Media, Randomiser, Monitor (the keys that hold everywhere) |
+| editor | Edit 7, Selection 13, Layer 22, Tools 12, View 33, Color 5 | 92 with everything to act on, 50 with nothing selected | Editor |
+| labs | Tools 1, View 10, Labs 10 | 21 | Labs |
+| morph | View 7, Labs 2 | 9 while a step is edited, 6 else | Morph |
+| randomiser | View 5, Labs 2 | 7 | Randomiser |
+| home | View 3 | 3 | Home |
+| page | View 4 | 4 | Library, Media |
 
-The keymap also holds a Randomiser view (11 rows) that no sheet asks for: the Randomiser's sheet is the 8 of Home's.
+In the Editor a key waits for what it acts on: Ungroup for a group, Distribute for three layers, Convert to path for a shape, Orbit for a 3D layer, Show / hide modulation dots for a generator or a layer with an effect. Settings' Shortcuts tab and Cmd+K list the same keys.
 
 ## The keys the frame binds itself
 
@@ -106,19 +109,19 @@ The keymap also holds a Randomiser view (11 rows) that no sheet asks for: the Ra
 | Cmd+O | Files | the shell |
 | Option + 1 to 7 | Home, Library, Editor, Labs, Randomiser, Morph, Settings | [[01-app-strip-and-addresses\|switcher and addresses]] |
 | `\` | hide or show the switcher | the frame |
-| Shift+`\` | Show / hide rail | the Editor's keymap |
-| § and Shift+Cmd+§ | the Editor's Show/Hide UI and Minimize UI | the frame |
+| Shift+`\` | Show / hide rail | Editor, Labs and Home, each its own |
+| § and Shift+Cmd+§ | the Editor's Show / hide UI and Dock / undock | the frame |
 | Option+Cmd+Enter | Present: the frame full screen on black; Escape returns | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
 | Shift+Space | Preview: the frame in a window over the canvas; again closes it. Space alone stays play and pause | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
 | Option+L | Collapse layers: closes every open frame and group in Layers | the Editor, `src/editor/shell/layers/LayersList.jsx` (plan 91 6.3) |
-| Shift+I | Inserts: its panel in the left rail; again brings the layers or slides back | the File screen (`src/editor/ui/LeftRail.jsx`) and the deck (`src/deck/DeckScreen.jsx`) |
+| Shift+I | Inserts: its panel in the left rail; again brings the layers or slides back | the Editor (`src/editor/ui/LeftRail.jsx`) and the deck (`src/deck/DeckScreen.jsx`) |
 | Shift+Option+I | show or hide placeholder text (hidden from the sheet) | `src/editor/state/useGlobalShortcuts.js` |
 
 The first four rows sit in `src/editor/state/keymap.js` as passive entries, so the shortcuts sheet lists them; each is bound where it acts.
 
 ## Build notes
 
-The search window is `ModalSearchHost` (`src/editor/search/ModalSearchHost.jsx`), the kit's `CommandOverlay` drawn in kolbox; it listens for the `kolbox:search` event. Cmd+K is bound for the Editor, Labs and Morph in `src/editor/KolboxView.jsx`; Monitor's module search is `ModalSearchModules`. Files open with `?open=<id>`. Ranking uses `@kolkrabbi/kol-search`: a row is an item (label the title, hint the description, tab the kind). The sheet is `WindowShortcuts`; the Editor, Labs and Morph answer the engine's `kol:show-shortcuts`; other screens are answered by `src/editor/app/SettingsHost.jsx`; Write, Type and the Tuner pass `sections`. The keymap is `SHORTCUTS` in `src/editor/state/keymap.js`, with a `randomiser` view of 11 rows. `SettingsHost.jsx` rebinds the engine's bare `,` to Cmd+, and binds Cmd+O; `chrome.js` binds `\` , § and Shift+Cmd+§.
+The search window is `ModalSearchHost` (`src/editor/search/ModalSearchHost.jsx`), the kit's `CommandOverlay` drawn in kolbox; it listens for the `kolbox:search` event. Cmd+K is bound for the Editor, Labs and Morph in `src/editor/KolboxView.jsx`. Files open with `?open=<id>`. Ranking uses `@kolkrabbi/kol-search`: a row is an item (label the title, hint the description, tab the kind). The sheet is `WindowShortcuts`; the Editor, Labs and Morph answer the engine's `kol:show-shortcuts`; other screens are answered by `src/editor/app/SettingsHost.jsx`; Write and Type pass `sections`. The keymap is `SHORTCUTS` in `src/editor/state/keymap.js`: `views` names the screens a key acts on, `needs` the fact it waits for. The Editor's facts are `factsOf` in `src/editor/state/keyFacts.js`, read from its layers and selection; Morph sets one, whether a step is being edited. `SettingsHost.jsx` rebinds the engine's bare `,` to Cmd+, and binds Cmd+O; `chrome.js` binds `\` , § and Shift+Cmd+§.
 
 ### Code map
 

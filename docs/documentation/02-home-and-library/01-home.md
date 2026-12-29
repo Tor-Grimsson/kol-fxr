@@ -2,9 +2,9 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-12-03
-description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page signed out, the carousel."
+description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page and its pieces."
 tags:
   - project/kol-fxr
   - editor/persistence
@@ -29,14 +29,12 @@ sources:
   - src/editor/home/samples.js
   - src/editor/home/RailFile.jsx
   - src/editor/layout/Table.jsx
-  - src/editor/mobile/screens/ScreenLanding.jsx
-  - node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx
   - src/landing/Landing.jsx
 ---
 
 # Home
 
-Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the switcher. Signed out, the plain address is the landing page instead, see [[#Signed out: the landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Home is a file system, as Figma's home is: on a desk it has no switcher, and the rail starts at the window's left edge.
+Home is the screen of your own files, and what fxr opens on when you are signed in: at the plain address `fxr.kolkrabbi.io`, with no `#`, first tile of the switcher. Signed out, the plain address is the landing page instead, see [[#The landing page|below]]. A rail on the left holds the places; the browser to its right lists the files of the place on screen, as a list or a grid. Home is a file system, as Figma's home is: on a desk it has no switcher, and the rail starts at the window's left edge.
 
 ## The Home menu
 
@@ -44,30 +42,29 @@ The rail's title, Home, is a menu: a 32 button with fxr's mark in a ringed 24 ci
 
 | Group | Rows |
 |---|---|
-| Screens | Media, Library, Labs, Morph, Randomiser, Monitor: the screens with no file kind of their own, read from the one list of screens |
-| Elsewhere | Docs (`/docs`), Landing (the app carousel, `#/home/start`) |
+| Screens | Media, Library, Labs, Morph, Randomiser: the screens with no file kind of their own, read from the one list of screens |
+| Elsewhere | Docs (`/docs`), Landing (the landing page, `/home`) |
 | Settings | Settings…, `⌘,` |
 
-A file is made with Create; Filetypes in the rail lists every kind, and the Type filter picks one. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. Under 768 px wide Home is the phone's own screen, see [[../17-phone/INDEX|phone]].
+A file is made with Create; Recents lists every kind, and its Type filter picks one. The account and Sign in stay at the rail's foot: one button, KOL's `AccountMenu` with the account's name beside the circle, opening the account menu above it. On mobile Home is a screen of its own, see [[../17-phone/INDEX|mobile]].
 
 ![[home-recents-grid.png]]
 *Home, Recents, grid view, on a fresh browser. The rail lists the places and the Starred group; the account chip is at its foot.*
 
 ## The places
 
-The rail's 7 rows, top to bottom (plan 115 2.1). Each is a view over your files, except the folders you make, which are listed under All folders, and Settings, the last, which opens the Settings window and is never the place on screen (plan 94 1.5). The nine kind rows are gone: the kinds are a filter now.
+The rail's 6 rows, top to bottom. The first three and Trash are views over your files; the folders you make are listed under All folders. Docs and Settings open something else and are never the place on screen. The nine kind rows are gone: the kinds are a filter now.
 
 | Place | Lists | The rule |
 |---|---|---|
-| Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
+| Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The Type filter picks a kind. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
-| Filetypes | 14 | Every file, with the Type filter to pick a kind |
 | All folders | 0 | Your folders, as cards of three covers in grid view, 4 a row at 1680 wide. Last modified of a folder is its newest file's |
-| User | 14 | Every file outside Drafts, the account's own |
+| Docs | | Opens fxr's docs, `/docs/` |
 | Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good; files over 30 days in it are deleted when Home opens |
 | Settings | | Opens the Settings window |
 
-A kind's view is still reachable by link: `#/home?place=<kind>` (for example `#/home?place=lyr`) opens it, and `#/home?place=<folder id>` opens that folder.
+A kind has an address: `#/home?place=<kind>` (for example `#/home?place=lyr`) opens Recents with its Type filter set to that kind, and `#/home?place=<folder id>` opens that folder. The addresses of the old Filetypes and User rows open Recents.
 
 The counts are what a fresh browser shows (read from the running app on 2026-11-29): the first visit seeds 14 example files, 8 designs and 6 motion. They are real files, stored like any other and marked as samples so they never sync. They are seeded once: a flag in the browser is set the moment the seed runs, or when your library already holds a file, so an emptied library is not seeded again.
 
@@ -77,35 +74,36 @@ A folder you made is a place too (the title shows its name) and lists the files 
 
 ## The kinds a file can be
 
-A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (File `file`, Labs `globe`, Write `file-pen`, Tuner `bezier`). A design file draws a pen nib, never a monitor.
+A file's kind is the screen that made it. The card's mark and the Type filter use these labels. A kind's icon comes from one list, `src/editor/files/kindIcon.js`, read by Home's rows, cards, rail places, Create menus and search rows, by a document tab and by the Library's marks. A screen's own icon on the switcher and in the main menu is a different thing and comes from `src/editor/nav/spaces.js` (Editor `file`, Labs `globe`, Write `file-pen`). A design file draws a pen nib, never a monitor.
 
 A file draws its kind as a colour tile: KOL's `IconFrame` at 16 by 16, radius 2, a 12 glyph, in list rows, grid cards, the Create menu and the search rows (the Library's rows and cards too). The fill is the kind's: a key of KOL's palette: design `blue` (kolbox's is Figma's blue, `#0c8ce9`, since kol-theme 0.252.0), Labs, Randomiser and Morph files purple (one kind, Labs, plan 115 2.3), patch green, document neutral, type project yellow (plan 95 3.1: `blue` was kolbox's grey green until that bump made it the design file's blue), LYR orange, deck red (plan 91 3.1). A folder keeps its own glyph and colour.
 
 | Kind label | Icon | Place | Opens in |
 |---|---|---|---|
-| Editor | `pen-nib` | Filetypes | the Editor, `#/editor` |
-| Labs | `keyframe` | Filetypes | Labs, `#/labs` |
-| Morph | `keyframe` | Filetypes | Labs, `#/labs` (the morph loads there) |
-| Randomiser | `keyframe` | Filetypes | Labs, `#/labs` |
-| Monitor | `rack-h` | Filetypes | Monitor, `#/monitor/<id>` |
-| Write | `file-text` | Filetypes | Write, `#/write/<id>` |
-| Type | `type` | Filetypes | the type lab, `#/type/<id>` |
-| LYR | `layers` | Filetypes | the Editor, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) |
-| Deck | `presentation` | Filetypes | Decks, `#/deck/<id>` |
+| Editor | `pen-nib` | Recents | the Editor, `#/editor` |
+| Labs | `keyframe` | Recents | Labs, `#/labs` |
+| Morph | `keyframe` | Recents | Labs, `#/labs` (the morph loads there) |
+| Randomiser | `keyframe` | Recents | Labs, `#/labs` |
+| Monitor | `rack-h` | Recents, and `#/home?place=patches` | A window: it opens in Monitor ([[../12-patches/01-patches\|patches]]) |
+| Write | `file-text` | Recents | Write, `#/write/<id>` |
+| Type | `type` | Recents | the type lab, `#/type/<id>` |
+| LYR | `layers` | Recents | the Editor, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) |
+| Deck | `presentation` | Recents | Decks, `#/deck/<id>` |
 
-Note: Randomiser and Morph files are Labs files: they open in Labs and carry the Labs tile (`src/editor/files/openFile.js`; the morph loads in any chrome). Everything but Monitor, Write, Type and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
+Note: Randomiser and Morph files are Labs files: they open in Labs and carry the Labs tile (`src/editor/files/openFile.js`; the morph loads in any chrome). Everything but a patch, Write, Type and Deck opens with `?open=<id>` in the address, which the screen reads once when it opens.
 
 ## The top bar and the title row
 
-Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, Drafts, Filetypes, User and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
+Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
 
-The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Labs, Document, Deck, Type; a press makes that kind's file (Labs replaces Motion). More, the sixth, opens the rest of Create's rows: New patch, New FX, New LYR, New folder, Open file, From a Glyphs package folder. There is one LYR row: New LYR asks for a size and makes an LYR file, and Generate and Tune are reached inside LYR ([[../15-tuner/01-the-screen|Generate and Tune]]); "New from Generate" and "New from Tune" are no longer Create rows. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
+The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Labs, Document, Deck, Type; a press makes that kind's file (Labs replaces Motion). More, the sixth, opens the rest of Create's rows: New FX, New LYR, New folder, Open file, From a Glyphs package folder. There is one LYR row: New LYR asks for a size and makes an LYR file, and Generate and Tune are reached inside LYR ([[../15-tuner/01-the-screen|Generate and Tune]]); "New from Generate" and "New from Tune" are no longer Create rows. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
 
 | Control | What it does |
 |---|---|
 | Back and Forward (the two arrows before the breadcrumb) | Walk the places you have been to in this visit, on every place. Each is dimmed when there is nowhere to go |
 | Breadcrumb | The place on screen; in a folder, Home, with the folder's name large under it |
-| Create (a folder's top) | Menu of 9 rows, see [[03-create-and-open-file\|Create and Open file]] |
+| Create (a folder's top) | Menu of 8 rows, see [[03-create-and-open-file\|Create and Open file]] |
+| Download for Monitor (on Recents with Type on Monitor, `#/home?place=patches`) | Writes every patch listed with its versions as one file for Monitor. A patch's own menu has the same row, for the patches selected |
 | Share | Copies the page's address to the clipboard. Not on a list's top |
 | View options (the sliders icon) | Menu: Grid view, List view, then the three sorts. Not on a list's top |
 | Star | Stars the folder on screen: the outline, or yellow and solid while starred. Disabled when the place is not a folder. Not on a list's top |
@@ -168,32 +166,31 @@ By kind:
 | Editor, Labs, Morph, Randomiser | The file's layers drawn as SVG. A file built of frames keeps its raster, because the drawn path does not choose a frame |
 | Write | Drawn on the spot, never stored: the document's first 4 non-empty lines, 110 characters at most, set on a white 16:9 page in dark ink. Markdown loses its `---` frontmatter block, HTML its tags |
 | Type | The project drawn in its own letters, stored with the file |
-| Tuner (the Library's Generate examples) | The form's mark on its board |
+| The Library's Generate examples | The form's mark on its board |
 | Deck | Slide 1 as SVG, stored with the file |
-| Monitor | None is stored by Create |
 
 A drawn cover over 64,000 characters is dropped, and the file shows its raster.
 
-## Signed out: the landing page
+## The landing page
 
-Signed out, the plain address shows a page about fxr instead of the app: what it is, six pictures of it (Home, Labs, Monitor, Type, Write, Tuner), Sign in and Try the demo. Sign in opens the Sign in window; signed in, the page loads again on Home.
+Signed out, the plain address shows a page about fxr instead of the app: what it is, Sign in, Try the demo and a moving piece from Labs. It is one screen, with nothing to scroll (KOL's `AppLanding`, `variant="stage"`). It also stands at `/home`, where the menus' Landing opens it; there, signed in, Sign in goes back into the app. Sign in opens the Sign in window; signed in, the page loads again on Home.
 
 Try the demo opens the whole app on a throwaway library that starts with the 14 examples. A bar along the top says it is the demo and has Sign in. What you make in the demo is not kept: a reload goes back to the landing page, nothing is written to this browser's own library and nothing syncs. Sign in from the bar goes back to the landing page with the Sign in window open, and you start on your account's own files.
 
-The words, pictures and look of this page are a proposal, waiting for his pick (plan 86 1.0).
+### The piece
 
-## The carousel
+Each load of the page opens another of the six, never the same twice in a row. Nothing on the page changes it.
 
-`#/home/start` is the app carousel. The wave mark's Landing row goes there, and a phone opens on it on its first visit only (plan 79 0.1); every other load opens Home on Recents (plan 86 1.1). On a desk (768 px and wider) it is a full window, over the rail, with no top bar, the cards alone on a dark ground. On a phone it is the phone's own landing.
+| Piece | Address | In Labs | The mouse or a finger |
+|---|---|---|---|
+| Flow | `?piece=flow` | Obstacle flow | is a fourth circle: the lines bend round it, the others make room |
+| Flock | `?piece=flock` | Boids / flocking | leads the flock; a press scatters it |
+| Packing | `?piece=packing` | Packing + Lloyd | pushes the bursts aside; a press picks one up, letting go throws it |
+| Layered | `?piece=layered` | Layered (pack × flow) | parts the streams; a press bursts them |
+| Smoke | `?piece=smoke` | Stam stable fluids | leaves smoke behind it; a press puffs |
+| Spiral | `?piece=spiral` | Thomas cyclic | turns it; a press knocks it loose |
 
-It is a looping row of cards, one per app, that you drag or step through. The centre card is full size, its neighbours smaller and dimmer. The mark (top left) opens the main menu, the arrows (bottom left) step, a mono breadcrumb (bottom right) names what the row holds and the centre card, and top right a split button opens the centre card, its arrow choosing what the row holds.
-
-| Row holds | Cards |
-|---|---|
-| Apps (default) | 9 cards: Home, File, Labs, Morph, Randomiser, Monitor, Write, Type, Tuner |
-| Editor, Labs, Randomiser, Morph | The Library's list for that kind, each card the example's cover. A list with groups gets a group submenu |
-
-Keys: left and right arrows step, Enter opens the centre card, Escape goes back to where you came from, or to Home when there is nowhere to go back to. On a desk the File card opens `#/editor`; on a phone it opens the Designs list. Media and Library have no card.
+With reduced motion a piece stands still; in Flow the circle still follows the pointer. The colours are the page's, in light and dark. Only the piece that is shown is loaded.
 
 ## Build notes
 
@@ -205,7 +202,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 
 | File | What it holds |
 |---|---|
-| `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create, the landing switch |
+| `src/editor/pages/Home.jsx` | The screen: places, filters, verbs, selection, Create |
 | `src/editor/files/openFile.js` | Where each kind opens (Randomiser and Morph in Labs) |
 | `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
@@ -217,5 +214,5 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `src/editor/home/liveCovers.js` | Covers drawn on the spot |
 | `src/editor/home/docCover.js` | A document's cover text |
 | `src/landing/Landing.jsx` | The landing page, signed out, and the demo's bar |
-| `src/editor/mobile/screens/ScreenLanding.jsx` | The carousel screen |
-| `node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx` | The looping row of cards |
+| `src/landing/Piece.jsx` | The six pieces: which one opens, and its canvas |
+| `src/landing/pieces/` | A file per piece, over `sim.js` (runs a Penrose loop) and `ink.js` (the page's colours, the pointer) |

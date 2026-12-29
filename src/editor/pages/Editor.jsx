@@ -10,6 +10,7 @@ import {
   useGeneratorLibrary, useGlobalShortcuts, useTimelinePinned, useTransport, urlIntent,
 } from '../shell/engine.js'
 import Providers from '../app/Providers.jsx'
+import { factsOf, useKeyFacts } from '../state/keyFacts.js'
 import { firstVisit, hasDraft } from '../app/draft.js'
 import Properties from '../shell/Properties.jsx'
 import LeftRail, { RailPill } from '../ui/LeftRail.jsx'
@@ -156,14 +157,18 @@ function useRulersPref() {
 }
 
 /* Rename…, the Files window's own prompt ("Rename file:", Rename: FilesDialog's modal.prompt) on the open file, in the
-   one ModalPrompt (round 3, 3.1): the library's rename and the name the editor shows */
+   one ModalPrompt (round 3, 3.1): the library's rename and the name the editor shows. `to` is the same for a name typed in
+   place (review 2026-12-29 P47); a document never saved has no file, so it only takes the name its first Save writes */
 function useRename() {
   const { currentPresetId, currentPresetName, setCurrentPresetName } = useComposeState()
   const { renameItem } = useGeneratorLibrary()
-  return async () => {
-    const n = (await askPrompt({ title: 'Rename file:', value: currentPresetName ?? '', action: 'Rename' }))?.trim()
-    if (n && n !== currentPresetName) { renameItem('preset', currentPresetId, n); setCurrentPresetName(n) }
+  const to = (text) => {
+    const n = text?.trim()
+    if (!n || n === currentPresetName) return
+    if (currentPresetId) renameItem('preset', currentPresetId, n)
+    setCurrentPresetName(n)
   }
+  return { to, ask: async () => to(await askPrompt({ title: 'Rename file:', value: currentPresetName ?? '', action: 'Rename' })) }
 }
 
 function Screen() {
@@ -171,6 +176,7 @@ function Screen() {
   const state = useComposeState()
   const { layers, setAspect, aspect, addLayer, select, beginTransaction, commitTransaction, currentPresetName, currentPresetId, showRulers } = state
   useRulersPref()
+  useKeyFacts(factsOf(state))
   /* the window open over the editor (Batch export, Color Modes, Shortcuts, Settings, Layer Effects: ../editor/Windows.jsx),
      opened by its menu row, its real key or its real event */
   /* the open window lives in the editor's layout store (editor/windows/workspace.js), so a workspace can hold it */
@@ -193,8 +199,8 @@ function Screen() {
   const viewRows = [
     [
       { label: 'Minimize left navigation bar', check: !chrome.switcher, shortcut: keyOf('kolbox-switcher'), run: toggleSwitcher },
-      { label: 'Minimize UI', check: chrome.ui === 'undocked', shortcut: keyOf('minimize-ui'), run: toggleMinimize },
-      { label: 'Show/Hide UI', check: chrome.ui !== 'hidden', shortcut: keyOf('show-hide-ui'), run: toggleHidden },
+      { label: 'Dock / undock', check: chrome.ui === 'undocked', shortcut: keyOf('minimize-ui'), run: toggleMinimize },
+      { label: 'Show / hide UI', check: chrome.ui !== 'hidden', shortcut: keyOf('show-hide-ui'), run: toggleHidden },
     ],
     [{ label: 'Panels', submenu: [[
       { label: 'Pages', check: !!chrome.floats.pages, run: () => toggleFloat('pages') },
@@ -206,7 +212,8 @@ function Screen() {
   useMainMenu({ menus: shellMenus.filter((m) => m.label !== 'FXR'), app: shellMenus.find((m) => m.label === 'FXR').groups.flat() })
   const pillMark = useRef(null)
   const [pillMenu, setPillMenu] = useState(false)
-  const fileRows = useFileRows({ onRename: useRename() })
+  const rename = useRename()
+  const fileRows = useFileRows({ onRename: rename.ask })
   /* Saved is a notification (W19.5): the hook raises the save toast; the top rail draws no mark */
   useSaved()
 
@@ -306,7 +313,8 @@ function Screen() {
       file={(
         /* the file title is a SPLIT BUTTON (his words 2026-11-19: "this is a split button"), the DS's own
            `ButtonSplit variant="ghost"` with `onMenu` (the menu is ours): no fill at rest, both halves take the field fill on hover
-           and while the menu is open, the hovered half a step lighter. Both halves open the file menu. It is 24 high (his frame
+           and while the menu is open, the hovered half a step lighter. A press on the name edits it, the chevron opens the
+           file menu (review 2026-12-29 P47). It is 24 high (his frame
            2386:62529), the name half padded 6, the chevron half 24 square; -ml-1.5 keeps the name on the rail's 16
            inset and -my-px lets the 24 button sit in the header's 22 title row (Figma's, W3). */
         /* with RailSwitcher minimized (W1.3) its mark stands before the file name, as Figma's logo does, opening the main menu */
@@ -316,10 +324,8 @@ function Screen() {
         )}
         <span ref={fileRef} className="-ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
           <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={fileOpen} aria-expanded={fileOpen}
-            onClick={() => setFileOpen((o) => !o)} onMenu={() => setFileOpen((o) => !o)}
-            className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${fileOpen ? 'is-open' : ''}`}>
-            <span className="truncate">{currentPresetName || 'Untitled'}</span>
-          </ButtonSplit>
+            onMenu={() => setFileOpen((o) => !o)} onRename={rename.to} renameValue={currentPresetName || 'Untitled'}
+            className={`min-w-0 ${fileOpen ? 'is-open' : ''}`} />
         </span>
         </span>
       )}

@@ -2,7 +2,7 @@
 title: The portable file
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
 description: The .kol.json envelope and its tag as the code writes it, the download names, the second writer in the File window, and what Open file reads back for each file type and each error.
 tags:
@@ -20,8 +20,8 @@ related:
   - "[[06-storage-map|the storage map]]"
   - "[[../02-home-and-library/03-create-and-open-file|Create and Open file]]"
   - "[[../14-type/08-files-glyphs-and-export|Type files]]"
-  - "[[../15-tuner/08-files|Tuner files]]"
-  - "[[../12-monitor/04-patches-as-files|Monitor patches as files]]"
+  - "[[../15-tuner/08-files|tune files]]"
+  - "[[../12-patches/01-patches|Monitor patches as files]]"
 covers:
   - the envelope
   - file names
@@ -70,6 +70,7 @@ Media in a portable file travels as data: a photo, a library image and a video c
 |---|---|---|
 | Export as file…, Download | `<name>` with the portable extension | Backslash, slash, colon, asterisk, question mark, double quote, the two angle brackets and the bar become `-`, runs of spaces collapse, the name is trimmed and cut to 80 characters, and `Untitled` is used when it is empty |
 | Save to file | `<name>` with the portable extension | The same portable file, media inside it; the name is the open file's, else `kol-design-editor` |
+| Download for Monitor | `fxr-patches.kol.json` | One file with the patches chosen and their versions; its envelope is Monitor's, see [[../12-patches/01-patches\|patches]] |
 
 The Editor's own Export as file… names the file after the open document, or `Untitled`.
 

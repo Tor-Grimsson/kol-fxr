@@ -1,7 +1,7 @@
 /**
  * Editor keymap — single source of truth for keyboard shortcuts.
  *
- * Each entry is `{ id, combo, label, section, hidden?, views? }`. The canvas key
+ * Each entry is `{ id, combo, label, section, hidden?, views?, needs? }`. The canvas key
  * handler uses `matchAny(event)` to look up the matching shortcut by combo;
  * the ShortcutsOverlay reads SHORTCUTS to render the cheat sheet (skipping
  * `hidden: true` entries).
@@ -17,6 +17,9 @@
  * is also why labs kept a second hand-maintained key list of its own: there was
  * no way to say "this one is labs'".
  *
+ * `needs` is WHAT THE KEY ACTS ON (review 2026-12-29 P32): a fact the screen sets (setKeyFacts; the Editor's are
+ * state/keyFacts.js). While it is false the lists leave the entry out; a screen that sets no facts lists it.
+ *
  * A key that genuinely differs per chrome is TWO entries with different `views`,
  * not one entry with a vague label.
  *
@@ -31,69 +34,69 @@ export const SHORTCUTS = [
   { id: 'undo',        combo: 'Mod+Z',       label: 'Undo',                     section: 'Edit', views: ['editor'] },
   { id: 'redo',        combo: 'Mod+Shift+Z', label: 'Redo',                     section: 'Edit', views: ['editor'] },
   { id: 'redo-alt',    combo: 'Mod+Y',       label: 'Redo',                     section: 'Edit', hidden: true, views: ['editor'] },
-  { id: 'duplicate',   combo: 'Mod+D',       label: 'Duplicate selection',      section: 'Edit', views: ['editor'] },
+  { id: 'duplicate',   combo: 'Mod+D',       label: 'Duplicate selection',      section: 'Edit', views: ['editor'], needs: 'unlocked' },
   { id: 'select-all',  combo: 'Mod+A',       label: 'Select all layers',        section: 'Edit', views: ['editor'] },
   { id: 'select-inverse', combo: 'Mod+Shift+A', label: 'Invert selection',      section: 'Edit', views: ['editor'] },
-  { id: 'delete-back', combo: 'Backspace',   label: 'Delete selection',         section: 'Edit', views: ['editor'] },
-  { id: 'delete-fwd',  combo: 'Delete',      label: 'Delete selection',         section: 'Edit', hidden: true, views: ['editor'] },
+  { id: 'delete-back', combo: 'Backspace',   label: 'Delete selection',         section: 'Edit', views: ['editor'], needs: 'unlocked' },
+  { id: 'delete-fwd',  combo: 'Delete',      label: 'Delete selection',         section: 'Edit', hidden: true, views: ['editor'], needs: 'unlocked' },
 
   /* Selection */
-  { id: 'deselect',    combo: 'Escape',      label: 'Deselect',                 section: 'Selection', views: ['editor'] },
-  { id: 'group',       combo: 'Mod+G',       label: 'Group selection',          section: 'Selection', views: ['editor'] },
-  { id: 'ungroup',     combo: 'Mod+Shift+G', label: 'Ungroup',                  section: 'Selection', views: ['editor'] },
-  { id: 'auto-layout', combo: 'Shift+A',     label: 'Add auto layout',          section: 'Selection', views: ['editor'] },
+  { id: 'deselect',    combo: 'Escape',      label: 'Deselect',                 section: 'Selection', views: ['editor'], needs: 'any' },
+  { id: 'group',       combo: 'Mod+G',       label: 'Group selection',          section: 'Selection', views: ['editor'], needs: 'layer' },
+  { id: 'ungroup',     combo: 'Mod+Shift+G', label: 'Ungroup',                  section: 'Selection', views: ['editor'], needs: 'ungroup' },
+  { id: 'auto-layout', combo: 'Shift+A',     label: 'Add auto layout',          section: 'Selection', views: ['editor'], needs: 'layer' },
 
-  { id: 'frame-selection', combo: 'Mod+Alt+G', label: 'Frame selection',        section: 'Selection', views: ['editor'] },
+  { id: 'frame-selection', combo: 'Mod+Alt+G', label: 'Frame selection',        section: 'Selection', views: ['editor'], needs: 'layer' },
 
   /* Figma's align keys (plan 106 7.1), on the keys' places since Option rewrites the letters */
-  { id: 'align-h-start',   combo: 'Alt+A', label: 'Align left',               section: 'Selection', views: ['editor'] },
-  { id: 'align-h-end',     combo: 'Alt+D', label: 'Align right',              section: 'Selection', views: ['editor'] },
-  { id: 'align-v-start',   combo: 'Alt+W', label: 'Align top',                section: 'Selection', views: ['editor'] },
-  { id: 'align-v-end',     combo: 'Alt+S', label: 'Align bottom',             section: 'Selection', views: ['editor'] },
-  { id: 'align-h-center',  combo: 'Alt+H', label: 'Align horizontal centers', section: 'Selection', views: ['editor'] },
-  { id: 'align-v-center',  combo: 'Alt+V', label: 'Align vertical centers',   section: 'Selection', views: ['editor'] },
+  { id: 'align-h-start',   combo: 'Alt+A', label: 'Align left',               section: 'Selection', views: ['editor'], needs: 'placed' },
+  { id: 'align-h-end',     combo: 'Alt+D', label: 'Align right',              section: 'Selection', views: ['editor'], needs: 'placed' },
+  { id: 'align-v-start',   combo: 'Alt+W', label: 'Align top',                section: 'Selection', views: ['editor'], needs: 'placed' },
+  { id: 'align-v-end',     combo: 'Alt+S', label: 'Align bottom',             section: 'Selection', views: ['editor'], needs: 'placed' },
+  { id: 'align-h-center',  combo: 'Alt+H', label: 'Align horizontal centers', section: 'Selection', views: ['editor'], needs: 'placed' },
+  { id: 'align-v-center',  combo: 'Alt+V', label: 'Align vertical centers',   section: 'Selection', views: ['editor'], needs: 'placed' },
   /* Figma's distribute keys (plan 109 3.2), the Position row's More actions */
-  { id: 'distribute-h',    combo: 'Ctrl+Alt+H', label: 'Distribute horizontal spacing', section: 'Selection', views: ['editor'] },
-  { id: 'distribute-v',    combo: 'Ctrl+Alt+V', label: 'Distribute vertical spacing',   section: 'Selection', views: ['editor'] },
+  { id: 'distribute-h',    combo: 'Ctrl+Alt+H', label: 'Distribute horizontal spacing', section: 'Selection', views: ['editor'], needs: 'three' },
+  { id: 'distribute-v',    combo: 'Ctrl+Alt+V', label: 'Distribute vertical spacing',   section: 'Selection', views: ['editor'], needs: 'three' },
 
   /* Layer */
-  { id: 'toggle-lock',       combo: 'Mod+Shift+L',        label: 'Toggle lock',          section: 'Layer', views: ['editor'] },
-  { id: 'toggle-visibility', combo: 'Mod+Shift+H',        label: 'Toggle visibility',    section: 'Layer', views: ['editor'] },
-  { id: 'flip-h',            combo: 'Shift+H',            label: 'Flip horizontal',      section: 'Layer', views: ['editor'] },
-  { id: 'flip-v',            combo: 'Shift+V',            label: 'Flip vertical',        section: 'Layer', views: ['editor'] },
+  { id: 'toggle-lock',       combo: 'Mod+Shift+L',        label: 'Toggle lock',          section: 'Layer', views: ['editor'], needs: 'layer' },
+  { id: 'toggle-visibility', combo: 'Mod+Shift+H',        label: 'Toggle visibility',    section: 'Layer', views: ['editor'], needs: 'layer' },
+  { id: 'flip-h',            combo: 'Shift+H',            label: 'Flip horizontal',      section: 'Layer', views: ['editor'], needs: 'placed' },
+  { id: 'flip-v',            combo: 'Shift+V',            label: 'Flip vertical',        section: 'Layer', views: ['editor'], needs: 'placed' },
   /* Illustrator's Create Outlines chord (the user's 6): a shape (or a boolean) becomes an editable path */
-  { id: 'convert-path',      combo: 'Mod+Shift+O',        label: 'Convert to path',      section: 'Layer', views: ['editor'] },
-  { id: 'flatten',           combo: 'Mod+E',              label: 'Flatten',              section: 'Layer', views: ['editor'] },
+  { id: 'convert-path',      combo: 'Mod+Shift+O',        label: 'Convert to path',      section: 'Layer', views: ['editor'], needs: 'convert' },
+  { id: 'flatten',           combo: 'Mod+E',              label: 'Flatten',              section: 'Layer', views: ['editor'], needs: 'flatten' },
   /* Cmd+R: the selected row's name in Layers, bound in shell/layers/LayersList.jsx; with nothing selected the browser keeps it */
-  { id: 'rename',            combo: 'Mod+R',              label: 'Rename',               section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'nudge-left',        combo: 'ArrowLeft',          label: 'Nudge ← 1px',          section: 'Layer', views: ['editor'] },
-  { id: 'nudge-right',       combo: 'ArrowRight',         label: 'Nudge → 1px',          section: 'Layer', views: ['editor'] },
-  { id: 'nudge-up',          combo: 'ArrowUp',            label: 'Nudge ↑ 1px',          section: 'Layer', views: ['editor'] },
-  { id: 'nudge-down',        combo: 'ArrowDown',          label: 'Nudge ↓ 1px',          section: 'Layer', views: ['editor'] },
-  { id: 'nudge-left-10',     combo: 'Shift+ArrowLeft',    label: 'Nudge ← 10px',         section: 'Layer', hidden: true, views: ['editor'] },
-  { id: 'nudge-right-10',    combo: 'Shift+ArrowRight',   label: 'Nudge → 10px',         section: 'Layer', hidden: true, views: ['editor'] },
-  { id: 'nudge-up-10',       combo: 'Shift+ArrowUp',      label: 'Nudge ↑ 10px',         section: 'Layer', hidden: true, views: ['editor'] },
-  { id: 'nudge-down-10',     combo: 'Shift+ArrowDown',    label: 'Nudge ↓ 10px',         section: 'Layer', hidden: true, views: ['editor'] },
+  { id: 'rename',            combo: 'Mod+R',              label: 'Rename',               section: 'Layer', passive: true, views: ['editor'], needs: 'one' },
+  { id: 'nudge-left',        combo: 'ArrowLeft',          label: 'Nudge ← 1px',          section: 'Layer', views: ['editor'], needs: 'placed' },
+  { id: 'nudge-right',       combo: 'ArrowRight',         label: 'Nudge → 1px',          section: 'Layer', views: ['editor'], needs: 'placed' },
+  { id: 'nudge-up',          combo: 'ArrowUp',            label: 'Nudge ↑ 1px',          section: 'Layer', views: ['editor'], needs: 'placed' },
+  { id: 'nudge-down',        combo: 'ArrowDown',          label: 'Nudge ↓ 1px',          section: 'Layer', views: ['editor'], needs: 'placed' },
+  { id: 'nudge-left-10',     combo: 'Shift+ArrowLeft',    label: 'Nudge ← 10px',         section: 'Layer', hidden: true, views: ['editor'], needs: 'placed' },
+  { id: 'nudge-right-10',    combo: 'Shift+ArrowRight',   label: 'Nudge → 10px',         section: 'Layer', hidden: true, views: ['editor'], needs: 'placed' },
+  { id: 'nudge-up-10',       combo: 'Shift+ArrowUp',      label: 'Nudge ↑ 10px',         section: 'Layer', hidden: true, views: ['editor'], needs: 'placed' },
+  { id: 'nudge-down-10',     combo: 'Shift+ArrowDown',    label: 'Nudge ↓ 10px',         section: 'Layer', hidden: true, views: ['editor'], needs: 'placed' },
   /* Figma's arrange keys (plan-2026-11-20 W10), the selected layer's row in Layers; bound in ui/listMoves.js,
      which also takes the Swedish-Finnish Ä and Ö Figma lists for them */
-  { id: 'bring-forward',     combo: 'Mod+]',              label: 'Bring forward',        section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'send-backward',     combo: 'Mod+[',              label: 'Send backward',        section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'bring-to-front',    combo: ']',                  label: 'Bring to front',       section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'send-to-back',      combo: '[',                  label: 'Send to back',         section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'bring-forward',     combo: 'Mod+]',              label: 'Bring forward',        section: 'Layer', passive: true, views: ['editor'], needs: 'one' },
+  { id: 'send-backward',     combo: 'Mod+[',              label: 'Send backward',        section: 'Layer', passive: true, views: ['editor'], needs: 'one' },
+  { id: 'bring-to-front',    combo: ']',                  label: 'Bring to front',       section: 'Layer', passive: true, views: ['editor'], needs: 'one' },
+  { id: 'send-to-back',      combo: '[',                  label: 'Send to back',         section: 'Layer', passive: true, views: ['editor'], needs: 'one' },
   /* into a frame and out of it (plan 95 1.3, Figma's), bound in compose/CanvasArea.jsx with the Enter that opens a path
      or a text; a group and a boolean as a frame, and Tab along the layers beside one (plan 106 W2) */
-  { id: 'enter-frame',       combo: 'Enter',              label: 'Select the layers inside', section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'leave-frame',       combo: 'Shift+Enter',        label: 'Select the parent', section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'next-sibling',      combo: 'Tab',                label: 'Select the next layer', section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'prev-sibling',      combo: 'Shift+Tab',          label: 'Select the previous layer', section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'enter-frame',       combo: 'Enter',              label: 'Select the layers inside', section: 'Layer', passive: true, views: ['editor'], needs: 'inside' },
+  { id: 'leave-frame',       combo: 'Shift+Enter',        label: 'Select the parent', section: 'Layer', passive: true, views: ['editor'], needs: 'outside' },
+  { id: 'next-sibling',      combo: 'Tab',                label: 'Select the next layer', section: 'Layer', passive: true, views: ['editor'], needs: 'beside' },
+  { id: 'prev-sibling',      combo: 'Shift+Tab',          label: 'Select the previous layer', section: 'Layer', passive: true, views: ['editor'], needs: 'beside' },
   /* find and replace in the left rail (W12), bound in ui/Find.jsx */
   { id: 'find',              combo: 'Mod+F',              label: 'Find and replace',     section: 'Edit', passive: true, views: ['editor'] },
 
   /* Tools — the compositor's, so EDITOR ONLY. Labs has no canvas tools, and
      `R` in particular is reset there (see the Labs block below). */
   { id: 'tool-select',  combo: 'V', label: 'Select tool',       section: 'Tools', views: ['editor'] },
-  { id: 'node-edit',    combo: 'A', label: 'Edit path nodes',   section: 'Tools', views: ['editor'] },
-  { id: 'tool-frame',   combo: 'F', label: 'Frame tool',        section: 'Tools', views: ['editor'] },
+  { id: 'node-edit',    combo: 'A', label: 'Edit path nodes',   section: 'Tools', views: ['editor'], needs: 'nodes' },
+  { id: 'tool-frame',   combo: 'F', label: 'Frame tool',        section: 'Tools', views: ['editor'], needs: 'frames' },
   { id: 'tool-text',    combo: 'T', label: 'Text tool',         section: 'Tools', views: ['editor'] },
   { id: 'tool-pen',     combo: 'P', label: 'Pen tool',          section: 'Tools', views: ['editor'] },
   { id: 'tool-rect',    combo: 'R', label: 'Rectangle tool',    section: 'Tools', views: ['editor'] },
@@ -102,20 +105,18 @@ export const SHORTCUTS = [
   { id: 'tool-hand',    combo: 'H', label: 'Hand tool',         section: 'Tools', views: ['editor'] },
   { id: 'insert-image', combo: 'Mod+Shift+K', label: 'Insert image', section: 'Tools', views: ['editor'] },
   { id: 'tool-zoom',    combo: 'Z', label: 'Zoom tool',         section: 'Tools', views: ['editor'] },
-  { id: 'tool-orbit',   combo: 'C', label: 'Grab / orbit (Settings › Canvas › Grab)', section: 'Tools', views: ['editor', 'labs'] },
+  { id: 'tool-orbit',   combo: 'C', label: 'Grab / orbit (Settings › Canvas › Grab)', section: 'Tools', views: ['editor', 'labs'], needs: 'orbit' },
 
   /* View */
-  { id: 'toggle-grid',  combo: 'G', label: 'Show/hide grid',    section: 'View' },
-  { id: 'toggle-rail',  combo: '\\', label: 'Show / hide rail',  section: 'View' },
+  { id: 'toggle-grid',  combo: 'G', label: 'Show / hide grid',    section: 'View', views: ['editor'] },
   /* the kolbox shell's states (plan-2026-11-20 W2.1), Figma's keys on his keyboard; bound in app/chrome.js on the
      § key's place, which Shift rewrites, so passive here */
-  { id: 'minimize-ui',  combo: 'Mod+Shift+§', label: 'Minimize UI',  section: 'View', passive: true, hidden: true, views: ['editor'] },
-  { id: 'show-hide-ui', combo: '§',           label: 'Show/Hide UI', section: 'View', passive: true, hidden: true, views: ['editor'] },
+  { id: 'minimize-ui',  combo: 'Mod+Shift+§', label: 'Dock / undock',  section: 'View', passive: true, views: ['editor'] },
+  { id: 'show-hide-ui', combo: '§',           label: 'Show / hide UI', section: 'View', passive: true, hidden: true, views: ['editor'] },
   /* the kolbox style's `\` (plan-2026-11-20 W1.3, his key): RailSwitcher on every screen (kolbox/KolboxView.jsx); the left
-     rail's toggle moves to ⇧\ there (pages/Editor.jsx). The default and float styles keep `toggle-rail` on `\`.
-     Hidden from the shared cheat sheet, which the default style also reads */
-  { id: 'kolbox-switcher',    combo: '\\',       label: 'Minimize left navigation bar', section: 'View', passive: true, hidden: true },
-  { id: 'kolbox-toggle-rail', combo: 'Shift+\\', label: 'Show / hide rail',             section: 'View', passive: true, hidden: true },
+     rail's toggle is ⇧\ (pages/Editor.jsx, Labs.jsx, Home.jsx) */
+  { id: 'kolbox-switcher',    combo: '\\',       label: 'Minimize left navigation bar', section: 'View', passive: true, views: ['editor', 'labs', 'morph', 'randomiser', 'page'] },
+  { id: 'kolbox-toggle-rail', combo: 'Shift+\\', label: 'Show / hide rail',             section: 'View', passive: true, views: ['editor', 'labs', 'home'] },
 
   /* Color */
   { id: 'paint-default', combo: 'D',       label: 'Default fill + stroke (white / black)', section: 'Color', views: ['editor'] },
@@ -127,18 +128,18 @@ export const SHORTCUTS = [
   /* Layer opacity — digits are handled bespoke in CanvasArea (a combo can't
    * express ranges or the double-0 chord); documented here for the cheat
    * sheet. */
-  { id: 'opacity-digits', combo: '1–9',   label: 'Layer opacity 10–90%',    section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'opacity-full',   combo: '0',     label: 'Layer opacity 100%',      section: 'Layer', passive: true, views: ['editor'] },
-  { id: 'opacity-zero',   combo: '00',    label: 'Layer opacity 0%',        section: 'Layer', passive: true, views: ['editor'] },
+  { id: 'opacity-digits', combo: '1–9',   label: 'Layer opacity 10–90%',    section: 'Layer', passive: true, views: ['editor'], needs: 'unlocked' },
+  { id: 'opacity-full',   combo: '0',     label: 'Layer opacity 100%',      section: 'Layer', passive: true, views: ['editor'], needs: 'unlocked' },
+  { id: 'opacity-zero',   combo: '00',    label: 'Layer opacity 0%',        section: 'Layer', passive: true, views: ['editor'], needs: 'unlocked' },
 
   /* View */
   { id: 'show-shortcuts', combo: 'S',     label: 'Show / hide shortcuts',   section: 'View' },
   { id: 'show-shortcuts', combo: '?',     label: 'Show / hide shortcuts',   section: 'View', hidden: true }, /* the convention everywhere else (audit A12) */
   /* Bound in FilesDialogHost, where the dialog lives (passive here, like `,`). Mod+O, not O: O is the Ellipse tool. */
-  { id: 'open-files',     combo: 'Mod+O', label: 'Files',                   section: 'View', passive: true },
+  { id: 'open-files',     combo: 'Mod+O', label: 'Files',                   section: 'View', passive: true, views: ['editor', 'labs', 'morph', 'randomiser', 'page'] },
   { id: 'save',           combo: 'Mod+S', label: 'Save',                    section: 'View', passive: true, views: ['editor'] },
   { id: 'save-as',        combo: 'Mod+Shift+S', label: 'Save as…',          section: 'View', passive: true, views: ['editor'] },
-  { id: 'save-patch',     combo: 'Mod+S', label: 'Save patch',              section: 'View', passive: true, views: ['labs', 'randomiser'] },
+  { id: 'save-patch',     combo: 'Mod+S', label: 'Save patch',              section: 'View', passive: true, views: ['labs', 'morph', 'randomiser'] },
   /* The settings DRAWER, not the `/settings` page (that is the rail's ⌥7).
    * Bound in `EditorShell.jsx`, where the drawer lives — `passive` here for the
    * same reason `fps` is: declared for the cheat sheet, dispatched at the
@@ -147,7 +148,7 @@ export const SHORTCUTS = [
    * settings) render no chrome and never bind it. `,` because `S` is the
    * shortcuts overlay and every tool letter is spoken for. */
   { id: 'settings-drawer', combo: ',',    label: 'Show / hide settings',    section: 'View', passive: true },
-  { id: 'toggle-dots',    combo: 'M',     label: 'Show / hide modulation dots', section: 'View' },
+  { id: 'toggle-dots',    combo: 'M',     label: 'Show / hide modulation dots', section: 'View', views: ['editor', 'labs', 'morph'], needs: 'generator' },
   /* Dispatched by state/useGlobalShortcuts.js onto the DS switch
    * (`usePlaceholders().toggle`, kol-component 0.46.0). No longer `passive`:
    * it was passive because components/Hint.jsx bound its own window listener,
@@ -160,7 +161,7 @@ export const SHORTCUTS = [
   /* bound where they act, listed here for the sheet (audit 2026-12-03): Inserts in the switcher (ui/LeftRail.jsx, and the
      deck's own keys in deck/DeckScreen.jsx), Collapse layers (shell/layers/LayersList.jsx), Preview and Present
      (play/play.jsx) */
-  { id: 'inserts',         combo: 'Shift+I',       label: 'Inserts',          section: 'View', passive: true },
+  { id: 'inserts',         combo: 'Shift+I',       label: 'Inserts',          section: 'View', passive: true, views: ['editor', 'labs'] },
   { id: 'collapse-layers', combo: 'Alt+L',         label: 'Collapse layers',  section: 'View', passive: true, views: ['editor'] },
   { id: 'play-preview',    combo: 'Shift+Space',   label: 'Preview',          section: 'View', passive: true, views: ['editor'] },
   { id: 'play-present',    combo: 'Mod+Alt+Enter', label: 'Present',          section: 'View', passive: true, views: ['editor'] },
@@ -168,10 +169,11 @@ export const SHORTCUTS = [
   /* Affinity / InDesign's preview mode (the user's 2): the frame edge, its ratio label, rulers,
      guides and grid off — the composition alone */
   { id: 'view-preview',   combo: 'W',       label: 'Preview mode — hide frame edge, label, rulers, guides', section: 'View', views: ['editor'] },
-  { id: 'play-pause',     combo: 'Space', label: 'Play / pause, hold and drag to pan', section: 'View', passive: true },
+  { id: 'play-pause',     combo: 'Space', label: 'Play / pause, hold and drag to pan', section: 'View', passive: true, views: ['editor'] },
+  { id: 'play-pause-labs', combo: 'Space', label: 'Play / pause',              section: 'View', passive: true, views: ['labs', 'morph'] },
   /* Handled inside the canvas viewport (window keydown, input-guarded) —
    * documented here for the cheat sheet only. */
-  { id: 'fps',            combo: 'Shift+F', label: 'Toggle fps readout',      section: 'View', passive: true },
+  { id: 'fps',            combo: 'Shift+F', label: 'Toggle fps readout',      section: 'View', passive: true, views: ['editor', 'labs'] },
   /* VIEW › ZOOM (plan 33; Affinity's rows and keys). ⌘= ⌘- ⌘0 are the DS viewport's own window keys
      (PanZoomViewport) — passive here so they are listed and run from the menu, never bound twice.
      ⌘1–⌘4 are real percentages (100% = one frame px per screen px). In a Chrome / Firefox TAB the
@@ -180,14 +182,14 @@ export const SHORTCUTS = [
   { id: 'zoom-out',       combo: 'Mod+-',       label: 'Zoom out',           section: 'View', passive: true, views: ['editor'] },
   { id: 'zoom-fit',       combo: 'Mod+0',       label: 'Zoom to fit',        section: 'View', passive: true, views: ['editor'] },
   { id: 'zoom-width',     combo: 'Mod+Alt+0',   label: 'Zoom to width',      section: 'View', views: ['editor'] },
-  { id: 'zoom-selection', combo: 'Mod+Shift+0', label: 'Zoom to selection',  section: 'View', views: ['editor'] },
+  { id: 'zoom-selection', combo: 'Mod+Shift+0', label: 'Zoom to selection',  section: 'View', views: ['editor'], needs: 'boxed' },
   { id: 'zoom-100',       combo: 'Mod+1',       label: 'Zoom 100%',          section: 'View', views: ['editor'] },
   /* Figma's own three beside them (plan 106 7.1) */
   { id: 'zoom-fit-2',       combo: 'Shift+1',   label: 'Zoom to fit',        section: 'View', views: ['editor'] },
-  { id: 'zoom-selection-2', combo: 'Shift+2',   label: 'Zoom to selection',  section: 'View', views: ['editor'] },
+  { id: 'zoom-selection-2', combo: 'Shift+2',   label: 'Zoom to selection',  section: 'View', views: ['editor'], needs: 'boxed' },
   { id: 'zoom-100-2',       combo: 'Shift+0',   label: 'Zoom 100%',          section: 'View', views: ['editor'] },
   /* bound in app/chrome.js, KolboxView.jsx and compose/CanvasArea.jsx */
-  { id: 'show-hide-ui-2',   combo: 'Mod+\\',    label: 'Show/Hide UI',       section: 'View', passive: true, views: ['editor'] },
+  { id: 'show-hide-ui-2',   combo: 'Mod+\\',    label: 'Show / hide UI',       section: 'View', passive: true, views: ['editor'] },
   { id: 'search-2',         combo: 'Mod+/',     label: 'Search',             section: 'View', passive: true, views: ['editor'] },
   { id: 'export',           combo: 'Mod+Shift+E', label: 'Export',           section: 'View', views: ['editor'] },
   { id: 'zoom-200',       combo: 'Mod+2',       label: 'Zoom 200%',          section: 'View', views: ['editor'] },
@@ -196,7 +198,7 @@ export const SHORTCUTS = [
   /* Labs — bound by labs/useLabsKeys.js, NOT by the canvas
      handler. Declared here so the cheat sheet stops showing the editor's
      answer for `R` while standing in labs. */
-  { id: 'labs-reset',  combo: 'R',       label: 'Reset to defaults', section: 'Labs', views: ['labs', 'randomiser'] },
+  { id: 'labs-reset',  combo: 'R',       label: 'Reset to defaults', section: 'Labs', views: ['labs', 'morph', 'randomiser'], needs: 'generator' },
   /* the stage's zoom — the −/100%/+ chips left the stage 2026-10-06 (LabsStage binds these) */
   { id: 'labs-zoom-in',  combo: 'Plus',  label: 'Zoom the stage in',  section: 'Labs', views: ['labs'], passive: true },
   { id: 'labs-zoom-out', combo: '-',     label: 'Zoom the stage out', section: 'Labs', views: ['labs'], passive: true },
@@ -207,7 +209,7 @@ export const SHORTCUTS = [
   { id: 'labs-preset-next',   combo: 'L', label: 'Next preset (or →)',       section: 'Labs', views: ['labs'], passive: true },
   { id: 'labs-category-prev', combo: 'K', label: 'Previous category (or ↑)', section: 'Labs', views: ['labs'], passive: true },
   { id: 'labs-category-next', combo: 'J', label: 'Next category (or ↓)',     section: 'Labs', views: ['labs'], passive: true },
-  { id: 'labs-reroll', combo: 'Shift+R', label: 'Reroll',            section: 'Labs', views: ['labs', 'randomiser'] },
+  { id: 'labs-reroll', combo: 'Shift+R', label: 'Reroll',            section: 'Labs', views: ['labs', 'morph', 'randomiser'], needs: 'generator' },
 ]
 
 const KEY_LABELS = {
@@ -336,16 +338,21 @@ export function isTyping(e) {
  * returns everything, so a caller that does not care is unaffected. */
 export const appliesToView = (s, view) => !view || !s.views || s.views.includes(view)
 
+/* what the mounted screen's keys can act on now, the facts `needs` names; null on a screen that sets none */
+let keyFacts = null
+export const setKeyFacts = (facts) => { keyFacts = facts }
+
 /* Group SHORTCUTS by section, preserving SHORTCUTS order within each group.
  * Skips hidden entries, and entries that do not apply in `view`.
  *
- * `view` is 'editor' | 'labs' | 'randomiser' — the same ids `mode.js` uses.
+ * `view` is 'editor' | 'labs' | 'morph' | 'randomiser' | 'home' | 'page' (every other page).
  * Omit it and you get the full map, the pre-2026-08-15 behaviour. */
 export function shortcutsBySection(view) {
   const groups = new Map()
   for (const s of SHORTCUTS) {
     if (s.hidden) continue
     if (!appliesToView(s, view)) continue
+    if (s.needs && keyFacts && !keyFacts[s.needs]) continue
     if (!groups.has(s.section)) groups.set(s.section, [])
     groups.get(s.section).push(s)
   }

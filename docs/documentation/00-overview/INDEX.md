@@ -2,7 +2,7 @@
 title: Overview
 type: index
 status: active
-updated: 2026-12-16
+updated: 2026-12-29
 verified: 2026-11-29
 description: What kol-fxr is today, its 12 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
@@ -40,33 +40,32 @@ related:
 
 fxr is Kolkrabbi's own tool for making images, motion, type and documents in the browser, at `fxr.kolkrabbi.io`. It is one web page with 12 screens, each a place for one kind of work, all drawn on one frame: the same switcher at the left, rails, dock and menus.
 
-Everything you make is a file in one library, kept in the browser and, signed in, on an account. A file has one of 8 kinds, and each kind belongs to one screen. The editor that draws a file as layers is one screen of the 11, the File tile.
+Everything you make is a file in one library, kept in the browser and, signed in, on an account. A file has one of 8 kinds, and each kind belongs to one screen. The editor that draws a file as layers is one screen of the 11, the Editor tile.
 
-Under 768 pixels wide the app swaps to screens made for a phone. It is one build on Vercel, with a small Cloudflare Worker beside it for accounts and sync.
+On mobile, a phone or a tablet held upright, the app swaps to screens made for a finger. It is one build on Vercel, with a small Cloudflare Worker beside it for accounts and sync.
 
 ![[overview-the-app-strip-on-the-editor.png]]
 *The Editor on a desk: the switcher at the far left (the wave mark, File, Home and Settings), then the left rail, the canvas with its dock, and the right rail.*
 
-## The 12 screens
+## The 11 screens
 
-One row each, in the order of the app's list of screens. Only Home and File have a tile on the switcher; the others open from the wave mark's main menu (its Chromes row) and from Home. The address is what follows the `#` in the browser's address bar.
+One row each, in the order of the app's list of screens. Only Home and the Editor have a tile on the switcher; the others open from the wave mark's main menu (its Screens row) and from Home. The address is what follows the `#` in the browser's address bar.
 
 | Tile | Address | What it is | Section |
 |---|---|---|---|
 | Home | `#/home` | Your own files: places, folders, Create, Open file | [[../02-home-and-library/INDEX\|Home and Library]] |
-| File | `#/editor` | The design editor: pages, frames, layers, paints, tools | [[../04-editor/INDEX\|Editor]] |
+| Editor | `#/editor` | The design editor: pages, frames, layers, paints, tools | [[../04-editor/INDEX\|Editor]] |
 | Media | `#/media` | The media buckets as a page | [[../11-media/INDEX\|Media]] |
 | Library | `#/library` | The examples the app ships, on seven tabs | [[../02-home-and-library/INDEX\|Home and Library]] |
 | Labs | `#/labs` | The bench for one generator or effect | [[../05-generative/INDEX\|Generative]] |
 | Morph | `#/morph` | Steps between looks | [[../05-generative/INDEX\|Generative]] |
 | Randomiser | `#/randomiser` | A short flow that rolls a generator or an effect | [[../05-generative/INDEX\|Generative]] |
-| Monitor | `#/monitor` | A rack of modules patched with cables | [[../12-monitor/INDEX\|Monitor]] |
 | Write | `#/write` | Documents: Text, and Code with Markdown | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | The type lab: letters built from a centre line and a nib | [[../14-type/INDEX\|Type]] |
 | Generate and Tune (tools in the Editor; `#/tune` converts an old file) | `#/tune` | Builds a form from measures or rules, or rebuilds one from circles and straight lines | [[../15-tuner/INDEX\|Generate and Tune]] |
 | Deck | `#/deck` | Slides: a deck of 1920 by 1080 slides | [[../19-decks/INDEX\|Decks]] |
 
-The switcher holds the wave mark at its head, the File and Home tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
+The switcher holds the wave mark at its head, the Editor and Home tiles, and Settings at its foot. [[../01-frame/01-app-strip-and-addresses|Switcher and addresses]] lists every address and sub-address.
 
 ## What every screen shares
 
@@ -75,8 +74,8 @@ The switcher holds the wave mark at its head, the File and Home tiles, and Setti
 | The frame | The switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts, windows, Dark, Light and System | [[../01-frame/INDEX\|Frame]] |
 | One library | Every file of every screen, with folders, Trash, stars and versions; Home lists yours, the Library the shipped examples | [[../02-home-and-library/INDEX\|Home and Library]], [[../03-files-and-accounts/INDEX\|Files and accounts]] |
 | One account | Optional. Signed in, the library syncs through the Worker; signed out, it stays in this browser | [[../03-files-and-accounts/04-the-account\|The account]] |
-| One construction style | The six marks the Tuner and Type draw every guide, joint and measure with | [[../16-construction/INDEX\|Construction]] |
-| A phone's own screens | Home, Settings, signing in and a design file, under 768 wide | [[../17-phone/INDEX\|Phone]] |
+| One construction style | The six marks Type, Generate and Tune draw every guide, joint and measure with | [[../16-construction/INDEX\|Construction]] |
+| Mobile's own screens | Home, Files, Media, Settings, signing in and a design file | [[../17-phone/INDEX\|Mobile]] |
 
 ## The map of this vault
 
@@ -88,7 +87,7 @@ The subject is these documentation pages, 21 sections in the order the app is me
 | 01 | [[../01-frame/INDEX\|Frame]] | What every screen shares | 8 |
 | 02 | [[../02-home-and-library/INDEX\|Home and Library]] | Your files, and the shipped examples | 5 |
 | 03 | [[../03-files-and-accounts/INDEX\|Files and accounts]] | A file, saving, versions, the account, every storage key | 7 |
-| 04 | [[../04-editor/INDEX\|Editor]] | The File screen | 10 |
+| 04 | [[../04-editor/INDEX\|Editor]] | The Editor | 10 |
 | 05 | [[../05-generative/INDEX\|Generative]] | Loops, generate styles, Labs, the Randomiser, Morph | 10 |
 | 06 | [[../06-effects/INDEX\|Effects]] | The filter chain, the three tiers, Layer Effects | 10 |
 | 07 | [[../07-parameters-and-binding/INDEX\|Parameters and binding]] | Schema, bind dots, sources, expressions | 4 |
@@ -96,7 +95,7 @@ The subject is these documentation pages, 21 sections in the order the app is me
 | 09 | [[../09-type-layers/INDEX\|Type layers]] | Text, kinetic type and Para Type as layers | 4 |
 | 10 | [[../10-export/INDEX\|Export]] | Sizing, formats, batch, record, clocks | 8 |
 | 11 | [[../11-media/INDEX\|Media]] | Pictures, clips and the camera; the Media screen | 5 |
-| 12 | [[../12-monitor/INDEX\|Monitor]] | The rack and patches as files | 5 |
+| 12 | [[../12-patches/INDEX\|Patches]] | Monitor patches as files, and how one goes to Monitor | 2 |
 | 13 | [[../13-write/INDEX\|Write]] | Text and Code, the page, a document as a file | 6 |
 | 14 | [[../14-type/INDEX\|Type]] | The type lab | 10 |
 | 15 | [[../15-tuner/INDEX\|Generate and Tune]] | System, rules from criteria, Tune, the Tune effect, LYR files | 11 |
@@ -162,9 +161,9 @@ The Worker is reached only when `VITE_FXR_API` names it; without it the library 
 | Re-skin an engine, never swap the interface | Taking a feature from a prototype means porting its engine and restyling it |
 | Shape editing before effects | Effects and image fills are additive, never baked into the core |
 
-### Where things are in the repo, and the Dev pages
+### Where things are in the repo, and the proof page
 
-[[01-repo-map|The repo map]] counts every folder of `src/` (16 folders, 901 files with the 8 loose ones), tables what is outside it, and lists the Dev pages under `#/dev`.
+[[01-repo-map|The repo map]] counts every folder of `src/` (16 folders, 901 files with the 8 loose ones), tables what is outside it, and names the proof page at `#/dev/construction`.
 
 ### The docs check
 

@@ -3,7 +3,7 @@ title: Editor
 type: index
 status: active
 updated: 2026-12-21
-description: The File screen: pages, frames, layers (layer model 3), the tools and the dock, vector editing, paints and stroke, auto layout, booleans, groups and masks, LYR files.
+description: The Editor: pages, frames, layers (layer model 3), the tools and the dock, vector editing, paints and stroke, auto layout, booleans, groups and masks, LYR files.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -24,7 +24,7 @@ related:
 
 # Editor
 
-The File screen is the design editor, at `#/editor`. It has a left rail (Pages and Layers), a canvas of frames, a right rail of sections for the selection and a dock of tools. A file is pages; a page is frames and layers; a layer is a shape, a path, a boolean, text, a group or a frame, and a picture, a clip, a pattern or a generator is a paint on a shape, not a layer. Effects, binding, motion, type layers and export are other sections and are linked, not described, here.
+The Editor is the design editor, at `#/editor`. It has a left rail (Pages and Layers), a canvas of frames, a right rail of sections for the selection and a dock of tools. A file is pages; a page is frames and layers; a layer is a shape, a path, a boolean, text, a group or a frame, and a picture, a clip, a pattern or a generator is a paint on a shape, not a layer. Effects, binding, motion, type layers and export are other sections and are linked, not described, here.
 
 | Doc | What it holds |
 |---|---|

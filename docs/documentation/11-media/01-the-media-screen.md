@@ -35,7 +35,7 @@ sources:
 ![[media-screen-r2-buckets.png]]
 *The Media screen on its first bucket, R2 media: eight folders at the top level, no files loose at the root.*
 
-Route `#/media` (an image icon, labelled Media). It opens from the main menu's Chromes row, not from a tile on the switcher. It shows what is in the media buckets, the pictures and clips the Editor can place, so you can look through them without opening a file. An older `#/library/media` address lands here too.
+Route `#/media` (an image icon, labelled Media). It opens from the main menu's Screens row, not from a tile on the switcher. It shows what is in the media buckets, the pictures and clips the Editor can place, so you can look through them without opening a file. An older `#/library/media` address lands here too.
 
 ## What is on it
 
@@ -49,6 +49,10 @@ Route `#/media` (an image icon, labelled Media). It opens from the main menu's C
 | Grid and List | Two buttons. Grid is cards, List is a table sorted by modified date |
 
 A folder is a card; double click it or press Enter to open it. A file is a card with its name and size, and a thumbnail when it is an image; a clip shows a video icon with no thumbnail. The folders come from the keys: the bucket is listed once, flat, and the folder tree is cut from the paths on the screen. The screen keeps no place between visits.
+
+## On mobile
+
+The large title Media over KOL's media explorer: the bucket button, a search field, then the folders and files as rows, 16 from the sides. It is the last row of More in the bottom bar.
 
 ## What it does not do
 

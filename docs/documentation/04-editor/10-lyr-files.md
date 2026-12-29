@@ -2,7 +2,7 @@
 title: LYR files
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-12-21
 description: "LYR, a file kind with a set size that opens locked on its one frame: how it is made, the locked view and the infinite view, Document size, and the form layers Generate and Tune put in it."
 tags:
@@ -58,7 +58,7 @@ The file stores `lyr: { w, h }` beside the usual frame and layer models. The fra
 |---|---|---|
 | Home, Create | New LYR | Makes the file at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", and opens it; it asks nothing |
 | Home, the New window | LYR, a size | Makes the file at the picked size, white or transparent ([[../02-home-and-library/03-create-and-open-file#The New window\|the New window]]) |
-| Home, Create; Labs, File; main menu, Chromes | New from Generate, New from Tune | Makes an LYR file at 1080 square with one form layer and opens the tool on it ([[../15-tuner/01-the-screen|where the tools open]]) |
+| Home, Create; Labs, File; main menu, Screens | New from Generate, New from Tune | Makes an LYR file at 1080 square with one form layer and opens the tool on it ([[../15-tuner/01-the-screen|where the tools open]]) |
 | One of the Library's 24 Generate examples | Opening it | Makes a new LYR file ([[../15-tuner/08-files|files]]). Tune files in the library are converted when it loads |
 
 Document size… takes the size typed as pixels (`1080 x 1080`, `1920×1080`) or a name: 1080 square, 1920 × 1080, 1080 × 1920, A4 (2480 by 3508), A3 (3508 by 4961). The largest side is 16384.
@@ -80,7 +80,7 @@ Document size works as Photoshop's canvas size: the frame takes the new size and
 
 ## Form layers
 
-A form from Generate or Tune is a layer of the frame, with a Tune row, so the form stays editable and is never baked to a path ([[../15-tuner/07-the-tune-effect|the Tune effect]]). At amount 100 the layer paints the generator's own path, so its export equals the old Tuner screen's to the pixel. An LYR file draws the same pixels as the same layers in a design.
+A form from Generate or Tune is a layer of the frame, with a Tune row, so the form stays editable and is never baked to a path ([[../15-tuner/07-the-tune-effect|the Tune effect]]). At amount 100 the layer paints the generator's own path, so its export equals the old tune screen's to the pixel. An LYR file draws the same pixels as the same layers in a design.
 
 ## It is a file like the others
 

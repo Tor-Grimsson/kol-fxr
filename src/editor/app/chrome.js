@@ -3,8 +3,8 @@ import { useEffect, useSyncExternalStore } from 'react'
 /* THE SHELL'S STATE (plan-2026-11-20-kolbox-everything-left W1.3, W2): what of the chrome is on screen, as Figma's View
    menu holds it, remembered as the rulers are (one key in this profile's storage, kept across reloads).
      switcher  RailSwitcher shown; View › Minimize left navigation bar.
-     ui        'docked' (the rails at the edges), 'undocked' (Minimize UI: the pill over the canvas, the right rail floating whole) or
-               'hidden' (Show/Hide UI: the canvas alone). `back` is the state Show/Hide UI returns to.
+     ui        'docked' (the rails at the edges), 'undocked' (Dock / undock: the pill over the canvas, the right rail floating whole) or
+               'hidden' (Show / hide UI: the canvas alone). `back` is the state Show / hide UI returns to.
      floats    the parts shown under the pill while undocked (2.2): { pages, layers }, each true when on. Docking
                shows everything; undocking again brings back the same choice.
    The screen's main menu (MenuMain's `menus` and `app`) is published by the screen (useMainMenu) so the switcher's mark
@@ -23,9 +23,9 @@ const set = (patch) => { state = { ...state, ...patch }; save(); emit() }
 export const useChrome = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => snap)
 
 export const toggleSwitcher = () => set({ switcher: !state.switcher })
-/* Minimize UI: docked and undocked swap; from hidden it undocks */
+/* Dock / undock: docked and undocked swap; from hidden it undocks */
 export const toggleMinimize = () => set({ ui: state.ui === 'undocked' ? 'docked' : 'undocked' })
-/* Show/Hide UI: hidden returns to the state it was pressed in */
+/* Show / hide UI: hidden returns to the state it was pressed in */
 export const toggleHidden = () => set(state.ui === 'hidden' ? { ui: state.back } : { ui: 'hidden', back: state.ui })
 export const toggleFloat = (k) => set({ floats: { ...state.floats, [k]: !state.floats[k] } })
 
@@ -40,7 +40,7 @@ export function useMainMenu(m) {
   useEffect(() => () => { menu = null; menuEmit() }, [])
 }
 
-/* the keys (Figma's on his keyboard, [35]): § Show/Hide UI, ⇧⌘§ Minimize UI. The § key is matched on its glyph and on
+/* the keys (Figma's on his keyboard, [35]): § Show / hide UI, ⇧⌘§ Dock / undock. The § key is matched on its glyph and on
    its place (`IntlBackslash`, where a Mac ISO board reports it), since Shift rewrites the glyph. Never while typing. */
 const isSection = (e) => e.key === '§' || e.key === '±' || e.code === 'IntlBackslash'
 const typing = (t) => t?.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t?.tagName)

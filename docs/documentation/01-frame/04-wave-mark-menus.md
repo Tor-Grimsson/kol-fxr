@@ -2,7 +2,7 @@
 title: The wave mark's menus
 type: reference
 status: active
-updated: 2026-12-16
+updated: 2026-12-29
 verified: 2026-11-29
 description: The menu under the wave mark at the top of the switcher, what it holds on each screen, the other menus the frame draws (zoom, preview, file name, page, tool variants), and where a menu opens.
 tags:
@@ -43,13 +43,12 @@ The menu is the same shape everywhere, in four groups:
 | 1 | Home |
 | 2 | Actions… (the search glyph, Cmd+K), which opens [[05-search-and-shortcuts\|search]] |
 | 3 | the screen's own menus, each a row that opens its rows as a child menu |
-| 4 | Landing, Chromes, Dev (dev server only), Media, Sign in (Signed in once signed in), Settings… (Cmd+,) |
+| 4 | Landing, Screens, Media, Sign in (Signed in once signed in), Settings… (Cmd+,) |
 
 | App row | Does |
 |---|---|
-| Landing | `#/home/start`, the app carousel |
-| Chromes | a child menu: every screen (the screens of `SPACES`), the current one checked; under 768 only the phone's places, Home, File, Labs, Morph, Randomiser, and no Media row in the group (plan 80 1.3) |
-| Dev | `#/dev/controls` |
+| Landing | `/home`, the landing page |
+| Screens | a child menu: every screen (the screens of `SPACES`), the current one checked; under 768 only mobile's places, Home, Files, Labs, Morph, Randomiser, Write, and no Media row in the group (plan 80 1.3) |
 | Media | the media picker window |
 | Sign in or Signed in | the Sign in window, or "Sign out? Your files stay on this device." |
 | Settings… | the Settings window (Cmd+,) |
@@ -64,12 +63,10 @@ A screen hands its menus to the mark while it is shown; a screen that hands none
 | Editor | File, Edit, Layer, Text, Vector, Tools, View, Window, Help (9) |
 | Labs | File, Window |
 | Morph | File, Window (its Window rows differ) |
-| Monitor | File (one row, Version history…) |
 | Write | File, Edit, Insert, Format, View, Tools, Help |
 | Type | File, Edit, View, Tools |
-| Tuner | File, View |
 
-Write, Type and the Tuner build their own; their rows are in their own sections. The Editor's nine, with the number of rows each holds at its top level:
+Write and Type build their own; their rows are in their own sections. The Editor's nine, with the number of rows each holds at its top level:
 
 | Menu | Rows | What it holds |
 |---|---|---|
@@ -79,7 +76,7 @@ Write, Type and the Tuner build their own; their rows are in their own sections.
 | Text | 5 | Alignment, Vertical alignment, Case, Italic, Convert to path |
 | Vector | 9 | Unite, Subtract, Intersect, Exclude, Release boolean, Edit nodes, Shape parameters…, Convert to path, Blend… |
 | Tools | 12 | Generate…, Repeat…, Paratype letter…, Generative, Pattern, Type, Color Modes, Insert image, Search…, Swap fill and stroke, Set paint to none, Fill and stroke color… |
-| View | 11 | Zoom, Preview mode, rulers, grid, modulation dots, Snap, Layout, Minimize left navigation bar, Minimize UI, Show/Hide UI, Panels |
+| View | 11 | Zoom, Preview mode, rulers, grid, modulation dots, Snap, Layout, Minimize left navigation bar, Dock / undock, Show / hide UI, Panels |
 | Window | 6 | Left rail (Layers, Assets, History, Navigator, Stroke, Color, Swatches, Color Modes, Output, File), Right rail (Inspector, Parameters, Effects), Timeline, Workspace, Show / hide rail, Show / hide settings |
 | Help | 1 | Show / hide shortcuts |
 
@@ -130,7 +127,7 @@ A check fails on a tip over words. A tip on another control while a menu is open
 
 ## Build notes
 
-The main menu is `src/editor/ui/MenuMain.jsx` (`aria-label` "Main menu", `appRows`, `openSearch`, Labs' two menus `LABS_MENUS`); the Chromes row lists `SPACES` from `src/editor/nav/spaces.js`. A screen hands its menus over with `useMainMenu` (`src/editor/app/chrome.js`); Write, Type and the Tuner build theirs with `mainMenus` (`node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx`). The Editor's nine menus are data in `useMenus` and the file name's menu is `useFileRows` (`src/editor/shell/MenuBar.jsx`); rows that open a window call `onWindow(id)`. Every menu is the base `Menu` (`variant="kolbox"`, corners `--radius-menu` 12, `--shadow-menu`). Zoom placement is `over` in the Editor and `under` in Write and Type.
+The main menu is `src/editor/ui/MenuMain.jsx` (`aria-label` "Main menu", `appRows`, `openSearch`, Labs' two menus `LABS_MENUS`); the Screens row lists `SPACES` from `src/editor/nav/spaces.js`. A screen hands its menus over with `useMainMenu` (`src/editor/app/chrome.js`); Write and Type build theirs with `mainMenus` (`node_modules/@kolkrabbi/kol-folio/src/EditorChrome.jsx`). The Editor's nine menus are data in `useMenus` and the file name's menu is `useFileRows` (`src/editor/shell/MenuBar.jsx`); rows that open a window call `onWindow(id)`. Every menu is the base `Menu` (`variant="kolbox"`, corners `--radius-menu` 12, `--shadow-menu`). Zoom placement is `over` in the Editor and `under` in Write and Type.
 
 Tooltips are the kit's `Tooltip variant="kolbox"` (`asChild`). fxr's own `Tip` retired when the kit's took Figma's measures (plan 76 2.2). The rules for which control carries a tip are plan 77 W9 (his: "its consistently in the way of me reading ui names and titles"). A control keeps its `aria-label` when it has no tip. An open menu's trigger gets `disabled={open}`. `node src/tooltips.check.mjs --list` reads every `Tooltip` and `title=` in `src/` and fails on one over words; it runs in `pnpm checks`. A tip under an open layer is asked of kol-ds-ui as `TooltipUnderOpenLayer`.
 

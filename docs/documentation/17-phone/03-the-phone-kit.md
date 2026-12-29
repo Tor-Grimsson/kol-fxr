@@ -2,9 +2,9 @@
 title: The phone kit
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 verified: 2026-11-29
-description: The 36 parts in src/editor/mobile/, one line each, and the sizes a finger gets.
+description: The 32 parts of the mobile kit, one line each, and the sizes a finger gets.
 tags:
   - project/kol-fxr
   - editor/mobile
@@ -22,16 +22,15 @@ related:
 
 # The phone kit
 
-The phone kit is 36 parts, beside the phone's screens. They are drawn at the phone's own sizes from Figma frames, not the desk's controls made bigger. You can see them all at `#/dev/mobile` on the dev server.
+The phone kit is 32 parts, beside the phone's screens. They are drawn at the phone's own sizes from Figma frames, not the desk's controls made bigger.
 
-## The parts (36)
+## The parts (32)
 
 | Part | What it is | Now |
 |---|---|---|
 | `MobileScreen` | The full screen: top 47 left empty for the status bar, panel ground or the darker `ground`; marked `data-mobile-screen` | kol-shell `MobileScreen` |
 | `MobileTabBar` | The four tabs in a 62 high pill, 21 from each side and the bottom | kol-shell `AppFloatNav variant="phone" labels` |
 | `MobileTab` | One tab, 52 high and at most 91 wide (the four share a narrower bar): glyph over label, the lit one on a dark pill | kol-shell `AppFloatNav` (its tab) |
-| `MobileNavBar` | The 44 high bar with a title and Done | kol-shell `MobileNavBar` |
 | `BottomRail` | A rail from the foot, full width, top 118 down; a drag down on its head past 80 closes it | `Rail side="bottom" grabber` |
 | `RailGrabber` | The 36 by 6 handle on a rail | `Rail` `grabber` |
 | `RailTitle` | A rail's title, 17 semibold | `Rail` `header` |
@@ -45,7 +44,7 @@ The phone kit is 36 parts, beside the phone's screens. They are drawn at the pho
 | `MobileActionsPill` | The 96 by 44 pill with comments and more | `MobileActionsPill` |
 | `MobileTitlePill` | The file and page name pill, 44 high | `MobileTitlePill` |
 | `SearchFieldMobile` | The 44 high round search field | `SearchInput` |
-| `TooltipMobile` | The accent pill hint, 44 high; a tap dismisses it | `TooltipMobile` |
+| `TooltipMobile` | The accent pill hint, 44 high; a tap dismisses it | `Button variant="accent" radius="full"` |
 | `MobileLargeTitle` | A screen's title, 34 bold | `MobileLargeTitle` |
 | `MobileSectionHeader` | A group's title, 15 semibold, with a chevron when it opens | `MobileSectionHeader` |
 | `MobileSettingsRow` | A label at the left, its control or chevron at the right | kol-shell `MobileSettingsRow` |
@@ -54,24 +53,21 @@ The phone kit is 36 parts, beside the phone's screens. They are drawn at the pho
 | `MobileProfileRow` | The account: picture, name, email | `OptionRow` |
 | `MobilePlanRow` | A team's mark and name with a tick on the one in use | `OptionRow` |
 | `MobileFileRow` | A file: cover, name over folder, star; 64 tall; long press 500 ms | `MobileFileRow` |
-| `MobileFileCard` | A file or folder as a 162 wide card | `MobileFileCard` |
+| `MobileFileCard` | A file or folder as a 162 wide card | `MobileFileRow variant="card"` |
 | `MobileThumbnail` | A file's cover in a rounded box with the kind's glyph | `MobileThumbnail` |
 | `MobileFilter` | The filter words (All, Unread) | `TabsRow variant="text"` |
 | `MobileDivider` | The screen-wide 1 px rule | `Divider ink="oq" opacity="24"` |
 | `MobileNotification` | One notification row (who, date, text) | `MobileNotification` |
-| `MobileAnnouncementCard` | The card with a picture, title, line and one action (Got it; the carousel's cards) | `MobileAnnouncementCard` |
-| `MobileIllustration` | The 312 by 330 picture box | kol-shell `ScreenLogIn`'s picture box |
-| `MobileCaption` | Centred 20 text lines under it | kol-shell `ScreenLogIn`'s caption |
-| `MobileEmptyState` | A glyph over a title and its lines | `MobileEmptyState` |
+| `MobileEmptyState` | A glyph over a title and its lines | `EmptyState size="phone"` |
 | `MobileCanvasContent` | The view-only page, drawn by the editor's renderer, with pan and pinch | fxr's own (`src/editor/mobile/MobileCanvasContent.jsx`) |
 
-Count read: 36 files in the folder, 36 rows.
+Count read: 32 rows. `MobileCanvasContent` is fxr's own; the rest are KOL's.
 
 ## Touch sizes
 
 | What | Size | Where |
 |---|---|---|
-| Every kolbox control on a narrow or coarse window | 44 high | any window under 768 or any touch device |
+| Every kolbox control on mobile or a coarse pointer | 44 high | mobile's rule, or any touch device |
 | Exempt from that stretch | The Editor and any phone screen | the rule's `:not(:has(...))` |
 | The Settings window | 44 even over the Editor | `[data-window="settings"]` |
 | Buttons, menu rows, field, nav bar | 44 | the parts above |
@@ -84,10 +80,9 @@ Count read: 36 files in the folder, 36 rows.
 | File | Holds |
 |---|---|
 | `src/editor/mobile/MobileCanvasContent.jsx` | The view-only page, fxr's own; every other part is kol-component's or kol-shell's (fxr-48), fxr's copies in `_local/retired/102-fxr-48-to-kol/` |
-| `src/editor/mobile/screens/DevMobile.jsx` | The page that draws KOL's phone parts, one of each (`#/dev/mobile`) |
 | `src/editor/kolbox.css` | The 44 stretch |
 
 ### Details moved from above
 
-- The kit is `src/editor/mobile/`, 36 `.jsx` parts beside the `screens/` folder; the page that shows them is `src/editor/mobile/screens/DevMobile.jsx`.
+- `src/editor/mobile/` holds `MobileCanvasContent.jsx` and the `screens/` folder.
 - The 44 stretch is `--kol-ctl-44` in `src/editor/kolbox.css:399`.

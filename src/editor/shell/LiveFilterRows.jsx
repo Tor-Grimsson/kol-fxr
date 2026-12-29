@@ -1,5 +1,5 @@
 import { IconLoader } from '@kolkrabbi/kol-icons'
-import { MenuRow, MenuDivider, MenuFlyout } from '@kolkrabbi/kol-component'
+import { Divider, MenuRow, MenuFlyout } from '@kolkrabbi/kol-component'
 import { useComposeState } from '../compose/state'
 import { findLayerDeep } from '../compose/helpers'
 import { bareChain } from '../compose/filterChain'
@@ -46,8 +46,8 @@ export function LiveFilterRows() {
   return (
     <>
       <MenuRow onClick={t.clear} disabled={t.chain.length === 0}>None</MenuRow>
-      <MenuDivider />
-      {fx().liveFilterGroups(t.options).map((g, i) => (g.divider ? <MenuDivider key={`d${i}`} /> : (
+      <Divider ink="oq" className="my-1" />
+      {fx().liveFilterGroups(t.options).map((g, i) => (g.divider ? <Divider key={`d${i}`} ink="oq" className="my-1" /> : (
         <MenuFlyout flyout key={g.label} label={g.label} disabled={!t.target} scroll>
           {g.filters.map((f) => (
             <MenuRow key={f.id} onClick={() => t.apply(f)} shortcut={check(t.inChain(f.id))}>{fx().liveFilterLabel(f)}…</MenuRow>

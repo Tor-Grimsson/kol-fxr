@@ -1,4 +1,4 @@
-import { Button, ButtonGroup, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, useMobile } from '@kolkrabbi/kol-component'
 import { proxied, randomSeed, useComposeState, useLabsKeys, useLabsLayer, useLayerEdit } from './engine.js'
 import { InputList, ModulateList, ModulationList, ParamList } from './Params.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
@@ -8,7 +8,7 @@ import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
 import PictureRow from './PictureRow.jsx'
 import { carryPicture, onPicture, takesPicture } from './picture.js'
 import { TouchRows } from '../phone/PhoneParts.jsx'
-import { ROLLS_TAB, usePhone } from '../phone/phone.js'
+import { ROLLS_TAB } from '../phone/phone.js'
 import Rolls, { useChainRolls } from './Rolls.jsx'
 import { generatePatch, labsSchema, randomGenerate, rollGenerate } from '../generate/labsGenerate'
 
@@ -26,7 +26,7 @@ export default function GenerateLabs({ layer, tab = 'generate', grid }) {
   const { updateLayer, palette } = useComposeState()
   const { setOnly: swap } = useLabsLayer()
   const setOnly = (type, patch) => swap(type, carryPicture(layer, type, patch))
-  const phone = usePhone()
+  const phone = useMobile()
   const edit = useLayerEdit(layer.id, { history: 'coalesce' })
   const style = styleById(layer.genStyle)
   const presets = presetsOf(style.id)

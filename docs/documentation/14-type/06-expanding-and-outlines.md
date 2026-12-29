@@ -2,7 +2,7 @@
 title: Expanding and outlines
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-29
 description: "How a letter goes from generated to drawn by hand: Expand stroke, Expand all, the Node tool and its confirm, the points canvas, Reset to generated and to spline, undo, and the Tune row."
 tags:
   - project/kol-fxr
@@ -25,7 +25,7 @@ covers:
   - undo and redo
 related:
   - "[[INDEX|Type]]"
-  - "[[../15-tuner/INDEX|the Tuner]]"
+  - "[[../15-tuner/INDEX|Generate and Tune]]"
 ---
 
 # Expanding and outlines
@@ -90,7 +90,7 @@ The parameters are not part of this history: a slider change is not an undo step
 
 ## Tune
 
-The letter's section has a Tune row. It opens Tune on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about the Tuner is in [[../15-tuner/INDEX|the Tuner]].
+The letter's section has a Tune row. It opens Tune on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about Tune is in [[../15-tuner/INDEX|Generate and Tune]].
 
 ## Known limits
 
@@ -99,7 +99,7 @@ The letter's section has a Tune row. It opens Tune on the letter in work, in pla
 
 ## Build notes
 
-The Tuner's feed from a letter is `src/typelab/tuneLetter.js`.
+Tune's feed from a letter is `src/typelab/tuneLetter.js`.
 
 ### Code map
 
@@ -109,4 +109,4 @@ The Tuner's feed from a letter is `src/typelab/tuneLetter.js`.
 | `src/typelab/RailSections.jsx` | The letter's section (Stroke letter or Outline letter) |
 | `src/typelab/edit.js` | `splineOverride`, `outlineOverride`, `moveNode`, `setSmooth` |
 | `src/typelab/views/Editor.jsx` | The points canvas |
-| `src/typelab/tuneLetter.js` | The letter as the Tuner's form, and the result back |
+| `src/typelab/tuneLetter.js` | The letter as Tune's form, and the result back |

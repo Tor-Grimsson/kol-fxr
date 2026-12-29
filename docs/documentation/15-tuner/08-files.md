@@ -55,7 +55,7 @@ The settings of the tool not on screen are not kept, as before: a layer left on 
 
 The library (`LibraryProvider.jsx`) converts every `mode: 'tune'` file once, when it loads and again when it merges after a sign-in. The file becomes an LYR file in place, under the same id, name and dates, with the file as it was kept first as a version. So no tune files remain, and Home has no Tuner place, view or kind filter.
 
-`#/tune/<id>` still converts and opens one example or file by id. `#/tune` redirects to Home's LYR place (`#/home?place=lyr`). The desk landing's card labelled Tuner still goes to `#/tune`, so it lands there.
+`#/tune/<id>` still converts and opens one example or file by id. `#/tune` redirects to Home's Recents, LYR files only (`#/home?place=lyr`).
 
 | What the conversion does | Rule |
 |---|---|

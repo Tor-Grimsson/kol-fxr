@@ -16,6 +16,8 @@ export const PALETTE = {
   warm: '#f3c9c4',
   grid: 'rgba(240, 234, 216, 0.07)',
 }
+/* the dotted mask edge: off for a layer whose params say `outline: false` (the landing's pieces), else on */
+export const OUTLINE = { on: true }
 export const setPalette = (vars) => Object.assign(PALETTE, vars)
 
 // Live per-role opacity multipliers (0–5; 1 = as authored). The prototypes

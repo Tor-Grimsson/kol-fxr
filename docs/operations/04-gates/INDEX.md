@@ -2,7 +2,7 @@
 title: Gates
 type: playbook
 status: active
-updated: 2026-11-29
+updated: 2026-12-29
 verified: 2026-11-29
 audience: internal
 description: What closes a piece of work in this repo: the build, the 49 check files, the docs check, the walk of the built app, where pictures and scratch go, and the rule that nothing is deleted.
@@ -105,9 +105,8 @@ The 54 files, by folder, from each file's own head:
 |  | `life/life.check.mjs` | The Game of Life step matches known patterns |
 |  | `math/pendulum.check.mjs` | The pendulum wave's maths |
 |  | `shape/cubePattern.check.mjs` | The Cube pattern against Atlas Pattern 06: 0 px at 10 times, no jump on a control change, the tile and the loop (plan 76 W5) |
-| `src/monitor/hooks/` (1) | `rackChanged.check.mjs` | The rack's changed signal fires on a real change only |
-| `src/tune/engine/` (2) | `canvas.check.mjs` | The Line Swell canvas's own System and comb checks, run on fxr's tuner engine |
-|  | `parity.check.mjs` | The engine draws the 50 System and 50 Tuner sets the old tuner package drew, but for the listed differences |
+| `src/tune/engine/` (2) | `canvas.check.mjs` | The Line Swell canvas's own System and comb checks, run on fxr's engine |
+|  | `parity.check.mjs` | The engine draws the 50 System and 50 Tuner sets the old engine package drew, but for the listed differences |
 | `src/typelab/` (1) | `typelab.check.mjs` | Type: the nib's numbers roll only with the nib on; a removed named nib; a font read in; the recipe writes a knot's own nib (plan 77 W1) |
 | `src/typelab/engine/` (1) | `stroke.check.mjs` | The nib's checks: stroke expansion, cross sections, contours |
 | `src/` (2 more) | `controls.check.mjs` | Every control is KOL's: a plain button, select, input or textarea outside `scripts/controls.allow.json` fails |
@@ -162,10 +161,8 @@ pnpm preview
 | Labs | `#/labs` |
 | Morph | `#/morph` |
 | Randomiser | `#/randomiser` |
-| Monitor | `#/monitor` |
 | Write | `#/write` |
 | Type | `#/type` |
-| Tuner | `#/tune` |
 
 On each: the screen draws, one real action works (open a file, change a parameter, press Play), and the console stays empty. The Dev page (`#/dev`) exists only under a dev server and is not part of the walk.
 

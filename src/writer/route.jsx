@@ -3,14 +3,17 @@
    useParams, Link) and this file turns them into fxr's addresses:
      /new            ⇄  #/write           (a new document; with its ?d= id, #/write/new?d=…)
      /edit/write/<id> ⇄  #/write/<id>      (a document of fxr's library)
+     /library on mobile  →  #/home/designs   (Files, as the Library's own address opens it there)
      anything else (the library, a reader page)  →  #/home
    Every visit is a new location key, as the router's, so each trip to #/write is a new document. */
 import { useSyncExternalStore } from 'react'
+import { phoneNow } from '../editor/nav/spaces.js'
 
 const toHash = (to) => {
   const [path, search] = String(to).split('?')
   const q = search ? `?${search}` : ''
   if (path === '/new') return search ? `/write/new${q}` : '/write'
+  if (path === '/library' && phoneNow()) return '/home/designs'
   const m = /^\/edit\/write\/(.+)$/.exec(path)
   return m ? `/write/${m[1]}${q}` : '/home'
 }

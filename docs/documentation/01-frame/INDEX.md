@@ -2,7 +2,7 @@
 title: Frame
 type: index
 status: active
-updated: 2026-12-09
+updated: 2026-12-29
 description: What every screen shares: the tabs, the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
@@ -25,10 +25,9 @@ related:
   - "[[../04-editor/INDEX|Editor]]"
   - "[[../05-generative/INDEX|Generative]]"
   - "[[../11-media/INDEX|Media]]"
-  - "[[../12-monitor/INDEX|Monitor]]"
   - "[[../13-write/INDEX|Write]]"
   - "[[../14-type/INDEX|Type]]"
-  - "[[../15-tuner/INDEX|Tuner]]"
+  - "[[../15-tuner/INDEX|Generate and Tune]]"
 ---
 
 # Frame
@@ -51,7 +50,7 @@ The frame is what every screen shares. fxr is one page with 12 screens; the fram
 | [[07-themes-and-roles\|Themes and roles]] | Dark, Light and System; the colour roles, type roles, sizes and radii, with their values | reference |
 | [[08-tabs\|Tabs]] | the open files along the top, the Home tab, closing and reopening, the keys, the search panel, the Mac app's title bar | reference |
 
-The construction style the Tuner and Type draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined with the other colour roles, see [[07-themes-and-roles|themes and roles]].
+The construction style Type, Generate and Tune draw is its own section, [[../16-construction/INDEX|construction]]; its five colour roles are defined with the other colour roles, see [[07-themes-and-roles|themes and roles]].
 
 ## The 12 screens
 
@@ -62,10 +61,8 @@ The construction style the Tuner and Type draw is its own section, [[../16-const
 | Media | `#/media` | [[../11-media/INDEX\|Media]] |
 | Library | `#/library` | [[../02-home-and-library/INDEX\|Home and Library]] |
 | Labs, Morph, Randomiser | `#/labs`, `#/morph`, `#/randomiser` | [[../05-generative/INDEX\|Generative]] |
-| Monitor | `#/monitor` | [[../12-monitor/INDEX\|Monitor]] |
 | Write | `#/write` | [[../13-write/INDEX\|Write]] |
 | Type | `#/type` | [[../14-type/INDEX\|Type]] |
-| Tuner (retired; Generate and Tune open in the Editor) | `#/tune` | [[../15-tuner/INDEX\|Generate and Tune]] |
 | Deck | `#/deck` | [[../19-decks/INDEX\|Decks]] |
 
 ## The house rules, as the code keeps them

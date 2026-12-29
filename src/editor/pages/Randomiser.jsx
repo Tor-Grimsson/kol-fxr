@@ -15,12 +15,12 @@ import { randomSeed } from '../labs/engine.js'
 import Providers from '../app/Providers.jsx'
 import MenuMain, { appRows } from '../ui/MenuMain.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
-import { Button } from '@kolkrabbi/kol-component'
-import { setRailOpen, usePhone } from '../phone/phone.js'
+import { Button, useMediaQuery, useMobile } from '@kolkrabbi/kol-component'
+import { setRailOpen } from '../phone/phone.js'
 
 /* The Randomiser (round 4, W11): the real MobileView (packages/design-editor/src/editor/mobile/MobileView.jsx), its
    flow and rules, in kolbox's kit, on the engine through this screen's own providers. His ruling: a simplified Labs,
-   mainly for a phone, reached from Labs' rail (and the mark's Chromes, search and a Randomiser file), never a tab on the
+   mainly for a phone, reached from Labs' rail (and the mark's Screens, search and a Randomiser file), never a tab on the
    mode track; a phone opens on it.
    Flow: entry (Generate or Effects) → category (the generators, Insert image or video, Back) → live (the stage and the
    panel, randomiser/RailRandomiser.jsx). Effects makes the empty photo layer and asks for its media first (From library,
@@ -55,8 +55,11 @@ function Body() {
   useEffect(() => { setMountedView('randomiser'); return () => setMountedView(null) }, [])
   /* ON A PHONE (plan 102 3.1): the picture keeps its place, full width from the top, and the panel goes over it; the
      app's bar goes while the panel is up, as it does under Labs' rail */
-  const phone = usePhone()
-  useEffect(() => { setRailOpen('randomiser', phone && screen === 'live') }, [phone, screen])
+  const phone = useMobile()
+  /* on a tablet held upright the rail and the cards stand at the side (phone/phone.css), the picture whole beside them, and the bar stays */
+  const wide = useMediaQuery('(min-width: 768px)')
+  const side = phone && wide
+  useEffect(() => { setRailOpen('randomiser', phone && !side && screen === 'live') }, [phone, side, screen])
   useEffect(() => () => setRailOpen('randomiser', false), [])
   useEffect(() => {
     /* the provider seeds 1080 square under a 4:5 aspect; the real body sets 4:5 again, and the orbit tool for good */
@@ -196,7 +199,9 @@ function Body() {
         ref={stageRef}
         className="absolute inset-y-0 left-0 touch-none overflow-hidden"
         style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown ? 'var(--spacing-rail)' : 0,
-          ...(phone && stageFit !== 'cover' ? { bottom: 'auto', height: `min(100dvh, 100vw * ${canvasH / canvasW})` } : { bottom: sheetH ?? 0 }) }}
+          ...(side && stageFit !== 'cover' ? { left: 16, top: 72, right: 'auto', bottom: 'auto', width: 'calc(100vw - var(--kol-phone-rail-w) - 32px)', aspectRatio: `${canvasW} / ${canvasH}`, maxHeight: 'calc(100dvh - 144px - var(--kol-phone-nav-clear, 0px))' }
+            : side ? { right: 'var(--kol-phone-rail-w)', bottom: 0 }
+            : phone && stageFit !== 'cover' ? { bottom: 'auto', height: `min(100dvh, 100vw * ${canvasH / canvasW})` } : { bottom: sheetH ?? 0 }) }}
         onPointerDownCapture={onDown}
         onPointerMoveCapture={onMove}
         onPointerUpCapture={onUp}
@@ -218,13 +223,13 @@ function Body() {
           aspectValue={stageFit === 'cover' ? 'fill' : aspect}
           openEffects={fxFlow && !pickerOpen}
           onAspect={setStageAspect}
-          rail={!sheet}
+          rail={!sheet || side}
           onRail={setRailShown}
           onSheet={setSheetH}
         />
       )}
       {pickerOpen && <SourceScreen layer={active} onBack={restart} />}
-      {/* the phone's way to the main menu: on a wide screen RailSwitcher's mark is (plan-2026-11-20 W1.1), under 768
+      {/* the phone's way to the main menu: on a wide screen RailSwitcher's mark is (plan-2026-11-20 W1.1), on mobile
           the switcher steps aside and this mark, the retired top rail's, stays over the stage's corner */}
       <Button
         ref={markRef}
@@ -235,7 +240,7 @@ function Body() {
         aria-expanded={mainOpen}
         onClick={() => setMainOpen((o) => !o)}
         data-mark
-        className="fixed top-3 left-3 z-[60] md:hidden"
+        className="fixed top-3 left-3 z-[60] size-11! mobile:md:top-4 mobile:md:left-4 desk:hidden"
       />
       <MenuMain anchor={markRef} open={mainOpen} onClose={() => setMainOpen(false)} app={appRows({ mode: 'randomiser' })} />
       <ModalSearchHost mode="randomiser" />

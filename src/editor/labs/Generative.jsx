@@ -12,11 +12,11 @@ import Rolls, { useChainRolls } from './Rolls.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
 import { useEffect, useState } from 'react'
-import { ROLLS_TAB, setPhoneRoll, usePhone } from '../phone/phone.js'
+import { ROLLS_TAB, setPhoneRoll } from '../phone/phone.js'
 import { TouchRows } from '../phone/PhoneParts.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { computePresetRoll } from '../params/rolls.jsx'
-import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle, useMobile } from '@kolkrabbi/kol-component'
 import DropdownStepper from '../ui/DropdownStepper.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
@@ -39,7 +39,7 @@ export function generativeTitle(layer, tree) {
 function Picker({ layer, tree = PICKER_TREE }) {
   const { updateLayer } = useComposeState()
   /* on a desk the label stands over its row: beside it the two arrows left a name 36 to 68 wide, Preset's unread (plan 105 3.8) */
-  const phone = usePhone()
+  const phone = useMobile()
   const group = layer.loopGroup ?? 'shape'
   const parent = tree.find((t) => t.groups.includes(group)) ?? null
   const presets = presetsInGroup(group)
@@ -184,7 +184,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
 
   /* ON A PHONE (plan 102 3.7) the rolls leave the foot for the rail's one Roll: a tap rolls the settings, a long press
      lists the rest; no keyboard hint is drawn */
-  const phone = usePhone()
+  const phone = useMobile()
   const rollSettings = () => { const s = seed.take(); updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s }) }
   const rollLevel = (lvl) => { const s = seed.take(); const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS); if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s }) }
   /* the desk's toolbar dice lists the same rows (plan 115 4.1) */
@@ -241,7 +241,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {colorParams.length > 0 && (
             <LabeledControl label="Palette">
               <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-              <Button variant="secondary" onClick={() => rollColors()}>Roll</Button>
+              <Button variant="secondary" radius={phone ? 'full' : undefined} onClick={() => rollColors()}>Roll</Button>
               {/* Color Modes is a desk window (plan 103 3.4) */}
               {!phone && <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>}
             </LabeledControl>
@@ -253,7 +253,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <ButtonGroup wrap>
                 {colorParams.map((p) => (
                   /* on (rolls) lit, off (held) ghost: the real one's dark and light */
-                  <Toggle key={p.key} variant="ghost" pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onChange={() => toggleKeep(p.key)}>{p.label}</Toggle>
+                  <Toggle key={p.key} variant="ghost" pressed={!keep.has(p.key)} className={phone ? 'rounded-full px-4' : ''} aria-label={`Roll ${p.label}`} onChange={() => toggleKeep(p.key)}>{p.label}</Toggle>
                 ))}
               </ButtonGroup>
             </LabeledControl>

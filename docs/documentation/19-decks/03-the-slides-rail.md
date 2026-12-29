@@ -25,7 +25,7 @@ related:
 
 | Part | Does |
 |---|---|
-| The deck's name | The project menu: New deck, Rename, Duplicate, the Export rows, Version history, Back to library. Under it the saved line |
+| The deck's name | A press edits it (Enter saves, Escape cancels). The chevron opens the project menu: New deck, Rename, Duplicate, the Export rows, Version history, Back to library. Under it the saved line |
 | **New slide** | One outlined control with the plus at its end. New slide opens the window of sets beside the rail (below) |
 | The plus | The current set's blank after the one on screen, at once (the set last picked from; Dark slides until one is) |
 | A thumbnail | Numbered at its left in a 28 column; a press puts the slide on screen, which sits on a grey rounded backing. A drag moves it, and the numbers follow the order |

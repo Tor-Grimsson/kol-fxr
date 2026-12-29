@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Button, Input, Menu, TabsDocument, useMediaQuery } from '@kolkrabbi/kol-component'
+import { Button, Input, Menu, TabsDocument, useMobile } from '@kolkrabbi/kol-component'
 import { loadLibrary, readLibraryRaw, subscribeLibrary } from '../library/LibraryProvider.jsx'
 import { listShipped } from '../library/shipped.js'
 import { matchCombo } from '../state/keymap.js'
@@ -10,7 +10,7 @@ import { activateTab, askCreate, closeTabId, HOME, reopenClosed, stepTabs, useTa
    draws it (2026-11-29). 40 high on the ground: the Home tab (the house alone), a tab per open file (its kind's glyph, its
    name cut with an ellipsis, the tabs shrinking to fit), the lit tab lifted on the panel colour with its ×, the others'
    × on hover; a + that opens Home's Create; the empty run between (it drags the window in the Mac app), and at the far
-   right the tabs button opening MenuTabs (10.3). On a desk only: under 768 the phone keeps its own tab bar.
+   right the tabs button opening MenuTabs (10.3). On a desk only: mobile keeps its own bar.
    In the Mac app the strip is the title bar (src-tauri/tauri.conf.json, an overlay title bar): it starts right of the
    traffic lights and its empty run moves the window.
    The keys, as Figma's: ⌘W closes the lit tab, ⇧⌘T opens the last closed one again, ⌃Tab and ⌃⇧Tab move along, ⇧⌘Y
@@ -73,7 +73,7 @@ function MenuTabs({ anchor, open, onClose, tabs, closed, active, files }) {
 }
 
 export default function TabsDocumentFxr() {
-  const narrow = useMediaQuery('(max-width: 767px)')
+  const narrow = useMobile()
   const { tabs, active, closed } = useTabs()
   const files = useFiles()
   const more = useRef(null)

@@ -2,7 +2,7 @@
 title: Layers and Layer Model 3
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 verified: 2026-12-17
 description: The layer types the canvas draws (14), which of them a file made today holds (9), what became a paint on a shape, what became an effect row, and how an older file converts when it loads.
 tags:
@@ -26,7 +26,7 @@ related:
   - "[[../06-effects/INDEX|Effects]]"
   - "[[../05-generative/INDEX|Generative]]"
   - "[[../09-type-layers/INDEX|Type layers]]"
-  - "[[../15-tuner/INDEX|Tuner]]"
+  - "[[../15-tuner/INDEX|Generate and Tune]]"
 covers:
   - the 14 types LayerRenderer draws
   - the 9 types layer model 3 keeps as layers
@@ -46,7 +46,7 @@ sources:
 
 # Layers and Layer Model 3
 
-The File screen draws a page as a flat list of layers. **Layer model 3** is the rule for what a layer is: layers are shapes, text and frames; a picture, a clip, a pattern and a generator are a **paint** on a shape; kinetic type, Generate, Repeat, Tune, Morph and Line Swell are **rows** on a layer. The File screen turns it on and a saved file carries `layerModel: 3`.
+The Editor draws a page as a flat list of layers. **Layer model 3** is the rule for what a layer is: layers are shapes, text and frames; a picture, a clip, a pattern and a generator are a **paint** on a shape; kinetic type, Generate, Repeat, Tune, Morph and Line Swell are **rows** on a layer. The Editor turns it on and a saved file carries `layerModel: 3`.
 
 ## The layer types, counted
 
@@ -69,7 +69,7 @@ The canvas can draw 14 types. Layer model 3 keeps 9 of them as layers and conver
 | `kinetic` | Becomes a row on a rectangle | |
 | `generate` | Becomes a row on a rectangle | |
 
-Counts: 14 drawn, 9 kept as layers, 5 converted (3 into a fill, 2 into a row). The tools, menus and keys of the File screen make 7 of the 9 (shape, path, bool, text, group, frame, misc); `repeat` and `background` are not offered.
+Counts: 14 drawn, 9 kept as layers, 5 converted (3 into a fill, 2 into a row). The tools, menus and keys of the Editor make 7 of the 9 (shape, path, bool, text, group, frame, misc); `repeat` and `background` are not offered.
 
 ## What became a fill
 
@@ -94,7 +94,7 @@ A row is an entry on the layer: a key, a type, an on or off switch and its setti
 | Generate | `generate` | the old Generate layer | [[../05-generative/INDEX\|generative]] |
 | Repeat | `repeat` | copies of the layer the row sits on, without its Repeat rows | [[../05-generative/INDEX\|generative]] |
 | Line Swell | `lineSwell` | a generate vehicle of its form | [[../06-effects/INDEX\|effects]] |
-| Tune | `tune` | nothing of its own: reshapes what the body draws | [[../15-tuner/INDEX\|the Tuner]] |
+| Tune | `tune` | nothing of its own: reshapes what the body draws | [[../15-tuner/INDEX\|Generate and Tune]] |
 | Morph | `morph` | nothing of its own: turns a text layer's weight axis morph on or off | [[../09-type-layers/INDEX\|type layers]] |
 | Pattern | `pattern` | a pattern row an older file or a user added over the layer's own colour | [[../05-generative/INDEX\|generative]] |
 | Motion | `loop` | a motion (loop) row, the same | [[../05-generative/INDEX\|generative]] |
@@ -150,7 +150,7 @@ The left rail's Layers section lists the page's layers, top of the stack first, 
 
 ### Where the model lives
 
-The model lives in `src/editor/compose/layerModel.js`; the File screen turns it on with `layerModel` on `Providers` in `src/editor/pages/Editor.jsx`. `renderLayerBody` in `src/editor/compose/LayerRenderer.jsx` has 14 cases. `expandLayer(layer)` in `layerModel.js` is the one seam; the canvas (`LayerRenderer`) and the export (`build.js`, `useComposeFile`) both go through it; the result is cached on the layer's identity; the body is split by `paintStack`. Conversion is `toModelDeep` in `layerModel.js`. Paint places are `paintAt` and `paintPatch` in `src/editor/compose/paintSlot.js`. Rows are listed by `CONTENT_LABELS` (8 labels). The check is `src/editor/compose/layerModel.check.mjs`. The fill words come from `filledRect` and `fillOf` (`kind: 'rect'`).
+The model lives in `src/editor/compose/layerModel.js`; the Editor turns it on with `layerModel` on `Providers` in `src/editor/pages/Editor.jsx`. `renderLayerBody` in `src/editor/compose/LayerRenderer.jsx` has 14 cases. `expandLayer(layer)` in `layerModel.js` is the one seam; the canvas (`LayerRenderer`) and the export (`build.js`, `useComposeFile`) both go through it; the result is cached on the layer's identity; the body is split by `paintStack`. Conversion is `toModelDeep` in `layerModel.js`. Paint places are `paintAt` and `paintPatch` in `src/editor/compose/paintSlot.js`. Rows are listed by `CONTENT_LABELS` (8 labels). The check is `src/editor/compose/layerModel.check.mjs`. The fill words come from `filledRect` and `fillOf` (`kind: 'rect'`).
 
 ### Drawn as
 

@@ -1,73 +1,9 @@
-/* THE PHONE'S EDITING SCREENS (plan 102 3.1, 3.7): what Tailwind cannot say on the rail's borrowed contents. */
+/* THE PHONE'S EDITING SCREENS (plan 102 3.1, 3.7): what Tailwind cannot say. The sizes, the slider under a finger and the
+   rail are KOL's (`data-density="phone"`). */
+:root { --phone-top: calc(var(--kol-safe-top) + var(--kol-phone-top)); }
 
-/* THE ONE SIZE TABLE (plan 103 3.1): a control, a list row, the type, a small label; the icon (20) and the chevron (16)
-   are PhoneParts' ICON and CHEVRON. A field has one corner, a button is fully round. */
-:root {
-  --phone-top: calc(env(safe-area-inset-top) + 52px);
-  --phone-ctl: 44px;
-  --phone-row: 48px;
-  --phone-text: 16px;
-  --phone-small: 14px;
-  --phone-field-r: 8px;
-  --phone-ground: color-mix(in srgb, var(--kol-surface-primary) 90%, transparent);
-}
-
-/* KOL's parts in the rail, at the table's sizes */
-[data-phone-body], [data-phone-tabs] {
-  --kol-kolbox-ctl: var(--phone-ctl);
-  --kol-ctl: var(--phone-ctl);
-  --kol-ui-text: var(--phone-text);
-  --kol-ui-text-lh: 20px;
-  --kol-label-w: 96px;
-}
-[data-phone-body] .kol-labeled-control-row > span:first-child { white-space: normal; overflow: visible; text-overflow: clip; }
-
-/* the rail and the windows opened over it take the same sizes.
-   a button: the table's height and type, fully round; icon only, square */
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn { height: var(--phone-ctl); min-width: var(--phone-ctl); font-size: var(--phone-text); line-height: 20px; border-radius: 999px; }
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn:not(.kol-btn-icon) { padding-inline: 16px; }
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn.kol-dd-trigger { padding-inline: 12px; border-radius: var(--phone-field-r); }
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn.kol-btn-icon { width: var(--phone-ctl); flex: none; }
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn .kol-btn-svg:not(.kol-btn-chevron),
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-btn .kol-btn-svg:not(.kol-btn-chevron) svg { width: 20px !important; height: 20px !important; }
-/* KOL draws a caret at 12 and a loose chevron at 8, both as inline sizes, so only !important reaches them */
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) :is(.kol-dd-caret, .kol-dd-caret svg, .kol-chevron, .kol-btn-chevron, .kol-chevron svg, .kol-btn-chevron svg),
-:is([data-phone-top], [data-phone-catalog]) :is(.kol-chevron, .kol-chevron svg) { width: 16px !important; height: 16px !important; }
-/* a field and a dropdown: one ground, one corner */
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) :is(.kol-dd-field, .kol-input) { height: var(--phone-ctl); border-radius: var(--phone-field-r); font-size: var(--phone-text); line-height: 20px; }
-:is([data-phone-body], body:has([data-phone-top]) :is([role="dialog"], section.kol-panel-shell)) .kol-dd-field { border-color: transparent; background-color: var(--kol-ui-field); padding-inline: 12px; }
 /* the colour picker's Hex: 64 wide on a desk, too narrow for its word at 16 */
 body:has([data-phone-top]) section.kol-panel-shell .kol-dd-field.w-16 { width: 80px; }
-[data-phone-body] .kol-slider-number { min-width: 64px; }
-/* a colour's swatch: 24 in its field, pressed anywhere over 44 */
-[data-phone-body] .kol-color-row-swatch { width: 24px; height: 24px; border-radius: 4px; }
-[data-phone-body] .kol-color-row-swatch::before { content: ''; position: absolute; inset: -10px; }
-/* the small words beside a control */
-[data-phone-body] :is(.text-meta, .text-help, .kol-input-suffix, .kol-slider-value), [data-phone-body] [class*="text-[10px]"], [data-phone-body] [class*="text-[11px]"] { font-size: var(--phone-small); line-height: 20px; }
-/* a list row in the rail (Morph's steps) */
-[data-phone-body] .kol-nav-row { height: var(--phone-row); font-size: var(--phone-text); border-radius: var(--phone-field-r); }
-/* the tabs */
-:is([data-phone-tabs], [data-phone-body]) .kol-tabs-track { border-radius: var(--phone-field-r); }
-:is([data-phone-tabs], [data-phone-body]) .kol-tabs-tab { font-size: var(--phone-small); border-radius: 6px; }
-
-/* a slider: its label above it, a bare track the rail's width, its value at the end. The range takes no pointer, the drag
-   is scrub.js's on its row */
-[data-phone-body] .kol-labeled-control-row:has(input[type="range"]) { flex-direction: column; align-items: stretch; gap: 0; }
-[data-phone-body] .kol-labeled-control-row:has(input[type="range"]) > span:first-child { width: auto !important; }
-[data-phone-body] .control-slider { touch-action: pan-y; }
-[data-phone-body] .control-slider input[type="range"] { --kol-slider-field: transparent; --kol-slider-field-px: 0px; --kol-slider-hit: var(--phone-ctl); pointer-events: none; }
-[data-phone-body] .control-slider input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -9px; }
-
-/* ONE SLIDER IN FOCUS: while a slider is dragged, everything in the rail but that slider's row goes, so the picture shows */
-[data-phone-rail] { transition: height 200ms ease-out, background-color 120ms, box-shadow 120ms; }
-[data-phone-rail][data-focus] { background-color: transparent; box-shadow: none; }
-[data-phone-rail][data-focus] :is([data-phone-grab], [data-phone-tabs]) { visibility: hidden; }
-[data-phone-rail][data-focus] [data-phone-body] * { visibility: hidden; }
-[data-phone-rail][data-focus] [data-phone-body] [data-phone-focus],
-[data-phone-rail][data-focus] [data-phone-body] [data-phone-focus] * { visibility: visible; }
-[data-phone-focus] { position: relative; border-radius: 4px; background-color: var(--kol-surface-secondary); box-shadow: 0 0 0 8px var(--kol-surface-secondary); }
-/* how fast the drag moves the value, once the finger is off the track */
-[data-phone-focus][data-speed]::after { content: attr(data-speed); position: absolute; top: 2px; right: 8px; font-size: var(--phone-small); line-height: 20px; color: var(--kol-oq-64); }
 
 /* HOLD TO LOOK (plan 103 1.5): nothing over the picture until the finger lifts */
 [data-phone-look] :is([data-phone-top], [data-phone-rail], [data-mobile-tab-bar]) { visibility: hidden; }
@@ -76,15 +12,29 @@ body:has([data-phone-top]) section.kol-panel-shell .kol-dd-field.w-16 { width: 8
 /* Morph's timeline in the rail: Play and Loop are the head's, so the dock's own pair is not drawn twice */
 [data-phone-body] [data-kol-timeline] > :first-child > :first-child > :is(button:first-child, button[aria-label^="Loop"]) { display: none; }
 
+/* Morph's steps: the row's own 8 goes outside the margin, so a step's words stand under Steps */
+[data-phone-body] [data-step-row] > :first-child { margin-left: -8px; }
+
 /* KOL'S SMALL WINDOWS (File, the colour picker and the like, WindowPane) hang off the desk's left rail or canvas, which
    the phone screens do not draw, so they waited unseen; here they sit at the foot over the rail, the screen's width less
    8 a side, so the top of the picture stays in sight while a colour is picked. */
 body:has([data-phone-top]) .fixed.z-50:has(> section.kol-panel-shell) {
   opacity: 1 !important;
   top: auto !important;
-  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  bottom: max(8px, var(--kol-safe-bottom)) !important;
   left: 8px !important;
-  right: 8px !important;
+  right: calc(var(--kol-phone-rail-w) + 8px) !important;
   transform: none !important;
 }
 body:has([data-phone-top]) .fixed.z-50 > section.kol-panel-shell { width: 100% !important; max-height: calc(100dvh - var(--phone-top) - 24px) !important; }
+
+/* THE RANDOMISER ON A TABLET HELD UPRIGHT: its live rail and its cards (KOL's, drawn along the foot on mobile) stand at the
+   right side, 360 wide, as KOL's PhoneRail does there; the picture and the bar end where they begin */
+@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
+  :root:has([data-randomiser-rail], [data-randomiser-card]) { --kol-phone-rail-w: 360px; }
+  [data-randomiser-rail], [data-kolbox-overlay]:has(> [data-randomiser-card]) { inset: 0 0 0 auto; width: 360px; box-shadow: var(--kol-shadow-rail-up); }
+  [data-randomiser-rail] > aside, [data-randomiser-card] > aside { width: 100%; height: 100%; }
+  [data-randomiser-card] { height: 100%; max-height: none !important; transform: none !important; }
+  [data-randomiser-card] [data-rail-head] > :first-child { visibility: hidden; height: 8px; }
+  [data-randomiser-pills] { bottom: calc(var(--kol-phone-nav-clear, 0px) + 12px); }
+}

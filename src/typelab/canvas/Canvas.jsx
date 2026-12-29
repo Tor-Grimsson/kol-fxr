@@ -10,7 +10,7 @@ import { letterNib } from '../engine/index.js'
 import { nibAt } from '../edit.js'
 import { accent, ANCHOR, KNOB, MARK_FILL, diamond } from './ink.js'
 import { NAME, NAME_FILL } from './names.js'
-import { ConstructionAnchor as Anchor, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionGuide as Guide } from '@kolkrabbi/kol-component'
+import { ConstructionAnchor as Anchor, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine } from '@kolkrabbi/kol-component'
 import { contourToD } from '../engine/index.js'
 import { isOpen, openD } from '../glyph.js'
 
@@ -207,7 +207,7 @@ export default function Canvas({
           ))}
           {/* skeleton layer — the centre line every letter is drawn from */}
           {view.skeleton && items.filter((it) => it.kind === 'glyph' && it.glyph.strokes).map((it) => (
-            <Guide key={`sk${it.i}`} data-skeleton={it.ch} d={skeletonD(it, sk(it.params))} pointerEvents="none" />
+            <FrameLine guide key={`sk${it.i}`} data-skeleton={it.ch} d={skeletonD(it, sk(it.params))} pointerEvents="none" />
           ))}
         </g>
 
@@ -218,7 +218,7 @@ export default function Canvas({
           const [lx1] = S(ed.x + ed.advance, 0)
           const [x0, x1] = specFull ? [0, size.w] : [lx0, lx1]
           const over = key === 'overshoot'
-          const line = over ? <Guide x1={lx0} y1={y} x2={lx1} y2={y} /> : <FrameLine x1={x0} y1={y} x2={x1} y2={y} />
+          const line = over ? <FrameLine guide x1={lx0} y1={y} x2={lx1} y2={y} /> : <FrameLine x1={x0} y1={y} x2={x1} y2={y} />
           const mark = over ? 'guide' : 'frame'
           if (specFull) {
             /* the frame's reading (his #66): full width, the label inside at the left, overshoot's at the right */
@@ -267,7 +267,7 @@ export default function Canvas({
           <g key={`x${it.i}`} data-sections={it.ch} pointerEvents="none">
             {it.glyph.sections.flat().map((c, j) => {
               const [ax, ay] = S(...knotPos(it, c.l)), [bx, by] = S(...knotPos(it, c.r))
-              return <Guide key={j} data-section data-w={c.w} x1={ax} y1={ay} x2={bx} y2={by} />
+              return <FrameLine guide key={j} data-section data-w={c.w} x1={ax} y1={ay} x2={bx} y2={by} />
             })}
           </g>
         ))}
@@ -295,7 +295,7 @@ export default function Canvas({
           return (
             <g key={`s${s}`} data-stroke={s}>
               {/* the knots' line is a Guide (plan 73 5.1); the wide clear line over it is the control a press adds a knot on */}
-              <Guide d={`M${poly.replaceAll(' ', 'L')}`} />
+              <FrameLine guide d={`M${poly.replaceAll(' ', 'L')}`} />
               <polyline points={poly} fill="none" stroke="transparent" strokeWidth="12" data-control="hit" data-stroke-hit
                 onClick={(e) => { const [fx, fy] = toFont(e); const y = fy - ed.y; onKnotAdd(s, fx - ed.x - ed.glyph.skeletonShift - y * sk(ed.params), y) }} />
             </g>
@@ -336,9 +336,9 @@ export default function Canvas({
           return (
             <g key={`n${s}-${j}`} data-nib={`${s}-${j}`} data-nib-own={own || undefined} data-nib-id={k.nib?.id} data-nib-w={nb.w} data-nib-h={nb.h} data-nib-a={nb.a}>
               {/* the nib's ellipse and its two axes are Guides (plan 73 5.1); its four handles stay the Editor's controls */}
-              <Guide data-nib-ellipse d={`M${A} 0A${A} ${B} 0 1 0 ${-A} 0A${A} ${B} 0 1 0 ${A} 0Z`} transform={`translate(${x} ${y}) matrix(1 0 ${-kk} 1 0 0) rotate(${-nb.a})`} pointerEvents="none" />
-              <Guide x1={x - u[0] * A} y1={y - u[1] * A} x2={x + u[0] * A} y2={y + u[1] * A} pointerEvents="none" />
-              <Guide x1={x - v[0] * B} y1={y - v[1] * B} x2={x + v[0] * B} y2={y + v[1] * B} pointerEvents="none" />
+              <FrameLine guide data-nib-ellipse d={`M${A} 0A${A} ${B} 0 1 0 ${-A} 0A${A} ${B} 0 1 0 ${A} 0Z`} transform={`translate(${x} ${y}) matrix(1 0 ${-kk} 1 0 0) rotate(${-nb.a})`} pointerEvents="none" />
+              <FrameLine guide x1={x - u[0] * A} y1={y - u[1] * A} x2={x + u[0] * A} y2={y + u[1] * A} pointerEvents="none" />
+              <FrameLine guide x1={x - v[0] * B} y1={y - v[1] * B} x2={x + v[0] * B} y2={y + v[1] * B} pointerEvents="none" />
               {ends.map(([axis, sign, dir, len]) => {
                 const hx = x + sign * dir[0] * len, hy = y + sign * dir[1] * len
                 return <polygon key={`${axis}${sign}`} data-control="handle" data-nib-handle={`${axis}${sign > 0 ? '+' : '-'}`} points={diamond(hx, hy, KNOB)} fill={own ? accent : MARK_FILL} stroke={accent} strokeWidth="1"

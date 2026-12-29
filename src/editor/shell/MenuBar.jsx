@@ -46,9 +46,9 @@ const focusLayers = () => {
     ;(sec?.querySelector('[aria-current]') ?? sec?.querySelector('button'))?.focus({ preventScroll: true })
   })
 }
-/* the editor's FXR rows (the real CHROMES): Library is the library route, kolbox's Home (#/home); Randomiser is the
+/* the editor's FXR rows (the real Screens): Library is the library route, kolbox's Home (#/home); Randomiser is the
    Randomiser screen (round 4, W11), listed as on every other screen */
-const fxrRows = (rows) => rows.map((r) => (r.label !== 'Chromes' ? r : {
+const fxrRows = (rows) => rows.map((r) => (r.label !== 'Screens' ? r : {
   ...r,
   submenu: [r.submenu[0].map((c) => (c.label === 'Library' ? { label: 'Library', check: false, run: () => { window.location.hash = '#/home' } } : c))],
 }))
@@ -430,7 +430,7 @@ export function useMenus({ onWindow, windows = [] } = {}) {
       ]] : []),
       [
         { label: 'Show / hide rulers', check: !!showRulers, shortcut: key('toggle-rulers'), run: cmd('toggle-rulers') },
-        { label: 'Show/hide grid', check: !!showGrid, shortcut: key('toggle-grid'), run: toggleGrid },
+        { label: 'Show / hide grid', check: !!showGrid, shortcut: key('toggle-grid'), run: toggleGrid },
         { label: 'Show / hide modulation dots', check: !!dots, shortcut: key('toggle-dots'), run: toggleDots },
       ],
       [{ label: 'Snap to objects, guides and canvas', check: !!snapEnabled, run: toggleSnap }],

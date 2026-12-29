@@ -1,6 +1,6 @@
 /* A TYPE PROJECT IS A FILE (plan 68 3.1, 2026-11-28). The lab kept every project in one browser key of its own
    (kol-typelab-v2, retired to _tmp/2026-11-28-plan68/retired/); in fxr a project is a file in the one library, as
-   Write's documents are (writer/fxrClient.js) and Monitor's patches (monitor/hooks/useLibraryStore.js), so it lists on
+   Write's documents are (writer/fxrClient.js) and Monitor's patches, so it lists on
    Home, sits in folders, keeps versions and syncs with the account. A project is the library file
      { v: 1, id, savedAt, updatedAt, name, mode: 'type', intent, aspect: '16:9', layers: [], palette: null, coverSvg,
        typelab: <the project's JSON, project.js> }

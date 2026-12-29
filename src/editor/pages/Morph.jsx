@@ -1,8 +1,8 @@
 import { Transport } from '@kolkrabbi/kol-shell'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
-import { getAppSettings, isTyping, OutputCanvas, setMediaClient, setSettingsStore, transport, urlIntent, useComposeFile, useComposeState, useLabsBoot } from '../labs/engine.js'
+import { getAppSettings, isTyping, matchCombo, OutputCanvas, setMediaClient, setSettingsStore, toggleDots, transport, urlIntent, useComposeFile, useComposeState, useLabsBoot } from '../labs/engine.js'
 import { useClock } from '../labs/Transport.jsx'
 import GenerativeBody from '../labs/Generative.jsx'
 import { CURVES, CYCLES, firstMorphPreset, MORPH_TYPES, morphPresetById, morphPresets, removeStep, reorderStep, sampleTrack, setMorph, stepLabel, useGeneratorLibrary } from '../morphScreen/engine.js'
@@ -17,12 +17,13 @@ import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
+import { useKeyFacts } from '../state/keyFacts.js'
 import LabsStage from '../labs/Stage.jsx'
 import PhoneRail from '../phone/PhoneRail.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
-import { PhoneCatalog, PhoneTabs, PhoneTop, PLACES, PlayLoop, Tap, UndoRedo } from '../phone/PhoneParts.jsx'
-import { usePhone } from '../phone/phone.js'
-import { Button, MenuDropdown, EditorShell, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, StepList, TimelineDock, Switch, ToolSplit } from '@kolkrabbi/kol-component'
+import { PhoneButton, PhoneCatalog, PhoneTopBar } from '@kolkrabbi/kol-shell'
+import { PhoneHead, PhoneTabs, PLACES, PlayLoop, UndoRedo } from '../phone/PhoneParts.jsx'
+import { Button, MenuDropdown, EditorShell, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, StepList, TimelineDock, Switch, ToolSplit, useMobile } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
    store, presets and stage rule through ../morph/. LeftRail labs picks (the Morph section of the real Labs picker: the
@@ -131,7 +132,8 @@ function Screen() {
   /* the name, in the one prompt (kol-component's ModalProvider, through ui/ask.js; W31.2 batch 4) */
   useEffect(() => { if (saving.asking) askPrompt({ title: 'Name this morph:' }).then((v) => (v == null ? saving.cancel() : saving.submit(v))) }, [saving.asking]) // eslint-disable-line react-hooks/exhaustive-deps
   const [editTab, setEditTab] = useState('generate')
-  const phone = usePhone()
+  const phone = useMobile()
+  const topRef = useRef(null)
   const [phoneTab, setPhoneTab] = useState('settings')
   const [catalog, setCatalog] = useState(false)
   useEffect(() => { setEditTab('generate') }, [editing])
@@ -155,18 +157,20 @@ function Screen() {
      hides it, the transport toolbar standing in until its Timeline cell (or Window › Timeline) brings it back; Output
      and File are the Window menu's windows (labs/LabsWindows.jsx, Labs' rows), with Export and Preview; Window ›
      Timeline added to Labs' Window rows */
-  /* under 768 (round 4, W15) it starts down: the stage and the rails share the height; its Timeline cell brings it up */
+  /* on mobile (round 4, W15) it starts down: the stage and the rails share the height; its Timeline cell brings it up */
   const [timelineOn, setTimelineOn] = useState(() => !phone)
   const menus = LABS_MENUS.map((m) => (m.label === 'Window'
     ? { ...m, groups: [...m.groups, [{ label: 'Timeline', check: timelineOn, run: () => setTimelineOn((v) => !v) }]] }
     : m))
 
-  /* Space plays and pauses, as on the real labs chrome */
+  /* Space plays and pauses, as on the real labs chrome; M shows the modulation dots of the step being edited */
+  const inStep = editing != null && !!layer
+  useKeyFacts({ generator: inStep })
   useEffect(() => {
-    const onKey = (e) => { if (!isTyping(e) && e.code === 'Space') { e.preventDefault(); transport.toggle() } }
+    const onKey = (e) => { if (!isTyping(e) && e.code === 'Space') { e.preventDefault(); transport.toggle() } else if (inStep && !isTyping(e) && matchCombo(e, 'M')) toggleDots() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [inStep])
 
   /* the picker: the real Labs picker's Morph section, a type opens its categories, a category loads its first run */
   const rows = MORPH_TYPES.map((t) => ({
@@ -224,7 +228,7 @@ function Screen() {
     </>
   )
   if (phone) {
-    /* THE PHONE (plan 102 3.1): the stage is the screen; the name opens the morph catalog; the rail holds the settings
+    /* MOBILE (plan 102 3.1): the stage is the screen; the name opens the morph catalog; the rail holds the settings
        and, on its own tab, the timeline. A step being edited takes the rail, its tabs the Labs bodies' */
     const at = presets.findIndex((p) => p.id === current?.id)
     const step = current && presets.length > 1 ? (dir) => pickPreset(presets[(at + dir + presets.length) % presets.length].id) : null
@@ -232,23 +236,23 @@ function Screen() {
     return (
       <>
         <LabsStage phone />
-        <PhoneTop title={editingStep ? `Step ${editing + 1}` : (current?.label ?? 'Morph')} sub={editingStep ? stepLabel(steps[editing] ?? {}, editing) : (current ? `${MODE_TABS.find((t) => t.value === type)?.label} / ${category}` : morph.fileName)}
-          onName={() => setCatalog(true)} onStep={editingStep ? null : step} onExport={labsAction('export')}
+        <PhoneTopBar ref={topRef} title={editingStep ? `Step ${editing + 1}` : (current?.label ?? 'Morph')} sub={editingStep ? stepLabel(steps[editing] ?? {}, editing) : (current ? `${MODE_TABS.find((t) => t.value === type)?.label} / ${category}` : morph.fileName)}
+          onName={() => setCatalog((o) => !o)} nameLabel="Choose a piece" onStep={editingStep ? null : step} prevLabel="Previous preset" nextLabel="Next preset" primary={steps.length ? { label: 'Export', onPress: labsAction('export') } : null}
           more={[
-            [{ label: 'Preview', run: labsAction('preview') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }],
+            ...(steps.length ? [[{ label: 'Preview', run: labsAction('preview') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }]] : []),
             PLACES.filter((x) => x.label !== 'Morph'),
           ]} />
-        <PhoneRail screen="morph"
-          head={<>
-            {editingStep && <Tap icon="arrow-left" label="Back to Morph" onClick={endEdit} />}
+        <PhoneRail screen="morph" top={topRef}
+          head={steps.length > 0 && <PhoneHead>
+            {editingStep && <PhoneButton icon="arrow-left" label="Back to Morph" onClick={endEdit} />}
             <PlayLoop />
             <UndoRedo />
-          </>}
+          </PhoneHead>}
           tabs={editingStep
             ? <PhoneTabs tabs={GEN_TABS} value={editTab} onChange={setEditTab} />
             : <PhoneTabs tabs={[{ value: 'settings', label: 'Settings' }, { value: 'timeline', label: 'Timeline' }]} value={phoneTab} onChange={setPhoneTab} />}
           onCloseCatalog={() => setCatalog(false)}
-          catalog={catalog && <PhoneCatalog rows={rows} onPicked={() => setCatalog(false)} onClose={() => setCatalog(false)} />}>
+          catalog={catalog && <PhoneCatalog title="Choose a piece" rows={rows} onPicked={() => setCatalog(false)} onClose={() => setCatalog(false)} />}>
           {editingStep ? stepBody : phoneTab === 'timeline' ? <div className="h-[320px]"><MorphTimeline morph={morph} onClose={() => setPhoneTab('settings')} /></div> : (
             <>
               <LabeledControlSection variant="editor" label="Mode"><PhoneTabs tabs={modeTabs(blocked)} value={mode} onChange={(v) => !blocked[v] && setMorph({ mode: v })} /></LabeledControlSection>

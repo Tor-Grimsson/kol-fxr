@@ -1,34 +1,33 @@
 import { Menu } from '@kolkrabbi/kol-component'
 import { isSignedIn, openMedia, openSettings, signIn } from '../app/SettingsHost.jsx'
-import { SPACES, PHONE_SPACES, phoneNow, spaceWord } from '../nav/spaces.js'
+import { screensNow, phoneNow, spaceWord } from '../nav/spaces.js'
+import { openLanding } from '../../landing/boot.js'
 
 /* The one menu on the logo (round 3, 10.1; his model is Figma's main menu): "Actions…" with the lens and ⌘K, which
    asks for the search modal (the `kolbox:search` event); then each menu as a row that opens its own rows as a child
-   panel; then the app's rows (Home, the chromes, Settings…) as the last group. Generic: the host passes the menus.
+   panel; then the app's rows (Home, the screens, Settings…) as the last group. Generic: the host passes the menus.
    menus: [{ label, groups }] (Menu's groups); app: rows. The mark that opens it is RailSwitcher's (W1.1). */
 export const openSearch = () => window.dispatchEvent(new CustomEvent('kolbox:search'))
 
 const go = (path) => () => { window.location.hash = path }
 
-/* The app's own rows (the real FXR menu's): Home, the chromes with the current one checked (Library is #/library, its
+/* The app's own rows (the real FXR menu's): Home, the screens with the current one checked (Library is #/library, its
    own screen, round 4 W10), and Settings… where the screen has a settings window.
-   Round 4, W12, the rest of the real rail's rows: Dev (a dev server's only, as the real row; kolbox's dev pages), then
-   the rail's foot, Media, Sign in (Signed in once signed in) and Settings…, on every screen through the shell's doors
+   Round 4, W12, the rest of the real rail's rows, its foot: Media, Sign in (Signed in once signed in) and Settings…, on every screen through the shell's doors
    (app/SettingsHost.jsx). settings: a screen's own Settings… row; absent, the shell's (`,`, the screen answers first).
    Moved here with the rest of the retired top rail's exports (W1.2). */
 export function appRows({ mode, settings } = {}) {
   return [
-    /* the landing, the app carousel (plan 63 8.1): the one way to it from inside (his ask, 2026-11-28) */
-    { label: 'Landing', run: go('#/home/start') },
+    /* the landing page (review 2026-12-29 P31): the one way to it from inside (his ask, 2026-11-28) */
+    { label: 'Landing', run: openLanding },
     { label: 'Home', run: go('#/home') },
     /* Home first among them, checked on Home, so each screen checks its own row (round 4 seams) */
     /* every screen, from the rail's one list (nav/spaces.js, plan 77 1.8), the current one checked */
-    /* a phone lists its own places only (plan 80 1.3) */
-    { label: 'Chromes', submenu: [
-      SPACES.filter((r) => !phoneNow() || PHONE_SPACES.has(r.value)).map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) })),
+    /* mobile lists its own places only (plan 80 1.3), the Editor's as Files (P40) */
+    { label: 'Screens', submenu: [
+      screensNow().map((r) => ({ label: r.label, check: mode === spaceWord(r.value), run: go(`#${r.value}`) })),
       /* Generate and Tune are a LYR file's tools, not files (plan 115 2.3): no rows here */
     ] },
-    ...(import.meta.env.DEV ? [{ label: 'Dev', run: go('#/dev/controls') }] : []),
     ...(phoneNow() ? [] : [{ label: 'Media', run: openMedia }]),
     { label: isSignedIn() ? 'Signed in' : 'Sign in', run: signIn },
     { label: 'Settings…', shortcut: '⌘,', run: () => openSettings(), ...settings },

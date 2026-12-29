@@ -1,15 +1,11 @@
 import { Button, ButtonGroup, LabeledControlSection, Toggle } from '@kolkrabbi/kol-component'
 import { computeRoll, deriveScopes, resolvedChain, useComposeState, useRollSeed } from './engine.js'
 import { computeFilterRoll } from '../params/rolls.jsx'
-import { PhoneRolls } from '../phone/PhoneParts.jsx'
-import { usePhone } from '../phone/phone.js'
 
 /* THE RANDOMISER IN LABS (plan 103 4.1 on a phone, plan 105 3.6 on a desk too): its rolls are a tab of Labs' right rail, so
    nothing stands over the picture being rolled. `all` is the big roll, `groups` the rest, `grid` the nine (Variations.jsx). */
 export default function Rolls({ all, onScopes, groups, grid }) {
-  const phone = usePhone()
   const shown = groups.filter((g) => g && g.rows.length)
-  if (phone) return <PhoneRolls all={all} onScopes={onScopes} groups={grid ? [{ rows: [{ label: grid.on ? 'Back to one' : 'Nine at once', run: grid.toggle }] }, ...shown] : shown} />
   return (
     <div data-rolls>
       <LabeledControlSection variant="editor">

@@ -8,7 +8,7 @@
 //       export name/signature is unchanged so prototype files stay verbatim.
 // Everything else is byte-for-byte labs.
 
-import { PALETTE, OPACITY } from './palette.js'
+import { PALETTE, OPACITY, OUTLINE } from './palette.js'
 import { roleUse } from './roles.js'
 
 const _hexRGB = (h) => {
@@ -124,6 +124,7 @@ export function strokeOutline(
   color = 'rgba(240, 230, 210, 0.35)',
   size = 1.2,
 ) {
+  if (!OUTLINE.on) return
   let raw = _outlinePts.get(sdf.data)
   if (!raw) {
     raw = []

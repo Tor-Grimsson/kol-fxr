@@ -1,6 +1,5 @@
 // node src/editor/shell/export/render.check.mjs — plan 75 1.2 and 1.3, counted in the source:
-//   1 seek and encode loop: one stepping loop (a call of renderSteps) and one video encoder in src/ (Monitor's own
-//     offline record, src/monitor, is out of plan 75 and not counted);
+//   1 seek and encode loop: one stepping loop (a call of renderSteps) and one video encoder in src/;
 //   0 fixed waits in the render path: no wallFrame, requestAnimationFrame, setTimeout or setInterval in the files a
 //     render runs through (it waits on the layers, clock.framesDrawn and clock.allDrawn).
 // Comments are stripped first; checks (*.check.mjs) are not app code.
@@ -11,7 +10,7 @@ import { join } from 'node:path'
 const root = new URL('../../../', import.meta.url).pathname
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
 const files = []
-const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) { if (p !== join(root, 'monitor')) walk(p) } else if (/\.(m?js|jsx)$/.test(n) && !n.endsWith('.check.mjs')) files.push(p) } }
+const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.(m?js|jsx)$/.test(n) && !n.endsWith('.check.mjs')) files.push(p) } }
 walk(root)
 const count = (re, list = files) => list.flatMap((f) => [...strip(readFileSync(f, 'utf8')).matchAll(re)].map(() => f.slice(root.length)))
 

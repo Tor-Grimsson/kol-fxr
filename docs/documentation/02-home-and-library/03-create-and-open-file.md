@@ -2,7 +2,7 @@
 title: Create and Open file
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-29
 verified: 2026-11-29
 description: "Every row of Home's Create menu with what it makes and where it lands, and every file type Open file accepts with what each becomes."
 tags:
@@ -26,7 +26,7 @@ sources:
 
 # Create and Open file
 
-On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Design, Motion, Document, Deck and Type each make their kind's file at a press, and **More** opens the other rows (New patch, New FX, New LYR, New from Generate, New from Tune, New folder, Open file, From a Glyphs package folder); see [[01-home#The top bar and the title row|Home]] (plan 93 2.4). In a folder you made, the **Create** button (top right of Home) opens a menu of 10 rows in four groups (the kinds, then New folder, Open file and From a Glyphs package folder each on its own, as Figma's Folder and Import), spaced as Figma's Create menu measures: rows 40 tall, radius 6, the label 48 from the menu's edge, each line across the whole width with 7 above and below, the menu at least 208 wide and 4 under the button (plan 91 4.1). Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
+On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Design, Motion, Document, Deck and Type each make their kind's file at a press, and **More** opens the other rows (New FX, New LYR, New from Generate, New from Tune, New folder, Open file, From a Glyphs package folder); see [[01-home#The top bar and the title row|Home]] (plan 93 2.4). In a folder you made, the **Create** button (top right of Home) opens a menu of 9 rows in four groups (the kinds, then New folder, Open file and From a Glyphs package folder each on its own, as Figma's Folder and Import), spaced as Figma's Create menu measures: rows 40 tall, radius 6, the label 48 from the menu's edge, each line across the whole width with 7 above and below, the menu at least 208 wide and 4 under the button (plan 91 4.1). Create always makes a real stored file in your library, in the folder on screen, then opens it in its own screen. On a phone the same rows are in the phone's own Home.
 
 ## Create's rows
 
@@ -34,19 +34,18 @@ On a list's top (Recents, the kinds and Drafts) Create is a row of buttons: Desi
 |---|---|---|---|
 | 1 | New file | An empty Editor file: no layers, in today's frame and layer models, so it opens as an empty page. Takes the aspect set in Settings as the default unless that is "custom" | `#/editor`, kind Editor |
 | 2 | New motion | An empty Labs file (intent whole, no palette, the same default aspect) | `#/labs`, kind Labs |
-| 3 | New patch | A Monitor patch named "Untitled" built from Monitor's empty patch, 1:1 | `#/monitor/<id>`, kind Monitor |
-| 4 | New document | A Write file: Text, empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
-| 5 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
-| 6 | New LYR | An LYR file with one frame at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", N counted among LYR files. It asks nothing (plan 116 2.1); the New window picks another size | The Editor, locked on its frame, kind LYR ([[../04-editor/10-lyr-files\|LYR files]]) |
-| 6a | New from Generate, New from Tune | An LYR file at 1080 square with one form layer, the tool open on it. New from Tune asks for a picture or an SVG first and makes nothing if you cancel | The Editor with Generate or Tune open ([[../15-tuner/01-the-screen\|Generate and Tune]]) |
-| 7 | New deck | A deck of one blank slide named "Untitled N", N counted the same way | `#/deck/<id>`, kind Deck |
-| 8 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
-| 9 | Open file... | A file read from disk | see below |
-| 10 | From a Glyphs package folder | A type project read from a `.glyphspackage` folder | `#/type/<id>`, kind Type |
+| 3 | New document | A Write file: Text, empty source, title "Untitled", 1:1, as `#/write` makes one (plan 77 1.20) | `#/write/<id>`, kind Write |
+| 4 | New type project | A type lab project named "Untitled N", N one more than the type files you have (trashed ones count) | `#/type/<id>`, kind Type |
+| 5 | New LYR | An LYR file with one frame at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", N counted among LYR files. It asks nothing (plan 116 2.1); the New window picks another size | The Editor, locked on its frame, kind LYR ([[../04-editor/10-lyr-files\|LYR files]]) |
+| 5a | New from Generate, New from Tune | An LYR file at 1080 square with one form layer, the tool open on it. New from Tune asks for a picture or an SVG first and makes nothing if you cancel | The Editor with Generate or Tune open ([[../15-tuner/01-the-screen\|Generate and Tune]]) |
+| 6 | New deck | A deck of one blank slide named "Untitled N", N counted the same way | `#/deck/<id>`, kind Deck |
+| 7 | New folder... | A folder, not a file. Asks "New folder" | Home, on the new folder |
+| 8 | Open file... | A file read from disk | see below |
+| 9 | From a Glyphs package folder | A type project read from a `.glyphspackage` folder | `#/type/<id>`, kind Type |
 
-Rows 1 to 6 are the file kinds with a screen of their own. There is no row for a Morph or a Randomiser file: those are made in their own screens (and exist on Home once saved). The nine rows are the menu's whole content, counted in the running app on 2026-11-29.
+The first rows are the file kinds with a screen of their own. There is no row for a Morph or a Randomiser file: those are made in their own screens (and exist on Home once saved). The rows are the menu's whole content, counted in the running app on 2026-11-29.
 
-A file made by rows 1 to 6 or opened by 8 and 9 is placed in the folder on screen. From Recents and the kind places it goes to Drafts. See [[02-folders-trash-and-search|folders, Trash and search]].
+A file made by the kinds' rows or opened by the last two is placed in the folder on screen. From Recents and the kind places it goes to Drafts. See [[02-folders-trash-and-search|folders, Trash and search]].
 
 ## The New window
 
@@ -75,7 +74,7 @@ The file is read in this order, the first test that matches decides:
 | 1 | A Glyphs font | name ends `.glyphs` | A type project (kind Type) from the master's metrics and every glyph that has a character, 1000 units. Fails with "That file could not be read: no glyph in it has both a character and an outline" when none does |
 | 2 | An SVG or an image | type `image/*` or name ends `.svg` | An LYR file named after the file, with one form layer, Tune reading that file as its source ([[../15-tuner/08-files\|files]]) |
 | 3 | A document | name ends `.md`, `.txt` or `.html` | A Write file (kind Write, 1:1) with that extension, text kept as written (Markdown frontmatter too). An HTML page keeps only what is inside its `<body>`. The name is the file's name |
-| 4 | A Monitor patch | JSON that is not a KOL design file and has a list of rows or connections | A Monitor patch (kind Monitor) named by its own name, or the file's name. This is the file the standalone Monitor's Export writes |
+| 4 | A Monitor patch | JSON that is not a KOL design file and has a list of rows or connections | A Monitor patch (kind Monitor) named by its own name, or the file's name. This is the file Monitor's Export writes; fxr lists it and hands it back ([[../12-patches/01-patches\|patches]]) |
 | 5 | A KOL file | A JSON file that is a KOL design file of version 1 with a list of layers | The file it holds, keeping its own kind (Editor, Labs, Morph and so on), named by its own name or the file's name minus its ending |
 
 The errors, each shown in a dialog with an OK button:

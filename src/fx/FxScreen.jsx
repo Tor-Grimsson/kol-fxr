@@ -245,10 +245,9 @@ export default function FxScreen() {
     <RailHeader docked size="sm"
       title={(
         <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="ghost" menuLabel="File menu" aria-expanded={menu === 'file'} onClick={() => setMenu((m) => (m === 'file' ? null : 'file'))} onMenu={() => setMenu((m) => (m === 'file' ? null : 'file'))}
-            className={`min-w-0 [&>button]:px-[5px]! [&>button:first-child]:min-w-0 ${menu === 'file' ? 'is-open' : ''}`}>
-            <span className="truncate" data-fx-name>{file.name}</span>
-          </ButtonSplit>
+          <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={menu === 'file'} onMenu={() => setMenu((m) => (m === 'file' ? null : 'file'))}
+            onRename={(text) => { const n = text.trim(); if (n) setFile((f) => ({ ...f, name: n })) }} renameValue={file.name}
+            className={`min-w-0 ${menu === 'file' ? 'is-open' : ''}`} />
         </span>
       )}
       subtitle={<span role="status" className="flex items-center gap-1" data-fx-saved>{failed ? 'Not saved' : saved != null ? <><IconLoader name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}

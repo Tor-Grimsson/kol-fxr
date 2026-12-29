@@ -1,13 +1,9 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { useMediaQuery } from '@kolkrabbi/kol-component'
 
-/* THE PHONE'S EDITING SCREENS (plan 102 3.1): Labs, Morph and the Randomiser under 768 draw their own layout, the
-   stage full screen under one rail. This file holds what those screens and the app's bar share: whether we are on a
-   phone, the rail's rest per screen, and whether the bar is drawn (only while the rail is minimised). fxr's own fork of
+/* MOBILE'S EDITING SCREENS (plan 102 3.1): Labs, Morph and the Randomiser draw their own layout on KOL's mobile rule
+   (useMobile), the stage full screen under one rail, beside it on a tablet held upright. This file holds what those
+   screens and the app's bar share: the rail's rest per screen, and whether the bar is drawn (only while the rail is minimised). fxr's own fork of
    the phone layout by his ruling (2026-12-17); when it goes to KOL is his call. */
-
-export const PHONE_QUERY = '(max-width: 767px)'
-export const usePhone = () => useMediaQuery(PHONE_QUERY)
 
 /* the three rests: min (the handle and the head row, the picture is the screen), half, full; 'catalog' is full with
    the catalog in place of the settings */
@@ -37,19 +33,19 @@ export function setRailOpen(screen, on) {
 }
 export const useRailOpen = () => useSyncExternalStore(subscribe, () => open)
 
-/* the bar's box, for the minimised rail to sit above: 62 high, 21 off the bottom (kol-shell PhoneNavTabs) */
-export const BAR_CLEAR = 91
-
 /* ROLL (plan 102 3.7): the open lab's body hands its rolls here, so the rail's head carries one Roll. rows[0] is what a
-   tap rolls; a long press lists them all. Set on every render of the body; only whether there is a roll is announced. */
+   tap rolls; a long press lists them all. Set on every render of the body; only a change in the rolls' names is announced. */
 let roll = null
+let names = ''
 export function setPhoneRoll(rows) {
-  const had = !!roll
+  const was = names
   roll = rows?.length ? rows : null
-  if (had !== !!roll) emit()
+  names = roll ? roll.map((r) => r.label).join('\n') : ''
+  if (was !== names) emit()
 }
 export const getPhoneRoll = () => roll
 export const useHasRoll = () => useSyncExternalStore(subscribe, () => !!roll)
+export const useRollNames = () => useSyncExternalStore(subscribe, () => names)
 
 /* THE STATUS BAR'S COLOUR (plan 102 3.8): the home-screen app's status bar is opaque, painted by theme-color, so it takes
    the colour of whatever is drawn at the top of the screen: read under the top edge after each move and theme change. */

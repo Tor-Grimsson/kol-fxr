@@ -2,6 +2,9 @@
  * own coordinates, turned and mirrored about its middle; a frame's layers stay on the page and carry its `frameId`.
  * Pure: the canvas, the keys and the store read it, tree.check.mjs holds it. */
 
+/* the shapes that can become a path */
+export const CONVERTIBLE_KINDS = new Set(['rect', 'ellipse', 'triangle', 'polygon', 'star', 'line'])
+
 /* [outermost container, …, the layer], or null */
 export function pathTo(list, id) {
   for (const l of list) {

@@ -310,7 +310,7 @@ export default function DeckScreen() {
 
   return (
     <DeckScreenChrome
-      name={deck.name} failed={failed} savedAgo={saved ? ago(saved) : null}
+      name={deck.name} onRename={(text) => { const n = text.trim(); if (n) setDeck((d) => ({ ...d, name: n })) }} failed={failed} savedAgo={saved ? ago(saved) : null}
       projectMenuRef={fileAt} projectMenuOpen={fileOpen} onProjectMenu={() => setFileOpen((o) => !o)}
       view={view} onView={setView} left={left} right={right} tool={tool} onTool={setTool}
       panel={panel} onPanel={setPanel} panelContent={<RailDeckInserts which={panel} onPlace={(item) => place(item)} />}

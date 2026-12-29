@@ -1,4 +1,5 @@
 import { inlineMedia, safeName } from '../shell/export/render.js'
+import { versionsOf } from './versions.js'
 
 /* ONE PORTABLE FILE (plan-2026-11-19-kolbox-whats-left C8, W30.3): the document as one `.kol.json` that opens anywhere
  * KOL runs. It is the engine's own settings envelope (useComposeFile onSaveSettings: `page`, `version`, `spec`), so the
@@ -25,6 +26,14 @@ export async function keep(spec, { media = true, theme = true } = {}, clips = LI
 export async function portableFile(spec, name) {
   const env = { page: PAGE, version: VERSION, spec: await keep(spec, { media: true, theme: true }, Infinity) }
   return { blob: new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' }), name: `${safeName(name)}${EXT}` }
+}
+
+/* patches → the one file Monitor's Import reads: each stored file with its versions. `whole`: false when the account's
+   versions could not be read, so only this browser's are in it */
+export async function monitorFile(files) {
+  const read = await Promise.all(files.map((spec) => versionsOf(spec.id)))
+  const env = { page: 'kol-fxr-patches', version: 1, files: files.map((spec, i) => ({ spec, versions: read[i].rows.map(({ id, at, recordedAt, item }) => ({ id, at, recordedAt, item })) })) }
+  return { blob: new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' }), name: `fxr-patches${EXT}`, whole: read.every((r) => r.whole) }
 }
 
 /* a picked File → its spec, or a thrown Error that says what is wrong (the engine's messages) */
@@ -58,7 +67,7 @@ export async function readPortable(file) {
     if (deck) return (await import('../../deck/deckFiles.js')).fileSpec(deck)
   }
   /* A MONITOR PATCH (plan 57 W2.2): the file monitor.kolkrabbi.io's Export writes (`downloadPatch`: rows and cables, no
-     envelope) becomes a patch file here; it opens on Monitor's rack */
+     envelope) becomes a patch file here, kept with the others */
   if (env && !env.page && (Array.isArray(env.rows) || Array.isArray(env.connections))) {
     const name = env.name || file.name.replace(/\.json$/i, '')
     return { mode: 'monitor', intent: 'whole', aspect: '1:1', palette: null, layers: [], name, patch: { kind: 'patch', description: env.description ?? '', data: env } }

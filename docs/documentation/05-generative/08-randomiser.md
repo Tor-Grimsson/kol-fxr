@@ -2,7 +2,7 @@
 title: The Randomiser
 type: guide
 status: active
-updated: 2026-12-17
+updated: 2026-12-29
 verified: 2026-11-29
 description: The Randomiser screen at #/randomiser, a short flow that puts a random generator or an effect on a stage and rolls it; its three cards, its live panel with four tabs, what it keeps and what a phone gets.
 tags:
@@ -29,7 +29,6 @@ sources:
   - src/editor/KolboxView.jsx
   - src/editor/app/PhoneNav.jsx
   - src/editor/app/GateNarrow.jsx
-  - node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx
   - src/editor/labs/ModalRollScopes.jsx
   - src/editor/library/files.js
   - src/editor/state/keymap.js
@@ -46,11 +45,11 @@ It is a simplified Labs. You pick a generator, or an image or video to put effec
 
 | | |
 |---|---|
-| Route | `#/randomiser`, opened from the main menu's Chromes row (icon refresh). Alt and 5 jumps to it |
+| Route | `#/randomiser`, opened from the main menu's Screens row (icon refresh). Alt and 5 jumps to it |
 | File kind | `randomiser` is a Library tab and a mark on Home; a file saved from this screen is stored with `mode: 'labs'` |
 | Session | ephemeral: no draft, nothing autosaved, a reload starts over |
 | Stage | 4:5 at first, letterboxed in the room the panel leaves |
-| Way in | the main menu's Chromes row, the Randomiser row at the foot of Labs' rail, Command K, the narrow-window card of the Editor, the carousel on the landing |
+| Way in | the main menu's Screens row, the Randomiser row at the foot of Labs' rail, Command K, the narrow-window card of the Editor |
 
 ## The flow
 
@@ -88,7 +87,7 @@ Nothing by default. Save (Output tab) opens the Files window on the name field, 
 
 ## A phone
 
-A phone does not open on the Randomiser. A phone opens on the carousel (`#/home/start`) on its first visit and on Recents after, and the carousel's app carousel lists Labs, Morph and Randomiser as three apps. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the switcher steps aside.
+A phone does not open on the Randomiser. Mobile opens on Home, whose Start has a Randomiser button. On a tablet held upright its rail and cards stand at the right side, the picture whole beside them, and the bar stays. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the switcher steps aside.
 
 The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", with the line "Labs and the randomiser work at this size." and two doors, Labs and Randomiser.
 
@@ -99,7 +98,7 @@ The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", 
 
 ## Build notes
 
-Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. The session is ephemeral through `persistDraft={false}`. The save names Labs through `buildSpec` in `src/editor/compose/useComposeFile.js`. The carousel is `node_modules/@kolkrabbi/kol-shell/src/AppCarousel.jsx`; `PhoneNav` (`src/editor/app/PhoneNav.jsx`) leaves out `/randomiser`. The stale header is in `src/editor/KolboxView.jsx`.
+Screen file `src/editor/pages/Randomiser.jsx`, with `src/editor/randomiser/`. The session is ephemeral through `persistDraft={false}`. The save names Labs through `buildSpec` in `src/editor/compose/useComposeFile.js`. `PhoneNav` (`src/editor/app/PhoneNav.jsx`) leaves out `/randomiser`. The stale header is in `src/editor/KolboxView.jsx`.
 
 ### Code map
 

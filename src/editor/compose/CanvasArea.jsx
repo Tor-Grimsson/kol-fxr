@@ -149,8 +149,6 @@ function segmentHit(layer, vx, vy, tol) {
   return best
 }
 
-const CONVERTIBLE_KINDS = new Set(['rect', 'ellipse', 'triangle', 'polygon', 'star', 'line'])
-
 /* the shape tools and the layer each draws (plan 59 W1.1: the drag draws this layer itself, live) */
 const SHAPE_DRAW = {
   rect:     { kind: 'rect' },

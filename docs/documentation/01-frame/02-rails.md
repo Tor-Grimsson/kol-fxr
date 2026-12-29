@@ -2,7 +2,7 @@
 title: Rails
 type: reference
 status: active
-updated: 2026-12-16
+updated: 2026-12-29
 verified: 2026-11-29
 description: The shell every working screen sits in, the left and right rails on it, what a rail header and a rail section hold, how a rail is resized, and which screen mounts which rail.
 tags:
@@ -34,7 +34,7 @@ A rail is an edge surface: a column (or, on a phone, a bottom card) with a heade
 
 ## The shell
 
-Seven screens sit in one shell: the Editor, Labs, Morph, Monitor, Write, Type and the Tuner. Home, Library and the Randomiser draw their own layouts from the same parts.
+Five screens sit in one shell: the Editor, Labs, Morph, Write and Type. Home, Library and the Randomiser draw their own layouts from the same parts.
 
 | Region | Prop | What it is |
 |---|---|---|
@@ -58,10 +58,8 @@ The name in quotes is the rail's name for assistive tech; it is what the app cal
 | Editor | "Layers": file header, Pages, Layers | "Properties": the account, Preview, Export, zoom, then the selection's sections | tool dock | timeline, when pinned |
 | Labs | "Labs": the lab picker | "Properties": the lab's title and tabs | transport | none |
 | Morph | "Labs": the lab picker | "Properties": the morph's tabs | transport | timeline, when turned on |
-| Monitor | "Modules" | "Rack" | Monitor's dock | none |
 | Write | "Library": the documents tree | "Document" | none | none |
 | Type | "Letters" | "Parameters", or "Code" | dock, hidden while Animate is on | timeline, while Animate is on |
-| Tuner | "Form" | "Tuner" | none | none |
 | Home | "Home" (search, places, Starred; the account chip in its footer) | "File" over a dim, opened from a card | none | none |
 | Library | none | "File" over a dim, opened from a card | none | none |
 | Randomiser | none | "Randomiser" (on a phone a bottom rail, "Randomiser", with a grab bar) | none | none |
@@ -83,10 +81,10 @@ The rail header is the plain title line: a leading slot, the title, a subtitle, 
 
 | Size | Used by | Shape |
 |---|---|---|
-| `md` | Home ("Home"), the File rail, Monitor ("Rack", and the module view's name) | 48 high; the title in the section type, a quiet mono 10 on 14 subtitle at the right |
-| `sm` | the Editor ("Untitled" with a split button and the folder under it), Write, Type, Tuner | the document header, 240 by 65: the title row 22 high at 13 down, the subtitle a line 5 under it (12 on 16, muted), the actions at the right |
+| `md` | Home ("Home"), the File rail | 48 high; the title in the section type, a quiet mono 10 on 14 subtitle at the right |
+| `sm` | the Editor ("Untitled" with a split button and the folder under it), Write, Type | the document header, 240 by 65: the title row 22 high at 13 down, the subtitle a line 5 under it (12 on 16, muted), the actions at the right |
 
-The Editor's left header holds the file name as a split button (a name half and a chevron half, both open the File menu), the line under it ("Draft saved" for a canvas autosaved to this browser and not in the library, "Not saved" for an empty one, the folder's name once it is in the library), and a Minimize UI button (`panel-left`, a 24 box 12 down and 16 in from the rail's edge; its tooltip opens under it with the key, as Figma's). Type and Deck draw the same button as Hide the left rail (`[`); Deck's head ends in Grid view (`grid-two-by-two`, pressed while the grid shows), as Figma Slides', with Hide the left rail beside it (plan 94 2.4). With the switcher hidden, the wave mark stands before the file name.
+The Editor's left header holds the file name as a split button (press the name to edit it (Enter saves, Escape cancels), press the chevron for the File menu), the line under it ("Draft saved" for a canvas autosaved to this browser and not in the library, "Not saved" for an empty one, the folder's name once it is in the library), and a Dock / undock button (`panel-left`, a 24 box 12 down and 16 in from the rail's edge; its tooltip opens under it with the key, as Figma's). Type and Deck draw the same button as Hide the left rail (`[`); Deck's head ends in Grid view (`grid-two-by-two`, pressed while the grid shows), as Figma Slides', with Hide the left rail beside it (plan 94 2.4). With the switcher hidden, the wave mark stands before the file name.
 
 The Editor's right rail has its own head, which every inspector carries:
 
@@ -95,7 +93,7 @@ The Editor's right rail has its own head, which every inspector carries:
 | One (48 high) | the account chip at the left (KOL's `AccountMenu compact`, a 24 picture in a thin ring with a flat 24 chevron disc tucked 1 under its edge, 47 by 24, as Figma's; signed out it opens Sign in); at the right Preview as a split button (the play, its menu "Preview options"; Decks names it Present) and Export (the primary button at `size="lg"`, 32 high) |
 | Two (32 high) | Design and Prototype (Prototype greyed, not pressable) at the left, the zoom field at the right, which opens the zoom menu |
 
-Write, Type and the Tuner pass their own second row in place of Design and Prototype. A line runs under the Design and Prototype row; under it, in a row 48 high, a selection's name shows in Inter 13 at the label weight, as a dropdown when the title has a menu (Frame). The right rail's values and field labels are Inter 11, an opacity reads `100%`, and the title of an empty section (Stroke, Effects) reads the dimmer ink (plan 91 5.1).
+Write and Type pass their own second row in place of Design and Prototype. A line runs under the Design and Prototype row; under it, in a row 48 high, a selection's name shows in Inter 13 at the label weight, as a dropdown when the title has a menu (Frame). The right rail's values and field labels are Inter 11, an opacity reads `100%`, and the title of an empty section (Stroke, Effects) reads the dimmer ink (plan 91 5.1).
 
 ## What a rail section holds
 
@@ -141,7 +139,7 @@ Undocked, as Figma's minimized UI: at the top left a pill 48 high at radius 12 h
 
 ## Build notes
 
-The shell is `EditorShell` (`node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--kol-kolbox-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `surface-primary`. `Rail` is `node_modules/@kolkrabbi/kol-component/src/organisms/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `surface-secondary`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `node_modules/@kolkrabbi/kol-component/src/molecules/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write, Type and the Tuner pass `row`; a selection's name is Inter 13 at `--kol-ui-label-weight` (plan 91 5.1). `LabeledControlSection` is `node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx` (`end` actions, `collapsible`, `data-rail-section="<label>"`, `data-collapsed`). `NavRow` is `node_modules/@kolkrabbi/kol-component/src/molecules/NavRow.jsx` (`--kol-fg-04`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
+The shell is `EditorShell` (`node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx`); its props are `topbar`, `left`, `children` (`<main data-canvas>`, `--kol-kolbox-canvas`, `overflow-hidden`), `right`, `toolbar` and `canvasFooter`. The shell is `surface-primary`. `Rail` is `node_modules/@kolkrabbi/kol-component/src/organisms/Rail.jsx`: `--kol-kolbox-rail-w` 240, `--kol-kolbox-rail-w-collapsed` 49, `surface-secondary`, the edge in `--kol-kolbox-line`, sides `left`, `right`, `bottom` in `data-rail`, `header` and `footer` slots, the body is `data-rail-body`. `RailHeader` is `node_modules/@kolkrabbi/kol-component/src/molecules/RailHeader.jsx` (`leading`, `actions`). The Editor's right head is `RightRailTop` in `src/editor/ui/RightRail.jsx`, handed down by the `RailTop` context; Write and Type pass `row`; a selection's name is Inter 13 at `--kol-ui-label-weight` (plan 91 5.1). `LabeledControlSection` is `node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx` (`end` actions, `collapsible`, `data-rail-section="<label>"`, `data-collapsed`). `NavRow` is `node_modules/@kolkrabbi/kol-component/src/molecules/NavRow.jsx` (`--kol-fg-04`, `aria-current`, `lit`); trees draw KOL's `TreeRow list`; the tile is KOL's `Button size="lg"` (the frozen phone landing's three tiles are KOL's `ToolRailSlot`, `variant="action"`, `filled`); the split is `SplitButton`.
 
 Width drag is KOL's `RailResize` (kol-component `utilities/RailResize.jsx`), kept in `localStorage` as `kol-kolbox-rail-left-w` and `kol-kolbox-rail-right-w`; the floor is `--kol-kolbox-rail-left-snap`; the Pages list height is `kol-kolbox-pages-h`, drawn by `SectionSplit` (`node_modules/@kolkrabbi/kol-component/src/organisms/SectionSplit.jsx`, any two stacked sections, one token per screen); the code rail is `--kol-kolbox-rail-code-w`; Decks' presenter notes height is `kol-kolbox-notes-h` (the block under the slide, dragged by the grab bar on its top edge, side `bottom`); the left rail's collapse is in the layout store; the switcher and Editor UI states are in `kolbox.chrome`. The pills sit on `kol-kolbox-surface`; floated sections are `chrome.floats`.
 

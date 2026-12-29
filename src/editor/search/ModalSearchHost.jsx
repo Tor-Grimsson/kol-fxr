@@ -4,7 +4,7 @@ import { appRows } from '../ui/MenuMain.jsx'
 import { loadLibrary, pack, rowLabelForLayer, useComposeState, useTool } from '../shell/engine.js'
 import { keymap } from '../shell/windows/WindowShortcuts.jsx'
 import { openFile } from '../files/openFile.js'
-import { SPACES } from '../nav/spaces.js'
+import { screensNow } from '../nav/spaces.js'
 import { insertImage } from '../shell/windows/InsertImage.jsx'
 import { eyedrop } from '../shell/windows/eyedrop.jsx'
 import { isSignedIn, openSettings, signIn } from '../app/SettingsHost.jsx'
@@ -18,11 +18,10 @@ import { allRows, groupsFor, remember, results, suggestions, TABS } from './rows
    them). Only the editor has tools and a document: there the compose state is read; elsewhere nothing of the editor is.
    Round 4, 14.1, the real hub's three groups on every screen: FILES (the library's own files, read from storage as the
    hub reads them; a file opens in its mode as Home opens it), PAGES (every page kolbox has, the real rail's order) and
-   SHORTCUTS (the screen's keymap: the editor's on the Editor, Labs' on Labs and Morph, the keys that hold everywhere on
-   a page with no chrome; a row presses its key). */
+   SHORTCUTS (the screen's keymap: the Editor's, Labs', Morph's, the Randomiser's, Home's, or the keys any other page has; a row presses its key). */
 const cmd = (id) => () => window.dispatchEvent(new CustomEvent('kol:command', { detail: { id } }))
 /* the keymap's word for a screen (plan 77 1.8: the Randomiser's own keys, not Home's) */
-const VIEW = { editor: 'editor', labs: 'labs', morph: 'labs', randomiser: 'randomiser' }
+const VIEW = { editor: 'editor', labs: 'labs', morph: 'morph', randomiser: 'randomiser', home: 'home' }
 
 /* The tools, as float lists them (FloatEditorShell's searchTools over FloatCompose's tools, moreTools and dockTools, once
    each by label, in that order). Insert image and Eyedropper run the editor's own (windows/InsertImage.jsx, eyedrop.jsx). */
@@ -66,11 +65,10 @@ const filesOf = () => (loadLibrary().preset ?? []).filter((p) => !p.shipped && p
   .map((p) => ({ id: p.id, name: p.name || 'Untitled', hint: edited(p.updatedAt ?? p.savedAt), run: () => openFile(p.id, p.mode ?? 'editor') }))
 
 /* The pages: the rail's spaces top to bottom (nav/spaces.js, the one list since plan 77 1.8: this copy had stopped at six
-   screens and called the File space Editor), Dev on a dev server, then the rail's foot, Sign in and Settings. */
+   screens), then the rail's foot, Sign in and Settings. */
 /* C5.1b: the open document's row ran nothing and was a file among pages; it is gone (decided for review) */
 const pagesFor = () => [
-  ...SPACES.map((r) => ({ id: r.value, icon: r.icon, label: r.label, run: go(`#${r.value}`) })),
-  ...(import.meta.env.DEV ? [{ id: '/dev', icon: 'code', label: 'Dev', run: go('#/dev/controls') }] : []),
+  ...screensNow().map((r) => ({ id: r.value, icon: r.icon, label: r.label, run: go(`#${r.value}`) })),
   { id: 'sign-in', icon: isSignedIn() ? 'cloud' : 'user', label: isSignedIn() ? 'Signed in' : 'Sign in', run: signIn },
   { id: 'settings', icon: 'nav-settings', label: 'Settings', run: () => openSettings() },
 ].map((p) => ({ hint: 'Page', ...p }))
@@ -91,7 +89,7 @@ function Search({ mode, menus, tools = [], layers = [], shortcuts, search, onOpe
   useEffect(() => { if (!open) { setQuery(''); setTab(TABS[0].value) } }, [open])
 
   /* read while open only: the editor renders on every edit, and its menus hold every generator preset */
-  const rows = open ? allRows({ menus, tools, layers, pages: pagesFor(), files: filesOf(), shortcuts: shortcuts ?? keymap(VIEW[mode] ?? 'home') }) : []
+  const rows = open ? allRows({ menus, tools, layers, pages: pagesFor(), files: filesOf(), shortcuts: shortcuts ?? keymap(VIEW[mode] ?? 'page') }) : []
   const typed = open && query ? results(rows, query) : []
   const found = search && query
     ? [...search.top(query, 8).map(({ item }) => ({ id: `file:${item.id}`, label: item.title, icon: item.folderCard ? 'folder' : 'file', tab: 'files', group: 'Files', run: () => onOpen(item) })),

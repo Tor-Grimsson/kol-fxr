@@ -25,9 +25,9 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => 
 /* parts whose `title` is drawn as a heading or a name, or read only by a screen reader: never a hover tip (each read in
    its source, 2026-11-29) */
 const TITLE_IS_HEADING = new Set([
-  'RailHeader', 'ModalDialog', 'ModalShell', 'PopoverPanel', 'PanelShell', 'WindowPane', 'WindowFrame', 'Dialog', 'Section', 'Group',
+  'RailHeader', 'ModalDialog', 'ModalShell', 'PopoverPanel', 'WindowFrame', 'Dialog', 'Section', 'Group',
   'RightRail', 'Collapsible', 'TimelineDock', 'TimelineRail', 'GeneratorWindow', 'MotionWindow', 'MediaLibrary', 'CatalogLibrary', 'BottomRail',
-  'MobileEmptyState', 'MobileNavBar', 'MobileAnnouncementCard', 'ScreenCard', 'SourceCard', 'ProfileGlyph',
+  'EmptyState', 'ScreenCard', 'SourceCard', 'ProfileGlyph',
 ])
 /* parts whose `title` becomes a kolbox Tooltip on an icon of their own (kol-hardware's IconButton and JackSocket, KOL's
    ColorSwatch and Toggle, RackView's ChevronButton): judged as a Tooltip on the part */
