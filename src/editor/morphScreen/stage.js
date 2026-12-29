@@ -111,7 +111,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
    and no morph is built, an empty header row stands alone, named for the morph (the real one's "Morph"). Each row
    carries its layer's type icon, eye and lock and is lit while its layer is selected; `layerId` and `key` say where
    a key at the head is written. Key times are 0..1 of the loop; the timeline draws seconds. */
-const TYPE_ICONS = { background: 'square', pattern: 'ptrn-dot', photo: 'image', shape: 'rectangle', text: 'type', group: 'layers', bool: 'layers', loop: 'refresh', misc: 'refresh', kinetic: 'type' }
+const TYPE_ICONS = { background: 'square', pattern: 'ptrn-dot', photo: 'image', shape: 'rectangle', text: 'type', group: 'square-dashed', bool: 'layers', loop: 'refresh', misc: 'refresh', kinetic: 'type' }
 const flatLayers = (list, out = []) => { for (const l of list) { out.push(l); if (Array.isArray(l.children)) flatLayers(l.children, out) } return out }
 const stepOf = (v, n) => ((Math.round(v) % n) + n) % n
 

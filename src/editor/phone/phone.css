@@ -27,14 +27,3 @@ body:has([data-phone-top]) .fixed.z-50:has(> section.kol-panel-shell) {
   transform: none !important;
 }
 body:has([data-phone-top]) .fixed.z-50 > section.kol-panel-shell { width: 100% !important; max-height: calc(100dvh - var(--phone-top) - 24px) !important; }
-
-/* THE RANDOMISER ON A TABLET HELD UPRIGHT: its live rail and its cards (KOL's, drawn along the foot on mobile) stand at the
-   right side, 360 wide, as KOL's PhoneRail does there; the picture and the bar end where they begin */
-@media (min-width: 768px) and (max-width: 1100px) and (orientation: portrait) {
-  :root:has([data-randomiser-rail], [data-randomiser-card]) { --kol-phone-rail-w: 360px; }
-  [data-randomiser-rail], [data-kolbox-overlay]:has(> [data-randomiser-card]) { inset: 0 0 0 auto; width: 360px; box-shadow: var(--kol-shadow-rail-up); }
-  [data-randomiser-rail] > aside, [data-randomiser-card] > aside { width: 100%; height: 100%; }
-  [data-randomiser-card] { height: 100%; max-height: none !important; transform: none !important; }
-  [data-randomiser-card] [data-rail-head] > :first-child { visibility: hidden; height: 8px; }
-  [data-randomiser-pills] { bottom: calc(var(--kol-phone-nav-clear, 0px) + 12px); }
-}

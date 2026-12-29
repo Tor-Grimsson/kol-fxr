@@ -87,7 +87,7 @@ Nothing by default. Save (Output tab) opens the Files window on the name field, 
 
 ## A phone
 
-A phone does not open on the Randomiser. Mobile opens on Home, whose Start has a Randomiser button. On a tablet held upright its rail and cards stand at the right side, the picture whole beside them, and the bar stays. What the Randomiser does for a phone is its frame: under 768 pixels, or on a touch device, its cards and panel become a rail along the bottom edge, with a grab handle, as tall as its rows and no taller than the room under a full-width stage; a swipe down on the head closes a card. The bottom tab bar is not drawn on it (the phone bar leaves out the Randomiser), and a small mark in the stage's top left opens the main menu because the switcher steps aside.
+A phone does not open on the Randomiser. Mobile opens on Home, whose Start lists the Randomiser under Chrome. A tablet held upright has the same, from the foot. Its cards come from the bottom edge, as tall as their rows and no taller than the room under a full-width stage; a swipe down on the head closes one. Live, it is Labs' mobile layout ([[../20-navigation/03-morph-and-randomiser|Morph and the Randomiser]]); its More opens the main menu.
 
 The Editor under 1024 pixels shows a card, "Needs a window at least 1024 wide", with the line "Labs and the randomiser work at this size." and two doors, Labs and Randomiser.
 

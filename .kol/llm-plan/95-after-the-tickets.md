@@ -56,7 +56,7 @@
 - Cause: plan 94 2.1 drew eight outlined glyphs and registered them inline in `src/editor/shell/properties/Sections.jsx` (`align-guide-*`, `flip-axis-*`).
 - KOL's filled names take their place; the inline set is retired to `_local/retired/`.
 - Acceptance: no icon is registered inline in `Sections.jsx`; the six aligns and two flips each resolve to a kol-icons name; `grep -rn registerIcons src` lists no align or flip.
-- **Results, 2026-12-05:** built. The six aligns are KOL's `align-*-solid`; the flips are `flip-horizontal` and `flip-vertical`, since KOL has no filled flip. No icon is registered inline in `src` (`grep -rn registerIcons src`: nothing). The inline set is in `_local/retired/092-inline-align-flip-icons/`.
+- **Results, 2026-12-05:** built. The six aligns are KOL's `align-*-solid`; the flips are `flip-horizontal` and `flip-vertical`, since KOL has no filled flip. No icon is registered inline in `src` (`grep -rn registerIcons src`: nothing). The inline set is in `_local/trash/092-inline-align-flip-icons/`.
 
 ### 1.7 — Auto layout is Figma's
 

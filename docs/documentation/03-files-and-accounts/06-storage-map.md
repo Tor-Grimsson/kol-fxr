@@ -90,7 +90,6 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `kol.editor.pinchStrength` | localStorage | A multiplier on trackpad pinch zoom, default 1. Set it by hand in the console | read only |
 | `kol.editor.home.searches` | localStorage | Home's last 5 searches, newest first | live |
 | `fxr.landing.piece` | localStorage | The piece the landing page opened last, so the next visit opens another | live |
-| `kolbox.phone.got-it` | localStorage | Mobile's first-visit card was dismissed | dead, read by nothing since 2026-12-29 |
 | `folio-demo-4` | localStorage | Write's viewer state: reading size and family, theme, palette, accent, open documents, where each was left | live |
 | `folio-rich-view` | localStorage | Write's rich text view, default `wrap` | live |
 | `write-rich-margins` | localStorage | An old margins key; Write removes it on mount | legacy |
@@ -156,7 +155,6 @@ The counts come from a script that reads `src/` for every `getItem`, `setItem` a
 | `kol.editor.pinchStrength` | `node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx` |
 | `kol.editor.home.searches` | `src/editor/pages/Home.jsx` |
 | `fxr.landing.piece` | `src/landing/Piece.jsx` |
-| `kolbox.phone.got-it` | `src/landing/boot.js` still seeds it |
 | `folio-demo-4` | `node_modules/@kolkrabbi/kol-folio/src/settings.js` |
 | `folio-rich-view` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |
 | `write-rich-margins` | kol-folio's `Rich`, via `node_modules/@kolkrabbi/kol-folio/src/Rich.jsx` |

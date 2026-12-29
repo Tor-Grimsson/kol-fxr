@@ -48,4 +48,4 @@
 - 1.3: PNG 1080 × 1350 with no guides; WebM 1080 × 1350, 120 frames (4 s × 30), drawn in the chosen face; last frame to first differs by 0.04.
 - Watched: the loop frame by frame beside his recording. Every step of the WebM matches the drawn frames within 1 grey level; an earlier report of jumps in the WebM came from a wrong ffmpeg measure (tblend with signalstats), not the video.
 - The screen, recorded at 25 fps (Playwright's fixed rate; its ffmpeg installed to its cache on his word): the clock ticked the whole screen and dropped one frame in ten. The clock now lives in the Stage alone: 465 of 480 frames at 60 a second, and 4 repeated frames inside motion → 0.
-- Pictures: `_local/screenshots/171-morfx-dark.png`, `172-morfx-light.png`, `173-morfx-loop-frames.png`; the loop is `_local/tmp/075-plan-118/morfx-loop.webm`, the screen `_local/tmp/075-plan-118/morfx-screen.webm`.
+- Pictures: `_local/screenshots/171-morfx-dark.png`, `172-morfx-light.png`, `173-morfx-loop-frames.png`; the loop is `_local/trash/_media/192-plan-118/morfx-loop.webm`, the screen `_local/trash/_media/192-plan-118/morfx-screen.webm`.

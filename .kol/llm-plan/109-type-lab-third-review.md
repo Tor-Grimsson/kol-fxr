@@ -119,7 +119,7 @@ P9 "regardless of what letter im on, I should be able to set whatever letter I w
 - The bar is drawn in fxr (`src/typelab/InkBar.jsx`); it goes to KOL as a part beside TypeInfoBoxes on his yes.
 
 ## W9 — Generate takes the old lab's estimates (P13)
-P13 "you can add features to the generate type! thats easy … kol-foundry has an older version of this tool". Read from `kol-foundry/tg-tools/kol-typelab/src/lab/` (deprecated, read only, never changed): `analyse.js` reads a design from its key letters by cutting the outlines with lines; `marks.js`, `figures.js` and `accents.js` build punctuation, figures and accented letters as rules over what was read. fxr's lab has none of the four. They come over as fxr engine files (§10: the engine is the app's), on fxr's glyph shapes. Pictures of the old lab running (dark, its float style): `_local/screenshots/129-old-typelab-home.png` to `134-old-typelab-editor.png`; 134 is its estimates rail.
+P13 "you can add features to the generate type! thats easy … kol-foundry has an older version of this tool". Read from `kol-foundry/tg-tools/kol-typelab/src/lab/` (deprecated, read only, never changed): `analyse.js` reads a design from its key letters by cutting the outlines with lines; `marks.js`, `figures.js` and `accents.js` build punctuation, figures and accented letters as rules over what was read. fxr's lab has none of the four. They come over as fxr engine files (§10: the engine is the app's), on fxr's glyph shapes. Pictures of the old lab running (dark, its float style): `_local/trash/_media/194-screens-as-they-were/129-old-typelab-home.png` to `134-old-typelab-editor.png`; 134 is its estimates rail.
 
 ### 9.1 — Read the design from the font — ✅ built 2026-12-21
 - `src/typelab/analyse.js` from the old lab: stem, horizontal stroke, contrast, round stroke, overshoot, side-bearings, stress, terminal, the i's dot, serifs, slant, each with the letter it was read from (`from`).
@@ -164,5 +164,5 @@ The Editor already holds the whole of it: the bind dot and its menu, 30 sources 
 - What one tool has, the others get, where it fits: the Editor's seeded Randomise scopes for Generate's Randomise (Shape only, Skeleton only, all); the type lab's Keep strip for the Editor's generators; Generate's locks on the Editor's rolls.
 - Acceptance: Generate's Randomise menu lists the scopes and Skeleton only leaves weight and contrast unchanged over 10 rolls; the Editor's generator window shows a Keep strip whose press restores its settings (deep equal).
 
-## W8 — Look once, the plan closes — ✅ looked 2026-12-21 (W1 to W5); ✅ looked again 2026-12-21 after W9 and W10 (`_local/screenshots/140` to `143`; motion `_local/tmp/066-generate-motion/generate-motion.mp4`)
+## W8 — Look once, the plan closes — ✅ looked 2026-12-21 (W1 to W5); ✅ looked again 2026-12-21 after W9 and W10 (`_local/trash/screenshots-2026-12-29/140` to `143`; motion `_local/trash/_media/066-generate-motion/generate-motion.mp4`)
 - One look in light and dark at deselect, T, Transform, Distribute, a group, the Generate sketchbook with Live preview off and on, against these points.

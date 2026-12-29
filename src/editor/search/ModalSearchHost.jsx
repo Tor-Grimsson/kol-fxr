@@ -9,6 +9,7 @@ import { insertImage } from '../shell/windows/InsertImage.jsx'
 import { eyedrop } from '../shell/windows/eyedrop.jsx'
 import { isSignedIn, openSettings, signIn } from '../app/SettingsHost.jsx'
 import { allRows, groupsFor, remember, results, suggestions, TABS } from './rows.js'
+import { iconFor } from '../ui/layerRows.js'
 
 /* One search modal per screen (round 3, 9.1), mounted inside the screen's providers. It only listens: the top rail's ⌘K,
    the logo menu's Actions… and the editor dock's search cell all send `kolbox:search`, which toggles it, as float's ⌘K
@@ -51,7 +52,7 @@ function useEditorTools() {
   ]
   /* C5.1b: the open document's layers, every depth, by their row label; a row selects its layer */
   const layers = []
-  const walk = (list) => (list ?? []).forEach((l) => { layers.push({ id: l.id, name: rowLabelForLayer(l), kind: l.type, run: () => state.select(l.id) }); walk(l.children) })
+  const walk = (list) => (list ?? []).forEach((l) => { layers.push({ id: l.id, name: rowLabelForLayer(l), kind: l.type, icon: iconFor(l), run: () => state.select(l.id) }); walk(l.children) })
   walk(state.layers)
   return { tools: list.map((t) => ({ ...t, run: t.run ?? (() => setTool(t.id)) })), layers }
 }

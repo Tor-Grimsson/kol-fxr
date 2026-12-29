@@ -33,7 +33,7 @@ A piece of work is closed when the gates below pass and its pictures and scratch
 | Gate | Command | Passes when |
 |---|---|---|
 | Build | `pnpm build` | Vite builds `dist/` without an error |
-| Checks | `pnpm checks` | all 49 check files exit 0; it prints `all checks green` |
+| Checks | `pnpm checks` | the check files that cover what changed exit 0; it prints `green`, or that nothing changed |
 | Docs | `pnpm docs:check` | 0 findings; the docs gate is below |
 | Walk | `pnpm preview` | every screen of the built app opens and the console shows 0 errors |
 
@@ -57,6 +57,13 @@ pnpm build
 ```
 pnpm checks
 ```
+
+| Command | Runs |
+|---|---|
+| `pnpm checks` | the checks whose files changed since each last passed on this machine |
+| `pnpm checks morph` | the checks with that word in their path |
+| `pnpm checks --list` | nothing; it says what would run |
+| `pnpm checks --all` | every check, and it is his to ask for |
 
 It runs every `*.check.mjs` under `src/`, sorted by path, each each in its own `node`, four at a time (`scripts/checks.mjs`). All of them run; one that fails is run again alone, since a few hold a time limit (counted in their own processor time, so a busy machine does not fail them), and what still fails is printed as `FAIL <path>` with its output, and the last line is the count. To read a passing file's output, run it alone: `node src/tooltips.check.mjs`.
 
@@ -182,7 +189,7 @@ A file, folder, asset or block of code that leaves the tree moves to `_local/ret
 ## 7. Verification
 
 - `pnpm build` ends without an error.
-- `pnpm checks` ends with `all checks green`.
+- `pnpm checks` ends with `green`, or says nothing a check covers has changed.
 - `pnpm docs:check` prints `docs: ok` for the whole vault.
 - The walk shows 0 console errors on all 11 screens.
 - The repo root holds no screenshot and no scratch file.

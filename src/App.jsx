@@ -43,7 +43,7 @@ const Fx = lazy(() => import('./editor/pages/Fx.jsx'))
 const Morfx = lazy(() => import('./editor/pages/Morfx.jsx'))
 /* Decks (plan 89 1.2): lazy, so the deck and its exports are not in the first load */
 const Deck = lazy(() => import('./editor/pages/Deck.jsx'))
-/* the docs (plan 84 3.1): fxr.kolkrabbi.io/docs, at addresses of their own so they open signed out, in the Chassis (docs/DocsPage.jsx), lazy with their reader */
+/* the docs (plan 84 3.1): fxr.kolkrabbi.io/docs, at addresses of their own so they open signed out, outside the Chassis (docs/DocsPage.jsx), lazy with their reader */
 const DocsPage = lazy(() => import('./docs/DocsPage.jsx'))
 const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/write': Write, '/type': Type, '/tune': Tuner, '/fx': Fx, '/morfx': Morfx, '/deck': Deck, ...(import.meta.env.DEV ? { '/dev': DevConstruction } : {}) }
 

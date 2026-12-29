@@ -13,10 +13,9 @@ import { SaveAsHost } from '../shell/windows/WindowSaveAs.jsx'
 import { randomGenerate } from '../generate/labsGenerate'
 import { randomSeed } from '../labs/engine.js'
 import Providers from '../app/Providers.jsx'
-import MenuMain, { appRows } from '../ui/MenuMain.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
-import { Button, useMediaQuery, useMobile } from '@kolkrabbi/kol-component'
-import { setRailOpen } from '../phone/phone.js'
+import { useMobile } from '@kolkrabbi/kol-component'
+import WorkRandomiser from '../randomiser/WorkRandomiser.jsx'
 
 /* The Randomiser (round 4, W11): the real MobileView (packages/design-editor/src/editor/mobile/MobileView.jsx), its
    flow and rules, in kolbox's kit, on the engine through this screen's own providers. His ruling: a simplified Labs,
@@ -30,7 +29,7 @@ import { setRailOpen } from '../phone/phone.js'
    skips the entry card, as the real Home's phone doors do. The doors' params are read once and dropped.
    The stage: 4:5 in the space the panel leaves, letterboxed (Fill covers the display); one tap plays and pauses (not on
    Penrose, whose presses are the piece), two fingers pinch about their midpoint and move it, until Start over.
-   The way out is the KOL mark with the one menu, as Home has it, held above the cards' dim. */
+   The way out is the switcher's mark on a desk, Back and More's Main menu on mobile. */
 /* the host's media, or the sample library when it passed none (W4.2) */
 setMediaClient(hostClient() ?? sampleMediaClient)
 setSettingsStore(hostStore('kolbox-randomiser'))
@@ -53,14 +52,8 @@ function Body() {
   const [sheetH, setSheetH] = useState(null)
 
   useEffect(() => { setMountedView('randomiser'); return () => setMountedView(null) }, [])
-  /* ON A PHONE (plan 102 3.1): the picture keeps its place, full width from the top, and the panel goes over it; the
-     app's bar goes while the panel is up, as it does under Labs' rail */
+  /* ON MOBILE the picture is the screen under KOL's MobileWork (randomiser/WorkRandomiser.jsx) */
   const phone = useMobile()
-  /* on a tablet held upright the rail and the cards stand at the side (phone/phone.css), the picture whole beside them, and the bar stays */
-  const wide = useMediaQuery('(min-width: 768px)')
-  const side = phone && wide
-  useEffect(() => { setRailOpen('randomiser', phone && !side && screen === 'live') }, [phone, side, screen])
-  useEffect(() => () => setRailOpen('randomiser', false), [])
   useEffect(() => {
     /* the provider seeds 1080 square under a 4:5 aspect; the real body sets 4:5 again, and the orbit tool for good */
     setAspect('4:5')
@@ -180,9 +173,7 @@ function Body() {
     setScreen(start())
   }
 
-  /* the way out: the mark and the one menu, as Home has them; ⌘K asks for the search modal, as Home sends it */
-  const markRef = useRef(null)
-  const [mainOpen, setMainOpen] = useState(false)
+  /* ⌘K asks for the search modal, as Home sends it */
   useEffect(() => {
     const on = (e) => {
       if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.target.closest?.('input, textarea, [contenteditable]')) return
@@ -193,56 +184,34 @@ function Body() {
     return () => window.removeEventListener('keydown', on)
   }, [])
 
+  const stage = (
+    <div
+      ref={stageRef}
+      className="absolute inset-y-0 left-0 touch-none overflow-hidden"
+      style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown && !phone ? 'var(--spacing-rail)' : 0,
+        ...(!phone ? { bottom: sheetH ?? 0 } : stageFit === 'cover' ? { bottom: 0 } : { top: 'var(--kol-mobile-work-top)', bottom: 'auto', height: `min(100dvh - var(--kol-mobile-work-top), 100vw * ${canvasH / canvasW})` }) }}
+      onPointerDownCapture={onDown}
+      onPointerMoveCapture={onMove}
+      onPointerUpCapture={onUp}
+      onPointerCancelCapture={onUp}
+      onPointerLeave={onUp}
+      data-stage
+    >
+      {/* the frame's fill never shows past the picture (plan 103 1.3) */}
+      <div className="kol-design-editor absolute inset-0 [&_[data-canvas-frame]]:[clip-path:inset(1px)]" data-output><OutputCanvas fit={stageFit} /></div>
+    </div>
+  )
+  const panel = {
+    layer: active, onSwitchCategory: switchCategory, onInsert: () => { restart(); startInsert() }, onRestart: restart,
+    aspectValue: stageFit === 'cover' ? 'fill' : aspect, openEffects: fxFlow && !pickerOpen, onAspect: setStageAspect,
+  }
   return (
     <div className="relative h-full overflow-hidden bg-surface-primary" data-randomiser>
-      <div
-        ref={stageRef}
-        className="absolute inset-y-0 left-0 touch-none overflow-hidden"
-        style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown ? 'var(--spacing-rail)' : 0,
-          ...(side && stageFit !== 'cover' ? { left: 16, top: 72, right: 'auto', bottom: 'auto', width: 'calc(100vw - var(--kol-phone-rail-w) - 32px)', aspectRatio: `${canvasW} / ${canvasH}`, maxHeight: 'calc(100dvh - 144px - var(--kol-phone-nav-clear, 0px))' }
-            : side ? { right: 'var(--kol-phone-rail-w)', bottom: 0 }
-            : phone && stageFit !== 'cover' ? { bottom: 'auto', height: `min(100dvh, 100vw * ${canvasH / canvasW})` } : { bottom: sheetH ?? 0 }) }}
-        onPointerDownCapture={onDown}
-        onPointerMoveCapture={onMove}
-        onPointerUpCapture={onUp}
-        onPointerCancelCapture={onUp}
-        onPointerLeave={onUp}
-        data-stage
-      >
-        {/* the frame's fill never shows past the picture (plan 103 1.3) */}
-        <div className="kol-design-editor absolute inset-0 [&_[data-canvas-frame]]:[clip-path:inset(1px)]" data-output><OutputCanvas fit={stageFit} /></div>
-      </div>
+      {phone ? <WorkRandomiser {...panel} live={screen === 'live' && !pickerOpen} moved={stageView.s !== 1 || stageView.x !== 0 || stageView.y !== 0}>{stage}</WorkRandomiser> : stage}
       {screen === 'entry' && <EntryScreen onGenerate={() => setScreen('category')} onEffects={() => { setFxFlow(true); startInsert() }} onDismiss={() => (active ? setScreen('live') : leave())} onSheet={setSheetH} />}
       {screen === 'category' && <CategoryScreen onPick={startGenerative} onInsert={startInsert} onBack={() => setScreen('entry')} onSheet={setSheetH} />}
-      {screen === 'live' && !pickerOpen && (
-        <RailRandomiser
-          layer={active}
-          onSwitchCategory={switchCategory}
-          onInsert={() => { restart(); startInsert() }}
-          onRestart={restart}
-          aspectValue={stageFit === 'cover' ? 'fill' : aspect}
-          openEffects={fxFlow && !pickerOpen}
-          onAspect={setStageAspect}
-          rail={!sheet || side}
-          onRail={setRailShown}
-          onSheet={setSheetH}
-        />
-      )}
+      {!phone && screen === 'live' && !pickerOpen && <RailRandomiser {...panel} rail={!sheet} onRail={setRailShown} onSheet={setSheetH} />}
       {pickerOpen && <SourceScreen layer={active} onBack={restart} />}
-      {/* the phone's way to the main menu: on a wide screen RailSwitcher's mark is (plan-2026-11-20 W1.1), on mobile
-          the switcher steps aside and this mark, the retired top rail's, stays over the stage's corner */}
-      <Button
-        ref={markRef}
-        variant="accent"
-        iconOnly="wave"
-        aria-label="Main menu"
-        aria-haspopup="menu"
-        aria-expanded={mainOpen}
-        onClick={() => setMainOpen((o) => !o)}
-        data-mark
-        className="fixed top-3 left-3 z-[60] size-11! mobile:md:top-4 mobile:md:left-4 desk:hidden"
-      />
-      <MenuMain anchor={markRef} open={mainOpen} onClose={() => setMainOpen(false)} app={appRows({ mode: 'randomiser' })} />
       <ModalSearchHost mode="randomiser" />
       <WindowMediaPickerHost />
       <SaveAsHost />

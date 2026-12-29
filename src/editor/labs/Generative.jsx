@@ -13,10 +13,10 @@ import ModalRollScopes from './ModalRollScopes.jsx'
 import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
 import { useEffect, useState } from 'react'
 import { ROLLS_TAB, setPhoneRoll } from '../phone/phone.js'
-import { TouchRows } from '../phone/PhoneParts.jsx'
+import TouchRows from '../phone/TouchRows.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { computePresetRoll } from '../params/rolls.jsx'
-import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle, useMobile } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle, ToggleGroup, useMobile } from '@kolkrabbi/kol-component'
 import DropdownStepper from '../ui/DropdownStepper.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
@@ -33,6 +33,40 @@ export function generativeTitle(layer, tree) {
   const type = (tree ?? GENERATIVE_TREE).find((t) => t.groups.includes(layer.loopGroup))
   const name = type?.labels?.[layer.loopGroup] ?? group?.label ?? ''
   return type && type.label !== name ? `${type.label} / ${name}` : name
+}
+
+/* THE COLOURS ON MOBILE: a label and one control to a row, Palette's Roll a dice beside its field, the Rolls joined, three
+   to a bar */
+const LABEL_W = 64
+function MobileColors({ layer, schema, updateLayer, themeId, invert, relation, colorParams, keep, toggleKeep, rollColors, mixedTheme, mixedInvert }) {
+  const bars = Array.from({ length: Math.ceil(colorParams.length / 3) }, (_, i) => colorParams.slice(i * 3, i * 3 + 3))
+  return (
+    <>
+      <LabeledControl horizontal labelWidth={LABEL_W} label={mixedLabel('Theme', mixedTheme)}>
+        <RailDropdown name="theme" className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
+      </LabeledControl>
+      {colorParams.length > 0 && (
+        <LabeledControl horizontal labelWidth={LABEL_W} label="Palette">
+          <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
+          <Button variant="primary" iconOnly="dices" aria-label="Roll" onClick={() => rollColors()} />
+        </LabeledControl>
+      )}
+      {colorParams.length > 1 && (
+        <LabeledControl horizontal labelWidth={LABEL_W} label="Rolls">
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            {bars.map((bar) => {
+              const on = bar.filter((p) => !keep.has(p.key)).map((p) => p.key)
+              return <ToggleGroup key={bar[0].key} variant="multiple" ariaLabel="Rolls" className="w-full" value={on} options={bar.map((p) => ({ value: p.key, label: p.label, ariaLabel: `Roll ${p.label}` }))}
+                onChange={(next) => { const p = bar.find((x) => on.includes(x.key) !== next.includes(x.key)); if (p) toggleKeep(p.key) }} />
+            })}
+          </span>
+        </LabeledControl>
+      )}
+      <LabeledControl horizontal labelWidth={LABEL_W} label={mixedLabel('Invert', mixedInvert)}>
+        <OffOn on={invert} onChange={(v) => updateLayer(layer.id, { ...themeParams(layer, schema, themeId, v), themeInvert: v })} />
+      </LabeledControl>
+    </>
+  )
 }
 
 /* Type, Category, Preset: the picking stack */
@@ -230,8 +264,9 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <RailDropdown name="look" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
             </LabeledControl>
           )}
+          {phone && !editor && <MobileColors {...{ layer, schema, updateLayer, themeId, invert, relation, colorParams, keep, toggleKeep, rollColors, mixedTheme, mixedInvert }} />}
           {/* Theme, Invert, Palette and Rolls are Color Modes' on the Labs desk (plan 115 4.1, his P15: "Color is a tool") */}
-          {(editor || phone) && <>
+          {editor && <>
           <LabeledControl horizontal label={mixedLabel('Theme', mixedTheme)}>
             <RailDropdown name="theme" className="min-w-0 flex-1" value={themeId} options={THEME_OPTIONS} onChange={(id) => updateLayer(layer.id, { ...themeParams(layer, schema, id, invert), themeId: id })} />
           </LabeledControl>
@@ -241,7 +276,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {colorParams.length > 0 && (
             <LabeledControl label="Palette">
               <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-              <Button variant="secondary" radius={phone ? 'full' : undefined} onClick={() => rollColors()}>Roll</Button>
+              <Button variant="secondary" onClick={() => rollColors()}>Roll</Button>
               {/* Color Modes is a desk window (plan 103 3.4) */}
               {!phone && <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>}
             </LabeledControl>
@@ -253,7 +288,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <ButtonGroup wrap>
                 {colorParams.map((p) => (
                   /* on (rolls) lit, off (held) ghost: the real one's dark and light */
-                  <Toggle key={p.key} variant="ghost" pressed={!keep.has(p.key)} className={phone ? 'rounded-full px-4' : ''} aria-label={`Roll ${p.label}`} onChange={() => toggleKeep(p.key)}>{p.label}</Toggle>
+                  <Toggle key={p.key} variant="ghost" pressed={!keep.has(p.key)} aria-label={`Roll ${p.label}`} onChange={() => toggleKeep(p.key)}>{p.label}</Toggle>
                 ))}
               </ButtonGroup>
             </LabeledControl>

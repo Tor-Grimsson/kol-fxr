@@ -33,6 +33,15 @@ export function setRailOpen(screen, on) {
 }
 export const useRailOpen = () => useSyncExternalStore(subscribe, () => open)
 
+/* what MobileWork's rail takes from the screen: its rest, kept per screen, and the room `min` leaves for the places bar.
+   `up`: a catalog stands in it, so the bar stays away at every rest. `on` false: the screen is not drawing it */
+export function useWorkRail(screen, { on = true, up = false } = {}) {
+  const rest = useRest(screen)
+  const high = on && (up || rest !== 'min')
+  useEffect(() => { setRailOpen(screen, high); return () => setRailOpen(screen, false) }, [screen, high])
+  return { rest, onRest: (r) => setRest(screen, r), bottomClear: 91 }
+}
+
 /* ROLL (plan 102 3.7): the open lab's body hands its rolls here, so the rail's head carries one Roll. rows[0] is what a
    tap rolls; a long press lists them all. Set on every render of the body; only a change in the rolls' names is announced. */
 let roll = null
@@ -47,32 +56,6 @@ export const getPhoneRoll = () => roll
 export const useHasRoll = () => useSyncExternalStore(subscribe, () => !!roll)
 export const useRollNames = () => useSyncExternalStore(subscribe, () => names)
 
-/* THE STATUS BAR'S COLOUR (plan 102 3.8): the home-screen app's status bar is opaque, painted by theme-color, so it takes
-   the colour of whatever is drawn at the top of the screen: read under the top edge after each move and theme change. */
-const opaque = (c) => c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)
-function paintStatusBar() {
-  let el = document.elementFromPoint(window.innerWidth / 2, 1)
-  /* a picture moved under the clear top bar is not the page (plan 103 1.2): the stage's own ground is */
-  el = el?.closest('[data-stage]') ?? el
-  while (el && !opaque(getComputedStyle(el).backgroundColor)) el = el.parentElement
-  const c = el ? getComputedStyle(el).backgroundColor : getComputedStyle(document.body).backgroundColor
-  /* any CSS colour to #rrggbb through a 1px canvas: Safari's theme-color reads hex, not color(srgb …) */
-  const g = (paintStatusBar.g ??= document.createElement('canvas').getContext('2d', { willReadFrequently: true }))
-  g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1)
-  const [r, gr, b] = g.getImageData(0, 0, 1, 1).data
-  const hex = `#${[r, gr, b].map((n) => n.toString(16).padStart(2, '0')).join('')}`
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', hex))
-}
-export function useStatusBar(route) {
-  useEffect(() => {
-    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(paintStatusBar) })
-    const late = setTimeout(paintStatusBar, 400)
-    const mo = new MutationObserver(() => setTimeout(paintStatusBar, 50))
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] })
-    return () => { cancelAnimationFrame(raf); clearTimeout(late); mo.disconnect() }
-  }, [route])
-}
-
 /* THE ROLLS' DOOR (plan 103 4.1, plan 105 3.6): the Randomiser is a tab in Labs' rail, on a phone and on a desk. The address, the bar's More and Labs'
    own More ask for it here; Labs shows the tab, or takes the ask when it opens. */
 export const ROLLS_TAB = 'rolls'
@@ -85,6 +68,14 @@ export function openRolls({ replace = false } = {}) {
   if (replace) window.location.replace('#/labs')
   else window.location.hash = '#/labs'
 }
+/* to a place of the bar, of Start's Chrome and of a screen's More: the Randomiser is a tab in Labs, the docs a page */
+export function goPlace(path) {
+  if (path === '/randomiser') openRolls()
+  else if (path === '/docs') window.location.href = '/docs/'
+  else window.location.hash = `#${path}`
+}
+/* the rows every working screen's More ends with */
+export const PLACES = [['/home', 'Home'], ['/labs', 'Labs'], ['/morph', 'Morph'], ['/randomiser', 'Randomiser']].map(([path, label]) => ({ label, run: () => goPlace(path) }))
 export const takeRolls = () => { const was = asked; asked = false; return was }
 export const onRolls = (fn) => { window.addEventListener(ROLLS_EVENT, fn); return () => window.removeEventListener(ROLLS_EVENT, fn) }
 /* a saved Randomiser file and the Effects door keep the Randomiser's own screen: a file saves back as its own kind */

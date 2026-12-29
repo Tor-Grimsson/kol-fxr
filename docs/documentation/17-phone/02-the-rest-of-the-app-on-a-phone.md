@@ -19,7 +19,7 @@ sources:
   - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
   - src/editor/pages/Labs.jsx
   - src/editor/pages/Morph.jsx
-  - src/editor/phone/PhoneRail.jsx
+  - src/editor/phone/WorkHead.jsx
   - src/editor/randomiser/Screens.jsx
   - src/editor/kolbox.css
 related:
@@ -29,7 +29,7 @@ related:
 
 # The rest of the app on mobile
 
-Home, Settings, signing in, a design file and Media have mobile screens ([[01-screens-and-tabs|Screens and tabs]]); Labs and Morph have a mobile layout of their own, the picture with one rail over it, or beside it on an upright tablet ([[../20-navigation/02-making-in-labs|Making in Labs]]). Write opens on mobile too. Type, Deck, FX and Morfx are desktop places: on mobile each draws one card in its place, the place's name, the file's when the address names one, what it needs ("Needs a window at least 768 wide", or "Turn the tablet on its side"), "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Screens lists mobile's places only. Home, Files, the file view, Labs, Morph, Media, Settings and the cards were opened at 390 by 844 and 820 by 1180 with touch on (2026-12-29).
+Home, Settings, signing in, a design file and Media have mobile screens ([[01-screens-and-tabs|Screens and tabs]]); Labs and Morph have a mobile layout of their own, the picture with one rail over it ([[../20-navigation/02-making-in-labs|Making in Labs]]). Write opens on mobile too. Type, Deck, FX and Morfx are desktop places: on mobile each draws one card in its place, the place's name, the file's when the address names one, what it needs ("Needs a window at least 768 wide", or "Turn the tablet on its side"), "Labs and the randomiser work at this size.", and Labs, Randomiser and Home. The main menu's Screens lists mobile's places only. Home, Files, the file view, Labs, Morph, Media, Settings and the cards were opened at 390 by 844 and 820 by 1180 with touch on (2026-12-29).
 
 ## Screen by screen at 390
 
@@ -38,10 +38,10 @@ Home, Settings, signing in, a design file and Media have mobile screens ([[01-sc
 | Home | `#/home` | Start, then Recents | Yes |
 | Editor | `#/editor` | The file view, not the Editor | No |
 | Media | `#/media` | The large title over KOL's media explorer: the bucket, search, and the folders and files as rows | Yes; the last row scrolls clear of it |
-| Library | `#/library` | Opens Files | Yes |
+| Library | `#/library` | Opens Files on its Library tab | Yes |
 | Labs | `#/labs` | The picture under one rail with three rests. With nothing chosen: the title Labs, the way back to Home, More, and the catalog; no picture, transport, undo, Export or Done | At the rail's bottom rest; always on an upright tablet |
 | Morph | `#/morph` | Labs' mobile layout, the timeline a tab in the rail | As Labs |
-| Randomiser | `#/randomiser` | Opens Labs on its Randomiser tab. A saved Randomiser file and the Effects door open its own screen: the picture, then a rail with Generate and Effects, at the side on an upright tablet | Until it goes live; always on an upright tablet |
+| Randomiser | `#/randomiser` | Opens Labs on its Randomiser tab. A saved Randomiser file and the Effects door open its own screen: its cards, then Labs' mobile layout with Generate, Effects, Transport and Output | On the cards, and at the rail's bottom rest |
 | Write | `#/write` | The writer. Its More ends with Delete once the document is saved: it goes to Trash, and Files opens | No: the writer's own bar stands there |
 | Type, Deck, FX, Morfx | their own | The card, not the screen | Yes; the screen ends above it |
 
@@ -86,7 +86,7 @@ Not checked: whether Write and Type are usable by touch. They draw, and have no 
 
 ## LYR files and Generate and Tune on a phone
 
-From the code, not run in a phone window: an LYR file is left out of the Designs list (`NOT_DESIGN` in `src/editor/mobile/screens/HomePhone.jsx`), so File does not list it; Recents lists every file, and opening one goes to `#/editor`, the design file's phone screen. Whether that screen draws an LYR file's locked frame, and whether the export window and the Generate and Tune tools (opened from Effects, Tune, in the right rail) can be reached by touch there: not checked. The phone's Create has no New LYR, New from Generate or New from Tune row (a tuned form is made on a desk). The desk landing's last card goes to `#/tune`, which lands on Home's LYR place.
+From the code, not run in a phone window: Files and Recents list every file, and opening one goes to `#/editor`, the design file's phone screen. Whether that screen draws an LYR file's locked frame, and whether the export window and the Generate and Tune tools (opened from Effects, Tune, in the right rail) can be reached by touch there: not checked. The phone's Create has no New LYR, New from Generate or New from Tune row (a tuned form is made on a desk). The desk landing's last card goes to `#/tune`, which lands on Home's LYR place.
 
 ## Build notes
 
@@ -98,7 +98,8 @@ From the code, not run in a phone window: an LYR file is left out of the Designs
 | `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The stacked frame |
 | `src/editor/pages/Labs.jsx`, `src/editor/pages/Morph.jsx` | The mobile layout, from KOL's `useMobile()` |
 | `src/editor/pages/Library.jsx` | Media on mobile (`PhonePage` over `MediaLibrary variant="explorer"`) |
-| `src/editor/phone/` | What fxr adds to KOL's phone parts (`PhoneTopBar`, `PhoneRail`, `PhoneCatalog`, `PhoneHoldButton`, `PhoneButton`): the rail's rest kept per screen, the loop chip, the touch rows, the size table |
+| `src/editor/phone/` | What fxr adds to KOL's `MobileWork`, `MobileTools`, `PhoneCatalog` and `PhoneHoldButton`: the rail's rest kept per screen, the loop chip, the touch rows, the size table |
+| `src/editor/randomiser/WorkRandomiser.jsx` | The Randomiser on mobile, KOL's `MobileWork` on the desk panel's engine |
 | `src/editor/randomiser/Screens.jsx` | The Randomiser's cards, KOL's `RandomiserScreens` with fxr's cap, way out and lists |
 
 ### Details moved from above

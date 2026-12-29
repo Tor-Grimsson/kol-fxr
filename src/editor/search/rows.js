@@ -63,7 +63,7 @@ export function press(combo) {
 export function allRows({ menus = [], tools = [], layers = [], pages = [], files = [], shortcuts = [] }) {
   return [
     ...files.map((f) => ({ id: `file:${f.id}`, label: f.name, icon: 'file', hint: f.hint, tab: 'files', run: f.run })),
-    ...layers.map((l) => ({ id: `layer:${l.id}`, label: l.name, icon: 'layers', hint: l.kind, tab: 'layers', run: l.run })),
+    ...layers.map((l) => ({ id: `layer:${l.id}`, label: l.name, icon: l.icon, hint: l.kind, tab: 'layers', run: l.run })),
     ...pages.map((p) => ({ ...p, id: `page:${p.id}`, tab: 'pages' })),
     ...shortcuts.flatMap((s) => s.items.map((k, i) => ({
       id: `key:${s.section}:${k.id ?? i}:${k.combo}`, label: k.label, hint: k.keys, kbd: true, tab: 'shortcuts', section: s.section,

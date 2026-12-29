@@ -14,7 +14,7 @@ aliases:
 sources:
   - src/editor/app/PhoneNav.jsx
   - src/editor/nav/spaces.js
-  - src/editor/mobile/screens/HomePhone.jsx
+  - src/editor/mobile/screens/ScreenHome.jsx
   - src/editor/app/SettingsHost.jsx
   - src/editor/app/GateNarrow.jsx
 related:
@@ -40,7 +40,9 @@ The bottom bar is the way between places: **Home, Files, Labs, Morph, More**. Mo
 
 The last row of files sits under the bar; it scrolls clear.
 
-## Make a new file with the plus
+## Make a new file
+
+Since 2026-12-29 Home has no plus: New file in Start makes the motion file, and New folder… and Open file… are in More at the top of Files. The walk below is the plus as it was.
 
 ![[phone-nav-create-menu.png]]
 *Create open: the panel is the page's own grey, so only its shadow shows where it is.*
@@ -53,6 +55,8 @@ The last row of files sits under the bar; it scrolls clear.
 A motion is the only thing a phone can make; a design, a document or a type project needs a desk.
 
 ## More: the Randomiser, Write, Settings
+
+Since 2026-12-29 the Randomiser is under Chrome in the bar, with Labs and Morph; More holds Write, Media, Docs and Settings. The walk below is from before.
 
 ![[phone-nav-more-menu.png]]
 *More on Recents: three rows of 24 at 11 type.*
@@ -78,10 +82,10 @@ A motion is the only thing a phone can make; a design, a document or a type proj
 
 | Step | You do | You see | Reach | Works | Can you see it |
 |---|---|---|---|---|---|
-| 1 | Tap Files in the bar | Files: your designs, Files lit | yes | yes | yes |
+| 1 | Tap Files in the bar | Files: your folders and files, the Library as the second tab, Files lit | yes | yes | yes |
 | 2 | Tap a file | It opens on its screen | yes | yes | See its journey |
 
-Until 2026-12-17 the bar's File was the editor's address, which on a phone is the last file open, view only; it now opens the Designs list (`#/home/designs`), as the landing's File card does.
+Until 2026-12-17 the bar's File was the editor's address, which on a phone is the last file open, view only; it now opens Files (`#/home/designs`), as the landing's File card does.
 
 ## Signing in
 

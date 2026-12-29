@@ -11,9 +11,9 @@ import { effectCategories, iconOf, useRailCap } from './Screens.jsx'
 import { GENERATIVE_TREE } from './engine.js'
 
 /* The randomiser's control panel is KOL's `RailRandomiser` (kol-component 0.422.0). fxr builds its `engine` from the layer
-   on the stage (the rolls, the chain, the clock, save and download) and keeps R and Shift+R (useLabsKeys). fxr's panel is
+   on the stage (the rolls, the chain, the clock, save and download; mobile's WorkRandomiser reads the same one) and keeps R and Shift+R (useLabsKeys). fxr's panel is
    in `_local/retired/102-fxr-48-to-kol/`. */
-export default function RailRandomiser({ layer, ...props }) {
+export function useRandomiserEngine(layer) {
   const { updateLayer, addFilter, removeFilter, aspect } = useComposeState()
   const { onExportPng } = useComposeFile()
   const cap = useRailCap()
@@ -35,7 +35,7 @@ export default function RailRandomiser({ layer, ...props }) {
     updateLayer(layer.id, computeRoll(layer, allScopeParams(schema, layer), seed.take(), { withFilters: true }))
   }
   useLabsKeys(reset, rollAll)
-  if (!layer) return <KolRailRandomiser engine={null} {...props} />
+  if (!layer) return null
 
   const resolved = resolvedChain(layer)
   const chain = resolved.map((stage, i) => {
@@ -43,7 +43,7 @@ export default function RailRandomiser({ layer, ...props }) {
     return { key: stage.key ?? i, label: stage.def?.label ?? stage.id, scopes: stage.def ? deriveScopes(stage.def.params, view) : [], view }
   })
   const scopes = isLoop ? deriveScopes(schema, layer) : []
-  const engine = {
+  return {
     kind: isLoop ? 'loop' : isGen ? 'generate' : 'media',
     title: isLoop ? groupById(layer.loopGroup).label : isGen ? 'Generate' : 'Media',
     subtitle: isLoop ? layer.presetLabel : isGen ? layer.genLabel : null,
@@ -80,5 +80,8 @@ export default function RailRandomiser({ layer, ...props }) {
     transport,
     cap,
   }
-  return <KolRailRandomiser engine={engine} {...props} />
+}
+
+export default function RailRandomiser({ layer, ...props }) {
+  return <KolRailRandomiser engine={useRandomiserEngine(layer)} {...props} />
 }

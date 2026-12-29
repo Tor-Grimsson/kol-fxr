@@ -30,7 +30,7 @@ const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))
 const HOLD = 500
 const STILL = 6
 const look = (on) => document.documentElement.toggleAttribute('data-phone-look', on)
-export default function Stage({ phone = false, grid = null }) {
+export default function Stage({ phone = false, grid = null, onMoved }) {
   const { layer } = useLabsLayer()
   const { layers, select, updateLayer, beginTransaction, commitTransaction, canvasW, canvasH } = useComposeState()
   const [mode, setMode] = useState(null)
@@ -63,6 +63,9 @@ export default function Stage({ phone = false, grid = null }) {
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [showFps, setShowFps] = useState(false)
+  /* mobile's top row takes its fill while the picture is away from its start (MobileWork's `moved`) */
+  const away = zoom !== 1 || pan.x !== 0 || pan.y !== 0
+  useEffect(() => { onMoved?.(away) }, [away]) // eslint-disable-line react-hooks/exhaustive-deps
   const fps = useFps(showFps)
   const cellRef = useRef(null)
   const orbitRef = useRef(false); orbitRef.current = tool === 'orbit'
@@ -199,13 +202,13 @@ export default function Stage({ phone = false, grid = null }) {
   const size = `calc((100% - var(--spacing-8) * 2) * ${zoom})`
   /* a phone's picture: the screen's width less 16 a side, or less if the frame is tall, its own ratio, under the top bar */
   const ratio = canvasW / canvasH
-  const phoneBox = { width: `min(100vw - var(--kol-phone-rail-w) - 32px, (100dvh - var(--phone-top) - 16px) * ${ratio})`, aspectRatio: `${ratio}`, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+  const phoneBox = { width: `min(100vw - var(--kol-phone-rail-w) - 32px, (100dvh - var(--kol-mobile-work-top) - 8px) * ${ratio})`, aspectRatio: `${ratio}`, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
     /* the piece's canvas ends a fraction of a pixel short of the frame, whose fill showed as a line (plan 103 1.3) */
     clipPath: `inset(${0.5 / zoom}px)` }
   return (
     <div
       ref={cellRef}
-      className={`touch-none overflow-hidden ${phone ? 'fixed inset-y-0 left-0 right-(--kol-phone-rail-w) flex items-start justify-center bg-surface-primary [font-weight:var(--kol-phone-weight)] pt-[calc(var(--phone-top)+8px)]' : 'relative flex h-full w-full items-center justify-center pb-10' /* the transport bar floats at the foot: the picture ends above it (plan 105 3.6) */}`}
+      className={`touch-none overflow-hidden ${phone ? 'fixed inset-y-0 left-0 right-(--kol-phone-rail-w) flex items-start justify-center bg-surface-primary [font-weight:var(--kol-phone-weight)] pt-(--kol-mobile-work-top)' : 'relative flex h-full w-full items-center justify-center pb-10' /* the transport bar floats at the foot: the picture ends above it (plan 105 3.6) */}`}
       onDoubleClick={phone ? undefined : () => { setZoom(1); setPan({ x: 0, y: 0 }) }}
       onPointerDownCapture={onTouchDown}
       onPointerMoveCapture={onTouchMove}

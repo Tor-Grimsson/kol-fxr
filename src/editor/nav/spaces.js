@@ -29,7 +29,7 @@ export const SPACES = [
 export const spaceWord = (path) => path.replace(/^\//, '')
 /* MOBILE'S PLACES (plan 80, his word 2026-12-02: "mobile should show file from editor, but not editor functions, then
    labs and randomiser"; his ruling 2026-12-09: Write opens on a phone; review 2026-12-29 P48: Media has a mobile view): on KOL's mobile rule (kol-component's
-   MOBILE_QUERY) these and nothing else; the Library opens Files; Morph is reached from Labs' picker, the Editor shows a
+   MOBILE_QUERY) these and nothing else; the Library opens as a tab of Files; Morph is reached from Chrome, the Editor shows a
    file view only. Every other place draws GatePhone's card on a phone (app/GatePhone.jsx) */
 export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/randomiser', '/write', '/media', '/settings'])
 /* the screens a menu or the search lists at this size. On mobile the Editor's place is Files, the list of your files
@@ -37,9 +37,14 @@ export const PHONE_SPACES = new Set(['/home', '/editor', '/labs', '/morph', '/ra
 /* Media stands last, so the bar keeps Home, Files, Labs and Morph */
 const mobileScreens = [...SPACES.filter((s) => PHONE_SPACES.has(s.value) && s.value !== '/media'), SPACES.find((s) => s.value === '/media')].map((s) => (s.value === '/editor' ? { ...s, value: '/home/designs', label: 'Files' } : s))
 export const screensNow = () => (phoneNow() ? mobileScreens : SPACES)
-/* mobile's bar, on the app and on the docs */
-export const PHONE_ITEMS = [...mobileScreens, { value: '/docs', icon: 'book-open', label: 'Docs' }, { value: '/settings', icon: 'settings-01', label: 'Settings' }]
-  .map((s) => ({ label: s.label, icon: s.icon, path: s.value }))
+/* mobile's bar, on the app and on the docs: Home, Files, Chrome and More. Chrome opens the screens that make a picture;
+   Home's Start opens the same list */
+const place = (value, over) => { const s = mobileScreens.find((x) => x.value === value); return { label: s.label, icon: s.icon, path: s.value, ...over } }
+export const CHROME_ITEMS = ['/labs', '/morph', '/randomiser'].map((v) => place(v))
+export const PHONE_ITEMS = [
+  place('/home', { icon: 'home-nav' }), place('/home/designs', { icon: 'file-nav' }), { id: 'chrome', label: 'Chrome', icon: 'panels-top-left', menu: CHROME_ITEMS },
+  place('/write'), place('/media'), { path: '/docs', icon: 'book-open', label: 'Docs' }, { path: '/settings', icon: 'settings-01', label: 'Settings' },
+]
 export const phoneNow = () => window.matchMedia(MOBILE_QUERY).matches
 /* the place an address is in: '/write/abc' → '/write' */
 export const screenOf = (path) => `/${path.replace(/^\//, '').split(/[/?]/)[0]}`

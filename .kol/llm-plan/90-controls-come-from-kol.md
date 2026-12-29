@@ -27,13 +27,13 @@ KOL today: `Avatar` is round at 20, 32, 40, 56 and 96 (no 24, no ring); `Workspa
 - Phone code (`src/editor/mobile/`) is listed but not changed: it is frozen until plan 81.
 - **Acceptance:** the script runs in under 10 s and writes `_local/tmp/<n>-controls/controls.md`; every hit has a file and line; the 100 plain `<button>` tags counted 2026-12-03 all appear.
 
-- **Results, 2026-12-03:** `scripts/controls.audit.mjs` (`pnpm controls`) sweeps 877 files in 0.3 s and writes `_local/tmp/020-controls/controls.md`: 160 hits, all 100 plain `<button>` tags among them, plus 23 `<input>`, 4 `<textarea>`, 19 KOL controls restyled past their variant, 27 in the phone code. Its KOL guesses are rough; 1.2 sorts each by hand.
+- **Results, 2026-12-03:** `scripts/controls.audit.mjs` (`pnpm controls`) sweeps 877 files in 0.3 s and writes `_local/trash/020-controls/controls.md`: 160 hits, all 100 plain `<button>` tags among them, plus 23 `<input>`, 4 `<textarea>`, 19 KOL controls restyled past their variant, 27 in the phone code. Its KOL guesses are rough; 1.2 sorts each by hand.
 
 ### 1.2 — The list for his word
 - The list goes to him in three parts: swap now (KOL ships it), gaps (KOL ships nothing; one line on what it is and where), and layout (his ruling says it stays fxr). He marks which gaps become tickets.
 - **Acceptance:** his word on each gap; the tickets he names filed with `/lobby-ds`, measured, nothing built locally.
 
-- **Results, 2026-12-03:** all 160 hits opened and sorted by hand in `_local/tmp/020-controls/controls-review.md`: 36 swap, 44 gap hits in 20 numbered gaps (the Avatar at 24 with its ring and the workspace trigger among them), 19 restyled (12 only place the control, 7 change its look), 14 layout, 16 native, 4 false hits, 27 in the frozen phone code (one phone-rung gap). Four swaps undo plan 64's copies (`AccountMenu`, `OriginPicker`, `ParamBindDot`, the inspectors' `StepList`). Waits on his word on each gap.
+- **Results, 2026-12-03:** all 160 hits opened and sorted by hand in `_local/trash/020-controls/controls-review.md`: 36 swap, 44 gap hits in 20 numbered gaps (the Avatar at 24 with its ring and the workspace trigger among them), 19 restyled (12 only place the control, 7 change its look), 14 layout, 16 native, 4 false hits, 27 in the frozen phone code (one phone-rung gap). Four swaps undo plan 64's copies (`AccountMenu`, `OriginPicker`, `ParamBindDot`, the inspectors' `StepList`). Waits on his word on each gap.
 
 ### 1.3 — The tickets
 - His answers on the 20 gaps, 2026-12-03: the ring is a prop on `Avatar` (1); no "workspace" name in KOL: slots on `MenuTrigger` and `Menu` (2); 32 becomes a control size, on `Button` and the tool tile (3, 4); the field-looking button, the breadcrumb, the gradient bar, the grip, the two-line row, the bare input stand (6, 9, 13, 15, 16, 17); the icon gap is `Input`'s default, not a prop (10); the 20 toggle is a size and an on-ink (8); the rest explained to him and sent on his "send the tickets you need".

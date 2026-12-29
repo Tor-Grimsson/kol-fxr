@@ -1,16 +1,18 @@
-import { Button, ButtonGroup, LabeledControlSection, Toggle } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControlSection, Toggle, useMobile } from '@kolkrabbi/kol-component'
 import { computeRoll, deriveScopes, resolvedChain, useComposeState, useRollSeed } from './engine.js'
 import { computeFilterRoll } from '../params/rolls.jsx'
 
 /* THE RANDOMISER IN LABS (plan 103 4.1 on a phone, plan 105 3.6 on a desk too): its rolls are a tab of Labs' right rail, so
    nothing stands over the picture being rolled. `all` is the big roll, `groups` the rest, `grid` the nine (Variations.jsx). */
 export default function Rolls({ all, onScopes, groups, grid }) {
+  /* mobile's one blue button is the rail's Roll */
+  const mobile = useMobile()
   const shown = groups.filter((g) => g && g.rows.length)
   return (
     <div data-rolls>
       <LabeledControlSection variant="editor">
         <div className="flex items-center gap-1">
-          <Button variant="accent" iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
+          <Button variant={mobile ? 'primary' : 'accent'} iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
           {onScopes && <Button iconOnly="nav-settings" aria-label="What Randomize all rolls" onClick={onScopes} />}
         </div>
         {grid && <Toggle variant="primary" className="w-full" pressed={grid.on} onChange={() => grid.toggle()}>{grid.on ? 'Back to one' : 'Nine at once'}</Toggle>}

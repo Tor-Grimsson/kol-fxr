@@ -13,8 +13,8 @@ aliases:
   - phone-labs-walk
 sources:
   - src/editor/pages/Labs.jsx
-  - src/editor/phone/PhoneRail.jsx
-  - src/editor/phone/PhoneParts.jsx
+  - src/editor/phone/WorkHead.jsx
+  - src/editor/phone/TouchRows.jsx
   - src/editor/labs/Stage.jsx
   - src/editor/labs/FromPicture.jsx
   - src/editor/phone/touch.js
@@ -36,7 +36,7 @@ Measured at 390 by 844, in an emulated phone (plan 102, 2026-12-17). The 2026-12
 | Stage | The whole screen, behind everything | The picture, under the top bar, 16 from the sides: 358 by 448 for a 4:5 frame |
 | Top bar | 0 to 52, no band: each control on its own round ground, the picture between them | The piece's name (preset over family; a tap opens the catalog), the previous and next preset, Export, More |
 | Rail | Over the stage, from the foot | The handle; one row with Play, the loop length, Undo, Redo and Grab (pieces with a camera or a drag rig) at the left and Roll at the right; then the tabs and the settings |
-| Bar | 21 off the foot | Home, Files, Labs, Morph, More, only while the rail is at its bottom rest; on an upright tablet the rail stands at the right side with no rests, and the bar always shows |
+| Bar | 21 off the foot | Home, Files, Chrome, More, only while the rail is at its bottom rest |
 
 More holds Preview, Save, File, To start, and the other places (Home, Morph, Randomiser; the last opens the Randomiser tab here).
 
@@ -83,6 +83,8 @@ The tabs are Generate, Style, Animation and Randomiser (Effect and Motion on an 
 | Tap a slider | The value goes to the place tapped |
 | Tap a value | It takes typing, with the number keyboard |
 | Tap the arrow at either side of a dropdown | The previous or next option, round the ends, without opening it |
+
+On the Generate tab the colours stand first: Theme, Palette with its roll as a dice beside the field, Rolls (which colours a roll changes) as joined buttons, and Invert.
 
 Two panels are the design system's own, and their dropdowns have no arrows: Line Swell's and Kinetic's.
 

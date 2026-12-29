@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import svgr from 'vite-plugin-svgr'
 import { THEME_BOOT_SCRIPT } from '@kolkrabbi/kol-framework/src/theme.js'
-import { devFavicon, loaderApp } from '@kolkrabbi/kol-framework/vite'
+import { devFavicon, loaderApp, headApp } from '@kolkrabbi/kol-framework/vite'
 
 /* The no-flash theme boot — kol-framework's own snippet (0.28.0), inlined
    before the app script so the stored choice stamps data-theme pre-paint. */
@@ -33,7 +33,7 @@ const devIntroOnHardRefresh = {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), svgr(), tailwindcss(), devFavicon({ label: 'X', ground: '#F2D24B' }), themeBoot, devIntroOnHardRefresh, loaderApp({ graphic: 'src/assets/fxr-mark.svg', size: 128 })],
+  plugins: [headApp({ name: 'FXR', icon: '/touch-icons', viewport: 'maximum-scale=1', manifest: { description: 'A design compositor — frames, layers and vector tools, with generative, kinetic-type and effects layers on one engine.' } }), react(), svgr(), tailwindcss(), devFavicon({ label: 'X', ground: '#F2D24B' }), themeBoot, devIntroOnHardRefresh, loaderApp({ graphic: 'src/assets/fxr-mark.svg', size: 128 })],
   // Single react / react-dom copy — the published DS packages peer-depend on
   // React, and a duplicated copy crashes at runtime with a null dispatcher.
   resolve: {

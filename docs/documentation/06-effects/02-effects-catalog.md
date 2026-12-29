@@ -291,7 +291,7 @@ More holds every Editor Shader effect the FX tabs do not (the table's rows less 
 | Registered but not in the menu | 0 |
 | Named in a category but not registered | 1 (`fx-sharpen`) |
 
-The check is `_local/tmp/065-release-compare/catalog64.mjs`: it reads `FILTERS` and FX's presets, and reports any id or preset missing from this page and any row naming no place.
+The check is `_local/trash/186-release-compare/catalog64.mjs`: it reads `FILTERS` and FX's presets, and reports any id or preset missing from this page and any row naming no place.
 
 ## Presets
 

@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-29
 verified: 2026-12-29
-description: Which windows get mobile, the bottom bar's five items, each of mobile's screens, the file view and signing in.
+description: Which windows get mobile, the bottom bar's four items, each of mobile's screens, the file view and signing in.
 tags:
   - project/kol-fxr
   - editor/mobile
@@ -18,7 +18,7 @@ sources:
   - src/editor/app/SettingsHost.jsx
   - src/editor/KolboxView.jsx
   - src/editor/pages/Home.jsx
-  - src/editor/mobile/screens/HomePhone.jsx
+  - src/editor/mobile/screens/ScreenHome.jsx
   - node_modules/@kolkrabbi/kol-shell/src/PhoneScreens.jsx
   - src/editor/shell/windows/WindowSettings.jsx
   - src/editor/mobile/screens/ScreenFile.jsx
@@ -38,7 +38,7 @@ Mobile's own screens: a phone, and a tablet held upright.
 | Fact | Value |
 |---|---|
 | Mobile is | KOL's `useMobile()`: `(max-width: 767px), (max-width: 1100px) and (orientation: portrait)`, a window under 768, or an upright one up to 1100 |
-| A tablet held upright | Mobile, with the rail 360 wide at the right side; the picture and the bar end where it begins |
+| A tablet held upright | Mobile, with the rail from the foot |
 | A tablet on its side | The desktop, controls at the 44 touch size |
 | The Editor stands down under | 1024 (`EDITOR_BELOW`) |
 | Controls take the 44 touch size | on mobile, or `(pointer: coarse)` |
@@ -48,15 +48,14 @@ Every screen reads the one hook, so a place cannot be mobile on one screen and d
 
 ## The bottom bar
 
-The bottom bar is drawn on mobile: KOL's `PhoneNav`, five items.
+The bottom bar is drawn on mobile: KOL's `PhoneNav`, four items.
 
 | Item | Address | Opens |
 |---|---|---|
 | Home | `#/home` | Home: Start, then Recents |
-| Files | `#/home/designs` | Files: every design, not what was made in Labs, Morph, the Randomiser, a patch, Write, Type, FX or LYR |
-| Labs | `#/labs` | Labs |
-| Morph | `#/morph` | Morph |
-| More | a menu | Randomiser, Write, Docs, Settings, Media; on Write also Main menu |
+| Files | `#/home/designs` | Files: My files and Library as tabs |
+| Chrome | a menu | Labs, Morph, Randomiser |
+| More | a menu | Write, Media, Docs, Settings; on Write also Main menu |
 
 The bar is not drawn on the Editor's address and the Output. It is drawn on every other screen, Labs, Morph, the Randomiser and the desk-only screens included (see [[02-the-rest-of-the-app-on-a-phone|the rest of the app]]). Recents, Search, Activity and Mirror are still Home's addresses; the bar no longer lists them. How each is reached and worked is walked in [[../20-navigation/INDEX|Navigation]].
 
@@ -64,9 +63,10 @@ The bar is not drawn on the Editor's address and the Output. It is drawn on ever
 
 | Screen | Address | Shows | You can |
 |---|---|---|---|
-| Home | `#/home` | Large title, user button top right; Start: Randomiser, Labs, New file, all grey; Recents: every file as a row down the page; Create, bottom right | Press a Start button to go there, tap a row to open the file, its More or a long press for the menu |
+| Home | `#/home` | Large title, user button top right; Start: New file and Chrome; Recents: every file as a row down the page | Make a file, open Labs, Morph or the Randomiser from Chrome, tap a row to open the file, its More or a long press for the menu |
 | Recents | `#/home/recents` | Home without Start | The same |
-| Files | `#/home/designs` | Large title, the design files as rows, 16 from the sides | Open a file |
+| Files, My files | `#/home/designs`, a folder at `?folder=<id>` | The tabs, a search, your folders, then every file | Open a file or a folder, search by name, filter by In, Tags and Type and sort (the press at the title's right), New folder… and Open file… (More) |
+| Files, Library | `#/home/library`, a chrome at `/<chrome>` | What the app ships with, as rows | Search, filter by Chrome and Group, open an example where it opens on a desk, or on the card of a desktop place; Rename, Duplicate, Download, Star, Delete in its dots |
 | Search | `#/home/search` | Field, Drafts and Starred as sideways cards, Your folders as rows | Type to list files and folders by name, tap a group title or a folder to open it as a list, open a file |
 | Activity | `#/home/activity` | Title, the filter All and Unread, a rule | Nothing: the list is empty, fxr keeps no notifications |
 | Mirror | `#/home/mirror` | Title and "Select a frame or component" | Nothing: an empty state, nothing is behind it |
@@ -76,19 +76,19 @@ The bar is not drawn on the Editor's address and the Output. It is drawn on ever
 
 ## Home and Recents
 
-`#/home` is **Start** (Randomiser, Labs and New file) over **Recents** (every file, newest first). It opens there on the first visit too, with no announcement. New file makes a motion file, as Create does. On an upright tablet the Start buttons stand in one row.
+`#/home` is **Start** (New file, and Chrome, which lists Labs, Morph and Randomiser) over **Recents** (every file, newest first). It opens there on the first visit too, with no announcement. New file makes a motion file, in Labs. On an upright tablet the Start buttons stand in one row.
 
 The files are Home's own, so the desktop and mobile read one library. Tapping a file opens it as Home does: a design goes to `#/editor` (the file view), a motion file to its Labs or Morph screen, a patch to the window that says it opens in Monitor, a document to `#/write/<id>`, a type project to `#/type/<id>` and a tuned form to `#/tune/<id>`.
 
 | Control | Rows |
 |---|---|
 | A row's More, or a long press | Rename, Duplicate, Move to (the folders, then New folder…), Star or Unstar, Delete |
-| Create | New Labs; then New folder…, Open file… (a design, patch, document, type project, LYR file or form is made on a desktop, plan 80 1.3) |
+| New file | A motion file (a design, patch, document, type project, LYR file or form is made on a desktop, plan 80 1.3) |
 | User button | Signed in: Settings. Signed out: the sign-in window |
 
-An empty library shows "No files found". `#/library` opens Files on mobile.
+An empty library shows "No files found". `#/library` opens the Library tab of Files on mobile, and `#/library/<chrome>` that chrome in it.
 
-Files (`#/home/designs`) is KOL's `ScreenSearch` opened on one list, under the title Files.
+Files is KOL's `MobileFiles`. A folder has an arrow back before its name, and no tabs.
 
 ## The file view
 
@@ -130,11 +130,12 @@ The user button on Home and Recents is the way in. Signed out it opens the sign-
 | A design opens in the view-only file | `src/editor/app/GateNarrow.jsx:20` |
 | The Editor stands down under | `src/editor/app/GateNarrow.jsx:9` |
 | Controls take the 44 touch size | `src/editor/kolbox.css:399` |
-| Screen: Home | `HomePhone.jsx` (kol-shell's `HomePhone` with `sections`) |
-| Screen: Recents | `HomePhone.jsx` (kol-shell's `HomePhone`) |
-| Screen: Search | kol-shell's `ScreenSearch`, through `HomePhone.jsx` |
-| Screen: Activity | kol-shell's `ScreenActivity`, through `HomePhone.jsx` |
-| Screen: Mirror | kol-shell's `ScreenMirror`, through `HomePhone.jsx` |
+| Screen: Home | `ScreenHome.jsx` (kol-shell's `HomePhone` with `sections`) |
+| Screen: Recents | `ScreenHome.jsx` (kol-shell's `HomePhone`) |
+| Screen: Files | `ScreenHome.jsx` (kol-shell's `MobileFiles`) |
+| Screen: Search | kol-shell's `ScreenSearch`, through `ScreenHome.jsx` |
+| Screen: Activity | kol-shell's `ScreenActivity`, through `ScreenHome.jsx` |
+| Screen: Mirror | kol-shell's `ScreenMirror`, through `ScreenHome.jsx` |
 | Screen: Settings | `WindowSettings.jsx` (kol-shell's `HubSettingsRail frame="window"`) |
 | Screen: Sign in | kolbox's `WindowSignIn`, opened by `signIn()` |
 | Screen: File | `ScreenFile.jsx` (kol-shell's `ScreenFile`) |
@@ -152,7 +153,7 @@ The user button on Home and Recents is the way in. Signed out it opens the sign-
 | File | Holds |
 |---|---|
 | `src/editor/app/PhoneNav.jsx` | The bar, its items from `nav/spaces.js`, `NO_BAR`, More's Main menu row |
-| `src/editor/mobile/screens/HomePhone.jsx` | The tab switch (`tabOf`), Start and Files; the lists, Search, Activity and Mirror are kol-shell's screens |
+| `src/editor/mobile/screens/ScreenHome.jsx` | The tab by address, Start, Files with its Library tab; every screen is kol-shell's |
 | `src/editor/shell/windows/WindowSettings.jsx` | Settings' rows as data, one list for the desktop and mobile |
 | `src/editor/mobile/screens/ScreenFile.jsx` | The file view's state and More's rows, over kol-shell's `ScreenFile` |
 | `src/editor/app/GateNarrow.jsx` | The Editor gate and the file hand-off; its card is `CardGate.jsx` |

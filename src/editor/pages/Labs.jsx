@@ -34,10 +34,9 @@ import { Button, EditorShell, LabeledControl, LabeledControlSection, Menu, Origi
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { ASPECTS } from '../shell/aspects.js'
 import { loopById, resolveCameraKeys, useAppSettings } from '../labs/engine.js'
-import PhoneRail from '../phone/PhoneRail.jsx'
-import { PhoneButton, PhoneCatalog, PhoneTopBar } from '@kolkrabbi/kol-shell'
-import { PhoneHead, PhoneTabs, PLACES, PlayLoop, RollTap, UndoRedo } from '../phone/PhoneParts.jsx'
-import { onRolls, openRolls, ROLLS_TAB, setRest, takeRolls } from '../phone/phone.js'
+import { MobileWork, PhoneCatalog } from '@kolkrabbi/kol-shell'
+import WorkHead from '../phone/WorkHead.jsx'
+import { onRolls, PLACES, ROLLS_TAB, setRest, takeRolls, useWorkRail } from '../phone/phone.js'
 
 /* Labs (plan 4.1): the Shell with Labs lit; LeftRail labs is the lab picker, RightRail labs the open lab's title, tabs
    and settings; the canvas is the engine's output. State, catalog and every write are the package's own, through
@@ -138,7 +137,8 @@ function Screen() {
   /* his ruling 2026-11-18: "this is only a quick select for mobile, not a standard labs greeting". The picker shows on a
      phone only; on a desktop an empty stage opens Flow, as kolbox did before, and the left rail is the picker */
   const phone = useMobile()
-  const topRef = useRef(null)
+  const [moved, setMoved] = useState(false)
+  const grab = !!useAppSettings().grab
   /* From a picture, the catalog's first row (plan 104 4.1): on a desk its tiles take the right rail until one is picked, or
      another row is; on a phone they are a page of the catalog */
   const [fromPicture, setFromPicture] = useState(false)
@@ -227,6 +227,8 @@ function Screen() {
   const nineView = showNine ? <Variations layer={layer} onClose={closeNine} /> : null
 
   const needsSource = layer?.type === 'photo' && !layer.src && layer.srcType !== 'webcam'
+  const catalogOpen = picker && !needsSource
+  const workRail = useWorkRail('labs', { on: phone, up: catalogOpen })
   /* A PAGE IS EFFECTS OR GENERATIVE (plan 115 4.2, his P10): one switch at the rail's head. Effects makes the page's one
      layer an empty picture, so the source card asks for it; Generative opens Flow, the desk's first piece */
   const kind = layer?.type === 'photo' ? 'effects' : 'generative'
@@ -275,28 +277,29 @@ function Screen() {
     </>
   )
   if (phone) {
-    /* MOBILE (plan 102 3.1): the stage is the screen; the top bar names the piece; one rail holds the rest. The start
-       picker is the rail's catalog: open while the stage is empty, or from the name. With nothing chosen the bar names
-       Labs beside the way back to Home, and no picture, transport, undo, Export or Done is drawn (review 2026-12-29 P41) */
+    /* MOBILE, KOL's MobileWork: the picture is the screen; the top row names the piece; one rail holds the rest. The start
+       picker is the rail's catalog: open while the stage is empty, or from the name. With nothing chosen the row names
+       Labs, and no picture, transport, undo or Export is drawn (review 2026-12-29 P41) */
     const step = (dir) => { const pt = layer && stepPreset(layer, dir); if (pt) updateLayer(layer.id, pt) }
     return (
       <>
-        {layer ? <LabsStage phone grid={nineView} /> : <div className="fixed inset-0 bg-surface-primary" data-stage />}
-        <PhoneTopBar ref={topRef} onBack={layer ? undefined : () => { window.location.hash = '#/home' }} title={layer ? (presetLabel ?? railTitle(layer)) : 'Labs'} sub={presetLabel ? railTitle(layer) : null} onName={layer ? () => setPicker((o) => !o) : undefined} nameLabel={layer ? 'Choose a piece' : undefined}
-          onStep={layer ? step : null} prevLabel="Previous preset" nextLabel="Next preset" primary={layer ? { label: 'Export', onPress: labsAction('export') } : null}
+        <MobileWork onBack={() => { window.location.hash = '#/home' }} title={layer ? (presetLabel ?? railTitle(layer)) : 'Labs'} sub={presetLabel ? railTitle(layer) : null} onName={layer ? () => setPicker((o) => !o) : undefined} nameLabel={layer ? 'Choose a piece' : undefined}
+          onStep={layer ? step : undefined} prevLabel="Previous preset" nextLabel="Next preset" primary={layer ? { label: 'Export', icon: 'download', onPress: labsAction('export') } : undefined}
           more={[
             ...(layer ? [[{ label: 'Preview', run: labsAction('preview') }, { label: 'Save', run: labsAction('save') }, { label: 'File', run: labsAction('file') }, { label: 'To start', run: () => transport.rewind?.() }]] : []),
             PLACES.filter((x) => x.label !== 'Labs' && (x.label !== 'Randomiser' || tabs?.includes(ROLLS))),
-          ]} />
-        <PhoneRail screen="labs" top={topRef}
-          head={layer && <LabsPhoneHead layer={layer} />}
-          tabs={layer && <PhoneTabs tabs={tabs} value={current} onChange={setTab} />}
-          onCloseCatalog={layer ? () => setPicker(false) : undefined}
-          catalog={picker && !needsSource && (
-            <PhoneCatalog title="Choose a piece" rows={pickerRows} onPicked={() => setPicker(false)} onClose={layer ? () => setPicker(false) : undefined} />
-          )}>
-          {body}
-        </PhoneRail>
+          ]}
+          moved={!!layer && moved}
+          rail={{
+            ...workRail,
+            head: layer ? <WorkHead tools={grabTools(layer, grab)} /> : undefined,
+            tabs: layer ? tabs : undefined, tab: current, onTab: setTab,
+            content: body,
+            onCloseCatalog: layer ? () => setPicker(false) : undefined,
+            catalog: catalogOpen ? <PhoneCatalog title="Choose a piece" rows={pickerRows} onPicked={() => setPicker(false)} onClose={layer ? () => setPicker(false) : undefined} /> : null,
+          }}>
+          {layer && <LabsStage phone grid={nineView} onMoved={setMoved} />}
+        </MobileWork>
         {windows}
       </>
     )
@@ -362,19 +365,9 @@ export default function Labs() {
   )
 }
 
-/* THE RAIL'S HEAD ON A PHONE (plan 102 3.7): one Play, the loop, Undo and Redo; Grab where the piece has a camera or a
-   drag rig; Roll where the body hands one */
-function LabsPhoneHead({ layer }) {
-  const grab = !!useAppSettings().grab
+/* Grab in the rail's tools, where the piece has a camera or a drag rig (plan 102 3.7) */
+function grabTools(layer, on) {
   const loop = layer?.type === 'loop' || layer?.type === 'misc' ? loopById(layer.loopId) : null
   const grabbable = !!loop && (loop.orbit || !!resolveCameraKeys(loop) || (loop.params ?? []).some((p) => p.key === 'orbit'))
-  return (
-    <PhoneHead>
-      <PlayLoop />
-      <UndoRedo />
-      {grabbable && <PhoneButton icon="hand" label="Grab" pressed={grab} onClick={() => { setAppSetting('grab', !getAppSettings().grab); if (!grab) setRest('labs', 'min') }} />}
-      <span className="flex-1" />
-      <RollTap />
-    </PhoneHead>
-  )
+  return grabbable ? [{ icon: 'hand', label: 'Grab', pressed: on, onPress: () => { setAppSetting('grab', !on); if (!on) setRest('labs', 'min') } }] : []
 }

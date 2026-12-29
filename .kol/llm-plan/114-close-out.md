@@ -13,7 +13,7 @@
 - Frame: the document size, as an LYR preset or your own W and H; a change resizes the file from the centre (`setDocumentSize`). Color: the surface is the frame's fill, and the transparent switch. Format: SVG or PNG, and the name. Preview: the whole frame as it will export.
 - Fit and foreground go: an LYR file holds many layers, not one form. An infinite file keeps the Editor's Export window from both places.
 - Acceptance: in an LYR file both entries open the frame window (2 of 2) and in an infinite file neither does (0 of 2); a 1920 by 1080 change in the window gives a 1920 by 1080 frame; the PNG it writes equals `renderComposePngBlob` at that size (pixel diff 0); the SVG parses and its viewBox is the frame's size; transparent gives alpha 0 at the frame's corners.
-- Result: `src/lyr/LyrExport.jsx`, routed in `shell/Windows.jsx`. Both entries 2 of 2 in an LYR file, 0 of 2 in a design; 1920 by 1080 from the window gives a 1920 by 1080 frame; PNG pixel diff 0 against the Editor's frame export; SVG viewBox `0 0 1920 1080`; corners alpha 0 (`_local/tmp/065-release-compare/lyrx.mjs`).
+- Result: `src/lyr/LyrExport.jsx`, routed in `shell/Windows.jsx`. Both entries 2 of 2 in an LYR file, 0 of 2 in a design; 1920 by 1080 from the window gives a 1920 by 1080 frame; PNG pixel diff 0 against the Editor's frame export; SVG viewBox `0 0 1920 1080`; corners alpha 0 (`_local/trash/186-release-compare/lyrx.mjs`).
 
 ## W2 — What plan 113 left short
 

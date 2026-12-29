@@ -1,7 +1,7 @@
 # Plan — Deck on the Editor's document
 
 **Raised:** 2026-12-21, his message with picture 78 (a new deck: one black slide, Template style, Background, Selection colours, the dock): "can we improve Deck? presentation slides? it could be better and it should be cross functional, like fxr file should be able to open in both apps? And just make better".
-**Status:** DRAFT, 2.3 decided 2026-12-21. Groundwork only: `src/deck/deckDoc.js` (old slides to frames, slide facts keyed by frame id) and the Editor carrying `deck` through load and save (compose/state.jsx, useComposeFile.js), unused until W2. Stopped before W1 went live: opening a deck in the Editor drops Deck's notes, sections, templates and New slide, so W1 and W2 land together. A first try of the route is in `_local/tmp/070-plan112-groundwork/`. New decks start on Cover now (2.3).
+**Status:** DRAFT, 2.3 decided 2026-12-21. Groundwork only: `src/deck/deckDoc.js` (old slides to frames, slide facts keyed by frame id) and the Editor carrying `deck` through load and save (compose/state.jsx, useComposeFile.js), unused until W2. Stopped before W1 went live: opening a deck in the Editor drops Deck's notes, sections, templates and New slide, so W1 and W2 land together. A first try of the route is in `_local/retired/189-plan112-groundwork/`. New decks start on Cover now (2.3).
 **Shape:** W › phase › list.
 **Laws carried:** one model per thing (a slide is not a second kind of layer); KOL owns drawn parts, fxr owns the document and the renderer; no border without his approval; never touch his labels without his word; old files open and keep their versions.
 **How a phase closes:** on its measurable acceptance line. One look in light and dark when the plan closes; Present and transitions on a recording.

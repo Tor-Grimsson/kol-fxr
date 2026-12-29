@@ -11,7 +11,7 @@ import RailFile from '../home/RailFile.jsx'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import { SPACES } from '../nav/spaces.js'
-import HomePhone from '../mobile/screens/HomePhone.jsx'
+import ScreenHome from '../mobile/screens/ScreenHome.jsx'
 import { openLanding } from '../../landing/boot.js'
 import { createFolder, DRAFTS, expiredTrash, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
@@ -483,16 +483,26 @@ function Screen() {
   })
   /* the rail's places that take dragged files: Drafts moves them there, Trash trashes them */
   const DROPS = { drafts: (list) => moveAll(list, DRAFTS.id), trash: trashAll }
-  /* MOBILE (plan 63 W3 to W6): on KOL's mobile rule Home is the mobile screens (mobile/screens/HomePhone.jsx), on the same
-     files, verbs and Create rows; on the desktop nothing below changes */
+  /* the browse controls as data (ticket BrowseAlignment-fxr): kol-shell's BrowseControls draws Tags and Type as filled
+     Dropdowns, the sort (Trash's own there) and the grid or list switch on its track */
+  const controls = {
+    filters: place === 'folders' || inTrashFolders ? [] : [
+      ...(tags.length > 0 ? [{ id: 'tags', label: 'Tags', value: tagFilter, onChange: setTagFilter, options: [{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))] }] : []),
+      { id: 'type', label: 'Type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))] },
+    ],
+    sort: place === 'trash' ? { value: trashSort, options: TRASH_SORTS, onChange: setTrashSort } : { value: sort, options: SORTS, onChange: setSort },
+    onView: setView,
+  }
   /* the rail head's light and dark toggle, in place of the bell that did nothing (ticket BrowseAlignment-fxr) */
   const themeAction = useThemeAction()
+  /* MOBILE (plan 63 W3 to W6): on KOL's mobile rule Home is the mobile screens (mobile/screens/ScreenHome.jsx), on the same
+     files, verbs and filters; on the desktop nothing below changes */
   if (phone) {
     const coverOf = (f) => (f.coverSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.coverSvg)}` : f.thumb)
-    const phoneFiles = live.map((f) => ({ ...f, cover: coverOf(f), place: placeOf(f.id), folderName: folderOf(placeOf(f.id)).name }))
+    const shown = (f) => (type === 'all' || kindOf(f.type) === type) && (tagFilter === 'all' || f.tags.includes(tagFilter))
     return (
-      <HomePhone
-        files={phoneFiles}
+      <ScreenHome
+        files={[...live].sort(BY[sort]).map((f) => ({ ...f, shown: shown(f), cover: coverOf(f), place: placeOf(f.id), folderName: folderOf(placeOf(f.id)).name }))}
         folders={folders.map((d) => ({ id: d.id, name: d.name, folder: true, starred: isStarred(d.id) }))}
         starredIds={starredIds()}
         user={user && { name: user.name, email: user.email, picture: user.picture }}
@@ -503,12 +513,13 @@ function Screen() {
           folders: listFolders, placeOf: (f) => placeOf(f.id), move: (f, to) => moveAll([f.id], to),
           moveNew: async (f) => { const id = await newFolder(); if (id) moveAll([f.id], id) },
         }}
+        controls={controls}
+        folderMenu={(d) => { const [[rename, remove]] = folderRows(d); return [[rename, { label: d.starred ? 'Unstar' : 'Star', icon: 'star', run: () => verbs.star(d) }, remove]] }}
+        more={[[{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
         /* the phone makes what it can work on (plan 80 1.3): a motion file, in Labs; a design, patch, document, type
            project or tuned form is made on a desk, where its tools are */
         onNew={createMotion}
-        createRows={[[
-          { label: 'New Labs', icon: <IconFrame {...kindTile('labs')} />, run: createMotion },
-        ], [{ label: 'New folder…', icon: 'folder', run: newFolder }, { label: 'Open file…', icon: 'upload', run: openPortable }]]}
+        onCopy={(f) => addItem('preset', { ...f.spec(), name: `${f.name} copy`, thumb: f.thumb })}
       />
     )
   }
@@ -531,16 +542,6 @@ function Screen() {
      a 32 pill in the field fill with its kind's 16 tile 16 in, the label 8 after it and 16 to the end, 8 apart; then
      More, the rest of Create's rows. On every list's top but Trash, where nothing is made */
   const PILLS = [['editor', 'Design', create], ['labs', 'Labs', createMotion], ['write', 'Document', createDocument], ['deck', 'Deck', createDeck], ['type', 'Type', createType]]
-  /* the browse controls as data (ticket BrowseAlignment-fxr): kol-shell's BrowseControls draws Tags and Type as filled
-     Dropdowns, the sort (Trash's own there) and the grid or list switch on its track */
-  const controls = {
-    filters: place === 'folders' || inTrashFolders ? [] : [
-      ...(tags.length > 0 ? [{ id: 'tags', label: 'Tags', value: tagFilter, onChange: setTagFilter, options: [{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))] }] : []),
-      { id: 'type', label: 'Type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))] },
-    ],
-    sort: place === 'trash' ? { value: trashSort, options: TRASH_SORTS, onChange: setTrashSort } : { value: sort, options: SORTS, onChange: setSort },
-    onView: setView,
-  }
   const rail = !railHidden && (
         /* KOL's HomeRail and SearchPopover (ticket MediaKolboxDrawFromKol); fxr's own is in
            _local/retired/098-kolbox-css-before-media-kolbox/ */
