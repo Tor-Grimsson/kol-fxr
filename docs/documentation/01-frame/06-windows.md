@@ -2,7 +2,7 @@
 title: Windows
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-31
 verified: 2026-12-17
 description: Every window the frame can open, its title, what opens it and where it is mounted: the 13 registered windows, the hosts beside them, and the shell's doors.
 tags:
@@ -100,7 +100,7 @@ Two more windows live elsewhere: Version history (in the Editor, opened by File 
 
 ## Build notes
 
-The registry is `src/editor/shell/Windows.jsx`: `WINDOWS` is `Object.keys(WINDOWS_BY_ID)`, and a menu row calls `onWindow(id)`. An id with an `event` opens by that window event; an id with no event is set directly. `ColorModesHost` is in `src/editor/app/Providers.jsx`. The eight panes draw through `WindowPane` (`node_modules/@kolkrabbi/kol-component/src/organisms/WindowPane.jsx`), `--spacing-pane`, `data-window="<id>"`. The registry is mounted by `<Windows>` in `src/editor/pages/Editor.jsx` and, with `view="labs"`, by `LabsWindows` (`src/editor/labs/LabsWindows.jsx`; Morph passes `files={false}`). The shared frame is `WindowFrame` (`node_modules/@kolkrabbi/kol-component/src/organisms/WindowFrame.jsx`). The doors are mounted by `SettingsHost` (`src/editor/app/SettingsHost.jsx`) and a chrome answers the engine's cancelable event with `preventDefault`. Version history is `src/editor/files/Autosave.jsx` (event `kolbox:versions`); Files is `FilesDialogHost`. Sizes are from `src/editor/kolbox.css`.
+The registry is `src/editor/shell/Windows.jsx`: `WINDOWS` is `Object.keys(WINDOWS_BY_ID)`, and a menu row calls `onWindow(id)`. An id with an `event` opens by that window event; an id with no event is set directly. `ColorModesHost` is in `src/editor/app/Providers.jsx`. The eight panes draw through `WindowPane` (`node_modules/@kolkrabbi/kol-component/src/organisms/WindowPane.jsx`), `data-window="<id>"`. The registry is mounted by `<Windows>` in `src/editor/pages/Editor.jsx` and, with `view="labs"`, by `LabsWindows` (`src/editor/labs/LabsWindows.jsx`; Morph passes `files={false}`). The shared frame is `WindowFrame` (`node_modules/@kolkrabbi/kol-component/src/organisms/WindowFrame.jsx`). The doors are mounted by `SettingsHost` (`src/editor/app/SettingsHost.jsx`) and a chrome answers the engine's cancelable event with `preventDefault`. Version history is `src/editor/files/Autosave.jsx` (event `kolbox:versions`); Files opens Home (`src/editor/library/filesDialogStore.js`). Sizes are from `src/editor/kolbox.css`.
 
 ### The registry
 
@@ -150,16 +150,14 @@ Mounted once for the app by `SettingsHost` (`src/editor/app/SettingsHost.jsx`), 
 
 ### Sizes
 
-From `src/editor/kolbox.css`:
+KOL's variables, from kol-theme:
 
-| Token | Value | For |
+| Variable | Value | For |
 |---|---|---|
-| `--spacing-modal` | 480 | a dialog |
-| `--spacing-modal-wide` | 820 | Layer Effects (its list 280 beside the controls) |
-| `--spacing-modal-generator`, `-height` | 880 by 656 | the generator window |
-| `--spacing-modal-search` | 576 | nothing now: the search window takes its 586 from KOL's `CommandOverlay` |
-| `--spacing-pane` | 320 | a pane |
-| `--radius-modal` | 12 | every dialog's corners |
+| `--kol-modal-w` | 480 | a dialog |
+| `--kol-radius-12` | 12 | every dialog's corners |
+
+Line Swell's settings pane is 320, written in `src/editor/shell/Properties.jsx`.
 
 ### Code map
 

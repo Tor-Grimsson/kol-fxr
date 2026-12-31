@@ -66,6 +66,11 @@ export function engineSettings(settings) {
   return out
 }
 
+/* A ROLL SAVED BEFORE (plan fills, effects, tuner 6.4, 6.6): a roll now sets the bar and the foot and can go past zero
+   (engine/system.js). Generate's settings on a roll, or going to one, with no `rollAll` were saved before and keep the
+   roll they were drawn on (`rollAll: false`) until another is picked (./TunePanel.jsx systemWrite) */
+export const systemSettings = (settings) => (settings && settings.rollAll === undefined && (+settings.random > 0 || +settings.moveTo > 0) ? { ...settings, rollAll: false } : settings)
+
 /* WHAT THE BOARD DRAWS (plan 73 3.1, 3.2): the engine's view of a visit, kept for the last few visits so the board and
    the Readout read one run. `peek` (the form alone) draws the Tuner's tuned view, as its board always did */
 const views = []
@@ -105,23 +110,24 @@ export function createTuneStore() {
   const emit = () => subs.forEach((f) => f())
   const get = () => state
   const start = (s) => { state = s; emit() }
-  /* UNDO (plan 73 4.1): the settings (Generate's and Modify's) before a change, one step per change; changes within
+  /* UNDO (plan 73 4.1): the settings (Generate's and Modify's) and the reference before a change, one step per change; changes within
      a moment of each other (a slider or a handle being dragged) are one step, and `step` starts a new one (Reset) */
   let past = [], ahead = [], lastAt = 0
+  const kept = () => ({ gen: state.gen, mod: state.mod, reference: state.reference })
   /* `join`: part of the step already open (a drag's moves after its first, plan 113 2.1) */
   const set = (patch, { step = false, join = false } = {}) => {
     if (!state) return
     const next = { ...state, ...(typeof patch === 'function' ? patch(state) : patch), dirty: true }
-    if (next.gen !== state.gen || next.mod !== state.mod) {
+    if (next.gen !== state.gen || next.mod !== state.mod || next.reference !== state.reference) {
       const now = Date.now()
-      if (!join && (step || now - lastAt > 600)) past = [...past.slice(-99), { gen: state.gen, mod: state.mod }]
+      if (!join && (step || now - lastAt > 600)) past = [...past.slice(-99), kept()]
       ahead = []
       lastAt = step ? 0 : now
     }
     state = next; emit()
   }
 /* a step from one pile to the other (redo: plan 105 1.2); a new change empties what was ahead */
-  const step = (from, to) => { const was = from.pop(); if (!state || !was) return; to.push({ gen: state.gen, mod: state.mod }); lastAt = 0; state = { ...state, ...was, dirty: true }; emit() }
+  const step = (from, to) => { const was = from.pop(); if (!state || !was) return; to.push(kept()); lastAt = 0; state = { ...state, ...was, dirty: true }; emit() }
   const undo = () => step(past, ahead)
   const redo = () => step(ahead, past)
   /* open a visit: `mode` and `settings` where it was left (or the boards' starts), `form` the outline given in,
@@ -131,7 +137,7 @@ export function createTuneStore() {
     const visit = {
       owner, dirty: false, peek: false, reference: null, amount,
       tab: mode === 'modify' ? 'modify' : 'generate',
-      gen: { ...SYSTEM_START, ...(mode === 'generate' ? settings : null) },
+      gen: { ...SYSTEM_START, ...(mode === 'generate' ? systemSettings(settings) : null) },
       mod: { ...TUNER_START, ...(mode === 'modify' ? engineSettings(settings) : null) },
       /* a library mark (plan 73 4.2) carries its own SVG: read at once */
       source, img: source?.kind === 'library' ? libraryImage(source) : formImage(form),
@@ -142,8 +148,9 @@ export function createTuneStore() {
   }
   return {
     get, set, start, open, undo, redo,
-    /* Reset: every setting of the tab on screen back to its start, one step */
-    reset: () => state && set((t) => (t.tab === 'modify' ? { mod: { ...TUNER_START, svgByPart: t.mod.svgByPart } } : { gen: { ...SYSTEM_START } }), { step: true }),
+    subscribe: (f) => { subs.add(f); return () => { subs.delete(f) } },
+    /* Reset: every setting of the tab on screen back to its start, one step; Generate's reference image goes with them */
+    reset: () => state && set((t) => (t.tab === 'modify' ? { mod: { ...TUNER_START, svgByPart: t.mod.svgByPart } } : { gen: { ...SYSTEM_START }, reference: null }), { step: true }),
     end: () => start(null),
     togglePeek: () => { if (state) start({ ...state, peek: !state.peek }) },
     use: () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, get),

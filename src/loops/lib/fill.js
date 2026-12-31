@@ -16,7 +16,9 @@ export const FILL_OPTIONS = [
    every control end to end: Angle and Polar stops changed nothing on a solid fill, and the whole fill set changed nothing
    while the shape's own fill (Fill shape / Fill rings) was off. Each now shows only when it draws. A loop without a
    fill toggle leaves it undefined, which counts as on. */
-const filled = (l) => l.fillShape !== false && l.ringFill !== false
+/* a colour that holds the Editor's gradient (plan 121 1.3) stands in for this older one, so its rows leave */
+const painted = (l) => Object.keys(l).some((k) => k.endsWith('Paint') && k !== 'strokePaint' && l[k]?.type === 'gradient')
+const filled = (l) => l.fillShape !== false && l.ringFill !== false && !painted(l)
 export const FILL_PARAMS = [
   { key: 'fill', label: 'Fill', type: 'select', options: FILL_OPTIONS, default: 'solid', tab: 'color', collapsed: true, when: filled },
   { key: 'fillAngle', label: 'Angle', type: 'range', min: 0, max: 360, step: 1, default: 0, tab: 'color', noRandom: true, collapsed: true, when: (l) => filled(l) && ['linear', 'conic', 'polar'].includes(l.fill) },

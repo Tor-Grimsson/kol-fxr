@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { writePositions, writeVParam, buildIndex, isWrapped } from './envScenes.js'
+import { paintPoints } from './paint3d.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
 import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
@@ -168,6 +169,7 @@ export default class EnvironmentEngine {
 
     writePositions(this.env, this.samples, ph, { amp: g.amp ?? 0.5 }, this.posArr)
     this.geometry.attributes.position.needsUpdate = true
+    paintPoints(this, { fg: this.colFg, accent: this.colAccent, fgPaint: g.colorPaint, accentPaint: g.accentPaint, form: `${this.env}|${g.amp}` }) /* gradients on its two colours (plan 121 1.4) */
     this.geometry.computeVertexNormals()
 
     this.controls.autoRotate = !this.recording && !!g.spin && !g.paused && !isWrapped(this.env)

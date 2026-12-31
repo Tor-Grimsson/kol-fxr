@@ -7,6 +7,8 @@ import { syncStep } from './placesSync.js'
  * `kol.editor.library.v3`); its validator keeps only the fields it knows, so the place is held here, by file id, and
  * a file with no entry is in Drafts.
  * THE ACCOUNT holds them in `prefs.places` (plan 77 1.5, `write` below); the calls answer from this browser at once:
+ * FOLDERS HOLD FOLDERS (plan 125 3.4, his ruling 2026-12-31, as Figma's): a folder may name its `parent`; none, it sits
+ * at the top (every folder made before this). childFolders, pathOf, moveFolder; Delete and Restore take what is inside.
  * listFolders, createFolder, placeOf, moveFile,
  * keepOf/setKeep, trashFile/restoreFile, toggleStar, renameFolder/setFolderColor/removeFolder (and forget, on delete). Each answers at once from this browser's storage; a backend makes them async
  * behind the same names and pushes `kolbox:places` when the account's rows change. */
@@ -59,15 +61,39 @@ const subscribe = (on) => {
 /* Drafts first, then the account's folders in the order they were made */
 export const listFolders = () => [DRAFTS, ...read().folders.filter((f) => !f.trashed)]
 export const folderOf = (id) => listFolders().find((f) => f.id === id) ?? DRAFTS
-export function createFolder(name) {
+/* a folder's parent, when that folder is still there; else none, and it sits at the top */
+const parentIn = (folders, f) => (f?.parent && folders.some((x) => x.id === f.parent && !x.trashed) ? f.parent : null)
+/* the folders inside one (`null`: the top), in the order they were made */
+export const childFolders = (parentId = null) => { const live = read().folders.filter((f) => !f.trashed); return live.filter((f) => parentIn(live, f) === (parentId || null)) }
+/* every folder under one, at any depth */
+const under = (folders, id) => { const kids = folders.filter((f) => f.parent === id); return kids.flatMap((k) => [k, ...under(folders, k.id)]) }
+/* the folders from the top down to this one, itself last */
+export function pathOf(id) {
+  const live = read().folders.filter((f) => !f.trashed)
+  const out = []
+  for (let f = live.find((x) => x.id === id); f && !out.includes(f); f = live.find((x) => x.id === parentIn(live, f))) out.unshift(f)
+  return out
+}
+/* a new folder, inside `parent` when one is named; a name already in that place answers with the folder that has it */
+export function createFolder(name, parent = null) {
   const n = String(name ?? '').trim()
   if (!n) return null
   const s = read()
-  const hit = s.folders.find((f) => !f.trashed && f.name.toLowerCase() === n.toLowerCase())
+  const into = parent && parent !== DRAFTS.id && s.folders.some((f) => f.id === parent && !f.trashed) ? parent : null
+  const hit = childFolders(into).find((f) => f.name.toLowerCase() === n.toLowerCase())
   if (hit) return hit.id
   const id = `f-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
-  write({ ...s, folders: [...s.folders, { id, name: n, created: Date.now() }] })
+  write({ ...s, folders: [...s.folders, { id, name: n, created: Date.now(), ...(into ? { parent: into } : {}) }] })
   return id
+}
+/* a folder into another (`null`: to the top). Refused, and false, into itself or into one of its own */
+export function moveFolder(id, parentId = null) {
+  const s = read()
+  const into = parentId && parentId !== DRAFTS.id ? parentId : null
+  if (!s.folders.some((f) => f.id === id) || into === id || under(s.folders, id).some((f) => f.id === into)) return false
+  if (into && !s.folders.some((f) => f.id === into && !f.trashed)) return false
+  write({ ...s, folders: s.folders.map((f) => { if (f.id !== id) return f; const { parent: _p, ...rest } = f; return into ? { ...rest, parent: into } : rest }) })
+  return true
 }
 /* the folder a file lives in; Drafts when it has none (every file saved before this) */
 export const placeOf = (fileId) => (read().placeOf[fileId] && listFolders().some((f) => f.id === read().placeOf[fileId]) ? read().placeOf[fileId] : DRAFTS.id)
@@ -128,28 +154,34 @@ export function setFolderColor(id, color) {
   const s = read()
   write({ ...s, folders: s.folders.map((f) => (f.id === id ? { ...f, color } : f)) })
 }
+/* Delete takes the folders inside it and every file in any of them, all on one stamp */
 export function removeFolder(id) {
   const s = read()
   const now = Date.now()
-  const inside = Object.keys(s.placeOf).filter((f) => s.placeOf[f] === id)
+  const gone = new Set([id, ...under(s.folders.filter((f) => !f.trashed), id).map((f) => f.id)])
   const trashed = { ...s.trashed }
-  inside.forEach((f) => { trashed[f] ??= now })
-  write({ ...s, folders: s.folders.map((f) => (f.id === id ? { ...f, trashed: now } : f)), trashed, starred: s.starred.filter((x) => x !== id) })
+  Object.keys(s.placeOf).filter((f) => gone.has(s.placeOf[f])).forEach((f) => { trashed[f] ??= now })
+  write({ ...s, folders: s.folders.map((f) => (gone.has(f.id) && !f.trashed ? { ...f, trashed: now } : f)), trashed, starred: s.starred.filter((x) => !gone.has(x)) })
 }
-/* the folders in Trash, each with the time it was trashed */
-export const trashedFolders = () => read().folders.filter((f) => f.trashed)
+/* the folders that went to Trash with a folder: those under it on its own stamp */
+const wentWith = (folders, id, at) => under(folders, id).filter((f) => f.trashed === at)
+/* the folders in Trash, each with the time it was trashed; one that went with its parent is listed under that parent, not alone */
+export const trashedFolders = () => { const all = read().folders; return all.filter((f) => f.trashed && !all.some((p) => p.id === f.parent && p.trashed === f.trashed)) }
 export function restoreFolder(id) {
   const s = read()
   const at = s.folders.find((f) => f.id === id)?.trashed
   if (!at) return
-  /* the files that went to Trash with the folder (same stamp) come back with it */
-  const trashed = Object.fromEntries(Object.entries(s.trashed).filter(([f, t]) => !(s.placeOf[f] === id && t === at)))
-  write({ ...s, folders: s.folders.map((f) => { if (f.id !== id) return f; const { trashed: _t, ...rest } = f; return rest }), trashed })
+  const back = new Set([id, ...wentWith(s.folders, id, at).map((f) => f.id)])
+  /* the files that went to Trash with them (same stamp) come back with them */
+  const trashed = Object.fromEntries(Object.entries(s.trashed).filter(([f, t]) => !(back.has(s.placeOf[f]) && t === at)))
+  write({ ...s, folders: s.folders.map((f) => { if (!back.has(f.id)) return f; const { trashed: _t, ...rest } = f; return rest }), trashed })
 }
-/* gone for good: the folder leaves the account; its files stay in Trash and would come back to Drafts */
+/* gone for good: the folder and what went with it leave the account; their files stay in Trash and would come back to Drafts */
 export function purgeFolder(id) {
   const s = read()
-  write({ ...s, folders: s.folders.filter((f) => f.id !== id) })
+  const at = s.folders.find((f) => f.id === id)?.trashed
+  const gone = new Set([id, ...(at ? wentWith(s.folders, id, at).map((f) => f.id) : [])])
+  write({ ...s, folders: s.folders.filter((f) => !gone.has(f.id)) })
 }
 
 /* React: re-render when the places change (here or in another tab) */

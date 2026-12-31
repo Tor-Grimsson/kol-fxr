@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { COVER_TYPES } from '../compose/state.jsx'
 import { CONVERTIBLE_KINDS, freeBeside, insideOf, layerAt, outsideOf } from '../compose/tree.js'
-import { setKeyFacts } from './keymap.js'
+import { motionFlip, setKeyFacts } from './keymap.js'
 import { canOrbit } from './tools.jsx'
 
 /* WHAT THE EDITOR'S KEYS CAN ACT ON NOW (review 2026-12-29 P32): a keymap entry's `needs` names one of these, and the
@@ -35,6 +35,7 @@ export function factsOf({ layers, selectedIds, lyr }) {
     orbit: canOrbit(layers),
     frames: !lyr,
     generator: picked.some(has),
+    motion: !!motionFlip(one),
   }
 }
 

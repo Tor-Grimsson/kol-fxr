@@ -48,11 +48,11 @@ The board is the centre of the Tuner ([[01-the-screen|the screen]]): one 1200 by
 | Dimension | The measures: brackets, the angle, "y", "0.50y" | The unit (`x = ...`), corner angles, the ladder's rungs |
 | UnitBlock | The `x` steps | The keylines' clear space (2 of 24 in each corner) |
 
-Handles are not marks: they are controls, filled in the app's accent, and only System has them ([[02-system|handles]]).
+Handles are not marks: they are controls, KOL's own (its gradient ring over the first circle, its OverlayMark for the rest), white with an accent edge. Generate has them ([[02-system|handles]]), and so do [[10-generate-from-criteria|your own parts]].
 
 ## Show
 
-**Show** takes marks off in five steps. It sits in the Show section in Generate and in Guides in Modify. The panel names the steps; the settings keep them as `constructionAmount` from 1 to 0.
+**Show** takes marks off in five steps. It sits in Guides in both tools. The panel names the steps; the settings keep them as `constructionAmount` from 1 to 0.
 
 | Step | Value | The form plus |
 |---|---|---|

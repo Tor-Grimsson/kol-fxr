@@ -1,0 +1,77 @@
+IconLoader~15,15,18,18~glyph solid=solid=true|glyph=wave|solid=false~wave~ffffff/1~1~1~0~1
+IconLoader~15,67,18,18~glyph solid=solid=true|glyph=solid=false|solid=false~file~ffffff/1~1~1~0~1
+IconLoader~15,107,18,18~glyph solid=solid=true|glyph=home|solid=false~home~ffffff/1~1~1~0~1
+IconLoader~15,867,18,18~glyph solid=solid=true|glyph=settings-sliders|solid=false~settings-sliders~ffffff/1~1~1~0~1
+Breadcrumb~81,13.5,1311,22~showCrumb2=false|crumb 1=Home|crumb 3=Prints|max=false|page=Library|crumb 2=Shop|size=lg|chevron=false~~~1~1~0~1
+SectionText~49,61,1391,64~meta=12 items|lede=true|eyebrow=false|actions=slot|eyebrowText=Library|showActions=true|body=Everything the app ships with, by chrome.|headline=Library|variant=default|headlineSize=heading-02|center=false|pageHeader=true|inline=false~~~1~1~0~1
+IconLoader~81,73,40,40~glyph solid=solid=true|glyph=solid=false|solid=false~folder~ffffff/1~1~1~0~1
+TabsRow~864,81,544,24~tabs=slot|variant=track~~353535/1~1~1~0~1
+Button~155.7,137,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=filter|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+filter~159.7,141,16,16~~filter~b2b2b2/1~1~1~0~1
+Button~187.7,137,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=search|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+search~191.7,141,16,16~~search~b2b2b2/1~1~1~0~1
+ToggleGroup~1359,137,49,24~options=slot|joined=false|vertical=false~~353535/1~1~1~0~1
+Button~1359,137,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=grid|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+grid~1363,141,16,16~~grid~ffffff/1~1~1~0~1
+Button~1384,137,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=list-bullet|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+list-bullet~1388,141,16,16~~list-bullet~b2b2b2/1~1~1~0~1
+ContentCard~83,195,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Circle morph|cover=slot|meta=2026-10-19   564 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~104,216,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~320.8,212,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~324.8,216,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~96,380.4,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=564 B|date=2026-10-19|eyebrow=Article|title=Circle morph|variant=file|form=card~~~1~1~0~1
+ContentCard~421.8,195,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Circle morph ember|cover=slot|meta=2026-10-19   569 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~442.8,216,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~659.5,212,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~663.5,216,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~434.8,380.4,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=569 B|date=2026-10-19|eyebrow=Article|title=Circle morph ember|variant=file|form=card~~~1~1~0~1
+ContentCard~760.5,195,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Square ↔ circle|cover=slot|meta=2026-10-19   569 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~781.5,216,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~998.3,212,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1002.3,216,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~773.5,380.4,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=569 B|date=2026-10-19|eyebrow=Article|title=Square ↔ circle|variant=file|form=card~~~1~1~0~1
+ContentCard~1099.3,195,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Star morph|cover=slot|meta=2026-10-19   559 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~1120.3,216,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~1337,212,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1341,216,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~1112.3,380.4,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=559 B|date=2026-10-19|eyebrow=Article|title=Star morph|variant=file|form=card~~~1~1~0~1
+ContentCard~83,459.4,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Heptagram|cover=slot|meta=2026-10-19   552 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~104,480.4,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~320.8,476.4,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~324.8,480.4,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~96,644.8,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=552 B|date=2026-10-19|eyebrow=Article|title=Heptagram|variant=file|form=card~~~1~1~0~1
+ContentCard~421.8,459.4,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Blob|cover=slot|meta=2026-10-19   555 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~442.8,480.4,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~659.5,476.4,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~663.5,480.4,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~434.8,644.8,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=555 B|date=2026-10-19|eyebrow=Article|title=Blob|variant=file|form=card~~~1~1~0~1
+ContentCard~760.5,459.4,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Blob spiky|cover=slot|meta=2026-10-19   561 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~781.5,480.4,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~998.3,476.4,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1002.3,480.4,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~773.5,644.8,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=561 B|date=2026-10-19|eyebrow=Article|title=Blob spiky|variant=file|form=card~~~1~1~0~1
+ContentCard~1099.3,459.4,306.8,232.4~settings=true|actions=slot|drawer=false|trash=true|name=Lissajous 3:2|cover=slot|meta=2026-10-19   633 B|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~1120.3,480.4,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~1337,476.4,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=download|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1341,480.4,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~1112.3,644.8,280.8,34~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=633 B|date=2026-10-19|eyebrow=Article|title=Lissajous 3:2|variant=file|form=card~~~1~1~0~1
+ContentCard~83,723.8,306.8,232.4~meta=Ada Voyager|name=Harbour notes|trash=true|settings=true|drawer=false|cover=slot|actions=slot|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~104,744.8,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~320.8,740.8,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=download|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~324.8,744.8,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~95,901.2,282.8,43~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=623 B|date=2026-10-24|eyebrow=Article|title=Obstacle flow|variant=file|form=card~~~1~1~0~1
+ContentCard~421.8,723.8,306.8,232.4~meta=Ada Voyager|name=Harbour notes|trash=true|settings=true|drawer=false|cover=slot|actions=slot|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~442.8,744.8,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~659.5,740.8,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=download|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~663.5,744.8,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~433.8,901.2,282.8,43~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=623 B|date=2026-10-24|eyebrow=Article|title=Obstacle flow|variant=file|form=card~~~1~1~0~1
+ContentCard~760.5,723.8,306.8,232.4~meta=Ada Voyager|name=Harbour notes|trash=true|settings=true|drawer=false|cover=slot|actions=slot|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~781.5,744.8,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~998.3,740.8,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=download|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1002.3,744.8,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~772.5,901.2,282.8,43~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=623 B|date=2026-10-24|eyebrow=Article|title=Obstacle flow|variant=file|form=card~~~1~1~0~1
+ContentCard~1099.3,723.8,306.8,232.4~meta=Ada Voyager|name=Harbour notes|trash=true|settings=true|drawer=false|cover=slot|actions=slot|showActions=false|variant=file|hero=false~~ffffff/0.02~1~1~0~1
+IconLoader~1120.3,744.8,16,16~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~b2b2b2/1~1~1~0~1
+Button~1337,740.8,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=download|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~282828/1~1~1~0~1
+download~1341,744.8,16,16~~download~b2b2b2/1~1~1~0~1
+ContentText~1111.3,901.2,282.8,43~detail=deck · #brand|body=A hero that reads at every width.|tags=slot|meta=27,200 chess.com games|size=623 B|date=2026-10-24|eyebrow=Article|title=Obstacle flow|variant=file|form=card~~~1~1~0~1

@@ -2,7 +2,7 @@
 title: Tools and keys
 type: reference
 status: active
-updated: 2026-12-04
+updated: 2026-12-31
 description: "Type's 16 tools in the dock's six groups with their keys, every other key the screen answers, and the menus and search rows."
 tags:
   - project/kol-fxr
@@ -16,7 +16,6 @@ sources:
   - src/typelab/tools.js
   - src/typelab/letterTool.jsx
   - src/typelab/views/Editor.jsx
-  - src/typelab/canvas/Canvas.jsx
 covers:
   - the 16 tools and their keys
   - the dock's six groups
@@ -81,7 +80,8 @@ Inside a letter, Select and Node edit the same way.
 | Alt-click a curve | If its handles lie on its line, makes it straight again; otherwise bends it as a drag does |
 | Drag on a curved segment | Bends it: both handles move so the point under the pointer follows it, the ends stay |
 | Right-click a node | Its menu: Make Node First, Reverse Contour, Make Smooth or Make Corner, Open Contour Here or Close Contour, Delete Node. Each is one undo step |
-| Drag | Moves the picked nodes or one handle |
+| Drag | Moves the picked nodes or one handle; the other handle follows by the node's mirroring |
+| Three buttons under Position in the rail | With nodes picked: No mirroring, Mirror angle, Mirror angle and length. None is lit where the picked nodes differ. A letter saved before opens with smooth as Mirror angle and a corner as No mirroring; a font file keeps smooth or corner only |
 | Arrow keys | Nudge by 1 unit; with Shift by 10 |
 | Delete or Backspace | Removes the picked nodes. In a stroke letter they are its knots, and a line never goes to one knot |
 | Double-click a node | Switches corner and smooth |
@@ -131,6 +131,5 @@ The tools' count, groups and keys equal `T` and `GROUPS` in `src/typelab/tools.j
 | `src/typelab/letterTool.jsx` | Lasso, Pencil, Knife, Rotate, Scale, Hand, Zoom and Measurement on the letter's canvas |
 | `src/typelab/letterTools.js` | Their maths |
 | `src/typelab/TypeScreen.jsx` | `pickTool`, the key handler, the menus, the search commands, the shortcuts sheet |
-| `src/typelab/canvas/Canvas.jsx` | The Ink tool's gestures on the string and in the letter frame |
 | `src/typelab/views/Editor.jsx` | The points canvas and its keys |
-| `src/typelab/edit.js` | The pure edits the gestures call: `moveKnot`, `setKnotType`, `insertKnot`, `moveNode`, `setSmooth` |
+| `src/typelab/edit.js` | The pure edits the gestures call: `moveKnot`, `setKnotType`, `insertKnot`, `moveNode`, `setSmooth`, `nodeModeOf`, `setNodeMode` |

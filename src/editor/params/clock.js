@@ -42,7 +42,14 @@ const caf = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : 
 /* A render's time is an integer origin plus n steps on a 1/1024 ms grid: every value is exact in a double, so the
  * difference of two of them (a host's dt) is the same in every render, whatever the wall said when it began. */
 const renderMs = (r) => r.origin + Math.round((r.n * 1000 / r.fps) * 1024) / 1024
-export const now = () => (render ? renderMs(render) : wall() + offset)
+let held = null
+export const now = () => held ?? (render ? renderMs(render) : wall() + offset)
+/* the time stands still while `fn` runs: one frame drawn more than once is one frame (loops/lib/paintedLoop.js) */
+export function holdClock(fn) {
+  const before = held
+  held = now()
+  try { return fn() } finally { held = before }
+}
 /* seconds since the render began, n / fps: the transport's `t` is taken from this, the same in every render */
 export const rendered = () => (render ? (render.n - render.lead) / render.fps : 0)
 

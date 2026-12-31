@@ -1,0 +1,92 @@
+IconLoader~15,15,18,18~glyph solid=solid=true|glyph=wave|solid=false~wave~ffffff/1~1~1~0~1
+IconLoader~15,67,18,18~glyph solid=solid=true|glyph=solid=false|solid=false~file~7cc4f8/1~1~1~0~1
+IconLoader~15,107,18,18~glyph solid=solid=true|glyph=home|solid=false~home~ffffff/1~1~1~0~1
+IconLoader~15,867,18,18~glyph solid=solid=true|glyph=settings-sliders|solid=false~settings-sliders~ffffff/1~1~1~0~1
+Rail~49,0,240,900~footer=slot|nav=slot|children=slot|header=slot|showFooter=false|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+RailHeader~49,0,240,64~actions=slot|leading=slot|showSubtitle=false|subtitle=4 cables|showLeading=true|title=Patch table|showActions=true|docked=true|sm=true~~~1~1~0~1
+ButtonSplit~59,12,85.8,24~onRename=true~~~1~1~0~1
+Input~59,12,60.8,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=Untitled 1|size=xs~~~1~1~0~1
+Button~120.8,12,24,24~chevron glyph=chevron-down|iconOnly glyph=chevron-down|showLabel=false|chevronLeft glyph=chevron-left|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|iconLeft glyph=search|chevron=true|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+chevron-down~124.8,16,16,16~~chevron-down~ffffff/1~1~1~0~1
+ButtonBase~65,40,32,16~icon glyph=search|icon=false|label=Drafts|focus=false~~~1~1~0~1
+Button~249,12,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=panel-left|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+panel-left~253,16,16,16~~panel-left~b2b2b2/1~1~1~0~1
+LabeledControlSection~49,64,240,41~items=slot|label=slot|end=slot|endButton=false|collapsible=true|open=false|rail=true~~~1~1~0~1
+Button~229,73,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=search|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+search~233,77,16,16~~search~ffffff/1~1~1~0~1
+Button~257,73,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=plus|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+plus~261,77,16,16~~plus~ffffff/1~1~1~0~1
+chevron-down~54,82,6,6~~chevron-down~~1~1~0~1
+LabeledControlSection~49,105,240,89~end=slot|items=slot|label=slot|endButton=false|collapsible=true|open=true|rail=true~~~1~1~0~1
+chevron-down~54,123,6,6~~chevron-down~~1~1~0~1
+LayerRow~57,154,224,24~lock=false|name=Frame|eye=false|head=false~~~1~1~0~1
+TreeRow~57,154,224,24~showTrailing=false|toggle=true|countText=42|count=false|trailing=slot|label=Frame|expanded=true|tree=true~~~1~1~0~1
+IconLoader~65,162,8,8~glyph solid=solid=true|glyph=chevron-down|solid=false~chevron-down~b2b2b2/1~1~1~0~1
+IconLoader~77,158,16,16~glyph solid=solid=true|glyph=frame|solid=false~frame~8f8f8f/1~1~1~0~1
+CanvasEditor~289,0,911,900~guides=false|rulers=true~~~1~1~0~1
+CanvasRuler~289,0,911,900~left=slot|top=slot|axes both=false|plain=false~~~1~1~0~1
+ToolSplit~537,848,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~537,848,32,32~icon glyph=solid=false|icon=true|label=Button|focus=false~~0c8ce9/1~1~1~0~1
+pointer~542,853,22,22~~pointer~ffffff/1~1~1~0~1
+ButtonBase~570,848,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~574,860,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToolSplit~594,848,32,32~menu=false|xs=false~~~1~1~0~1
+ButtonBase~594,848,32,32~icon glyph=frame|icon=true|label=Button|focus=false~~~1~1~0~1
+frame~599,853,22,22~~frame~ffffff/1~1~1~0~1
+ToolSplit~634,848,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~634,848,32,32~icon glyph=pen-nib|icon=true|label=Button|focus=false~~~1~1~0~1
+pen-nib~639,853,22,22~~pen-nib~ffffff/1~1~1~0~1
+ButtonBase~667,848,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~671,860,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToolSplit~691,848,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~691,848,32,32~icon glyph=solid=false|icon=true|label=Button|focus=false~~~1~1~0~1
+square~696,853,22,22~~square~ffffff/1~1~1~0~1
+ButtonBase~724,848,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~728,860,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToolSplit~748,848,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~748,848,32,32~icon glyph=font|icon=true|label=Button|focus=false~~~1~1~0~1
+font~753,853,22,22~~font~ffffff/1~1~1~0~1
+ButtonBase~781,848,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~785,860,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToolSplit~814,848,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~814,848,32,32~icon glyph=hand|icon=true|label=Button|focus=false~~~1~1~0~1
+hand~819,853,22,22~~hand~ffffff/1~1~1~0~1
+ButtonBase~847,848,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~851,860,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToolSplit~880,848,32,32~menu=false|xs=false~~~1~1~0~1
+ButtonBase~880,848,32,32~icon glyph=image|icon=true|label=Button|focus=false~~~1~1~0~1
+image~885,853,22,22~~image~ffffff/1~1~1~0~1
+ToolSplit~920,848,32,32~menu=false|xs=false~~~1~1~0~1
+ButtonBase~920,848,32,32~icon glyph=crop|icon=true|label=Button|focus=false~~~1~1~0~1
+crop~925,853,22,22~~crop~ffffff/0.4~1~1~0~1
+Rail~1200,0,240,900~footer=slot|nav=slot|children=slot|header=slot|showFooter=false|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+AccountMenu~1212,12,47,24~name=Account|compact=true|showName=false~~~1~1~0~1
+Avatar~1212,12,24,24~onRemove=false|src=false|initial= |ring=false|dot=false|size=xs~~353535/1~1~1~0~1
+chevron-down~1243,20,8,8~~chevron-down~b2b2b2/1~1~1~0~1
+ToolSplit~1316.3,8,49,32~menu=true|xs=false~~~1~1~0~1
+ButtonBase~1316.3,8,32,32~icon glyph=solid=false|icon=true|label=Button|focus=false~~~1~1~0~1
+play~1321.3,13,22,22~~play~ffffff/1~1~1~0~1
+ButtonBase~1349.3,8,16,32~icon glyph=chevron-down|icon=true|label=Button|focus=false~~~1~1~0~1
+chevron-down~1353.3,20,8,8~~chevron-down~ffffff/1~1~1~0~1
+Button~1369.3,8,62.7,32~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|chevron=false|iconRight=false|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft=false|iconOnly=false|iconRight glyph=arrow-right|showLabel=true|label=Export|variant=accent|state=rest~~0c8ce9/1~1~1~0~1
+TabsRow~1204,44,134.3,32~tabs=slot|variant=track~~~1~1~0~1
+MenuDropdown~1379.9,48,52.1,24~~~~1~1~0~1
+Button~1379.9,48,52.1,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=79%|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~1418,56,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControlSection~1200,80,240,85~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+Toggle~1408,89,24,24~label=Toggle|icon=true|icon glyph=circles-grid|iconOnly=true~~~1~1~0~1
+circles-grid~1412,93,16,16~~circles-grid~ffffff/1~1~1~0~1
+ColorInputRow~1216,125,216,24~tokenName=false|label=Fill|actions=slot|showActions=true|variant=joined|inline=false~~~1~1~0~1
+InputGroup~1216,125,184,24~inputs=slot|linked=false~~~1~1~0~1
+Input~1216,125,127,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=true|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=393939|size=xs~~353535/1~1~1~0~1
+Swatch~1220,129,16,16~showTransparent=false~~393939/1~1~1~0~1
+Input~1344,125,56,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=%|suffix=true|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=100|size=xs~~353535/1~1~1~0~1
+Button~1412,129,16,16~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=eye-on|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+eye-on~1412,129,16,16~~eye-on~b2b2b2/1~1~1~0~1
+LabeledControlSection~1200,165,240,61~items=slot|label=slot|end=slot|endButton=false|collapsible=false|open=false|rail=true~~~1~1~0~1
+Button~1408,174,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=plus|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+plus~1412,178,16,16~~plus~ffffff/1~1~1~0~1
+LabeledControlSection~1200,226,240,41~items=slot|label=slot|end=slot|endButton=false|collapsible=false|open=false|rail=true~~~1~1~0~1
+Button~1408,235,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=plus|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+plus~1412,239,16,16~~plus~ffffff/1~1~1~0~1
+IconLoader~15,147,18,18~glyph solid=solid=true|glyph=plus-square|solid=false~plus-square~ffffff/1~1~1~0~1

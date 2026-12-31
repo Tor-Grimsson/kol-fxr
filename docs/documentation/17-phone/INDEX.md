@@ -52,6 +52,6 @@ Mobile is KOL's one rule, `useMobile()`: a window under 768, or an upright one u
 | `src/editor/app/PhoneNav.jsx` | The bottom bar's mount, its items and More's rows |
 | `src/editor/app/GateNarrow.jsx` | The Editor's width gate (under 1024) and the hand-off to the file view |
 | `src/editor/pages/Home.jsx` | Where Home swaps to `ScreenHome` |
-| `src/editor/kolbox.css` | The 44 touch size for a narrow or coarse window |
+| `src/editor/kolbox.css` | The strip the phone's bar keeps under every screen but Home, Labs, Morph and the Randomiser |
 
 

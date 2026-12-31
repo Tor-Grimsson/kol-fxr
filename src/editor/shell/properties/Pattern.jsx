@@ -6,8 +6,8 @@ import {
 } from '../engine.js'
 import { CommitInput, ParamList } from '../../labs/Params.jsx'
 import { mixedLabel, useMixed } from '../generate/ContentScopeAll.jsx'
-import { Cell, Field } from './parts.jsx'
-import { Button, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
+import { Field } from './parts.jsx'
+import { Button, ColorInputRow, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, RailHint, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* The pattern layer's own surface (the real PatternPanel, the Pattern tab, E209), in the Style tab: Randomize all and
@@ -46,6 +46,8 @@ export default function PatternSurface({ layer, edit }) {
   const onSave = () => savePattern({
     shapeId: layer.shapeId, customSvg: layer.customSvg, cols: layer.cols, rows: layer.rows, gap: layer.gap, padding: layer.padding,
     stretch: layer.stretch, overflow: layer.overflow, bg: layer.bgOn ? layer.bg : null, color: layer.color, rules: layer.rules ?? [], scale: layer.scale,
+    shapeSize: layer.shapeSize, clipToCell: layer.clipToCell, softness: layer.softness, gridLayout: layer.gridLayout, offsetX: layer.offsetX, offsetY: layer.offsetY,
+    shapeStroke: layer.shapeStroke, shapeStrokeWidth: layer.shapeStrokeWidth,
   })
 
   return (
@@ -107,25 +109,25 @@ function RuleRow({ rule, onChange, onRemove, onReroll }) {
       </div>
       {showN && (
         <FieldPair size="xs"
-          first={<Cell label="N"><Field aria-label="N" value={rule.n} onCommit={(n) => set({ n: int(n, 1) })} /></Cell>}
-          second={<Cell label="Offset"><Field aria-label="Offset" value={rule.offset} onCommit={(n) => set({ offset: int(n, 0) })} /></Cell>}
+          first={<LabeledControl className="min-w-0 flex-1" label="N"><Field aria-label="N" value={rule.n} onCommit={(n) => set({ n: int(n, 1) })} /></LabeledControl>}
+          second={<LabeledControl className="min-w-0 flex-1" label="Offset"><Field aria-label="Offset" value={rule.offset} onCommit={(n) => set({ offset: int(n, 0) })} /></LabeledControl>}
         />
       )}
       {rule.selectKind === 'both' && (
         <FieldPair size="xs"
-          first={<Cell label="Row N"><Field aria-label="Row N" value={rule.n2} onCommit={(n) => set({ n2: int(n, 1) })} /></Cell>}
-          second={<Cell label="Row offset"><Field aria-label="Row offset" value={rule.offset2} onCommit={(n) => set({ offset2: int(n, 0) })} /></Cell>}
+          first={<LabeledControl className="min-w-0 flex-1" label="Row N"><Field aria-label="Row N" value={rule.n2} onCommit={(n) => set({ n2: int(n, 1) })} /></LabeledControl>}
+          second={<LabeledControl className="min-w-0 flex-1" label="Row offset"><Field aria-label="Row offset" value={rule.offset2} onCommit={(n) => set({ offset2: int(n, 0) })} /></LabeledControl>}
         />
       )}
       {rule.selectKind === 'expression' && (
-        <Cell label="Expression, matches when > 0">
-          <Input size="xs" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} />
-          <span className="font-mono text-meta text-oq-64">vars: i, col, row, cols, rows, Math.* in scope</span>
-        </Cell>
+        <div className="flex min-w-0 flex-col gap-1">
+          <LabeledControl label="Expression, matches when > 0"><Input size="xs" className="w-full" aria-label="Expression" value={rule.expression} placeholder="sin(col * 0.6) + cos(row * 0.6)" onChange={(e) => set({ expression: e.target.value })} /></LabeledControl>
+          <RailHint>vars: i, col, row, cols, rows, Math.* in scope</RailHint>
+        </div>
       )}
       <FieldPair size="xs"
-        first={<Cell label="Group W"><Field aria-label="Group W" value={rule.groupW} onCommit={(n) => set({ groupW: int(n, 1) })} /></Cell>}
-        second={<Cell label="Group H"><Field aria-label="Group H" value={rule.groupH} onCommit={(n) => set({ groupH: int(n, 1) })} /></Cell>}
+        first={<LabeledControl className="min-w-0 flex-1" label="Group W"><Field aria-label="Group W" value={rule.groupW} onCommit={(n) => set({ groupW: int(n, 1) })} /></LabeledControl>}
+        second={<LabeledControl className="min-w-0 flex-1" label="Group H"><Field aria-label="Group H" value={rule.groupH} onCommit={(n) => set({ groupH: int(n, 1) })} /></LabeledControl>}
       />
       <div className="flex items-center gap-1">
         <MenuDropdown fused={false} ariaLabel="Rotate" className="min-w-0 flex-1" value={rule.rotate} options={ROTATE_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))} onChange={(v) => set({ rotate: Number(v) })} />

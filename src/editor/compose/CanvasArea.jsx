@@ -9,9 +9,10 @@ import VECTOR_ENGINE from './vector/engine.js'
 import { scaleRegions } from './vector/regions.js'
 import ShapeBuilder from './vector/ShapeBuilder.jsx'
 import ShapeHandles from './ShapeHandles.jsx'
-import CanvasGradient from './CanvasGradient.jsx'
+import CanvasGradient, { useGradientEdit } from './CanvasGradient.jsx'
+import { setVectorEdit } from './vector/editStore.js'
 import { paintBackground } from './paintFill'
-import { paintDraws } from './paintSlot'
+import { paintDraws, paintOpacity } from './paintSlot'
 import { isBooleanable } from './boolean-ops.js'
 import { CropOverlay, OverlayCropChip, PathNodeOverlay, SelectionOverlay, toast } from '@kolkrabbi/kol-component'
 import { pathD, normalizePath, normalizePathRings, rotatePathNodes, scalePathNodes, dist, nearestSegmentT, splitSegment } from './path-math'
@@ -19,16 +20,16 @@ import { scaleBoolChildren } from './boolean-ops'
 import { findLayerDeep } from './helpers'
 import { containersOf, freeBeside, insideOf, isTurned, localPoint, localStep, movedWith, outsideOf, pageBox, pickOf } from './tree.js'
 import InGroup from './InGroup.jsx'
-import Gaps from './Gaps.jsx'
 import KineticElementOverlay from './KineticElementOverlay'
 import SoftformsHandleOverlay from './SoftformsHandleOverlay'
 import FrameChrome, { useScreenScale } from './FrameChrome'
-import { matchAny, isTyping } from '../state/keymap'
+import { matchAny, isTyping, motionFlip } from '../state/keymap'
 import { useTool, canOrbit } from '../state/tools'
 import { useColorTarget } from '../color/useColorTarget'
 import { useLayerEdit } from './useLayerEdit'
 import { computeSnapTargets, findSnap } from './snap'
 import { transport } from '../params/transport'
+import { editedPatch, keyedWrite, PLACE, usePlacedLayers, useShown } from '../params/keyframes.jsx'
 import { toggleDots } from '../params/dotVisibility'
 import { saveClip } from '../lib/clipStore'
 import { CURSORS } from './cursors'
@@ -83,7 +84,6 @@ const SOCIAL_ASPECTS = ['1:1', '4:5', '9:16']
 
 /* Snap-guide lines — deliberate magenta accent (Figma convention), NOT a
  * theme token: it must pop against any canvas fill in either theme. */
-const SNAP_GUIDE_COLOR = '#FF00C8'
 
 /* Fill + alpha (0..1) → CSS color. color-mix so it works for hex AND the
  * themed `var(--kol-*)` fills — the old hex-only rgba() path silently
@@ -164,6 +164,12 @@ function dragBox(sx, sy, vx, vy, square) {
   return { x: vx < sx ? sx - w : sx, y: vy < sy ? sy - h : sy, w, h }
 }
 
+/* a frame's clip box, cut to the frame as it stands at the playhead when its place or its corners hold keys */
+function FrameClip({ frame, children }) {
+  const f = useShown(frame, PLACE)
+  return <div data-frame-clip={f.id} className="[&>*]:pointer-events-auto" style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', clipPath: `path('${frameOutline(f)}')` }}>{children}</div>
+}
+
 /* A FRAME CLIPS ITS LAYERS (W5): a frame that clips draws its layers right after itself, inside one box at the page's
    origin cut to the frame's outline (its corners and its turn), so what lies outside it is neither drawn nor pressed.
    Its own fill and stroke stay outside the cut, as Figma draws a frame's stroke. `loose`: the layers being dragged,
@@ -180,9 +186,9 @@ export function layerStack(list, palette, loose = null) {
     if (members.length) {
       out.push(
         /* the box is the page's (a Background member fills it, cut to the frame); the box itself takes no press, its layers do */
-        <div key={`clip-${f.id}`} data-frame-clip={f.id} className="[&>*]:pointer-events-auto" style={{ position: 'absolute', inset: 0, overflow: 'visible', pointerEvents: 'none', clipPath: `path('${frameOutline(f)}')` }}>
+        <FrameClip key={`clip-${f.id}`} frame={f}>
           {members.map((m) => <LayerRenderer key={m.id} layer={m} palette={palette} />)}
-        </div>,
+        </FrameClip>,
       )
     }
   }
@@ -199,16 +205,28 @@ function chainAt(el, layers) {
   return out
 }
 
+/* THE RECTANGLE'S RADIUS HANDLES: the corners in the order of `radii`. A flipped layer shows its corners swapped, so the
+   one on screen at place i is `cornerShown(l, i)` in the layer (and the other way round). */
+const RADIUS_CORNERS = ['NW', 'NE', 'SE', 'SW']
+const cornerShown = (l, i) => { const x = l.flipX ? i ^ 1 : i; return l.flipY ? 3 - x : x }
+/* how far a point (in the layer's parent) stands in from a corner of its turned box, along both sides at once */
+const cornerDepth = (l, corner, x, y) => {
+  const a = ((typeof l.rotation === 'number' ? l.rotation : 0) * Math.PI) / 180
+  const dx = x - (l.x + l.w / 2), dy = y - (l.y + l.h / 2)
+  const u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a)
+  return ((corner.includes('W') ? l.w / 2 + u : l.w / 2 - u) + (corner[0] === 'N' ? l.h / 2 + v : l.h / 2 - v)) / 2
+}
+
 export default function CanvasArea() {
   const chrome = useChrome()
   const {
-    aspect, view, layers, palette,
+    aspect, view, layers: savedLayers, palette,
     canvasRatio, showGrid,
     canvasFill, canvasFillOpacity, infiniteFill, pagePaint,
     canvasX, canvasY, setCanvasPos, canvasName, setCanvasName,
     selectedId, selectedIds, select, selectCanvas, toggleSelection, selectMany,
     addLayer,
-    updateLayer, removeLayer, deleteSelected, duplicateLayer, toggleLayer, toggleLayerLock,
+    updateLayer: saveLayer, removeLayer, deleteSelected, duplicateLayer, toggleLayer, toggleLayerLock,
     flipSelected, flattenSelected, convertShapeToPath,
     groupLayers, ungroupLayer, addAutoLayout, frameSelection, alignSelected,
     insertFromLibrary,
@@ -221,6 +239,16 @@ export default function CanvasArea() {
     frameMode, activeFrame, placeLayer,
     lyr, lyrView,
   } = useComposeState()
+  /* a keyed place is where it stands at the playhead for the frame, the handles and the drags, and a drag sets a key there
+     (../params/keyframes.jsx); the renderer reads the layers as saved */
+  const layers = usePlacedLayers(savedLayers, selectedIds)
+  const savedRef = useRef(savedLayers)
+  savedRef.current = savedLayers
+  const updateLayer = useMemo(() => keyedWrite(() => savedRef.current, saveLayer), [saveLayer])
+  /* the layer whose fill has its handles on the canvas (kol-ds-ui plan-2026-12-31-fills-effects-tuner 4.1): the frame,
+     the corners and the size label stand down for them */
+  const paintEdit = useGradientEdit()
+  const paintEditId = paintEdit ? paintEdit.slice(0, paintEdit.lastIndexOf('|')) : null
   const { tool, setTool } = useTool()
   /* LYR (plan 113 1.1): locked on its one frame, fitted on open and on coming back from the infinite view; the frame tool
      is off, one frame being what makes it one */
@@ -290,9 +318,9 @@ export default function CanvasArea() {
   /* masks resolved for drawing (G8): a mask layer hides, its target carries the clip */
   /* frames (C1): a hidden frame hides its layers */
   const visibleLayers = useMemo(() => {
-    const hidden = frameMode ? new Set(layers.filter((l) => l.type === 'frame' && l.visible === false).map((l) => l.id)) : null
-    return resolveMasks(hidden?.size ? layers.map((l) => (hidden.has(l.frameId) ? { ...l, visible: false } : l)) : layers)
-  }, [layers, frameMode])
+    const hidden = frameMode ? new Set(savedLayers.filter((l) => l.type === 'frame' && l.visible === false).map((l) => l.id)) : null
+    return resolveMasks(hidden?.size ? savedLayers.map((l) => (hidden.has(l.frameId) ? { ...l, visible: false } : l)) : savedLayers)
+  }, [savedLayers, frameMode])
 
   /* ─── stage ref + on-demand scale ───────────────────────────────────
    * Scale (screen-px / virtual-px) is computed fresh from the stage rect
@@ -318,25 +346,15 @@ export default function CanvasArea() {
   }, [])
 
   /* Stage pointer → transport (virtual px) — feeds the 'Pointer over layer'
-   * modulation sources. Listener lives on the stage node so rail/panel
-   * mouse traffic never notifies bound layers. */
-  useEffect(() => {
-    const node = stageRef.current
-    if (!node) return
-    const onMove = (e) => {
-      const r = node.getBoundingClientRect()
-      if (r.width === 0) return
-      const k = CANVAS_VIRTUAL_W / r.width
-      transport.setStagePointer((e.clientX - r.left) * k, (e.clientY - r.top) * k)
-    }
-    const onLeave = () => transport.setStagePointer(null)
-    node.addEventListener('mousemove', onMove)
-    node.addEventListener('mouseleave', onLeave)
-    return () => {
-      node.removeEventListener('mousemove', onMove)
-      node.removeEventListener('mouseleave', onLeave)
-    }
-  }, [])
+   * modulation sources and a piece's Mouse. Handlers on the stage element, so rail/panel
+   * mouse traffic never notifies bound layers; the canvas mounts the stage after this
+   * component, so an effect that ran once found none. */
+  const onStagePointer = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    if (r.width === 0) return
+    const k = CANVAS_VIRTUAL_W / r.width
+    transport.setStagePointer((e.clientX - r.left) * k, (e.clientY - r.top) * k)
+  }
 
   /* ─── drag state ─── */
   const [drag, setDrag] = useState(null)
@@ -346,8 +364,12 @@ export default function CanvasArea() {
     : null
   /* drag = { mode: 'move' | 'resize-NW|N|NE|E|SE|S|SW|W',
               layerId, startX, startY, startBox: {x,y,w,h} }
+   *  | { mode: 'radius', within, layerId, corner, i, max, radii, box, from }
    *  | { mode: 'create', tool, startVX, startVY, vx, vy, vw, vh }
    *  | { mode: 'marquee', additive, startVX, startVY, vx, vy, vw, vh } */
+
+  /* a radius drag with Alt held: the dragged corner alone */
+  const [radiusAlt, setRadiusAlt] = useState(false)
 
   /* Snap guides — {h, v} positions in virtual px while a move-drag is
    * actively snapping to a target. Cleared on pointerup. */
@@ -662,6 +684,15 @@ export default function CanvasArea() {
       const dir = handleEl.getAttribute('data-handle')
       e.preventDefault()
       beginTransaction()
+      /* a corner's radius handle (KOL's RAD-*): the drag starts from the radius it has, so a press alone changes nothing */
+      if (dir.startsWith('RAD-')) {
+        const l = selectedLayer, within = homeOf(l), at = clientToVirtual(e.clientX, e.clientY)
+        const max = Math.min(l.w, l.h) / 2, radii = (Array.isArray(l.radii) ? l.radii : Array(4).fill(l.radius ?? 0)).map((r) => Math.max(0, Math.min(max, r ?? 0)))
+        const corner = dir.slice(4), i = cornerShown(l, RADIUS_CORNERS.indexOf(corner))
+        setRadiusAlt(e.altKey)
+        setDrag({ mode: 'radius', within, layerId: l.id, corner, i, max, radii, box: l, from: cornerDepth(l, corner, ...localPoint(within, at.vx, at.vy)) })
+        return
+      }
       if (dir === 'ROT') {
         /* Rotate about the layer center: remember where the pointer angle
          * started so the layer follows the drag as a relative twist. */
@@ -852,6 +883,16 @@ export default function CanvasArea() {
           if (it.children) patch.children = scaleBoolChildren(it.children, kx, ky)
           updateLayer(it.id, patch)
         }
+        return
+      }
+
+      if (drag.mode === 'radius') {
+        /* all four corners take it; with Alt held (read on every move) the dragged one alone */
+        const at = clientToVirtual(e.clientX, e.clientY)
+        const depth = cornerDepth(drag.box, drag.corner, ...localPoint(drag.within, at.vx, at.vy))
+        const r = Math.max(0, Math.min(drag.max, Math.round(drag.radii[drag.i] + depth - drag.from)))
+        setRadiusAlt(e.altKey)
+        updateLayer(drag.layerId, e.altKey ? { radii: drag.radii.map((v, j) => (j === drag.i ? r : v)) } : { radius: r, radii: null })
         return
       }
 
@@ -1291,6 +1332,22 @@ export default function CanvasArea() {
     return () => { window.removeEventListener('dragover', over); window.removeEventListener('drop', drop) }
   }, [addDroppedFile])
 
+  /* A picture or a video pasted from the clipboard (a screenshot, a copied image) lands at the stage's centre, as a
+   * dropped file does (plan 123 3.4: a paste read only text and fxr's own layers, so a picture did nothing). Never
+   * while a field has the focus. */
+  useEffect(() => {
+    const paste = (e) => {
+      if (e.target?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return
+      const file = [...(e.clipboardData?.files ?? [])].find((f) => f.type.startsWith('image/') || f.type.startsWith('video/'))
+      const r = file && stageRef.current?.getBoundingClientRect()
+      if (!r) return
+      e.preventDefault()
+      addDroppedFile(file, r.left + r.width / 2, r.top + r.height / 2)
+    }
+    document.addEventListener('paste', paste)
+    return () => document.removeEventListener('paste', paste)
+  }, [addDroppedFile])
+
   /* A press on the grey viewport AROUND the frame deselects, the same as a press on empty canvas
    * inside it (audit B1, the user's 22: the only way to clear a selection was the Layers panel).
    * The stage's own mousedown owns everything inside the frame; this catches the rest of the
@@ -1567,19 +1624,6 @@ export default function CanvasArea() {
     openLayer(findLayerDeep(layers, chain[at]), e)
   }
 
-  /* Live pen-preview path: the committed segments plus a rubber-band cubic
-   * from the last anchor (honoring its out-handle) to the cursor. */
-  const penPreviewD = useMemo(() => {
-    if (!pen || pen.nodes.length === 0) return ''
-    let d = pathD(pen.nodes, false)
-    if (pen.cursor) {
-      const last = pen.nodes[pen.nodes.length - 1]
-      const c1 = last.out ?? last
-      d += ` C ${c1.x} ${c1.y} ${pen.cursor.x} ${pen.cursor.y} ${pen.cursor.x} ${pen.cursor.y}`
-    }
-    return d
-  }, [pen])
-
   const nodeEditLayer = nodeEditId
     ? [findLayerDeep(layers, nodeEditId)].find((l) => l?.type === 'path') ?? null
     : null
@@ -1703,7 +1747,7 @@ export default function CanvasArea() {
 
       /* Single attr check — anything inside the editor shell keeps
        * selection. New rails / panels are covered automatically by being
-       * mounted inside `<EditorShell data-editor-keep-selection>`. */
+       * mounted inside `<ChassisEditor data-editor-keep-selection>`. */
       /* …and so does a floating panel (menus, dropdowns): they portal to <body>, outside the shell,
        * and a press in one deselected before its row's click — every selection verb in the menu bar
        * ran on nothing (plan 28). The menu engine's panel (`.kol-menu-panel` — the float chrome's MenuBar, its card
@@ -1897,7 +1941,7 @@ export default function CanvasArea() {
                      : [0, 1]
           const stepOf = (id) => localStep(containersOf(layers, id), axis[0] * step, axis[1] * step)
           const [sx, sy] = stepOf(layer.id)
-          nudgeEdit.patch({ x: layer.x + sx, y: layer.y + sy })
+          nudgeEdit.patch(editedPatch(findLayerDeep(savedRef.current, layer.id), { x: layer.x + sx, y: layer.y + sy }))
           /* every other selected layer moves in the same run (plan 59 4.1: only the first one did) */
           movedWith(layers, selectedIds).forEach(({ id, startBox }) => {
             if (id === layer.id || COVER_TYPES.includes(findLayerDeep(layers, id)?.type)) return
@@ -1921,6 +1965,14 @@ export default function CanvasArea() {
           e.preventDefault()
           toggleDots()
           return
+
+        case 'toggle-motion': { /* M: the selected Penrose piece's own run, on or off (plan 120 2.5); any other layer, nothing */
+          const flip = motionFlip(layer)
+          if (!flip) return
+          e.preventDefault()
+          updateLayer(layer.id, flip)
+          return
+        }
 
         case 'tool-select':  e.preventDefault(); setNodeEditId(null); setTool('select'); return
         /* A = direct-select: drop into node-edit on the selected path. */
@@ -2034,7 +2086,7 @@ export default function CanvasArea() {
     <div
       className="relative w-full h-full"
       data-view-mode={preview ? 'preview' : undefined}
-      style={{ cursor: wrapperCursor, backgroundColor: infiniteColor, ...pagePaintStyle, '--kol-cursor-rotate': CURSORS.rotate }}
+      style={{ cursor: wrapperCursor, backgroundColor: infiniteColor, ...(pagePaintStyle && paintOpacity(pagePaint) < 1 ? { isolation: 'isolate' } : pagePaintStyle), '--kol-cursor-rotate': CURSORS.rotate }}
       /* Zoom tool — click zooms in at the pointer, Alt+click zooms out.
        * Lives on the wrapper so the dark backdrop zooms too; the viewport
        * (PanZoomViewport) applies it via the kol:zoom-at event. */
@@ -2053,6 +2105,9 @@ export default function CanvasArea() {
         window.dispatchEvent(new CustomEvent('kolbox:layer-menu', { detail: { id, x: e.clientX, y: e.clientY } }))
       }}
     >
+      {/* the page's paint with an opacity of its own (plan 126 1.3): a box over the page colour and under all else, the rulers
+          too: `-z-10` inside the wrapper's own stacking context, which it makes only while this box draws */}
+      {pagePaintStyle && paintOpacity(pagePaint) < 1 && <div data-page-paint className="pointer-events-none absolute inset-0 -z-10" style={{ ...pagePaintStyle, opacity: paintOpacity(pagePaint) }} />}
       <Canvas
         aspect={aspect}
         customRatio={canvasRatio}
@@ -2060,6 +2115,7 @@ export default function CanvasArea() {
         offset={{ x: canvasX, y: canvasY }}
         showGrid={showGrid && !preview}
         showRulers={showRulers && !preview}
+        frameGuides={!preview}
         /* Ruler guides render at the viewport level (full-viewport span,
          * Figma behavior) — state stays here in compose; the shell viewport
          * gets it as props, same threading as showGrid/showRulers. */
@@ -2076,6 +2132,8 @@ export default function CanvasArea() {
           className="relative w-full h-full"
           onMouseDown={onStageMouseDown}
           onDoubleClick={onStageDoubleClick}
+          onMouseMove={onStagePointer}
+          onMouseLeave={() => transport.setStagePointer(null)}
           onPointerMove={kolboxSel ? (e) => {
             /* the layer a press would pick */
             const id = pickOf(chainAt(e.target, layers), selectedIds, layers, e.metaKey || e.ctrlKey)
@@ -2130,7 +2188,7 @@ export default function CanvasArea() {
           {kolboxSel && altHeld && !drag && tool === 'select' && hoverId && !selectedIds.includes(hoverId) && selectedIds.length > 0
             && (() => {
               const a = groupBox ?? pageBox(layers, selectedIds[0]), b = pageBox(layers, hoverId)
-              return a && b && <Gaps a={a} b={b} scale={screenScale} />
+              return a && b && <SelectionOverlay variant="distance" box={a} to={b} scale={screenScale} />
             })()}
           {kolboxSel && groupBox && (
             <InGroup within={sameHome ? homeOf(selectedPositionedLayers[0]) : []}><SelectionOverlay variant="corners" box={groupBox} scale={screenScale} showRotate={false} showHandles={sameHome} /></InGroup>
@@ -2138,11 +2196,14 @@ export default function CanvasArea() {
           {selectedPositionedLayers.map((l) => (
             /* The path being node-edited / photo being cropped / kinetic
              * layer in element-edit swaps its box chrome for the mode
-             * overlay; paths never get resize handles (edit via nodes). */
-            nodeEditId === l.id || cropId === l.id || kineticEdit?.id === l.id || softformsEdit?.id === l.id ? null : (
+             * overlay; paths never get resize handles (edit via nodes).
+             * A layer whose fill shows its handles shows only those. */
+            nodeEditId === l.id || cropId === l.id || kineticEdit?.id === l.id || softformsEdit?.id === l.id || paintEditId === l.id ? null : (
               kolboxSel ? (
                 /* R2: the one selection drawing */
-                <InGroup key={l.id} within={homeOf(l)}><SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel} /></InGroup>
+                <InGroup key={l.id} within={homeOf(l)}><SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel}
+                  radius={!isMultiSel && !l.locked && l.type === 'shape' && l.kind === 'rect' ? RADIUS_CORNERS.map((_, i) => (Array.isArray(l.radii) ? l.radii[cornerShown(l, i)] : l.radius) ?? 0) : undefined}
+                  radiusActive={drag?.mode === 'radius' && drag.layerId === l.id ? (radiusAlt ? drag.corner : 'all') : undefined} /></InGroup>
               ) : <SelectionOverlay
                 key={l.id}
                 box={l}
@@ -2154,13 +2215,13 @@ export default function CanvasArea() {
           ))}
           {/* A SELECTED BACKGROUND SHOWS AS ANY LAYER DOES (plan 95 1.1, his word): the same box, handles and size label,
               round what it fills: its frame, else the page. It always fills that, so its handles size nothing. */}
-          {kolboxSel && selectedIds.length === 1 && selectedLayer && COVER_TYPES.includes(selectedLayer.type) && (() => {
+          {kolboxSel && selectedIds.length === 1 && selectedLayer && COVER_TYPES.includes(selectedLayer.type) && paintEditId !== selectedLayer.id && (() => {
             const f = layers.find((l) => l.id === selectedLayer.frameId)
             return <SelectionOverlay variant="corners" box={f ? { x: f.x, y: f.y, w: f.w, h: f.h, rotation: f.rotation } : { x: 0, y: 0, w: CANVAS_VIRTUAL_W, h: viewH }} scale={screenScale} />
           })()}
           {/* a selected star, polygon or ellipse carries its dots (plan 59 W1.2, W1.3) */}
           {kolboxSel && !drag && selectedLayer && !isMultiSel && selectedLayer.type === 'shape' && ['star', 'polygon', 'ellipse'].includes(selectedLayer.kind)
-            && !selectedLayer.locked && nodeEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (
+            && !selectedLayer.locked && nodeEditId !== selectedLayer.id && paintEditId !== selectedLayer.id && typeof selectedLayer.x === 'number' && (
             <InGroup within={homeOf(selectedLayer)}><ShapeHandles layer={selectedLayer} scale={screenScale} toVirtual={toLocal} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} /></InGroup>
           )}
           {/* a gradient's controls while its picker is open (plan 59 W3.1; plan 60 W1: the stroke's and a row's too; KOL's ObjectControlGradient since plan 115 5.1) */}
@@ -2218,6 +2279,7 @@ export default function CanvasArea() {
               select={select}
               onExit={() => setNodeEditId(null)}
               engine={VECTOR_ENGINE}
+              onPicked={(picked) => setVectorEdit({ picked })}
             /></InGroup>
           )}
           {/* the frame's outline, corner handles and name label (28.1, 28.2): outlined on the edge band's or the label's
@@ -2230,7 +2292,7 @@ export default function CanvasArea() {
               stageRef={stageRef}
               box={f}
               origin={f.id === activeFrame?.id}
-              selected={selectedIds.length === 1 && selectedIds[0] === f.id}
+              selected={selectedIds.length === 1 && selectedIds[0] === f.id && paintEditId !== f.id}
               hover={(selectedIds.length > 1 && selectedIds.includes(f.id)) || (drag?.mode === 'move' && drag.layerId === f.id) || (kolboxSel && !drag && hoverId === f.id)}
               name={f.name}
               onRename={(n) => updateLayer(f.id, { name: typeof n === 'string' && n.trim() ? n.trim() : null })}
@@ -2244,36 +2306,11 @@ export default function CanvasArea() {
               name={canvasName}
               onRename={setCanvasName}
               onLabelHover={setLabelHover}
+              page={{ w: CANVAS_VIRTUAL_W, h: viewH }}
             />
           )}
-          {pen && (
-            <svg
-              width="100%" height="100%"
-              viewBox={`0 0 ${CANVAS_VIRTUAL_W} ${viewH}`}
-              preserveAspectRatio="none"
-              style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 'calc(var(--kol-z-overlay) + 1)' }} /* one above the edit overlays (audit E4) */
-            >
-              <path
-                d={penPreviewD}
-                fill="none"
-                stroke="var(--kol-accent-primary)"
-                strokeWidth={2}
-                vectorEffect="non-scaling-stroke"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {pen.nodes.map((n, i) => (
-                <rect
-                  key={i}
-                  x={n.x - 4} y={n.y - 4} width={8} height={8}
-                  fill={i === 0 ? 'var(--kol-accent-primary)' : 'white'}
-                  stroke="var(--kol-accent-primary)"
-                  strokeWidth={1}
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-            </svg>
-          )}
+          {/* the path being drawn: KOL's, its points 8 on the screen at any zoom (plan 123 3.3) */}
+          {pen && <PathNodeOverlay drawing={{ nodes: pen.nodes, cursor: pen.cursor }} viewW={CANVAS_VIRTUAL_W} viewH={viewH} />}
           {/* Shift on a shape draw: the dashed diagonal from the start corner to the opposite one (his shots 43, 45) */}
           {drag?.mode === 'create' && drag.liveId && drag.square && drag.vw > 0 && (() => {
             const x1 = drag.startVX, y1 = drag.startVY
@@ -2284,71 +2321,10 @@ export default function CanvasArea() {
               </svg>
             )
           })()}
-          {drag?.mode === 'create' && !drag.liveId && drag.vw > 0 && drag.vh > 0 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: drag.vx, top: drag.vy,
-                width: drag.vw, height: drag.vh,
-                outline: '1px dashed var(--kol-accent-primary)',
-                pointerEvents: 'none',
-                background: 'color-mix(in srgb, var(--kol-accent-primary) 12%, transparent)',
-              }}
-            />
-          )}
-          {drag?.mode === 'marquee' && drag.vw > 0 && drag.vh > 0 && (
-            <div
-              style={{
-                position: 'absolute',
-                left: drag.vx, top: drag.vy,
-                width: drag.vw, height: drag.vh,
-                outline: '1px solid var(--kol-accent-primary)',
-                pointerEvents: 'none',
-                background: 'color-mix(in srgb, var(--kol-accent-primary) 8%, transparent)',
-              }}
-            />
-          )}
-          {linePlacement && linePreview && (
-            <svg
-              width="100%" height="100%"
-              viewBox={`0 0 ${CANVAS_VIRTUAL_W} ${viewH}`}
-              preserveAspectRatio="none"
-              style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-            >
-              <line
-                x1={linePlacement.x1} y1={linePlacement.y1}
-                x2={linePreview.vx}   y2={linePreview.vy}
-                stroke="var(--kol-accent-primary)"
-                strokeWidth={2}
-                strokeDasharray="6 4"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <circle cx={linePlacement.x1} cy={linePlacement.y1} r="4" fill="var(--kol-accent-primary)" />
-            </svg>
-          )}
-          {snapGuides?.h != null && (
-            <div
-              style={{
-                position: 'absolute',
-                left: snapGuides.h, top: 0,
-                width: 1, height: '100%',
-                background: SNAP_GUIDE_COLOR,
-                pointerEvents: 'none',
-              }}
-            />
-          )}
-          {snapGuides?.v != null && (
-            <div
-              style={{
-                position: 'absolute',
-                left: 0, top: snapGuides.v,
-                width: '100%', height: 1,
-                background: SNAP_GUIDE_COLOR,
-                pointerEvents: 'none',
-              }}
-            />
-          )}
+          {drag?.mode === 'create' && !drag.liveId && drag.vw > 0 && drag.vh > 0 && <SelectionOverlay variant="area" dashed box={{ x: drag.vx, y: drag.vy, w: drag.vw, h: drag.vh }} scale={screenScale} />}
+          {drag?.mode === 'marquee' && drag.vw > 0 && drag.vh > 0 && <SelectionOverlay variant="area" box={{ x: drag.vx, y: drag.vy, w: drag.vw, h: drag.vh }} scale={screenScale} />}
+          {linePlacement && linePreview && <PathNodeOverlay drawing={{ nodes: [{ x: linePlacement.x1, y: linePlacement.y1 }], cursor: { x: linePreview.vx, y: linePreview.vy } }} dashed pointMark="round" viewW={CANVAS_VIRTUAL_W} viewH={viewH} />}
+          {snapGuides && <SelectionOverlay variant="snap" box={{ x: snapGuides.h, y: snapGuides.v }} scale={screenScale} />}
         </div>
       </Canvas>
     </div>

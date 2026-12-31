@@ -64,7 +64,9 @@ export const r2_attr_04_thomas            = {
   summary: '3D Thomas cyclically symmetric attractor; RK4-integrated trails projected onto the [1,1,1] perpendicular plane with slow camera precession revealing 3-fold symmetry.',
   helps: 'The 3-lobe rotation is visually interpretable as a spinning object — clean rhythmic motion for the letterform.',
   params: PARAMS,
+  skip: ['resolution'], /* a curve drawn at the layer's own size: the baked size never reaches the picture */
   cameraKeys: { yaw: 'yaw', pitch: 'pitch', dist: 'dist' }, /* VIEW (plan 51 3.4): yaw · pitch · distance as live params, so a drag turns the view (Orbit) and 3D zoom scales it */
+  is3d: true,
   init({ ctx, sdf, W, H, rng, params, clock, pointer }) {
     const maxTail = 4000
     const maxTrails = 6

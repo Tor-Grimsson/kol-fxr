@@ -2,7 +2,7 @@
 title: Repo map
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: The KOL packages with their pins, the notable dependencies, every folder of src/ counted, what is outside src/, and the proof page.
 tags:
@@ -16,12 +16,14 @@ sources:
   - package.json
   - src/App.jsx
   - src/pages/DevConstruction.jsx
+  - src/pages/DevNew.jsx
   - src/editor/kolbox.css
   - src/controls.check.mjs
   - scripts/controls.audit.mjs
   - scripts/controls.allow.json
 related:
   - "[[INDEX|overview]]"
+  - "[[03-ui-fxr-still-draws|UI fxr still draws]]"
   - "[[../../operations/05-sources/INDEX|sources]]"
 ---
 
@@ -37,12 +39,12 @@ The lookup tables are under Build notes. Every count in them is from 2026-11-29.
 
 ### Folders of `src/`
 
-`src/` holds 15 folders and 7 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx` and two stylesheets, `index.lib.css` (the engine's, imported by `core.jsx`) and `kolbox.lib.css` (Tailwind and kolbox's sheet, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
+`src/` holds 15 folders and 6 loose files (`App.jsx`, `core.jsx`, `index.jsx`, `kolbox-pages.js`, `main.jsx` and the one stylesheet, `kolbox.lib.css` (Tailwind, KOL's theme and fxr's own rules, imported by `main.jsx`), named for the old library build). File counts are all files under each folder, counted on 2026-11-29.
 
 | Folder | Files | What it holds |
 |---|---|---|
 | `src/editor/` | 360 | The frame, and the screens that have no folder of their own: the Editor, Home, Library, Media, Labs, Morph, Randomiser. The phone kit, the library and its sync, the stylesheets. Broken down below |
-| `src/loops/` | 213 | The generators that move: 148 loops in 24 families |
+| `src/loops/` | 288 | The generators that move: 234 loops in 25 families |
 | `src/generate/` | 53 | The nine generate styles and Line Swell |
 | `src/typelab/` | 44 | Type: the engine, the canvas, the Proof, the animation as a clip, the files |
 | `src/filters/` | 29 | The shader effects: Canvas 2D, Pixi and GL |
@@ -138,6 +140,8 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns wha
 
 `#/dev/construction` draws the Atlas lockup's construction with the six construction marks. It exists only under a dev server (`import.meta.env.DEV` in `src/App.jsx`) and no menu or search lists it. The old Dev page and its other views are in `_local/retired/142-dev-views/`.
 
+`#/dev/new` lists every piece that came from kol-lofi-ani: the Interface boards, Physarum, the simulations and Node graph. A press plays one on Labs' stage with its settings at the right; Up and Down step through, Space plays and pauses, and Open in Labs opens it there. Every piece is on; its switch in the list, or Enter, turns it off, and the dev server writes the ones that are off to `_local/tmp/194-crisp-sims/marks.json`. Nothing else is saved, and the page is on the dev server only.
+
 ### Code map
 
 | File | What it holds |
@@ -149,3 +153,5 @@ Taken from npm as an ordinary consumer, pinned exact, never linked. KOL owns wha
 | `scripts/controls.allow.json` | The allow list: file, a piece of the tag, the reason, the gap number for those waiting on a KOL ticket |
 | `src/App.jsx` | The proof page's mount, `PAGES`, behind `import.meta.env.DEV` |
 | `src/pages/DevConstruction.jsx` | The proof page |
+| `src/pages/DevNew.jsx` | The list of new pieces, `#/dev/new` |
+| `src/pages/DevSwaps.jsx` | Eleven parts as fxr draws them beside KOL's part, `#/dev/swaps` |

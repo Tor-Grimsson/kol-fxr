@@ -1,10 +1,9 @@
 /* FX'S RIGHT RAIL, EFFECTS (plan 110 W3): the edited effect's preset (with previous and next, Randomise and Reset) and
-   its rows; a dither's palette and bloom; then Post Process, the stack after the first effect, each with its eye, moved
-   up and down, removed, picked to edit. The tabs sit in the rail's header (FxScreen). */
-import { useRef, useState } from 'react'
-import { Button, ColorInputRow, LabeledControlSection, Menu, MenuDropdown, NavRow, Switch, Tooltip } from '@kolkrabbi/kol-component'
+   its rows; a dither's palette and bloom; then Post Process, the stack after the first effect, each with its eye, dragged
+   or moved up and down, removed, picked to edit. The tabs sit in the rail's header (FxScreen). */
+import { Button, ButtonBase, ButtonGroup, ColorInputRow, FieldPair, InputGroup, LabeledControlSection, Menu, MenuDropdown, RailAct, RailHint, StepList, Switch, Tooltip } from '@kolkrabbi/kol-component'
 import { Row, Rows } from './Rows.jsx'
-import { BLOOM_ROWS, MORE_GROUPS, PALETTES, TABS, effectLabel, effectParams, newEffect, presetsOf, rowsOf } from './settings.js'
+import { BLOOM_ROWS, MORE_GROUPS, PALETTES, TABS, effectLabel, effectParams, newEffect, presetOf, presetsOf, rowsOf, styled, tabOf } from './settings.js'
 import { filterById } from '../filters/index.js'
 import { isBinding } from '../editor/params/resolve.js'
 import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
@@ -12,18 +11,14 @@ import { PopoverSolid } from '../editor/ui/PopoverPaint.jsx'
 const icon = (name, label, onClick, rest = {}) => <Tooltip label={label}><Button iconOnly={name} aria-label={label} onClick={onClick} {...rest} /></Tooltip>
 /* + and its menu: every tab's presets, a group a tab */
 function AddEffect({ onAdd }) {
-  const at = useRef(null)
-  const [open, setOpen] = useState(false)
   /* More's rows keep the Editor menu's groups (plan 110 6.1) */
   const rowsIn = (t, list) => list.filter((x) => !x.divider).map((x) => ({ label: `${t.label}, ${x.label}`, value: `${t.value}|${x.value}` }))
   const groups = TABS.flatMap((t) => (t.value === 'more'
     ? MORE_GROUPS.map((g) => rowsIn(t, g.ids.map((id) => ({ value: id, label: filterById(id).label }))))
     : [rowsIn(t, presetsOf(t.value))]))
   return (
-    <>
-      <Tooltip label="Add an effect"><Button ref={at} iconOnly="plus" aria-label="Add an effect" aria-expanded={open} onClick={() => setOpen((o) => !o)} data-fx-add /></Tooltip>
-      <Menu anchor={at} open={open} onClose={() => setOpen(false)} groups={groups} aria-label="Add an effect" placement="bottom-end" onSelect={(r) => { setOpen(false); onAdd(...String(r.value).split('|')) }} />
-    </>
+    <Menu groups={groups} aria-label="Add an effect" align="end" onSelect={(r) => onAdd(...String(r.value).split('|'))}
+      trigger={({ open, props }) => <Button iconOnly="plus" aria-label="Add an effect" aria-expanded={open} data-fx-add {...props} />} />
   )
 }
 const PALETTE_NAMES = Object.keys(PALETTES)
@@ -48,17 +43,16 @@ function Palette({ p, set }) {
   const write = (list) => { set('palette', 'Custom'); set('colors', list) }
   return (
     <LabeledControlSection variant="rail" label="Palette" end={icon('plus', 'Add a colour', () => write([...colors, '#808080']), { 'data-fx-add-colour': true })}>
-      <span className="flex min-w-0 items-center gap-1">
+      <InputGroup size="xs" className="w-full">
+        {icon('chevron-left', 'Previous palette', () => pick(step(PALETTE_NAMES, name, -1)), { variant: 'primary' })}
         <MenuDropdown fused={false} ariaLabel="Palette" className="min-w-0 flex-1" value={p.palette === 'Custom' ? 'Custom' : name}
           options={[...PALETTE_NAMES.map((n) => ({ value: n, label: n })), ...(p.palette === 'Custom' ? [{ value: 'Custom', label: 'Custom' }] : [])]} onChange={pick} />
-        {icon('chevron-left', 'Previous palette', () => pick(step(PALETTE_NAMES, name, -1)))}
-        {icon('chevron-right', 'Next palette', () => pick(step(PALETTE_NAMES, name, 1)))}
-      </span>
+        {icon('chevron-right', 'Next palette', () => pick(step(PALETTE_NAMES, name, 1)), { variant: 'primary' })}
+      </InputGroup>
       {colors.map((c, i) => (
-        <div key={i} className="flex items-center gap-1" data-fx-colour={i}>
-          <ColorInputRow variant="joined" picker={PopoverSolid} label={`Colour ${i + 1}`} value={c} opacity={null} onChange={(x) => write(colors.map((y, j) => (j === i ? x : y)))} />
-          {colors.length > 2 && icon('minus', 'Remove the colour', () => write(colors.filter((_, j) => j !== i)))}
-        </div>
+        <FieldPair key={i} span data-fx-colour={i}
+          first={<ColorInputRow variant="joined" picker={PopoverSolid} label={`Colour ${i + 1}`} value={c} opacity={null} onChange={(x) => write(colors.map((y, j) => (j === i ? x : y)))} />}
+          trailing={colors.length > 2 && <RailAct icon="minus" label="Remove the colour" onClick={() => write(colors.filter((_, j) => j !== i))} />} />
       ))}
     </LabeledControlSection>
   )
@@ -66,54 +60,51 @@ function Palette({ p, set }) {
 
 export default function EffectsRail({ fx, sel, setSel, setEffect, setEffects }) {
   const e = fx.effects[sel] ?? fx.effects[0]
-  const set = (k, v) => setEffect(sel, (x) => ({ ...x, params: { ...x.params, [k]: typeof v === 'function' ? v(x.params[k]) : v } }))
-  const presets = presetsOf(e.tab)
+  const set = (k, v) => setEffect(sel, (x) => styled({ ...x, params: { ...x.params, [k]: typeof v === 'function' ? v(x.params[k]) : v } }))
+  /* the tab it shows under and its place in that tab's list; none where the style has no presets (settings.js) */
+  const tab = tabOf(e), preset = presetOf(e)
+  const presets = presetsOf(tab)
   const values = presets.filter((x) => !x.divider).map((x) => x.value)
-  const setPreset = (v) => setEffect(sel, (x) => ({ ...x, preset: v, params: x.tab === 'dither' ? x.params : effectParams(x.tab, v) }))
+  const setPreset = (v) => setEffect(sel, (x) => ({ ...x, tab, preset: v, params: tab === 'dither' ? x.params : effectParams(tab, v) }))
   const stack = fx.effects.slice(1)
-  const move = (i, d) => setEffects((list) => { const l = [...list], j = i + d; if (j < 1 || j >= l.length) return list; [l[i], l[j]] = [l[j], l[i]]; return l })
+  const move = (from, to) => setEffects((list) => { if (from < 1 || to < 1 || to >= list.length) return list; const l = [...list]; l.splice(to, 0, ...l.splice(from, 1)); return l })
   return (
-    <div className="flex flex-col" data-fx-effects>
+    <>
       <LabeledControlSection variant="rail" label={sel === 0 ? 'Effect' : `Post Process ${sel}`}>
-        <span className="flex min-w-0 items-center gap-1">
-          <MenuDropdown fused={false} ariaLabel="Preset" className="min-w-0 flex-1" value={e.preset} options={presets} onChange={setPreset} data-fx-preset />
-          {icon('chevron-left', 'Previous preset', () => setPreset(step(values, e.preset, -1)), { 'data-fx-prev': true })}
-          {icon('chevron-right', 'Next preset', () => setPreset(step(values, e.preset, 1)), { 'data-fx-next': true })}
-        </span>
-        <div className="flex gap-1">
-          <Button variant="secondary" className="flex-1" iconLeft="dices" onClick={() => setEffect(sel, randomised)} data-fx-randomise>Randomise</Button>
-          <Button variant="secondary" className="flex-1" onClick={() => setEffect(sel, (x) => ({ ...x, params: effectParams(x.tab, x.preset) }))} data-fx-reset-effect>Reset</Button>
-        </div>
+        {preset != null && <InputGroup size="xs" className="w-full">
+          {icon('chevron-left', 'Previous preset', () => setPreset(step(values, preset, -1)), { variant: 'primary', 'data-fx-prev': true })}
+          <MenuDropdown fused={false} ariaLabel="Preset" className="min-w-0 flex-1" value={preset} options={presets} onChange={setPreset} data-fx-preset />
+          {icon('chevron-right', 'Next preset', () => setPreset(step(values, preset, 1)), { variant: 'primary', 'data-fx-next': true })}
+        </InputGroup>}
+        <ButtonGroup columns={2}>
+          <Button variant="secondary" iconLeft="dices" onClick={() => setEffect(sel, randomised)} data-fx-randomise>Randomise</Button>
+          <Button variant="secondary" onClick={() => setEffect(sel, (x) => ({ ...x, params: effectParams(x.tab, x.preset) }))} data-fx-reset-effect>Reset</Button>
+        </ButtonGroup>
       </LabeledControlSection>
       <Rows key={`${e.id}${e.preset}`} schema={rowsOf(e)} values={e.params} set={set} />
       {e.tab === 'dither' && <Palette p={e.params} set={set} />}
       {e.tab === 'dither' && (
-        <LabeledControlSection variant="rail" label="Bloom" end={<Switch aria-label="Bloom" checked={!!e.params.bloom} onChange={(v) => set('bloom', v)} data-fx-bloom />}>
+        <LabeledControlSection variant="rail" label="Bloom" end={<Switch size="xs" aria-label="Bloom" checked={!!e.params.bloom} onChange={(v) => set('bloom', v)} data-fx-bloom />}>
           {e.params.bloom && BLOOM_ROWS.map((r) => <Row key={r.key} p={r} values={e.params} set={set} />)}
         </LabeledControlSection>
       )}
       <LabeledControlSection variant="rail" label="Post Process"
         end={<AddEffect onAdd={(tab, preset) => { setEffects((l) => [...l, newEffect(tab, preset)]); setSel(fx.effects.length) }} />}>
-        <nav className="-mx-1.5 flex flex-col">
-          <div className="flex items-center" data-fx-stack-row={0}>
-            <span className="min-w-0 flex-1"><NavRow size="xs" label={effectLabel(fx.effects[0])} selected={sel === 0} onClick={() => setSel(0)} /></span>
-            {icon(fx.effects[0].on ? 'eye-on' : 'eye-off', fx.effects[0].on ? 'Hide the effect' : 'Show the effect', () => setEffect(0, (y) => ({ ...y, on: !y.on })), { 'data-fx-eye': 0 })}
-          </div>
-          {stack.map((x, k) => {
-            const i = k + 1
-            return (
-              <div key={x.id} className="flex items-center" data-fx-stack-row={i}>
-                <span className="min-w-0 flex-1"><NavRow size="xs" label={effectLabel(x)} selected={sel === i} onClick={() => setSel(i)} /></span>
-                {icon(x.on ? 'eye-on' : 'eye-off', x.on ? 'Hide the effect' : 'Show the effect', () => setEffect(i, (y) => ({ ...y, on: !y.on })), { 'data-fx-eye': i })}
-                {icon('chevron-up', 'Move up', () => move(i, -1))}
-                {icon('chevron-down', 'Move down', () => move(i, 1))}
-                {icon('minus', 'Remove', () => { setEffects((l) => l.filter((_, j) => j !== i)); setSel(0) })}
-              </div>
-            )
-          })}
-        </nav>
-        {!stack.length && <p className="kol-ui-help text-oq-64">Effects added here run after the first, in order.</p>}
+        <StepList variant="labs" activeIndex={sel} onSelect={setSel} onMove={move}
+          items={fx.effects.map((x, i) => ({
+            id: x.id,
+            label: <ButtonBase hover={false} className="block w-full truncate text-left" aria-current={sel === i ? 'page' : undefined} data-fx-stack-row={i}>{effectLabel(x)}</ButtonBase>,
+            actions: [
+              { icon: x.on ? 'eye-on' : 'eye-off', label: x.on ? 'Hide the effect' : 'Show the effect', onClick: () => setEffect(i, (y) => ({ ...y, on: !y.on })) },
+              ...(i > 0 ? [
+                { icon: 'chevron-up', label: 'Move up', onClick: () => move(i, i - 1) },
+                { icon: 'chevron-down', label: 'Move down', onClick: () => move(i, i + 1) },
+                { icon: 'minus', label: 'Remove', onClick: () => { setEffects((l) => l.filter((_, j) => j !== i)); setSel(0) } },
+              ] : []),
+            ],
+          }))} />
+        {!stack.length && <RailHint docked>Effects added here run after the first, in order.</RailHint>}
       </LabeledControlSection>
-    </div>
+    </>
   )
 }

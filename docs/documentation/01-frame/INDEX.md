@@ -2,7 +2,7 @@
 title: Frame
 type: index
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 description: What every screen shares: the tabs, the switcher, the two rails, the dock, the menus under the wave mark, Cmd+K, the shortcuts sheet, windows, themes, and the colour and type roles.
 tags:
   - project/kol-fxr
@@ -76,7 +76,7 @@ The construction style Type, Generate and Tune draw is its own section, [[../16-
 
 ## Build notes
 
-The frame lives in `src/editor/` (its parts are fxr's own copies of the design system's) and is drawn by `src/editor/KolboxView.jsx`, mounted from `src/App.jsx`. The colour roles are defined in `src/editor/kolbox.css`.
+The frame lives in `src/editor/` (its parts are fxr's own copies of the design system's) and is drawn by `src/editor/KolboxView.jsx`, mounted from `src/App.jsx`. The colour roles, type steps and sizes are KOL's, from kol-theme.
 
 ### Where things are
 
@@ -85,7 +85,7 @@ The frame lives in `src/editor/` (its parts are fxr's own copies of the design s
 | `src/App.jsx` | the router split, redirects, the pages handed to the frame |
 | `src/editor/KolboxView.jsx` | the frame: the hash, the switcher, the screens |
 | `src/editor/nav/` | `RailSwitcher` (the switcher), `LabeledControlSection`, `Transport` |
-| `src/editor/shell/frame/` | `EditorShell`, `ToolRail`, `TimelineDock` |
+| `src/editor/shell/frame/` | `ChassisEditor`, `ToolRail`, `TimelineDock` |
 | `src/editor/ui/` | `LeftRail`, `RightRail`, `MenuMain`, `MenuZoom`, `Tip` |
 | `src/editor/search/` | the Cmd+K window and its rows |
 | `src/editor/shell/Windows.jsx`, `src/editor/shell/windows/` | the window registry and the windows |
@@ -93,4 +93,4 @@ The frame lives in `src/editor/` (its parts are fxr's own copies of the design s
 | `src/editor/app/` | `SettingsHost` (the doors), `chrome.js` (the shell's state), `RailResize`, `PhoneNav`, `GateNarrow` |
 | `src/editor/state/keymap.js` | the keymap the sheet and the search read |
 | `src/editor/lib/pressAway.js` | a press away from a field lets go of it, on every screen: mounted once in `src/main.jsx`; a document's own text (Write's source, the type lab's recipe, a slide's text) keeps its caret |
-| `src/editor/kolbox.css`, `src/editor/variant.js` | the roles, the style context |
+| `src/editor/kolbox.css`, `src/editor/variant.js` | fxr's own rules over KOL's theme, the style context |

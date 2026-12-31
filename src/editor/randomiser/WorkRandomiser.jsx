@@ -14,7 +14,7 @@ import MenuMain, { appRows } from '../ui/MenuMain.jsx'
 const TABS = [{ value: 'generate', label: 'Generate' }, { value: 'effects', label: 'Effects' }, { value: 'transport', label: 'Transport' }, { value: 'output', label: 'Output' }]
 const FRAMES = [['9:16', '3:5', '4:5', '1:1'], ['5:4', '5:3', '16:9', 'fill']].map((r) => r.map((v) => ({ value: v, label: v === 'fill' ? 'Fill' : v })))
 const LOOPS = [2, 4, 8, 16].map((s) => ({ value: String(s), label: `${s}s` }))
-const Grid = ({ children }) => <div className="grid grid-cols-2 gap-2">{children}</div>
+const Grid = ({ children }) => <ButtonGroup columns={2}>{children}</ButtonGroup>
 
 function Transport({ clock: c }) {
   const length = `${Math.round(c.loopSeconds * 100) / 100} s`
@@ -43,8 +43,8 @@ export default function WorkRandomiser({ layer, live, openEffects, onSwitchCateg
   useEffect(() => { if (live && openEffects) setFx(true) }, [live, openEffects])
   /* Hide UI: Labs' hold to look, kept on until a tap */
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-phone-look', hidden)
-    return () => document.documentElement.removeAttribute('data-phone-look')
+    document.documentElement.toggleAttribute('data-phone-bars-hidden', hidden)
+    return () => document.documentElement.removeAttribute('data-phone-bars-hidden')
   }, [hidden])
   const on = live && e
   const media = e?.kind === 'media'
@@ -110,7 +110,8 @@ export default function WorkRandomiser({ layer, live, openEffects, onSwitchCateg
         rail={on ? { ...workRail, head: <WorkHead history={false} />, tabs, tab: current, onTab: setTab, content: body } : undefined}>
         {children}
       </MobileWork>
-      <span ref={at} aria-hidden className="pointer-events-none fixed top-(--phone-top) right-4 size-0" />
+      {/* under KOL's phone top bar, by the sum its PhoneTopBar writes; fxr's `--phone-top` is in `_local/retired/218-plan-126-scan-swaps/phone.css` */}
+      <span ref={at} aria-hidden className="pointer-events-none fixed top-[calc(var(--kol-safe-top)+var(--kol-phone-top))] right-4 size-0" />
       <MenuMain anchor={at} open={menu} onClose={() => setMenu(false)} app={appRows({ mode: 'randomiser' })} />
       {on && <ModalRollScopes open={scopesOpen} onClose={() => setScopesOpen(false)} {...e.rollScopes} />}
       {on && cats && (

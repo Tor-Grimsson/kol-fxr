@@ -1,5 +1,5 @@
 /**
- * GL loop host — the ONLY module that imports the three.js engines. Loaded
+ * GL loop host — the ONLY module that imports the GL engines (three.js, and Physarum's raw WebGL2). Loaded
  * lazily (dynamic import) by the loop layer renderer the first time an
  * engine loop mounts, so three stays out of the base bundle.
  *
@@ -18,9 +18,11 @@ import FormsEngine from './FormsEngine.js'
 import EnvironmentEngine from './EnvironmentEngine.js'
 import RibbonEngine from './RibbonEngine.js'
 import GradientEngine from './GradientEngine.js'
+import { PhysarumEngine } from './PhysarumEngine.js'
 import { PALETTES as MESH_PALETTES, shiftHue } from './meshPalettes.js'
 import { mulberry32 } from './rng.js'
 import { DEFAULT_KEYFRAMES } from './primitiveKeyframes.js'
+import { shapeGeom, shapeLive } from './primitiveShapes.js'
 import { layerCycles, layerPhase } from './phase.js'
 import { resolveTheme, DEFAULT_THEME } from '../../editor/lib/themes.js'
 import { transport } from '../../editor/params/transport.js'
@@ -101,6 +103,8 @@ function buildEngine(def, canvas) {
       return new RibbonEngine(canvas)
     case 'mesh':
       return new GradientEngine(canvas)
+    case 'physarum':
+      return new PhysarumEngine(canvas)
     default:
       throw new Error(`unknown gl engine "${def.engine}"`)
   }
@@ -147,8 +151,8 @@ function applyEngineParams(def, engine, params) {
       DUR.set(engine, params.duration ?? 8)
       /* Geometry knobs (schema pWinds/qWinds → engine p/q) rebuild the mesh —
        * only pass them when the signature actually moves. */
-      const geom = { tube: params.tube ?? 0.32, p: params.pWinds ?? 2, q: params.qWinds ?? 3, detail: params.detail ?? 0 }
-      const sig = `${geom.tube}|${geom.p}|${geom.q}|${geom.detail}`
+      const geom = shapeGeom(params)
+      const sig = Object.values(geom).join('|')
       const geomDirty = GEOM.get(engine) !== sig
       if (geomDirty) GEOM.set(engine, sig)
       engine.update({
@@ -166,10 +170,12 @@ function applyEngineParams(def, engine, params) {
           wireframe: params.wireframe, strokeWidth: params.strokeWidth,
           materialType: params.materialType, environment: params.environment,
           roughness: params.roughness, metalness: params.metalness,
-          color: params.sceneColor, flatShading: !!params.flatShading, rounding: params.rounding,
+          color: params.sceneColor, colorPaint: params.sceneColorPaint, stripePaint: params.stripeColorPaint, flatShading: !!params.flatShading, rounding: params.rounding,
           showAxis: !!params.showAxis, axisLength: params.axisLength, axisOpacity: params.axisOpacity,
           /* plan 26 § 15 — the Model's file and the Lighting section */
           meshSrc: params.primitive === 'mesh' ? params.meshSrc : null, meshType: params.meshType,
+          /* plan 120 1.3: what the striped and the linked shapes read each frame */
+          shape: shapeLive(params),
           light: {
             key: params.lightKey, keyAngle: params.lightAngle, keyElevation: params.lightElevation,
             fill: params.lightFill, rim: params.lightRim, ambient: params.lightAmbient, orbit: params.lightOrbit,
@@ -192,7 +198,7 @@ function applyEngineParams(def, engine, params) {
           samples: params.samples, cycles: params.cycles, amp: params.amp,
           pointSize: params.pointSize, turns: params.turns, radius: params.radius,
           height: params.height, spin: params.spin, spinSpeed: params.spinSpeed,
-          fov: params.fov, color: params.formColor, accent: params.accent,
+          fov: params.fov, color: params.formColor, accent: params.accent, colorPaint: params.formColorPaint, accentPaint: params.accentPaint,
         },
       })
       return
@@ -203,7 +209,7 @@ function applyEngineParams(def, engine, params) {
           ...HOST_CLOCK, duration: 8,
           samples: params.samples, cycles: params.cycles, amp: params.amp,
           spin: params.spin, spinSpeed: params.spinSpeed, fov: params.fov,
-          color: params.formColor, accent: params.accent,
+          color: params.formColor, accent: params.accent, colorPaint: params.formColorPaint, accentPaint: params.accentPaint,
         },
       })
       return
@@ -220,7 +226,7 @@ function applyEngineParams(def, engine, params) {
         globals: {
           ...HOST_CLOCK, duration: params.duration ?? 12,
           flow: params.flow, cameraOrbit: params.cameraOrbit, orbitSpeed: params.orbitSpeed,
-          fov: params.fov, materialType: params.materialType, color: params.ribbonColor,
+          fov: params.fov, materialType: params.materialType, color: params.ribbonColor, colorPaint: params.ribbonColorPaint,
           roughness: params.roughness, metalness: params.metalness, ior: params.ior,
           dispersion: params.dispersion,
           wireframe: !!params.wireframe, strokeWidth: params.wireStroke ?? 2.5,
@@ -229,7 +235,7 @@ function applyEngineParams(def, engine, params) {
       })
       /* update() ignores globals.background — the clear colour has its own
        * setter (applyParams' bgToggle clear-alpha pass runs after this). */
-      if (params.background != null) engine.setBackground(params.background)
+      if (params.background != null) engine.setBackground(params.background, params.bgOn === false ? null : params.backgroundPaint)
       return
     case 'mesh': {
       /* Single = one tile from the layer's seed; grid = the labs browse view,
@@ -256,7 +262,7 @@ function applyEngineParams(def, engine, params) {
       return
     }
     default:
-      /* Drift / Iridescent / SoftForms read known keys off the flat object;
+      /* Drift / Iridescent / SoftForms / Physarum read known keys off the flat object;
        * extra layer keys are ignored (same trick as the 2d loops). */
       engine.setParams(params)
   }

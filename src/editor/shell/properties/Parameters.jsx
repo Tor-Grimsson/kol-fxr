@@ -11,7 +11,7 @@ import KineticBody from '../../labs/Kinetic.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import { ParamList } from '../../labs/Params.jsx'
 import PatternSurface from './Pattern.jsx'
-import { Button, MenuDropdown, FieldPair, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, FieldPair, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, Output, RailHint, TabsRow } from '@kolkrabbi/kol-component'
 
 /* The selected layer's Parameters (the real ParametersPanel, round 3, 2.1) and the type's own inspector panes (the real
    LayerInspector's Image, Path, Parameters and Group). For the layers that keep tabs (paramTabs) the rail's tabs are the
@@ -74,7 +74,8 @@ export function TypePanes({ layer, edit, onParams }) {
       )}
       {layer.type === 'group' && (
         <LabeledControlSection variant="editor" label="Group">
-          <LabeledControl horizontal label="Children"><span className="font-mono text-value text-surface-on-primary">{kids} layer{kids === 1 ? '' : 's'}</span></LabeledControl>
+          {/* KOL's read-out row; fxr's mono value is in `_local/retired/218-plan-126-scan-swaps/Parameters.jsx` */}
+          <LabeledControl readout label="Children">{kids} layer{kids === 1 ? '' : 's'}</LabeledControl>
           <Button className="w-full" onClick={() => ungroupLayer(layer.id)}>Ungroup</Button>
         </LabeledControlSection>
       )}
@@ -95,9 +96,11 @@ function ImageSource({ layer, patch }) {
   return (
     <LabeledControlSection variant="editor" label="Image">
       <input ref={fileRef} type="file" accept="image/*" onChange={onPick} className="hidden" />
-      {layer.src && (layer.srcType === 'video'
-        ? <video src={layer.src} muted preload="metadata" aria-label="Video preview" className="aspect-video w-full rounded-well" style={{ objectFit: layer.fit ?? 'cover' }} />
-        : <div aria-label="Image preview" className="aspect-video w-full rounded-well bg-center bg-no-repeat" style={{ backgroundImage: `url("${layer.src}")`, backgroundSize: layer.fit ?? 'cover' }} />)}
+      {layer.src && (
+        <Output aspect="16 / 9" ground="none" fit={layer.fit === 'contain' ? 'contain' : 'cover'} src={layer.srcType === 'video' ? undefined : layer.src} alt="Image preview">
+          {layer.srcType === 'video' ? <video src={layer.src} muted preload="metadata" aria-label="Video preview" className="size-full" style={{ objectFit: layer.fit ?? 'cover' }} /> : undefined}
+        </Output>
+      )}
       <div className="flex items-center gap-2">
         <Button iconLeft="upload" className="min-w-0 flex-1" onClick={() => fileRef.current?.click()}>{layer.src ? 'Replace' : 'Upload image'}</Button>
         {/* the media picker (round 3, 3.1), the pick into this photo's source */}
@@ -210,7 +213,7 @@ function PatternActions({ layer, fill }) {
 const AXIS_CURVE_OPTIONS = CURVE_OPTIONS.map((o) => (o.value === 'custom' ? { ...o, label: 'Custom' } : o))
 export function MorphSettings({ layer, setProp }) {
   const family = layerFamily(layer)
-  if (!isOutlineFamily(family)) return <p className="text-help text-oq-64">Morph needs an outline font — switch the Family to Inter or Malromur.</p>
+  if (!isOutlineFamily(family)) return <RailHint docked>Morph needs an outline font — switch the Family to Inter or Malromur.</RailHint>
   const mode = layer.axisMode ?? 'morph'
   const range = weightRange(family)
   const blend = TEXT_SCHEMA.find((p) => p.key === 'axisBlend')
@@ -218,7 +221,7 @@ export function MorphSettings({ layer, setProp }) {
     const d = key === 'curveCp1' ? 0.33 : 0.66
     return (
       <LabeledControl horizontal key={label} label={label}>
-        <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d} onChange={(v) => setProp(key, { ...(layer[key] ?? { x: d, y: d }), [axis]: v })}><ControlSlider /></ControlGroup>
+        <ControlGroup variant="joined" className="min-w-0 flex-1" aria-label={label} min={0} max={1} step={0.01} value={layer[key]?.[axis] ?? d} onChange={(v) => setProp(key, { ...(layer[key] ?? { x: d, y: d }), [axis]: v })}><ControlSlider /></ControlGroup>
       </LabeledControl>
     )
   }
@@ -229,7 +232,7 @@ export function MorphSettings({ layer, setProp }) {
       </LabeledControl>
       {(mode === 'morph' || mode === 'fade') && (
         <LabeledControl horizontal label="Weight B">
-          <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))}><ControlSlider /></ControlGroup>
+          <ControlGroup variant="joined" className="min-w-0 flex-1" aria-label="Weight B" min={range.min} max={range.max} step={1} value={layerWeight(layer, 'weight2')} onChange={(v) => setProp('weight2', Math.round(v))}><ControlSlider /></ControlGroup>
         </LabeledControl>
       )}
       {mode === 'morph' && (
@@ -240,8 +243,8 @@ export function MorphSettings({ layer, setProp }) {
       {mode === 'morph' && (layer.axisCurve ?? 'flat') === 'custom' && [cp('P1 X', 'curveCp1', 'x'), cp('P1 Y', 'curveCp1', 'y'), cp('P2 X', 'curveCp2', 'x'), cp('P2 Y', 'curveCp2', 'y')]}
       <LabeledControl horizontal label={mode === 'random' ? 'Seed' : 'Blend'}>
         {isBinding(layer.axisBlend)
-          ? <span className="text-help text-oq-64 italic">animated</span>
-          : <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)}><ControlSlider /></ControlGroup>}
+          ? <span className="kol-ui-help text-oq-64 italic">animated</span>
+          : <ControlGroup variant="joined" className="min-w-0 flex-1" aria-label={mode === 'random' ? 'Seed' : 'Blend'} min={blend.min} max={blend.max} step={blend.step} value={typeof layer.axisBlend === 'number' ? layer.axisBlend : blend.default} onChange={(v) => setProp('axisBlend', v)}><ControlSlider /></ControlGroup>}
       </LabeledControl>
     </>
   )

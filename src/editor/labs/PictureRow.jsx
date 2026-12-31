@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, ButtonGroup, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControlSection, Output } from '@kolkrabbi/kol-component'
 import { proxied, stillToDataUrl, useComposeState, useLayerEdit } from './engine.js'
 import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
 import { ParamList } from './Params.jsx'
@@ -35,21 +35,22 @@ export function PictureButtons({ onPick, children }) {
   const library = () => pickMedia({ place: false }).then((p) => { if (p) take({ src: proxied(p.url), srcType: p.kind === 'video' ? 'video' : 'image', fit: 'fill' }) })
   return (
     <ButtonGroup wrap>
-      <Button variant="secondary" className="flex-1" onClick={upload}>Upload</Button>
-      <Button variant="secondary" className="flex-1" onClick={library}>Library</Button>
+      <Button className="flex-1" onClick={upload}>Upload</Button>
+      <Button className="flex-1" onClick={library}>Library</Button>
       {children}
     </ButtonGroup>
   )
 }
 
-export function PictureThumb({ pic, className = 'h-28 w-full' }) {
+export function PictureThumb({ pic }) {
   const [bad, setBad] = useState(false)
   useEffect(() => setBad(false), [pic.src])
-  const cls = `block rounded-control bg-ui-field object-contain ${className}`
-  if (bad) return <div className={cls} />
-  return pic.srcType === 'video'
-    ? <video src={pic.src} muted playsInline preload="auto" className={cls} onError={() => setBad(true)} data-picture-thumb />
-    : <img src={pic.src} alt="" className={cls} onError={() => setBad(true)} data-picture-thumb />
+  const own = { src: pic.src, className: 'size-full object-contain', onError: () => setBad(true), 'data-picture-thumb': true }
+  return (
+    <Output aspect="16 / 9" ground="field">
+      {!bad && (pic.srcType === 'video' ? <video {...own} muted playsInline preload="auto" /> : <img {...own} alt="" />)}
+    </Output>
+  )
 }
 
 export default function PictureRow({ layer }) {

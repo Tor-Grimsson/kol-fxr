@@ -69,7 +69,7 @@ Nothing here syncs to the account except the library itself, `kol.editor.library
 | `fxr.play.last` | localStorage | The play button's last used row, `present` or `preview`: the ticked one, which play runs (plan 91 9.1) | live |
 | `kol.fxr.library-session` | localStorage | The account session: `{ base, token, expiresAt, user }`, never the password | live |
 | `kolbox.export.folder.v1` | localStorage | The folder the Mac app writes renders to, as a path; read and written only in the app, where Choose… sets it ([[../../operations/06-the-mac-app/INDEX\|the Mac app]]) | live |
-| `kolbox.places.v1` | localStorage | Folders, the folder of each file, what each file keeps, Trash and stars | live |
+| `kolbox.places.v1` | localStorage | Folders (each may name its `parent` folder), the folder of each file, what each file keeps, Trash and stars | live |
 | `kol.editor.library.shipped.v2` | localStorage | This device's renames and removals of shipped files: `{ removed, names }` | live |
 | `kol.editor.library.shipped.v1` | localStorage | A flag from a build that wrote shipped files into the library; read once, the files dropped, then removed | legacy |
 | `kol.editor.library.samples.v1` | localStorage | The time Home's examples were seeded; stops a second seeding | live |

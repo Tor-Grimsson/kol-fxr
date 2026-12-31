@@ -1,0 +1,10 @@
+// plan 119 3.3: builds screens on one page, each in its own section, reads them back and takes their pictures. Arguments: jobs [[screen, section name, old section id or null]], page, lib, plans, code, AF, keep.
+await figma.setCurrentPageAsync(page); const done = {}
+for (const [s, title, sid] of jobs) try { let sec = sid && await figma.getNodeByIdAsync(sid); if (!sec) { const right = Math.max(0, ...page.children.map((c) => c.x + c.width)); sec = figma.createSection(); page.appendChild(sec); sec.name = title; sec.x = Math.ceil(right + 200); sec.y = 0; sec.resizeWithoutConstraints(1600, 1060); const fv = await figma.variables.getVariableByIdAsync('VariableID:b34f8cdfb51223c8bbee7a9ff7b57297436f40dc/15:16').catch(() => null); const p = { type: 'SOLID', color: { r: 1, g: 1, b: 1 }, opacity: 0.1 }; sec.fills = [fv ? { ...figma.variables.setBoundVariableForPaint(p, 'color', fv), opacity: 0.1 } : p] } else for (const c of [...sec.children]) c.remove()
+  const r = await (new AF('figma', 'plan', 'lib', 'pics', 'parent', 'x', 'y', code.build))(figma, plans[s], lib, plans[s].pics ?? {}, sec, 80, 80); done[s] = { sec: sec.id, ...r } } catch (e) { done[s] = { fail: String(e?.message ?? e) } }
+/* the pictures and the rows leave as fills of one frame on the trash page, each a PNG with a text chunk */
+let shots = ''; for (const [s] of jobs) if (done[s].id) shots += s + ' ' + figma.base64Encode(await (await figma.getNodeByIdAsync(done[s].id)).exportAsync({ format: 'PNG' })) + '\n'
+const read = await (new AF('figma', 'ids', 'keep', 'shots', code.read))(figma, jobs.filter(([s]) => done[s].id).map(([s]) => [s, done[s].id]), keep, shots)
+const car = await figma.getNodeByIdAsync('432:9332'), out = car.parent; if (!keep) for (const c of [...out.children]) if (c.id !== car.id) c.remove()
+if (read.shots) { const q = figma.createRectangle(); out.appendChild(q); q.resize(16, 16); q.x = 20 * out.children.length; q.name = jobs.map((j) => j[0]).join(' '); q.fills = [{ type: 'IMAGE', scaleMode: 'FILL', imageHash: read.shots }] }
+return { done, read }

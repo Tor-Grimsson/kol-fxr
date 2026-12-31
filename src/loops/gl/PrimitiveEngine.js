@@ -9,6 +9,8 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { PRESETS, DURATION } from './primitivePresets.js'
 import { sampleKeyframes } from './primitiveKeyframes.js'
 import { layout } from './primitiveComposition.js'
+import { primitiveIdOf, modelUrlOf, linkCounts, fillLink, linkIndex, linkRollStep, dehnCounts, fillDehn, dehnIndex, dehnPhase, dehnTwistAt } from './primitiveShapes.js'
+import { fitPaint, paintShader, paintUniforms, setPaint, takesPaint } from './paint3d.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
 import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
@@ -20,6 +22,8 @@ import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/
  * feed the scrubber (scrubbing works while paused — the loop always renders).
  *
  * - Geometry is procedural (built per primitive + params; rebuilt on change).
+ * - Torus link and Dehn twist are built from primitiveShapes.js (plan 120 1.3). Stripes are painted by the material
+ *   from a `stripe` attribute, so a striped surface keeps its smooth normals and its one shared material.
  * - Material type is swappable; colour/roughness/metalness/flat apply where the
  *   type supports them. Environment = a procedural RoomEnvironment IBL (no asset).
  * - Wireframe is a real fat-line overlay (worldUnits) — WebGL gl.lineWidth is
@@ -73,14 +77,23 @@ export default class PrimitiveEngine {
     this.metalness = 0.18
     this.flat = false
     this.matType = 'standard'
+    /* STRIPES (plan 120 1.3), shared by every material this engine makes. uStripeOn: 0 none, 1 bands, 2 a level.
+       Bands: the phase is dot(stripe, K) in stripe pairs, and two phases can be blended (the Dehn twist's collar). */
+    this.stripeU = {
+      uStripeOn: { value: 0 }, uStripeColor: { value: new THREE.Color('#8b8fd6') },
+      uStripeA: { value: new THREE.Vector3() }, uStripeB: { value: new THREE.Vector3() }, uStripeMix: { value: 0 },
+    }
+    this.shape = {}
+    this.paintU = paintUniforms() /* the gradients on its two colours (plan 121 1.4) */
     this.material = this.makeMaterial('standard')
-    this.lineMat = new LineMaterial({ color: 0xb9c2d0, linewidth: 3 * STROKE_TO_WORLD, worldUnits: true })
+    this.lineMat = takesPaint(new LineMaterial({ color: 0xb9c2d0, linewidth: 3 * STROKE_TO_WORLD, worldUnits: true }), this.paintU, true)
 
     // Geometry (procedural; one shared instance for all items).
     this.primId = 'box'
-    this.params = { tube: 0.32, p: 2, q: 3, detail: 0 }
+    this.params = { tube: 0.32, p: 2, q: 3, detail: 0, knotTube: 0.26, linkP: 3, linkQ: 6, linkWidth: 0.55, linkTube: 0.46, dehnTube: 0.6, collar: 0.45 }
     this.rounding = 0.22
     this.activeGeom = this.buildGeometry(this.primId)
+    fitPaint(this.paintU, this.activeGeom)
     this.wireGeom = new WireframeGeometry2(this.activeGeom)
 
     // Item pool (shared geom/material/wireGeom/lineMat).
@@ -124,7 +137,26 @@ export default class PrimitiveEngine {
       }
       case 'sphere': return new THREE.SphereGeometry(1, 64, 48)
       case 'torus': return new THREE.TorusGeometry(0.78, p.tube ?? 0.32, 48, 96)
-      case 'torusKnot': return new THREE.TorusKnotGeometry(0.7, 0.26, 160, 32, p.p ?? 2, p.q ?? 3)
+      case 'torusKnot': {
+        const g = new THREE.TorusKnotGeometry(0.7, p.knotTube ?? 0.26, 320, 32, p.p ?? 2, p.q ?? 3)
+        /* the rope's stripes run along it: uv.x is the place along the tube */
+        const uv = g.getAttribute('uv'), stripe = new Float32Array(uv.count * 3)
+        for (let i = 0; i < uv.count; i++) stripe[i * 3] = uv.getX(i)
+        g.setAttribute('stripe', new THREE.BufferAttribute(stripe, 3))
+        return g
+      }
+      case 'torusLink': {
+        const c = linkCounts(p.linkP, p.linkQ)
+        const pos = new Float32Array(c.verts * 3), nor = new Float32Array(c.verts * 3), stripe = new Float32Array(c.verts * 3)
+        fillLink(pos, nor, stripe, this.linkOpts(), this.linkShift ?? 0)
+        return this.shapeGeometry(pos, nor, stripe, linkIndex(c))
+      }
+      case 'dehnTwist': {
+        const n = dehnCounts().verts
+        const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), stripe = new Float32Array(n * 3)
+        fillDehn(pos, nor, stripe, { tube: p.dehnTube, collar: p.collar })
+        return this.shapeGeometry(pos, nor, stripe, dehnIndex())
+      }
       case 'cone': return new THREE.ConeGeometry(0.95, 1.7, 64)
       case 'cylinder': return new THREE.CylinderGeometry(0.8, 0.8, 1.6, 64)
       case 'icosahedron': return new THREE.IcosahedronGeometry(1.1, p.detail ?? 0)
@@ -136,10 +168,89 @@ export default class PrimitiveEngine {
     }
   }
 
+  linkOpts() {
+    const p = this.params
+    return { p: p.linkP, q: p.linkQ, width: p.linkWidth, tube: p.linkTube }
+  }
+
+  shapeGeometry(pos, nor, stripe, index) {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
+    g.setAttribute('stripe', new THREE.BufferAttribute(stripe, 3))
+    g.setIndex(new THREE.BufferAttribute(index, 1))
+    return g
+  }
+
+  /* What moves on a shape at the loop's place u (plan 120 1.3): the stripes' uniforms, and the link's roll, which
+     moves the ribbons themselves. Whole steps and whole swings a loop, so the loop is seamless. */
+  placeShape(u) {
+    const U = this.stripeU, s = this.shape, on = this.matType !== 'normal'
+    if (s.stripeColor) U.uStripeColor.value.set(s.stripeColor)
+    U.uStripeOn.value = 0
+    U.uStripeMix.value = 0
+    if (this.primId === 'torusKnot' && on && (s.ropeStripes ?? 0) > 0) {
+      U.uStripeOn.value = 1
+      U.uStripeA.value.set(Math.round(s.ropeStripes / 2), 0, 0)
+    } else if (this.primId === 'dehnTwist' && on) {
+      const ph = dehnPhase(dehnTwistAt(u, s.twist ?? 2, s.twistSwing ?? 1), s.stripes ?? 14)
+      U.uStripeOn.value = 1
+      U.uStripeA.value.fromArray(ph.a)
+      U.uStripeB.value.fromArray(ph.b)
+      U.uStripeMix.value = ph.mix
+    } else if (this.primId === 'torusLink') {
+      if (on) U.uStripeOn.value = 2
+      const shift = u * Math.round(s.linkRoll ?? 1) * linkRollStep(this.params.linkP, this.params.linkQ)
+      if (shift !== this.linkShift) {
+        this.linkShift = shift
+        const g = this.activeGeom, pos = g.getAttribute('position'), nor = g.getAttribute('normal')
+        fillLink(pos.array, nor.array, null, this.linkOpts(), shift)
+        pos.needsUpdate = true; nor.needsUpdate = true
+        /* the wire is its own geometry, so a rolling link in wireframe is rebuilt with it */
+        if (this.items[0]?.wire.visible) {
+          const old = this.wireGeom
+          this.wireGeom = new WireframeGeometry2(g)
+          for (const it of this.items) it.wire.geometry = this.wireGeom
+          old.dispose()
+        }
+      }
+    }
+  }
+
+  /* every material but Normal (which has no colour of its own) paints the stripes over its colour */
+  stripe(mat) {
+    mat.onBeforeCompile = (shader) => {
+      paintShader(shader, this.paintU)
+      Object.assign(shader.uniforms, this.stripeU)
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec3 stripe;\nvarying vec3 vStripe;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvStripe = stripe;')
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', `#include <common>
+varying vec3 vStripe;
+uniform float uStripeOn;
+uniform vec3 uStripeColor;
+uniform vec3 uStripeA;
+uniform vec3 uStripeB;
+uniform float uStripeMix;
+float kolBand(float x) {
+  float w = clamp(fwidth(x), 0.0, 0.25);
+  return smoothstep(0.25 - w, 0.25 + w, abs(fract(x) - 0.5));
+}`)
+        .replace('if (uPaintOn > 0.5) diffuseColor.rgb = texture2D(uPaintMap, vPaint).rgb;', (line) => `${line}
+vec3 stripeInk = uPaint2On > 0.5 ? texture2D(uPaint2Map, vPaint).rgb : uStripeColor;
+if (uStripeOn > 1.5) diffuseColor.rgb = mix(diffuseColor.rgb, stripeInk, clamp(vStripe.x, 0.0, 1.0));
+else if (uStripeOn > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, stripeInk, mix(kolBand(dot(vStripe, uStripeA)), kolBand(dot(vStripe, uStripeB)), uStripeMix));`)
+    }
+    mat.customProgramCacheKey = () => 'kol-stripe'
+    return mat
+  }
+
   rebuildGeometry() {
     const oldGeom = this.activeGeom
     const oldWire = this.wireGeom
     this.activeGeom = this.buildGeometry(this.primId)
+    fitPaint(this.paintU, this.activeGeom)
     this.wireGeom = new WireframeGeometry2(this.activeGeom)
     for (const it of this.items) {
       it.mesh.geometry = this.activeGeom
@@ -215,12 +326,12 @@ export default class PrimitiveEngine {
     const color = new THREE.Color(this.color)
     switch (type) {
       case 'normal': return new THREE.MeshNormalMaterial({ flatShading: this.flat })
-      case 'phong': return new THREE.MeshPhongMaterial({ color, flatShading: this.flat, shininess: 60 })
-      case 'toon': return new THREE.MeshToonMaterial({ color })
-      case 'glass': return new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: this.roughness, transmission: 1, thickness: 0.6, ior: 1.4, flatShading: this.flat })
+      case 'phong': return this.stripe(new THREE.MeshPhongMaterial({ color, flatShading: this.flat, shininess: 60 }))
+      case 'toon': return this.stripe(new THREE.MeshToonMaterial({ color }))
+      case 'glass': return this.stripe(new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: this.roughness, transmission: 1, thickness: 0.6, ior: 1.4, flatShading: this.flat }))
       // chromatic dispersion (three r0.166+): light splits into rainbow through the IOR — the joe_ryba "Puddle" glass.
-      case 'dispersion': return new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: this.roughness, transmission: 1, thickness: 0.8, ior: 1.5, dispersion: 6, flatShading: this.flat })
-      default: return new THREE.MeshStandardMaterial({ color, roughness: this.roughness, metalness: this.metalness, flatShading: this.flat })
+      case 'dispersion': return this.stripe(new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: this.roughness, transmission: 1, thickness: 0.8, ior: 1.5, dispersion: 6, flatShading: this.flat }))
+      default: return this.stripe(new THREE.MeshStandardMaterial({ color, roughness: this.roughness, metalness: this.metalness, flatShading: this.flat }))
     }
   }
 
@@ -267,12 +378,19 @@ export default class PrimitiveEngine {
 
   update({ globals, primitive, params } = {}) {
     let geomDirty = false
-    if (primitive && primitive !== this.primId) { this.primId = primitive; geomDirty = true }
+    /* a bucket model is the value `mesh:<url>` (primitiveShapes.js): the mesh geometry, with its own file */
+    if (primitive) {
+      this.modelUrl = modelUrlOf(primitive)
+      const id = primitiveIdOf(primitive)
+      if (id !== this.primId) { this.primId = id; geomDirty = true }
+    }
     if (params) { this.params = { ...this.params, ...params }; geomDirty = true }
 
     if (globals) {
       this.globals = globals
-      if (this.primId === 'mesh' || globals.meshSrc) this.setMeshSrc(globals.meshSrc ?? null, globals.meshType ?? null)
+      if (this.modelUrl) this.setMeshSrc(this.modelUrl, null)
+      else if (this.primId === 'mesh' || globals.meshSrc) this.setMeshSrc(globals.meshSrc ?? null, globals.meshType ?? null)
+      this.shape = globals.shape ?? this.shape
       // Lighting.
       this.light = globals.light ?? this.light
       if (this.light) {
@@ -285,6 +403,8 @@ export default class PrimitiveEngine {
       }
       // Material.
       this.color = globals.color || this.color
+      setPaint(this.paintU, false, globals.colorPaint, this.color)
+      setPaint(this.paintU, true, globals.stripePaint, this.shape.stripeColor ?? '#8b8fd6')
       this.roughness = globals.roughness ?? this.roughness
       this.metalness = globals.metalness ?? this.metalness
       this.flat = !!globals.flatShading
@@ -316,7 +436,7 @@ export default class PrimitiveEngine {
       this.axes.material.opacity = globals.axisOpacity ?? 0.7
     }
 
-    if (geomDirty) this.rebuildGeometry()
+    if (geomDirty) { this.linkShift = undefined; this.rebuildGeometry() }
   }
 
   resize(w, h) {
@@ -391,6 +511,7 @@ export default class PrimitiveEngine {
     if (this.onProgress) this.onProgress({ t, dur: this.dur })
     const u = this.dur > 0 ? t / this.dur : 0
     this.placeLights(u)
+    this.placeShape(u)
 
     const g = rawG  /* expression params stripped in the editor port */
 

@@ -10,6 +10,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { buildRibbonGeometry } from './ribbonGeometry.js'
 import { FilterShader } from './filterPass.js'
+import { backdrop, fitPaint, paintUniforms, setPaint, takesPaint } from './paint3d.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
 import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
@@ -66,16 +67,18 @@ export default class RibbonEngine {
     this.scene.add(this.group)
 
     this.matType = 'glass'
+    this.paintU = paintUniforms() /* the gradient on its colour (plan 121 1.4) */
     this.color = '#cfe0ff'
     this.roughness = 0.06
     this.metalness = 1
     this.ior = 1.55
     this.dispersion = 10
     this.material = this.makeMaterial('glass')
-    this.lineMat = new LineMaterial({ color: 0x9fb2d6, linewidth: 2.5 * STROKE_TO_WORLD, worldUnits: true })
+    this.lineMat = takesPaint(new LineMaterial({ color: 0x9fb2d6, linewidth: 2.5 * STROKE_TO_WORLD, worldUnits: true }), this.paintU, true)
 
     this.geomParams = { seed: 3, loops: 3, height: 2.2, gap: 0.92, depth: 0.35, curl: 1, width: 0.5, ribbonThickness: 0.12, corner: 0.045 }
     this.geom = buildRibbonGeometry(this.geomParams)
+    fitPaint(this.paintU, this.geom)
     this.wireGeom = new WireframeGeometry2(this.geom)
     this.mesh = new THREE.Mesh(this.geom, this.material)
     this.wire = new Wireframe(this.wireGeom, this.lineMat)
@@ -112,17 +115,17 @@ export default class RibbonEngine {
     if (type === 'chrome') {
       // Liquid chrome — mirror-smooth physical metal with clearcoat for that
       // wet-highlight specular on top of the IBL reflection.
-      return new THREE.MeshPhysicalMaterial({
+      return takesPaint(new THREE.MeshPhysicalMaterial({
         color, metalness: 1, roughness: this.roughness,
         clearcoat: 1.0, clearcoatRoughness: 0.04, envMapIntensity: 2.2,
-      })
+      }), this.paintU)
     }
     // glass — transmission + high dispersion = rainbow IOR edge fringing.
-    return new THREE.MeshPhysicalMaterial({
+    return takesPaint(new THREE.MeshPhysicalMaterial({
       color, metalness: 0, roughness: this.roughness,
       transmission: 1, thickness: 1.4, ior: this.ior, dispersion: this.dispersion,
       envMapIntensity: 1.8, clearcoat: 0.5, clearcoatRoughness: 0.06,
-    })
+    }), this.paintU)
   }
 
   setMaterialType(type) {
@@ -147,6 +150,7 @@ export default class RibbonEngine {
     const old = this.geom
     const oldWire = this.wireGeom
     this.geom = buildRibbonGeometry(this.geomParams)
+    fitPaint(this.paintU, this.geom)
     this.wireGeom = new WireframeGeometry2(this.geom)
     this.mesh.geometry = this.geom
     this.wire.geometry = this.wireGeom
@@ -164,6 +168,7 @@ export default class RibbonEngine {
     if (globals) {
       this.globals = globals
       this.color = globals.color || this.color
+      setPaint(this.paintU, false, globals.colorPaint, this.color)
       this.roughness = globals.roughness ?? this.roughness
       this.metalness = globals.metalness ?? this.metalness
       this.ior = globals.ior ?? this.ior
@@ -198,7 +203,8 @@ export default class RibbonEngine {
 
   seek(frac) { this.accum = Math.max(0, Math.min(1, frac)) * this.dur }
 
-  setBackground(hex) { this.renderer.setClearColor(new THREE.Color(hex), 1) }
+  /* `paint`: a gradient on the backdrop, over the frame */
+  setBackground(hex, paint = null) { this.renderer.setClearColor(new THREE.Color(hex), 1); backdrop(this, paint, hex) }
 
   resetCamera() {
     this.camera.position.set(0, 0, 6)

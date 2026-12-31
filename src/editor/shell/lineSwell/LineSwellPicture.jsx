@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Output } from '@kolkrabbi/kol-component'
 import { drawForm, sourceOf } from '../../../generate/lineSwell/index.js'
 import { letterRings } from '../../generate/rings.js'
 
@@ -29,8 +30,10 @@ export default function LineSwellPicture({ form, values, className = '' }) {
     return () => { live = false }
   }, [form, values])
   return (
-    <svg viewBox="0 0 1200 800" aria-hidden className={`block w-full rounded-control bg-ui-field text-surface-on-primary ${className}`}>
-      {v && <g transform={v.rot}><path d={v.d} fill="currentColor" /></g>}
-    </svg>
+    <Output ground="field" aspect="3 / 2" className={className}>
+      <svg viewBox="0 0 1200 800" aria-hidden className="block w-full text-surface-on-primary">
+        {v && <g transform={v.rot}><path d={v.d} fill="currentColor" /></g>}
+      </svg>
+    </Output>
   )
 }

@@ -1,9 +1,11 @@
 /* PREVIEW (plan 91 9.2, Figma's Preview, his image 30 measured in the plan): one window over the canvas, 16 in from its
-   top left, the played frame at its own size (scaled down to fit 400, the smallest frame width) drawn by OutputView's
-   player (`OutputCanvas`), so an edit shows in it as it is made. The head, 40 with its line: Restart at the left;
-   Settings, Open in full (Present) and Close at the right. A drag on the head moves the window. */
+   top left, the played frame at its own shape (scaled down to fit 400, the smallest frame width) drawn by OutputView's
+   player (`OutputCanvas`), so an edit shows in it as it is made. The window is KOL's `ModalDialog movable
+   blocking={false}` with an `Output` inside (ticket PreviewWindowFromOutput, kol-component 0.485.0): its head, line,
+   drag and Close are KOL's. Restart at the left; Settings and Open in full (Present) at the right. fxr's own window is
+   in `_local/retired/212-plan-124-overrides/`. */
 import { useState } from 'react'
-import { Button, Tooltip } from '@kolkrabbi/kol-component'
+import { Button, ModalDialog, Output, Tooltip } from '@kolkrabbi/kol-component'
 import { OutputCanvas } from '../OutputView.jsx'
 import { openSettings } from '../app/SettingsHost.jsx'
 import { fitBox, restart, usePlayed } from './Present.jsx'
@@ -16,33 +18,18 @@ const start = () => {
 }
 
 const HeadButton = ({ icon, label, onClick }) => (
-  <Tooltip label={label}><Button iconOnly={icon} iconSize={16} aria-label={label} onClick={onClick} className="size-6!" /></Tooltip>
+  <Tooltip label={label}><Button iconOnly={icon} aria-label={label} onClick={onClick} /></Tooltip>
 )
 
 export default function WindowPreview({ onClose, onFull }) {
   const { frame, w, h } = usePlayed()
-  const [at, setAt] = useState(start)
-  const drag = (e) => {
-    if (e.button !== 0 || e.target.closest('button')) return
-    const head = e.currentTarget
-    const from = { x: e.clientX - at.x, y: e.clientY - at.y }
-    head.setPointerCapture(e.pointerId)
-    const move = (m) => setAt({ x: m.clientX - from.x, y: m.clientY - from.y })
-    const up = () => { head.removeEventListener('pointermove', move); head.removeEventListener('pointerup', up) }
-    head.addEventListener('pointermove', move)
-    head.addEventListener('pointerup', up)
-  }
+  const [place] = useState(start)
   return (
-    <div data-play-preview data-theme="dark" className="kol-kolbox-surface fixed z-30 flex flex-col overflow-hidden rounded-t-[14px] bg-surface-secondary" style={{ left: at.x, top: at.y }}>
-      <div className="flex h-10 shrink-0 cursor-grab touch-none items-center border-b border-(--kol-ui-line) pr-2 pl-3 active:cursor-grabbing" onPointerDown={drag} data-play-preview-head>
-        <HeadButton icon="rotate-left" label="Restart" onClick={restart} />
-        <span className="ml-auto flex items-center">
-          <HeadButton icon="settings-sliders-vertical" label="Settings" onClick={() => openSettings()} />
-          <HeadButton icon="external-link" label="Open in full" onClick={onFull} />
-          <HeadButton icon="close" label="Close" onClick={onClose} />
-        </span>
-      </div>
-      <div style={fitBox(w, h, MAX, MAX)} data-play-preview-body><OutputCanvas frame={frame} /></div>
-    </div>
+    <ModalDialog open onClose={onClose} blocking={false} movable="fxr-preview" place={place} width={fitBox(w, h, MAX, MAX).width}
+      aria-label="Preview" data-theme="dark" line data-play-preview
+      leading={<HeadButton icon="rotate-left" label="Restart" onClick={restart} />}
+      actions={<><HeadButton icon="settings-sliders-vertical" label="Settings" onClick={() => openSettings()} /><HeadButton icon="external-link" label="Open in full" onClick={onFull} /></>}>
+      <Output aspect={`${w} / ${h}`} radius={0} ground="none"><OutputCanvas frame={frame} /></Output>
+    </ModalDialog>
   )
 }

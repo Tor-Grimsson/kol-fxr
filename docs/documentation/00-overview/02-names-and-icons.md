@@ -2,7 +2,7 @@
 title: Names and icons
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-03
 description: Each feature's identity on one page, a block per screen of the switcher and per part of the Editor, with its name, icon and address read from the app, its main features, the words used for it and the words not used.
 tags:
@@ -20,6 +20,7 @@ sources:
   - src/docs/names.check.mjs
 related:
   - "[[INDEX|overview]]"
+  - "[[03-ui-fxr-still-draws|UI fxr still draws]]"
   - "[[../01-frame/01-app-strip-and-addresses|switcher and addresses]]"
 ---
 

@@ -2,6 +2,7 @@ import { GENERATIVE_TREE, MISC_TREE } from '../../loops/taxonomy'
 import { groupById, presetsInGroup, presetsInSub, presetLayerPatch } from '../../loops/registry'
 import { KINETIC_TREE, KINETIC_PRESETS, presetComp } from '../../kinetic/presets'
 import { FILTERS } from '../../filters'
+import { leadOf } from '../../filters/families'
 import { effectCategories, FX_RACK_GROUPS } from '../compose/inspectors/effectCategories'
 import { openColorModes } from '../color/ModalColorModes'
 import { MORPH_TYPES, morphPresets, firstMorphPreset, loadMorphPreset } from '../morph/presets'
@@ -35,10 +36,10 @@ export const GROUP_ICONS = {
   'fx:crt': 'desktop',
   'fx:refraction': 'circle',
   'fx:fx-rack': 'target',
-  'fx:pattern': 'ptrn-checker',
   'fx:optic': 'dith-radial',
   'fx:other': 'more',
   'gen:Scanline': 'grid-horizontal',
+  'gen:Shader': 'paint-shader',
   'gen:Pattern': 'ptrn-checker',
   'gen:Loops': 'refresh',
   'gen:Math': 'sum',
@@ -229,7 +230,7 @@ export function buildLabsCatalog({ layer, setOnly, addFilter, patchFilter, carri
             : cat.filters.map((f) => ({
               label: f.label ?? f.id,
               onSelect: () => pickEffect(f.id),
-              active: !layer?.fxGroup && activeFilterId === f.id,
+              active: !layer?.fxGroup && leadOf(activeFilterId) === f.id,
             })),
     })),
     /* the four optic generators have a row of their own: under the Dither row its first leaf, a moiré, opened in place of

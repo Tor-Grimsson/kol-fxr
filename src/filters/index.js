@@ -39,8 +39,10 @@ import { SLICER_FX } from './fxSlicer.js'
 import { GL_FILTERS } from './gl/catalog.js'
 import { PIXI_FILTERS } from './pixi/defs.js'
 import { FX_GPU } from './fxGpu.js'
+import { leadOf, withFamilies } from './families.js'
 
-export const FILTERS = [
+/* every filter there is, the styles of a family each under their own id */
+const ALL = withFamilies([
   glass, scanline, dither,
   /* Radar canvas FX — labs radar/hooks/useCanvasFx.js (radar + live postfx chain) */
   ...RADAR_FX,
@@ -65,6 +67,11 @@ export const FILTERS = [
      Data-only defs; adapter/pipeline load lazily via dynamic import. Batch
      between the canvas chain and any terminal GL engine (see filterChain.js). */
   ...PIXI_FILTERS,
-]
+])
 
-export const filterById = (id) => FILTERS.find((f) => f.id === id) ?? null
+/* what the lists offer: one row an effect, a family (./families.js) by its lead */
+export const FILTERS = ALL.filter((f) => leadOf(f.id) === f.id)
+
+/* THE ONE LOOKUP: any id a file, a link or a list holds, a merged one too. A family's def carries its effect's name
+   (`label`, `family`) and the style this id is (`styleLabel`, and the Style row's value) */
+export const filterById = (id) => ALL.find((f) => f.id === id) ?? null

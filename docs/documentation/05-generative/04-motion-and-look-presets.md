@@ -2,7 +2,7 @@
 title: Motion and look presets
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: The Look dropdown and the Motion Frame and Form dropdowns on a loop's rail, the tables behind them for every loop that has one, and the Custom state that shows when you move a covered slider by hand.
 tags:
@@ -25,10 +25,13 @@ sources:
   - src/editor/labs/Generative.jsx
   - src/editor/labs/presetStep.js
   - src/editor/lib/viewport.js
+  - src/loops/penrose/host.js
+  - src/editor/state/keymap.js
 covers:
   - Frame and Form tables per loop
   - Look recipes
   - the Custom state
+  - Motion on and off, and Speed, on a simulation
 ---
 
 # Motion and look presets
@@ -40,10 +43,10 @@ A motion or look preset is a named patch over a loop's raw sliders. It is a quic
 | Dropdown | Tab | Section | Loops that have it |
 |---|---|---|---|
 | Look | Generate | above Theme | `softforms` and `softforms3d` (2 loops) |
-| Frame | Animation | Motion | 99 loops (5 with their own table, 94 on the viewport table) |
-| Form | Animation | Motion | the same 99 |
+| Frame | Animation | Motion | 161 loops (5 with their own table, 156 on the viewport table) |
+| Form | Animation | Motion | the same 161 |
 
-The other 48 of the 148 loops have no motion table: the Interface board, the 17 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 11 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
+The other 73 of the 234 loops have no motion table: the 8 Shader loops, the Interface board, the 33 Line Swell loops, the 6 Flow loops, Letter gap, the 7 other Math loops (curves, spinner, threads, relief, orbits, pendulum, expression), the 3 canvas Optic loops, the 2 Abstract loops and the 12 engines. Their motion is in their own params. The counts come from calling `motionPresetsFor` on every loop id.
 
 ## Frame and Form
 
@@ -62,9 +65,9 @@ A loop's motion splits in two. Frame means the whole picture moves (spin, pan, f
 | `math-surface` | | Static, Orbit, Spin | Static, Breathe, Pulse, Ripple, Shimmer, Rich |
 | `math-field` | `kind` is scalar | Static, Drift, Wind, Vortex, Rush | Lines, Dots, Pulse, Shimmer |
 | `math-field` | `kind` is complex | Static, Cycle, Turn, Breathe, Rush | Static, Rings, Pulse, Fast |
-| any loop with `vpSpin` (94 loops) | | Static, Spin, Spin x2, Push in | Static, Pulse, Wobble, Breathe |
+| any loop with `vpSpin` (156 loops) | | Static, Spin, Spin x2, Push in | Static, Pulse, Wobble, Breathe |
 
-The 95 on the viewport table are the 26 shape loops, the 56 Penrose loops, the 10 field loops and one each of paratype, modulator and distress. The viewport table writes `vpSpin` and `vpZoom` for Frame, and `vpPulse` and `vpWobble` for Form.
+The 156 on the viewport table are the 26 shape loops, 117 Penrose loops (all but Physarum), the 10 field loops and one each of paratype, modulator and distress. The viewport table writes `vpSpin` and `vpZoom` for Frame, and `vpPulse` and `vpWobble` for Form.
 
 ## Look
 
@@ -81,6 +84,23 @@ A look is a palette and iridescence recipe applied over any preset of the loop. 
 
 Iridescent has no entry here: its definition already carries its own `look` param.
 
+## Motion and Speed on a simulation
+
+Every one of the 116 Penrose simulations has two settings of its own in the Motion section, from the host (`src/loops/penrose/host.js`). No other family has them, and the rail shows them nowhere else.
+
+| Setting | Key | Values | What it does |
+|---|---|---|---|
+| Motion | `motion` | on (the start) or off | The simulation's own run. Off, it stands still until the pointer moves or presses on it; it runs while that lasts and stops half a second after. Pause is different: a paused transport steps nothing, so the pointer does nothing either. |
+| Speed | `simSpeed` | 0 to 4, starts at 1 | Scales the simulation's clock and how many steps it takes a second (60 at 1). At 0 it stands still; at 2 it runs twice as far in the same time. |
+
+- M flips Motion for the layer in Labs and the Randomiser, and for the selected simulation in the Editor. On any other layer the key does nothing. The modulation dots moved to Shift+M.
+- Speed multiplies on top of any rate a simulation has itself ("time step", "steps per frame", its own "speed"); those stay.
+- Sprott-Linz threads starts at Speed 0.5. Every other simulation starts at 1.
+- The dice roll neither setting. Speed takes a binding like any slider.
+- A file saved before these settings has neither key and runs as it did: on, at 1.
+- With Mouse off the pointer reaches nothing, so Motion off then holds the picture still.
+- With Motion off the first frame is still drawn, so a file saved that way opens with a picture.
+
 ## Custom
 
 The pick is stored on the layer as `_framePreset`, `_formPreset` and `_lookPreset`. Each shows Custom, and only while it is active, in two cases:
@@ -96,6 +116,7 @@ H or Left selects the previous preset of the category, L or Right the next; K or
 
 ## History
 
+- 2026-12-31: Motion and Speed on every Penrose simulation, and the M key (plan 120 2.5, 3.1).
 - 2026-11-29: renamed from `03-motion-and-look-presets`; rewritten. The Parameters panel it described is replaced by the Labs rail.
 
 ## Build notes
@@ -111,3 +132,5 @@ H or Left selects the previous preset of the category, L or Right the next; K or
 | `src/editor/labs/Generative.jsx` | the Look, Frame and Form dropdowns, the Custom hand-off |
 | `src/editor/labs/presetStep.js` | `presetPatch`, `stepPreset`, `STEP_KEYS` |
 | `src/editor/lib/viewport.js` | the `vp*` params the viewport table patches |
+| `src/loops/penrose/host.js` | `motion` and `simSpeed`, the half second hold (`HOLD_MS`), and `simClocks()` for a check to read a simulation's clock |
+| `src/editor/state/keymap.js` | `toggle-motion` on M and `motionFlip`, the test of what M acts on |

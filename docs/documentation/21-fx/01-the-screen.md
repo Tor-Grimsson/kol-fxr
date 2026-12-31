@@ -2,7 +2,7 @@
 title: The FX screen
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-31
 verified: 2026-12-21
 description: "The FX screen: its address, the Input Source and Effects rails, the dither, ASCII and dot passes, the Post Process stack, binding, Capture, Record, Place, and the fx file."
 tags:
@@ -78,7 +78,7 @@ The first effect is the tab's own; the effects after it are Post Process, run in
 | Art | Ten of fxr's canvas filters | A canvas |
 | More | Every other Editor Shader effect, the 6 GL engines included, in the Editor's groups | A canvas, Pixi or the engine host, as in the Editor |
 
-The preset names, the filters under each tab and where each is reached in the Editor, Labs and the Randomiser are in [[../06-effects/02-effects-catalog|the effects catalog]], one row per effect. FX's Dither, ASCII, Dots and Adjust also sit in the Editor's Halftone category, running this screen's own engine.
+The preset names, the filters under each tab and where each is reached in the Editor, Labs and the Randomiser are in [[../06-effects/02-effects-catalog|the effects catalog]], one row per effect. FX's Dither, ASCII, Dots and Adjust are the FX style of Dither, ASCII, Dots and Adjustment in the Editor, running this screen's own engine. The same Style row is the first of their settings here, and picking another style in the Dither or ASCII tab hides the preset list, which is the FX style's own.
 
 A dither draws in its palette's colours only, sorted dark to light; a preset palette (Noir and the rest) can be stepped through, and its colours changed, added and removed. Bloom runs before or after the dither.
 

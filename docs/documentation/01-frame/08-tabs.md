@@ -23,7 +23,6 @@ sources:
   - src/editor/files/Autosave.jsx
   - node_modules/@kolkrabbi/kol-component/src/organisms/Canvas.jsx
   - src/editor/files/useFileVerbs.js
-  - src/typelab/canvas/Canvas.jsx
   - src/typelab/TypeScreen.jsx
   - src/editor/pages/TuneOpen.jsx
   - node_modules/@kolkrabbi/kol-folio/src/Rich.jsx

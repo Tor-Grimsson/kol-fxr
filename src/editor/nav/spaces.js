@@ -42,7 +42,7 @@ export const screensNow = () => (phoneNow() ? mobileScreens : SPACES)
 const place = (value, over) => { const s = mobileScreens.find((x) => x.value === value); return { label: s.label, icon: s.icon, path: s.value, ...over } }
 export const CHROME_ITEMS = ['/labs', '/morph', '/randomiser'].map((v) => place(v))
 export const PHONE_ITEMS = [
-  place('/home', { icon: 'home-nav' }), place('/home/designs', { icon: 'file-nav' }), { id: 'chrome', label: 'Chrome', icon: 'panels-top-left', menu: CHROME_ITEMS },
+  place('/home', { icon: 'home' }), place('/home/designs', { icon: 'file' }), { id: 'chrome', label: 'Chrome', icon: 'panels-top-left', menu: CHROME_ITEMS },
   place('/write'), place('/media'), { path: '/docs', icon: 'book-open', label: 'Docs' }, { path: '/settings', icon: 'settings-01', label: 'Settings' },
 ]
 export const phoneNow = () => window.matchMedia(MOBILE_QUERY).matches

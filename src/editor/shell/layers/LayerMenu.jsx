@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildLayersSvg, canMask, findLayerDeep, getClip, hasImageFill, layerFamily, pack, resolveColor, toggleTimelinePinned, useComposeState, useGeneratorLibrary } from '../engine.js'
+import { buildLayersSvg, canMask, findLayerDeep, getClip, hasImageFill, layerFamily, pack, resolveColor, toggleTimelinePinned, tunable, tuneRowOf, useComposeState, useGeneratorLibrary } from '../engine.js'
 import { openRailTab } from '../Properties.jsx'
+import { openTune } from '../tune/TuneMode.jsx'
+import { startForm } from '../tune/forms.js'
 import { askPrompt } from '../../ui/ask.js'
 import { Menu } from '@kolkrabbi/kol-component'
 import { stillToDataUrl } from '../../lib/stillUpload'
@@ -34,11 +36,12 @@ const lookOf = (l) => Object.fromEntries(Object.entries(l).filter(([k]) => isLoo
 const layerSvg = (layer, palette) => buildLayersSvg({ layers: [{ ...layer, x: 0, y: 0, frameId: undefined }], palette, canvasW: layer.w, canvasH: layer.h, viewW: layer.w })
 
 function useRows(layer, onReplace, at, onRow = false) {
+  const store = useComposeState()
   const {
     layers, palette, duplicateLayer, removeLayer, toggleLayer, toggleLayerLock, updateLayer, flattenSelected, releaseBoolean,
     flattenText, convertShapeToPath, beginTransaction, commitTransaction, undo, redo, canUndo, canRedo,
     selectedIds, moveLayer, groupLayers, flipLayer, copySelected, pasteLayers, select,
-  } = useComposeState()
+  } = store
   const { saveType } = useGeneratorLibrary()
   const timelineUp = (pack('motion')?.useTimelineUp ?? noTimeline)()
   const send = (event, detail) => () => window.dispatchEvent(new CustomEvent(event, detail !== undefined ? { detail } : undefined))
@@ -113,6 +116,14 @@ function useRows(layer, onReplace, at, onRow = false) {
      frames are never grouped (C1). A layer in a frame goes back no further than just above its frame, so it stays on
      it. One lock rule: a locked layer refuses duplicate and delete here as it does on the toolbar. */
   const frame = t === 'frame'
+  /* THE TUNER (kol-ds-ui plan-2026-12-31-fills-effects-tuner 5.1): a feature with its own view, not an effect. Tune opens
+     on this layer, on its Tune row when it has one, and the other selected layers it can tune come along; Form opens
+     Generate on a new form, which Done adds to the open frame */
+  const tuned = [layer, ...selectedIds.filter((id) => id !== layer.id).map((id) => findLayerDeep(layers, id))].filter((l) => l && !l.locked && tunable(l))
+  const tuner = [
+    { label: 'Tune', disabled: !tuned.length, run: () => openTune(tuned[0], tuneRowOf(tuned[0]), tuned.slice(1)) },
+    { label: 'Form', run: () => startForm(store, 'generate') },
+  ]
   const picked = selectedIds.filter((id) => id !== 'canvas' && findLayerDeep(layers, id)?.type !== 'frame')
   const backAt = () => {
     if (!layer.frameId || i < 0) return 0
@@ -144,7 +155,7 @@ function useRows(layer, onReplace, at, onRow = false) {
     { label: 'Duplicate', run: () => duplicateLayer(layer.id), disabled: !!layer.locked },
     { label: 'Delete', run: () => removeLayer(layer.id), disabled: !!layer.locked },
   ]
-  return [top, clipRows, order, make, state, ops].filter((g) => g.length)
+  return [top, tuner, clipRows, order, make, state, ops].filter((g) => g.length)
 }
 
 /* the pointer as a menu's anchor: the menu drops from it (OverlayLayer's bottom-start adds its 4) */

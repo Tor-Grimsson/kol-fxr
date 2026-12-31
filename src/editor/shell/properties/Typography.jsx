@@ -5,11 +5,11 @@ import {
 } from '../engine.js'
 import { autoUnderline, underlineOf } from '../../modes/type/textSettings.js'
 import { textLayerFont } from '../../modes/type/textOutline.js'
-import { Act, Field, Narrow, useBeside } from './parts.jsx'
+import { Act, Field, useBeside } from './parts.jsx'
 import { TextStylesButton } from './Styles.jsx'
 import { TEXT_STYLE_KEYS } from '../../compose/styles.js'
 import { useComposeState } from '../engine.js'
-import { ButtonGroup, MenuDropdown, FieldPair, LabeledControlSection, Menu, PopoverTypeSettings } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, Input, InputGroup, MenuDropdown, FieldPair, LabeledControlSection, Menu, PopoverTypeSettings } from '@kolkrabbi/kol-component'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* Typography, as Figma's text inspector: the styles action in the title, then four rows with no labels: the font; the
@@ -20,7 +20,7 @@ import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
    bound to motion reads "animated". */
 
 function Metric({ layer, k, ...rest }) {
-  if (isBinding(layer[k])) return <span className="flex h-control items-center text-help text-oq-64 italic">animated</span>
+  if (isBinding(layer[k])) return <span className="flex h-(--kol-kolbox-ctl) items-center kol-ui-help text-oq-64 italic">animated</span>
   return <Field {...rest} />
 }
 
@@ -43,8 +43,6 @@ function weightOptions(layer) {
   return { rows, value }
 }
 
-/* a row with no trailing action: its two fields share the whole row, over the icon columns too */
-const FULL = '[--kol-kolbox-row-cols:minmax(0,1fr)_minmax(0,1fr)]'
 
 /* what the layer's font file carries ({ gsub, gpos, names }); none for a family with no file here */
 const NONE = { gsub: new Set(), gpos: new Set(), names: {} }
@@ -111,25 +109,31 @@ export default function Typography({ layer, edit: own }) {
       {/* the style in use, as Figma's: its name and size over the rows, detach beside it */}
       {textStyle && (
         <FieldPair size="xs" span data-text-style={textStyle.name}
-          first={<span className="flex h-control min-w-0 flex-1 items-center gap-2 rounded-control bg-ui-field px-2 text-help text-surface-on-primary"><span aria-hidden style={{ fontFamily: familyCssFor(textStyle.value), fontWeight: textStyle.value.weight }}>Ag</span><span className="min-w-0 flex-1 truncate">{textStyle.name}</span><span className="shrink-0 text-oq-64">{Math.round(textStyle.value.size ?? 0)}</span></span>}
+          first={<Input size="xs" readOnly aria-label="Text style" className="min-w-0 flex-1" value={textStyle.name} suffix={Math.round(textStyle.value.size ?? 0)}
+            slotLeft={<span aria-hidden style={{ fontFamily: familyCssFor(textStyle.value), fontWeight: textStyle.value.weight }}>Ag</span>} />}
           trailing={<Act icon="link" label="Detach style" onClick={() => own.patch({ textStyle: undefined })} />} />
       )}
-      <FieldPair size="xs" span className={FULL}
+      <FieldPair size="xs" span columns="own"
         first={<MenuDropdown fused={false} ariaLabel="Font family" className="w-full" value={family} options={FAMILY_OPTIONS}
           onChange={(id) => { ensureFamilyLoaded(id); edit.patch(familyPatch(layer, id)) }} />}
       />
-      <FieldPair size="xs" className={FULL}
+      <FieldPair size="xs" columns="own"
         first={<MenuDropdown fused={false} ariaLabel="Weight" className="min-w-0 flex-1" value={weights.value} options={weights.rows.map(({ value, label }) => ({ value, label }))}
           onChange={(v) => { const s = weights.rows.find((x) => x.value === v); if (s) edit.patch(s.patch) }} />}
         second={(
           <span ref={sizeRef} className="flex min-w-0 flex-1">
-            <Metric layer={layer} k="size" aria-label="Font size" value={Math.round(layer.size ?? 0)} onCommit={(n) => set('size', Math.max(1, Math.round(n)))}
-              /* the kit's 12 chevron (MenuDropdown's), inside the field */
-              trailing={<Narrow icon="chevron-down" className="[&_svg]:size-3" label="Size presets" lit={open === 'size'} onClick={() => toggle('size')} />} />
+            {/* KOL's group at its defaults, as ModeField draws it (parts.jsx): fxr's own chevron width, size and field padding
+                are in `_local/retired/220-size-field-and-resize-row/` */}
+            {isBinding(layer.size) ? <Metric layer={layer} k="size" /> : (
+              <InputGroup size="xs" className="w-full">
+                <Field aria-label="Font size" className="min-w-0 flex-1" value={Math.round(layer.size ?? 0)} onCommit={(n) => set('size', Math.max(1, Math.round(n)))} />
+                <Button variant="primary" size="xs" iconOnly="chevron-down" aria-label="Size presets" aria-haspopup="menu" aria-expanded={open === 'size'} onClick={() => toggle('size')} />
+              </InputGroup>
+            )}
           </span>
         )}
       />
-      <FieldPair size="xs" className={FULL}
+      <FieldPair size="xs" columns="own"
         first={<Metric layer={layer} k="lineHeight" icon="line-height" aria-label="Line height" value={Math.round((layer.lineHeight ?? 1) * 100)} trailing="%" onCommit={(n) => set('lineHeight', Math.round(n) / 100)} />}
         second={<Metric layer={layer} k="tracking" icon="letter-spacing" aria-label="Letter spacing" value={Math.round((layer.tracking ?? 0) * 1000) / 10} trailing="%" onCommit={(n) => set('tracking', Math.round(n / 100 / 0.005) * 0.005)} />}
       />

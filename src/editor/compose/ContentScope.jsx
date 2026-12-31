@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { createContext, useMemo } from 'react'
 import { ComposeContext } from './composeContext'
 import { useComposeState } from './state'
 import { findLayerDeep } from './helpers'
@@ -14,6 +14,8 @@ const swapDeep = (list, id, next) => list.map((l) => (l.id === id ? next : Array
 
 /* `fill` (plan 59 W3.2): the scope is the layer's pattern or generator fill instead of a row, its params in `layer.fill`;
    a paint slot's name (plan 60 W1, ../compose/paintSlot.js) for the stroke's or a row's */
+/* true inside a paint's own settings: a colour there is solid, for a gradient has no place inside a fill (plan 121) */
+export const InPaint = createContext(false)
 export default function ContentScope({ hostId, rowKey, fill = false, children }) {
   const state = useComposeState()
   const host = findLayerDeep(state.layers, hostId)
@@ -27,5 +29,5 @@ export default function ContentScope({ hostId, rowKey, fill = false, children })
       : slot ? state.updateLayer(hostId, patchSourceFill(host, patch, slot)) : state.updateContent(hostId, rowKey, patch)),
   } : state), [state, view, hostId, rowKey, slot, host])
   if (!view) return null
-  return <ComposeContext.Provider value={value}>{children}</ComposeContext.Provider>
+  return <InPaint.Provider value={!!slot}><ComposeContext.Provider value={value}>{children}</ComposeContext.Provider></InPaint.Provider>
 }

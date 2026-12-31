@@ -1,5 +1,5 @@
 import { resolveColor } from './state'
-import { getShapeSvg, SHAPE_OPTIONS, DEFAULT_SHAPE_ID } from '../modes/pattern/shapes'
+import { shapeSvg as getShapeSvg, shapeOptions, DEFAULT_SHAPE_ID } from '../../loops/lib/shapes.js'
 import { buildPatternSvg } from '../modes/pattern/render'
 import { gradientOf, gradientSvg } from './gradient'
 
@@ -42,7 +42,7 @@ export const PAINT_SCHEMAS = {
   ],
   pattern: [
     /* the pattern layer's own shapes (Custom SVG stays the pattern layer's — no paste field here) */
-    { key: 'shapeId', label: 'Shape', type: 'select', default: DEFAULT_SHAPE_ID, options: SHAPE_OPTIONS.filter((o) => o.value !== 'custom') },
+    { key: 'shapeId', label: 'Shape', type: 'select', default: DEFAULT_SHAPE_ID, picker: 'shape', options: shapeOptions({ none: false, glyph: false, custom: false }) },
     { key: 'color', label: 'Color', type: 'color', default: '#FFFFFF' },
     { key: 'bg', label: 'Background', type: 'color', default: null },
     { key: 'cols', label: 'Columns', type: 'range', min: 1, max: 16, step: 1, default: 4 },

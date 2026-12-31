@@ -55,7 +55,9 @@ export const r2_topo_03_clifford            = {
   summary: 'Flat torus on S³ as (cosθ, sinθ, cosφ, sinφ)/√2; two independent 4D plane rotations projected stereographically then perspective to 2D wireframe.',
   helps: 'Inside-out folding motion is unlike anything else — the torus continuously inverts through itself, strong depth-cued warping.',
   params: PARAMS,
+  skip: ['seed'], /* no chance in it */
   cameraKeys: { yaw: 'yaw', pitch: 'pitch', dist: 'cam' }, /* VIEW (plan 51 3.4): yaw · pitch · distance as live params, so a drag turns the view (Orbit) and 3D zoom scales it */
+  is3d: true,
   init({ ctx, sdf, W, H, params, clock, pointer }) {
     const SC = Math.min(W, H) * 0.24
     const OX = W * 0.5, OY = H * 0.5

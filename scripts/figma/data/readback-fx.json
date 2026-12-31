@@ -1,0 +1,4372 @@
+[
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "wave",
+   "solid": "false"
+  },
+  "icon": "wave",
+  "box": [
+   15,
+   15,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "file",
+   "solid": "false"
+  },
+  "icon": "file",
+  "box": [
+   15,
+   67,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#7cc4f8",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "home",
+   "solid": "false"
+  },
+  "icon": "home",
+  "box": [
+   15,
+   107,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "settings-sliders",
+   "solid": "false"
+  },
+  "icon": "settings-sliders",
+  "box": [
+   15,
+   867,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Rail",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "footer": "slot",
+   "nav": "slot",
+   "children": "slot",
+   "header": "slot",
+   "showFooter": "false",
+   "docked": "true",
+   "collapsed": "false",
+   "grabber": "false",
+   "showNav": "false"
+  },
+  "icon": null,
+  "box": [
+   49,
+   0,
+   240,
+   900
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "RailHeader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "actions": "slot",
+   "leading": "slot",
+   "showSubtitle": "false",
+   "subtitle": "Not saved yet",
+   "showLeading": "true",
+   "title": "Patch table",
+   "showActions": "true",
+   "docked": "true",
+   "sm": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   0,
+   240,
+   64
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "onRename": "true"
+  },
+  "icon": null,
+  "box": [
+   59,
+   12,
+   85.8,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "Untitled 1",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   59,
+   12,
+   60.8,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "chevron-down",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "true",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   120.8,
+   12,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   124.8,
+   16,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "panel-left",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   249,
+   12,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "panel-left",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "panel-left",
+  "box": [
+   253,
+   16,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   64,
+   240,
+   85
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TabsRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tabs": "slot",
+   "variant": "track"
+  },
+  "icon": null,
+  "box": [
+   65,
+   109,
+   208,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   149,
+   240,
+   123
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "chevron": "false",
+   "iconOnly glyph": "search",
+   "iconLeft glyph": "upload",
+   "chevron glyph": "chevron-down",
+   "iconLeft": "true",
+   "label": "Upload",
+   "iconOnly": "false",
+   "showLabel": "true",
+   "iconRight": "false",
+   "chevronLeft": "false",
+   "variant": "secondary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   65,
+   194,
+   102,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#424242",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "upload",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "upload",
+  "box": [
+   83,
+   198,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "chevron": "false",
+   "iconOnly glyph": "search",
+   "iconLeft glyph": "library",
+   "chevron glyph": "chevron-down",
+   "iconLeft": "true",
+   "label": "Library",
+   "iconOnly": "false",
+   "showLabel": "true",
+   "iconRight": "false",
+   "chevronLeft": "false",
+   "variant": "secondary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   171,
+   194,
+   102,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#424242",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "library",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "library",
+  "box": [
+   189.5,
+   198,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   272,
+   240,
+   277
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Cube",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   317,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   321,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Sphere",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   341,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   345,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Torus",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   365,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   369,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Torus knot",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   389,
+   236,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#394360",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   393,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Cone",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   413,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   417,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Cylinder",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   437,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   441,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Icosahedron",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   461,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   465,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Octahedron",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   485,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   489,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "Dodecahedron",
+   "count": "128",
+   "icon glyph": "cube",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "true",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   51,
+   509,
+   236,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "cube",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "cube",
+  "box": [
+   59,
+   513,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   549,
+   240,
+   205
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   594,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ColorInputRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tokenName": "false",
+   "actions": "slot",
+   "label": "Fill",
+   "showActions": "false",
+   "variant": "joined",
+   "inline": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   594,
+   108,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "InputGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "inputs": "slot",
+   "linked": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   594,
+   108,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "true",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "917AFF",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   165,
+   594,
+   108,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   169,
+   598,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#917aff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "SwatchGrid",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "children": "slot"
+  },
+  "icon": null,
+  "box": [
+   65,
+   626,
+   208,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   626,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#8a8a8a",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   89,
+   626,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#2b2b2b",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   113,
+   626,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#c9b08a",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   137,
+   626,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#f2f2f2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   161,
+   626,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#6e3b5e",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   650,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ColorInputRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tokenName": "false",
+   "actions": "slot",
+   "label": "Fill",
+   "showActions": "false",
+   "variant": "joined",
+   "inline": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   650,
+   108,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "InputGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "inputs": "slot",
+   "linked": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   650,
+   108,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "true",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "5C5C5C",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   165,
+   650,
+   108,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   169,
+   654,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#5c5c5c",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   682,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "MenuDropdown",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": null,
+  "box": [
+   149,
+   682,
+   124,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconOnly glyph": "search",
+   "iconLeft": "false",
+   "chevronLeft glyph": "chevron-left",
+   "iconLeft glyph": "search",
+   "chevron glyph": "chevron-down",
+   "iconRight glyph": "chevron-down",
+   "iconRight": "false",
+   "chevron": "true",
+   "showLabel": "true",
+   "chevronLeft": "false",
+   "label": "Standard",
+   "iconOnly": "false",
+   "variant": "primary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   149,
+   682,
+   124,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   254,
+   690,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   714,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "MenuDropdown",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": null,
+  "box": [
+   149,
+   714,
+   124,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconOnly glyph": "search",
+   "iconLeft": "false",
+   "chevronLeft glyph": "chevron-left",
+   "iconLeft glyph": "search",
+   "chevron glyph": "chevron-down",
+   "iconRight glyph": "chevron-down",
+   "iconRight": "false",
+   "chevron": "true",
+   "showLabel": "true",
+   "chevronLeft": "false",
+   "label": "Spin",
+   "iconOnly": "false",
+   "variant": "primary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   149,
+   714,
+   124,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   254,
+   722,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   754,
+   240,
+   117
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   799,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Switch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "primary": "false",
+   "checked": "true"
+  },
+  "icon": null,
+  "box": [
+   237,
+   799,
+   36,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   831,
+   208,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   65,
+   835,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   831,
+   108,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "1",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   165,
+   831,
+   53,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "1.00",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   230,
+   831,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "items": "slot",
+   "label": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   49,
+   871,
+   240,
+   149
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "frame",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1084,
+   860,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "frame",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "frame",
+  "box": [
+   1088,
+   864,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "refresh",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1112,
+   860,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "refresh",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "refresh",
+  "box": [
+   1116,
+   864,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "onRename": "false"
+  },
+  "icon": null,
+  "box": [
+   945.6,
+   16,
+   106.4,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "true",
+   "iconOnly glyph": "search",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "chevron": "false",
+   "iconLeft glyph": "video",
+   "label": "Record",
+   "iconLeft": "true",
+   "iconOnly": "false",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   945.6,
+   16,
+   81.4,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "video",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "video",
+  "box": [
+   953.3,
+   20,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "iconOnly glyph": "chevron-down",
+   "showLabel": "false",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "true",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1028,
+   16,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1032,
+   20,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "camera",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1056,
+   16,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "camera",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "camera",
+  "box": [
+   1060,
+   20,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "link",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1084,
+   16,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "link",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "link",
+  "box": [
+   1088,
+   20,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "gear",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1112,
+   16,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "gear",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "gear",
+  "box": [
+   1116,
+   20,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Rail",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "footer": "slot",
+   "nav": "slot",
+   "children": "slot",
+   "header": "slot",
+   "showFooter": "false",
+   "docked": "true",
+   "collapsed": "false",
+   "grabber": "false",
+   "showNav": "false"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   0,
+   288,
+   900
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "AccountMenu",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "name": "Account",
+   "compact": "true",
+   "showName": "false"
+  },
+  "icon": null,
+  "box": [
+   1164,
+   12,
+   47,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Avatar",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "onRemove": "false",
+   "src": "false",
+   "initial": " ",
+   "ring": "false",
+   "dot": "false",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1164,
+   12,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1195,
+   20,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToolSplit",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "menu": "true",
+   "xs": "false"
+  },
+  "icon": null,
+  "box": [
+   1316.3,
+   8,
+   49,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonBase",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "icon glyph": "solid=false",
+   "icon": "true",
+   "label": "Button",
+   "focus": "false"
+  },
+  "icon": null,
+  "box": [
+   1316.3,
+   8,
+   32,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "play",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "play",
+  "box": [
+   1321.3,
+   13,
+   22,
+   22
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ButtonBase",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "icon glyph": "chevron-down",
+   "icon": "true",
+   "label": "Button",
+   "focus": "false"
+  },
+  "icon": null,
+  "box": [
+   1349.3,
+   8,
+   16,
+   32
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1353.3,
+   20,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "chevron": "false",
+   "iconRight": "false",
+   "iconLeft glyph": "search",
+   "iconOnly glyph": "search",
+   "iconLeft": "false",
+   "chevronLeft": "false",
+   "iconOnly": "false",
+   "iconRight glyph": "arrow-right",
+   "showLabel": "true",
+   "label": "Export",
+   "variant": "accent",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1369.3,
+   8,
+   62.7,
+   32
+  ],
+  "fills": [
+   {
+    "hex": "#0c8ce9",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TabsRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tabs": "slot",
+   "variant": "track"
+  },
+  "icon": null,
+  "box": [
+   1156,
+   52,
+   265,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   88,
+   288,
+   117
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "MenuDropdown",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": null,
+  "box": [
+   1168,
+   133,
+   200,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconOnly glyph": "search",
+   "iconLeft": "false",
+   "chevronLeft glyph": "chevron-left",
+   "iconLeft glyph": "search",
+   "chevron glyph": "chevron-down",
+   "iconRight glyph": "chevron-down",
+   "iconRight": "false",
+   "chevron": "true",
+   "showLabel": "true",
+   "chevronLeft": "false",
+   "label": "Floyd-Steinberg",
+   "iconOnly": "false",
+   "variant": "primary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   133,
+   200,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1349,
+   141,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "chevron-left",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1372,
+   133,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-left",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-left",
+  "box": [
+   1376,
+   137,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "chevron-right",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1400,
+   133,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-right",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-right",
+  "box": [
+   1404,
+   137,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "chevron": "false",
+   "iconOnly glyph": "search",
+   "iconLeft glyph": "dices",
+   "chevron glyph": "chevron-down",
+   "iconLeft": "true",
+   "label": "Randomise",
+   "iconOnly": "false",
+   "showLabel": "true",
+   "iconRight": "false",
+   "chevronLeft": "false",
+   "variant": "secondary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   165,
+   124,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#424242",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "dices",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "dices",
+  "box": [
+   1187,
+   169,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly glyph": "search",
+   "chevron glyph": "chevron-down",
+   "iconLeft": "false",
+   "label": "Reset",
+   "iconOnly": "false",
+   "showLabel": "true",
+   "iconRight": "false",
+   "chevronLeft": "false",
+   "variant": "secondary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1296,
+   165,
+   128,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#424242",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   205,
+   288,
+   149
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   250,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   254,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   250,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "3",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   250,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "3",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   250,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   282,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   286,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   282,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "1",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   282,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "1.00",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   282,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   314,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   318,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   314,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "1",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   314,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "1.00",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   314,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   354,
+   288,
+   149
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   399,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   403,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   399,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "100",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   399,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "100%",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   399,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   431,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   435,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   431,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "120",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   431,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "120%",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   431,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControl",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "error": "false",
+   "showDescription": "false",
+   "label": "slot",
+   "description": "Only for the receipt.",
+   "control": "slot",
+   "horizontal": "true",
+   "md": "false",
+   "controlFirst": "false",
+   "panel": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   463,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ParamBindDot",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "bound": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   467,
+   16,
+   16
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "label": "slot",
+   "content": "slot",
+   "input below": "false",
+   "range": "false",
+   "input": "true",
+   "stacked": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   463,
+   156,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ControlSlider",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "playhead": "false",
+   "label": "Gain",
+   "value": "100",
+   "stops": "false",
+   "variant": "simple",
+   "vertical": "false",
+   "twoKnobs": "false",
+   "lg": "false"
+  },
+  "icon": null,
+  "box": [
+   1268,
+   463,
+   101,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "false",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "100%",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1381,
+   463,
+   43,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   503,
+   288,
+   149
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "plus",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   512,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "plus",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "plus",
+  "box": [
+   1412,
+   516,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "MenuDropdown",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": null,
+  "box": [
+   1168,
+   548,
+   200,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconOnly glyph": "search",
+   "iconLeft": "false",
+   "chevronLeft glyph": "chevron-left",
+   "iconLeft glyph": "search",
+   "chevron glyph": "chevron-down",
+   "iconRight glyph": "chevron-down",
+   "iconRight": "false",
+   "chevron": "true",
+   "showLabel": "true",
+   "chevronLeft": "false",
+   "label": "Noir",
+   "iconOnly": "false",
+   "variant": "primary",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   548,
+   200,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-down",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-down",
+  "box": [
+   1349,
+   556,
+   8,
+   8
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "chevron-left",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1372,
+   548,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-left",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-left",
+  "box": [
+   1376,
+   552,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "chevron-right",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1400,
+   548,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "chevron-right",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "chevron-right",
+  "box": [
+   1404,
+   552,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ColorInputRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tokenName": "false",
+   "actions": "slot",
+   "label": "Fill",
+   "showActions": "false",
+   "variant": "joined",
+   "inline": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   580,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "InputGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "inputs": "slot",
+   "linked": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   580,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "true",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "000000",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   580,
+   256,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   1172,
+   584,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#000000",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ColorInputRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tokenName": "false",
+   "actions": "slot",
+   "label": "Fill",
+   "showActions": "false",
+   "variant": "joined",
+   "inline": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   612,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "InputGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "inputs": "slot",
+   "linked": "false"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   612,
+   256,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Input",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "iconLeft glyph": "search",
+   "slotRight": "slot",
+   "error": "false",
+   "onClear": "false",
+   "stepper": "false",
+   "show slotRight": "false",
+   "show slotLeft": "true",
+   "suffix text": "USD",
+   "suffix": "false",
+   "prefix": "false",
+   "slotLeft": "slot",
+   "iconLeft": "false",
+   "shortcut": "false",
+   "prefix text": "X",
+   "unit text": "px",
+   "unit": "false",
+   "value": "FFFFFF",
+   "size": "xs"
+  },
+  "icon": null,
+  "box": [
+   1168,
+   612,
+   256,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Swatch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showTransparent": "false"
+  },
+  "icon": null,
+  "box": [
+   1172,
+   616,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "items": "slot",
+   "label": "slot",
+   "end": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "false",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   652,
+   288,
+   41
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Switch",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "primary": "false",
+   "checked": "false"
+  },
+  "icon": null,
+  "box": [
+   1396,
+   661,
+   36,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "LabeledControlSection",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "end": "slot",
+   "label": "slot",
+   "items": "slot",
+   "endButton": "false",
+   "collapsible": "false",
+   "open": "true",
+   "rail": "true"
+  },
+  "icon": null,
+  "box": [
+   1152,
+   693,
+   288,
+   108
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "plus",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1408,
+   702,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "plus",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "plus",
+  "box": [
+   1412,
+   706,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "NavRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "icon glyph": "clock",
+   "count": "128",
+   "label": "Dither, Floyd-Steinberg",
+   "trailing": "false",
+   "showCount": "false",
+   "icon": "false",
+   "size": "xs",
+   "heading": "false"
+  },
+  "icon": null,
+  "box": [
+   1154,
+   738,
+   260,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#394360",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "eye-on",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1406,
+   738,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "eye-on",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "eye-on",
+  "box": [
+   1410,
+   742,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ }
+]

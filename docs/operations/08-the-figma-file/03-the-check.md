@@ -2,9 +2,9 @@
 title: The check
 type: playbook
 status: active
-updated: 2026-12-06
-verified: 2026-12-06
-description: How to read the nine fxr--kol screens against the built app: the bill of parts, the Figma readback, the join, and what each number means.
+updated: 2026-12-30
+verified: 2026-12-30
+description: How to read the 18 fxr--kol screens against the built app: the bill of parts, the Figma readback, the join, and what each number means.
 tags:
   - project/kol-fxr
   - domain/operations
@@ -23,6 +23,8 @@ sources:
   - scripts/figma/compact2readback.mjs
   - scripts/figma/check.mjs
   - scripts/figma/report.mjs
+  - scripts/figma/convert.mjs
+  - scripts/figma/build.figma.js
 ---
 
 # The check
@@ -56,10 +58,10 @@ for s in home; do node scripts/figma/compact2readback.mjs $s; done
 ## 3. Join
 
 ```
-for s in editor-frame editor-export type deck home home-menu home-search all-folders trash; do node scripts/figma/check.mjs $s; done
+for s in home home-menu new-window settings library media editor-frame editor-export lyr labs morph randomiser monitor write type deck fx morfx; do node scripts/figma/check.mjs $s; done
 ```
 
-Each line reads: parts, then wrong set, retired or unpublished, props, icons, colours, hand opacity, boxes over 2px and not found. It writes `scripts/figma/data/check-<screen>.json` with the lines behind every number.
+Each line reads: parts, then wrong set, retired or unpublished, props, icons, colours, hand opacity, boxes over 2px, not found and library gaps. It writes `scripts/figma/data/check-<screen>.json` with the lines behind every number.
 
 ## 4. Read the numbers
 
@@ -73,6 +75,7 @@ Each line reads: parts, then wrong set, retired or unpublished, props, icons, co
 | hand opacity | an opacity typed on a node rather than bound to a variable | bind it to the variable, or clear it |
 | boxes over 2px | a part sits more than 2px from the code | find the layout cause; font width is not one to chase |
 | not found | the code draws a part that Figma does not | add the part |
+| library gap | the code draws a part the published library has no set, slot or prop for | nothing on the screen; it goes to kol-ds-ui |
 
 ## 5. Write the doc tables
 
@@ -82,8 +85,19 @@ node scripts/figma/report.mjs
 
 This rewrites the tables in [[01-the-screens|the screens]] and [[02-the-parts|the parts]]. Run twice, it writes the same files.
 
-## 6. Verification
+## 6. Draw a screen again
 
-- All nine lines read 0 in every column but boxes.
-- Boxes are named in [[04-the-overrides|the overrides]] when they are font width.
+Only when the code or the library changed. The drawing is made by script from the same reading of the app:
+
+1. Run step 1 with `TREE` set to a folder: `bill.mjs` also writes the screen's tree there (`tree.page.js`).
+2. `node scripts/figma/convert.mjs <folder> scripts/figma/data/library.json home` turns the tree into a plan, and writes what the library lacks. `library.json` holds the keys of the published sets, icons, variables and text styles; read them again when the library is published anew.
+3. `build.figma.js` builds the plan in Figma and `drive.figma.js` puts it in the screen's section. A new frame has a new id: write it into `scripts/figma/screens.json`.
+
+Never swap a part inside a local master without reading its copies first. A swap keeps the master's own icon and drops the icon each copy had set.
+
+## 7. Verification
+
+- All 18 lines read 0 in every column but library gaps.
+- Each library gap is one the published library truly has: the part, prop or slot was looked up there first.
+- A screenshot of each screen stands beside the app's own. A slider's knob or a missing glyph inside a part does not show in the numbers.
 - `pnpm docs:check` is green.

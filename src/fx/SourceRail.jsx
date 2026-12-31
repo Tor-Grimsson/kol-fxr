@@ -1,7 +1,7 @@
 /* FX'S LEFT RAIL, INPUT SOURCE (plan 110 W2): Media or Shader. Media: Upload and Library, fxr's primitives, the files
    you brought this visit, then the picture's fit and scale, or the model's colour, background, material and motion.
    Shader: the Loops' engines, each with its own settings. Then Animation and the Adjustments, which run before any effect. */
-import { Button, LabeledControl, LabeledControlSection, MenuDropdown, NavRow, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, MenuDropdown, NavRow, RailHint, SwatchGrid, TabsRow } from '@kolkrabbi/kol-component'
 import { Row, Rows } from './Rows.jsx'
 import { MATERIALS, PRIMITIVES, SHADERS, shaderDef, shaderParams } from './source.js'
 import { SOURCE_ROWS } from './settings.js'
@@ -21,21 +21,21 @@ export default function SourceRail({ s, set, yours, onUpload, onLibrary, onPick 
   const setShader = (k, v) => set((x) => ({ ...x, shader: { ...x.shader, params: { ...(x.shader?.params ?? {}), [k]: v } } }))
   const kv = (k) => (v) => set((x) => ({ ...x, [k]: v }))
   return (
-    <div className="flex flex-col" data-fx-source>
+    <>
       <LabeledControlSection variant="rail" label="Input source">
         <TabsRow variant="track" choice className="w-full" tabs={KINDS} value={s.kind} onChange={kv('kind')} data-fx-kind />
       </LabeledControlSection>
       {s.kind === 'media' && (
         <>
           <LabeledControlSection variant="rail" label="Media">
-            <div className="flex gap-1">
-              <Button variant="secondary" className="flex-1" iconLeft="upload" onClick={onUpload} data-fx-upload>Upload</Button>
-              <Button variant="secondary" className="flex-1" iconLeft="library" onClick={onLibrary} data-fx-library>Library</Button>
-            </div>
-            <p className="kol-ui-help text-oq-64">Or drop an image, a video, a GIF or a 3D model on the canvas.</p>
+            <ButtonGroup columns={2}>
+              <Button variant="secondary" iconLeft="upload" onClick={onUpload} data-fx-upload>Upload</Button>
+              <Button variant="secondary" iconLeft="library" onClick={onLibrary} data-fx-library>Library</Button>
+            </ButtonGroup>
+            <RailHint docked>Or drop an image, a video, a GIF or a 3D model on the canvas.</RailHint>
           </LabeledControlSection>
           <LabeledControlSection variant="rail" label="3D">
-            <nav className="-mx-1.5 flex flex-col">
+            <nav className="flex flex-col">
               {PRIMITIVES.map((p) => (
                 <NavRow key={p.value} size="xs" icon="cube" label={p.label} selected={m.type === 'primitive' && s.primitive === p.value}
                   onClick={() => onPick({ type: 'primitive', src: null, name: p.label }, { primitive: p.value })} data-fx-primitive={p.value} />
@@ -44,7 +44,7 @@ export default function SourceRail({ s, set, yours, onUpload, onLibrary, onPick 
           </LabeledControlSection>
           {yours.length > 0 && (
             <LabeledControlSection variant="rail" label="Yours">
-              <nav className="-mx-1.5 flex flex-col">
+              <nav className="flex flex-col">
                 {yours.map((y) => (
                   <NavRow key={y.src} size="xs" icon={y.type === 'model' ? 'cube' : y.type === 'video' ? 'video' : 'image'} label={y.name}
                     selected={m.src === y.src} onClick={() => onPick(y)} data-fx-yours />
@@ -92,6 +92,6 @@ export default function SourceRail({ s, set, yours, onUpload, onLibrary, onPick 
         <Row p={{ key: 'speed', label: 'Speed', type: 'range', min: 0.1, max: 4, step: 0.05 }} values={s} set={(k, v) => set((x) => ({ ...x, [k]: v }))} />
       </LabeledControlSection>
       <Rows schema={SOURCE_ROWS} values={s} set={(k, v) => set((x) => ({ ...x, [k]: v }))} />
-    </div>
+    </>
   )
 }

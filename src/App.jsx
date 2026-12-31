@@ -32,6 +32,10 @@ const mediaClient = createMediaClient({ buckets: true, proxyPath: MEDIA_BASE })
 /* the construction marks' proof page, on the dev server only, at #/dev/construction (review 2026-12-29 P40: the Dev page's
    other views are in _local/retired/142-dev-views/) */
 const DevConstruction = lazy(() => import('./pages/DevConstruction.jsx'))
+/* the pieces from kol-lofi-ani in one list, on the dev server only, at #/dev/new */
+const DevNew = lazy(() => import('./pages/DevNew.jsx'))
+/* the parts whose look would change, fxr's beside KOL's, on the dev server only, at #/dev/swaps (plan 123 2.3) */
+const DevSwaps = lazy(() => import('./pages/DevSwaps.jsx'))
 /* the writer (plan 61): Folio's, lazy so its CodeMirror and Markdown are not in the first load */
 const Write = lazy(() => import('./editor/pages/Write.jsx'))
 /* the type lab (plan 68 2.1): lazy, so its engine is not in the first load */
@@ -45,7 +49,7 @@ const Morfx = lazy(() => import('./editor/pages/Morfx.jsx'))
 const Deck = lazy(() => import('./editor/pages/Deck.jsx'))
 /* the docs (plan 84 3.1): fxr.kolkrabbi.io/docs, at addresses of their own so they open signed out, outside the Chassis (docs/DocsPage.jsx), lazy with their reader */
 const DocsPage = lazy(() => import('./docs/DocsPage.jsx'))
-const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/write': Write, '/type': Type, '/tune': Tuner, '/fx': Fx, '/morfx': Morfx, '/deck': Deck, ...(import.meta.env.DEV ? { '/dev': DevConstruction } : {}) }
+const PAGES = { '/home': Home, '/library': Library, '/media': Media, '/write': Write, '/type': Type, '/tune': Tuner, '/fx': Fx, '/morfx': Morfx, '/deck': Deck, ...(import.meta.env.DEV ? { '/dev/new': DevNew, '/dev/swaps': DevSwaps, '/dev': DevConstruction } : {}) }
 
 /* SETTINGS ON THE ACCOUNT (plan 77 1.5): the account's `prefs.settings` is the editor's settings store
    (lib/appSettings.js setSettingsStore): signed in, the account's copy lands and wins, every change goes up; an account

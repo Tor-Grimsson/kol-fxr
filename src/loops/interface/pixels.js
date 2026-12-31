@@ -48,10 +48,17 @@ const FONT = {
   K: '55655', L: '44447', M: '57755', N: '65555', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222',
   U: '55557', V: '55552', W: '55775', X: '55255', Y: '55222', Z: '71247',
   0: '75557', 1: '26227', 2: '71747', 3: '71717', 4: '55711', 5: '74717', 6: '74757', 7: '71111', 8: '75757', 9: '75717',
+  ':': '02020', '-': '00700', '.': '00002',
 }
+/* one letter as its five rows of three bits, for a widget that draws it larger; an unknown one is blank */
+export const letterRows = (c) => [...(FONT[c] ?? '00000')].map(Number)
 export const textWidth = (s) => Math.max(0, String(s).length * 4 - 1)
+/* a text the pixel letters hold whole */
+export const lettered = (s) => [...String(s).toUpperCase()].every((c) => c === ' ' || FONT[c])
 
-export function pixelBoard(W, H) {
+/* `script`: the board's script (scripts.js), or nothing for Latin, the pixel letters. A script's text is ink set from
+   the machine's font; where there is no canvas to set it on, the pixel letters stand in. */
+export function pixelBoard(W, H, script = null) {
   const buf = new Uint8Array(W * H)
   /* the slot being drawn: its corner, and the size nothing leaves */
   let ox = 0, oy = 0, cw = W, ch = H
@@ -62,6 +69,16 @@ export function pixelBoard(W, H) {
   }
   const g = {
     dot,
+    script,
+    /* how high a line of text is */
+    high: script?.cell ?? 5,
+    wide: (s, by = script) => by?.ink(s)?.w ?? textWidth(s),
+    /* a number in the script's digits */
+    count: (s) => script?.count(s) ?? String(s),
+    /* ink set elsewhere, `{ w, h, bits }`, its corner at x, y */
+    stamp(set, x, y, ink = INK) {
+      for (let j = 0; j < set.h; j++) for (let i = 0; i < set.w; i++) if (set.bits[j * set.w + i]) dot(x + i, y + j, ink)
+    },
     within(r) { ox = r.x; oy = r.y; cw = r.w; ch = r.h },
     rect(x, y, w, h, ink = INK) {
       const x0 = Math.max(0, Math.round(x)), y0 = Math.max(0, Math.round(y))
@@ -80,7 +97,9 @@ export function pixelBoard(W, H) {
         if (d <= out && (d > inn || t >= r)) dot(cx + x, cy + y, ink)
       }
     },
-    text(s, x, y, ink = INK) {
+    text(s, x, y, ink = INK, by = script) {
+      const set = by?.ink(s)
+      if (set) { g.stamp(set, x, y, ink); return }
       String(s).toUpperCase().split('').forEach((c, i) => {
         const rows = FONT[c]
         if (!rows) return

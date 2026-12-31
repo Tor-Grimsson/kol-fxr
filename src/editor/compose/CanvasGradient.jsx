@@ -2,7 +2,9 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { ObjectControlGradient } from '@kolkrabbi/kol-component'
 import { gradientOf } from './gradient'
 import { freeformOf, meshOf } from './gradientRaster.js'
+import { isShaderPaint } from './layerModel'
 import { paintAt, paintPatch } from './paintSlot'
+import { editedPatch, shownNow, useShown } from '../params/keyframes.jsx'
 
 /**
  * CanvasGradient — a gradient paint's controls on the canvas while its picker is open on Gradient (`setGradientEdit(layerId,
@@ -10,6 +12,9 @@ import { paintAt, paintPatch } from './paintSlot'
  * so its start, end and width handles, its stop flags and a mesh's or freeform's points sit on the paint (plan 115 5.1,
  * his P17; it replaced fxr's GradientHandles, `_local/retired/`). fxr's handles are KOL's points: [start, end, side] in
  * the unit box. A run of moves is one undo entry.
+ * A shader fill (loops/shader/) has no stops: open on Shader it shows its Transform as a ring, or its centre as a point,
+ * tied to the piece's atX, atY, atR (percent) and atA (degrees). A shader with neither shows nothing. A place that holds
+ * keys is where it stands at the playhead, and a drag sets a key there (../params/keyframes.jsx).
  */
 let editing = null
 const subs = new Set()
@@ -19,6 +24,9 @@ const subscribe = (f) => { subs.add(f); return () => subs.delete(f) }
 export const useGradientEdit = () => useSyncExternalStore(subscribe, () => editing)
 
 const r4 = (v) => Math.round(v * 10000) / 10000
+/* a shader's percent as KOL's 0 to 1, and back */
+const part = (v) => (typeof v === 'number' ? v : 50) / 100
+const percent = (v) => Math.round(v * 10000) / 100
 
 export default function CanvasGradient({ layer, updateLayer, beginTransaction, commitTransaction }) {
   const key = useGradientEdit()
@@ -29,21 +37,45 @@ export default function CanvasGradient({ layer, updateLayer, beginTransaction, c
   const end = () => { if (run.current != null) { clearTimeout(run.current); run.current = null; commitTransaction() } }
   useEffect(() => end, []) // eslint-disable-line react-hooks/exhaustive-deps
   const f = slot ? paintAt(layer, slot) : null
-  if (f?.type !== 'gradient') return null
+  const shader = isShaderPaint(f) && f.params.atX != null
+  const now = useShown(shader ? f.params : null)
+  if (f?.type !== 'gradient' && !shader) return null
 
-  const g = gradientOf(f)
   /* one undo entry a run: opened on the first write, closed by the control's commit or a quiet 250 ms */
-  const put = (patch) => {
+  const write = (next) => {
     if (run.current == null) beginTransaction(); else clearTimeout(run.current)
     run.current = setTimeout(end, 250)
-    const l = live.current, cur = paintAt(l, slot), cg = gradientOf(cur)
-    updateLayer(l.id, paintPatch(l, slot, { ...cur, kind: cg.kind, stops: cg.stops, handles: cg.handles, ...patch }))
+    const l = live.current
+    updateLayer(l.id, paintPatch(l, slot, next(paintAt(l, slot))))
   }
-  const [s, e, d] = g.handles
   const rot = typeof layer.rotation === 'number' ? layer.rotation : 0
+  const box = {
+    'data-layer-id': layer.id, 'data-canvas-gradient': '', className: 'absolute',
+    style: { left: layer.x, top: layer.y, width: Math.max(1, layer.w ?? 0), height: Math.max(1, layer.h ?? 0), transform: `rotate(${rot}deg) scale(${layer.flipX ? -1 : 1}, ${layer.flipY ? -1 : 1})` },
+  }
+  if (shader) {
+    const { atX, atY, atR, atA } = now
+    const place = { x: part(atX), y: part(atY) }
+    /* the control hands its whole place on every move: only what moved is written */
+    const set = (patch) => write((cur) => {
+      const was = shownNow(cur.params)
+      const moved = Object.fromEntries(Object.entries(patch).filter(([k, v]) => !(Math.abs(v - was[k]) <= 0.005)))
+      return { ...cur, params: { ...cur.params, ...editedPatch(cur.params, moved) } }
+    })
+    return (
+      <div {...box}>
+        {atR != null
+          ? <ObjectControlGradient kind="ring" ring={{ ...place, radius: part(atR), angle: typeof atA === 'number' ? atA : 0 }}
+              onRing={(r) => set({ atX: percent(r.x), atY: percent(r.y), atR: percent(r.radius), atA: r.angle })} onCommit={end} />
+          : <ObjectControlGradient kind="point" point={place} onPoint={(p) => set({ atX: percent(p.x), atY: percent(p.y) })} onCommit={end} />}
+      </div>
+    )
+  }
+  const g = gradientOf(f)
+  const [s, e, d] = g.handles
+  const put = (patch) => write((cur) => { const cg = gradientOf(cur); return { ...cur, kind: cg.kind, stops: cg.stops, handles: cg.handles, ...patch } })
   return (
-    <div data-layer-id={layer.id} data-canvas-gradient className="absolute"
-      style={{ left: layer.x, top: layer.y, width: Math.max(1, layer.w ?? 0), height: Math.max(1, layer.h ?? 0), transform: `rotate(${rot}deg) scale(${layer.flipX ? -1 : 1}, ${layer.flipY ? -1 : 1})` }}>
+    <div {...box}>
       <ObjectControlGradient kind={g.kind} stops={g.stops}
         points={{ start: s, end: e, side: d }}
         onPoints={(p) => put({ handles: [p.start, p.end, p.side].map((q) => q.map(r4)) })}

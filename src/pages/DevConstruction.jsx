@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button } from '@kolkrabbi/kol-component'
+import { ToggleGroup } from '@kolkrabbi/kol-component'
 import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
 
 /* #/dev/construction: the Atlas lockup's own construction drawn with fxr's six construction marks (plan 73 1.1), from
@@ -26,7 +26,7 @@ export default function DevConstruction() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-dev-construction>
       <div className="flex shrink-0 gap-2 p-4">
-        {ZOOMS.map((z) => <Button key={z} variant={zoom === z ? 'secondary' : 'ghost'} aria-current={zoom === z || undefined} onClick={() => setZoom(z)}>{z * 100}%</Button>)}
+        <ToggleGroup ariaLabel="Zoom" value={zoom} onChange={setZoom} options={ZOOMS.map((z) => ({ value: z, label: `${z * 100}%` }))} />
       </div>
       <div className="min-h-0 flex-1 overflow-auto">
         <ConstructionScale value={zoom}>

@@ -14,7 +14,7 @@
  * but more vertical space below.
  */
 
-import { DEFAULT_SHAPE_ID } from '../modes/pattern/shapes'
+import { DEFAULT_SHAPE_ID } from '../../loops/lib/shapes.js'
 
 const baseLayer = (rest) => ({ visible: true, opacity: 1, blend: 'normal', ...rest })
 

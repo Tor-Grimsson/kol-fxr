@@ -13,6 +13,8 @@ export default function TunePopover({ store, anchor, onClose }) {
   return (
     <PopoverEffect anchor={anchor} open={!!s} onClose={onClose} name="Tune" icon="bezier" width={280}
       tabs={TABS.map((t) => t.label)} tab={label(s?.tab)} onTab={(word) => store.set({ tab: TABS.find((t) => t.label === word).value })}
-      foot={s && <div className="-mx-4 -mb-4 [&_.kol-section--rail]:before:hidden" data-tune-popover><TunePanels store={store} shape /></div>} />
+      footBleed
+      /* the sections draw no dividing line here: `RailTweaks line={false}` (kol-component 0.491.0), set in ../tune/TunePanel.jsx on `shape` */
+      foot={s && <div data-tune-popover><TunePanels store={store} shape /></div>} />
   )
 }

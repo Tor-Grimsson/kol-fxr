@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import {
   ASPECTS, blendLayers, BOOL_OP_LABELS, canBlend, canMask, comboLabel, docOf, findLayerDeep,
-  isBooleanable, isDirty, layerTypes, markSaved, openFiles, pack, shortcutById, STARTERS, toggleDots, toggleTimelinePinned, useBindDots,
+  isBooleanable, isDirty, layerTypes, markSaved, openFiles, pack, shortcutById, STARTERS, toggleDots, toggleTimelinePinned, tunable, tuneRowOf, useBindDots,
   useColorTarget, useComposeFile, useComposeState, useEffectTarget, useGeneratorLibrary, useSavedMark, useTimelinePinned, useZoomSettled,
 } from './engine.js'
 import { appRows, openSearch } from '../ui/MenuMain.jsx'
@@ -13,7 +13,8 @@ import { insertImage } from './windows/InsertImage.jsx'
 import { applyWorkspace, currentWorkspaceName, resetWorkspace, saveWorkspace, setLayout, toggleLeftRail, useLayout } from './windows/workspace.js'
 import { askPrompt } from '../ui/ask.js'
 import { SIZE_HINT, readSize } from '../../lyr/lyr.js'
-import { addForm } from './tune/forms.js'
+import { startForm } from './tune/forms.js'
+import { openTune } from './tune/TuneMode.jsx'
 import { askConfirm } from '../ui/ask.js'
 import { toast } from '@kolkrabbi/kol-component'
 import { openSaveAs, useFileVerbs } from '../files/useFileVerbs.js'
@@ -88,6 +89,7 @@ const bySub = (presets, pick) => {
 
 /* The ten menus, as data: [{ label, groups }]. The File menu's groups are also MenuFile's (one list). */
 export function useMenus({ onWindow, windows = [] } = {}) {
+  const store = useComposeState()
   const {
     aspect, setAspect, view, setView, layers, selectedId, selectedIds, select, updateLayer, addLayer,
     flattenSelected, releaseBoolean, booleanSelected, convertShapeToPath, groupLayers, palette, alignSelected, flattenText,
@@ -95,8 +97,7 @@ export function useMenus({ onWindow, windows = [] } = {}) {
     loadPreset, loadPalette, insertFromLibrary, snapEnabled, toggleSnap, showGrid, toggleGrid, showRulers,
     duplicateLayer, deleteSelected,
     lyr, lyrView, setLyrView, setDocumentSize,
-  } = useComposeState()
-  const composeAll = useComposeState()
+  } = store
   /* DOCUMENT SIZE (plan 113 1.1): an LYR file's frame to a new size, its layers held at the centre */
   const askDocumentSize = async () => {
     const raw = await askPrompt({ title: 'Document size', value: `${lyr?.w ?? 1080} × ${lyr?.h ?? 1080}`, placeholder: SIZE_HINT, action: 'Resize' })
@@ -187,6 +188,11 @@ export function useMenus({ onWindow, windows = [] } = {}) {
   }
   const confirmReplace = async () => layers.length === 0 || (currentPresetId && !canUndo) || askConfirm({ title: 'Discard the current canvas? Unsaved changes will be lost.' })
   const onNew = async () => { if (!(await confirmReplace())) return; try { localStorage.removeItem('kol.editor.draft') } catch { /* ignore */ } window.location.reload() }
+  /* FORM AND TUNE OVER THE OPEN FILE (kol-ds-ui plan-2026-12-31-after-his-review 2.1): Form a new form, Tune the selected
+     layers it can tune, as the layer's menu has them; with no layer selected, or a frame alone, Tune asks for a picture or an SVG */
+  const picked = sel.filter((l) => l.type !== 'frame')
+  const tuned = picked.filter((l) => !l.locked && tunable(l))
+  const onTune = () => (picked.length ? openTune(tuned[0], tuneRowOf(tuned[0]), tuned.slice(1)) : startForm(store, 'modify'))
   /* a palette also opens the colour pane in the real one; kolbox has none, the load is the write */
   const onOpenItem = async (slot, item) => {
     if (slot === 'preset' && !(await confirmReplace())) return
@@ -239,11 +245,6 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         { label: 'New', run: onNew },
         { label: 'Files…', shortcut: key('open-files'), run: () => openFiles() },
         { label: 'Starters', submenu: [STARTERS.map((s) => ({ label: s.name, run: async () => { if (await confirmReplace()) loadPreset(s.preset) } }))] },
-      ],
-      /* plan 113 1.2: a form layer in the open frame, the tool open on it */
-      [
-        { label: 'New from Generate', run: () => addForm(composeAll, 'generate') },
-        { label: 'New from Tune', run: () => addForm(composeAll, 'modify') },
       ],
       [
         { label: currentPresetId ? 'Save' : 'Save…', shortcut: key('save'), run: verbs.save },
@@ -400,6 +401,10 @@ export function useMenus({ onWindow, windows = [] } = {}) {
         ]] },
         { label: 'Color Modes', ...win('color-modes') },
       ],
+      [
+        { label: 'Form…', run: () => startForm(store, 'generate') },
+        { label: 'Tune…', run: onTune, disabled: picked.length > 0 && !tuned.length },
+      ],
       /* Insert image: the real row's event, answered by windows/InsertImage.jsx in place of the action bar */
       [{ label: 'Insert image', run: insertImage }],
       /* the dock's old well (W19.2), here until he rules where it lives: the search cell and the paint pair (its swap,
@@ -478,7 +483,7 @@ export function useMenus({ onWindow, windows = [] } = {}) {
 }
 
 /* The file name's own rows (round 3, 10.1): what the real editor does to the open file, never the whole File menu
-   again. Rename and Duplicate are the Files window's own file rows (FilesDialog), on the open file; Save, Save as… and
+   again. Rename and Duplicate are the retired Files window's own file rows, on the open file; Save, Save as… and
    Files… are the File menu's. A document never saved has no file, so Rename and Duplicate are greyed. onRename opens
    the host's name box. */
 export function useFileRows({ onRename } = {}) {

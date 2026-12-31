@@ -9,7 +9,7 @@ import { inksOf } from './inks.js'
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'
 import { getLibrarySession } from '../editor/library/libraryApi.js'
 import { recordVersion } from '../editor/files/versions.js'
-import { resultOf } from './tune.js'
+import { resultOf, systemSettings } from './tune.js'
 import { SYSTEM_START, TUNER_START } from './TunePanel.jsx'
 
 const SLOT = 'preset'
@@ -38,7 +38,7 @@ export function formSvg(s) {
 }
 
 /* a kept form as a visit of the store, its picture not read yet */
-const visitOf = (t) => ({ tab: t.mode, amount: t.amount, gen: { ...SYSTEM_START, ...(t.mode === 'generate' ? t.settings : null) }, mod: { ...TUNER_START, ...(t.mode === 'modify' ? t.settings : null) }, source: t.source, img: null })
+const visitOf = (t) => ({ tab: t.mode, amount: t.amount, gen: { ...SYSTEM_START, ...(t.mode === 'generate' ? systemSettings(t.settings) : null) }, mod: { ...TUNER_START, ...(t.mode === 'modify' ? t.settings : null) }, source: t.source, img: null })
 /* a form as a new file's spec (Home's Create, Open file, the menu's New form and Duplicate). `cover`: the form's SVG as
    the screen draws it; with none, a Generate form draws its own, and a Modify form read from a file waits for its first
    save (its picture is read in the browser, after) */
@@ -80,8 +80,8 @@ let handed = null
 export const handForm = (form) => { handed = form }
 export const takeForm = (id) => (handed?.id === id ? handed : null)
 
-/* THE TUNER'S EXAMPLES (plan 72 3.1, the Library's Tuner tab): the 24 rolls the engine rolls (systemSeeds, the System's
-   "Systems, 24 rolls"), each a form in Generate on its roll, named as the package names it ("random 1"). Fixed ids, never
+/* THE TUNER'S EXAMPLES (plan 72 3.1, the Library's Tuner tab): the 24 rolls the engine rolls (systemSeeds, the rolls of
+   The mark), each a form in Generate on its roll, named as the package names it ("random 1"). Fixed ids, never
    in the library, so never synced. A seed opens in the Tuner (#/tune/ship:tune:<n>); its first change, or Duplicate,
    makes it the user's file */
 const SEED = 'ship:tune:'

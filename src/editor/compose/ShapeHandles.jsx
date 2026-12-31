@@ -3,17 +3,20 @@ import { OverlayShapeHandles } from '@kolkrabbi/kol-component'
 import { arcSweep } from './shape-math'
 
 /**
- * ShapeHandles — the dots a selected shape carries on the canvas, after Figma's (plan 59 W1.2, W1.3; his shots 42, 44,
- * 46). A star: corner radius, count and ratio; a polygon: corner radius and count; an ellipse: the Arc. Each drag is
- * ONE undo entry (`beginTransaction` / `commitTransaction`) and shows its tag ("Count 5", "Ratio 38.2%", "Arc"); the
- * Arc's tag shows on hover too. The dots sit on the geometry shape-math draws (the half-stroke inset included), in
- * the 1080-virtual stage space, screen-constant under zoom (`scale`, screen px per virtual px). The dots and tags are
+ * ShapeHandles: the dots a selected shape carries on the canvas, after Figma's (plan 59 W1.2, W1.3; his shots 42, 44,
+ * 46). A star: corner radius, count and ratio; a polygon: corner radius and count; an ellipse: Start, Sweep and Ratio
+ * (kol-ds-ui plan-2026-12-31-fills-effects-tuner 4.6). Each drag is ONE undo entry (`beginTransaction` /
+ * `commitTransaction`) and shows its tag ("Count 5", "Ratio 38.2%", "Start 0°"); an ellipse's tags show on hover
+ * too. The dots sit on the geometry shape-math draws (the half-stroke inset included), in the 1080-virtual stage space, screen-constant under zoom (`scale`, screen px per virtual px). The dots and tags are
  * KOL's `OverlayShapeHandles` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.14); this file is the engine.
  *
  *   radius  under the top vertex, 12 screen px in at radius 0; dragging it down rounds every corner
  *   count   on the second outer vertex; its angle from the top is 360 / count (3 to 12, shape-math's clamp)
  *   ratio   on the first inner vertex of a star; its distance from the centre over the outer radius
- *   arc     on the ellipse's edge at the arc's end; dragging it round opens the sweep (start held)
+ *   start   on the arc's first side, halfway out; dragging it round turns the arc (the sweep held, as the rail's Start)
+ *   sweep   on the arc's last side, halfway out; dragging it round opens the sweep (the start held). On a whole ellipse the
+ *           two sides are one, so Start stands a step nearer the centre
+ *   hole    an ellipse's ratio: at the centre with no hole, else on the hole's edge halfway round; dragged out it opens it
  */
 const N_MIN = 3, N_MAX = 12
 
@@ -51,9 +54,14 @@ export default function ShapeHandles({ layer, scale, toVirtual, updateLayer, beg
   const radius = Math.max(0, layer.radius ?? 0)
   const sweep = arcSweep(layer)
   const start = layer.arcStart ?? 0
+  const hole = Math.max(0, Math.min(0.99, layer.arcRatio ?? 0))
 
   const dots = kind === 'ellipse'
-    ? [{ id: 'arc', at: onEllipse(start + sweep, 1, 10 * px), tag: 'Arc' }]
+    ? [
+        { id: 'hole', at: onEllipse(start + sweep / 2, hole), tag: `Ratio ${Math.round(hole * 1000) / 10}%` },
+        { id: 'start', at: onEllipse(start, (1 + hole) / 2, sweep >= 360 ? 16 * px : 0), tag: `Start ${Math.round(start * 10) / 10}°` },
+        { id: 'sweep', at: onEllipse(start + sweep, (1 + hole) / 2), tag: `Sweep ${(sweep / 3.6).toFixed(1)}%` },
+      ]
     : [
         { id: 'radius', at: { x: cx, y: cy - ry + 12 * px + radius }, tag: `Radius ${Math.round(radius)}` },
         ...(kind === 'star' ? [{ id: 'ratio', at: onEllipse(-90 + 180 / n, ratio), tag: `Ratio ${(ratio * 100).toFixed(1)}%` }] : []),
@@ -74,14 +82,24 @@ export default function ShapeHandles({ layer, scale, toVirtual, updateLayer, beg
         const a = ((-90 + 180 / n) * Math.PI) / 180
         const r = Math.max(0.1, Math.min(0.95, u.x * Math.cos(a) + u.y * Math.sin(a)))
         updateLayer(layer.id, { innerRatio: Math.round(r * 1000) / 1000 })
-      } else if (drag.id === 'arc') {
-        /* the turn since the last move, unwrapped, added to the sweep: a quarter turn back from the whole ellipse is 270 */
+      } else if (drag.id === 'hole') {
+        const r = Math.min(0.99, Math.hypot(u.x, u.y))
+        updateLayer(layer.id, { arcRatio: r < 0.02 ? 0 : Math.round(r * 1000) / 1000 })
+      } else if (drag.id === 'start' || drag.id === 'sweep') {
+        /* the turn since the last move, unwrapped: added to the sweep, a quarter turn back from the whole ellipse is 270 */
         const ang = (Math.atan2(u.y, u.x) * 180) / Math.PI
         const d = ((ang - drag.ang + 540) % 360) - 180
-        const next = Math.max(1, Math.min(360, drag.sweep + d))
-        drag.ang = ang; drag.sweep = next
-        const s = live.current.arcStart ?? 0
-        updateLayer(layer.id, { arcEnd: next >= 360 ? s : Math.round(((s + next) % 360) * 10) / 10 })
+        drag.ang = ang
+        const endOf = (s, sw) => (sw >= 360 ? s : Math.round(((s + sw) % 360) * 10) / 10)
+        if (drag.id === 'sweep') {
+          drag.sweep = Math.max(1, Math.min(360, drag.sweep + d))
+          const s = live.current.arcStart ?? 0
+          updateLayer(layer.id, { arcEnd: endOf(s, drag.sweep) })
+        } else {
+          drag.start += d
+          const s = Math.round((((drag.start % 360) + 360) % 360) * 10) / 10 % 360
+          updateLayer(layer.id, { arcStart: s, arcEnd: endOf(s, drag.sweep) })
+        }
       }
     }
     const onUp = () => { commitTransaction(); setDrag(null) }
@@ -96,12 +114,12 @@ export default function ShapeHandles({ layer, scale, toVirtual, updateLayer, beg
     e.preventDefault(); e.stopPropagation()
     beginTransaction()
     const p = toLocal(e.clientX, e.clientY)
-    setDrag({ id, ang: (Math.atan2((p.y - cy) / ry, (p.x - cx) / rx) * 180) / Math.PI, sweep })
+    setDrag({ id, ang: (Math.atan2((p.y - cy) / ry, (p.x - cx) / rx) * 180) / Math.PI, sweep, start })
   }
 
   return (
     <OverlayShapeHandles
-      dots={dots.map((d) => ({ id: d.id, ...toStage(d.at), tag: d.tag, tagged: drag?.id === d.id || (d.id === 'arc' && hover === d.id) }))}
+      dots={dots.map((d) => ({ id: d.id, ...toStage(d.at), tag: d.tag, tagged: drag?.id === d.id || (kind === 'ellipse' && hover === d.id) }))}
       scale={scale}
       onDotDown={(id, e) => onDown(id)(e)}
       onHover={setHover}

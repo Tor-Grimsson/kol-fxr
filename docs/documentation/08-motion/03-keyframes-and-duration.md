@@ -2,7 +2,7 @@
 title: Keyframes and duration
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 description: "A track and its keys: how one is made, moved and deleted on the timeline, how a value is read between keys, and the duration a 3D layer runs at."
 tags:
   - project/kol-fxr
@@ -62,11 +62,33 @@ A key can also carry a four-number curve in place of a name. The dock writes eve
 | From | What is written |
 |---|---|
 | A parameter's bind dot, Keyframes | A track of two keys, at 0 and at 1, both holding the parameter's present value |
+| A value's diamond in the right rail, with the timeline open | One key at the head, holding the value shown |
 | The dock's Add a key at the head, on a layer with no track | A track on Rotation, one key at the head, holding the layer's rotation |
 | Add motion on a layer's menu | Selects the layer and pins the timeline, so Add a key can start one |
 | Morph | Its own track, one key for each step (see [[../05-generative/INDEX\|Generative]]) |
 
-A parameter shows its dot only when dots are on (M, or Settings), or when it is already bound.
+### The diamond
+
+With the timeline open, every value of the selection that can hold keys has a diamond at its row's end; with it closed there are none.
+
+| | |
+|---|---|
+| On | X, Y, Rotation, W, H, Opacity, Corner radius, a solid fill's colour, a shader fill's settings, an effect's settings, every setting of a generator, its dropdowns and switches included |
+| A radius per corner | The four corners are one value: the diamond at each sets or removes the key that holds all four |
+| A frame | X and Y key the frame and each of its layers together, since they move together. W, H, Opacity, the radii, the fill's colour and an effect's settings are the frame's own |
+| Several layers | One diamond a value, filled when each of them has a key at the playhead. A press sets a key on each at its own value, or takes them all away, in one undo step |
+| Not on | W and H of a path or a group, a frame's Rotation, X, Y, W and H of a frame with auto layout, a value a source drives |
+| Filled | There is a key at the playhead |
+| A press | Sets a key at the playhead with the value shown; on a filled one it takes that key away, and with the last one gone the value is a plain one again |
+| A dropdown or a switch | Changes at its key, with nothing in between: its keys start with the Hold easing |
+| Editing a keyed value | In its field, by its handle on the canvas or by dragging the layer: sets a key at the playhead |
+| Align, distribute, a frame's X and Y | Read a keyed layer where it stands at the playhead; one that moves takes a key there |
+| Group, ungroup, duplicate, paste | Read a keyed layer where it stands at the playhead, and move every one of its keys, so its motion stays whole |
+| Add auto layout | A keyed X, Y, W or H becomes the plain value it has at the playhead: the stack sets the place |
+
+A fill's keys are rows of the dock like any other, named by their place (`fill speed`, `fill 2 speed`).
+
+A parameter shows its dot only when dots are on (Shift+M, or Settings), or when it is already bound.
 
 ## On the dock
 
@@ -124,7 +146,7 @@ The value between two keys is read by `resolveTrack` in `src/editor/params/resol
 
 ### How a track begins, as built
 
-The bind dot's Keyframes row is in `src/editor/labs/Params.jsx`. Morph's own track is `morphT`.
+The bind dot's Keyframes row is in `src/editor/labs/Params.jsx`. The diamond, its press and the write that keys an edit are in `src/editor/params/keyframes.jsx`; `KeysOn` there is true under the Editor's right rail while the timeline is open. KOL's Position, Layout and Appearance sections take it as `ends`; `KeysDiamond` is the one over several layers. The store arranges through `placeNow`, `stands`, `placeKeyed` and `movedBy` there, and no line of `src/editor/compose/state.jsx` tests a layer's x itself. `layerTracks` in `src/editor/params/resolve.js` lists a layer's tracks: its own values, its effects', its paints' and its drawn rows'. Morph's own track is `morphT`.
 
 ### On the dock, as built
 
@@ -139,7 +161,10 @@ The 3D scene is `scene3d`, Ribbon is `ribbon`. The cycles are `max(1, round(loop
 | File | What it holds |
 |---|---|
 | `src/editor/params/resolve.js` | `resolveTrack`, `resolveValue`, how a binding becomes a value |
+| `src/editor/params/keyframes.jsx` | The diamond, one layer's and several layers', `withKey`, `toggleKey`, `editedPatch`, the keyed layer as it stands now, `movedBy` |
 | `src/editor/params/easing.js` | The six easing names and their curves |
+| `src/editor/shell/Properties.jsx` | Which values of a layer, or of several, have a diamond |
+| `src/editor/shell/properties/Canvas.jsx` | A frame's diamonds |
 | `src/editor/pages/Editor.jsx` | The Editor's rows, Add a key, lane press, key move and delete |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx` | The drawing of keys and the gestures it reports |
 | `src/editor/labs/Params.jsx` | The bind dot and its Keyframes row |

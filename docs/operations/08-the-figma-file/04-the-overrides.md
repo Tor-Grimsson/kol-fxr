@@ -2,8 +2,8 @@
 title: The overrides
 type: reference
 status: active
-updated: 2026-12-06
-verified: 2026-12-06
+updated: 2026-12-30
+verified: 2026-12-30
 description: Every place an fxr--kol screen departs from the library part on purpose, the code it follows, and whether a library fix would remove it.
 tags:
   - project/kol-fxr
@@ -26,20 +26,48 @@ sources:
 
 # The overrides
 
-The library is KOL's, and a fault in one of its parts goes to kol-ds-ui as a ticket. Until a ticket is adopted, or where the code itself differs from the part, a screen carries an override on its instance. Each row is one override: where it is, what it sets, the code it follows, and whether a library fix removes it. A node is named by its id in `fxr--kol` or by its box on the screen.
+The library is KOL's, and a fault in one of its parts goes to kol-ds-ui. Until it is fixed, or where the code itself differs from the part, a screen carries an override on its instance. All 18 screens are drawn by one script, so an override is made by a rule, the same way on every screen. No instance is detached.
 
-| Screen | Node or box | What is set | The code it follows | A library fix removes it |
-|---|---|---|---|---|
-| type | RailHeader `I358:4464;3131:224;358:4507;3130:31985;368:30388`, its subtitle row | no left padding, items centred, so the saved check sits at 65,41 | `src/typelab/TypeScreen.jsx`, the subtitle: a `span` with `gap-1`, icon 14 | yes: the part pads the row 4 and aligns to the top |
-| type | TabsDocument `I358:4464;3131:226;358:5317` | the Inter mode of the typography collection, so a tab's close reads 947.3 against the code's 945.8 | `src/typelab/TypeScreen.jsx`, Glyphs' tabs | no: it is the mode the code runs in |
-| type | the disabled Input at 1265,355 | opacity bound to `button/disabled-opacity` (0.4) | the Input's `disabled` | no: it is the variable the part itself uses |
-| type | ButtonGroup `I358:4464;3131:229;358:4466;3130:32534;368:31270;365:9611;365:14069;3158:16367;368:32251`, Dim Join | opacity bound to `button/disabled-opacity` | the Join row is dimmed while no join applies | no |
-| type | the Metrics Dropdown at 1282,294 | `outline=true` | the Dropdown's `outline` prop | no |
-| type, deck | the pressed icon-only Buttons (Type 4, Deck 1) | the glyph's ink bound to `button/icon-pressed-fg`, per instance | the pressed ink of KOL's Button | yes: a glyph swap drops the ink binding, so each instance is rebound |
-| deck | the New slide Button at 66,81 | label and chevron ink bound to `kol-color/surface/on-primary` | `src/deck/DeckScreen.jsx`, the ghost foreground set from `--kol-surface-on-primary` | no: the code sets it |
-| home-menu, all-folders | the Menu instances `I350:11220;3130:31985;350:11240` and `I353:10000;3130:31985;353:10020`, 23 row glyphs each | the glyph ink bound to `menu/icon-ink`, per instance | KOL's MenuRow ink | yes: the same swap drops the binding |
-| editor-frame, editor-export | EditorShell `323:17760` and `339:4295` | `showCanvasFooter` set to false | the editor draws no canvas footer on the File screen (`node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx`) | no |
-| editor-frame, editor-export | the two LayerRow instances at 57,154 and 57,186 | the TreeRow inside swapped to the freshly published one, its lead gap set to 2, so the glyph sits at 77 | `src/editor/shell/layers/LayersList.jsx`, KOL's TreeRow list | yes: a published update does not reach a TreeRow nested in a LayerRow |
-| type, deck | Inter width boxes: Type 5, Deck 4 | none; accepted | the font the code sets | no: Figma's Inter sets a little wider (title button 72 against 69.4, zoom dropdown 47 against 49.1) |
+| Part | What is set on the instance | The code it follows | A library fix removes it |
+|---|---|---|---|
+| Button, Toggle, ToolSplit | the pressed fill and the ink of the glyph | `pressed` in the code | yes: the published sets have no pressed look |
+| Button | full radius on a pill, in Home's top row | `radius="full"` | yes: there is no corner mode |
+| Button | padding and gap of its content where the code puts an avatar or an app icon before the label | the label's place in the app | yes: the label takes no node before it |
+| Button, TableHead, TableRow, TableCell | text style and ink of the label | the class on the code's text | in part |
+| Icon in any part | size and ink, and a quarter turn for the turned arrows | `size`, the ink class, the turned icon | in part: a glyph swap drops the ink |
+| TableRow, TableCell, Textarea, Input | strokes off where the code draws none | the part in the app | no |
+| MenuDropdown | stroke on for the outlined look | `outline` | no |
+| ContentCard | stroke, text styles, gap, and the cover's height | the Library's cards | yes: name and meta are not bound, the cover is square |
+| LabeledControlSection, RailSection | top line on or off, and the chevron emptied where the section does not fold | the section's place in the rail | no |
+| Input | padding, gap, and the value right, left or centred; a value too long for its box is cut | `align`, `leading`, `trailing` | in part: iconLeft draws at 20 on md |
+| TreeRow | left padding for depth | `depth` | yes: a depth prop |
+| LayerRow | padding and gap round its chevron, the selected fill | `selected`, `expanded` | yes: only the resting look is published |
+| TabsDocument | width of the tabs slot, padding of the New button | the tabs the app shows | no |
+| TabsRow | the underline off on tabs that are not lit | `value` | yes: the tabs are plain layers |
+| OptionRow, NavRow | the selected fill; OptionRow at 24 high | `selected` | yes for OptionRow |
+| ControlGroup | its empty label slot hidden, so the Input has the code's width | no label in the code | no |
+| ColumnBrowser, SettingsSections, any slot | height as the window shows it, and clip off where the content is larger than the slot | the scroll in the app; SettingsSections is 540 high | no |
+| CanvasEditor, CanvasRuler, MediaTile | one flat picture as the fill | what an engine draws in a canvas | no |
+| Swatch, ToggleGroup, OriginPicker | the fill, the ground, the lit dot | `color`, `tone`, `value` | in part |
+| Dock and overlay boxes the app draws itself | the shadow and float style of KOL | the box's class | no |
 
-A glyph swap on a library instance drops the ink binding on the glyph's vector, so every swapped glyph is rebound with `setBoundVariableForPaint`. Nothing here is a detached instance: a screen holds library instances only.
+## fxr's own numbers
+
+Widths, heights and gaps that fxr sets on a part are typed on the instance: a field of 88 in a rail row, a dock's width, a card's height. They are not copied here. The saved plan of a screen comes from `scripts/figma/bill.mjs`, and the box of each part is in `scripts/figma/data/bill-<screen>.json`.
+
+## What still looks different
+
+Every line is a part the published library lacks. The layout is the app's on all 18.
+
+| Screens | What the drawing does not show |
+|---|---|
+| all but library, media and morfx | the person icon in the account's avatar |
+| home, home-menu, new-window, settings, monitor | the small app icons in Home's top row, the mark before "Home" |
+| library | the app icon before each card's name, the line beside the title |
+| media | the heading's face, the smaller bucket line |
+| labs, randomiser, morph, fx, morfx | the slider's knob stands in the middle, not at the value |
+| the editors | icon-only chevrons at 16 for 12, smaller play glyphs |
+| morph | the eye and the lock at 16 for 12 |
+| deck | the swatch before "Grey 900" |
+| type | the eye before "Version 1" |
+| editor-frame, editor-export | the rectangle glyph before "Rectangle" |

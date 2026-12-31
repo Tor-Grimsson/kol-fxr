@@ -2,9 +2,9 @@
    TEXT SHAPEs and INSERT in the switcher rail"): the panel the switcher's button puts in the left rail in place of the
    slides. Text: the deck's text styles; Shapes: the shapes a slide holds (a rule, drawn as a line or a box); Inserts:
    everything that can be placed, those two and a picture. A press places the thing at the slide's centre; a drag drops it
-   where it lands on the slide (`application/x-deck-insert`, DeckScreen's stage). The rows are the File screen's
-   (editor/ui/RailInserts.jsx): KOL's TreeRow list, 24 high, 8 apart, 8 in, the name at 400. */
-import { LabeledControlSection, TreeRow } from '@kolkrabbi/kol-component'
+   where it lands on the slide (`application/x-deck-insert`, DeckScreen's stage). The list is KOL's Tree with
+   `groups`, as the File screen's (editor/ui/RailInserts.jsx). */
+import { LabeledControlSection, Tree } from '@kolkrabbi/kol-component'
 import { CHROME, DISPLAY, rule, text } from './slideDoc.js'
 
 const G = (n) => `var(--grey-${n})`
@@ -30,17 +30,7 @@ export default function RailDeckInserts({ which, onPlace }) {
   const [label, groups] = PANEL[which]
   return (
     <LabeledControlSection variant="editor" label={label}>
-      <div className="-mr-2 -ml-4 flex flex-col gap-4 px-2 pt-1" data-rail-inserts={which}>
-        {groups.map((g) => (
-          <div key={g[0].id} className="flex flex-col gap-2" data-inserts-group>
-            {g.map((r) => (
-              <TreeRow list key={r.id} icon={r.icon} label={r.label} onClick={() => onPlace(r)} data-insert={r.id}
-                draggable onDragStart={(e) => { e.dataTransfer.setData('application/x-deck-insert', r.id); e.dataTransfer.effectAllowed = 'copy' }}
-                className="h-6! [--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]" />
-            ))}
-          </div>
-        ))}
-      </div>
+      <Tree groups={groups.map((g) => g.map(({ id, icon, label }) => ({ id, icon, label })))} dragType="application/x-deck-insert" onSelect={({ id }) => onPlace(INSERTS.find((r) => r.id === id))} />
     </LabeledControlSection>
   )
 }

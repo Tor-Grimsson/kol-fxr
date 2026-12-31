@@ -2,7 +2,7 @@
 title: Saving and versions
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: How each screen saves, with the code's own timings (the Editor's draft at 500 ms, autosave at 3,000 ms, Write and Type at 1,000 ms), how versions are kept (one every 5 minutes, 30 a file), and every restore prompt.
 tags:
@@ -33,6 +33,7 @@ sources:
   - src/editor/files/useFileVerbs.js
   - src/editor/files/places.js
   - src/editor/app/draft.js
+  - src/lyr/draftFile.js
   - src/editor/shell/MenuBar.jsx
   - src/editor/shell/windows/WindowSaveAs.jsx
   - src/editor/EditorErrorBoundary.jsx
@@ -80,7 +81,9 @@ The Editor writes the draft.
 
 On mount the Editor reads the draft. If it holds a non-empty `layers` array it is put back without asking: the draft is autosaved, so leaving the Editor (to Home, another screen, a reload) and coming back opens the canvas as it was. A new file is made from Create or File › New.
 
-Reading it back puts the draft's canvas, palette, paint, styles and pages back and re-reads the video clips. A draft that cannot be parsed, or has no layers, is removed. Labs reads its own slot back the same way.
+Reading it back puts the draft's canvas, palette, paint, styles and pages back and re-reads the video clips. A draft that cannot be parsed, or has no layers, is removed; one with no layers is kept while Generate or Tune is open on it with a new form. Labs reads its own slot back the same way.
+
+A draft written from a saved file names that file. When the address names none (Back or Forward to a file that was opened, the switcher's File), the file itself opens in place of the draft, under its name and with its unsaved changes; the draft is read back only when the file is gone from the library or the document was never saved.
 
 The draft is not read back when the address carries `?open=`, `?new=` or `?preset=`: the user asked for a specific file, and that wins.
 
@@ -165,7 +168,7 @@ The Editor's `ComposeStateProvider` writes the draft (`src/editor/compose/state.
 |---|---|
 | Slot | `kol.editor.draft` (`DRAFT_KEY`, line 42); Labs passes `kol.editor.labs-draft` (`LABS_DRAFT_KEY`, `labs/useLabsBoot.js` line 41), so opening Labs never offers or overwrites an Editor draft |
 | When written | 500 ms after the last change to layers, pages, styles, aspect, canvas size, grid, rulers, guides, the frame, the palette or the paint |
-| When removed | When the document is empty: no layers and at most one page (`state.jsx`, the `removeItem(draftKey)` in the write effect) |
+| When removed | When the document is empty: no layers, at most one page and no new form open in Generate or Tune (`state.jsx`, the `removeItem(draftKey)` in the write effect) |
 | Shape | `{ aspect, canvasW, canvasH, showGrid, showRulers, guides, ...doc, ...frame, layerModel?, frameModel?, palette: { poolId, modeId, colors, locks }, paint: { fill, stroke, active }, styles? }`. `doc` is `{ layers }`, or `{ pages, layers }` when frames are on |
 | Not written until | The restore check has been answered. The first effect run fires with an empty canvas and would delete the stored draft while the prompt is open, so writing waits (`restoreResolvedRef`) |
 

@@ -1,0 +1,64 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "IconFrame 100,389.4,16,16",
+  "IconLoader 102,391.4,12,12",
+  "IconFrame 438.8,389.4,16,16",
+  "IconLoader 440.8,391.4,12,12",
+  "IconFrame 777.5,389.4,16,16",
+  "IconLoader 779.5,391.4,12,12",
+  "IconFrame 1116.3,389.4,16,16",
+  "IconLoader 1118.3,391.4,12,12",
+  "IconFrame 100,653.8,16,16",
+  "IconLoader 102,655.8,12,12",
+  "IconFrame 438.8,653.8,16,16",
+  "IconLoader 440.8,655.8,12,12",
+  "IconFrame 777.5,653.8,16,16",
+  "IconLoader 779.5,655.8,12,12",
+  "IconFrame 1116.3,653.8,16,16",
+  "IconLoader 1118.3,655.8,12,12"
+ ],
+ "whole": [],
+ "parts": 79,
+ "sets": {
+  "Icon": {
+   "n": 41,
+   "fxrCopy": false
+  },
+  "Breadcrumb": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "SectionText": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 14,
+   "fxrCopy": false
+  },
+  "ToggleGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ContentCard": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "IconFrame": {
+   "n": 8,
+   "fxrCopy": false
+  }
+ }
+}

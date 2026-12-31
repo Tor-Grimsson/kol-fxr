@@ -2,7 +2,7 @@
 title: Making in Labs
 type: guide
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-17
 description: Labs on a phone as a user meets it since plans 102 and 103. The picture is the screen, the top bar names the piece, one rail with three rests holds the rest. What one finger does, how to pick, change, roll, play and export.
 tags:
@@ -18,7 +18,6 @@ sources:
   - src/editor/labs/Stage.jsx
   - src/editor/labs/FromPicture.jsx
   - src/editor/phone/touch.js
-  - src/editor/phone/phone.css
 related:
   - "[[INDEX|Navigation]]"
   - "[[04-findings|Findings]]"
@@ -66,7 +65,7 @@ A tap on the handle steps bottom, half, whole and back. A drag on the handle (or
 | You do | You get |
 |---|---|
 | Tap From a picture, first in the catalog | Upload (your photos and the camera) and Library |
-| Pick a picture or a clip | It stands at the top; under it a tile for each of 18 tools, drawn from it: Piano, Piano half, Relief, Inverted, Swell, Warp, Radial, Moire, seven Generate styles, and the effects Dither, Halftone Dither and ASCII |
+| Pick a picture or a clip | It stands at the top; under it a tile for each of 18 tools, drawn from it: Piano, Piano half, Relief, Inverted, Swell, Warp, Radial, Moire, seven Generate styles, and the effects Reaction (a style of Dither), Dither and ASCII |
 | Tap a tile | That tool is on the stage with your picture, playing |
 | Change to another tool | The picture goes with you |
 

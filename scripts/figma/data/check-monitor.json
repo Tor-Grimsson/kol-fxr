@@ -1,0 +1,81 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "Avatar 12,12,24,24",
+  "IconLoader code 20,56,16,16 Figma 18,54,20,20",
+  "IconLoader 17,869,14,14",
+  "IconFrame 700.9,16.5,16,16",
+  "IconLoader 702.9,18.5,12,12",
+  "IconFrame 801.6,16.5,16,16",
+  "IconLoader 803.6,18.5,12,12",
+  "IconFrame 890.9,16.5,16,16",
+  "IconLoader 892.9,18.5,12,12",
+  "IconFrame 1009.1,16.5,16,16",
+  "IconLoader 1011.1,18.5,12,12",
+  "IconFrame 1100.1,16.5,16,16",
+  "IconLoader 1102.1,18.5,12,12"
+ ],
+ "whole": [],
+ "parts": 58,
+ "sets": {
+  "Rail": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Menu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 11,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Icon": {
+   "n": 25,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "NavRow": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Breadcrumb": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "IconFrame": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "ToggleGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Table": {
+   "n": 1,
+   "fxrCopy": true
+  }
+ }
+}

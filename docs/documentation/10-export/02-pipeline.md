@@ -2,7 +2,7 @@
 title: The export pipeline
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: How a click becomes a file: regions, the SVG that build.js writes for each, how that SVG becomes a PNG, JPG or PDF, how a video is rendered frame by frame through one render() into a sink, and the older single-file path in useComposeFile.js.
 tags:
@@ -71,7 +71,7 @@ The SVG's width and height are the real output pixels, and its page space is 108
 
 | Layer type | Becomes |
 |---|---|
-| `frame` | The frame's fill box, corners and stroke, and its paint |
+| `frame` | The frame's fill box, corners and stroke, and its paint. A picture, clip, pattern, generator or shader fill exports as the layer it draws as, cut to the frame's corners, in the page's picture and in the frame's own |
 | `pattern` | A `<pattern>` definition and a rect, anchored at the layer's origin |
 | `photo` | An `<image>` with its crop clip; a video is the live clip's current frame drawn to a canvas and embedded; a filtered photo is its live canvas |
 | `shape`, `path`, `bool` | Real geometry: `rect`, `ellipse`, polygon, line, the path, the boolean's collapsed path, with fills and strokes as paints |

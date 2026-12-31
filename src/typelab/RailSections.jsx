@@ -14,7 +14,6 @@
 import { useRef, useState } from 'react'
 import InkPopover from './InkPopover.jsx'
 import { Button, ToggleGroup, MenuDropdown, Input, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, Textarea, TIMELINE_EASINGS, Switch as KolSwitch } from '@kolkrabbi/kol-component'
-import { IconLoader } from '@kolkrabbi/kol-icons'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
 import { Menu, RailEffectRow as EffectRow } from '@kolkrabbi/kol-component'
 import { PARAMS, GROUPS } from './params.js'
@@ -28,24 +27,14 @@ export const ENDS = [['flat', 'cap-butt', 'Flat'], ['round', 'cap-round', 'Round
 export const JOINS = [['miter', 'join-miter', 'Miter'], ['round', 'join-round', 'Round'], ['bevel', 'join-bevel', 'Bevel']]
 export const Pick = ({ label, set, value, onChange }) => (
   <ToggleGroup ariaLabel={label} className="w-full" value={value} onChange={onChange}
-    options={set.map(([v, icon, word]) => ({ value: v, label: <><IconLoader name={icon} size={16} /><span className="sr-only">{word}</span></> }))} />
+    options={set.map(([v, icon, word]) => ({ value: v, icon, ariaLabel: word }))} />
 )
 /* the one value several share, else none lit */
 
 /* a step under 1 shows its decimals, as RangeRow does */
 export const decOf = (k) => (PARAMS[k].step && PARAMS[k].step < 1 ? String(PARAMS[k].step).split('.')[1].length : 0)
 const fmt = (k, v) => (decOf(k) ? v.toFixed(decOf(k)) : String(Math.round(v)))
-/* a value in the row, Write's Document row */
-const Value = ({ children, ...rest }) => <span className="min-w-0 flex-1 truncate border border-transparent px-2 text-surface-on-primary" {...rest}>{children}</span>
-export const Switch = ({ label, ...rest }) => <span className="flex flex-1 justify-end"><KolSwitch variant="bare" aria-label={label} {...rest} /></span>
-
-/* LIVE OR DRAWN (plan 87 3.2b): a letter (or one of its layers) drawn from its centre line by the parameters, or frozen
-   as a drawn outline; on its layer row and its glyph tile */
-export const Mark = ({ state }) => (
-  <span title={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} aria-label={state === 'drawn' ? 'Drawn outline' : 'Live stroke'} data-letter-state={state} className="inline-flex text-oq-64">
-    <IconLoader name={state === 'drawn' ? 'bezier' : 'pen-nib'} size={10} />
-  </span>
-)
+export const Switch = ({ label, ...rest }) => <KolSwitch size="xs" variant="bare" aria-label={label} {...rest} />
 
 /* a parameter's slider row; with `locks` its lock at the right (a locked row keeps its value on Randomise) */
 export function paramRow(lab, k, { locks = false } = {}) {
@@ -53,7 +42,7 @@ export function paramRow(lab, k, { locks = false } = {}) {
   const d = PARAMS[k], dec = decOf(k), held = !!paramLocks?.[k]
   return (
     <LabeledControl key={k} horizontal label={d.label} data-param-row={k}>
-      <ControlGroup className="inline-flex min-w-0 flex-1" chars={6} value={dec ? Number(params[k].toFixed(dec)) : Math.round(params[k])} min={d.min} max={d.max} step={d.step || 1} aria-label={d.label} onChange={(v) => setParam(k, v)}><ControlSlider /></ControlGroup>
+      <ControlGroup variant="joined" className="min-w-0 flex-1" value={dec ? Number(params[k].toFixed(dec)) : Math.round(params[k])} min={d.min} max={d.max} step={d.step || 1} aria-label={d.label} onChange={(v) => setParam(k, v)}><ControlSlider /></ControlGroup>
       {locks && <Act icon={held ? 'lock' : 'unlock'} label={held ? `Unlock ${d.label}` : `Lock ${d.label}`} lit={held} aria-pressed={held} onClick={() => toggleParamLock(k)} data-param-lock={k} />}
     </LabeledControl>
   )
@@ -61,7 +50,7 @@ export function paramRow(lab, k, { locks = false } = {}) {
 
 /* a parameter group's rows: Shape carries the nib switch over its three numbers and the ends under them */
 export const groupRows = (lab, g, opts) => Object.keys(PARAMS).filter((k) => PARAMS[k].group === g).flatMap((k) => (k === 'nibW' ? [
-  <LabeledControl key="nib" horizontal label="Nib" data-nib-switch>
+  <LabeledControl key="nib" align="end" labelWidth="var(--kol-label-w, 48px)" label="Nib" data-nib-switch>
     <Switch label="Nib" checked={!!lab.params.nib} onChange={lab.setNib} />
   </LabeledControl>,
   paramRow(lab, k, opts),
@@ -160,11 +149,14 @@ export default function RailSections({ lab }) {
   const animateRows = animate && (
     <>
       <LabeledControlSection variant="editor" label="Tracks">
+        {/* the value is KOL's text row, the two buttons kept at its end; fxr's own value box in _local/retired/219-plan-126-scan-swaps-type/ */}
         {Object.keys(PARAMS).map((k) => (
-          <LabeledControl key={k} horizontal label={PARAMS[k].label}>
-            <Value>{fmt(k, params[k])}</Value>
-            {keyed(k) && <Act icon="trash" label={`Remove the ${PARAMS[k].label} track`} onClick={() => setMotion((m) => dropTrack(m, k))} data-drop={k} />}
-            <Act icon="diamond" label={`Key ${PARAMS[k].label} at the playhead`} lit={keyed(k)} onClick={() => keyParam(k)} data-key={k} />
+          <LabeledControl key={k} horizontal text label={PARAMS[k].label}>
+            <span className="min-w-0 flex-1 self-center truncate">{fmt(k, params[k])}</span>
+            <span className="flex shrink-0 gap-2">
+              {keyed(k) && <Act icon="trash" label={`Remove the ${PARAMS[k].label} track`} onClick={() => setMotion((m) => dropTrack(m, k))} data-drop={k} />}
+              <Act icon="diamond" label={`Key ${PARAMS[k].label} at the playhead`} lit={keyed(k)} onClick={() => keyParam(k)} data-key={k} />
+            </span>
           </LabeledControl>
         ))}
       </LabeledControlSection>
@@ -183,7 +175,7 @@ export default function RailSections({ lab }) {
         <LabeledControl horizontal label="Seconds">
           <Field aria-label="Seconds" value={String(motion.duration)} data-duration onCommit={setDuration} />
         </LabeledControl>
-        <LabeledControl horizontal label="Loop">
+        <LabeledControl align="end" labelWidth="var(--kol-label-w, 48px)" label="Loop">
           <Switch label="Loop" checked={motion.loop} onChange={(on) => setMotion((m) => ({ ...(m || newMotion()), loop: on }))} />
         </LabeledControl>
       </LabeledControlSection>

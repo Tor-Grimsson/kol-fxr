@@ -136,6 +136,8 @@ function formLoop(form) {
   return {
     id: formId(form), label: form === 'master' ? 'Swell' : lineSwellLabel({ form }), group: 'lineswell', kind: '2d', duration: 4, still: !moves, params,
     lineSwell: { spec, kind: 'form' },
+    /* a gradient on Ink or Ground (loops/lib/paintedLoop.js) stands on the colours the board draws in, whatever palette names them */
+    paintParams: (p) => ({ ...p, ...colorsOf(form, boardValues(spec, p)), palette: 'custom' }),
     draw(ctx, u, w, h, p) {
       const v0 = boardValues(spec, p)
       const motion = v0.motion && v0.motion !== 'off'
@@ -147,7 +149,8 @@ function formLoop(form) {
       const onImage = readsPicture(form, v0) && !libraryImage(v0.library)
       const sample = onImage && p.picture ? pictureSampler(p.picture, { w, h }, 1) : null
       const step = sample ? reading.step : 1
-      const key = JSON.stringify([w, h, moving ? u : 0, v0, !!libraryImage(v0.library), ...(sample ? [pictureField(p.picture.src).id, placeKey(p.picture), step] : [])])
+      /* the outline is the same in any colour */
+      const key = JSON.stringify([w, h, moving ? u : 0, { ...v0, ink: 0, ground: 0 }, !!libraryImage(v0.library), ...(sample ? [pictureField(p.picture.src).id, placeKey(p.picture), step] : [])])
       if (key !== last.key) {
         const ch = String(v0.letter || (v0.shape === 'letter' ? 'R' : '')).trim()
         /* a mark takes the picture as its shape; from a shape it never sees the picture's two settings */
@@ -214,6 +217,7 @@ function boardLoop(id) {
     duration: spec.sections.flatMap((s) => s.controls).find((c) => c.name === 'loop')?.default ?? 4,
     about: spec.title,
     lineSwell: { spec, kind: 'loop' },
+    paintParams: (p) => { if (p.palette === 'custom') return p; const { ink, ground } = boardAt(spec, boardValues(spec, p), 0); return { ...p, ink, ground, palette: 'custom' } },
     draw(ctx, u, w, h, p) {
       const v0 = boardValues(spec, p)
       const t = boardT(spec, v0, u)

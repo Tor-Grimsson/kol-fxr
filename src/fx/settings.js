@@ -7,6 +7,7 @@
    effect   { id, tab, preset, params, on }   the first is the tab's own; the rest are Post Process, in order */
 import { ASCII_PRESETS, DITHER_PRESETS, DOT_SHAPES, PALETTES, gpuParams, DITHER_ROWS, BLOOM_ROWS, ASCII_ROWS, DOT_ROWS, SOURCE_ROWS } from './palettes.js'
 import { FILTERS, filterById } from '../filters/index.js'
+import { familyOf, restyle } from '../filters/families.js'
 import { flatCategories } from '../editor/compose/inspectors/effectCategories.js'
 import { schemaDefaults } from '../editor/params/schema.js'
 
@@ -18,15 +19,40 @@ export const TABS = [
 ]
 
 export const FILTER_TABS = {
-  halftone: ['fx-halftone-dither', 'fx-bitmap', 'fx-riso', 'fx-growth'],
+  halftone: ['fx-bitmap', 'fx-riso', 'fx-growth'],
   glitch: ['scanline', 'fx-chromatic', 'fx-blocks', 'fx-slice-wave', 'fx-pixelsort', 'fx-mirror', 'fx-media'],
   art: ['fx-pixelate', 'fx-posterize', 'fx-solarize', 'fx-emboss', 'fx-noise', 'fx-edge', 'fx-kaleido', 'fx-threshold', 'fx-sepia', 'fx-rgb'],
 }
+/* ONE OF EACH (../filters/families.js): an effect with styles is in one tab, whichever style draws it: Dither and ASCII
+   their own, Dots in Halftone, the rest in More. The tab and preset an effect is kept with stay as they were (`tab`
+   'dither' or 'ascii' and preset 'dots' are FX's own passes, any other preset a filter's id), so older files and links
+   open; `tabOf` is the tab it shows under */
+const FAMILY_TABS = { dither: 'dither', ascii: 'ascii', dots: 'halftone' }
+const OWN = { dither: 'fx-gpu-dither', ascii: 'fx-gpu-ascii' }
+/* the filter id of an effect: FX's own three under the ids the catalog has for them (../filters/fxGpu.js) */
+const idOf = (e) => OWN[e.tab] ?? (e.preset === 'dots' ? 'fx-gpu-dots' : e.preset)
+export const tabOf = (e) => { const f = familyOf(idOf(e)); return f ? FAMILY_TABS[f.id] ?? 'more' : e.tab }
+/* the tab's own list (`presetsOf`) holds this effect as this value; null in Dither and ASCII when the style is not FX's,
+   whose presets the list is */
+export const presetOf = (e) => {
+  const tab = tabOf(e), f = familyOf(idOf(e))
+  if (tab === 'dither' || tab === 'ascii') return e.tab === tab ? e.preset : null
+  return f ? (f.id === 'dots' ? 'dots' : f.lead) : e.preset
+}
+/* an effect as written, with a picked Style turned into the effect it names, on that style's fresh settings */
+export function styled(e) {
+  const to = restyle(idOf(e), e.params)
+  if (!to) return e
+  const own = Object.keys(OWN).find((t) => OWN[t] === to.id)
+  const tab = own ?? (to.id === 'fx-gpu-dots' ? 'halftone' : 'more')
+  const preset = own ? presetsOf(own)[0].value : to.id === 'fx-gpu-dots' ? 'dots' : to.id
+  return { ...e, tab, preset, params: { ...effectParams(tab, preset), ...to.params } }
+}
+/* the effects the tabs above hold, by the id the catalog lists them under */
+const TAB_IDS = new Set([...Object.values(FILTER_TABS).flat(), 'fx-halftone-dither', 'fx-ascii', 'fx-gpu-dots'])
 /* MORE (plan 110 6.1): every Shader effect the Editor's + menu lists on a picture layer, in the menu's groups
    (effectCategories.js flatCategories), less what the tabs above hold. A canvas filter runs as the tabs' do, a Pixi one
    through the Editor's Pixi pipeline and a GL engine through the Editor's engine host (engine/pipeline.js) */
-/* FX's own three in the catalog (../filters/fxGpu.js) are the Dither, ASCII and Halftone tabs' own, not More's */
-const TAB_IDS = new Set([...Object.values(FILTER_TABS).flat(), 'fx-gpu-dither', 'fx-gpu-ascii', 'fx-gpu-dots', 'fx-gpu-adjust'])
 export const MORE_GROUPS = (() => {
   const seen = new Set()
   return flatCategories(FILTERS)
@@ -79,10 +105,17 @@ export function decode(s) {
 }
 
 export const rowsOf = (e) => {
-  if (e.tab === 'dither') return DITHER_ROWS
-  if (e.tab === 'ascii') return ASCII_ROWS
-  if (e.preset === 'dots') return DOT_ROWS
+  const own = e.tab === 'dither' ? DITHER_ROWS : e.tab === 'ascii' ? ASCII_ROWS : e.preset === 'dots' ? DOT_ROWS : null
+  /* FX's own rows, the Style row of the same effect in the catalog first */
+  if (own) return [filterById(idOf(e)).params[0], ...own]
   return (filterById(e.preset)?.params ?? []).map((p) => ({ ...p, section: p.section ?? 'Settings' }))
 }
 /* a label for a stacked effect */
-export const effectLabel = (e) => `${TABS.find((x) => x.value === e.tab)?.label ?? e.tab}, ${presetsOf(e.tab).find((x) => x.value === e.preset)?.label ?? e.preset}`
+export const effectLabel = (e) => {
+  const tab = tabOf(e), f = filterById(idOf(e))
+  /* a style that is not in the tab's list goes by the style's name, as its Style row reads */
+  const row = f?.family ? f.params[0] : null
+  const style = row?.options.find((o) => o.value === (e.params?.[row.key] ?? row.default))?.label
+  const name = presetsOf(tab).find((x) => x.value === presetOf(e))?.label
+  return `${TABS.find((x) => x.value === tab)?.label ?? tab}, ${name ?? style ?? e.preset}`
+}

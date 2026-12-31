@@ -77,7 +77,7 @@ export default function GeneratorWindow({ id, onClose }) {
      Cancel puts back what the window opened on, on the tool and on that layer (decided for review: float's dialog only closes). */
   const opened = useRef(getTool(id))
   const touched = useRef(false)
-  /* W8: opened on several layers' rows (editContentAll), every row takes the window's settings, each its own copy, one
+  /* W8: opened on several layers' rows (editContentAll), every row takes the settings changed here and keeps its others, one
      undo step; a row already holding them is not written. A control the rows do not share reads Mixed. Repeat's source
      follows: a row repeating its own layer keeps repeating its own. */
   const also = (t.contentKey && opened.current?.also) || []
@@ -90,7 +90,10 @@ export default function GeneratorWindow({ id, onClose }) {
     for (const a of [{ layerId: t.target?.id, contentKey: t.contentKey }, ...also]) {
       const row = rowOf(a)
       if (!row) continue
-      const next = id === 'repeat' && params.sourceId === t.target?.id ? { ...params, sourceId: a.layerId } : params
+      /* the row shown takes the window's settings; another row what was changed here, over its own as the window found it */
+      const was = opened.current.params ?? {}
+      const own = a.params ? { ...a.params, ...Object.fromEntries([...new Set([...Object.keys(was), ...Object.keys(params)])].filter((k) => JSON.stringify(params[k]) !== JSON.stringify(was[k])).map((k) => [k, params[k]])) } : params
+      const next = id === 'repeat' && own.sourceId === t.target?.id ? { ...own, sourceId: a.layerId } : own
       if (JSON.stringify(next) !== JSON.stringify(row.params)) st.updateContent(a.layerId, a.contentKey, next)
     }
     st.commitTransaction()

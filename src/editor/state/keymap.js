@@ -111,7 +111,7 @@ export const SHORTCUTS = [
   { id: 'toggle-grid',  combo: 'G', label: 'Show / hide grid',    section: 'View', views: ['editor'] },
   /* the kolbox shell's states (plan-2026-11-20 W2.1), Figma's keys on his keyboard; bound in app/chrome.js on the
      § key's place, which Shift rewrites, so passive here */
-  { id: 'minimize-ui',  combo: 'Mod+Shift+§', label: 'Dock / undock',  section: 'View', passive: true, views: ['editor'] },
+  { id: 'minimize-ui',  combo: 'Mod+Shift+§', label: 'Dock or undock',  section: 'View', passive: true, views: ['editor'] },
   { id: 'show-hide-ui', combo: '§',           label: 'Show / hide UI', section: 'View', passive: true, hidden: true, views: ['editor'] },
   /* the kolbox style's `\` (plan-2026-11-20 W1.3, his key): RailSwitcher on every screen (kolbox/KolboxView.jsx); the left
      rail's toggle is ⇧\ (pages/Editor.jsx, Labs.jsx, Home.jsx) */
@@ -135,20 +135,24 @@ export const SHORTCUTS = [
   /* View */
   { id: 'show-shortcuts', combo: 'S',     label: 'Show / hide shortcuts',   section: 'View' },
   { id: 'show-shortcuts', combo: '?',     label: 'Show / hide shortcuts',   section: 'View', hidden: true }, /* the convention everywhere else (audit A12) */
-  /* Bound in FilesDialogHost, where the dialog lives (passive here, like `,`). Mod+O, not O: O is the Ellipse tool. */
+  /* Bound in app/SettingsHost.jsx (passive here, like `,`). Mod+O, not O: O is the Ellipse tool. */
   { id: 'open-files',     combo: 'Mod+O', label: 'Files',                   section: 'View', passive: true, views: ['editor', 'labs', 'morph', 'randomiser', 'page'] },
   { id: 'save',           combo: 'Mod+S', label: 'Save',                    section: 'View', passive: true, views: ['editor'] },
   { id: 'save-as',        combo: 'Mod+Shift+S', label: 'Save as…',          section: 'View', passive: true, views: ['editor'] },
   { id: 'save-patch',     combo: 'Mod+S', label: 'Save patch',              section: 'View', passive: true, views: ['labs', 'morph', 'randomiser'] },
   /* The settings DRAWER, not the `/settings` page (that is the rail's ⌥7).
-   * Bound in `EditorShell.jsx`, where the drawer lives — `passive` here for the
+   * Bound in `ChassisEditor.jsx`, where the drawer lives — `passive` here for the
    * same reason `fps` is: declared for the cheat sheet, dispatched at the
-   * surface that owns it. EVERY chrome renders EditorShell, so it answers in
+   * surface that owns it. EVERY chrome renders ChassisEditor, so it answers in
    * the editor, labs and the randomiser alike; the shell pages (home, library,
    * settings) render no chrome and never bind it. `,` because `S` is the
    * shortcuts overlay and every tool letter is spoken for. */
   { id: 'settings-drawer', combo: ',',    label: 'Show / hide settings',    section: 'View', passive: true },
-  { id: 'toggle-dots',    combo: 'M',     label: 'Show / hide modulation dots', section: 'View', views: ['editor', 'labs', 'morph'], needs: 'generator' },
+  /* Shift+M since plan 120 2.5: M is a piece's own motion, below */
+  { id: 'toggle-dots',    combo: 'Shift+M', label: 'Show / hide modulation dots', section: 'View', views: ['editor', 'labs', 'morph'], needs: 'generator' },
+  /* a Penrose piece's own run, on or off, with the pointer still acting (plan 120 2.5, `motionFlip` below). The Editor's
+     canvas handler runs it for the selected layer; Labs and the randomiser bind it in labs/useLabsKeys.js */
+  { id: 'toggle-motion',  combo: 'M',     label: 'Motion on / off',             section: 'View', views: ['editor', 'labs', 'randomiser'], needs: 'motion' },
   /* Dispatched by state/useGlobalShortcuts.js onto the DS switch
    * (`usePlaceholders().toggle`, kol-component 0.46.0). No longer `passive`:
    * it was passive because components/Hint.jsx bound its own window listener,
@@ -337,6 +341,11 @@ export function isTyping(e) {
  * is what every entry written before 2026-08-15 means. Passing no view at all
  * returns everything, so a caller that does not care is unaffected. */
 export const appliesToView = (s, view) => !view || !s.views || s.views.includes(view)
+
+/* WHAT M ACTS ON (plan 120 2.5): a layer whose loop has the Motion switch, which the Penrose host gives every one of its
+ * pieces (loops/penrose/host.js, ids `penrose-…`) and no other family has. Returns the patch that flips it, or null. A
+ * layer saved before the switch has no `motion` and is on. */
+export const motionFlip = (layer) => (layer?.type === 'loop' && String(layer.loopId ?? '').startsWith('penrose-') ? { motion: layer.motion === false } : null)
 
 /* what the mounted screen's keys can act on now, the facts `needs` names; null on a screen that sets none */
 let keyFacts = null

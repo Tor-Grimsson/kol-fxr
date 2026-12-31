@@ -1,0 +1,127 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "Avatar 12,12,24,24",
+  "IconLoader code 20,56,16,16 Figma 18,54,20,20",
+  "IconLoader 17,869,14,14",
+  "IconFrame 855.4,16.5,16,16",
+  "IconLoader 857.4,18.5,12,12",
+  "IconFrame 956,16.5,16,16",
+  "IconLoader 958,18.5,12,12",
+  "IconFrame 1045.3,16.5,16,16",
+  "IconLoader 1047.3,18.5,12,12",
+  "IconFrame 1163.6,16.5,16,16",
+  "IconLoader 1165.6,18.5,12,12",
+  "IconFrame 1254.6,16.5,16,16",
+  "IconLoader 1256.6,18.5,12,12"
+ ],
+ "whole": [
+  "Menu in MenuDropdown at 664,245",
+  "Menu in MenuDropdown at 664,309",
+  "Menu in MenuDropdown at 664,406",
+  "Menu in MenuDropdown at 664,438",
+  "Menu in MenuDropdown at 664,631"
+ ],
+ "parts": 130,
+ "sets": {
+  "Rail": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Menu": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Icon": {
+   "n": 46,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "NavRow": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Breadcrumb": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "IconFrame": {
+   "n": 19,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "ToggleGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Table": {
+   "n": 1,
+   "fxrCopy": true
+  },
+  "ModalDialog": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ModalShell": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "SettingsSections": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "LabeledControl": {
+   "n": 10,
+   "fxrCopy": false
+  },
+  "Switch": {
+   "n": 3,
+   "fxrCopy": false
+  },
+  "ColorInputRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "InputGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Swatch": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

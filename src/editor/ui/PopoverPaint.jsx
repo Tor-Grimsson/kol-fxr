@@ -6,7 +6,7 @@ import { useColorLibrary, usePaint } from './paintHost.jsx'
 export { paintKindOf } from './paintHost.jsx'
 
 export default function PopoverPaint(props) {
-  return <PickerFill kinds="all" {...usePaint(props)} />
+  return <PickerFill kinds="all" {...usePaint(props)} {...(props.swatches ? { swatches: props.swatches } : {})} />
 }
 
 /* a colour that is only ever solid, with the file's Libraries; drops in as a ColorInputRow `picker` */

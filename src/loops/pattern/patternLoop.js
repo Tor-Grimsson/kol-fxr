@@ -1,5 +1,5 @@
 import { TAU, mixHex, hexToRgb } from '../../editor/lib/util.js'
-import { resolveShape, DEFAULT_SHAPE_ID, SHAPE_OPTIONS } from './shapes.js'
+import { shapePath, shapeOptions, DEFAULT_SHAPE_ID } from '../lib/shapes.js'
 import { glyphShape } from './glyphTile.js'
 import { composeCell, compileRules } from './rules.js'
 import { drawStripes } from './fields/stripeField.js'
@@ -54,7 +54,7 @@ function shapeFor(id, customSvg, p) {
   }
   const key = id + '|' + (id === 'custom' ? customSvg : '')
   if (cache && cache.key === key) return cache
-  const { viewBox, paths } = resolveShape(id, customSvg)
+  const { viewBox, paths } = shapePath(id, customSvg)
   cache = { key, ...buildPaths(viewBox, paths) }
   return cache
 }
@@ -170,8 +170,8 @@ function drawWeave(ctx, u, w, h, p) {
 }
 
 // ── Inspector schema options (select vocabularies) ────────────────────────────
-// Full catalog including 'glyph' + 'custom' (labs parity — both restored).
-const TILE_SHAPE_OPTIONS = SHAPE_OPTIONS
+// The tile is the pattern's Shape (plan 120 1.1, 1.2): the one shape library, a glyph and a pasted SVG with it.
+const TILE_SHAPES = shapeOptions({ none: false })
 // Glyph tile faces — the outline families fontLoader serves (variable fonts
 // since 2026-11-18; families.js ids), the weight any value on the axis.
 const GLYPH_FAMILY_OPTIONS = [{ value: 'inter', label: 'Inter' }, { value: 'malromur', label: 'Malromur' }]
@@ -245,13 +245,13 @@ export default {
     { key: 'color2', label: 'Color 2', type: 'color', role: 'accent', default: '#c2502e', section: 'Color', collapsed: true },
     { key: 'color3', label: 'Color 3', type: 'color', role: 'dim', default: '#3f6485', section: 'Color', collapsed: true },
     // Tiles — shape + grid (grid shared with weave)
-    { key: 'shape', label: 'Shape', type: 'select', options: TILE_SHAPE_OPTIONS, default: DEFAULT_SHAPE_ID, when: isTiles, section: 'Tiles' },
+    { rail: 'Shape', picker: 'shape', key: 'shape', label: 'Shape', type: 'select', options: TILE_SHAPES, default: DEFAULT_SHAPE_ID, when: isTiles, section: 'Tiles', svgKey: 'customSvg' },
     // Glyph tile (shape:'glyph') — char/run in an outline family at a weight (glyphTile.js)
-    { key: 'glyphChar', label: 'Glyph', type: 'text', rows: 1, placeholder: 'A', default: 'A', when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
-    { key: 'glyphFamily', label: 'Font', type: 'select', options: GLYPH_FAMILY_OPTIONS, default: 'inter', when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
-    { key: 'glyphWeight', label: 'Weight', type: 'range', min: 100, max: 900, step: 1, default: 900, when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
-    // Custom tile (shape:'custom') — pasted SVG, sanitized at resolve (shapes.js)
-    { key: 'customSvg', label: 'Custom SVG', type: 'text', rows: 4, placeholder: '<svg viewBox="0 0 24 24"><path d="…"/></svg>', default: '', when: (l) => isTiles(l) && l.shape === 'custom', section: 'Tiles' },
+    { rail: 'Shape', key: 'glyphChar', label: 'Glyph', type: 'text', rows: 1, placeholder: 'A', default: 'A', when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
+    { rail: 'Shape', key: 'glyphFamily', label: 'Font', type: 'select', options: GLYPH_FAMILY_OPTIONS, default: 'inter', when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
+    { rail: 'Shape', key: 'glyphWeight', label: 'Weight', type: 'range', min: 100, max: 900, step: 1, default: 900, when: (l) => isTiles(l) && l.shape === 'glyph', section: 'Tiles' },
+    // Custom tile (shape:'custom') — pasted SVG, sanitized at resolve (lib/shapes.js)
+    { rail: 'Shape', key: 'customSvg', label: 'Custom SVG', type: 'text', rows: 4, placeholder: '<svg viewBox="0 0 24 24"><path d="…"/></svg>', default: '', when: (l) => isTiles(l) && l.shape === 'custom', section: 'Tiles' },
     { key: 'cols', label: 'Cols', type: 'range', min: 1, max: 32, step: 1, default: 4, noRandom: true, animatable: false, when: (l) => !isField(l), section: 'Grid' },
     { key: 'rows', label: 'Rows', type: 'range', min: 1, max: 32, step: 1, default: 4, noRandom: true, animatable: false, when: (l) => !isField(l), section: 'Grid' },
     { key: 'cell', label: 'Cell', type: 'range', min: 40, max: 280, step: 1, default: 120, noRandom: true, when: (l) => !isField(l), section: 'Grid' },

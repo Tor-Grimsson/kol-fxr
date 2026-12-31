@@ -12,7 +12,7 @@ tags:
 aliases:
   - phone-walk-findings
 sources:
-  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx
   - src/editor/app/PhoneNav.jsx
   - src/editor/pages/Labs.jsx
   - src/editor/pages/Morph.jsx
@@ -29,7 +29,7 @@ Five causes from the walk, and two found after it (6 and 7). Every failure belon
 
 | # | Cause | Owner | Hits |
 |---|---|---|---|
-| 1 | The phone stacks the desk screen | KOL's `EditorShell` | Labs, Morph |
+| 1 | The phone stacks the desk screen | KOL's `ChassisEditor` | Labs, Morph |
 | 2 | Menus and windows keep their desk size | KOL's menus and windows; fxr's choice of size | More, Create, Morph's step list, Export |
 | 3 | An overlay is left open when another screen opens | fxr's wiring; the Randomiser's rail is KOL's | Settings over the Randomiser (fixed), Labs' start picker |
 | 4 | File in the bar goes to the editor's address | fxr's wiring | The Files tab (fixed) |
@@ -64,7 +64,7 @@ What was done, by cause:
 
 ## 1. The phone stacks the desk screen
 
-Under 768 `EditorShell docked` lays the desk's parts in a column: the stage takes what is left, then the whole transport toolbar, then both rails in one box up to half the screen (the right rail first, the left under it), and the bar floats over the foot. Nothing is folded.
+Under 768 `ChassisEditor docked` lays the desk's parts in a column: the stage takes what is left, then the whole transport toolbar, then both rails in one box up to half the screen (the right rail first, the left under it), and the bar floats over the foot. Nothing is folded.
 
 | Symptom | Number at 390 by 844 |
 |---|---|

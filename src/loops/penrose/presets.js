@@ -13,6 +13,7 @@
 import { protoLoop } from './host.js'
 import { LIFE_FLOW_LOOPS, LIFE_FLOW_PRESETS } from './round2/presets-life-flow.js'
 import { FORM_SIGNAL_LOOPS, FORM_SIGNAL_PRESETS } from './round2/presets-form-signal.js'
+import { REST_LOOPS, REST_PRESETS, REST_RETIRED } from './round2/presets-rest.js'
 
 import { packingLloyd } from './protos/01-packing-lloyd.js'
 import { diffgrow } from './protos/02-diffgrow.js'
@@ -85,5 +86,8 @@ const FOUNDATION_PRESETS = FOUNDATIONS
 /* Round2 ports plug in HERE: import each round2 preset file above and spread
  * its loops/presets into the two exports below (one import + one spread per
  * file — the registry needs no further edits). */
-export const PENROSE_LOOPS = [...FOUNDATION_LOOPS, ...LIFE_FLOW_LOOPS, ...FORM_SIGNAL_LOOPS]
-export const PENROSE_PRESETS = [...FOUNDATION_PRESETS, ...LIFE_FLOW_PRESETS, ...FORM_SIGNAL_PRESETS]
+export const PENROSE_LOOPS = [...FOUNDATION_LOOPS, ...LIFE_FLOW_LOOPS, ...FORM_SIGNAL_LOOPS, ...REST_LOOPS]
+export const PENROSE_PRESETS = [...FOUNDATION_PRESETS, ...LIFE_FLOW_PRESETS, ...FORM_SIGNAL_PRESETS, ...REST_PRESETS]
+/* presets out of the pickers that still open by id (plan 120 6.3): each is marked `retired`, and registry.js is the one
+ * place that reads the mark */
+export const PENROSE_RETIRED = [...REST_RETIRED]

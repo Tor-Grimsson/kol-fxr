@@ -107,7 +107,7 @@ A screen's icon, on the switcher and in the main menu, comes from `spaces.js` (E
 | Option + 7 | Settings window | |
 | `\` | hide or show the switcher | every screen, not while typing |
 | § | Show or hide the whole UI | the Editor only |
-| Shift + Cmd + § | Dock / undock: the pill and the floating right rail | the Editor only |
+| Shift + Cmd + § | Dock or undock: the pill and the floating right rail | the Editor only |
 
 Media, Write and Type have no Option key. Option + digit is matched on the key's place (`e.code`) because Option rewrites `e.key` on a Mac. The switcher's hidden state, and the Editor's docked, undocked and hidden states, are remembered in the browser.
 
@@ -156,6 +156,8 @@ The app is one page. The app splits three routes: `/output` (the output window, 
 | `#/deck`, `#/deck/<id>` | Decks, or a deck file | |
 | `#/settings` | the Settings window over the screen beneath it | closing puts that screen's address back; with nothing beneath it, Home |
 | `#/dev/construction` | the proof page for [[../16-construction/INDEX\|the construction marks]] | dev server only; no menu and no search lists it |
+| `#/dev/new`, `#/dev/new/<id>` | the pieces under review in one list, with the 3D scene shapes, four earlier 3D pieces and the Shapes group after them, on the Labs screen itself with the list as one more rail at its left ([[../05-generative/07-labs\|Labs]], The dev space) | dev server only; a pick writes its id with `replaceState`; the pieces switched off are saved to `_local/tmp/194-crisp-sims/marks.json` |
+| `#/dev/swaps` | eleven parts drawn twice, fxr's now beside KOL's part, for a ruling by number ([[../00-overview/03-ui-fxr-still-draws\|UI fxr still draws]]). Dev server only |
 | `/output` | the output window | a path, not a hash; `?view=output` redirects to it |
 | `/docs`, `/docs/<section>`, `/docs/<section>/<doc>` | the docs, each down to its Build notes heading | a path, not a hash; `/docs` opens the front page, a card per section. `/docs/monitor` and every page under it land on `/docs/patches` |
 

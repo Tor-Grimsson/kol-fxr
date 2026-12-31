@@ -20,7 +20,8 @@ import lockupVertRaw  from '../../brand/logos/svg/kol-lockup-vert.svg?raw'
 import { ASPECTS }    from '../shell/aspects'
 import { resolveColor, CANVAS_W } from './state'
 import { copyMatrices } from '../../generate/repeat.js'
-import { expandLayer, hasVehicles, paintStack } from './layerModel'
+import { expandLayer, fillVehicle, hasVehicles, paintStack } from './layerModel'
+import { resolveLayer } from '../params/resolve.js'
 import { pathStrokeSvg, strokeOutset, strokeRing, strokeRingSvg } from './stroke'
 
 /* the document's layers for this build — a repeat layer exports its SOURCE's copies, so it needs the rest */
@@ -30,14 +31,14 @@ import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground, patternSvg, resolvedGradient } from './paintFill'
 import { shownFrame } from './clipFrame.js'
 import { gradientSvg } from './gradient'
-import { paintDraws } from './paintSlot'
+import { paintDraws, paintOpacity } from './paintSlot'
 import { applyCase } from '../modes/type/cuts'
 import { familyCssFor } from '../modes/type/families'
 import { paintAlphaExport } from './paint'
 import { resolveCssVar } from '../color/cssVar.js'
 import { textLayerFont, textOutlinePaths, axisTextGlyphs } from '../modes/type/textOutline'
-import { buildPatternSvg } from '../modes/pattern/render'
-import { getShapeSvg }     from '../modes/pattern/shapes'
+import { buildPatternSvg, gridOf, patternTileHeight } from '../modes/pattern/render'
+import { shapeSvg as getShapeSvg } from '../../loops/lib/shapes.js'
 import { shapeOutlineD, drawsAsOutline } from './shape-math'
 import { applyVectorFx } from './vectorEffects'
 import { canvasOutline } from './masks'
@@ -178,7 +179,8 @@ function paintFillSvg(layer, palette, defs) {
   if (!body) return ''
   const id = `pf-${++paintSeq}`
   defs.push(`<clipPath id="${id}-c"><path d="${d}"/></clipPath>`)
-  return `<g clip-path="url(#${id}-c)">${body}</g>`
+  const fo = paintOpacity(layer.fill)
+  return `<g clip-path="url(#${id}-c)"${fo < 1 ? ` opacity="${fo}"` : ''}>${body}</g>`
 }
 /* text wearing its paint (plan 60 W1.4, the stage's background-clip: text): the paint over the box, masked by the
    glyphs in white (`glyphs`, markup in the layer's place) */
@@ -204,6 +206,8 @@ function patternLayerSvg(layer, palette, w, h, idx) {
   const stroke = resolveColor(layer.stroke, palette)
   const sw     = layer.strokeWidth ?? 0
   const scale  = layer.scale ?? 256
+  const grid   = gridOf(layer, (c) => resolveColor(c, palette))
+  const high   = patternTileHeight(scale, layer.rows, grid)
   const tile = buildPatternSvg({
     shapeSvg,
     cols:     layer.cols,
@@ -218,6 +222,7 @@ function patternLayerSvg(layer, palette, w, h, idx) {
     stroke:      sw > 0 ? stroke : null,
     strokeWidth: sw,
     size:        scale,
+    grid,
   })
   const dataUrl = `data:image/svg+xml;utf8,${encodeURIComponent(tile)}`
   const id = `kol-compose-pattern-${idx}`
@@ -230,7 +235,7 @@ function patternLayerSvg(layer, palette, w, h, idx) {
   /* Tile phase anchors at the LAYER origin — the DOM renderer paints via
    * background-repeat on the layer's own box (background-position 0 0), so
    * tiles start at its top-left, not the canvas origin. */
-  const def = `<pattern id="${id}" x="${lx}" y="${ly}" width="${scale}" height="${scale}" patternUnits="userSpaceOnUse"><image href="${dataUrl}" x="0" y="0" width="${scale}" height="${scale}"/></pattern>`
+  const def = `<pattern id="${id}" x="${lx}" y="${ly}" width="${scale}" height="${high}" patternUnits="userSpaceOnUse"><image href="${dataUrl}" x="0" y="0" width="${scale}" height="${high}"/></pattern>`
   const fill = `<rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="url(#${id})"/>`
   return { def, body: fill }
 }
@@ -558,7 +563,8 @@ function loopLayerSvg(layer, snapScale) {
     return `<image href="${escapeXml(live.toDataURL('image/png'))}" x="${x}" y="${y}" width="${lw.toFixed(2)}" height="${lh.toFixed(2)}"/>`
   }
   /* a loop that draws vector (the growing line, plan 43 § 4.1) exports as vector, not a snapshot */
-  const vec = loop.svg?.(lw, lh, loopDrawParams(loop, layer))
+  /* with a gradient on one of its colours the picture is pixels (plan 121 1.3) */
+  const vec = loop.paintKeys?.some((k) => k && layer[`${k}Paint`]?.type === 'gradient') ? null : loop.svg?.(lw, lh, loopDrawParams(loop, layer))
   if (vec) return `<svg x="${x}" y="${y}" width="${lw.toFixed(2)}" height="${lh.toFixed(2)}" viewBox="0 0 ${lw} ${lh}">${vec}</svg>`
   const scale = snapScale
   const c = document.createElement('canvas')
@@ -773,21 +779,28 @@ export function buildLayersSvg({ layers, palette, aspect = '1:1', customRatio = 
     return out && turn ? `<g${turn}>${out}</g>` : out
   }
   if (edge) {
-    paintStack(edge).forEach((p, i) => {
-      /* plan 60 W1.1: a painted stroke draws as its carrier (layerModel strokeCarrier), at the frame's origin, turned with it */
-      if (p._strokeMask) {
-        const c = layerToSvg({ ...p, x: p.x - (edge.x ?? 0), y: p.y - (edge.y ?? 0), rotation: 0 }, palette, vw, vh, `edge${i}`, defs, snapScale)
-        if (c) bodies.push(turn ? `<g${turn}>${c}</g>` : c)
-        return
-      }
-      const own = i === 0 ? (paintDraws(fillPaint) ? null : fill) : p.color == null ? null : (() => {
+    /* the frame at the picture's origin; the turn goes round what is drawn */
+    const still = { ...edge, x: 0, y: 0, rotation: 0 }
+    const asLayer = (l, idx) => {
+      const c = layerToSvg(resolveLayer(l, transport.getCtx()), palette, vw, vh, idx, defs, snapScale)
+      if (c) bodies.push(turn ? `<g${turn}>${c}</g>` : c)
+    }
+    /* a picture, clip, pattern or generator fill draws as its layer, as the canvas draws it (layerModel fillVehicle);
+       it keeps the frame's id, which finds its live canvas */
+    const own = fillVehicle({ ...still, fill: fillPaint, opacity: 1, blend: 'normal' })
+    paintStack(still).forEach((p, i) => {
+      /* plan 60 W1.1: a painted stroke draws as its carrier (layerModel strokeCarrier), and a painted fill row as its
+         layer, at the frame's origin, turned with it */
+      if (p._strokeMask || (i > 0 && (p.type !== 'frame' || paintDraws(p.fill)))) return asLayer(p, `edge${i}`)
+      const color = i === 0 ? (paintDraws(fillPaint) ? null : fill) : p.color == null ? null : (() => {
         const ref = resolveColor(p.color, palette)
         const token = typeof ref === 'string' && ref.match(/^var\((--[^),\s]+)/)
         return paintAlphaExport(token ? (resolveCssVar(token[1]) || null) : ref, p.fillOpacity, p.fillHidden)
       })()
       /* the paint under the frame's own stroke */
-      if (i === 0) { const bp = boxPaint(); if (bp) bodies.push(bp) }
-      const box = frameBoxSvg(p, palette, own, i === 0 ? fillOpacity : 1, 0, 0, vw, vh)
+      if (i === 0 && own) asLayer(own, 'edgefill')
+      else if (i === 0) { const bp = boxPaint(); if (bp) bodies.push(bp) }
+      const box = frameBoxSvg(p, palette, color, i === 0 ? fillOpacity : 1, 0, 0, vw, vh)
       if (box) bodies.push(turn ? `<g${turn}>${box}</g>` : box)
     })
   }

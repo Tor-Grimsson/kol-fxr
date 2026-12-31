@@ -2,7 +2,7 @@
 title: The File Screen
 type: reference
 status: active
-updated: 2026-12-16
+updated: 2026-12-31
 verified: 2026-11-29
 description: The Editor at #/editor, part by part: the left rail, the canvas, the dock, the right rail and the ten menus.
 tags:
@@ -21,7 +21,7 @@ related:
   - "[[07-paints-and-stroke|paints and stroke]]"
 sources:
   - src/editor/pages/Editor.jsx
-  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx
   - node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx
   - src/editor/shell/Properties.jsx
   - src/editor/shell/properties/Canvas.jsx
@@ -40,7 +40,7 @@ The Editor is the design editor: a canvas of frames with a Layers list on the le
 
 | Part | Where | What it holds |
 |---|---|---|
-| File header | top of the left rail | The file name as a split button (press the name to edit it (Enter saves, Escape cancels), press the chevron for the file menu) and its saved state ("Draft saved" once a canvas not in the library has something on it, "Not saved" while it is empty) |
+| File header | top of the left rail | The file name as a split button (press the name to edit it (Enter saves, Escape cancels), press the chevron for the file menu) and its saved state ("Draft saved" once a canvas not in the library has something on it, "Not saved" while it is empty; a saved file shows its folder as a small chip that opens it on Home) |
 | Pages | left rail | The file's pages. With one page: a title and a plus. With more: one row each, selected row is the open page |
 | Layers | left rail | The layer tree of the open page; Collapse layers (Option+L) at its head's right while a frame or group is open |
 | Canvas | centre | The open page: rulers, frames, layers, guides. Zoom and pan; the grid and rulers can be switched off |
@@ -95,8 +95,8 @@ The wave mark in the switcher opens them: FXR, File, Edit, Layer, Text, Vector, 
 | Layer | Insert (Misc only), Duplicate, Delete, Group selection, Ungroup, Align, Flip, Rotate, Skew, Corner radius, Transform origin, Constrain proportions, Live Filters, Adjustment, Layer Effects, Use as mask, Mask layer, Toggle lock, Toggle visibility |
 | Text | Alignment, Vertical alignment, Case, Italic, Convert to path |
 | Vector | Unite, Subtract, Intersect, Exclude, Release boolean, Edit nodes, Shape parameters, Convert to path, Blend |
-| Tools | Generate, Repeat, Paratype letter, Generative, Pattern, Type, Color Modes, Insert image, Search, Swap fill and stroke, Set paint to none, Fill and stroke color |
-| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Dock / undock, Show / hide UI, Panels; in an LYR file also Infinite canvas and Document size… ([[10-lyr-files\|LYR files]]) |
+| Tools | Generate, Repeat, Paratype letter, Generative, Pattern, Type, Color Modes, Form, Tune, Insert image, Search, Swap fill and stroke, Set paint to none, Fill and stroke color |
+| View | Zoom (In, Out, To Fit, To Width, To Selection and the real percentages), Preview mode, rulers, grid, modulation dots, Snap, Layout (Single, Social), Minimize left navigation bar, Undock (Dock while undocked), Show / hide UI, Panels; in an LYR file also Infinite canvas and Document size… ([[10-lyr-files\|LYR files]]) |
 | Window | Left rail (Layers, Assets, History, Navigator, Stroke, Color, Swatches, Transport, Output, File), Right rail, Timeline, Workspace, Show / hide rail, Show / hide settings |
 | Help | Show / hide shortcuts |
 
@@ -112,14 +112,14 @@ The state is one store: the pages, the layers, the selection, the undo history. 
 
 ### Screen and store
 
-`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. Inside, `EditorShell` lays out the left rail, the canvas, the right rail, the dock and the timeline. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap. The state is `ComposeStateProvider` in `src/editor/compose/state.jsx`. The ten menus are data in `src/editor/shell/MenuBar.jsx`; each row that has a key shows it from the keymap.
+`src/editor/pages/Editor.jsx` mounts `Providers` with two switches on, `layerModel` and `frames`. Inside, `ChassisEditor` lays out the left rail, the canvas, the right rail, the dock and the timeline. The canvas itself is `CanvasArea` (`src/editor/compose/CanvasArea.jsx`), which routes the pointer and runs every key from the keymap. The state is `ComposeStateProvider` in `src/editor/compose/state.jsx`. The ten menus are data in `src/editor/shell/MenuBar.jsx`; each row that has a key shows it from the keymap.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
 | `src/editor/pages/Editor.jsx` | The screen: rails, pages menu, file menu, floating pieces, timeline host |
-| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The frame layout: left, canvas, right, toolbar, canvasFooter, the phone stack |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx` | The frame layout: left, canvas, right, toolbar, canvasFooter, the phone stack |
 | `node_modules/@kolkrabbi/kol-shell/src/ToolRail.jsx` | The dock's look: slots, split buttons, rules |
 | `src/editor/shell/Properties.jsx` | The right rail for a layer and for several layers |
 | `src/editor/shell/properties/Canvas.jsx` | The right rail for the page and for a frame |

@@ -55,7 +55,9 @@ export const r2_attr_02_aizawa            = {
   summary: '3D Aizawa toroidal attractor integrated via RK4; projected with a slowly precessing camera angle to reveal the spinning ring structure.',
   helps: 'The precessing torus orbit is the most sculptural animated motion in this set — fills letterform interiors naturally.',
   params: PARAMS,
+  skip: ['resolution'], /* a curve drawn at the layer's own size: the baked size never reaches the picture */
   cameraKeys: { yaw: 'yaw', pitch: 'pitch', dist: 'dist' }, /* VIEW (plan 51 3.4): yaw · pitch · distance as live params, so a drag turns the view (Orbit) and 3D zoom scales it */
+  is3d: true,
   init({ ctx, sdf, W, H, rng, params, clock, pointer }) {
     const maxTail = 4000
     const xs = new Float32Array(maxTail)

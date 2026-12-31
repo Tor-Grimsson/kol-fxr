@@ -1,0 +1,138 @@
+IconLoader~15,15,18,18~glyph solid=solid=true|glyph=wave|solid=false~wave~ffffff/1~1~1~0~1
+IconLoader~15,67,18,18~glyph solid=solid=true|glyph=solid=false|solid=false~file~7cc4f8/1~1~1~0~1
+IconLoader~15,107,18,18~glyph solid=solid=true|glyph=home|solid=false~home~ffffff/1~1~1~0~1
+IconLoader~15,867,18,18~glyph solid=solid=true|glyph=settings-sliders|solid=false~settings-sliders~ffffff/1~1~1~0~1
+Rail~49,0,240,900~footer=slot|nav=slot|children=slot|header=slot|showFooter=false|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+RailHeader~49,0,240,64~actions=slot|leading=slot|showSubtitle=true|subtitle=Type under a field|showLeading=false|title=Morfx|showActions=false|docked=true|sm=true~~~1~1~0~1
+LabeledControlSection~49,64,240,119~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+Textarea~65,109,208,58~value=Hi Hello~~353535/1~1~1~0~1
+resize-grip~256,150,12,12~~resize-grip~8f8f8f/1~1~1~0~1
+LabeledControlSection~49,183,240,140~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+MenuDropdown~65,228,208,24~~~~1~1~0~1
+Button~65,228,208,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Rot|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~254,236,8,8~~chevron-down~ffffff/1~1~1~0~1
+Button~65,260,208,24~iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|chevron=false|iconOnly glyph=search|iconLeft glyph=upload|chevron glyph=chevron-down|iconLeft=true|label=Upload font|iconOnly=false|showLabel=true|iconRight=false|chevronLeft=false|variant=secondary|state=rest~~424242/1~1~1~0~1
+upload~124,264,16,16~~upload~ffffff/1~1~1~0~1
+LabeledControlSection~49,323,240,117~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~65,368,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~65,372,16,16~bound=false~~~1~1~0~1
+ControlGroup~165,368,108,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~165,368,53,24~playhead=false|label=Gain|value=320|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~230,368,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=320 px|size=xs~~353535/1~1~1~0~1
+LabeledControl~65,400,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~65,404,16,16~bound=false~~~1~1~0~1
+ControlGroup~165,400,108,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~165,400,53,24~playhead=false|label=Gain|value=0.7|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~230,400,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=0.70|size=xs~~353535/1~1~1~0~1
+LabeledControlSection~49,440,240,117~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~65,485,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ColorInputRow~165,485,108,24~tokenName=false|actions=slot|label=Fill|showActions=false|variant=joined|inline=false~~~1~1~0~1
+InputGroup~165,485,108,24~inputs=slot|linked=false~~~1~1~0~1
+Input~165,485,108,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=true|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=111111|size=xs~~353535/1~1~1~0~1
+Swatch~169,489,16,16~showTransparent=false~~111111/1~1~1~0~1
+LabeledControl~65,517,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ColorInputRow~165,517,108,24~tokenName=false|actions=slot|label=Fill|showActions=false|variant=joined|inline=false~~~1~1~0~1
+InputGroup~165,517,108,24~inputs=slot|linked=false~~~1~1~0~1
+Input~165,517,108,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=true|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=F2F0E8|size=xs~~353535/1~1~1~0~1
+Swatch~169,521,16,16~showTransparent=false~~f2f0e8/1~1~1~0~1
+LabeledControlSection~49,557,240,117~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~65,602,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~165,602,108,24~~~~1~1~0~1
+Button~165,602,108,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=4:5|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~254,610,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControl~65,634,208,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~65,638,16,16~bound=false~~~1~1~0~1
+ControlGroup~165,634,108,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~165,634,53,24~playhead=false|label=Gain|value=4|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~230,634,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=4.0s|size=xs~~353535/1~1~1~0~1
+Button~946.6,16,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=solid=false|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+pause~950.6,20,16,16~~pause~b2b2b2/1~1~1~0~1
+Button~974.6,16,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=eye-on|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+eye-on~978.6,20,16,16~~eye-on~b2b2b2/1~1~1~0~1
+Button~1002.6,16,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=camera|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+camera~1006.6,20,16,16~~camera~b2b2b2/1~1~1~0~1
+Button~1030.6,16,105.4,24~chevron glyph=chevron-down|showLabel=true|iconOnly glyph=search|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|iconLeft glyph=video|label=Record loop|iconLeft=true|iconOnly=false|chevronLeft=false|variant=ghost|state=rest~~~1~1~0~1
+video~1037.8,20,16,16~~video~b2b2b2/1~1~1~0~1
+Rail~1152,0,288,900~footer=slot|nav=slot|children=slot|header=slot|showFooter=false|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+RailHeader~1152,0,288,43~actions=slot|leading=slot|showSubtitle=false|subtitle=4 cables|showLeading=false|title=Field|showActions=false|docked=true|sm=true~~~1~1~0~1
+LabeledControlSection~1152,43,288,253~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~1168,88,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~1268,88,156,24~~~~1~1~0~1
+Button~1268,88,156,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Drawn|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~1405,96,8,8~~chevron-down~ffffff/1~1~1~0~1
+Bezier~1168,120,256,160~picked=false|drawing=slot|closed=false~~~1~1~0~1
+ToggleGroup~1168,120,78,24~options=slot|joined=false|vertical=false~~353535/1~1~1~0~1
+Button~1170,122,24,20~iconLeft=false|chevronLeft glyph=chevron-left|chevron glyph=chevron-down|iconLeft glyph=search|iconRight glyph=arrow-right|chevron=false|iconRight=false|iconOnly glyph=corner-independent|showLabel=false|chevronLeft=false|label=Button|iconOnly=true|variant=primary|state=rest~~~0.4~1~1~1
+corner-independent~1174,124,16,16~~corner-independent~b2b2b2/1~0.4~1~0~1
+Button~1195,122,24,20~iconLeft=false|chevronLeft glyph=chevron-left|chevron glyph=chevron-down|iconLeft glyph=search|iconRight glyph=arrow-right|chevron=false|iconRight=false|iconOnly glyph=bezier-node|showLabel=false|chevronLeft=false|label=Button|iconOnly=true|variant=primary|state=rest~~~0.4~1~1~1
+bezier-node~1199,124,16,16~~bezier-node~b2b2b2/1~0.4~1~0~1
+Button~1220,122,24,20~iconLeft=false|chevronLeft glyph=chevron-left|chevron glyph=chevron-down|iconLeft glyph=search|iconRight glyph=arrow-right|chevron=false|iconRight=false|iconOnly glyph=bezier|showLabel=false|chevronLeft=false|label=Button|iconOnly=true|variant=primary|state=rest~~~0.4~1~1~1
+bezier~1224,124,16,16~~bezier~b2b2b2/1~0.4~1~0~1
+Button~1400,120,24,24~chevron glyph=chevron-down|showLabel=false|iconOnly glyph=refresh|iconRight glyph=arrow-right|chevronLeft glyph=chevron-left|iconRight=false|label=Button|iconLeft=false|iconLeft glyph=search|chevron=false|iconOnly=true|chevronLeft=false|variant=ghost|state=rest~~~1~1~0~1
+refresh~1404,124,16,16~~refresh~b2b2b2/1~1~1~0~1
+LabeledControlSection~1152,296,288,149~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~1168,341,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~1268,341,156,24~~~~1~1~0~1
+Button~1268,341,156,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Figure eight|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~1405,349,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControl~1168,373,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,377,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,373,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,373,101,24~playhead=false|label=Gain|value=1|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,373,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=1.00|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,405,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,409,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,405,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,405,101,24~playhead=false|label=Gain|value=1|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,405,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=1.00|size=xs~~353535/1~1~1~0~1
+LabeledControlSection~1152,445,288,373~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=true~~~1~1~0~1
+LabeledControl~1168,490,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,494,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,490,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,490,101,24~playhead=false|label=Gain|value=0.6|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,490,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=0.60|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,522,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,526,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,522,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,522,101,24~playhead=false|label=Gain|value=1.3|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,522,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=1.30|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,554,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,558,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,554,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,554,101,24~playhead=false|label=Gain|value=100|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,554,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=100|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,586,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,590,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,586,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,586,101,24~playhead=false|label=Gain|value=900|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,586,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=900|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,618,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,622,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,618,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,618,101,24~playhead=false|label=Gain|value=1|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,618,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=1.00|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,650,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,654,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,650,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,650,101,24~playhead=false|label=Gain|value=0|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,650,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=0.00|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,682,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,686,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,682,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,682,101,24~playhead=false|label=Gain|value=0|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,682,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=0°|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,714,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,718,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,714,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,714,101,24~playhead=false|label=Gain|value=-0.75|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,714,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=-0.75|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,746,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,750,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,746,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,746,101,24~playhead=false|label=Gain|value=0|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,746,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=0.00|size=xs~~353535/1~1~1~0~1
+LabeledControl~1168,778,256,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ParamBindDot~1168,782,16,16~bound=false~~~1~1~0~1
+ControlGroup~1268,778,156,24~label=slot|content=slot|input below=false|range=false|input=true|stacked=false~~~1~1~0~1
+ControlSlider~1268,778,101,24~playhead=false|label=Gain|value=1|stops=false|variant=simple|vertical=false|twoKnobs=false|lg=false~~~1~1~0~1
+Input~1381,778,43,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=false|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=1|size=xs~~353535/1~1~1~0~1

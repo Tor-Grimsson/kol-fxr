@@ -1,5 +1,5 @@
 /* DECKS, A SCREEN IN FXR (plan 89, 2026-12-03). #/deck opens a new deck, #/deck/<id> an open one. Built as Type's screen
-   is (typelab/TypeScreen.jsx), aimed at Figma Slides, on fxr's frame: EditorShell; the left rail the slides (2.1: the
+   is (typelab/TypeScreen.jsx), aimed at Figma Slides, on fxr's frame: ChassisEditor; the left rail the slides (2.1: the
    deck's name as the project split button with its menu and the saved line, New slide (a menu of the starter layouts,
    ./layouts.js) and a plus, the slides as numbered thumbnails, sections that fold, a drag to reorder, the slide on
    screen ringed); the canvas the slide fitted at its centre, or every slide as a tile in the grid view, and the dock at

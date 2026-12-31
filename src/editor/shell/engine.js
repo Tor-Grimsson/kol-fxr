@@ -33,8 +33,6 @@ export { inTierOrder, resolvedChain } from '../compose/filterChain.js'
 export { effectHost, flatCategories } from '../compose/inspectors/effectCategories.js'
 /* the canvas: the real one, with its rulers, frame, aspect tag and the `kol:command` verbs */
 export { default as CanvasArea } from '../compose/CanvasArea.jsx'
-/* the package's Files window, mounted as the real editor mounts it (its look is the package's) */
-export { default as FilesDialogHost } from '../library/FilesDialogHost.jsx'
 
 export { useTool, TOOL_META, canOrbit, ORBIT_REASON } from '../state/tools.jsx'
 export { comboLabel } from '../state/keymap.js'

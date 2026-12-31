@@ -58,7 +58,9 @@ export const r2_topo_02_hopf            = {
   summary: 'Pre-image fibers of the Hopf map h:S³→S², stereographically projected to R³ then perspective to 2D; animated by a 4D rotation applied each frame.',
   helps: 'Villarceau-circle fiber orbits create strong "depth through a porthole" — definitively 3D-feeling motion inside the glyph.',
   params: PARAMS,
+  skip: ['seed', 'resolution'], /* no chance in it, and a surface drawn at the layer's own size */
   cameraKeys: { yaw: 'yaw', pitch: 'pitch', dist: 'cam' }, /* VIEW (plan 51 3.4): yaw · pitch · distance as live params, so a drag turns the view (Orbit) and 3D zoom scales it */
+  is3d: true,
   init({ ctx, sdf, W, H, params, clock, pointer }) {
     const SC = Math.min(W, H) * 0.22
     const OX = W * 0.5, OY = H * 0.5

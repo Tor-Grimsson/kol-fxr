@@ -30,8 +30,9 @@ import { useControlSize, RAIL_LABEL_W } from './controlSize'
 export const MOTION_SECTIONS = new Set(['Motion', 'Frame', 'Form'])
 
 /** Curation keys — picked, never rolled (the theme select + invert are
- * choices, not randomness; labs colour scopes roll hex colors only). */
-const NEVER_ROLL = new Set(['theme', 'invert'])
+ * choices, not randomness; labs colour scopes roll hex colors only). An
+ * effect's Style is one too: a roll keeps the effect (filters/families.js). */
+const NEVER_ROLL = new Set(['theme', 'invert', 'fxStyle'])
 
 const COLOR_SCOPE = '__color'
 const SCOPE_LABELS = { [COLOR_SCOPE]: 'Color', Frame: 'Motion Frame', Form: 'Motion Form' } /* color, the ruling (2026-09-30); the cell read Colour beside a Color section */

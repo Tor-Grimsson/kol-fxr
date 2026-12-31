@@ -8,6 +8,7 @@
 
 import { num } from '../knobs.js'
 import { clear, strokeOutline, wrapLoop, rampRGB, roleRGB } from '../common.js'
+import { paintedGrid } from '../crisp.js'
 
 const PARAMS          = [
   { key: 'res',   type: 'int',   min: 80,   max: 480, default: 360,  step: 20,   label: 'grid' },
@@ -147,10 +148,12 @@ export const r2_rd_04_seashell            = {
         }
       }
 
-      clear(ctx, W, H)
       tc.putImageData(img, 0, 0)
-      ctx.imageSmoothingEnabled = true
-      ctx.drawImage(tmp, 0, 0, W, H)
+      if (!paintedGrid(ctx, tmp, W, H)) {
+        clear(ctx, W, H)
+        ctx.imageSmoothingEnabled = true
+        ctx.drawImage(tmp, 0, 0, W, H)
+      }
       strokeOutline(ctx, sdf, W, H, 'rgba(240, 230, 210, 0.35)', 2)
     })
   },

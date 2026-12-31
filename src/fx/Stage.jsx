@@ -4,7 +4,8 @@
    never waits on React. Over a 3D source the engine's own canvas lies clear over the stage: a drag turns the model, the
    wheel zooms, a right drag moves it, a double press frames it again. */
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { Button, Tooltip } from '@kolkrabbi/kol-component'
+import { ToolSplit } from '@kolkrabbi/kol-component'
+import { ToolRail } from '@kolkrabbi/kol-shell'
 import { createPipeline } from './engine/pipeline.js'
 import { createSource } from './source.js'
 import { isBinding, makeSmoothingState, resolveValue } from '../editor/params/resolve.js'
@@ -135,10 +136,10 @@ const Stage = forwardRef(function Stage({ fxRef, playing, onDropFile, is3d }, re
       <div ref={canvas} className="absolute inset-0" />
       {over && <div className="pointer-events-none absolute inset-0 bg-fg-08" data-fx-drop />}
       {is3d && (
-        <div className="kol-overlay-surface absolute right-3 bottom-3 z-10 flex gap-1 rounded-[var(--kol-radius-12)] bg-surface-secondary p-1" data-fx-view>
-          <Tooltip label="Frame the model"><Button iconOnly="frame" aria-label="Frame the model" onClick={() => api.current?.source.frameModel()} data-fx-frame /></Tooltip>
-          <Tooltip label="Reset the view"><Button iconOnly="refresh" aria-label="Reset the view" onClick={() => api.current?.source.resetCamera()} data-fx-reset /></Tooltip>
-        </div>
+        <div className="absolute right-3 bottom-3 z-10" data-fx-view><ToolRail variant="labels">
+          <ToolSplit size="xs" icon="frame" label="Frame the model" onClick={() => api.current?.source.frameModel()} data-fx-frame />
+          <ToolSplit size="xs" icon="refresh" label="Reset the view" onClick={() => api.current?.source.resetCamera()} data-fx-reset />
+        </ToolRail></div>
       )}
     </div>
   )

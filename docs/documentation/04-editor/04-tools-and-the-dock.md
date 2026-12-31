@@ -2,7 +2,7 @@
 title: Tools and the Dock
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-31
 verified: 2026-12-17
 description: Every tool in the dock with its fold and its key, the two actions beside them, and the keys that act on the selection.
 tags:
@@ -93,7 +93,8 @@ The tool list also holds `pattern`, which has no dock cell and no key. Keys appl
 | View | `Cmd+=`, `Cmd+-`, `Cmd+0`, `Cmd+Alt+0`, `Cmd+Shift+0`, `Cmd+1` to `Cmd+4` | Zoom in, out, to fit, to width, to selection, 100, 200, 400, 800 % |
 | View | `Shift+1`, `Shift+2`, `Shift+0` | Zoom to fit, to selection, 100 % |
 | View | `Cmd+\`, `Cmd+/`, `Cmd+Shift+E` | Show or hide the UI, Search, Export |
-| View | `M` | Show or hide modulation dots; with two or more shapes selected it opens the Shape builder instead |
+| View | `M` | Motion on or off for the selected Penrose simulation (its own run, with the pointer still acting); with two or more shapes selected it opens the Shape builder instead; on any other layer, nothing |
+| View | `Shift+M` | Show or hide modulation dots |
 | View | `S` or `?` | Shortcuts |
 
 ## Build notes

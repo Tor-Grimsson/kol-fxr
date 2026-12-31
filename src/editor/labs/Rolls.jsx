@@ -12,7 +12,8 @@ export default function Rolls({ all, onScopes, groups, grid }) {
     <div data-rolls>
       <LabeledControlSection variant="editor">
         <div className="flex items-center gap-1">
-          <Button variant={mobile ? 'primary' : 'accent'} iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
+          {/* variant accent: the one action of the rolls, over a grid of quieter ones; a phone's keeps KOL's default */}
+          <Button variant={mobile ? undefined : 'accent'} iconLeft="dices" className="min-w-0 flex-1" onClick={all}>Randomize all</Button>
           {onScopes && <Button iconOnly="nav-settings" aria-label="What Randomize all rolls" onClick={onScopes} />}
         </div>
         {grid && <Toggle variant="primary" className="w-full" pressed={grid.on} onChange={() => grid.toggle()}>{grid.on ? 'Back to one' : 'Nine at once'}</Toggle>}
@@ -20,7 +21,7 @@ export default function Rolls({ all, onScopes, groups, grid }) {
       {shown.map((g, i) => (
         <LabeledControlSection key={g.label ?? i} variant="editor" label={g.label}>
           <ButtonGroup columns={2}>
-            {g.rows.map((r) => <Button key={r.label} variant="secondary" className="min-w-0" onClick={r.run}>{r.label}</Button>)}
+            {g.rows.map((r) => <Button key={r.label} className="min-w-0" onClick={r.run}>{r.label}</Button>)}
           </ButtonGroup>
         </LabeledControlSection>
       ))}

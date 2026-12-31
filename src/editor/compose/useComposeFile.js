@@ -382,7 +382,7 @@ export function useComposeFile() {
   /* `name` names the FILE and the spec inside it. It was hardcoded to
    * `kol-design-editor.json`, so every export anyone ever made overwrote the
    * last one in their downloads folder and none of them said what they were
-   * (FilesDialog, kol-fxr 2026-09-04). Falls back to the loaded preset's name,
+   * (the Files window, kol-fxr 2026-09-04). Falls back to the loaded preset's name,
    * then to the page id, so an existing caller that passes nothing keeps the
    * old filename. `spec` may be passed to export a STORED item rather than the
    * live frame — the dialog exports what is selected, which is not necessarily
@@ -435,8 +435,7 @@ export function useComposeFile() {
     onSave, onSaveAs, onExportPng,
     renderComposePngBlob, runBatchExport, onRecordStart, onRecordStop,
     onSaveSettings, onLoadSettings, openOutputWindow, currentPresetId,
-    /* the live frame as a spec — FilesDialog saves through it, so the dialog
-     * never has to know what a frame is made of */
+    /* the live frame as a spec: a caller that saves it never has to know what a frame is made of */
     buildSpec, buildSavedSpec,
     /* the frame as a small cover — UrlIntents backfills a pre-cover file with it (plan 39 § 3.1) */
     captureThumb,

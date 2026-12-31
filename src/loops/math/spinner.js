@@ -78,7 +78,8 @@ function getState(w, h, p, k) {
   }
   s = { buf, bctx, balls, t: 0, steps: stepper() }
   STATES.set(sig, s)
-  while (STATES.size > simRoom()) STATES.delete(STATES.keys().next().value)
+  /* a painted layer keeps up to three (lib/paintedLoop.js) */
+  while (STATES.size > simRoom() * 3) STATES.delete(STATES.keys().next().value)
   return s
 }
 
@@ -87,6 +88,7 @@ export default {
   label: 'Spinner',
   group: 'math',
   kind: '2d',
+  paintTrail: true,
   duration: 12,
   params: [
     { key: 'bg', label: 'Background', type: 'color', role: 'bg', default: '#060608' },

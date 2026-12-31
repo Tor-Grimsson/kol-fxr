@@ -7,8 +7,10 @@ import { useSyncExternalStore } from 'react'
  *   layerId  the path in node editing, null outside it
  *   tool     'move' | 'lasso' | 'paint' | 'bend' | 'cut' | 'erase' | 'width'
  *   sel      the selected nodes' indexes
- *   handle   one selected handle end, { index, side: 'in' | 'out' }, or null */
-const EMPTY = { layerId: null, tool: 'move', sel: [], handle: null }
+ *   handle   one selected handle end, { index, side: 'in' | 'out' }, or null
+ *   picked   what KOL's overlay says of the selected nodes (its `onPicked`): their one x, y and mode, null where they
+ *            differ, and `onX`, `onY`, `onMode` that set them all; null with none selected */
+const EMPTY = { layerId: null, tool: 'move', sel: [], handle: null, picked: null }
 let state = EMPTY
 const listeners = new Set()
 

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Menu, SelectionOverlay, useMobile } from '@kolkrabbi/kol-component'
+import { Button, Menu, SelectionOverlay, useMobile } from '@kolkrabbi/kol-component'
 import { isTyping, randomSeed, useComposeState } from './engine.js'
 import { layerBoard, pickSlot, usePickedSlot } from './boardEdit.js'
 import { useCanvasRect } from './LineSwellHandles.jsx'
 import { addSlot, dropSlot, pixelsOf, placeSlot, rectOf, removeSlot, setSlot, slotAt, stretch, widgetParams, WIDGET_OPTIONS } from '../../loops/interface/board.js'
 
 /* THE INTERFACE BOARD'S SLOTS ON THE STAGE, over the board's own canvas, in the stage's virtual px. A press picks a slot
-   and opens its widgets (an empty cell's press adds one); on mobile a tap picks it and the rail holds the widgets. A drag
+   and the button at its top right opens its widgets; a press on nothing lets it go, in the board or beside it, and with
+   nothing picked an empty cell's press adds one. On mobile a tap picks it and the rail holds the widgets. A drag
    puts a slot in another's place, or in an empty cell; the picked slot's edges and corners resize it by whole cells. The
    move is drawn as outlines and written once, on release, so one drag is one undo step. The outlines and handles are
    KOL's SelectionOverlay.
@@ -24,8 +25,11 @@ export default function BoardOverlay({ layer, toVirtual, pinches }) {
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape' && !isTyping(e)) pickSlot(null) }
+    /* beside the board, on the stage: the rails keep the pick, their settings are the slot's */
+    const onDown = (e) => { if (e.target.closest?.('[data-stage]') && !e.target.closest('[data-board-slots]')) pickSlot(null) }
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('keydown', onKey); pickSlot(null) }
+    window.addEventListener('pointerdown', onDown)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointerdown', onDown); pickSlot(null) }
   }, [layer.presetId])
 
   const w = Math.max(1, layer.w ?? 1), h = Math.max(1, layer.h ?? 1)
@@ -76,9 +80,10 @@ export default function BoardOverlay({ layer, toVirtual, pinches }) {
     const p = read(e)
     if (moved(d, e)) { if (d.id) { write(outcome(d, p)); pickSlot(d.id) } return }
     if (d.handle) return
-    if (d.id) pickSlot(d.id)
-    if (!phone) { if (!d.id) pickSlot(null); setMenu({ id: d.id, cell: d.p, x: e.clientX, y: e.clientY }); return }
-    if (!d.id) add(d.p, WIDGET_OPTIONS[0].value)
+    if (d.id) { pickSlot(d.id); return }
+    if (phone) { add(d.p, WIDGET_OPTIONS[0].value); return }
+    if (slot) pickSlot(null)
+    else setMenu({ id: null, cell: d.p, x: e.clientX, y: e.clientY })
   }
   const onPointerCancel = () => { start.current = null; setAt(null) }
 
@@ -111,6 +116,12 @@ export default function BoardOverlay({ layer, toVirtual, pinches }) {
         {next && next.c >= 0 && <SelectionOverlay variant="corners" box={boxOf(next)} scale={scale} showHandles={false} showLabel={false} />}
         {held && <SelectionOverlay variant="corners" box={{ ...held, x: held.x + at.vx - d.p.vx, y: held.y + at.vy - d.p.vy }} scale={scale} showHandles={false} showLabel={false} />}
         {!d && slot && <SelectionOverlay variant="corners" box={boxOf(slot)} scale={scale} showRotate={false} showLabel={false} />}
+        {!d && slot && !phone && (
+          <div className="absolute origin-top-right" style={{ right: w - (boxOf(slot).x - (layer.x ?? 0) + boxOf(slot).w) + 8 / scale, top: boxOf(slot).y + 8 / scale, transform: `scale(${1 / scale})` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+            <Button iconOnly="more" aria-label="Widget options" data-slot-options
+              onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ id: slot.id, cell: null, x: r.left, y: r.bottom + 4 }) }} />
+          </div>
+        )}
       </div>
       {/* the menu is a portal, but its presses still bubble here: the stage would capture the pointer from its rows */}
       <div className="contents" onPointerDown={(e) => e.stopPropagation()}>

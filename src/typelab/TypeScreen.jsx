@@ -1,7 +1,7 @@
 /* THE TYPE LAB, A SCREEN IN FXR (plan 68 2.1, 2026-11-28). The foundry's type lab (kol-foundry tools/kol-typelab), its
    engine and canvas copied into src/typelab/ (1.1), laid out again on the Editor's frame as Write was (plans 65, 66): its
    Workspace's own frame, laid out for a frame fxr does not draw, stayed behind. #/type opens a new project, #/type/<id> an open one.
-   The frame: EditorShell; the left rail the Editor's (the project's name as a ghost split button with its menu, the
+   The frame: ChassisEditor; the left rail the Editor's (the project's name as a ghost split button with its menu, the
    saved line, the rail's toggle; Letters and Glyphs as Pages and Layers are); the right rail under the Editor's own
    RightRailTop with Design and Animate as the second row's tabs and the zoom with the Editor's MenuZoom; the stage the
    Editor's canvas ground, nothing over it, the tools in the Editor's dock at its foot (ToolRail, as ToolDockEditor feeds it).
@@ -183,7 +183,7 @@ export default function TypeScreen() {
   const setParams = set('params'), setLocks = set('locks'), setOverrides = set('overrides'), setFocus = set('focus'), setMotion = set('motion')
 
   /* ONE STAGE (plan 91 12.14, audit 2026-12-03): every tab but Font draws the edit view (views/Editor.jsx), whatever the
-     tool, Knot and Animate included; the string's old canvas (canvas/Canvas.jsx, its mono card) is not drawn in Type.
+     tool, Knot and Animate included; the string's old canvas and its mono card are retired.
      Code's panel beside the canvas (plan 70 1.4) */
   const [codeOn, setCodeOn] = useState(false)
   const [left, setLeft] = useState(true)

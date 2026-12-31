@@ -1,19 +1,21 @@
 import { useRef, useState } from 'react'
-import { Button, ColorInputRow, FieldPair, LabeledControlSection, Checkbox, RailFieldButton } from '@kolkrabbi/kol-component'
+import { Button, ColorInputRow, LabeledControlSection, Checkbox, RailEffectRow } from '@kolkrabbi/kol-component'
 import { BLEND_MODES, effectDef, LAYER_EFFECTS, layerEffectsOf, makeEffect, useColorTarget, useComposeState, useLayerEdit } from '../engine.js'
 import RightRail from '../../ui/RightRail.jsx'
 import MenuBlendMode from '../../ui/MenuBlendMode.jsx'
-import MenuEffects from '../../ui/MenuEffects.jsx'
+import MenuEffects, { FX_ICONS } from '../../ui/MenuEffects.jsx'
 import PopoverEffect from '../../ui/PopoverEffect.jsx'
 import PopoverPaint, { PopoverSolid } from '../../ui/PopoverPaint.jsx'
-import Icon from '../../ui/Icon.jsx'
 import { Act, shown, useBeside } from './parts.jsx'
-import { AppearanceSection, LayoutSection, PaintField, PaintRows, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './Sections.jsx'
+import { AppearanceSection, LayoutSection, PaintField, PaintRows, PaintSlotRow, PaintStack, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './Sections.jsx'
 import ExportSection from './Export.jsx'
 import { AutoLayoutSection, sizingOf } from './AutoLayout.jsx'
 import StylesPopover, { ColorStylesButton, StyledPaintRow, StyledSlot, topSlot, usePageStyles, valueAt } from './Styles.jsx'
 import { Menu } from '@kolkrabbi/kol-component'
 import { PRESET_SIZES } from '../aspects.js'
+import { isBinding, resolveValue } from '../../params/resolve.js'
+import { transport } from '../../params/transport.js'
+import { canKey, carriedBy, cornerEnds, edited, editedPatch, KeyDiamond, KeysDiamond, oneStep, stands, stepsOf, useKeyedEdit, useKeysOn, useShown } from '../../params/keyframes.jsx'
 
 /* The canvas inspector, the file's two states (W11.1, sheet 264:41071; the frame as an object, 11.3).
    Nothing selected: no header; Page (the page color on the fill row, its eye and its opacity), Styles (its title and
@@ -28,20 +30,23 @@ import { PRESET_SIZES } from '../aspects.js'
    step), as a shape's in Properties.jsx.
    FRAMES AS OBJECTS (plan-2026-11-19-kolbox-whats-left C1): `frame` is the selected frame layer, and every field is its
    own: X and Y move it with its layers (moveFrame), W and H are its export px (its page size times its `density`),
-   the fill row is its `color`. `frame === true` (a chrome with the one built-in frame) reads the engine's canvas as before. */
+   the fill row is its `color`. With the timeline open its values have their diamonds (../../params/keyframes.jsx):
+   X and Y key the frame and its layers together, as they move together; W, H, opacity, the radii, the fill colour and
+   an effect's settings are the frame's own. Its turn has none: its layers go round its middle, and keys take them in
+   straight lines. `frame === true` (a chrome with the one built-in frame) reads the engine's canvas as before. */
 const size = (n, fallback) => (n > 0 ? Math.round(n) : fallback)
 /* the hidden or removed frame fill, and the hidden page color, kept for this session so the eye and the plus can bring
    them back */
 const kept = { hidden: null, removed: null, page: null }
-const FX_ICONS = { bevel: 'cube', outline: 'select-frame', threeD: '3d-cube', innerShadow: 'drop-hatch', innerGlow: 'sparkle', colorOverlay: 'drop', gradientOverlay: 'gen-gradient', outerGlow: 'wand-sparkles', outerShadow: 'drop-circle', gaussianBlur: 'transparency' }
 const BUILT_IN = 'Not on the built-in frame'
 /* a turn kept in 0 to 359 */
 const turn = (n) => ((Math.round(n) % 360) + 360) % 360
 /* W6.2: a new row's paint, as the shape's (Properties.jsx) */
 const NEW_FILL = { color: '#d9d9d9', opacity: 1 }
 const NEW_STROKE = { color: '#000000', opacity: 1 }
-/* plan 60 W1.2: what a page and a frame fill take, a gradient or a picture over the colour */
-const BOX_KINDS = ['Solid', 'Gradient', 'Image']
+/* a page's paint is a colour (kol-ds-ui plan-2026-12-31-after-his-review 1.5); one saved with a gradient or a picture still
+   draws it, and keeps that kind in its picker until it is changed. A frame's fill takes a rectangle's kinds */
+const PAGE_KINDS = ['Solid']
 
 /* the page color as a 6 hex and an opacity: an alpha rides in the hex's last two digits (#rrggbbaa) */
 function splitPage(fill, palette) {
@@ -68,7 +73,7 @@ function PageProperties() {
   /* the Page row's Styles button: the page takes a color style and follows it, as a layer does (W7) */
   const [styleRef, styleAnchor] = useBeside()
   const [picking, setPicking] = useState(false)
-  /* plan 60 W1.2: the page colour's picker is fxr's, its paint row Solid, Gradient and Image */
+  /* plan 60 W1.2: the page colour's picker is fxr's, its one kind Solid */
   const [pageRef, pageAnchor] = useBeside()
   const [painting, setPainting] = useState(false)
   return (
@@ -86,6 +91,7 @@ function PageProperties() {
           <div ref={pageRef}>
             {pagePaint?.type
               ? <PaintField paint={pagePaint} palette={palette} box={{ w: 1000, h: 1000 }} kind="Page" lit={painting} onOpen={() => setPainting((o) => !o)}
+                  opacity={(pagePaint.opacity ?? 1) * 100} onOpacity={(n) => setPagePaint({ ...pagePaint, opacity: n / 100 })}
                   actions={<Act icon={pagePaint.hidden ? 'eye-off' : 'eye-on'} label={pagePaint.hidden ? 'Show page color' : 'Hide page color'} onClick={() => setPagePaint({ ...pagePaint, hidden: !pagePaint.hidden })} />} />
               : <ColorInputRow variant="joined" label="Page" value={hex} resolved={resolved}
                   hidden={hidden}
@@ -95,7 +101,7 @@ function PageProperties() {
                   actions={<Act icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? 'Show page color' : 'Hide page color'} onClick={eye} />} />}
           </div>
         )}
-        <PopoverPaint anchor={pageAnchor} open={painting} onClose={() => setPainting(false)} paint={pagePaint} onPaint={setPagePaint} kinds={BOX_KINDS} palette={palette}
+        <PopoverPaint anchor={pageAnchor} open={painting} onClose={() => setPainting(false)} paint={pagePaint} onPaint={setPagePaint} kinds={PAGE_KINDS} palette={palette}
           color={resolved?.toUpperCase()} opacity={alpha} onChange={({ value, opacity: o }) => write(withAlpha(value.toLowerCase(), o))} />
       </LabeledControlSection>
       {/* the file's styles (W7): its text and color styles, each opening its settings; the plus saves the page color */}
@@ -115,9 +121,17 @@ function FrameProperties({ frame }) {
   const engine = useComposeState()
   const { palette, updateLayer, moveFrame, toggleLayer, layers } = engine
   /* the frame's fields: a drawn frame's own (C1), else the built-in frame's */
-  const f = typeof frame === 'object' ? frame : null
-  const edit = useLayerEdit(f && !f.locked ? f.id : null, { history: 'coalesce' })
+  const saved = typeof frame === 'object' ? frame : null
+  /* `f` has its keyed values as they stand now, `saved` is what the file holds; an edit on a keyed one is a key at the
+     playhead, and `plain` writes what it is handed (a diamond) */
+  const f = useShown(saved)
+  const plain = useLayerEdit(f && !f.locked ? f.id : null, { history: 'coalesce' })
+  const edit = useKeyedEdit(saved, plain)
   const set = edit.setProp
+  const keysOn = useKeysOn()
+  const end = (key, name, now = f[key]) => (keysOn && canKey(saved[key]) ? <KeyDiamond name={name} value={saved[key]} now={now} write={(v) => plain.setProp(key, v)} /> : undefined)
+  const placeEnd = (key, name) => (keysOn && !saved.autoLayout && canKey(saved[key])
+    ? <KeysDiamond name={name} items={[{ id: f.id, key, value: saved[key], now: f[key] }]} carried={carriedBy(f, key, layers)} write={oneStep(engine)} /> : undefined)
   const k = f?.density > 0 ? f.density : 1
   const canvasW = f ? f.w * k : engine.canvasW
   const canvasH = f ? f.h * k : engine.canvasH
@@ -126,21 +140,23 @@ function FrameProperties({ frame }) {
   const canvasFill = f ? f.color ?? null : engine.canvasFill
   const canvasFillOpacity = f ? f.fillOpacity ?? 1 : engine.canvasFillOpacity
   const aspect = f && Number.isFinite(f.aspectLocked) && f.aspectLocked > 0 ? f.aspectLocked : null
-  const setCanvasSize = f ? (w, h) => updateLayer(f.id, { w: w / k, h: h / k }) : engine.setCanvasSize
+  /* only the side that changed is written, so a keyed one beside it takes no key */
+  const setCanvasSize = f ? (w, h) => updateLayer(f.id, editedPatch(saved, { ...(w !== canvasW ? { w: w / k } : {}), ...(h !== canvasH ? { h: h / k } : {}) })) : engine.setCanvasSize
   const setCanvasPos = f ? (x, y) => moveFrame(f.id, x, y) : engine.setCanvasPos
-  const setCanvasFill = f ? (v) => updateLayer(f.id, { color: v }) : engine.setCanvasFill
+  const setCanvasFill = f ? (v) => updateLayer(f.id, { color: edited(saved.color, v) }) : engine.setCanvasFill
   const setCanvasFillOpacity = f ? (v) => updateLayer(f.id, { fillOpacity: v }) : engine.setCanvasFillOpacity
   /* the color target writes the canvas only while the canvas is selected, so the canvas fill is written as well; a
      frame layer is the color target's own selection, so the target alone writes it */
-  const setFill = (v) => { if (!f) setCanvasFill(v); target.setFill(v) }
+  /* a keyed colour is written here: the target writes the plain value */
+  const setFill = (v) => { if (f && (isBinding(saved.color) || isBinding(v))) { updateLayer(f.id, { color: edited(saved.color, v), fillStyle: undefined }); return } if (!f) setCanvasFill(v); target.setFill(v) }
   /* the frame's fill can be hidden and removed (his "cant disable the black background from the canvas", 2026-11-19): the
      engine keeps a `null` fill as None, so the frame draws nothing and the page shows through. Hide keeps the row and
      remembers the color for the eye to bring back; remove takes the row away and the section's plus puts a fill back. */
   const hidden = canvasFill == null && kept.hidden != null
-  const hide = () => { if (hidden) { setFill(kept.hidden); kept.hidden = null } else { kept.hidden = canvasFill; setCanvasFill(null) } }
+  const hide = () => { if (hidden) { setFill(kept.hidden); kept.hidden = null } else { kept.hidden = saved?.color ?? canvasFill; setCanvasFill(null) } }
   const remove = () => { kept.removed = hidden ? kept.hidden : canvasFill; kept.hidden = null; setCanvasFill(null) }
   const add = () => { if (canvasFill == null) { setFill(kept.hidden ?? kept.removed ?? '#000000'); kept.hidden = null } }
-  const fillShown = hidden ? kept.hidden : canvasFill
+  const fillShown = hidden ? resolveValue(kept.hidden, transport.getCtx()) : canvasFill
 
   const [open, setOpen] = useState(null)
   const toggle = (key) => setOpen((cur) => (cur === key ? null : key))
@@ -152,7 +168,7 @@ function FrameProperties({ frame }) {
 
   /* the aligns: against the page's other frames, their common box, the frame moved with its layers; alone on its page
      a frame has nothing to align to */
-  const others = f ? layers.filter((l) => l.type === 'frame' && l.id !== f.id && typeof l.x === 'number') : []
+  const others = f ? layers.filter((l) => l.type === 'frame' && l.id !== f.id).map((l) => stands(l)).filter(Boolean) : []
   const onAlign = others.length ? (axis, mode) => {
     const lo = axis === 'h' ? Math.min(...others.map((l) => l.x)) : Math.min(...others.map((l) => l.y))
     const hi = axis === 'h' ? Math.max(...others.map((l) => l.x + l.w)) : Math.max(...others.map((l) => l.y + l.h))
@@ -169,10 +185,9 @@ function FrameProperties({ frame }) {
   /* effects: the Layer effects, written to the frame's `effects` as a shape's; the rest of the menu is greyed */
   const effects = f ? layerEffectsOf(f) : []
   const writeFx = (next) => edit.patch({ effects: next })
-  const fxGroups = [[
-    { label: 'Layer effects', icon: 'drop-circle', submenu: [LAYER_EFFECTS.map((d) => ({ label: d.label, value: d.id, icon: FX_ICONS[d.id], disabled: !d.stack && effects.some((e) => e.id === d.id) }))] },
-  ]]
+  const fxOff = ['pick:shader', 'pick:vector', 'pick:generate', ...LAYER_EFFECTS.filter((d) => !d.stack && effects.some((e) => e.id === d.id)).map((d) => d.id)]
   const openFx = effects.find((e) => open === `fx:${e.key}`)
+  const fxShown = useShown(openFx?.params)
   const def = openFx ? effectDef(openFx.id) : null
 
   if (!f) {
@@ -195,6 +210,7 @@ function FrameProperties({ frame }) {
       <PositionSection x={canvasX} y={canvasY} onX={(n) => setCanvasPos(n, canvasY)} onY={(n) => setCanvasPos(canvasX, n)}
         rotation={f.rotation ?? 0} onRotation={(n) => set('rotation', turn(n))} onRotate={() => set('rotation', turn((f.rotation ?? 0) + 90))}
         onAlign={onAlign} alignable={!!onAlign}
+        ends={keysOn ? { x: placeEnd('x', 'X position'), y: placeEnd('y', 'Y position') } : undefined}
         flipX={!!f.flipX} flipY={!!f.flipY} onFlip={(axis) => set(axis === 'h' ? 'flipX' : 'flipY', !(axis === 'h' ? f.flipX : f.flipY))} />
       {/* plan 95 1.7 (Figma's): while auto layout is on, W and H and Clip content are the Auto layout section's and the
           Layout section is gone */}
@@ -204,15 +220,12 @@ function FrameProperties({ frame }) {
           onH: (n) => { const h = size(n, canvasH); setCanvasSize(aspect ? Math.max(1, Math.round(h * aspect)) : canvasW, h) } }
         /* W5: Figma's Clip content; on unless turned off */
         const clip = (
-          <div className="flex items-center gap-2" data-clip-content>
-            <Checkbox checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} aria-label="Clip content" />
-            <span className="min-w-0 flex-1 cursor-pointer truncate text-help text-surface-on-primary" onClick={() => set('clip', f.clip === false)}>Clip content</span>
-          </div>
+          <Checkbox label="Clip content" checked={f.clip !== false} onChange={() => set('clip', f.clip === false)} data-clip-content="" />
         )
         return f.autoLayout
           ? <AutoLayoutSection frame={f} edit={edit} size={dims}>{clip}</AutoLayoutSection>
           : <>
-            <LayoutSection {...dims} locked={!!aspect} onLock={() => set('aspectLocked', aspect ? null : f.w / Math.max(1, f.h))}>{clip}</LayoutSection>
+            <LayoutSection {...dims} ends={keysOn && !dims.sizing ? { w: end('w', 'Width'), h: end('h', 'Height') } : undefined} locked={!!aspect} onLock={() => set('aspectLocked', aspect ? null : f.w / Math.max(1, f.h))}>{clip}</LayoutSection>
             <AutoLayoutSection frame={f} edit={edit} />
           </>
       })()}
@@ -222,27 +235,33 @@ function FrameProperties({ frame }) {
         opacity={(f.opacity ?? 1) * 100} onOpacity={(n) => set('opacity', n / 100)}
         radius={radii ? f.radii[0] ?? 0 : r0} radii={radii ? f.radii : null}
         onRadius={(n) => (radii ? set('radii', [n, n, n, n]) : set('radius', n))}
-        onRadii={(i, n) => { const next = radii ? [...f.radii] : [r0, r0, r0, r0]; next[i] = n; set('radii', next) }} />
+        onRadii={(i, n) => { const next = radii ? [...f.radii] : [r0, r0, r0, r0]; next[i] = n; set('radii', next) }}
+        ends={keysOn ? { opacity: end('opacity', 'Opacity', f.opacity ?? 1), ...cornerEnds((key, name, now = r0) => end(key, name, now), radii, radii ? f.radii : [r0, r0, r0, r0]) } : undefined} />
       <LabeledControlSection variant="editor" label="Fill" end={<><ColorStylesButton layers={[f]} slot={topSlot(f, 'fill')} value={valueAt(f, topSlot(f, 'fill'))} write={(_, patch) => edit.patch(patch)} /><Act icon="plus" label="Add fill" onClick={() => (fillShown != null ? set('fills', [...(f.fills ?? []), NEW_FILL]) : add())} /></>}>
+        {/* plan 120, 2.2: the frame's fill rows are picked, not dragged: its own fill, hidden, is kept for the session
+            (`kept`) and not in the frame, so it cannot change places with a row */}
+        <PaintStack kind="Fill" layer={f}>
         <PaintRows kind="Fill" rows={f.fills} palette={palette} onRows={(fills) => set('fills', fills)} layer={f} />
         {f.fillStyle && f.color != null && (
           <StyledSlot layer={f} slot="fill" hidden={!!f.fillHidden} write={edit.patch}
             actions={<><Act icon={f.fillHidden ? 'eye-off' : 'eye-on'} label={f.fillHidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fillHidden', !f.fillHidden)} /><Act icon="minus" label="Remove fill" onClick={() => edit.patch(promoteFill(f))} /></>} />
         )}
         {!(f.fillStyle && f.color != null) && fillShown != null && (
-          /* plan 60 W1.2: the frame's fill takes a gradient or a picture (its paint, drawn in place of the colour) */
-          <PaintSlotRow layer={f} slot="fill" kind="Fill" kinds={BOX_KINDS} palette={palette} color={fillShown}
+          /* plan 60 W1.2: the frame's fill takes any paint, drawn in place of the colour */
+          <PaintSlotRow layer={f} slot="fill" kind="Fill" palette={palette} color={fillShown}
             hidden={hidden}
-            onColor={(v) => { if (hidden) kept.hidden = v; else setFill(v) }}
+            onColor={(v) => { if (hidden) kept.hidden = edited(kept.hidden, v); else setFill(v) }}
             opacity={(canvasFillOpacity ?? 1) * 100} onOpacity={(n) => setCanvasFillOpacity(n / 100)}
             actions={f.fill?.type
               ? <><Act icon={f.fill.hidden ? 'eye-off' : 'eye-on'} label={f.fill.hidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fill', { ...f.fill, hidden: !f.fill.hidden })} /><Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} /></>
-              : <><Act icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? 'Show fill' : 'Hide fill'} onClick={hide} /><Act icon="minus" label="Remove fill" onClick={f.fills?.length ? () => edit.patch(promoteFill(f)) : remove} /></>} />
+              : <><Act icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? 'Show fill' : 'Hide fill'} onClick={hide} /><Act icon="minus" label="Remove fill" onClick={f.fills?.length ? () => plain.patch(promoteFill(f)) : remove} />{!hidden && end('color', 'Fill')}</>} />
         )}
+        </PaintStack>
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[f]} slot={topSlot(f, 'stroke')} value={valueAt(f, topSlot(f, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}<Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(f.strokes ?? []), NEW_STROKE] } : { stroke: f.stroke ?? 'palette:dark', strokeWidth: 1 })} /></>}>
         {hasStroke && (
           <>
+            <PaintStack kind="Stroke" layer={f} write={(patchOf) => edit.patch(patchOf(f))}>
             <PaintRows kind="Stroke" rows={f.strokes} palette={palette} onRows={(strokes) => set('strokes', strokes)} layer={f} />
             {f.strokeStyle
               ? <StyledSlot layer={f} slot="stroke" hidden={!!f.strokeHidden} write={edit.patch}
@@ -251,6 +270,7 @@ function FrameProperties({ frame }) {
                   onColor={(v) => set('stroke', v)}
                   opacity={(f.strokeOpacity ?? 1) * 100} onOpacity={(n) => set('strokeOpacity', n / 100)}
                   actions={<><Act icon={f.strokeHidden ? 'eye-off' : 'eye-on'} label={f.strokeHidden ? 'Show stroke' : 'Hide stroke'} onClick={() => set('strokeHidden', !f.strokeHidden)} /><Act icon="minus" label="Remove stroke" onClick={() => edit.patch(promoteStroke(f))} /></>} />}
+            </PaintStack>
             <StrokeLine layer={f} canAlign canSides onPatch={edit.patch} />
           </>
         )}
@@ -261,19 +281,10 @@ function FrameProperties({ frame }) {
             {effects.map((e) => {
               const on = e.enabled !== false
               return (
-                <div key={e.key} ref={openFx?.key === e.key ? fxRowRef : undefined} data-effect-row={effectDef(e.id)?.label ?? e.id}>
-                  <FieldPair size="xs" span trailing={(
-                    <>
-                      <Act icon={on ? 'eye-on' : 'eye-off'} label={on ? 'Hide effect' : 'Show effect'} onClick={() => writeFx(effects.map((x) => (x.key === e.key ? { ...x, enabled: !on } : x)))} />
-                      <Act icon="minus" label="Remove effect" onClick={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />
-                    </>
-                  )} first={(
-                    <RailFieldButton onClick={() => toggle(`fx:${e.key}`)} pressed={open === `fx:${e.key}`} aria-expanded={open === `fx:${e.key}`} muted={!on}
-                      icon={<Icon name={FX_ICONS[e.id] ?? 'sparkles'} className="text-oq-64" />}>
-                      {effectDef(e.id)?.label ?? e.id}
-                    </RailFieldButton>
-                  )} />
-                </div>
+                <RailEffectRow key={e.key} rowRef={openFx?.key === e.key ? fxRowRef : undefined} label={effectDef(e.id)?.label ?? e.id} icon={FX_ICONS[e.id] ?? 'sparkles'}
+                  on={on} lit={open === `fx:${e.key}`} onOpen={() => toggle(`fx:${e.key}`)}
+                  onEye={() => writeFx(effects.map((x) => (x.key === e.key ? { ...x, enabled: !on } : x)))}
+                  onRemove={() => { if (open === `fx:${e.key}`) setOpen(null); writeFx(effects.filter((x) => x.key !== e.key)) }} />
               )
             })}
           </div>
@@ -289,7 +300,7 @@ function FrameProperties({ frame }) {
         ]}
         onSelect={(row) => { const sz = PRESET_SIZES[row.value]; if (sz) setCanvasSize(sz.w, sz.h) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={f.blend ?? 'normal'} onChange={(v) => set('blend', v)} />
-      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={fxGroups} onSelect={(row) => {
+      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} off={fxOff} onSelect={(row) => {
         setOpen(null)
         if (LAYER_EFFECTS.some((d) => d.id === row.value)) writeFx([...effects, makeEffect(row.value)])
       }} />
@@ -297,8 +308,10 @@ function FrameProperties({ frame }) {
         <PopoverEffect key={openFx.key} anchor={fxRowAnchor ?? fxPlusAnchor} open onClose={closeIf(`fx:${openFx.key}`)}
           name={def?.label ?? openFx.id} icon={FX_ICONS[openFx.id] ?? 'sparkles'}
           params={def?.params ?? []}
-          values={{ ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...openFx.params }}
-          onChange={(key, v) => writeFx(effects.map((x) => (x.key === openFx.key ? { ...x, params: { ...x.params, [key]: v } } : x)))}
+          values={{ ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...fxShown }}
+          dot={(p) => (p.animatable === false ? null : <KeyDiamond name={p.label ?? p.key} value={openFx.params?.[p.key]} now={openFx.params?.[p.key] ?? p.default ?? 0} steps={stepsOf(p)}
+            write={(v) => writeFx(effects.map((x) => (x.key === openFx.key ? { ...x, params: { ...x.params, [p.key]: v } } : x)))} />)}
+          onChange={(key, v) => writeFx(effects.map((x) => (x.key === openFx.key ? { ...x, params: { ...x.params, [key]: edited(x.params?.[key], v) } } : x)))}
           more={[[{ label: openFx.enabled === false ? 'Enable effect' : 'Disable effect', value: 'toggle' }, { label: 'Reset to defaults', value: 'reset' }], [{ label: 'Delete effect', value: 'delete' }]]}
           onMore={(row) => {
             if (row.value === 'toggle') writeFx(effects.map((x) => (x.key === openFx.key ? { ...x, enabled: x.enabled === false } : x)))

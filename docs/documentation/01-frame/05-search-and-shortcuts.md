@@ -2,7 +2,7 @@
 title: Search and shortcuts
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: Cmd+K, the search window every screen shares, what it lists and how it ranks; the shortcuts sheet on S, its sections and counts per screen; the keys the frame itself binds.
 tags:
@@ -90,14 +90,14 @@ The sheet lists only what does something on the screen and selection it is opene
 
 | View | Sections (rows) | Rows | Screens |
 |---|---|---|---|
-| editor | Edit 7, Selection 13, Layer 22, Tools 12, View 33, Color 5 | 92 with everything to act on, 50 with nothing selected | Editor |
-| labs | Tools 1, View 10, Labs 10 | 21 | Labs |
+| editor | Edit 7, Selection 13, Layer 22, Tools 12, View 34, Color 5 | 93 with everything to act on, 50 with nothing selected | Editor |
+| labs | Tools 1, View 11, Labs 10 | 22 | Labs |
 | morph | View 7, Labs 2 | 9 while a step is edited, 6 else | Morph |
-| randomiser | View 5, Labs 2 | 7 | Randomiser |
+| randomiser | View 6, Labs 2 | 8 | Randomiser |
 | home | View 3 | 3 | Home |
 | page | View 4 | 4 | Library, Media |
 
-In the Editor a key waits for what it acts on: Ungroup for a group, Distribute for three layers, Convert to path for a shape, Orbit for a 3D layer, Show / hide modulation dots for a generator or a layer with an effect. Settings' Shortcuts tab and Cmd+K list the same keys.
+In the Editor a key waits for what it acts on: Ungroup for a group, Distribute for three layers, Convert to path for a shape, Orbit for a 3D layer, Show / hide modulation dots (Shift+M) for a generator or a layer with an effect, Motion on / off (M) for one selected Penrose simulation. Settings' Shortcuts tab and Cmd+K list the same keys.
 
 ## The keys the frame binds itself
 
@@ -110,7 +110,7 @@ In the Editor a key waits for what it acts on: Ungroup for a group, Distribute f
 | Option + 1 to 7 | Home, Library, Editor, Labs, Randomiser, Morph, Settings | [[01-app-strip-and-addresses\|switcher and addresses]] |
 | `\` | hide or show the switcher | the frame |
 | Shift+`\` | Show / hide rail | Editor, Labs and Home, each its own |
-| § and Shift+Cmd+§ | the Editor's Show / hide UI and Dock / undock | the frame |
+| § and Shift+Cmd+§ | the Editor's Show / hide UI and Dock or undock | the frame |
 | Option+Cmd+Enter | Present: the frame full screen on black; Escape returns | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
 | Shift+Space | Preview: the frame in a window over the canvas; again closes it. Space alone stays play and pause | the Editor, `src/editor/play/play.jsx` (plan 91 9.1) |
 | Option+L | Collapse layers: closes every open frame and group in Layers | the Editor, `src/editor/shell/layers/LayersList.jsx` (plan 91 6.3) |

@@ -1,23 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Transport } from '@kolkrabbi/kol-shell'
 import { ToolSplit } from '@kolkrabbi/kol-component'
-import RailTweaks from '../editor/ui/RailTweaks.jsx'
 import { MOVE_HELP, MOVE_LABELS, MOVE_SPEC, between, movesOf, partsSvg, secondsOf, swing } from './move.js'
+import { isRuled } from './engine/rules.js'
 
 /* THE MOVING FORM ON THE TUNER'S STAGE (plan 105 1.5): the transport at the stage's foot and, while it runs or stands paused,
    the form alone over the board, on the board's own sheet and at its own place. Stop gives the board back. Play with no roll to go to
-   picks the next one. The frames are written straight into the drawing, so nothing else on the screen is drawn again. */
+   picks the next one. What is picked is what shows: while it stands paused, any change (a roll, the rule set, a setting, the
+   reference) ends it and gives the board back; while it runs, it runs on with the change. Only The mark moves (./move.js), so
+   Your own parts has neither the transport nor the Move section. The frames are written straight into the drawing, so nothing else on the screen is drawn again. */
 export default function MoveStage({ store }) {
   const s = store.use()
   const [playing, setPlaying] = useState(false)
   const [t, setT] = useState(null)
   const at = useRef(0), drawing = useRef(null)
   const gen = s?.gen, ends = useMemo(() => (gen ? movesOf(gen) : null), [gen]), seconds = gen ? secondsOf(gen) : 4
-  const on = s?.tab === 'generate', loop = gen?.moveLoop !== false
+  const on = s?.tab === 'generate' && !isRuled(gen), loop = gen?.moveLoop !== false
   const draw = () => { if (ends && drawing.current) drawing.current.innerHTML = partsSvg(between(ends, swing(at.current)), 480 * (Math.max(0.4, Math.min(1.4, +gen.size || 1))), 'var(--kol-construction-form)', 'stage') }
   const drawRef = useRef(draw)
   drawRef.current = draw
   useEffect(() => { if (!on || !ends) { setPlaying(false); setT(null); at.current = 0 } }, [on, ends])
+  useEffect(() => { if (!playing) { at.current = 0; setT(null) } }, [gen, s?.reference]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { drawRef.current() }, [ends, t != null])
   useEffect(() => {
     if (!playing) return undefined
@@ -58,9 +61,10 @@ export default function MoveStage({ store }) {
   )
 }
 
-/* the right rail's section: the roll the form goes to, and how long there and back takes */
-export function MovePanel({ store }) {
-  const s = store.use()
-  if (s?.tab !== 'generate') return null
-  return <RailTweaks spec={MOVE_SPEC} values={{ moveTo: 0, moveSeconds: 4, ...s.gen }} labels={MOVE_LABELS} help={MOVE_HELP} onChange={(k, v) => store.set((x) => ({ gen: { ...x.gen, [k]: +v } }))} />
-}
+/* the right rail's rows, under Generate's Layout tab (./TunePanel.jsx SystemPanel `own`): the roll the form goes to, and,
+   once there is one, how long there and back takes */
+export const moveRows = (store, gen) => ({
+  spec: +gen.moveTo > 0 ? MOVE_SPEC : { moveTo: MOVE_SPEC.moveTo },
+  values: { moveTo: gen.moveTo ?? 0, moveSeconds: gen.moveSeconds ?? 4 }, labels: MOVE_LABELS, help: MOVE_HELP,
+  onChange: (k, v) => store.set((x) => ({ gen: { ...x.gen, [k]: +v } })),
+})

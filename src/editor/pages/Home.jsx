@@ -1,4 +1,4 @@
-import { BrowserTopBar, CatalogHome, CatalogFrame, CatalogSearch, useThemeAction } from '@kolkrabbi/kol-shell'
+import { BrowserTopBar, ChassisHome, CatalogFrame, CatalogSearch, useThemeAction } from '@kolkrabbi/kol-shell'
 import { createSearch, dateFilter } from '@kolkrabbi/kol-search'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { KIND_ICON, kindIcon, kindTile } from '../files/kindIcon.js'
@@ -13,14 +13,14 @@ import { openSettings, signIn } from '../app/SettingsHost.jsx'
 import { SPACES } from '../nav/spaces.js'
 import ScreenHome from '../mobile/screens/ScreenHome.jsx'
 import { openLanding } from '../../landing/boot.js'
-import { createFolder, DRAFTS, expiredTrash, folderOf, forget, isStarred, listFolders, moveFile, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
+import { childFolders, createFolder, DRAFTS, expiredTrash, folderOf, forget, isStarred, listFolders, moveFile, moveFolder, pathOf, placeOf, purgeFolder, removeFolder, renameFolder, restoreFile, restoreFolder, setFolderColor, starredIds, toggleStar, trashedAt, trashedFolders, trashFile, usePlaces } from '../files/places.js'
 import { pickFolder, pickPortable, portableFile, readGlyphsPackageFiles, readPortable } from '../files/portable.js'
 import { sessionUser, signOut } from '../files/account.js'
 import { useSampleFiles } from '../home/samples.js'
 import { openFile, whenStored } from '../files/openFile.js'
 import { downloadForMonitor } from '../files/PatchHost.jsx'
 import { takeCreate } from '../tabs/tabs.js'
-import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Tooltip, useMobile, useSearch, ButtonBase, WindowNew } from '@kolkrabbi/kol-component'
+import { Button, ContentCard, HomeRail, IconFrame, Menu, TabsRow, Toggle, Tooltip, useMobile, useSearch, ButtonBase, WindowNew } from '@kolkrabbi/kol-component'
 import { GROUPS, KINDS, aspectFor, readMine, saveMine } from '../home/newSizes.js'
 import Table from '../layout/Table.jsx'
 import { useLiveCovers } from '../home/liveCovers.js'
@@ -79,7 +79,7 @@ const MARK = (size) => <IconIdentity name="fxr" size={size} className="kol-icon-
    The menu's Move to, Duplicate, Delete, Star and, in Trash, Restore act on the whole selection; Delete and Backspace
    move it to Trash. A file or the selection drags onto a folder in the rail (Drafts, the account's folders, Trash) or
    onto a folder card in All folders, the folder lit while it is over it.
-   THE PAGE is kol-shell's `CatalogHome` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.13): the head, the listing and the
+   THE PAGE is kol-shell's `ChassisHome` (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.13): the head, the listing and the
    selection's press, range, band, drag and keys are KOL's; this file holds the selection and hands in the places, the
    files and the verbs. fxr's own drawing is in _local/retired/116-library-home-pages/. */
 
@@ -228,22 +228,27 @@ function Screen() {
   /* a randomiser or morph file filters as Labs (plan 115 2.3) */
   const types = [...new Set([...all.map((f) => kindOf(f.type)), ...(type === 'all' ? [] : [type])])]
   const tags = [...new Set(all.flatMap((f) => f.tags))]
-  /* the account's folders as cards (All folders): last modified is their newest file's */
-  const folderCards = () => listFolders().filter((d) => !d.builtIn).map((d) => {
+  /* the folders in one place as cards (All folders: the top ones; a folder's page: the ones inside it, plan 125 3.4):
+     last modified is their newest file's */
+  const folderCards = (parent = null) => childFolders(parent).map((d) => {
     const inside = live.filter((f) => placeOf(f.id) === d.id)
     /* the three newest files in it are its covers (plan 94 1.2) */
     const covers = [...inside].sort(BY.modified).slice(0, 3).map((f) => (f.coverSvg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.coverSvg)}` : f.thumb)).filter(Boolean)
-    return { id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)), covers }
+    return { id: d.id, name: d.name, icon: 'folder-solid', iconColor: d.color, folder: true, starred: isStarred(d.id), created: d.created, modified: Math.max(d.created ?? 0, ...inside.map((f) => f.modified ?? 0)), covers }
   })
   const inTrashFolders = place === 'trash' && trashTab === 'folders'
-  const trashFolderCards = () => trashedFolders().map((d) => ({ id: d.id, name: d.name, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, folder: true, trashedFolder: true, trashed: d.trashed, created: d.created, modified: d.trashed }))
+  const trashFolderCards = () => trashedFolders().map((d) => ({ id: d.id, name: d.name, icon: 'folder-solid', iconColor: d.color, folder: true, trashedFolder: true, trashed: d.trashed, created: d.created, modified: d.trashed }))
   /* where the screen is: Recents holds every live file, Drafts and a folder the files that live there, Trash the
      trashed ones, All folders the folders */
+  /* a folder of the account lists its own folders too, first, then its files (Figma's, his picture 17) */
+  const nests = !VIEWS.includes(place) && place !== DRAFTS.id
   const pool = place === 'folders' ? folderCards() : inTrashFolders ? trashFolderCards() : place === 'trash' ? all.filter((f) => f.trashed)
-    : live.filter((f) => place === 'recents' || placeOf(f.id) === place)
+    : [...(nests ? folderCards(place) : []), ...live.filter((f) => place === 'recents' || placeOf(f.id) === place)]
+  /* the Type filter's Folder shows the folders alone; a file kind hides them */
   const files = pool
-    .filter((f) => (f.folder || ((type === 'all' || kindOf(f.type) === type) && (tagFilter === 'all' || f.tags.includes(tagFilter)))))
+    .filter((f) => (f.folder ? !nests || type === 'all' || type === 'folder' : type !== 'folder' && (type === 'all' || kindOf(f.type) === type) && (tagFilter === 'all' || f.tags.includes(tagFilter))))
     .sort(BY[place === 'trash' ? trashSort : sort])
+    .sort((a, b) => (nests ? !!b.folder - !!a.folder : 0))
 
   /* CREATE BY KIND (plan 61 W3, Figma's create row): a new, empty file of each kind in the library, in the folder on
      screen, then opened in its own screen */
@@ -328,7 +333,8 @@ function Screen() {
   }
   const newFolder = async () => {
     const n = (await askPrompt({ title: 'New folder', value: '', placeholder: 'Folder name', action: 'Create' }))?.trim()
-    const id = n && createFolder(n)
+    /* made in the folder on screen; anywhere else, at the top */
+    const id = n && createFolder(n, folder?.id)
     if (id) setPlace(id)
     return id
   }
@@ -368,13 +374,16 @@ function Screen() {
 
   /* the right-click menu, at the pointer: a point for an anchor */
   const at = (x, y) => ({ getBoundingClientRect: () => new DOMRect(x, y, 0, 0), contains: () => false })
-  /* SEVERAL FILES (W3.2): the selection; KOL's CatalogHome draws it (the press, the range, the band, the drag, the keys) */
+  /* SEVERAL FILES (W3.2): the selection; KOL's ChassisHome draws it (the press, the range, the band, the drag, the keys) */
   const [sel, setSel] = useState(() => new Set())
   useEffect(() => { setSel(new Set()) }, [place])
   /* the files a verb acts on: the selection when the pressed file is in it, else that file alone */
   const targetsOf = (f) => (sel.has(f.id) ? files.filter((x) => sel.has(x.id)) : [f])
-  const moveAll = (list, to) => { list.forEach((id) => moveFile(id, to)); setSel(new Set()) }
-  const trashAll = (list) => { list.forEach((id) => trashFile(id)); setSel(new Set()) }
+  /* a folder in the list moves into the folder it is dropped on (Drafts: back to the top) and goes to Trash with what is
+     in it; a file as before */
+  const isFolder = (id) => listFolders().some((d) => d.id === id && !d.builtIn)
+  const moveAll = (list, to) => { list.forEach((id) => (isFolder(id) ? moveFolder(id, to) : isFolder(to) || to === DRAFTS.id ? moveFile(id, to) : null)); setSel(new Set()) }
+  const trashAll = (list) => { list.forEach((id) => (isFolder(id) ? removeFolder(id) : trashFile(id))); setSel(new Set()) }
   const purgeAll = async (list) => {
     const ok = await askConfirm({ title: list.length === 1 ? `Permanently delete “${list[0].name || 'Untitled'}”?` : `Permanently delete ${list.length} files?`, action: 'Delete' })
     if (ok) { list.forEach((f) => { removeItem('preset', f.id); forget(f.id) }); setSel(new Set()) }
@@ -400,7 +409,7 @@ function Screen() {
   const PLACES = [
     { id: 'recents', icon: 'clock', label: 'Recents' },
     { id: 'drafts', icon: 'file', label: 'Drafts' },
-    { id: 'folders', icon: 'grid-2x2', label: 'All folders' },
+    { id: 'folders', icon: 'board', label: 'All folders' },
     { id: 'docs', icon: 'book-open', label: 'Docs', run: openDocs },
     { id: 'trash', icon: 'trash', label: 'Trash' },
     /* fxr's settings space is the Settings window (plan 94 1.5, his ruling 2026-12-04, where Figma has Admin): the
@@ -418,8 +427,9 @@ function Screen() {
   const deleteFolder = async (d) => {
     const ok = await askConfirm({ title: `Delete “${d.name}”?`, action: 'Delete' })
     if (!ok) return
+    const up = pathOf(d.id).at(-2)?.id ?? 'folders'
     removeFolder(d.id)
-    if (place === d.id) setPlace('folders')
+    if (place === d.id) setPlace(up)
   }
   const purgeFolders = async (list) => {
     const ok = await askConfirm({ title: list.length === 1 ? `Permanently delete “${list[0].name}”?` : `Permanently delete ${list.length} folders?`, action: 'Delete' })
@@ -429,7 +439,7 @@ function Screen() {
   /* the rail's Starred group: what is starred, in the order it was starred; a file opens, a folder is gone to */
   const starred = starredIds().map((id) => {
     const d = folders.find((x) => x.id === id)
-    if (d) return { id, icon: d.color ? 'folder-solid' : 'folder', iconColor: d.color, label: d.name, selected: place === id, onClick: () => setPlace(id) }
+    if (d) return { id, icon: 'folder-solid', iconColor: d.color, label: d.name, selected: place === id, onClick: () => setPlace(id) }
     const f = live.find((x) => x.id === id)
     return f && { id, icon: f.mark?.icon ?? 'file', label: f.name, onClick: () => open(f.id, f.type) }
   }).filter(Boolean)
@@ -438,7 +448,9 @@ function Screen() {
     ? { onRemove: verbs.purge, onMenu }
     : place === 'folders'
       ? { onOpen: (d) => setPlace(d.id), onStar: verbs.star, onMenu }
-      : { onOpen: (x) => open(x.id, x.type), onDownload: verbs.download, onStar: verbs.star, onSettings: (x) => setRailId(x.id), onRemove: verbs.remove, onMenu }
+      /* a folder in a folder's list opens as a place; its cog renames it and its bin deletes it, as its menu does */
+      : { onOpen: (x) => (x.folder ? setPlace(x.id) : open(x.id, x.type)), onDownload: (x) => (x.folder ? undefined : verbs.download(x)), onStar: verbs.star,
+          onSettings: (x) => (x.folder ? renameAsk(x) : setRailId(x.id)), onRemove: (x) => (x.folder ? deleteFolder(x) : verbs.remove(x)), onMenu }
   /* the account chip's menu: with a session, the name, Account settings… (the settings window on its Account tab; fxr has
      no plans, plan 101 3.1) and Sign out, which waits for the server (the account connection, App.jsx); signed out, the
      line that says so and Sign in */
@@ -478,7 +490,7 @@ function Screen() {
     keep: { read: readSearches, write: (next) => { writeSearches(next); setTick((n) => n + 1) } },
     recent: model.types[0].items.slice(0, 5),
     row: (item) => (item.folderCard
-      ? { name: item.title, tile: { name: 'folder' }, folder: 'Folder', edited: `Edited ${ago(item.modified)}`, onOpen: () => openHit(item) }
+      ? { name: item.title, tile: { name: 'folder-solid' }, folder: 'Folder', edited: `Edited ${ago(item.modified)}`, onOpen: () => openHit(item) }
       : { name: item.title, tile: kindTile(item.file.type), folder: item.folder, edited: `Edited ${ago(item.modified)}`, onOpen: () => openHit(item) }),
   })
   /* the rail's places that take dragged files: Drafts moves them there, Trash trashes them */
@@ -488,7 +500,7 @@ function Screen() {
   const controls = {
     filters: place === 'folders' || inTrashFolders ? [] : [
       ...(tags.length > 0 ? [{ id: 'tags', label: 'Tags', value: tagFilter, onChange: setTagFilter, options: [{ value: 'all', label: 'All tags' }, ...tags.map((t) => ({ value: t, label: t }))] }] : []),
-      { id: 'type', label: 'Type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))] },
+      { id: 'type', label: 'Type', value: type, onChange: setType, options: [{ value: 'all', label: 'All types' }, ...(nests ? [{ value: 'folder', label: 'Folder' }] : []), ...types.filter((t) => t !== 'folder').map((t) => ({ value: t, label: TYPE_LABEL[t] ?? t }))] },
     ],
     sort: place === 'trash' ? { value: trashSort, options: TRASH_SORTS, onChange: setTrashSort } : { value: sort, options: SORTS, onChange: setSort },
     onView: setView,
@@ -562,7 +574,8 @@ function Screen() {
           /* plan 93 2.2 (his pictures 08 and 09): the arrows on every place; a folder's bar names where it lies (Home),
              its own name large under it; a list over the files (Recents) names itself in the bar */
           nav={{ back: trail.at > 0 ? () => step(-1) : undefined, forward: trail.at < trail.list.length - 1 ? () => step(1) : undefined }}
-          crumbs={s.open ? ['Search results'] : allFolders ? [] : [inFolder ? 'Home' : title]}
+          /* a folder inside folders names the way to it, each a press away (plan 125 3.4) */
+          crumbs={s.open ? ['Search results'] : allFolders ? [] : inFolder ? [{ label: 'Home', onPress: () => setPlace('folders') }, ...pathOf(place).slice(0, -1).map((d) => ({ label: d.name, onPress: () => setPlace(d.id) }))] : [title]}
           actions={place === 'trash' ? null : (
             <>
               {listTop && PILLS.map(([kind, label, run]) => (
@@ -600,7 +613,8 @@ function Screen() {
               <Menu aria-label="View options" anchor={adjustRef} open={adjustOpen} onClose={() => setAdjustOpen(false)} onSelect={(r) => r.run?.()}
                 groups={[[{ label: 'Grid view', icon: 'grid', run: () => setView('grid') }, { label: 'List view', icon: 'list-bullet', run: () => setView('list') }], SORTS.map((s) => ({ label: s.label, run: () => setSort(s.value) }))]} />
               {/* the folder's star: yellow only while it is starred, else the outline (plan 101 W4, his picture 3) */}
-              <Tooltip label={folder && isStarred(folder.id) ? 'Unstar' : 'Star'}><Button variant="outline" size="md" iconOnly={folder && isStarred(folder.id) ? 'star-solid' : 'star'} aria-label="Star" aria-pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onClick={() => folder && toggleStar(folder.id)}>{folder && isStarred(folder.id) ? <Icon name="star-solid" size={20} className="text-(--kol-status-starred)" /> : <Icon name="star" size={20} />}</Button></Tooltip>
+              {/* KOL's Toggle, the square with a line round it; fxr's Button is in `_local/retired/218-plan-126-scan-swaps/Home.jsx` */}
+              <Toggle variant="boxed" size="md" icon="star" iconOn="star-solid" color="starred" label="Star" title={folder && isStarred(folder.id) ? 'Unstar' : 'Star'} pressed={!!(folder && isStarred(folder.id))} disabled={!folder} onChange={() => folder && toggleStar(folder.id)} />
               </>}
             </>
           )}
@@ -613,14 +627,14 @@ function Screen() {
         {topBar}
         <CatalogSearch {...s.results} onOpen={openHit}
           card={(item) => (item.folderCard
-            ? <ContentCard file={{ id: item.id, name: item.title, icon: 'folder' }} meta={<span>Edited {ago(item.modified)}</span>} onOpen={() => openHit(item)} />
+            ? <ContentCard file={{ id: item.id, name: item.title, icon: 'folder-solid' }} meta={<span>Edited {ago(item.modified)}</span>} onOpen={() => openHit(item)} />
             : <ContentCard file={{ ...item.file, icon: <IconFrame {...kindTile(item.file.kind)} /> }} fit="cover" onOpen={() => openHit(item)} />)} />
         <ModalSearchHost mode="home" search={s} onOpen={openHit} />
       </CatalogFrame>
     )
   }
   return (
-    <CatalogHome
+    <ChassisHome
       sidebar={rail}
       topBar={topBar}
       /* a list's top (plan 93 2.2, pictures 09 and 10): one 24 row 20 under the bar, the filters and the view buttons at
@@ -629,18 +643,19 @@ function Screen() {
       listTop={listTop}
       lead={place === 'trash' && <TabsRow variant="chip" size="xs" value={trashTab} onChange={(t) => { setTrashTab(t); setSel(new Set()) }} tabs={[{ id: 'files', label: 'Files' }, { id: 'folders', label: 'Folders' }]} />}
       controls={controls}
-      /* All folders (Figma's page read in Chrome, his picture 16): the workspace's mark and its name large; fxr's are its own
-         mark and Home (the rail head's name). fxr has no plans, so no plan tag (plan 101 3.1) */
+      /* All folders: a filled folder and Home (the rail head's name) large (plan 125 3.3, his ruling 2026-12-31: "it should
+         be a filled folder", where fxr's square mark stood since plan 101 3.1). Every folder is drawn filled, in the ink
+         when it has no colour (plan 125 3.1). fxr has no plans, so no plan tag */
       title={allFolders ? 'Home' : title}
-      mark={allFolders && <IconIdentity name="fxr" size={24} className="kol-icon-hairline shrink-0" />}
+      mark={allFolders && <Icon name="folder-solid" size={40} className="shrink-0" />}
       /* an account folder's glyph is its colour and opens the picker that changes it (plan 77 2.3, his: "folder icon
          should take color and change folder icon"); unpicked, the rail's ink. a coloured folder draws the solid folder
          (kol-icons 0.75.0, FolderSolidIcon). No folder: KOL's own folder, in the full ink since kol-theme 0.268.0 */
       glyph={folder ? (
         <>
           <ButtonBase ref={glyphRef} aria-label="Folder colour" aria-expanded={inkOpen} onClick={() => setInkOpen((o) => !o)} style={{ color: folder.color }}
-            className="flex shrink-0 rounded-control text-surface-on-primary">
-            <Icon name={folder.color ? 'folder-solid' : 'folder'} size={40} />
+            className="flex shrink-0 rounded-(--kol-radius-4) text-surface-on-primary">
+            <Icon name="folder-solid" size={40} />
           </ButtonBase>
           <PopoverSolid anchor={glyphRef} open={inkOpen} onClose={() => setInkOpen(false)} placement="bottom-start"
             color={folder.color ?? (glyphRef.current ? colord(getComputedStyle(glyphRef.current).color).toHex() : '#ffffff')}
@@ -659,8 +674,8 @@ function Screen() {
       /* a file or the selection drags onto a folder in the rail or a folder card in All folders; Delete and Backspace
          move the selection to Trash (not in Trash or All folders) */
       dragType={FILES_TYPE}
-      draggable={place !== 'folders' && place !== 'trash'}
-      onDropFolder={place === 'folders' ? (list, id) => moveAll(list, id) : undefined}
+      draggable={place !== 'trash'}
+      onDropFolder={place === 'folders' || nests ? (list, id) => { if (isFolder(id)) moveAll(list.filter((x) => x !== id), id) } : undefined}
       onDelete={place === 'trash' || place === 'folders' ? undefined : trashAll}
     >
       {railFile && (
@@ -707,7 +722,7 @@ function Screen() {
       <ModalSearchHost mode="home" search={s} onOpen={openHit} />
       {newKind && <WindowNew onClose={() => setNewKind(null)} kinds={KINDS} kind={newKind} onKind={setNewKind}
         groups={GROUPS[newKind]} mine={mine} onSaveMine={(p) => setMine(saveMine(p))} onCreate={createSized} />}
-    </CatalogHome>
+    </ChassisHome>
   )
 }
 

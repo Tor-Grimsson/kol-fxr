@@ -1,12 +1,13 @@
 /* MORFX, A SCREEN IN FXR (plan 118, the prototype, 2026-12-21; his word: "a set of font video tools, promotional and
    experimental"; the name and its MFX mark his). A line of type that melts under a field (./engine.js, its outlines from
    ./outline.js): the left rail the type, the canvas the frame with the field's construction and its handles
-   (./construction.js), the right rail the field. Drawn on KOL's parts as FX's frame is (EditorShell, Rail, RailHeader). No
+   (./construction.js), the right rail the field. Drawn on KOL's parts as FX's frame is (ChassisEditor, Rail, RailHeader). No
    file kind yet: the settings live for the visit; Capture writes a PNG and Record one loop as WebM, on the Editor's video
    writer (shell/export/render.js). */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Bezier, Button, EditorShell, LabeledControl, LabeledControlSection, MenuDropdown, Rail, RailHeader, RailResize, Textarea, Tooltip, downloadBlob, toast } from '@kolkrabbi/kol-component'
+import { Bezier, Button, ChassisEditor, LabeledControl, LabeledControlSection, MenuDropdown, Rail, RailHeader, RailHint, RailResize, Textarea, ToolSplit, downloadBlob, toast } from '@kolkrabbi/kol-component'
 import { mainMenus } from '@kolkrabbi/kol-folio'
+import { ToolRail } from '@kolkrabbi/kol-shell'
 import opentype from 'opentype.js'
 import { useMainMenu } from '../editor/app/chrome.js'
 import { appRows } from '../editor/ui/MenuMain.jsx'
@@ -171,9 +172,9 @@ export default function MorfxScreen() {
   const curveName = Object.entries(RESPONSES).find(([, v]) => JSON.stringify(v) === JSON.stringify(s.curve))?.[0]
 
   return (
-    <div className="h-full overflow-hidden" data-morfx-screen>
+    <>
       <MainMenu menus={menus} />
-      <EditorShell docked
+      <ChassisEditor docked
         left={left && (
           <RailResize token="kol-kolbox-rail-left" side="left">
             <Rail mode="docked" side="left" aria-label="Type" header={<RailHeader docked size="sm" title="Morfx" subtitle="Type under a field" />}>
@@ -183,7 +184,7 @@ export default function MorfxScreen() {
               <LabeledControlSection variant="rail" label="Font">
                 <MenuDropdown fused={false} ariaLabel="Font" className="w-full" value={s.font} options={fontOptions} onChange={(v) => set('font', v)} data-morfx-font />
                 <Button variant="secondary" iconLeft="upload" onClick={upload} data-morfx-upload>Upload font</Button>
-                <p className="kol-ui-help text-oq-64">{font.axes.map((a) => `${a.tag} ${a.min} to ${a.max}`).join(', ') || 'No axes: swell, melt, stretch, slant and pull move it.'}</p>
+                <RailHint docked>{font.axes.map((a) => `${a.tag} ${a.min} to ${a.max}`).join(', ') || 'No axes: swell, melt, stretch, slant and pull move it.'}</RailHint>
               </LabeledControlSection>
               <Rows schema={TEXT_ROWS} values={s} set={set} />
             </Rail>
@@ -198,7 +199,7 @@ export default function MorfxScreen() {
                     options={[...Object.keys(RESPONSES).map((k) => ({ value: k, label: k[0].toUpperCase() + k.slice(1) })), ...(curveName ? [] : [{ value: 'drawn', label: 'Drawn' }])]}
                     onChange={(v) => v !== 'drawn' && set('curve', RESPONSES[v])} />
                 </LabeledControl>
-                <div className="h-40" data-morfx-curve><Bezier value={s.curve} onChange={(v) => set('curve', v)} size="xs" ariaLabel="Falloff curve" className="size-full" /></div>
+                <Bezier aspect={2} value={s.curve} onChange={(v) => set('curve', v)} size="xs" ariaLabel="Falloff curve" />
               </LabeledControlSection>
               <Rows schema={FIELD_ROWS} values={s} set={set} />
             </Rail>
@@ -207,14 +208,14 @@ export default function MorfxScreen() {
         {/* the frame starts under the bar, so a handle at its corner is never behind it */}
         <div className="relative flex h-full items-center justify-center p-8 pt-16" data-morfx-stage>
           <Stage clock={clock} run={playing && !recording} seconds={s.seconds} draw={(t) => frame(t, guides, playing && !recording)} onHandle={onHandle} />
-          <div className="kol-overlay-surface absolute top-3 right-3 z-10 flex items-center gap-1 rounded-[var(--kol-radius-12)] bg-surface-secondary p-1" data-morfx-bar>
-            <Tooltip label={playing ? 'Pause' : 'Play'} shortcut="Space"><Button iconOnly={playing ? 'pause' : 'play'} aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying((p) => !p)} data-morfx-play /></Tooltip>
-            <Tooltip label={guides ? 'Hide the field' : 'Show the field'}><Button iconOnly={guides ? 'eye-on' : 'eye-off'} aria-label="Show the field" onClick={() => setGuides((v) => !v)} data-morfx-guides /></Tooltip>
-            <Tooltip label="Capture"><Button iconOnly="camera" aria-label="Capture" onClick={capture} data-morfx-capture /></Tooltip>
+          <div className="absolute top-3 right-3 z-10" data-morfx-bar><ToolRail variant="labels">
+            <ToolSplit size="xs" icon={playing ? 'pause' : 'play'} label={playing ? 'Pause' : 'Play'} shortcut="Space" onClick={() => setPlaying((p) => !p)} data-morfx-play />
+            <ToolSplit size="xs" icon={guides ? 'eye-on' : 'eye-off'} label="Show the field" tooltip={guides ? 'Hide the field' : 'Show the field'} onClick={() => setGuides((v) => !v)} data-morfx-guides />
+            <ToolSplit size="xs" icon="camera" label="Capture" onClick={capture} data-morfx-capture />
             <Button variant="ghost" iconLeft="video" onClick={record} disabled={recording} data-morfx-record>{recording ? 'Recording…' : 'Record loop'}</Button>
-          </div>
+          </ToolRail></div>
         </div>
-      </EditorShell>
-    </div>
+      </ChassisEditor>
+    </>
   )
 }

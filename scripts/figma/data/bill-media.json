@@ -1,0 +1,2238 @@
+{
+ "screen": "media",
+ "errs": [],
+ "url": "http://localhost:5316/node_modules/.pnpm/@kolkrabbi+kol-component@0.476.0_@kolkrabbi+kol-icons@0.88.0_react-dom@19.2.8_react@19._c13912a5275d7428c3b4bf1097cc796a/node_modules/@kolkrabbi/kol-component/src/index.js?v=085b5858",
+ "parts": [
+  {
+   "name": "RailSwitcher",
+   "props": {
+    "markOpen": false
+   },
+   "box": [
+    0,
+    0,
+    49,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 0,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Main menu"
+   },
+   "box": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 1,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "wave",
+    "size": 18
+   },
+   "box": [
+    15,
+    15,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 2,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Editor"
+   },
+   "box": [
+    0,
+    56,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 3,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "file",
+    "size": 18
+   },
+   "box": [
+    15,
+    67,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 4,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Home"
+   },
+   "box": [
+    0,
+    96,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 5,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "home-01",
+    "size": 18
+   },
+   "box": [
+    15,
+    107,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 5,
+   "i": 6,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Settings"
+   },
+   "box": [
+    0,
+    856,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 7,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "nav-settings",
+    "size": 18
+   },
+   "box": [
+    15,
+    867,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 7,
+   "i": 8,
+   "depth": 2
+  },
+  {
+   "name": "Breadcrumb",
+   "props": {
+    "size": "lg",
+    "className": "flex-1"
+   },
+   "box": [
+    81,
+    13.5,
+    1311,
+    22
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": null,
+   "i": 9,
+   "depth": 0
+  },
+  {
+   "name": "MediaLibrary",
+   "props": {
+    "variant": "browse",
+    "title": "Media",
+    "className": "px-8 pt-3 pb-8 max-md:px-4"
+   },
+   "box": [
+    49,
+    49,
+    1391,
+    724
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 10,
+   "depth": 0
+  },
+  {
+   "name": "ButtonSplit",
+   "props": {
+    "variant": "primary",
+    "size": "xs",
+    "menuOpen": false,
+    "menuLabel": "Buckets",
+    "children": "R2 · media"
+   },
+   "box": [
+    1241.5,
+    73,
+    102.5,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 11,
+   "depth": 1
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "primary",
+    "size": "xs",
+    "disabled": false,
+    "className": "rounded-r-none  ",
+    "children": "R2 · media"
+   },
+   "box": [
+    1241.5,
+    73,
+    77.5,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 12,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-primary kol-btn-xs rounded-r-none  ",
+    "type": "button",
+    "disabled": false,
+    "children": "R2 · media"
+   },
+   "box": [
+    1241.5,
+    73,
+    77.5,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 12,
+   "i": 13,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Buckets"
+   },
+   "box": [
+    1320,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 14,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "primary",
+    "size": "xs",
+    "disabled": false,
+    "iconOnly": "chevron-down",
+    "aria-label": "Buckets",
+    "aria-expanded": false,
+    "className": "kol-btn-split-menu rounded-l-none    "
+   },
+   "box": [
+    1320,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 14,
+   "i": 15,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Buckets"
+   },
+   "box": [
+    1320,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 16,
+   "depth": 4
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-primary kol-btn-xs kol-btn-icon kol-btn-split-menu rounded-l-none    ",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Buckets",
+    "aria-expanded": false
+   },
+   "box": [
+    1320,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 17,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-btn-chevron, 12px)",
+    "className": "kol-btn-svg kol-btn-chevron"
+   },
+   "box": [
+    1326,
+    79,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 17,
+   "i": 18,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "R2 · media is read-only here"
+   },
+   "box": [
+    1352,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 19,
+   "depth": 1
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1352,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 19,
+   "i": 20,
+   "depth": 2
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "name": "lock",
+    "variant": "primary",
+    "size": "sm",
+    "iconSize": 14,
+    "aria-label": "Read-only"
+   },
+   "box": [
+    1352,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 20,
+   "i": 21,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "lock",
+    "size": 14
+   },
+   "box": [
+    1357,
+    78,
+    14,
+    14
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 21,
+   "i": 22,
+   "depth": 4
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Display settings"
+   },
+   "box": [
+    1384,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 23,
+   "depth": 1
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1384,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 23,
+   "i": 24,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "ghost",
+    "size": "xs",
+    "iconOnly": "settings-01",
+    "iconSize": 14,
+    "className": "bg-[var(--kol-ui-field)]",
+    "aria-label": "Display settings"
+   },
+   "box": [
+    1384,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 24,
+   "i": 25,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-ghost kol-btn-xs kol-btn-icon bg-[var(--kol-ui-field)]",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Display settings"
+   },
+   "box": [
+    1384,
+    73,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 25,
+   "i": 26,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "settings-01",
+    "size": 14,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1389,
+    78,
+    14,
+    14
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 26,
+   "i": 27,
+   "depth": 5
+  },
+  {
+   "name": "Breadcrumb",
+   "props": {},
+   "box": [
+    81,
+    137,
+    107.6,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 28,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "className": "kol-breadcrumb-step min-w-0 truncate bg-transparent border-0 p-0 font-[inherit] text-[length:inherit] kol-breadcrumb-root",
+    "children": "Media"
+   },
+   "box": [
+    81,
+    137,
+    29.5,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 29,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Copy path"
+   },
+   "box": [
+    138.2,
+    137,
+    50.5,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 30,
+   "depth": 2
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    138.2,
+    137,
+    50.5,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 30,
+   "i": 31,
+   "depth": 3
+  },
+  {
+   "name": "ButtonGroup",
+   "props": {
+    "variant": "icons",
+    "className": "kol-media-tools"
+   },
+   "box": [
+    1248,
+    133,
+    49,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 32,
+   "depth": 1
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "filter",
+    "aria-label": "Filter",
+    "aria-pressed": false,
+    "className": ""
+   },
+   "box": [
+    1248,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 32,
+   "i": 33,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Filter"
+   },
+   "box": [
+    1248,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 33,
+   "i": 34,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-pressed": false,
+    "aria-label": "Filter"
+   },
+   "box": [
+    1248,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 34,
+   "i": 35,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "filter",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1252,
+    137,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 35,
+   "i": 36,
+   "depth": 5
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "search",
+    "aria-label": "Search",
+    "className": ""
+   },
+   "box": [
+    1273,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 32,
+   "i": 37,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Search"
+   },
+   "box": [
+    1273,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 37,
+   "i": 38,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Search"
+   },
+   "box": [
+    1273,
+    133,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 38,
+   "i": 39,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "search",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1277,
+    137,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 39,
+   "i": 40,
+   "depth": 5
+  },
+  {
+   "name": "Divider",
+   "props": {
+    "variant": "vertical"
+   },
+   "box": [
+    1313,
+    137,
+    1,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 41,
+   "depth": 1
+  },
+  {
+   "name": "ToggleGroup",
+   "props": {
+    "className": "kol-media-views",
+    "ariaLabel": "View",
+    "value": "columns"
+   },
+   "box": [
+    1330,
+    133,
+    78,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 42,
+   "depth": 1
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Columns"
+   },
+   "box": [
+    1332,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 42,
+   "i": 43,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": true,
+    "aria-label": "Columns",
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1332,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 43,
+   "i": 44,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "columns",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1336,
+    137,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 44,
+   "i": 45,
+   "depth": 4
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Rows"
+   },
+   "box": [
+    1357,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 42,
+   "i": 46,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "Rows",
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1357,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 46,
+   "i": 47,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "row",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1361,
+    137,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 47,
+   "i": 48,
+   "depth": 4
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Grid"
+   },
+   "box": [
+    1382,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 42,
+   "i": 49,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "Grid",
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1382,
+    135,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 49,
+   "i": 50,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "grid",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1386,
+    137,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 50,
+   "i": 51,
+   "depth": 4
+  },
+  {
+   "name": "ColumnBrowser",
+   "props": {
+    "autoFocus": false,
+    "className": "",
+    "tapSelects": false,
+    "height": 528,
+    "rowSize": "md",
+    "previewPlacement": "dock",
+    "prefix": "Media/R2 · media/",
+    "stackView": "list"
+   },
+   "box": [
+    81,
+    169,
+    1327,
+    528
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 52,
+   "depth": 1
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": true,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "Media",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/",
+    "className": "kol-column-browser-row is-selected"
+   },
+   "box": [
+    90,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 53,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors bg-ui-field-hover text-fg kol-column-browser-row is-selected",
+    "data-marquee-key": "Media/"
+   },
+   "box": [
+    90,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 53,
+   "i": 54,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    98,
+    182,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 55,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    277,
+    184,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 56,
+   "depth": 4
+  },
+  {
+   "name": "ResizableHandle",
+   "props": {
+    "axis": "x"
+   },
+   "box": [
+    298,
+    170,
+    8,
+    526
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 57,
+   "depth": 2
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": true,
+    "trail": false,
+    "muted": false,
+    "icon": "database",
+    "label": "R2 · media",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/",
+    "className": "kol-column-browser-row is-selected"
+   },
+   "box": [
+    314,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 58,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors bg-[var(--kol-option-row-selected-bg,var(--kol-tone-pressed-bg,var(--kol-surface-on-primary)))] text-[var(--kol-option-row-selected-fg,var(--kol-tone-pressed-fg,var(--kol-surface-primary)))] kol-column-browser-row is-selected",
+    "data-marquee-key": "Media/R2 · media/"
+   },
+   "box": [
+    314,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 59,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "database",
+    "size": 16
+   },
+   "box": [
+    322,
+    182,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 59,
+   "i": 60,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron "
+   },
+   "box": [
+    501,
+    184,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 59,
+   "i": 61,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "database",
+    "label": "B2 · website",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/B2 · website/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    314,
+    206,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 62,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/B2 · website/"
+   },
+   "box": [
+    314,
+    206,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 62,
+   "i": 63,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "database",
+    "size": 16
+   },
+   "box": [
+    322,
+    210,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 64,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    501,
+    212,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 65,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "database",
+    "label": "B2 · vault",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/B2 · vault/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    314,
+    234,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 66,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/B2 · vault/"
+   },
+   "box": [
+    314,
+    234,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 66,
+   "i": 67,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "database",
+    "size": 16
+   },
+   "box": [
+    322,
+    238,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 67,
+   "i": 68,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    501,
+    240,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 67,
+   "i": 69,
+   "depth": 4
+  },
+  {
+   "name": "ResizableHandle",
+   "props": {
+    "axis": "x"
+   },
+   "box": [
+    522,
+    170,
+    8,
+    526
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 70,
+   "depth": 2
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "folio",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/folio/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 71,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/folio/"
+   },
+   "box": [
+    538,
+    178,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 71,
+   "i": 72,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    182,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 72,
+   "i": 73,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    184,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 72,
+   "i": 74,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-3d",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-3d/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    206,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 75,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-3d/"
+   },
+   "box": [
+    538,
+    206,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 75,
+   "i": 76,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    210,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 77,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    212,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 78,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-artwork",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-artwork/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    234,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 79,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-artwork/"
+   },
+   "box": [
+    538,
+    234,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 79,
+   "i": 80,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    238,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 80,
+   "i": 81,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    240,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 80,
+   "i": 82,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-foundry",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-foundry/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    262,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 83,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-foundry/"
+   },
+   "box": [
+    538,
+    262,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 83,
+   "i": 84,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    266,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 84,
+   "i": 85,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    268,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 84,
+   "i": 86,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-image",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-image/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    290,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 87,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-image/"
+   },
+   "box": [
+    538,
+    290,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 87,
+   "i": 88,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    294,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 88,
+   "i": 89,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    296,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 88,
+   "i": 90,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-quick",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-quick/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    318,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 91,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-quick/"
+   },
+   "box": [
+    538,
+    318,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 91,
+   "i": 92,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    322,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 92,
+   "i": 93,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    324,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 92,
+   "i": 94,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-repo",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-repo/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    346,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 95,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-repo/"
+   },
+   "box": [
+    538,
+    346,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 95,
+   "i": 96,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    350,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 96,
+   "i": 97,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    352,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 96,
+   "i": 98,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-video",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-video/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    374,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 99,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-video/"
+   },
+   "box": [
+    538,
+    374,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 99,
+   "i": 100,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    378,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 100,
+   "i": 101,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    380,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 100,
+   "i": 102,
+   "depth": 4
+  },
+  {
+   "name": "OptionRow",
+   "props": {
+    "as": "li",
+    "size": "md",
+    "type": "kol-item-name",
+    "hover": false,
+    "selected": false,
+    "trail": false,
+    "muted": false,
+    "icon": "folder-solid",
+    "label": "kol-work",
+    "trailing": "<node>",
+    "data-marquee-key": "Media/R2 · media/kol-work/",
+    "className": "kol-column-browser-row"
+   },
+   "box": [
+    538,
+    402,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 103,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "as": "li",
+    "hover": false,
+    "className": "kol-option-row kol-option-row--md flex items-center gap-2 px-[var(--kol-option-row-px,16px)] border border-transparent min-h-[var(--kol-option-row-h-md,var(--kol-ctl-md))] py-[var(--kol-option-row-py-md,0.375rem)] rounded-[var(--kol-radius-4)] cursor-pointer text-left kol-item-name transition-colors text-[var(--kol-option-row-ink,var(--kol-fg-80))] kol-column-browser-row",
+    "data-marquee-key": "Media/R2 · media/kol-work/"
+   },
+   "box": [
+    538,
+    402,
+    207,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 103,
+   "i": 104,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "folder-solid",
+    "size": 16
+   },
+   "box": [
+    546,
+    406,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 104,
+   "i": 105,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron text-oq-32"
+   },
+   "box": [
+    725,
+    408,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 104,
+   "i": 106,
+   "depth": 4
+  },
+  {
+   "name": "ResizableHandle",
+   "props": {
+    "axis": "x"
+   },
+   "box": [
+    746,
+    170,
+    8,
+    526
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 107,
+   "depth": 2
+  },
+  {
+   "name": "ResizableHandle",
+   "props": {
+    "axis": "x"
+   },
+   "box": [
+    1078,
+    170,
+    8,
+    526
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 108,
+   "depth": 2
+  },
+  {
+   "name": "ResizableHandle",
+   "props": {
+    "axis": "y"
+   },
+   "box": [
+    82,
+    688,
+    1325,
+    8
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 109,
+   "depth": 2
+  },
+  {
+   "name": "Slot",
+   "props": {
+    "name": "count",
+    "className": "kol-media-foot kol-media-count kol-mono-12 text-meta"
+   },
+   "box": [
+    81,
+    709,
+    1327,
+    32
+   ],
+   "color": "color(srgb 1 1 1 / 0.48)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 110,
+   "depth": 1
+  },
+  {
+   "name": "FolderCount",
+   "props": {
+    "folders": 9,
+    "files": 0,
+    "bytes": 0
+   },
+   "box": [
+    81,
+    709,
+    1327,
+    32
+   ],
+   "color": "color(srgb 1 1 1 / 0.48)",
+   "opacity": 1,
+   "parent": 110,
+   "i": 111,
+   "depth": 2
+  }
+ ],
+ "icons": []
+}

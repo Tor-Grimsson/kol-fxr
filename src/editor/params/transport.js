@@ -207,6 +207,10 @@ const getEpoch   = () => clock.epoch
 export function useTransportPlaying() {
   return useSyncExternalStore(subscribe, getPlaying, getPlaying)
 }
+/* any one value read off the clock (is there a key at the playhead, ./keyframes.jsx) */
+export function useTransportValue(read) {
+  return useSyncExternalStore(subscribe, read, read)
+}
 export function useTransportEpoch() {
   return useSyncExternalStore(subscribe, getEpoch, getEpoch)
 }

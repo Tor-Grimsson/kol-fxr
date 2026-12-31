@@ -3,14 +3,14 @@ import { rollPalette } from '../../color/palette.js'
 import { customSwatches } from '../../shell/windows/WindowSwatches.jsx'
 import { useComposeState, resolveColor } from '../../compose/state'
 import { findLayerDeep } from '../../compose/helpers'
-import { DEFAULT_SHAPE_ID, getShapeSvg } from './shapes'
+import { DEFAULT_SHAPE_ID, shapeSvg as getShapeSvg } from '../../../loops/lib/shapes.js'
 import { buildPatternSvg } from './render'
 import { newRule, randomRule } from './RuleRow'
 
 /**
  * Pattern mode state — context provider for the pattern generator.
  * Lifted from PatternLab's local-useState pile so canvas, controls, and
- * the rules panel can render independently inside EditorShell.
+ * the rules panel can render independently inside ChassisEditor.
  */
 
 /* a new pattern: a neutral ink on a neutral ground (ColourOwnSwatches-fxr: no brand colours, no CSS reads) */

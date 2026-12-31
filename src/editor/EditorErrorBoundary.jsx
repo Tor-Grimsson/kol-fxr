@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { Button } from '@kolkrabbi/kol-component'
+import { Button, EmptyState } from '@kolkrabbi/kol-component'
 
 /**
  * EditorErrorBoundary — last line of defense around the editor tree. A render
@@ -31,14 +31,10 @@ export default class EditorErrorBoundary extends Component {
     if (!this.state.error) return this.props.children
     return (
       <div
-        className="flex flex-col items-center justify-center gap-4 h-dvh"
+        className="flex items-center justify-center h-dvh"
         style={{ background: 'var(--kol-surface-primary)', color: 'var(--kol-fg-emphasis)' }}
       >
-        <span className="kol-mono-12 text-emphasis">The editor hit an error.</span>
-        <span className="kol-helper-12 text-meta max-w-[420px] text-center">
-          {String(this.state.error?.message ?? this.state.error)}
-        </span>
-        <div className="flex items-center gap-2">
+        <EmptyState title="The editor hit an error." description={String(this.state.error?.message ?? this.state.error)}>
           <Button variant="secondary" size="xs" onClick={() => window.location.reload()}>
             Reload (keep canvas)
           </Button>
@@ -52,7 +48,7 @@ export default class EditorErrorBoundary extends Component {
           >
             Reset canvas and reload
           </Button>
-        </div>
+        </EmptyState>
       </div>
     )
   }

@@ -2,7 +2,7 @@
 title: Parameters and binding
 type: index
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: How a parameter is declared and drawn (the schema and its controls), how any slider is bound to keyframes or a live source through the bind dot, how the signal is shaped, and where each of these sits on screen.
 tags:
@@ -37,7 +37,7 @@ Every adjustable thing in a generator or an effect is a **parameter**: a name, a
 | Part | What it is | Where it is on screen |
 |---|---|---|
 | Schema | The list of parameter descriptors for a layer type, a generator or a filter | Drawn as the rows of the rail's Generate, Style and Animation tabs |
-| Bind dot | A small ring at the end of a slider row. Hollow is a constant, filled is bound | Beside each slider, once Modulation dots is on (key M) or the value is already bound |
+| Bind dot | A small ring at the end of a slider row. Hollow is a constant, filled is bound | Beside each slider, once Modulation dots is on (key Shift+M) or the value is already bound |
 | Sources | 30 on offer, 17 menu rows ([[02-binding-and-sources\|binding and sources]]) | The bind dot's menu |
 | Response | Invert, Smooth, Curve and Range shaping on a bound value | The Modulation card on the Animation tab |
 | Expression | A typed formula over loop time, with a plot | Typed into a slider's number box, or the Modulation card |

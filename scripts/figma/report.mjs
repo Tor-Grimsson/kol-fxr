@@ -10,8 +10,8 @@ const put = (doc, tag, body) => {
   writeFileSync(p, t.slice(0, t.indexOf(a) + a.length) + '\n' + body + '\n' + t.slice(t.indexOf(b)))
 }
 put('01-the-screens.md', 'screens', [
-  '| Screen | Node | Route | State | Parts | Misses | Boxes over 2px |', '|---|---|---|---|---|---|---|',
-  ...screens.map((s) => `| ${s.name} | \`${s.node}\` | \`${s.route}\` | ${s.state} | ${chk[s.name].parts} | ${num(chk[s.name])} | ${chk[s.name].boxes.length} |`)
+  '| Screen | Node | Route | State | Parts | Misses | Boxes over 2px | Library gaps |', '|---|---|---|---|---|---|---|---|',
+  ...screens.map((s) => `| ${s.name} | \`${s.node}\` | \`${s.route}\` | ${s.state} | ${chk[s.name].parts} | ${num(chk[s.name])} | ${chk[s.name].boxes.length} | ${chk[s.name].gap.length} |`)
 ].join('\n'))
 const sets = {}
 for (const s of screens) for (const [k, v] of Object.entries(chk[s.name].sets)) { const e = (sets[k] ??= { fxrCopy: false, per: {} }); e.fxrCopy ||= v.fxrCopy; e.per[s.name] = v.n }

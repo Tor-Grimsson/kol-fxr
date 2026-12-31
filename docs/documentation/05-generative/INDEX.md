@@ -2,7 +2,7 @@
 title: Generative
 type: index
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 verified: 2026-11-29
 description: The generative half of fxr: the loops and generate styles that make pictures from parameters, the hierarchy that organises them, randomise and presets, and the three screens that drive them, Labs, the Randomiser and Morph.
 tags:
@@ -25,6 +25,7 @@ related:
   - "[[08-randomiser|The Randomiser]]"
   - "[[09-morph|Morph]]"
   - "[[10-interface|Interface]]"
+  - "[[11-finish|Finish]]"
   - "[[../06-effects/INDEX|Effects]]"
   - "[[../07-parameters-and-binding/INDEX|Parameters and binding]]"
   - "[[../08-motion/INDEX|Motion]]"
@@ -45,13 +46,13 @@ Generative content is a picture made from parameters, with no source image. fxr 
 
 ## What the code holds
 
-Counted on 2026-11-29, Interface added on 2026-12-29.
+Counted on 2026-11-29, the loops and presets again on 2026-12-30.
 
 | Thing | Count |
 |---|---|
 | Loop families (registry groups) | 24 |
-| Loop definitions | 148: 137 canvas 2D, 11 engines |
-| Loop presets | 569 |
+| Loop definitions | 226: 214 canvas 2D, 12 engines |
+| Loop presets | 662 |
 | Generative types in the pickers | 13 |
 | Generate styles | 9 (60 presets), plus the Line Swell vehicle |
 | Line Swell | 25 forms, 8 boards, 33 loops with 57 presets |
@@ -62,8 +63,8 @@ Counted on 2026-11-29, Interface added on 2026-12-29.
 
 | Doc | What it answers |
 |---|---|
-| [[05-hierarchy\|The content hierarchy]] | Method, type, category, preset: the 13 types with their categories and counts. Read this first |
-| [[01-loops-and-families\|Loops and families]] | The 24 families, the 148 loops, the contract, how a loop reaches the canvas today |
+| [[05-hierarchy\|The content hierarchy]] | Method, type, category, preset: the 14 types with their categories and counts. Read this first |
+| [[01-loops-and-families\|Loops and families]] | The 25 families, the 234 loops, the contract, how a loop reaches the canvas today |
 | [[02-engines-and-schema\|Engines and schema]] | 2D draw versus the 3D engines, their lifecycle and duration, the param grammar, cameras |
 | [[03-scoped-randomise\|Scoped randomise]] | The seeded roll, scopes, the four levels, Randomize all, the keys |
 | [[04-motion-and-look-presets\|Motion and look presets]] | The Frame, Form and Look dropdowns and the Custom state |
@@ -71,7 +72,8 @@ Counted on 2026-11-29, Interface added on 2026-12-29.
 | [[07-labs\|Labs]] | `#/labs`: the bench for one generator or effect |
 | [[08-randomiser\|The Randomiser]] | `#/randomiser`: the short flow that rolls a generator or an effect |
 | [[09-morph\|Morph]] | `#/morph`: steps between looks, in three modes |
-| [[10-interface\|Interface]] | The board of pixel widgets: slots, ratio, the eight widgets |
+| [[10-interface\|Interface]] | The board of pixel widgets: slots, ratio, the 15 widgets |
+| [[11-finish\|Finish]] | The Finish section: which simulation draws smoothing, glow, gradient, grain and steps, and the settings a piece leaves out |
 
 Effects are in [[../06-effects/INDEX|Effects]], binding and expressions in [[../07-parameters-and-binding/INDEX|Parameters and binding]], and the camera, transport and timeline in [[../08-motion/INDEX|Motion]]. Para Type, a generator that draws letters from numbers, is documented with the other type layers in [[../09-type-layers/03-para-type|Para Type]].
 

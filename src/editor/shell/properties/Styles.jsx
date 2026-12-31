@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Button, FieldPair, OptionRow, PopoverStyles, RailFieldButton } from '@kolkrabbi/kol-component'
+import { Button, DividerLabel, FieldPair, OptionRow, PopoverStyles, RailFieldButton, Swatch } from '@kolkrabbi/kol-component'
 import { FAMILY_OPTIONS, familyCssFor, useComposeState } from '../engine.js'
 import { colorPatch, detachPatch, styleAt, textPatch, textValueOf } from '../../compose/styles.js'
 import { Act, shown, useBeside } from './parts.jsx'
+import { PaintRowFrame } from './PaintStack.jsx'
 import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
 
 /* STYLES (plan-2026-11-20-kolbox-everything-left W7, Figma's style picker). A section's Styles button opens the picker
@@ -10,7 +11,7 @@ import { PopoverSolid } from '../../ui/PopoverPaint.jsx'
    file's own styles (compose/styles.js) and their edits, so an edit reaches every layer that uses one, one undo step.
    fxr's StyleRow and StyleEdit are in `_local/retired/113-style-type-popovers/`. */
 
-const swatch = (s, palette) => <span aria-hidden className="size-4 shrink-0 rounded-xs ring-1 ring-ui-line" style={{ background: shown(s.color, palette) ?? s.color, opacity: s.opacity ?? 1 }} />
+const swatch = (s, palette) => <Swatch size={16} frame hex={`color-mix(in srgb, ${shown(s.color, palette) ?? s.color} ${(s.opacity ?? 1) * 100}%, transparent)`} />
 
 /* the picker: `kind` 'color' | 'text'; `current` the style in use (checked); `onApply(style)`; `onCreate()` saves the
    section's value as a new style and applies it; `editId` opens on that style's settings (the page's Styles list) */
@@ -91,12 +92,12 @@ export function StyledSlot({ layer, slot, write, hidden, actions }) {
   const style = styles.colors.find((s) => s.id === id)
   if (!style) return null
   return (
-    <div ref={ref}>
+    <PaintRowFrame ref={ref} slot={slot}>
       <StyledPaintRow style={style} palette={palette} hidden={hidden} onOpen={() => setOpen((o) => !o)}
         onDetach={() => write(detachPatch(layer, slot))} actions={actions} />
       <StylesPopover kind="color" anchor={anchor} open={open} onClose={() => setOpen(false)} current={id}
         onApply={(st) => write(colorPatch(layer, slot, st))} />
-    </div>
+    </PaintRowFrame>
   )
 }
 
@@ -121,7 +122,8 @@ export function usePageStyles(pageColor) {
   const [edit, setEdit] = useState(null)
   const group = (kind, list, title) => list.length > 0 && (
     <div className="flex flex-col" data-styles-group={kind}>
-      <span className="pb-1 text-help text-oq-64">{title}</span>
+      {/* KOL's DividerLabel; fxr's heading is in `_local/retired/218-plan-126-scan-swaps/Styles.jsx` */}
+      <DividerLabel>{title}</DividerLabel>
       {list.map((s) => (
         <OptionRow key={s.id} as="button" size="xs" onClick={() => setEdit({ kind, id: s.id })} data-style-row={s.name} label={s.name}
           leading={kind === 'text' ? <span className="w-4 shrink-0 text-center" style={{ fontFamily: familyCssFor(s.value), fontWeight: s.value.weight }}>Ag</span> : swatch(s, palette)} />

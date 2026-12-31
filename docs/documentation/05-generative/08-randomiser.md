@@ -2,7 +2,7 @@
 title: The Randomiser
 type: guide
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 verified: 2026-11-29
 description: The Randomiser screen at #/randomiser, a short flow that puts a random generator or an effect on a stage and rolls it; its three cards, its live panel with four tabs, what it keeps and what a phone gets.
 tags:
@@ -83,7 +83,7 @@ The Generate and Effects tabs' rolls are the same ones as Labs' Randomiser tab (
 
 ## What it keeps
 
-Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 659 preset pool as Labs (569 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
+Nothing by default. Save (Output tab) opens the Files window on the name field, and the file is written with `mode: 'labs'` because the save reads the mounted chrome and names Labs for both. The Library has a Randomiser tab listing the same 752 preset pool as Labs (662 loop presets and 90 kinetic presets); an item opens here on its pick through `?preset=`.
 
 ## A phone
 

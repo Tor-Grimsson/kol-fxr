@@ -3,6 +3,9 @@
    back to the true point. Board units in, `k` screen pixels to a unit. Pure, so the check can run it in Node. */
 export const MIN_PX = 20
 
+/* a kind's shape on KOL's OverlayMark */
+export const SHAPES = { size: 'square', angle: 'diamond', place: 'round' }
+
 /* the System's six handles: the kind and the axis each moves along (system.js systemDrag) */
 export const SYSTEM_HANDLES = {
   y: { kind: 'size', axis: [1, 0], name: 'y, the first radius' }, axisAt: { kind: 'place', axis: [1, 0], name: 'axis' },

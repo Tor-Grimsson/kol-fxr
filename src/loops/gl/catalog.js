@@ -9,18 +9,23 @@
  * `drive` mode instead of `draw`:
  *   drive:'phase' — deterministic renderAtPhase(u) (Drift)
  *   drive:'seek'  — seek(u) + one externally-driven frame (3D scene)
- *   drive:'dt'    — free-running frame(dt) while playing (Iridescent/SoftForms)
+ *   drive:'dt'    — free-running frame(dt) while playing (Iridescent/SoftForms/Physarum)
  */
 import { PALETTES } from './driftPalettes.js'
 import { SUBPAGES } from './driftRegistry.js'
 import { SCENES, SOFTFORM_CATEGORIES } from './softformsRegistry.js'
 import { SCENES_3D, CATEGORIES_3D } from './softforms3dRegistry.js'
-import { PRIMITIVES, PRESETS as POSE_PRESETS } from './primitivePresets.js'
+import { PRESETS as POSE_PRESETS } from './primitivePresets.js'
+import { PRIMITIVES, shapeOptions } from './primitiveShapes.js'
 import { ARRANGEMENTS } from './primitiveComposition.js'
 import { GRAD_PALETTES, BACKDROPS, GRAD_LOOKS, TUNNEL_SHAPE_OPTS } from './gradEnums.js'
 import { FORMS } from './formsShapes.js'
 import { ENVIRONMENTS } from './envScenes.js'
 import { SHAPES as MESH_SHAPES, DRIVERS as MESH_DRIVERS, BG_STYLES as MESH_BG_STYLES, PALETTES as MESH_PALETTES } from './meshPalettes.js'
+import { MASK_PARAMS } from '../penrose/host.js'
+import { toneParam } from '../penrose/palette.js'
+import { paintKey } from '../lib/paints.js'
+import { themeById, DEFAULT_THEME } from '../../editor/lib/themes.js'
 
 /* the Model primitive's default file — in the app's R2 bucket (kol-media), CORS-open */
 export const MESH_DEFAULT = 'https://r2.kolkrabbi.io/kol-3d/stanford-bunny.obj'
@@ -64,8 +69,19 @@ const notCaustics = (l) => l.style !== 'caustics'
 /* THE POINTER DECLARES ITSELF (plan 49 7.1 / 3.2, user: "if they are bound to mouse by default, it should be toggled!! its not"):
    the finger steers the flow and a press surges the gust (DriftEngine.setPointer) — on by default, so the toggle reads on */
 const MOUSE = { key: 'mouse', label: 'Mouse', type: 'toggle', default: true, noRandom: true, tab: 'anim', section: 'Interaction' }
+/* CLOUDS AND CAUSTICS ARE SHADERS (kol-ds-ui plan-2026-12-31-after-his-review 1.3): Clouds and Water caustic of loops/shader/
+   are the one piece each, so Drift's Style offers its two only on a layer that already wears one. The engine draws them
+   as before */
+const LEFT_STYLES = ['clouds', 'caustics']
+const driftStyle = (family) => {
+  const row = { key: 'style', label: 'Style', type: 'select', noRandom: true, default: DRIFT_STYLES[family][0].value, options: DRIFT_STYLES[family], section: 'Field' }
+  const kept = row.options.filter((o) => !LEFT_STYLES.includes(o.value))
+  if (kept.length === row.options.length) return [row]
+  const wearsOne = (l) => LEFT_STYLES.includes(l.style ?? row.default)
+  return [{ ...row, when: wearsOne }, { ...row, options: kept, when: (l) => !wearsOne(l) }]
+}
 const driftCommon = (family) => [
-  { key: 'style', label: 'Style', type: 'select', noRandom: true, default: DRIFT_STYLES[family][0].value, options: DRIFT_STYLES[family], section: 'Field' },
+  ...driftStyle(family),
   { key: 'palette', label: 'Palette', type: 'select', default: PALETTES[family][0].value, options: opts(PALETTES[family]), section: 'Field' },
   range('freq', 'Scale', 0.3, 3, 0.05, 1, { section: 'Field' }),
   /* uWarp is read by the air shader only (clouds domain-warp) */
@@ -110,16 +126,19 @@ const driftLoop = (family, label) => ({
 })
 const DRIFT_LOOPS = [driftLoop('air', 'Air'), driftLoop('water', 'Water'), driftLoop('cloth', 'Cloth')]
 /* PLAN 49 7.1 (user 2026-10-31): categories read as names, not ids ("category should not be lowercase"); Drift opens on
-   something contrasty, Storm, not Air's soft Clouds ("you can not make AIR first preset"); every Drift runs at half its
+   something contrasty ("you can not make AIR first preset"), Aurora since Storm is a preset of the Clouds shader; every Drift runs at half its
    old speed ("every drift should be 50% slower by default") — the motion knobs (Evolve, Gust, Sway) halve, the phase
    loop stays seamless. */
 const DRIFT_CATEGORY = { air: 'Air', water: 'Water', cloth: 'Cloth' }
 const HALF = ['evolve', 'wind', 'sway']
 const halved = (d) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, HALF.includes(k) && typeof v === 'number' ? +(v / 2).toFixed(4) : v]))
 const firstFirst = (pages, id) => [...pages.filter((p) => p.id === id), ...pages.filter((p) => p.id !== id)]
-const DRIFT_PRESETS = Object.entries(SUBPAGES).flatMap(([family, pages]) =>
-  (family === 'air' ? firstFirst(pages, 'storm') : pages).map((p) => ({ id: `drift-${family}-${p.id}`, label: p.label, loop: `drift-${family}`, sub: DRIFT_CATEGORY[family], params: halved(p.defaults) })),
+const DRIFT_ALL = Object.entries(SUBPAGES).flatMap(([family, pages]) =>
+  (family === 'air' ? firstFirst(pages, 'aurora') : pages).map((p) => ({ id: `drift-${family}-${p.id}`, label: p.label, loop: `drift-${family}`, sub: DRIFT_CATEGORY[family], params: halved(p.defaults) })),
 )
+const leftDrift = (p) => LEFT_STYLES.includes(p.params.style)
+const DRIFT_PRESETS = DRIFT_ALL.filter((p) => !leftDrift(p))
+const DRIFT_RETIRED = DRIFT_ALL.filter(leftDrift).map((p) => ({ ...p, retired: true }))
 
 /* ── Gradients (IridescentEngine) — cat×type pinned by preset ────────── */
 /* cat/type are pinned by the preset (engine defaults: cat 2 volume, type 0
@@ -288,11 +307,14 @@ const MATERIALS = [
   { value: 'glass', label: 'Glass' },
   { value: 'dispersion', label: 'Dispersion' },
 ]
+const STRIPED = (l) => (l.materialType ?? 'standard') !== 'normal' && !l.wireframe
 const SCENE_LOOP = {
   id: 'scene3d', label: '3D scene', group: 'scene', kind: 'engine', engine: 'scene', orbit: true, bgToggle: true,
   drive: 'seek', duration: 8,
   params: [
-    { key: 'primitive', label: 'Primitive', type: 'select', default: 'torusKnot', options: opts(PRIMITIVES), section: 'Primitive', noRandom: true },
+    /* the one list of 3D shapes (plan 120 1.3, primitiveShapes.js): `options` the shapes the engine builds,
+       `liveOptions` the same with the bucket's models after a divider once the bucket has answered */
+    { key: 'primitive', label: 'Primitive', type: 'select', default: 'torusKnot', options: opts(PRIMITIVES), liveOptions: shapeOptions, section: 'Primitive', noRandom: true },
     /* the Model's file (plan 26 § 15) — picked in the rail's Model section, never a schema row:
        `meshSrc` is a URL (the R2 media library) or a data URL (a local upload), `meshType` its format.
        Default: the Stanford Bunny (Stanford 3D Scanning Repository, Turk & Levoy 1994), in R2. */
@@ -306,6 +328,18 @@ const SCENE_LOOP = {
     { ...range('qWinds', 'Q winds', 1, 5, 1, 3, { section: 'Primitive', noRandom: true }), when: (l) => (l.primitive ?? 'torusKnot') === 'torusKnot' },
     { ...range('detail', 'Detail', 0, 3, 1, 0, { section: 'Primitive', noRandom: true }), when: (l) => ['icosahedron', 'octahedron', 'dodecahedron'].includes(l.primitive ?? 'torusKnot') },
     { ...range('rounding', 'Rounding', 0, 0.7, 0.02, 0.22, { section: 'Primitive' }), when: (l) => (l.primitive ?? 'torusKnot') === 'box' },
+    /* Torus link and Dehn twist (plan 120 1.3): the flat pieces' own settings, where they still mean something on a
+       real surface. The camera, the spin and the pointer are the scene's own. */
+    { ...range('knotTube', 'Rope width', 0.06, 0.4, 0.01, 0.26, { section: 'Geometry', collapsed: true, noRandom: true }), when: (l) => (l.primitive ?? 'torusKnot') === 'torusKnot' },
+    { ...range('linkP', 'P winds', 1, 8, 1, 3, { section: 'Geometry', collapsed: true, noRandom: true }), when: (l) => l.primitive === 'torusLink' },
+    { ...range('linkQ', 'Q winds', 1, 12, 1, 6, { section: 'Geometry', noRandom: true }), when: (l) => l.primitive === 'torusLink' },
+    { ...range('linkWidth', 'Ribbon width', 0.1, 0.95, 0.05, 0.55, { section: 'Geometry', noRandom: true }), when: (l) => l.primitive === 'torusLink' },
+    { ...range('linkTube', 'Tube', 0.2, 0.7, 0.02, 0.46, { section: 'Geometry', noRandom: true }), when: (l) => l.primitive === 'torusLink' },
+    { ...range('linkRoll', 'Roll', -4, 4, 1, 1, { tab: 'anim', section: 'Motion', noRandom: true }), when: (l) => l.primitive === 'torusLink' },
+    { ...range('twist', 'Twist', 0, 4, 0.1, 2, { section: 'Geometry', collapsed: true, noRandom: true }), when: (l) => l.primitive === 'dehnTwist' },
+    { ...range('collar', 'Collar', 0, 1, 0.05, 0.45, { section: 'Geometry', noRandom: true }), when: (l) => l.primitive === 'dehnTwist' },
+    { ...range('dehnTube', 'Tube', 0.3, 0.85, 0.05, 0.6, { section: 'Geometry', noRandom: true }), when: (l) => l.primitive === 'dehnTwist' },
+    { ...range('twistSwing', 'Twist swings', 0, 4, 1, 1, { tab: 'anim', section: 'Motion', noRandom: true }), when: (l) => l.primitive === 'dehnTwist' },
     /* animMode/duration — host-wiring contract keys (keyframes data itself is
      * opaque layer state, no schema entry). */
     { key: 'animMode', label: 'Animation', type: 'select', default: 'preset', noRandom: true, tab: 'anim', section: 'Motion',
@@ -315,7 +349,8 @@ const SCENE_LOOP = {
     range('count', 'Count', 1, 24, 1, 1, { section: 'Composition', noRandom: true }),
     range('objectSize', 'Object size', 0.2, 3, 0.05, 1, { section: 'Composition' }),
     /* Multi-object knobs are no-ops at count 1 — hidden until they act. */
-    { key: 'arrangement', label: 'Arrangement', type: 'select', default: 'single', options: ARRANGEMENTS, when: (l) => (l.count ?? 1) > 1, section: 'Arrangement', collapsed: true, noRandom: true },
+    /* starts at ring, so Count acts at once; one item sits in the middle in any of them */
+    { key: 'arrangement', label: 'Arrangement', type: 'select', default: 'ring', options: ARRANGEMENTS, when: (l) => (l.count ?? 1) > 1, section: 'Arrangement', collapsed: true, noRandom: true },
     { ...range('spread', 'Spread', 0.5, 5, 0.1, 2.2, { section: 'Arrangement' }), when: (l) => (l.count ?? 1) > 1 },
     { ...range('stagger', 'Stagger', 0, 1, 0.05, 0, { section: 'Arrangement' }), when: (l) => (l.count ?? 1) > 1 },
     { key: 'materialType', label: 'Material', type: 'select', default: 'standard', options: MATERIALS, section: 'Material', noRandom: true },
@@ -328,6 +363,12 @@ const SCENE_LOOP = {
     { key: 'flatShading', label: 'Flat shading', type: 'toggle', default: false, section: 'Shading', collapsed: true, noRandom: true },
     { key: 'wireframe', label: 'Wireframe', type: 'toggle', default: false, section: 'Shading', noRandom: true },
     { ...range('strokeWidth', 'Stroke width', 1, 10, 0.5, 3, { section: 'Shading' }), when: (l) => !!l.wireframe },
+    /* Stripes are painted by the material, so a wireframe and the Normal material show none. The knot's run along
+       the rope (0 is none, as a saved knot has); the Dehn twist's run the long way and carry the twist. */
+    { ...range('ropeStripes', 'Stripes', 0, 80, 2, 0, { section: 'Shading', noRandom: true }), when: (l) => (l.primitive ?? 'torusKnot') === 'torusKnot' && STRIPED(l) },
+    { ...range('stripes', 'Stripes', 4, 32, 2, 14, { section: 'Shading', noRandom: true }), when: (l) => l.primitive === 'dehnTwist' && STRIPED(l) },
+    { key: 'stripeColor', label: 'Second color', type: 'color', role: 'accent', default: '#8b8fd6', section: 'Shading',
+      when: (l) => STRIPED(l) && (l.primitive === 'dehnTwist' || l.primitive === 'torusLink' || ((l.primitive ?? 'torusKnot') === 'torusKnot' && (l.ropeStripes ?? 0) > 0)) },
     { key: 'environment', label: 'Environment', type: 'toggle', default: false, section: 'Shading', noRandom: true, when: (l) => ['standard', 'glass', 'dispersion'].includes(l.materialType ?? 'standard') },
     /* LIGHTING (plan 26 § 15; the user: "rotated on a loop with some lighting controls") — the engine's
        fixed key / fill / ambient rig made controllable, plus a rim; Light orbit = whole turns of the key
@@ -352,6 +393,10 @@ const SCENE_LOOP = {
 const SP = (id, label, params) => ({ id: `scene-${id}`, label, loop: 'scene3d', params })
 const SCENE_PRESETS = [
   SP('knot', 'Knot spin', { primitive: 'torusKnot', pose: 'spin', materialType: 'standard' }),
+  /* the three torus pieces that were drawn flat (plan 120 1.3): the striped rope, the linked ribbons, the Dehn twist */
+  SP('rope', 'Knot rope', { primitive: 'torusKnot', pWinds: 3, qWinds: 5, knotTube: 0.15, ropeStripes: 36, objectSize: 0.8, pose: 'spin', materialType: 'standard', roughness: 0.6, metalness: 0 }),
+  SP('link', 'Torus link', { primitive: 'torusLink', pose: 'spin', materialType: 'standard', roughness: 0.5, metalness: 0 }),
+  SP('dehn', 'Dehn twist', { primitive: 'dehnTwist', pose: 'spin', materialType: 'standard', roughness: 0.6, metalness: 0 }),
   SP('tumble', 'Cube tumble', { primitive: 'box', pose: 'tumble', materialType: 'phong' }),
   SP('ring', 'Sphere ring', { primitive: 'sphere', pose: 'bob', count: 6, arrangement: 'ring', spread: 2.4, stagger: 1, objectSize: 0.5 }),
   SP('glass', 'Glass icosa', { primitive: 'icosahedron', pose: 'spin', materialType: 'glass', environment: true }),
@@ -501,6 +546,8 @@ const RIBBON_LOOP = {
   ],
 }
 const RP = (id, label, params) => ({ id: `ribbon-${id}`, label, loop: 'ribbon', params })
+/* Cascade was Puddle on another seed (plan 120 1.4): out of the picker, and a file that names it opens */
+const RIBBON_RETIRED = [{ ...RP('cascade', 'Cascade', { seed: 3 }), retired: true }]
 const RIBBON_PRESETS = [
   RP('puddle', 'Puddle', {}),
   RP('chrome', 'Chrome', { materialType: 'chrome', ribbonColor: '#dfe4ea', roughness: 0.12 }),
@@ -508,7 +555,6 @@ const RIBBON_PRESETS = [
   RP('coil', 'Coil', { seed: 7, loops: 5, curl: 1.8, width: 0.32, gap: 0.7 }),
   /* Labs ribbon presets (geometry recipes) — unset keys ride the schema
    * defaults, which equal the labs 'cascade' baseline apart from seed. */
-  RP('cascade', 'Cascade', { seed: 3 }),
   RP('tower', 'Tower', { seed: 17, loops: 4, height: 2.9, gap: 0.7, depth: 0.26, curl: 0.5, width: 0.44, ribbonThickness: 0.11, corner: 0.04, materialType: 'chrome' }),
   RP('plunge', 'Plunge', { seed: 23, loops: 1, height: 2.5, gap: 1, depth: 0.62, curl: 1.9, width: 0.55, ribbonThickness: 0.13, corner: 0.05 }),
   RP('braid', 'Braid', { seed: 41, loops: 2, height: 1.9, gap: 0.88, depth: 0.72, curl: 0.8, width: 0.64, ribbonThickness: 0.14, corner: 0.055, materialType: 'chrome' }),
@@ -519,11 +565,81 @@ const RIBBON_PRESETS = [
   RP('slab', 'Slab', { seed: 29, loops: 2, height: 2.5, gap: 1.02, depth: 0.28, curl: 0.5, width: 0.86, ribbonThickness: 0.065, corner: 0.022, materialType: 'chrome' }),
 ]
 
+/* ── Physarum (PhysarumEngine) ───────────────────────────────────────── */
+/* Listed under Penrose, Reaction & Life (registry.js), so its group is penrose: like the sims there it is grown, not a
+ * function of `u`, and Penrose's mask knobs are its own. */
+const THEME = themeById(DEFAULT_THEME)
+const PHYSARUM_LOOP = {
+  id: 'physarum', label: 'Physarum', group: 'penrose', kind: 'engine', engine: 'physarum',
+  drive: 'dt', duration: 8,
+  params: [
+    ...MASK_PARAMS.filter((p) => p.key !== 'downsample').map((p) => (p.key === 'resolution' ? { ...p, default: 1920, animatable: false } : p)), /* the source ran at the screen's own pixels: fine threads want the most there are */
+    { key: 'italic', label: 'Italic', type: 'toggle', default: false, noRandom: true, tab: 'generate', when: (l) => l.shape === 'glyph' && l.font !== 'TG Gullhamrar' },
+    ...tag({ tab: 'generate', section: 'Agents' }, [
+      range('sensorDist', 'Sensor reach', 1, 40, 0.5, 9),
+      range('sensorAngle', 'Sensor angle', 0.05, 1.5, 0.01, 0.4),
+      range('rotateAngle', 'Turn angle', 0.05, 1.5, 0.01, 0.35),
+      range('stepSize', 'Step size', 0.2, 4, 0.05, 1.2),
+    ]),
+    ...tag({ section: 'Trail' }, [
+      range('deposit', 'Deposit', 0.005, 0.3, 0.005, 0.08),
+      range('decay', 'Decay', 0.8, 0.999, 0.001, 0.96),
+    ]),
+    { key: 'showEdge', label: 'Show edge', type: 'toggle', default: false, noRandom: true, section: 'Trail', when: (l) => (l.shape ?? 'none') !== 'none' },
+    /* THE FINISH (plan 120 3.2, his: "Physarium have a glow and gradient? and some smoothing, none are exposed in settings?").
+     * Diffusion is its smoothing and Gain its gradient's strength: both were under Trail, with their names and values as
+     * they were. Its Gradient (plan 121) takes the Editor's stops in place of ground, accent, ink, and Glow is how much of the
+     * accent a thin trail takes, so 0 leaves only the strong threads. `finish` says which of the five each is. */
+    ...tag({ section: 'Finish' }, [
+      range('diffuse', 'Diffusion', 0, 1, 0.01, 0.6, { finish: 'smoothing' }),
+      range('glowAmount', 'Glow', 0, 1, 0.01, 1, { finish: 'glow', noRandom: true }),
+      range('gain', 'Gain', 0.1, 8, 0.1, 2.2, { finish: 'gradient' }),
+      range('gradientMid', 'Gradient midpoint', 0.1, 0.9, 0.01, 0.5, { finish: 'gradient', noRandom: true, when: () => false }),
+      toneParam([[0, 'bg'], [0.5, 'accent'], [1, 'fg']], ['fg', 'accent']),
+    ]),
+    ...tag({ section: 'Color', collapsed: true, type: 'color' }, [
+      { key: 'bg', label: 'Background', role: 'bg', default: THEME.bg },
+      { key: 'fg', label: 'Foreground', role: 'fg', default: THEME.fg },
+      { key: 'accent', label: 'Accent', role: 'accent', default: THEME.accent },
+    ]),
+    ...['bg', 'fg', 'accent'].map((r) => ({ section: 'Color', collapsed: true, key: paintKey(r), type: 'hidden', default: null, noRandom: true, animatable: false })),
+    MOUSE,
+  ],
+}
+const PHY = (id, label, params) => ({ id: `physarum-${id}`, label: `Physarum ${label}`, loop: 'physarum', sub: 'Reaction & Life', params })
+const word = (glyph, font, rest) => ({ shape: 'glyph', glyph, font, weight: '900', ...rest })
+/* FIVE WAYS IT MOVES (plan 120 1.4, his: "a preset is another behaviour, not another letter"). kol-lofi-ani's twelve
+ * (src/presets.js) were eleven words or letters in TG faces over five behaviours; the five stay, with its values and no
+ * word: the Shape section is where a letter is picked now. Network is the settings' own start. */
+export const PHYSARUM_PRESETS = [
+  PHY('full', 'network', {}),
+  PHY('weave', 'weave', { sensorDist: 5, sensorAngle: 0.55, rotateAngle: 0.5, stepSize: 0.9, deposit: 0.12, decay: 0.955, diffuse: 0.45, gain: 2.6 }),
+  PHY('rivers', 'streams', { sensorDist: 14, sensorAngle: 0.2, rotateAngle: 0.12, stepSize: 1.8, deposit: 0.06, decay: 0.975, diffuse: 0.55, gain: 2.8 }),
+  PHY('cells', 'cells', { sensorDist: 3, sensorAngle: 1.2, rotateAngle: 0.8, stepSize: 0.7, deposit: 0.14, decay: 0.92, diffuse: 0.2, gain: 2 }),
+  PHY('dissolve', 'haze', { sensorDist: 12, sensorAngle: 0.45, rotateAngle: 0.4, stepSize: 1.3, deposit: 0.02, decay: 0.992, diffuse: 0.9, gain: 5 }),
+]
+/* The seven that left the pickers, as they were, so a file or an address that names one opens as it did (registry.js
+ * reads `retired`). Five of kol-lofi-ani's faces are not shipped here: Ordspor, Dylgjur and Trollatunga are set in
+ * Gullhamrar, Silfurbarki in Rot, and Malromur Italic is Malromur with Italic on. Each is a kept one in a letter:
+ * filament and edge lit are network, dense ink and italic scribble weave, spokes streams, nervous jitter cells, wispy
+ * ghosts haze. */
+export const PHYSARUM_RETIRED = [
+  PHY('filament', 'filament', word('G', 'TG Malromur', {})),
+  PHY('ghosts', 'wispy ghosts', word('KOL', 'TG Gullhamrar', { sensorDist: 18, sensorAngle: 0.35, rotateAngle: 0.25, stepSize: 1.6, deposit: 0.03, decay: 0.985, diffuse: 0.75, gain: 3.4 })),
+  PHY('ink', 'dense ink', word('K', 'TG Gullhamrar', { sensorDist: 7, sensorAngle: 0.6, rotateAngle: 0.45, stepSize: 1, deposit: 0.18, decay: 0.93, diffuse: 0.35, gain: 1.8 })),
+  PHY('jitter', 'nervous jitter', word('A', 'TG Rot', { sensorDist: 4, sensorAngle: 0.9, rotateAngle: 1.1, stepSize: 0.5, deposit: 0.1, decay: 0.94, diffuse: 0.3, gain: 2.4 })),
+  PHY('spokes', 'spokes', word('TG', 'TG Rot', { sensorDist: 22, sensorAngle: 0.15, rotateAngle: 0.08, stepSize: 2.2, deposit: 0.05, decay: 0.97, diffuse: 0.5, gain: 2.6 })),
+  PHY('scribble', 'italic scribble', word('run', 'TG Malromur', { italic: true, sensorDist: 6, sensorAngle: 0.75, rotateAngle: 0.65, stepSize: 1, deposit: 0.1, decay: 0.95, diffuse: 0.4, gain: 2.4 })),
+  PHY('edge', 'edge lit', word('AGT', 'TG Gullhamrar', { sensorDist: 10, sensorAngle: 0.4, rotateAngle: 0.3, stepSize: 1.2, deposit: 0.07, decay: 0.965, diffuse: 0.55, gain: 2.4, showEdge: true })),
+].map((p) => ({ ...p, retired: true }))
+
 /* ── exports the main registry merges ────────────────────────────────── */
 export const GL_LOOPS = [
   ...DRIFT_LOOPS, IRIDESCENT_LOOP, MESH_LOOP, SOFTFORMS_LOOP, SOFTFORMS3D_LOOP, SCENE_LOOP,
-  FORMS_LOOP, ENV_LOOP, RIBBON_LOOP,
+  FORMS_LOOP, ENV_LOOP, RIBBON_LOOP, PHYSARUM_LOOP,
 ]
+/* presets out of the pickers that still open by id; registry.js is the one place that reads the mark */
+export const GL_RETIRED_BY_GROUP = { ribbon: RIBBON_RETIRED, drift: DRIFT_RETIRED }
 export const GL_PRESETS_BY_GROUP = {
   drift: DRIFT_PRESETS,
   gradients: IRIDESCENT_PRESETS,

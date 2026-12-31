@@ -1,5 +1,6 @@
 import { presetsInGroup, presetParams, isToolPreset } from '../../loops/registry'
 import { FILTERS } from '../../filters'
+import { leadOf } from '../../filters/families'
 import { carryPicture } from './picture.js'
 import { effectCategories, categoryOf, FX_RACK_GROUPS, rackGroupFilters, presetParamOf } from '../compose/inspectors/effectCategories'
 
@@ -127,14 +128,15 @@ export function randomEffectId(stageId, level, rand) {
     const others = families().filter((f) => f.id !== cur)
     return others.length ? pick(pick(others).filters).id : null
   }
-  const mine = families().find((f) => f.id === cur)?.filters.filter((f) => f.id !== stageId) ?? []
+  const mine = families().find((f) => f.id === cur)?.filters.filter((f) => f.id !== leadOf(stageId)) ?? []
   return mine.length ? pick(mine).id : null
 }
 
 /** another value of the effect's preset list, or null when it has none */
 export function randomEffectPreset(def, view, rand) {
   const key = presetParamOf(def?.id)
-  const opts = (def?.params.find((p) => p.key === key)?.options ?? []).map((o) => (typeof o === 'object' ? o.value : o)).filter((v) => v !== view[key])
+  const row = def?.params.find((p) => p.key === key)
+  const opts = (row?.options ?? []).map((o) => (typeof o === 'object' ? o.value : o)).filter((v) => v !== (view[key] ?? row.default))
   return opts.length ? opts[Math.floor(rand() * opts.length)] : null
 }
 

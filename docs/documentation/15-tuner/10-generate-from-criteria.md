@@ -2,7 +2,7 @@
 title: Generate from criteria
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-31
 verified: 2026-12-21
 description: "Generate's Your own parts: draw circles, rectangles and lines loosely, Lock them onto the relations they nearly hold, free handles, the locks window, readable handles, rolls from criteria, Yours."
 tags:
@@ -42,14 +42,14 @@ Purpose: place a few shapes the way you like, loosely, then Lock, and the shapes
 
 ## Where it is
 
-In Generate, the right Rail's first section, Rules, holds a **Rule set** dropdown with two choices.
+In Generate, the two rule sets head the types in the left Rail; a press picks one. With Your own parts picked, the right Rail's first section is Rules.
 
 | Rule set | What it is |
 |---|---|
-| The mark | System: circles on one axis, a bar and a foot, with its 24 rolls and six handles. Unchanged |
+| The mark | System: circles on one axis, a bar and a foot, with its 24 rolls and its handles |
 | Your own parts | Parts you draw, relations the Lock finds, handles for what stays free |
 
-Choosing Your own parts starts with no parts. The System's Grid, Show and Color settings stay beneath. Everything written is a recipe for the engine that draws the mark, so the guides and measures are the same marks ([[04-the-board|the board]]).
+Choosing Your own parts starts with no parts. The Rules stand over two tabs: Form with the Criteria, View with Guides, Reference and the Readout. The System's Guides stay, without Grid and Handles. Everything written is a recipe for the engine that draws the mark, so the guides and measures are the same marks ([[04-the-board|the board]]).
 
 ## 1. Draw the parts
 
@@ -111,7 +111,7 @@ The rows are the solver's own lists, so the window and the handles agree.
 
 ## 5. Criteria and the rolls
 
-Below the Rules section, **Criteria** sets what a roll may place. A roll places parts under the criteria, finds and solves, 24 at a time, each from its own number, so roll 7 is always roll 7.
+Under the Form tab, **Criteria** sets what a roll may place. A roll places parts under the criteria, finds and solves, 24 at a time, each from its own number, so roll 7 is always roll 7.
 
 | Criterion | Range | Start |
 |---|---|---|
@@ -129,12 +129,12 @@ The 24 rolls sit in the left Rail under **Rolled from the criteria**. A roll is 
 | Rule | Value |
 |---|---|
 | Hover | Names the measure and its value, for example "Circle 1 x 0.282" |
-| Kind | By shape (square, diamond, circle), not by colour alone |
+| Kind | By shape (square, diamond, circle), not by colour alone. The marks are KOL's OverlayMark, 10 px on screen |
 | Crowding | Handles that would land within 20 px of each other at the fitted zoom are set apart along their own axis, with a line back to the true point |
 
 ## 7. Yours
 
-**Yours** in the left Rail lists the rule sets you kept. The plus beside it keeps the present one (parts, relations, criteria). A pick loads it. A kept rule set is stored in the library with `mode: 'rules'`, so it syncs with the account. It is a starting point, not a file: it is not listed on Home, in search or in Morph's picker.
+**Yours**, under the type Your own parts in the left Rail, lists the rule sets you kept. The plus beside it keeps the present one (parts, relations, criteria). A pick loads it. A kept rule set is stored in the library with `mode: 'rules'`, so it syncs with the account. It is a starting point, not a file: it is not listed on Home, in search or in Morph's picker.
 
 ## Checks
 
@@ -149,7 +149,7 @@ The 24 rolls sit in the left Rail under **Rolled from the criteria**. A roll is 
 
 | File | Holds |
 |---|---|
-| `src/tune/Rules.jsx` | The Rules section, the Criteria, the locks window, the rolls and Yours, the board's parts and handles, `lockGlide` |
-| `src/tune/handles.js` | Handle kinds and the setting apart |
+| `src/tune/Rules.jsx` | The Rules section, the Criteria, the locks window, the rolls and Yours, the board's parts, `MeasureHandle` (KOL's mark with its name and value), `criteriaRows`, `lockGlide` |
+| `src/tune/handles.js` | Handle kinds, their shapes and the setting apart |
 | `src/tune/engine/rules.js` | `RULE_SETS` (The mark, Your own parts), parts, criteria, rolls |
 | `src/tune/engine/relations.js` | Finding and solving the relations, free measures, `KEY_NAMES` |

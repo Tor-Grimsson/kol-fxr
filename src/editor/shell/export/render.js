@@ -14,6 +14,7 @@ import {
   transport, warmTextFonts, hasBindings, downloadBlob, findLayerDeep, snapScaleOf,
 } from '../engine.js'
 import { makeSmoothingState } from '../../params/resolve.js'
+import { placeNow } from '../../params/keyframes.jsx'
 import { renderSteps } from '../../params/transport.js'
 import { generateMoves } from '../../../generate/motion.js'
 import { atFullRes, liftLoops } from '../../lib/previewScale.js'
@@ -30,11 +31,15 @@ export const safeName = (s, fallback = 'Untitled') => String(s ?? '').replace(/[
 const frameName = (f, i = 0) => f?.name || `Frame ${i + 1}`
 const placed = (l) => typeof l.x === 'number' && l.w > 0 && l.h > 0
 
-/* a frame as a picture: its members at its origin, `density` px per page unit (the engine's region) */
-function frameRegion(layers, f, i) {
+/* a frame as a picture: its members at its origin, `density` px per page unit (the engine's region). The frame and its
+   layers' keyed places are read at `ctx`; where either holds keys, `at(ctx)` reads them again at another moment, which
+   is how regionSvg draws each frame of a video */
+function frameRegion(layers, saved, i, ctx = transport.getCtx()) {
+  const [f] = resolveLayersDeep([saved], ctx)
   const k = f.density > 0 ? f.density : 1
-  const ls = membersOf(layers, f.id).map((l) => (typeof l.x === 'number' ? { ...l, x: l.x - f.x, y: l.y - f.y } : l))
-  return { name: frameName(f, i), layers: ls, w: Math.max(1, Math.round(f.w * k)), h: Math.max(1, Math.round(f.h * k)), fill: f.color ?? null, fillOpacity: f.fillOpacity ?? 1, viewW: f.w, edge: f, framed: true }
+  const members = membersOf(layers, f.id), now = members.map((l) => placeNow(l, ctx))
+  const ls = now.map((l) => (typeof l.x === 'number' ? { ...l, x: l.x - f.x, y: l.y - f.y } : l))
+  return { ...(f !== saved || now.some((l, j) => l !== members[j]) ? { at: (c) => frameRegion(layers, saved, i, c) } : {}), name: frameName(f, i), layers: ls, w: Math.max(1, Math.round(f.w * k)), h: Math.max(1, Math.round(f.h * k)), fill: f.color ?? null, fillOpacity: f.fillOpacity ?? 1, viewW: f.w, edge: f, framed: true }
 }
 /* loose layers as a picture: their bounds, no fill. `frames`: the frames too, drawn as their boxes under the rest (a page) */
 function boundsRegion(name, ls, frames = false) {
@@ -169,7 +174,9 @@ export async function inlineMedia(layers, { clips = 0, pictures = true } = {}) {
 
 /* one region → its SVG string. `fill` false leaves the frame's fill out; `rasterScale` bakes live rasters for a PNG;
    `ctx` is the transport's moment (a video's frame), the live one by default */
-export async function regionSvg(region, { palette, aspect, fill = true, rasterScale = 1, ctx = transport.getCtx() }) {
+export async function regionSvg(given, { palette, aspect, fill = true, rasterScale = 1, ctx = transport.getCtx() }) {
+  /* a picture keeps its size: a video has one, whatever the frame's keys do to its own */
+  const region = given.at ? { ...given.at(ctx), w: given.w, h: given.h, viewW: given.viewW } : given
   const resolved = resolveLayersDeep(expandLayersDeep(region.layers), ctx)
   await warmTextFonts(resolved)
   if (resolved.some((l) => l.type === 'kinetic')) await pack('motion')?.warmFontCss?.()

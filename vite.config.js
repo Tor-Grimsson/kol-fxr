@@ -1,3 +1,5 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -31,9 +33,31 @@ const devIntroOnHardRefresh = {
   transformIndexHtml: () => (hardRefresh ? [] : [{ tag: 'script', children: 'window.__fxrNoIntro=1', injectTo: 'head-prepend' }]),
 }
 
+/* THE SWITCHES on #/dev/new (src/pages/DevNew.jsx): the pieces turned off, as one file in _local/, on the dev server only. */
+const MARKS = '_local/tmp/194-crisp-sims/marks.json'
+const pieceMarks = {
+  name: 'fxr-piece-marks',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use('/__marks', (req, res) => {
+      if (req.method !== 'POST') { res.setHeader('content-type', 'application/json'); res.end(existsSync(MARKS) ? readFileSync(MARKS) : '{}'); return }
+      let body = ''
+      req.on('data', (c) => { if (body.length < 1e5) body += c })
+      req.on('end', () => {
+        try {
+          const marks = Object.fromEntries(Object.entries(JSON.parse(body)).filter(([k, v]) => /^[\w-]+$/.test(k) && (v === 'keep' || v === 'throw')))
+          mkdirSync(dirname(MARKS), { recursive: true })
+          writeFileSync(MARKS, JSON.stringify(marks, null, 2))
+          res.end('{}')
+        } catch { res.statusCode = 400; res.end() }
+      })
+    })
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [headApp({ name: 'FXR', icon: '/touch-icons', viewport: 'maximum-scale=1', manifest: { description: 'A design compositor — frames, layers and vector tools, with generative, kinetic-type and effects layers on one engine.' } }), react(), svgr(), tailwindcss(), devFavicon({ label: 'X', ground: '#F2D24B' }), themeBoot, devIntroOnHardRefresh, loaderApp({ graphic: 'src/assets/fxr-mark.svg', size: 128 })],
+  plugins: [headApp({ name: 'FXR', icon: '/touch-icons', viewport: 'maximum-scale=1', manifest: { description: 'A design compositor — frames, layers and vector tools, with generative, kinetic-type and effects layers on one engine.' } }), react(), svgr(), tailwindcss(), devFavicon({ label: 'X', ground: '#F2D24B' }), themeBoot, devIntroOnHardRefresh, pieceMarks, loaderApp({ graphic: 'src/assets/fxr-mark.svg', size: 128 })],
   // Single react / react-dom copy — the published DS packages peer-depend on
   // React, and a duplicated copy crashes at runtime with a null dispatcher.
   resolve: {

@@ -22,6 +22,11 @@
  * → the single terminal GL ENGINE stage (kind:'engine'). Multiple pixi stages
  * are allowed (they batch); addFilter keeps the array in tier order.
  *
+ * ONE EFFECT, SEVERAL STYLES (../../filters/families.js): a stage's id is its
+ * style, so an old file's stage needs no change. A Style picked in any card is
+ * written as a param like the rest; the normalizer reads it and gives back the
+ * stage it names, fresh, with the key and the eye it had and in tier order.
+ *
  * BACKWARD COMPAT — this is the one normalizer every legacy reader routes
  * through: the old model was a single `filterId` + the filter's params FLAT
  * on the layer (localStorage drafts, library presets, settings .json all
@@ -49,6 +54,8 @@ export function makeStage(filterId) {
   const def = filterById(filterId)
   const params = def ? schemaDefaults(def.params) : {}
   if (def?.sweeps) params.sweeps = []
+  /* a fresh stage's id already says its style (families.js STYLE_KEY) */
+  delete params.fxStyle
   return { id: filterId, key: newStageKey(), enabled: true, params }
 }
 
@@ -80,17 +87,30 @@ function stageFromLegacy(layer) {
   return { id: layer.filterId, key: `legacy-${layer.filterId}`, enabled: true, params }
 }
 
+/* A stage whose settings name another style of its effect → that style's stage. Kept per stage object: until the next
+ * write the layer holds the pick as written, and each read must give the same stage back. */
+const styled = new WeakMap()
+function inStyle(s) {
+  const to = pack('effects')?.restyle(s.id, s.params)
+  if (!to) return s
+  if (!styled.has(s)) {
+    const fresh = makeStage(to.id)
+    styled.set(s, { ...fresh, key: s.key, enabled: s.enabled, params: { ...fresh.params, ...to.params } })
+  }
+  return styled.get(s)
+}
+
 /* Ensure a stage list entry has the full shape (older chain data / hand-
  * edited settings files may miss key/enabled/params). */
 function normalizeStage(s) {
   if (!s || typeof s !== 'object' || !s.id) return null
-  if (typeof s.key === 'string' && s.enabled !== undefined && s.params && typeof s.params === 'object') return s
-  return {
+  if (typeof s.key === 'string' && s.enabled !== undefined && s.params && typeof s.params === 'object') return inStyle(s)
+  return inStyle({
     id: s.id,
     key: typeof s.key === 'string' ? s.key : newStageKey(),
     enabled: s.enabled !== false,
     params: s.params && typeof s.params === 'object' ? s.params : schemaDefaults(filterById(s.id)?.params ?? []),
-  }
+  })
 }
 
 /**
@@ -103,14 +123,17 @@ export function normalizeLayerFilters(layer) {
   if (!layer || typeof layer !== 'object') return layer
   if (Array.isArray(layer.filters)) {
     let changed = false
+    let restyled = false
     const filters = []
     for (const s of layer.filters) {
       const n = normalizeStage(s)
       if (n === null) { changed = true; continue }
-      if (n !== s) changed = true
+      if (n !== s) { changed = true; restyled ||= n.id !== s.id }
       filters.push(n)
     }
     if (!changed && layer.filterId === undefined) return layer
+    /* a style of another tier moves to its place (canvas, pixi, engine last) */
+    if (restyled) filters.sort((a, b) => (TIER[filterById(a.id)?.kind] ?? 0) - (TIER[filterById(b.id)?.kind] ?? 0))
     const out = { ...layer, filters }
     delete out.filterId
     return out

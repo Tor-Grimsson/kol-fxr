@@ -1,6 +1,8 @@
 /* Drawn overrides: copies of a glyph's skeleton or outline that the
  * draw modes change. Pure functions — the page holds the state. */
 
+import { nodeMode, otherHandle } from '@kolkrabbi/kol-component/hooks/pathMath'
+
 const clone = (v) => JSON.parse(JSON.stringify(v))
 
 export const splineOverride = (glyph) => ({ kind: 'spline', strokes: clone(glyph.strokes) })
@@ -34,6 +36,27 @@ export function insertKnot(ov, s, k, x, y) {
   return next
 }
 
+/* HOW A NODE'S HANDLES JOIN (kol-ds-ui plan-2026-12-31-fills-effects-tuner 4.7): its `mode`, 'none', 'angle' or 'mirror'
+ * (angle and length), kept beside `smooth`, which stays what a font file holds. A node saved before has no mode, and one
+ * another tool made smooth or a corner since may hold an old one: `smooth` is then what it goes by, smooth as angle, a
+ * corner as none. The maths is KOL's, on its own names for the handles (`in`, `out`) */
+export const nodeModeOf = (n) => (n.mode && (n.mode !== 'none') === !!n.smooth ? n.mode : n.smooth ? 'angle' : 'none')
+const kolNode = (n) => ({ x: n.x, y: n.y, in: n.hin ?? null, out: n.hout ?? null })
+export function setNodeMode(ov, picks, mode) {
+  const next = clone(ov)
+  for (const [c, n] of picks) {
+    const node = next.contours[c]?.[n]
+    if (!node) continue
+    node.mode = mode
+    node.smooth = mode !== 'none'
+    if (!node.hin && !node.hout) continue
+    const to = nodeMode(kolNode(node), mode)
+    node.hin = to.in
+    node.hout = to.out
+  }
+  return next
+}
+
 /* Outline nodes: move an on-curve node (its handles follow) or one handle. */
 export function moveNode(ov, c, n, part, x, y) {
   const next = clone(ov)
@@ -44,15 +67,9 @@ export function moveNode(ov, c, n, part, x, y) {
     if (node.hin) { node.hin.x += dx; node.hin.y += dy }
     if (node.hout) { node.hout.x += dx; node.hout.y += dy }
   } else {
+    const other = part === 'hin' ? 'hout' : 'hin'
+    if (node[other]) node[other] = otherHandle(kolNode(node), part === 'hin' ? 'in' : 'out', x, y, nodeModeOf(node))
     node[part] = { x, y }
-    if (node.smooth) {
-      const other = part === 'hin' ? 'hout' : 'hin'
-      if (node[other]) {
-        const len = Math.hypot(node[other].x - node.x, node[other].y - node.y)
-        const ang = Math.atan2(node.y - y, node.x - x)
-        node[other] = { x: node.x + Math.cos(ang) * len, y: node.y + Math.sin(ang) * len }
-      }
-    }
   }
   return next
 }
@@ -62,6 +79,7 @@ export function setSmooth(ov, c, n, smooth) {
   const next = clone(ov)
   const node = next.contours[c][n]
   node.smooth = smooth
+  delete node.mode
   if (smooth && node.hin && node.hout) {
     const ang = Math.atan2(node.hout.y - node.hin.y, node.hout.x - node.hin.x)
     const li = Math.hypot(node.hin.x - node.x, node.hin.y - node.y)

@@ -33,7 +33,7 @@ function fillWithAlpha(fill, alpha) {
  * `guideColor="transparent"` collapsing the dashed border + aspect label to
  * nothing, and no pan/zoom/rulers. Fills whatever box it is given and paints
  * NO backdrop, so the caller owns that. Labs mode (`./labs/LabsView`) mounts
- * this one directly inside the EditorShell canvas cell — a viewport-fixed
+ * this one directly inside the ChassisEditor canvas cell — a viewport-fixed
  * wrapper there would cover the rails. */
 /* `overlay(toVirtual)` — mode chrome drawn in the stage's virtual px over the layers (labs' Edit on canvas, plan 40
    § 4.2); `toVirtual(clientX, clientY)` → `{ vx, vy }`, CanvasArea's convention */

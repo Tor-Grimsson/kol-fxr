@@ -1,5 +1,5 @@
 /* The glyph model and its edits (plan 14, W3.2): a glyph is closed contours of nodes, each an on-curve point with an
- * incoming and an outgoing handle ({ x, y, hin?, hout?, smooth? }), in font units, the shape the engine's outlines
+ * incoming and an outgoing handle ({ x, y, hin?, hout?, smooth?, mode? }), in font units, the shape the engine's outlines
  * and the Node tool already use. Pure functions, each returns new contours; the page holds the state and the undo.
  * Glyphs' own nodes (LINE, CURVE, OFFCURVE) are read from and written to this shape here. */
 
@@ -167,6 +167,7 @@ export function nearest(contours, x, y) {
 export function convertNode(contours, ci, n) {
   const next = clone(contours)
   const c = next[ci], node = c[n]
+  delete node.mode
   if (node.hin || node.hout) { delete node.hin; delete node.hout; node.smooth = false; return next }
   const prev = c[(n - 1 + c.length) % c.length], nx = c[(n + 1) % c.length]
   const dx = nx.x - prev.x, dy = nx.y - prev.y, len = Math.hypot(dx, dy) || 1

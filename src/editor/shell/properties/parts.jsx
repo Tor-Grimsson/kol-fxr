@@ -51,18 +51,6 @@ export function shown(value, palette) {
   return (box && cssColorHex(r, box)) || null
 }
 
-/* two cells and a 16 icon at the right: the sidebar's 88, 88 and 16 (Figma plan 8.1) */
-export const Row3 = ({ children }) => <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">{children}</div>
-export const Narrow = ({ className = '', icon, label, lit, ...props }) => <Button iconOnly={icon} aria-label={label} aria-expanded={lit} {...props} className={`w-4! ${className}`}/>
-
-/* a cell with its name over it, for a two-up row whose fields need their words (the real RuleRow's Section labels) */
-export const Cell = ({ label, children }) => (
-  <div className="flex min-w-0 flex-1 flex-col gap-1">
-    <span className="truncate text-help text-oq-64">{label}</span>
-    {children}
-  </div>
-)
-
 /* an anchor at the rail's outer edge, level with a row: a panel opens beside the rail, never over it (inside a panel
    that already stands beside the rail, beside that panel) */
 export function useBeside() {

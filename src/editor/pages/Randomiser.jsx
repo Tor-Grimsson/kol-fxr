@@ -188,7 +188,7 @@ function Body() {
     <div
       ref={stageRef}
       className="absolute inset-y-0 left-0 touch-none overflow-hidden"
-      style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown && !phone ? 'var(--spacing-rail)' : 0,
+      style={{ transform: viewCss(stageView), transformOrigin: '0 0', right: railShown && !phone ? 'var(--kol-rail-docked-w)' : 0,
         ...(!phone ? { bottom: sheetH ?? 0 } : stageFit === 'cover' ? { bottom: 0 } : { top: 'var(--kol-mobile-work-top)', bottom: 'auto', height: `min(100dvh - var(--kol-mobile-work-top), 100vw * ${canvasH / canvasW})` }) }}
       onPointerDownCapture={onDown}
       onPointerMoveCapture={onMove}
@@ -197,8 +197,8 @@ function Body() {
       onPointerLeave={onUp}
       data-stage
     >
-      {/* the frame's fill never shows past the picture (plan 103 1.3) */}
-      <div className="kol-design-editor absolute inset-0 [&_[data-canvas-frame]]:[clip-path:inset(1px)]" data-output><OutputCanvas fit={stageFit} /></div>
+      {/* the frame's fill never shows past the picture: KOL's CanvasFrame, given the stage's zoom (kol-component 0.491.0) */}
+      <div className="kol-design-editor absolute inset-0" style={{ '--kol-canvas-zoom': stageView.s }} data-output><OutputCanvas fit={stageFit} /></div>
     </div>
   )
   const panel = {

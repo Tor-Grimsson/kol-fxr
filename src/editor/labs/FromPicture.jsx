@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, LabeledControlSection, MediaTile } from '@kolkrabbi/kol-component'
-import { FILTERS, loopById, presetById, presetLayerPatch, presetParams, transport, useLabsLayer } from './engine.js'
+import { AssetGrid, Button, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { loopById, presetById, presetLayerPatch, presetParams, transport, useLabsLayer } from './engine.js'
+import { filterById } from '../../filters'
 import { makeStage } from '../compose/filterChain.js'
 import { schemaDefaults } from '../params/schema.js'
 import { pictureValues, keyOf } from '../../generate/lineSwell/labs.js'
@@ -36,7 +37,8 @@ const keyed = (vals) => Object.fromEntries(Object.entries(vals).map(([k, v]) => 
 const TOOLS = [
   ...SWELLS.map(([form, label]) => ({ id: form, label, kind: 'swell' })),
   ...STYLES.map((s) => ({ id: s.id, label: s.label, kind: 'style' })),
-  ...EFFECTS.map((id) => FILTERS.find((f) => f.id === id)).filter(Boolean).map((f) => ({ id: f.id, label: f.label, kind: 'effect', def: f })),
+  /* a tile opens one style of its effect, so it takes the style's name where it has one (filters/families.js) */
+  ...EFFECTS.map(filterById).filter(Boolean).map((f) => ({ id: f.id, label: f.styleLabel ?? f.label, kind: 'effect', def: f })),
 ]
 
 const W = 400, H = 400
@@ -106,7 +108,7 @@ function Tile({ tool, pic }) {
     })
     return () => { live = false }
   }, [tool, pic])
-  return <canvas ref={ref} width={W} height={H} aria-hidden className="block aspect-square w-full rounded-control bg-ui-field" />
+  return <canvas ref={ref} width={W} height={H} aria-hidden className="block w-full bg-ui-field" />
 }
 
 export default function FromPicture({ onPicked }) {
@@ -145,9 +147,8 @@ export default function FromPicture({ onPicked }) {
       </LabeledControlSection>
       {pic && (
         <LabeledControlSection variant="editor">
-          <div className="grid grid-cols-2 gap-2" data-picture-tiles>
-            {TOOLS.map((t) => <MediaTile variant="pick" key={t.id} aspect="1/1" nameWrap data-tile={t.id} onClick={() => pick(t)} preview={<Tile tool={t} pic={pic} />} name={t.label} />)}
-          </div>
+          <AssetGrid cols={2} nameWrap data-picture-tiles onPick={({ id }) => pick(TOOLS.find((t) => t.id === id))}
+            tiles={TOOLS.map((t) => ({ id: t.id, 'data-tile': t.id, label: t.label, preview: <Tile tool={t} pic={pic} /> }))} />
         </LabeledControlSection>
       )}
     </div>

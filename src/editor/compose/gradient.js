@@ -28,6 +28,10 @@ export const GRADIENT_KINDS = [
    canvas and KOL); unset (node's checks) the paint is its first stop */
 let raster = null
 export const setGradientRaster = (fn) => { raster = fn }
+/* the same picture as a canvas, for what paints on the graphics card (loops/lib/paints.js); null where there is no page */
+let canvasOf = null
+export const setGradientCanvas = (fn) => { canvasOf = fn }
+export const gradientCanvas = (g, w, h) => canvasOf?.(g, w, h) ?? null
 const LEGACY_KINDS = { elliptical: 'radial', conical: 'angular' }
 
 export function defaultHandles(kind, angle = 0) {

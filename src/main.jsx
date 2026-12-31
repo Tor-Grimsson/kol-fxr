@@ -6,7 +6,7 @@ import { installPointerFocus } from '@kolkrabbi/kol-framework'
 import { pressAway } from './editor/lib/pressAway.js'
 import { applyStyle, readStyle } from '@kolkrabbi/kol-shell/src/style.js'
 
-/* ONE SHEET (plans 55, 56): `kolbox.lib.css`, Tailwind + kolbox's sheet; `core.jsx` adds the engine's `index.lib.css`.
+/* ONE SHEET (plans 55, 56, 122): `kolbox.lib.css`, Tailwind, KOL's theme and fxr's own rules.
    The account pages and their KOL-theme sheet (index.css) retired with plan 56 2.2: signing in is kolbox's window. */
 
 /* the skin is `data-theme-variant` on <html> (kolbox's sheet, `[data-theme-variant="kolbox"]`), stamped before the sheet

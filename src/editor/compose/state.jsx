@@ -1,11 +1,11 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ComposeContext as Ctx } from './composeContext'
 import { POOLS } from '../modes/palette/pools'
 import { legacyToHex } from '../color/legacyColors.js'
 import { generatePalette } from '../modes/palette/colorMath'
-import { DEFAULT_SHAPE_ID, getShapeSvg } from '../modes/pattern/shapes'
+import { DEFAULT_SHAPE_ID, shapeSvg as getShapeSvg } from '../../loops/lib/shapes.js'
 import { PRESET_SIZES } from '../shell/aspects'
-import { buildPatternSvg } from '../modes/pattern/render'
+import { buildPatternSvg, gridOf } from '../modes/pattern/render'
 import { computeFrameGlyphs } from '../modes/type/buildTypeSvg'
 import { layerFamily } from '../modes/type/families'
 import { getAppSettings } from '../lib/appSettings'
@@ -22,6 +22,9 @@ import { marksCount, marksToShapes } from '../../generate/geom.js'
 import { REPEAT_DEFAULTS, copyMatrices, decompose, apply as applyMatrix } from '../../generate/repeat.js'
 import { plainBackgrounds } from './background.js'
 import { lyrFrame, resized } from '../../lyr/lyr.js'
+import { keptForms, onKeptForms, readForms } from '../../lyr/keptForms.js'
+import { openDraftFile } from '../../lyr/draftFile.js'
+import { toast } from '@kolkrabbi/kol-component'
 import { FRAME_DEFAULTS, FRAME_MODEL, frameSpec, frameFromSpec, toFramesDoc, activeFrameOf, membersOf, frameAt, PAGE_NAME, toPages, pagesSpec, everyFrameOf, placePaste, placeInList, turnMembers } from './frame'
 import { EMPTY_STYLES, followAll, followPages, hasStyles, newStyleId, pageColorOf, stylesFrom } from './styles'
 import { getClip, setClip, clientToPage, copySet } from './clipboard'
@@ -29,6 +32,7 @@ import { LAYER_MODEL, FILL_TYPES, filledRect, toModel, toModelDeep, healShapesDe
 import { inferStack, reflowAutoLayout } from './autoLayout'
 import { besideOf, containersOf, refitGroups } from './tree.js'
 import { stamp } from '../params/clock.js'
+import { everyKey, movedBy, placeKeyed, placeNow, stands } from '../params/keyframes.jsx'
 
 /* The seam (editor/packs.js): the loop, kinetic and filter catalogs are reached through their
  * packs. `loop`/`misc` and `kinetic` are only offered when their pack is registered, so the
@@ -48,6 +52,8 @@ const DRAFT_KEY = 'kol.editor.draft'
    does not carry the selection, so Back returned the canvas with nothing selected. Kept here, in memory for the tab, per
    draft key: the page and the ids, read back with the draft. ponytail: in memory only, a reload starts unselected */
 const keptSelection = new Map()
+/* a draft that could not be written says so once, until one is written again (plan fills, effects, tuner 6.1) */
+let draftRefused = false
 const idsIn = (list, out = new Set()) => { for (const l of list ?? []) { out.add(l.id); idsIn(l.children, out) } return out }
 
 /* the Undo row's words for a frame's delete (C1): "Delete Frame and its 3 layers" */
@@ -59,7 +65,10 @@ const frameDeleteLabel = (f, n) => `Delete ${f.name || 'Frame'}${n ? ` and its $
  * so cursor movement costs nothing while no layer binds a pointer source. */
 const POINTER_SOURCES = new Set(['mouseX', 'mouseY', 'layerX', 'layerY'])
 const isPointerBinding = (v) => v != null && typeof v === 'object' && v.bind === 'mod' && POINTER_SOURCES.has(v.source)
+/* a generator with its Mouse on reads the stage pointer too, as a layer, a drawn row or a fill */
+const followsMouse = (p) => p?.mouse === true || !!p?.mouse?.bind
 const hasPointerBindingDeep = (list) => list.some((l) => {
+  if (followsMouse(l) || followsMouse(l.fill?.params) || (Array.isArray(l.content) && l.content.some((c) => followsMouse(c?.params)))) return true
   for (const k in l) if (isPointerBinding(l[k])) return true
   /* filter-chain stage params are NESTED (layer.filters[i].params) */
   if (Array.isArray(l.filters)) {
@@ -232,7 +241,8 @@ function locateLayer(list, id, ox = 0, oy = 0, parent = null) {
     const l = list[i]
     if (l.id === id) return { layer: l, parent, index: i, originX: ox, originY: oy }
     if (Array.isArray(l.children)) {
-      const found = locateLayer(l.children, id, ox + (l.x ?? 0), oy + (l.y ?? 0), l)
+      const at = placeNow(l)
+      const found = locateLayer(l.children, id, ox + (at.x ?? 0), oy + (at.y ?? 0), l)
       if (found) return found
     }
   }
@@ -246,37 +256,39 @@ function locateLayer(list, id, ox = 0, oy = 0, parent = null) {
  * layerStyle / build.js wrap), so: the child center mirrors then rotates
  * about the container center; flip flags XOR (paths bake the mirror into
  * node geometry instead, exactly as flipLayer does); child rotation
- * composes, negated under a single-axis mirror (reflection reverses spin). */
-function composeContainerTransform(container, child) {
-  const restored = {
-    ...child,
-    x: (child.x ?? 0) + (container.x ?? 0),
-    y: (child.y ?? 0) + (container.y ?? 0),
-  }
+ * composes, negated under a single-axis mirror (reflection reverses spin).
+ * A keyed place is read where it stands now, and every one of the child's
+ * keys moves with it: its motion leaves the container whole. */
+function composeContainerTransform(held, child) {
+  const container = placeNow(held)
+  const cx = container.x ?? 0, cy = container.y ?? 0
+  const restored = child.x == null ? { ...child, x: cx, y: (child.y ?? 0) + cy } : { ...movedBy(child, cx, cy, true) }
   const R  = container.rotation ?? 0
   const fx = !!container.flipX
   const fy = !!container.flipY
   if (!R && !fx && !fy) return restored
-  if (child.x == null || child.w == null) return restored  /* unboxed legacy child — nothing to transform about */
+  const at = stands(restored)
+  if (!at || child.x == null || at.w == null) return restored  /* unboxed legacy child — nothing to transform about */
   const sx  = fx ? -1 : 1
   const sy  = fy ? -1 : 1
   const det = sx * sy
-  const ccx = (container.x ?? 0) + (container.w ?? 0) / 2
-  const ccy = (container.y ?? 0) + (container.h ?? 0) / 2
-  const cw  = child.w ?? 0
-  const ch  = child.h ?? 0
+  const ccx = cx + (container.w ?? 0) / 2
+  const ccy = cy + (container.h ?? 0) / 2
+  const cw  = at.w ?? 0
+  const ch  = at.h ?? 0
   /* child-center offset from container center: mirror first, then rotate —
    * the same scale-then-rotate order the transform list applies. */
-  let dx = (restored.x + cw / 2 - ccx) * sx
-  let dy = (restored.y + ch / 2 - ccy) * sy
+  let dx = (at.x + cw / 2 - ccx) * sx
+  let dy = (at.y + ch / 2 - ccy) * sy
   if (R) {
     const a = (R * Math.PI) / 180
     const cos = Math.cos(a), sin = Math.sin(a)
     ;[dx, dy] = [dx * cos - dy * sin, dx * sin + dy * cos]
   }
-  restored.x = ccx + dx - cw / 2
-  restored.y = ccy + dy - ch / 2
-  const rot = R + det * (child.rotation ?? 0)
+  const placed = movedBy(restored, ccx + dx - cw / 2 - at.x, ccy + dy - ch / 2 - at.y, true)
+  restored.x = placed.x
+  restored.y = placed.y
+  const rot = everyKey(child.rotation ?? 0, (r) => R + det * r)
   if (rot) restored.rotation = rot
   else delete restored.rotation
   if (fx || fy) {
@@ -419,6 +431,14 @@ export function patternFromSpec(spec = {}, { color = 'palette:secondary' } = {})
     rules:     spec.rules     ?? PATTERN_DEFAULTS.rules,
     scale:     spec.scale     ?? PATTERN_DEFAULTS.scale,
     color:     spec.color     ?? color,
+    ...(spec.shapeSize != null ? { shapeSize: spec.shapeSize } : {}),
+    ...(spec.clipToCell != null ? { clipToCell: spec.clipToCell } : {}),
+    ...(spec.softness != null ? { softness: spec.softness } : {}),
+    ...(spec.gridLayout != null ? { gridLayout: spec.gridLayout } : {}),
+    ...(spec.offsetX != null ? { offsetX: spec.offsetX } : {}),
+    ...(spec.offsetY != null ? { offsetY: spec.offsetY } : {}),
+    ...(spec.shapeStroke != null ? { shapeStroke: spec.shapeStroke } : {}),
+    ...(spec.shapeStrokeWidth != null ? { shapeStrokeWidth: spec.shapeStrokeWidth } : {}),
   }
 }
 
@@ -1066,7 +1086,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (!src?.length) return []
     const fresh = reidOnly(src)
     const at = client ? clientToPage(client.x, client.y) : null
-    const placed = placePaste(fresh, layersRef.current, at)
+    /* placed where they stand now, a keyed one's whole motion going along */
+    const now = fresh.map((l) => placeNow(l))
+    const placed = placePaste(now, layersRef.current.map((l) => placeNow(l)), at).map((l, i) => placeKeyed(fresh[i], now[i], l, true))
     setLayersTracked((prev) => [...prev, ...placed])
     const top = placed.filter((l) => l.type === 'frame' || !placed.some((f) => f.type === 'frame' && f.id === l.frameId)).map((l) => l.id)
     setSelectedIds(top)
@@ -1093,6 +1115,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     }
     const onPaste = (e) => {
       if (away(e)) return
+      /* a picture or a video on the clipboard is the canvas's to place (CanvasArea), as a dropped file is */
+      if ([...(e.clipboardData?.files ?? [])].some((f) => f.type.startsWith('image/') || f.type.startsWith('video/'))) return
       const text = e.clipboardData?.getData('text/plain') ?? ''
       const clip = getClip()
       if (clip && (!text || text === clip.text)) { e.preventDefault(); pasteLayers(); return }
@@ -1185,9 +1209,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     let fresh = { id, type, visible: true, opacity: 1, blend: 'normal', ...layerDefaults(type, virtualHRef.current), ...paintExtras, ...extras }
     /* frames (C1): a layer drawn on a frame lands in it; one added with no place lands in the active frame, a
        full-frame default fitted to it and anything else centred in it. With no frame it sits on the page. */
-    if (framesRef.current && type !== 'frame' && fresh.frameId === undefined && typeof fresh.x === 'number') {
-      const all = layersRef.current
-      if (typeof extras.x === 'number') {
+    if (framesRef.current && type !== 'frame' && fresh.frameId === undefined && stands(fresh)) {
+      const all = layersRef.current.map((l) => placeNow(l))
+      if (extras.x != null) {
         const f = frameAt(all, fresh.x + (fresh.w ?? 0) / 2, fresh.y + (fresh.h ?? 0) / 2)
         if (f) fresh = { ...fresh, frameId: f.id }
       } else {
@@ -1258,15 +1282,16 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     commitTransaction()
   }, [selectedIds, removeLayer, beginTransaction, commitTransaction])
 
-  /* Move a frame and its layers by its X and Y (C1, the inspector's fields; a drag moves them as one group) */
+  /* Move a frame and its layers by its X and Y (C1, the inspector's fields; a drag moves them as one group); an axis left
+     out stays, and a keyed place takes a key at the playhead, as the drag gives it */
   const moveFrame = useCallback((id, x, y) => {
     setLayersTracked((prev) => {
-      const f = prev.find((l) => l.id === id)
+      const f = stands(prev.find((l) => l.id === id))
       if (!f) return prev
       const dx = (Number.isFinite(x) ? x : f.x) - f.x
       const dy = (Number.isFinite(y) ? y : f.y) - f.y
       if (!dx && !dy) return prev
-      return prev.map((l) => ((l.id === id || l.frameId === id) && typeof l.x === 'number' ? { ...l, x: l.x + dx, y: l.y + dy } : l))
+      return prev.map((l) => (l.id === id || l.frameId === id ? movedBy(l, dx, dy) : l))
     })
   }, [setLayersTracked])
 
@@ -1329,8 +1354,13 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   }, [])
 
   const updateLayer = useCallback((id, partial) => {
-    /* a frame's turn carries its layers (W5, ./frame.js turnMembers) */
-    setLayersTracked((prev) => ('rotation' in partial ? turnMembers(prev, patchLayerDeep(prev, id, partial), id) : patchLayerDeep(prev, id, partial)))
+    /* a frame's turn carries its layers (W5, ./frame.js turnMembers), a keyed one from where it stands now */
+    setLayersTracked((prev) => {
+      const next = patchLayerDeep(prev, id, partial)
+      if (!('rotation' in partial) || next === prev) return next
+      const at = next.map((l) => placeNow(l)), turned = turnMembers(prev.map((l) => placeNow(l)), at, id)
+      return turned === at ? next : turned.map((l, i) => placeKeyed(next[i], at[i], l))
+    })
   }, [setLayersTracked])
 
   /* EFFECT ROWS THAT DRAW (W22, ./layerModel.js): pattern, kinetic type, generate and motion on a layer. `addContent`
@@ -1511,7 +1541,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * bbox, so the group remains manipulable. `flattenSelected` bakes it. */
   const booleanGroup = useCallback((op) => {
     const current = layersRef.current
-    const targets = current.filter((l) => selectedIds.includes(l.id) && isBooleanable(l))
+    /* a keyed place is read where it stands now: a boolean's geometry is one shape, so its pieces keep no motion */
+    const targets = current.filter((l) => selectedIds.includes(l.id) && isBooleanable(l)).map((l) => placeNow(l))
     if (targets.length < 2) return
     const base = targets[0]
     const box = computeBoolean(targets, op)?.bounds ?? jointBbox(targets)
@@ -1551,7 +1582,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * input's paint. Empty results are a no-op. Tracked through history. */
   const flattenSelected = useCallback(() => {
     const current = layersRef.current
-    const targets = current.filter((l) => selectedIds.includes(l.id) && isBooleanable(l))
+    const targets = current.filter((l) => selectedIds.includes(l.id) && isBooleanable(l)).map((l) => placeNow(l))
     if (targets.length === 0) return
     /* A lone non-bool layer has nothing to flatten. */
     if (targets.length === 1 && targets[0].type !== 'bool') return
@@ -1593,10 +1624,12 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * tracked through history, undo restores the shape. */
   const convertShapeToPath = useCallback((layerId) => {
     /* wherever it lives, a group's layers too (plan 106 2.1) */
-    const bakeShape = (l) => {
-      if (l?.type !== 'shape') return l
+    const bakeShape = (raw) => {
+      if (raw?.type !== 'shape') return raw
+      /* the outline is the shape as it stands now; a keyed X and Y keep their keys, moved with the outline's box */
+      const l = placeNow(raw)
       const geo = shapeToPathNodes(l)
-      if (!geo) return l
+      if (!geo) return raw
       const cx = (l.w ?? 0) / 2
       const cy = (l.h ?? 0) / 2
       const rot = typeof l.rotation === 'number' ? l.rotation : 0
@@ -1615,7 +1648,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         /* the frame it sits in stays its frame (C1): a converted layer left its frame for the page */
         ...(l.frameId ? { frameId: l.frameId } : {}),
         nodes: norm.nodes, closed: geo.closed, ...(norm.holes ? { holes: norm.holes } : {}),
-        x: (l.x ?? 0) + norm.dx, y: (l.y ?? 0) + norm.dy,
+        x: everyKey(raw.x ?? 0, (v) => v + norm.dx), y: everyKey(raw.y ?? 0, (v) => v + norm.dy),
         w: norm.w, h: norm.h,
         /* line paints stroke-only (falling back to fill color, like its
          * renderer); closed kinds keep fill and only stroke when the shape
@@ -1653,20 +1686,18 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       /* a frame comes with its layers (W5): each copied with a fresh id into the copy, the block above the original's */
       if (src.type === 'frame' && !found.parent) {
         const members = prev.filter((l) => l.frameId === id).map((l) => {
-          const c = { ...l, id: newId(l.type), frameId: nid }
+          const c = { ...movedBy(l, dx, dy, true), id: newId(l.type), frameId: nid }
           if (Array.isArray(c.children)) c.children = reidLayers(c.children)
-          if (typeof c.x === 'number') { c.x += dx; c.y += dy }
           return c
         })
         const end = prev.reduce((k, l, i) => (l.frameId === id && i > k ? i : k), found.index)
-        const copy = { ...src, id: nid, x: src.x + dx, y: src.y + dy }
+        const copy = { ...movedBy(src, dx, dy, true), id: nid }
         return [...prev.slice(0, end + 1), copy, ...members, ...prev.slice(end + 1)]
       }
-      const clone = { ...src, id: nid }
+      const clone = { ...movedBy(src, dx, dy, true), id: nid }
       /* Group/bool children get fresh ids too — duplicated child ids would
        * make panel-side child edits write into both copies at once. */
       if (Array.isArray(clone.children)) clone.children = reidLayers(clone.children)
-      if (clone.x != null) { clone.x += dx; clone.y += dy }
       return insertLayerDeep(prev, found.parent?.id ?? null, found.index + 1, clone)
     })
     return nid
@@ -1711,30 +1742,29 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       const collect = (list, ox, oy) => {
         for (const l of list) {
           if (idsSet.has(l.id)) {
-            picked.push({ ...l, x: ox + (l.x ?? 0), y: oy + (l.y ?? 0) })
+            picked.push(l.x == null ? { ...l, x: ox, y: oy + (l.y ?? 0) } : movedBy(l, ox, oy, true))
             continue
           }
-          if (Array.isArray(l.children)) collect(l.children, ox + (l.x ?? 0), oy + (l.y ?? 0))
+          if (Array.isArray(l.children)) { const at = placeNow(l); collect(l.children, ox + (at.x ?? 0), oy + (at.y ?? 0)) }
         }
       }
       collect(prev, 0, 0)
       if (picked.length < 1) return prev
 
-      const xs  = picked.map((l) => l.x)
-      const ys  = picked.map((l) => l.y)
-      const xs2 = picked.map((l) => l.x + (l.w ?? 0))
-      const ys2 = picked.map((l) => l.y + (l.h ?? 0))
+      /* the group's box is where they stand now; a keyed one keeps its motion, every key moved into the group */
+      const boxes = picked.map((l) => stands(l)).filter(Boolean)
+      if (!boxes.length) return prev
+      const xs  = boxes.map((l) => l.x)
+      const ys  = boxes.map((l) => l.y)
+      const xs2 = boxes.map((l) => l.x + (l.w ?? 0))
+      const ys2 = boxes.map((l) => l.y + (l.h ?? 0))
       const gx = Math.min(...xs)
       const gy = Math.min(...ys)
       const gw = Math.max(...xs2) - gx
       const gh = Math.max(...ys2) - gy
 
       /* inside a group a layer is placed by its group, not by a frame */
-      const children = picked.map(({ frameId: _, ...l }) => ({
-        ...l,
-        x: l.x - gx,
-        y: l.y - gy,
-      }))
+      const children = picked.map(({ frameId: _, ...l }) => movedBy(l, -gx, -gy, true))
 
       /* the group stays where its layers were (plan 106 4.1): in their group or frame when they share one, above the
        * highest of them; layers from different places make a group on the page, on top */
@@ -1761,7 +1791,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       }
       didCreate = true
       if (inGroup) {
-        const [ox, oy] = holder.reduce(([a, b], c) => [a + (c.x ?? 0), b + (c.y ?? 0)], [0, 0])
+        const [ox, oy] = holder.map((c) => placeNow(c)).reduce(([a, b], c) => [a + (c.x ?? 0), b + (c.y ?? 0)], [0, 0])
         return insertLayerDeep(remaining, inGroup, at, { ...group, x: gx - ox, y: gy - oy })
       }
       return insertLayerDeep(remaining, null, at, group)
@@ -1777,43 +1807,48 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
   /* FRAME SELECTION (plan 106 7.1, Figma's): the picked layers in a new frame their own size, in the order they lay */
   const frameSelection = useCallback((ids) => {
     if (!framesRef.current) return
-    const picked = layersRef.current.filter((l) => ids.includes(l.id) && l.type !== 'frame' && typeof l.x === 'number' && typeof l.w === 'number')
+    const picked = layersRef.current.filter((l) => ids.includes(l.id) && l.type !== 'frame' && stands(l)?.w != null)
     if (!picked.length) return
-    const x = Math.min(...picked.map((l) => l.x)), y = Math.min(...picked.map((l) => l.y)), id = newId('frame')
+    const boxes = picked.map((l) => stands(l))
+    const x = Math.min(...boxes.map((l) => l.x)), y = Math.min(...boxes.map((l) => l.y)), id = newId('frame')
     const frame = {
       id, type: 'frame', visible: true, opacity: 1, blend: 'normal', name: null,
-      x, y, w: Math.max(...picked.map((l) => l.x + l.w)) - x, h: Math.max(...picked.map((l) => l.y + l.h)) - y,
+      x, y, w: Math.max(...boxes.map((l) => l.x + l.w)) - x, h: Math.max(...boxes.map((l) => l.y + l.h)) - y,
       color: '#ffffff', fillOpacity: 1, stroke: null, density: 1,
     }
     setLayersTracked((prev) => [...prev.filter((l) => !picked.some((p) => p.id === l.id)), frame, ...picked.map((l) => ({ ...l, frameId: id }))])
     setSelectedIds([id])
   }, [setLayersTracked])
 
+  /* a stack gives its layers their place, and its own box is read as plain numbers, so a keyed place becomes where it
+   * stands now when it joins one */
   const addAutoLayout = useCallback((ids) => {
     if (!framesRef.current || !Array.isArray(ids) || !ids.length) return
+    const settled = (l) => { const at = stands(l); return !at || at === l ? at : { ...l, x: at.x, y: at.y, w: at.w, h: at.h } }
     const all = layersRef.current
     const one = ids.length === 1 ? all.find((l) => l.id === ids[0]) : null
     if (one?.type === 'frame') {
       if (one.autoLayout) return
-      const kids = all.filter((l) => l.frameId === one.id && l.visible !== false && typeof l.x === 'number')
+      const at = settled(one)
+      const kids = all.filter((l) => l.frameId === one.id && l.visible !== false).map(settled).filter(Boolean)
       const { autoLayout } = kids.length ? inferStack(kids) : inferStack([{ x: 0, y: 0, w: 0, h: 0 }])
-      const left = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.x)) - one.x)) : 0
-      const top = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.y)) - one.y)) : 0
-      setLayersTracked((prev) => prev.map((l) => (l.id === one.id ? { ...l, autoLayout: { ...autoLayout, padding: { top, right: left, bottom: top, left } } } : l)))
+      const left = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.x)) - at.x)) : 0
+      const top = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.y)) - at.y)) : 0
+      setLayersTracked((prev) => prev.map((l) => (l.id === one.id ? { ...at, autoLayout: { ...autoLayout, padding: { top, right: left, bottom: top, left } } } : kids.find((k) => k.id === l.id) ?? l)))
       return
     }
     /* a group alone (plan 60 4.1): it stays a group and takes auto layout itself, its children in the order they lie */
     if (one?.type === 'group') {
       if (one.autoLayout) return
-      const kids = (one.children ?? []).filter((l) => l.visible !== false && typeof l.x === 'number')
+      const kids = (one.children ?? []).filter((l) => l.visible !== false).map(settled).filter(Boolean)
       const { order, autoLayout } = kids.length ? inferStack(kids) : inferStack([{ x: 0, y: 0, w: 0, h: 0 }])
       const left = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.x)))) : 0
       const top = kids.length ? Math.max(0, Math.round(Math.min(...kids.map((l) => l.y)))) : 0
-      const rest = (one.children ?? []).filter((l) => !kids.includes(l))
+      const rest = (one.children ?? []).filter((l) => !kids.some((k) => k.id === l.id))
       setLayersTracked((prev) => prev.map((l) => (l.id === one.id ? { ...l, children: kids.length ? [...order, ...rest] : l.children, autoLayout: { ...autoLayout, padding: { top, right: left, bottom: top, left } } } : l)))
       return
     }
-    const picked = all.filter((l) => ids.includes(l.id) && l.type !== 'frame' && typeof l.x === 'number' && typeof l.w === 'number')
+    const picked = all.filter((l) => ids.includes(l.id) && l.type !== 'frame').map(settled).filter((l) => l?.w != null)
     if (!picked.length) return
     const { order, autoLayout } = inferStack(picked)
     const x = Math.min(...picked.map((l) => l.x)), y = Math.min(...picked.map((l) => l.y))
@@ -1892,8 +1927,6 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         if (findLayerDeep([moving], targetParentId)) return prev          /* cycle */
         if (target.type === 'bool' && !hasBooleanGeometry(moving)) return prev
       }
-      const absX = src.originX + (moving.x ?? 0)
-      const absY = src.originY + (moving.y ?? 0)
       const removed = removeLayerDeep(prev, id)
       /* Target origin measured POST-removal — pulling the layer out may
        * have refit an ancestor bool and moved the target's coord space. */
@@ -1901,11 +1934,13 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       if (targetParentId != null) {
         const t = locateLayer(removed, targetParentId)
         if (!t) return prev
-        ox = t.originX + (t.layer.x ?? 0)
-        oy = t.originY + (t.layer.y ?? 0)
+        const at = placeNow(t.layer)
+        ox = t.originX + (at.x ?? 0)
+        oy = t.originY + (at.y ?? 0)
       }
       didMove = true
-      return insertLayerDeep(removed, targetParentId, index, { ...moving, x: absX - ox, y: absY - oy })
+      const dx = src.originX - ox, dy = src.originY - oy
+      return insertLayerDeep(removed, targetParentId, index, moving.x == null ? { ...moving, x: dx, y: (moving.y ?? 0) + dy } : { ...movedBy(moving, dx, dy, true) })
     })
     if (didMove) setSelectedIds([id])
   }, [setLayersTracked])
@@ -1917,13 +1952,15 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * align through their ABSOLUTE canvas coords (locateLayer supplies each
    * coord-space origin) and write back parent-relative via patchLayerDeep
    * (bool ancestors refit). Already-aligned selections return the input
-   * unchanged — no junk history entry. */
+   * unchanged — no junk history entry. A keyed place is read where it
+   * stands now, and a layer that moves takes a key there. */
   const alignSelected = useCallback((axis, mode) => {
     setLayersTracked((prev) => {
       const ids = selectedIdsRef.current.filter((id) => id !== 'canvas')
       const located = ids
         .map((id) => locateLayer(prev, id))
-        .filter((f) => f && typeof f.layer.x === 'number' && typeof f.layer.y === 'number' && !f.layer.locked)
+        .map((f) => f && { ...f, layer: stands(f.layer) })
+        .filter((f) => f?.layer && !f.layer.locked)
       if (located.length < 1) return prev
 
       const xs  = located.map((f) => f.originX + f.layer.x)
@@ -1974,10 +2011,9 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
          * refit may have re-split this layer's origin/relative coords. */
         const cur = locateLayer(next, l.id)
         if (!cur) return
-        const nx = ax - cur.originX
-        const ny = ay - cur.originY
-        if (axis === 'h' && nx !== cur.layer.x) next = patchLayerDeep(next, l.id, { x: nx })
-        if (axis === 'v' && ny !== cur.layer.y) next = patchLayerDeep(next, l.id, { y: ny })
+        const at = stands(cur.layer)
+        const moved = movedBy(cur.layer, axis === 'h' ? ax - cur.originX - at.x : 0, axis === 'v' ? ay - cur.originY - at.y : 0)
+        if (moved !== cur.layer) next = patchLayerDeep(next, l.id, axis === 'h' ? { x: moved.x } : { y: moved.y })
       })
       return next
     })
@@ -2015,6 +2051,7 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
         stroke:      sw > 0 ? resolvedStroke : null,
         strokeWidth: sw,
         size:        layer.scale ?? 256,
+        grid:        gridOf(layer, (c) => resolveColor(c, palette)),
       })
       const shapeId = newId('shape')
       const groupId = newId('group')
@@ -2368,12 +2405,13 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (!item) return
     if (slot === 'preset' && Array.isArray(item.layers)) {
       const fresh = reidLayers(item.layers)
-      const offset = at && fresh[0] != null
-        ? { dx: at.vx - (fresh[0].x ?? 0) - (fresh[0].w ?? 0) / 2,
-            dy: at.vy - (fresh[0].y ?? 0) - (fresh[0].h ?? 0) / 2 }
+      const first = at && fresh[0] != null ? placeNow(fresh[0]) : null
+      const offset = first
+        ? { dx: at.vx - (first.x ?? 0) - (first.w ?? 0) / 2,
+            dy: at.vy - (first.y ?? 0) - (first.h ?? 0) / 2 }
         : null
       const placed = offset
-        ? fresh.map((l) => l.x != null ? { ...l, x: l.x + offset.dx, y: l.y + offset.dy } : l)
+        ? fresh.map((l) => movedBy(l, offset.dx, offset.dy, true))
         : fresh
       setLayersTracked((prev) => [...prev, ...placed])
       if (placed[0]) setSelectedIds([placed[0].id])
@@ -2428,6 +2466,11 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
    * accidental tab close doesn't lose work. Writes whenever layers, aspect,
    * or the bound palette change; clears the slot when the canvas empties.
    * Restored from on first mount whenever a draft is present: it is autosaved, so nothing is asked (plan 91 7.1). */
+  /* the draft is its file's (lyr/draftFile.js): the file goes back on the address before anything reads it. A layout
+     effect, since UrlIntents reads the address in an effect that runs before this provider's own */
+  useLayoutEffect(() => {
+    if (persistDraft && framesProp && draftKey === DRAFT_KEY) openDraftFile(draftKey)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const restoreCheckedRef = useRef(false)
   /* Autosave stays gated until the restore flow resolves — the autosave
    * effect fires at mount with layers=[] and would delete the stored draft
@@ -2448,6 +2491,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
      * never dropped. Skipped only when localStorage itself is unreachable
      * (below), where the draft can't be trusted — don't nuke on a transient. */
     const resolve = (finalLayers) => { restoreResolvedRef.current = true; gcClips(finalLayers) }
+    /* the open tool's settings, for a file opened by address too (lyr/keptForms.js) */
+    if (draftKey === DRAFT_KEY) { try { readForms(localStorage.getItem(draftKey)) } catch { /* storage blocked: none kept */ } }
     /* `?open=<id>` (a file card on Home, plan 08): the user asked for that file, so it wins over the
      * draft — the draft is not read back; UrlIntents loads it. `?preset=` (a labs deep link) is the same
      * explicit ask — the preset is already on the stage, the prompt stood over it (audit #3). */
@@ -2461,7 +2506,8 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
       resolve(layersRef.current)
       return
     }
-    if (!draft || !Array.isArray(draft.layers) || draft.layers.length === 0) {
+    /* a draft with no layers is still read when a form with no layer yet is open on it (lyr/keptForms.js) */
+    if (!draft || !Array.isArray(draft.layers) || (draft.layers.length === 0 && !draft.forms?.some((k) => k?.layer))) {
       try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
       resolve(layersRef.current)
       return
@@ -2530,32 +2576,63 @@ export function ComposeStateProvider({ children, persistDraft = true, draftKey =
     if (persistDraft && restoreResolvedRef.current) keptSelection.set(draftKey, { pageId, ids: selectedIds })
   }, [selectedIds, pageId]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  /* the draft as it stands now; also written when only the open tool's settings changed (below) */
+  const writeDraftRef = useRef(null)
+  writeDraftRef.current = () => {
+    if (!restoreResolvedRef.current) return
+    /* with pages (C4.4) the draft is every page, each layer stamped with its own */
+    const doc = framesRef.current ? pagesSpec(pages, pageId, layers) : { layers }
+    /* the settings of a Generate or Tune left open (lyr/keptForms.js); a form with no layer yet keeps an empty document's draft */
+    const forms = draftKey === DRAFT_KEY ? keptForms() : []
+    const pending = forms.some((k) => k.layer && k.file === currentPresetId)
+    if (doc.layers.length === 0 && !(doc.pages?.length > 1) && !pending) {
+      try { localStorage.removeItem(draftKey) } catch { /* ignore */ }
+      return
+    }
+    const draft = {
+      /* the file this is the draft of (lyr/draftFile.js); none for a document never saved */
+      ...(currentPresetId ? { file: currentPresetId } : {}),
+      aspect,
+      canvasW, canvasH, showGrid, showRulers, guides,
+      ...doc,
+      ...frameSpec({ canvasX, canvasY, canvasFill: framesRef.current ? null : canvasFill, canvasFillOpacity, infiniteFill, canvasName }),
+      ...(modelRef.current ? { layerModel: LAYER_MODEL } : {}),
+      ...(framesRef.current ? { frameModel: FRAME_MODEL } : {}),
+      palette: { poolId, modeId, colors, locks },
+      paint:   { fill: paintFill, stroke: paintStroke, active: activePaint },
+      ...(hasStyles(styles) ? { styles } : {}),
+    }
+    const put = (d) => localStorage.setItem(draftKey, JSON.stringify(d))
+    try {
+      put(forms.length ? { ...draft, forms } : draft)
+      draftRefused = false
+    } catch {
+      /* too large with the tool's settings: the layers alone are still kept */
+      if (forms.length) { try { put(draft) } catch { /* said below */ } }
+      if (!draftRefused) toast({ message: 'Your changes are not being kept: this browser\'s storage is full or blocked. Export the work as a file to keep it.' })
+      draftRefused = true
+    }
+  }
   useEffect(() => {
     if (!restoreResolvedRef.current) return
-    const t = setTimeout(() => {
-      try {
-        /* with pages (C4.4) the draft is every page, each layer stamped with its own */
-        const doc = framesRef.current ? pagesSpec(pages, pageId, layers) : { layers }
-        if (doc.layers.length === 0 && !(doc.pages?.length > 1)) {
-          localStorage.removeItem(draftKey)
-          return
-        }
-        const draft = {
-          aspect,
-          canvasW, canvasH, showGrid, showRulers, guides,
-          ...doc,
-          ...frameSpec({ canvasX, canvasY, canvasFill: framesRef.current ? null : canvasFill, canvasFillOpacity, infiniteFill, canvasName }),
-          ...(modelRef.current ? { layerModel: LAYER_MODEL } : {}),
-          ...(framesRef.current ? { frameModel: FRAME_MODEL } : {}),
-          palette: { poolId, modeId, colors, locks },
-          paint:   { fill: paintFill, stroke: paintStroke, active: activePaint },
-          ...(hasStyles(styles) ? { styles } : {}),
-        }
-        localStorage.setItem(draftKey, JSON.stringify(draft))
-      } catch { /* quota / disabled storage: ignore */ }
-    }, 500)
+    const t = setTimeout(() => writeDraftRef.current(), 500)
     return () => clearTimeout(t)
-  }, [layers, pages, pageId, styles, aspect, canvasW, canvasH, showGrid, showRulers, guides, canvasX, canvasY, canvasFill, canvasFillOpacity, infiniteFill, canvasName, poolId, modeId, colors, locks, paintFill, paintStroke, activePaint])
+  }, [layers, pages, pageId, styles, aspect, canvasW, canvasH, showGrid, showRulers, guides, canvasX, canvasY, canvasFill, canvasFillOpacity, infiniteFill, canvasName, poolId, modeId, colors, locks, paintFill, paintStroke, activePaint, currentPresetId])
+  /* THE OPEN TOOL'S SETTINGS (plan fills, effects, tuner 6.1): each change writes the draft, without drawing the screen
+     again; one still waiting is written as the page or the screen goes, unless the draft was cleared (File, New) */
+  useEffect(() => {
+    if (!persistDraft || draftKey !== DRAFT_KEY) return undefined
+    let t = 0
+    const now = () => {
+      if (!t) return
+      clearTimeout(t); t = 0
+      try { if (!localStorage.getItem(draftKey)) return } catch { return }
+      writeDraftRef.current()
+    }
+    const off = onKeptForms(() => { clearTimeout(t); t = setTimeout(() => { t = 0; writeDraftRef.current() }, 500) })
+    window.addEventListener('pagehide', now)
+    return () => { off(); window.removeEventListener('pagehide', now); now() }
+  }, [persistDraft, draftKey])
 
   /* Move a layer so it ends up at position `toIndex` post-move among its
    * SIBLINGS — nested layers z-reorder within their parent's children

@@ -2,7 +2,7 @@
 title: Camera and orbit
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 description: "The viewport camera that moves any 2D loop, the time shape, and the Orbit tool that turns a layer's camera by hand in 2D and 3D."
 tags:
   - project/kol-fxr
@@ -120,12 +120,14 @@ A whole drag is one undo step. A loop with only a yaw never gets a pitch written
 
 | Kind of loop | What you can do |
 |---|---|
-| 3D loops with a camera (the math surface and curves, four math attractors and topologies, Soft forms 3D) | Drag turns, wheel zooms |
-| Field and pattern loops (2D) | Drag turns (the Angle), wheel zooms (the Zoom) |
-| Shape loops | Wheel zooms; there is no angle to turn (Spin is a rate) |
-| Engines with their own orbit controls | Drag and wheel go to the engine |
+| 3D loops with a camera (the math surface and curves, four math attractors and topologies, Soft forms 3D) | Drag turns, a pinch zooms |
+| Field and pattern loops (2D) | Drag turns (the Angle), a pinch zooms (the Zoom) |
+| Shape loops | A pinch zooms; there is no angle to turn (Spin is a rate) |
+| Engines with their own orbit controls | Drag and a pinch go to the engine |
 
-The hint on the rail says which of the three a loop has: "Press C, then drag to orbit the camera and scroll to zoom", "Press C, then drag to rotate and scroll to zoom", or "Press C, then scroll to zoom".
+The zoom is a trackpad's pinch, which the browser sends as a wheel with ctrl held; a plain scroll does nothing under the tool, as on the stage (plan 120 2.6). For an engine with its own orbit controls the plain scroll is stopped on the canvas before they hear it (`usePinchZoomOnly`).
+
+The hint on the rail says which of the three a loop has: "Press C, then drag to orbit the camera and pinch to zoom", "Press C, then drag to rotate and pinch to zoom", or "Press C, then pinch to zoom".
 
 ### The Orbit and Drag switch
 
@@ -191,7 +193,7 @@ Reset on an engine loop calls `hostAction(layerId, 'resetCamera')`. Poses are st
 | `src/loops/registry.js` | Appends the camera and the time shape to the other groups, `resolveCameraKeys`, the `orbit` switch |
 | `src/editor/state/tools.jsx` | The tool list, Orbit's icon and key, `canOrbit` |
 | `src/editor/state/keymap.js` | The key C (`tool-orbit`) |
-| `src/editor/compose/LayerRenderer.jsx` | `useCameraKeysDrag`, the drag and wheel rig |
+| `src/editor/compose/LayerRenderer.jsx` | `useCameraKeysDrag`, the drag and pinch rig; `usePinchZoomOnly` for an engine's own controls |
 | `src/editor/shell/tools/ToolDockEditor.jsx` | Orbit's row in the dock, dimmed without a rig |
 | `src/editor/labs/Stage.jsx` | Labs: the tool follows Settings, Grab |
 | `src/editor/labs/Generative.jsx` | The camera hint, the Orbit and Drag rows |

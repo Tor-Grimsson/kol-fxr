@@ -15,7 +15,6 @@ import { computeSnapTargets, findSnap } from './snap.js'
 
 const MIN = 8        /* a box never collapses past this, stage px */
 const ROT_SNAP = 15  /* degrees, while Shift is held */
-const GUIDE = '#FF00C8' /* fxr's snap line: not a token, it has to show on any ground */
 const FONT = { sans: 'var(--kol-font-family-sans)', mono: 'var(--kol-font-family-mono)' }
 
 /* kol-deck's new layers, their middle on the press; a text in the deck's mono voice (CHROME is mono) */
@@ -132,8 +131,7 @@ export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect,
               box={{ x: l.x, y: l.y, w: l.w, h: l.h, rotation: l.rotate ?? 0 }} />
           ))}
           {edited && <TextEdit l={edited} z={z} onText={(t, h) => patch(edited.id, { text: t, h: Math.max(edited.h, h) })} onDone={() => onEditing(null)} />}
-          {snap?.h != null && <div style={{ position: 'absolute', left: snap.h, top: 0, width: px(1), height: SLIDE_H, background: GUIDE, pointerEvents: 'none', zIndex: 99 }} />}
-          {snap?.v != null && <div style={{ position: 'absolute', top: snap.v, left: 0, height: px(1), width: SLIDE_W, background: GUIDE, pointerEvents: 'none', zIndex: 99 }} />}
+          {snap && <SelectionOverlay variant="snap" box={{ x: snap.h, y: snap.v }} scale={z} />}
         </SlideRenderer>
       </div>
     </div>

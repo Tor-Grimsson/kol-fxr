@@ -4,16 +4,14 @@ import {
   BLEND_MODES, BOOL_OP_LABELS, canMask, COVER_TYPES, effectDef, effectHost, findLayerDeep,
   flatCategories, isBooleanable, LAYER_EFFECTS, layerEffectsOf, makeEffect, MAX_FILTERS, pack,
   inTierOrder, presetParamOf, presetPatchFor, resolvedChain, rowLabelForLayer, scalePathNodes, useComposeState, useLayerEdit,
-  VECTOR_FX_SCHEMA, visibleParams, FAMILIES,
-  CONTENT_LABELS, contentOf, ContentScope, editContent, familyOf, makeContent, morphRowOf, paramsForFamily, tunable, tuneRowOf,
+  SHAPE_SCHEMA, VECTOR_FX_SCHEMA, visibleParams, FAMILIES,
+  CONTENT_LABELS, contentOf, ContentScope, editContent, familyOf, makeContent, morphRowOf, paramsForFamily,
 } from './engine.js'
 import { openInTuner, openTune } from './tune/TuneMode.jsx'
-import { addForm } from './tune/forms.js'
 import { pointAnchor } from './layers/LayerMenu.jsx'
 import { editContentAll } from './generate/GeneratorWindow.jsx'
 import ContentScopeAll from './generate/ContentScopeAll.jsx'
-import { pickMedia } from './windows/WindowMediaPicker.jsx'
-import { LabeledControlSection, Menu, RailFieldButton } from '@kolkrabbi/kol-component'
+import { LabeledControlSection, Menu, RailHint } from '@kolkrabbi/kol-component'
 import { paramTab } from '../labs/engine.js'
 import { FX_TABS, StageHead, StageRolls } from './properties/Effects.jsx'
 import { SweepStack } from '../labs/Parts.jsx'
@@ -24,26 +22,29 @@ import ShapeFields from './properties/Shape.jsx'
 import { AutoLayoutSection, sizingOf } from './properties/AutoLayout.jsx'
 import Typography from './properties/Typography.jsx'
 import { InlineParams, MorphSettings, ParametersBody, paramTabs, shapeParamsOf, TypePanes } from './properties/Parameters.jsx'
-import { Act, Dim, Field, HeadSplit, shown, useBeside, WHY } from './properties/parts.jsx'
-import { AlignmentRow, AppearanceSection, HeaderActions, LayoutSection, PaintField, PaintRows, paintRowLabel, PaintSlotRow, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './properties/Sections.jsx'
+import { Act, Field, HeadSplit, shown, useBeside, WHY } from './properties/parts.jsx'
+import { AppearanceSection, HeaderActions, KEY_ROOM, LayoutSection, PaintField, PaintRowFrame, PaintRows, PaintSlotRow, PaintStack, PositionSection, promoteFill, promoteStroke, StrokeLine, TailSections } from './properties/Sections.jsx'
 import { canAlignStroke, canSideStroke, pathEndsOf, strokeModeOf } from '../compose/stroke.js'
-import { isBinding, resolveValue } from '../params/resolve.js'
-import { transport, useTransportCtx } from '../params/transport.js'
+import { hasBindings, isBinding, resolveValue } from '../params/resolve.js'
+import { canKey, carriedBy, cornerEnds, edited, editedPatch, KeyDiamond, KeysDiamond, KeysOn, oneStep, shownNow, stepsOf, useKeyedEdit, useKeysOn, useShown } from '../params/keyframes.jsx'
+import { normalizeLayerFilters } from '../compose/filterChain.js'
+import { leadOf } from '../../filters/families.js'
+import { useTransportCtx } from '../params/transport.js'
 import { strokeWindowPatch, strokeWindowValue } from './properties/strokeSettings.js'
 import { ColorStylesButton, StyledSlot, topSlot, valueAt } from './properties/Styles.jsx'
 import RightRail from '../ui/RightRail.jsx'
 import MenuBoolean, { BOOLEAN_OPS } from '../ui/MenuBoolean.jsx'
 import MenuBlendMode from '../ui/MenuBlendMode.jsx'
-import MenuEffects, { VECTOR_EFFECTS, vectorEffectsGroup } from '../ui/MenuEffects.jsx'
+import MenuEffects, { FX_ICONS, VECTOR_EFFECTS } from '../ui/MenuEffects.jsx'
+import PickerEffects from '../ui/PickerEffects.jsx'
 import { SHAPE_PARAMS_EVENT } from '../ui/MenuVector.jsx'
 import PopoverStroke, { EndPointSelect } from '../ui/PopoverStroke.jsx'
-import PopoverPaint, { paintKindOf, PopoverSolid } from '../ui/PopoverPaint.jsx'
-import { paintBackground } from '../compose/paintFill'
+import PopoverPaint, { PopoverSolid } from '../ui/PopoverPaint.jsx'
 import PopoverEffect from '../ui/PopoverEffect.jsx'
 import WindowLineSwell from './lineSwell/WindowLineSwell.jsx'
 import LineSwellSettings from './lineSwell/LineSwellSettings.jsx'
 import LineSwellHandles from '../labs/LineSwellHandles.jsx'
-import { lineSwellLabel, valuesOn, SPEC as LINE_SWELL } from '../../generate/lineSwell/index.js'
+import { lineSwellLabel, valuesOn } from '../../generate/lineSwell/index.js'
 import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow, RailEffectRow } from '@kolkrabbi/kol-component'
 
 /* RightRail editor (his design 149:26890, W19.1): with a layer selected, the header (its name; Use
@@ -58,8 +59,6 @@ import { Button, ButtonGroup, DividerLabel, FieldPair, ColorInputRow, RailEffect
    Motion); the first holds the sections below (./properties/Parameters.jsx). Two or more layers take the
    multi-selection inspector. */
 
-/* the ten in the plus menu and their rows: glyphs from your icons, picked by meaning (no effect glyphs exist) */
-const FX_ICONS = { bevel: 'cube', outline: 'select-frame', threeD: '3d-cube', innerShadow: 'drop-hatch', innerGlow: 'sparkle', colorOverlay: 'drop', gradientOverlay: 'gen-gradient', outerGlow: 'wand-sparkles', outerShadow: 'drop-circle', gaussianBlur: 'transparency' }
 /* W22: the effects that draw in the layer (layer.content), their glyphs; Generate's row names its family */
 const CONTENT_ICONS = { generate: 'grid-3x3', repeat: 'copy', pattern: 'grid-3x3', kinetic: 'font-01', loop: 'keyframe', morph: 'bold', lineSwell: 'hatch' }
 const contentLabel = (row) => (row.type === 'generate' ? familyOf(row.params).label : row.type === 'lineSwell' ? lineSwellLabel(row.params) : CONTENT_LABELS[row.type] ?? row.type)
@@ -78,6 +77,8 @@ function ContentBody({ tabs, tab }) {
 const STACKS = ['shape', 'path']
 const NEW_FILL = { color: '#d9d9d9', opacity: 1 }
 const NEW_STROKE = { color: '#000000', opacity: 1 }
+/* the layer's own values the rail shows as they stand at the playhead */
+const SHOWN = new Set(['x', 'y', 'w', 'h', 'rotation', 'opacity', 'radius', 'radii', 'color', ...VECTOR_FX_SCHEMA.map((p) => p.key), ...SHAPE_SCHEMA.map((p) => p.key)])
 /* the shape kinds the engine rounds (shape-math's roundCorners, SHAPE_SCHEMA's radius) */
 const RADIUS_KINDS = ['rect', 'triangle', 'polygon', 'star']
 /* each vector effect's settings: the schema's entries after its toggle, up to the next toggle */
@@ -87,6 +88,9 @@ const VFX_PARAMS = Object.fromEntries(VECTOR_EFFECTS.map((e) => {
   const end = rest.findIndex((p) => p.type === 'toggle')
   return [e.key, (end < 0 ? rest : rest.slice(0, end)).map(({ when: _w, ...p }) => p)]
 }))
+
+/* the filter chain as written, with a picked Style turned into the stage it names (compose/filterChain.js) */
+const chainOf = (filters) => normalizeLayerFilters({ filters }).filters
 
 /* an effect row is KOL's RailEffectRow (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): FillRow's look with the effect's
    glyph and name, then eye and minus; a Tune row's `onMenu` is its right click (Open as LYR file, plan 72 3.1 and 113 1.5) */
@@ -107,7 +111,13 @@ const reveal = (section) => requestAnimationFrame(() => {
 /* the real Parameters and Effects tabs with nothing selected (round 4, items 22 and 23): their own line, nothing else */
 const NONE_HINTS = { Parameters: 'Select a layer to edit its parameters.', Effects: 'Select a layer to edit its effect.' }
 
+/* with the timeline open every value that can hold keys has its diamond (../params/keyframes.jsx) */
+const noTimeline = () => false
 export default function Properties() {
+  const timelineUp = (pack('motion')?.useTimelineUp ?? noTimeline)()
+  return <KeysOn.Provider value={timelineUp}><Inspector /></KeysOn.Provider>
+}
+function Inspector() {
   const state = useComposeState()
   const { selectedId, selectedIds, layers } = state
   /* dev only: the store, for the acceptance script to read every write back */
@@ -129,7 +139,7 @@ export default function Properties() {
   }, [none, canvas])
   if (multi) return <MultiProperties ids={ids} />
   if (none && hint) {
-    return <RightRail variant="editor"><LabeledControlSection variant="editor"><p className="text-help text-oq-64" data-rail-hint>{hint}</p></LabeledControlSection></RightRail>
+    return <RightRail variant="editor"><LabeledControlSection variant="editor"><div data-rail-hint><RailHint docked>{hint}</RailHint></div></LabeledControlSection></RightRail>
   }
   if (!layer) return <CanvasProperties frame={canvas} />
   /* a frame is a layer you draw (C1): its own inspector, the one the built-in frame had */
@@ -147,7 +157,7 @@ function fxRowsOf(layer) {
     ...content.map((c) => ({ key: c.key, kind: 'content', type: c.type, label: contentLabel(c), icon: CONTENT_ICONS[c.type] ?? 'sparkles', on: c.enabled !== false })),
     ...(legacyMorph ? [{ key: 'morph-legacy', kind: 'content', type: 'morph', legacy: true, label: CONTENT_LABELS.morph, icon: CONTENT_ICONS.morph, on: true }] : []),
     ...layerEffectsOf(layer).map((e, i) => ({ key: e.key, kind: 'effect', label: effectDef(e.id)?.label ?? e.id, icon: FX_ICONS[e.id] ?? 'sparkles', on: e.enabled !== false, index: i })),
-    ...resolvedChain(layer).map((s, i) => ({ key: s.key, kind: 'stage', label: s.def?.label ?? s.id, icon: 'sparkles', on: s.enabled !== false, index: i })),
+    ...resolvedChain(layer).map((s, i) => ({ key: s.key, kind: 'stage', id: s.id, label: s.def?.label ?? s.id, icon: 'sparkles', on: s.enabled !== false, index: i })),
     ...(vectorable ? VECTOR_EFFECTS.filter((e) => layer[e.key] !== undefined) : []).map((e) => ({ key: `vfx:${e.key}`, kind: 'vector', label: e.label, icon: null, on: !!layer[e.key], toggle: e.key })),
   ]
 }
@@ -170,7 +180,10 @@ function rowRemove(st, l, r) {
 /* the rows of several layers, one per effect: the same effect on each layer is one row. They are drawn only when every
    layer carries the same rows in the same order (`fxSigOf`); otherwise the section reads Figma's one line (15.5) */
 const fxSig = (r) => `${r.kind}:${r.type ?? ''}:${r.label}`
-const fxSigOf = (l) => fxRowsOf(l).map(fxSig).join('|')
+/* an effect in two styles is two different rows: their settings are not the same */
+const fxSigOf = (l) => fxRowsOf(l).map((r) => `${fxSig(r)}:${r.id ?? ''}`).join('|')
+/* a layer's rows by name; the second row of one name (Glow twice, in two styles) is its own */
+const sigged = (rows) => { const n = {}; return rows.map((r) => { const k = fxSig(r); n[k] = (n[k] ?? 0) + 1; return { r, sig: n[k] > 1 ? `${k}:${n[k]}` : k } }) }
 /* a layer with no effect rows (the Effects plus on mixed content clears every row before it adds the new one) */
 function fxCleared(l) {
   const vfx = Object.fromEntries(VECTOR_EFFECTS.filter((e) => l[e.key] !== undefined).map((e) => [e.key, undefined]))
@@ -179,21 +192,26 @@ function fxCleared(l) {
 /* the keys whose value differs across the layers, read per layer by `get(layer, key)`: their field reads Mixed */
 const mixedKeys = (keys, ls, get) => keys.filter((k) => ls.some((l) => JSON.stringify(get(l, k)) !== JSON.stringify(get(ls[0], k))))
 function sharedFxRows(sel) {
-  const sig = fxSig
-  const per = sel.map((l) => ({ l, rows: fxRowsOf(l) }))
+  const per = sel.map((l) => ({ l, rows: sigged(fxRowsOf(l)) }))
   const order = []
-  for (const { rows } of per) for (const r of rows) if (!order.some((o) => o.sig === sig(r))) order.push({ sig: sig(r), r })
+  for (const { rows } of per) for (const x of rows) if (!order.some((o) => o.sig === x.sig)) order.push(x)
   return order.map(({ sig: k, r }) => {
-    const hits = per.map(({ l, rows }) => ({ l, r: rows.find((x) => sig(x) === k) })).filter((h) => h.r)
+    const hits = per.map(({ l, rows }) => ({ l, r: rows.find((x) => x.sig === k)?.r })).filter((h) => h.r)
     return { key: k, kind: r.kind, type: r.type, label: r.label, icon: r.icon, hits, mixed: hits.length < sel.length, on: hits.every((h) => h.r.on) }
   })
 }
 
 /* a shared row's card on several layers (W8): every row opens on the layers that have it. Generate, Repeat and Tune
    open their window or mode on them (MultiProperties' openShared); pattern, kinetic type and loop their card here */
-function sharedFxSettings(r, writeAll, begin, commit, updateLayer, close, removeAll, eyeAll, tab, onTab) {
+function sharedFxSettings(r, writeAll, begin, commit, updateLayer, close, removeAll, eyeAll, tab, onTab, { ctx, diamond, press }) {
   const each = (fn) => { begin(); r.hits.forEach((h) => fn(h.l, h.r)); commit() }
   const first = r.hits[0]
+  /* a setting's diamond over the layers that have the row: `own(h)` its params as saved, `patch(h, k, v)` the write that
+     puts one back in the row */
+  const over = (own, patch) => (p) => (p.animatable === false ? null : (
+    <KeysDiamond name={p.label ?? p.key} steps={stepsOf(p)} write={press}
+      items={r.hits.map((h) => ({ id: h.l.id, value: own(h)?.[p.key], now: own(h)?.[p.key] ?? p.default ?? 0, patch: (v) => patch(h, p.key, v) }))} />
+  ))
   const more = [[{ label: r.on ? 'Disable effect' : 'Enable effect', value: 'toggle' }], [{ label: 'Delete effect', value: 'delete' }]]
   const onMore = (m) => { if (m.value === 'toggle') eyeAll(r); else if (m.value === 'delete') { close(); removeAll(r) } }
   if (r.kind === 'content' && r.type === 'lineSwell') {
@@ -201,13 +219,13 @@ function sharedFxSettings(r, writeAll, begin, commit, updateLayer, close, remove
     const setOn = (params) => each((l, hr) => updateLayer(l.id, { content: contentOf(l).map((c) => (c.key === hr.key ? { ...c, params: { ...c.params, ...params(c) } } : c)) }))
     return {
       params: [],
-      width: 'var(--spacing-pane)',
+      width: '320px',
+      /* KOL's `footBleed` runs the settings to the card's sides; fxr's `-mx-4` box is in `_local/retired/218-plan-126-scan-swaps/Properties.jsx` */
+      footBleed: true,
       foot: (
-        <div className="-mx-4 flex flex-col">
-          <LineSwellSettings key={`${row.key}-${row.params.form}`} form={row.params.form} values={row.params.values}
-            layerSource={r.hits.every((h) => h.l.type === 'shape' || h.l.type === 'path')}
-            onChange={(k, v) => setOn((c) => ({ values: { ...c.params.values, [k]: v } }))} onValues={(values) => setOn(() => ({ values }))} />
-        </div>
+        <LineSwellSettings key={`${row.key}-${row.params.form}`} form={row.params.form} values={row.params.values}
+          layerSource={r.hits.every((h) => h.l.type === 'shape' || h.l.type === 'path')}
+          onChange={(k, v) => setOn((c) => ({ values: { ...c.params.values, [k]: v } }))} onValues={(values) => setOn(() => ({ values }))} />
       ),
       more, onMore,
     }
@@ -217,30 +235,34 @@ function sharedFxSettings(r, writeAll, begin, commit, updateLayer, close, remove
   }
   if (r.kind === 'vector') {
     const params = VFX_PARAMS[first.r.toggle]
-    return { params, values: Object.fromEntries(params.map((p) => [p.key, first.l[p.key] ?? p.default])), mixed: mixedKeys(params.map((p) => p.key), r.hits, (h, k) => h.l[k] ?? params.find((p) => p.key === k)?.default ?? null), onChange: (k, v) => writeAll({ [k]: v }), more, onMore }
+    return { params, values: Object.fromEntries(params.map((p) => [p.key, first.l[p.key] ?? p.default])), mixed: mixedKeys(params.map((p) => p.key), r.hits, (h, k) => h.l[k] ?? params.find((p) => p.key === k)?.default ?? null), onChange: (k, v) => writeAll({ [k]: v }),
+      dot: (p) => diamond(p.key, p.label, r.hits.map((h) => h.l), undefined, p.default, stepsOf(p)), more, onMore }
   }
   if (r.kind === 'effect') {
     const e = layerEffectsOf(first.l).find((x) => x.key === first.r.key)
     const def = effectDef(e?.id)
+    const own = (h) => layerEffectsOf(h.l).find((x) => x.key === h.r.key)?.params
+    const put = (h, k, v) => ({ effects: layerEffectsOf(h.l).map((x) => (x.key === h.r.key ? { ...x, params: { ...x.params, [k]: v } } : x)) })
     return {
       params: def?.params ?? [],
-      values: { ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...e?.params },
-      mixed: mixedKeys((def?.params ?? []).map((p) => p.key), r.hits, (h, k) => layerEffectsOf(h.l).find((x) => x.key === h.r.key)?.params?.[k] ?? def.params.find((p) => p.key === k)?.default ?? null),
-      onChange: (k, v) => each((l, hr) => updateLayer(l.id, { effects: layerEffectsOf(l).map((x) => (x.key === hr.key ? { ...x, params: { ...x.params, [k]: v } } : x)) })),
+      dot: over(own, put),
+      values: { ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...shownNow(e?.params, ctx) },
+      mixed: mixedKeys((def?.params ?? []).map((p) => p.key), r.hits, (h, k) => shownNow(own(h), ctx)?.[k] ?? def.params.find((p) => p.key === k)?.default ?? null),
+      onChange: (k, v) => each((l, hr) => { const h = { l, r: hr }; updateLayer(l.id, put(h, k, edited(own(h)?.[k], v))) }),
       more, onMore,
     }
   }
   if (r.kind === 'stage') {
     const s = resolvedChain(first.l)[first.r.index]
     const view = { ...first.l, ...s?.params, id: first.l.id }
+    const own = (h) => resolvedChain(h.l)[h.r.index]?.params
+    const put = (h, k, v) => ({ filters: chainOf(resolvedChain(h.l).map(({ def: _d, ...x }, j) => (j === h.r.index ? { ...x, params: { ...x.params, [k]: v } } : x))) })
     return {
+      dot: over(own, put),
       params: s?.def ? visibleParams(s.def.params, view).filter((p) => paramTab(p) !== 'anim') : [],
-      values: s?.params ?? {},
-      mixed: mixedKeys(Object.keys(s?.params ?? {}), r.hits, (h, k) => resolvedChain(h.l)[h.r.index]?.params?.[k] ?? null),
-      onChange: (k, v) => each((l, hr) => {
-        const bare = resolvedChain(l).map(({ def: _d, ...x }) => x)
-        updateLayer(l.id, { filters: bare.map((x, j) => (j === hr.index ? { ...x, params: { ...x.params, [k]: v } } : x)) })
-      }),
+      values: shownNow(s?.params, ctx) ?? {},
+      mixed: mixedKeys(Object.keys(s?.params ?? {}), r.hits, (h, k) => shownNow(own(h), ctx)?.[k] ?? null),
+      onChange: (k, v) => each((l, hr) => { const h = { l, r: hr }; updateLayer(l.id, put(h, k, edited(own(h)?.[k], v))) }),
       more, onMore,
     }
   }
@@ -276,11 +298,15 @@ const sameLists = (ls, slot) => ls.every((l) => listKey(l, slot) === listKey(ls[
 const FILL_REPLACE = { color: NEW_FILL.color, fillOpacity: 1, fillHidden: false, fillStyle: undefined, fill: null, fills: [] }
 const strokeReplace = (l) => ({ stroke: NEW_STROKE.color, strokeOpacity: 1, strokeHidden: false, strokeStyle: undefined, strokes: [], strokeWidth: (l.strokeWidth ?? 0) > 0 ? l.strokeWidth : 1 })
 /* Figma's words where the layers' rows differ */
-const MixedContent = () => <p data-mixed-content className="text-help text-oq-64">Click + to replace mixed content</p>
+const MixedContent = () => <div data-mixed-content><RailHint docked>Click + to replace mixed content</RailHint></div>
 function MultiProperties({ ids }) {
   const state = useComposeState()
-  const { layers, palette, groupLayers, updateLayer, alignSelected, booleanSelected, beginTransaction, commitTransaction, addFilter, addContent } = state
-  const sel = ids.map((id) => findLayerDeep(layers, id)).filter((l) => l && !l.locked)
+  const { layers, palette, groupLayers, alignSelected, booleanSelected, beginTransaction, commitTransaction, addFilter, addContent } = state
+  /* a keyed value reads as it stands now, and an edit is a key at the playhead */
+  const saved = ids.map((id) => findLayerDeep(layers, id)).filter((l) => l && !l.locked)
+  const ctx = useTransportCtx(saved.some(hasBindings))
+  const sel = saved.map((l) => shownNow(l, ctx))
+  const updateLayer = (id, patch) => state.updateLayer(id, editedPatch(saved.find((l) => l.id === id), patch))
   const [op, setOp] = useState('unite')
   const [open, setOpen] = useState(null)
   const toggle = (key) => setOpen((cur) => (cur === key ? null : key))
@@ -296,7 +322,27 @@ function MultiProperties({ ids }) {
     sel.forEach((l) => updateLayer(l.id, typeof patch === 'function' ? patch(l) : patch))
     commitTransaction()
   }
-  const num = (get) => { const v = mixedOf(sel, (l) => Math.round(get(l) ?? 0)); return v == null ? { value: '', placeholder: 'Mixed' } : { value: v } }
+  /* THE DIAMONDS (kol-ds-ui plan-2026-12-31-after-his-review 3.1): one over the layers that own the value, each keyed at its
+     own. Left out: X and Y of a frame whose stack sets its size, a frame's turn (its layers go round its middle, and
+     keys take them in straight lines), W and H of a path, a group or a stack's own. A frame's layers are keyed with its
+     X and Y */
+  const keysOn = useKeysOn()
+  const owns = (l, key) => (key === 'x' || key === 'y' ? l.x != null && !l.autoLayout
+    : key === 'rotation' ? l.x != null && l.type !== 'frame'
+      : key === 'w' || key === 'h' ? l.w != null && l.type !== 'path' && !l.children && !sizingOf(l, layers, null) : true)
+  const unset = { rotation: 0, opacity: 1, radius: 0 }
+  const press = oneStep(state)
+  const diamond = (key, name, among = sel, keyOf = () => key, fallback = unset[key], steps = false) => {
+    const items = keysOn ? among.filter((l) => owns(l, key)).map((l) => {
+      const k = keyOf(l)
+      return { id: l.id, key: k, value: saved.find((s) => s.id === l.id)[k], now: l[k] ?? (k === 'radii' ? Array(4).fill(l.radius ?? 0) : fallback) }
+    }).filter((i) => canKey(i.value)) : []
+    if (!items.length) return undefined
+    const carried = key === 'x' || key === 'y' ? items.flatMap((i) => carriedBy(sel.find((l) => l.id === i.id), key, layers, ids)) : []
+    return <KeysDiamond name={name} items={items} carried={carried} steps={steps} write={press} />
+  }
+  const ratioOf = (l) => (Number.isFinite(l.aspectLocked) && l.aspectLocked > 0 ? l.aspectLocked : null)
+  const allLocked = sel.length > 0 && sel.every(ratioOf)
   /* the mask: the top selected layer masks the selected layers under it */
   const order = sel.map((l) => ({ l, i: layers.findIndex((m) => m.id === l.id) })).filter((x) => x.i >= 0).sort((a, b) => b.i - a.i)
   const top = order[0]?.l
@@ -369,7 +415,7 @@ function MultiProperties({ ids }) {
   const [fxRowRef, fxRowAnchor] = useBeside()
   const openFx = fxRows.find((r) => open === `fx:${r.key}`)
   const [fxTab, setFxTab] = useState('generate')
-  const fxSettings = openFx ? sharedFxSettings(openFx, writeAll, beginTransaction, commitTransaction, updateLayer, () => setOpen(null), (r) => removeAll(r), (r) => eyeAll(r), fxTab, setFxTab) : null
+  const fxSettings = openFx ? sharedFxSettings(openFx, writeAll, beginTransaction, commitTransaction, updateLayer, () => setOpen(null), (r) => removeAll(r), (r) => eyeAll(r), fxTab, setFxTab, { ctx, diamond, press }) : null
   /* a shared row opens on every layer that has it: Generate and Repeat their window, Tune its mode, the rest their card */
   const openShared = (r) => {
     const rows = r.hits.map((h) => ({ l: h.l, r: contentOf(h.l).find((c) => c.key === h.r.key) }))
@@ -379,17 +425,15 @@ function MultiProperties({ ids }) {
     return toggle(`fx:${r.key}`)
   }
   /* the menu's window effects on the selection: Generate adds its row to each layer and opens its window on all of them;
-     Tune opens on every layer it can tune, the first on the stage; Morph adds its row to each text layer without one; Line Swell's
+     Morph adds its row to each text layer without one; Line Swell's
      picker adds the picked form to each layer */
   const pickFx = (row) => {
     const v = String(row.value)
-    if (v === 'line-swell') return setOpen('line-swell')
+    if (v === 'line-swell' || v.startsWith('pick:')) return setOpen(v)
     setOpen(null)
     return replaceFx(() => addPicked(v))
   }
   const addPicked = (v) => {
-    if (v === 'tune') { const [l, ...rest] = sel.map(fxView).filter(tunable); if (l) openTune(l, tuneRowOf(l), rest); return undefined }
-    if (v === 'gen:form') { addForm(state, 'generate'); return undefined }
     if (v === 'gen:motion') { window.dispatchEvent(new CustomEvent('kol:open-motion-window')); return undefined }
     if (v.startsWith('gen:')) {
       const fam = v.slice(4)
@@ -424,36 +468,29 @@ function MultiProperties({ ids }) {
         </span>
       )}
     >
-      <LabeledControlSection variant="editor" label="Position">
-        <AlignmentRow onAlign={alignSelected} onDistribute={(axis) => alignSelected(axis, 'distribute')} distributeReason={sel.length >= 3 ? undefined : 'Needs three or more layers'} />
-        <FieldPair size="xs"
-          first={<Field lead="X" aria-label="X position" {...num((l) => l.x)} onCommit={(n) => writeAll({ x: Math.round(n) })} />}
-          second={<Field lead="Y" aria-label="Y position" {...num((l) => l.y)} onCommit={(n) => writeAll({ y: Math.round(n) })} />}
-        />
-        <FieldPair size="xs"
-          first={<Field icon="rotate-left" aria-label="Rotation" {...num((l) => l.rotation)} onCommit={(n) => writeAll({ rotation: ((Math.round(n) % 360) + 360) % 360 })} />}
-          second={(() => {
-            const group = <ButtonGroup variant="icons" className="w-full" options={[
-              { icon: 'space-evenly-horizontal', ariaLabel: 'Distribute horizontal spacing', onPress: () => alignSelected('h', 'distribute') },
-              { icon: 'space-evenly-vertical', ariaLabel: 'Distribute vertical spacing', onPress: () => alignSelected('v', 'distribute') },
-            ]}/>
-            /* distributing needs three: the ends stay, the middle moves (Figma greys it with two) */
-            return sel.length >= 3 ? group : <Dim reason="Needs three or more layers">{group}</Dim>
-          })()}
-        />
-      </LabeledControlSection>
-      <LabeledControlSection variant="editor" label="Layout">
-        <FieldPair size="xs"
-          first={<Field lead="W" aria-label="Width" {...num((l) => l.w)} onCommit={(n) => writeAll({ w: Math.max(8, Math.round(n)) })} />}
-          second={<Field lead="H" aria-label="Height" {...num((l) => l.h)} onCommit={(n) => writeAll({ h: Math.max(8, Math.round(n)) })} />}
-        />
+      {/* KOL's rows (kol-ds-ui plan-2026-12-31-after-his-review 4.1): a value the layers do not share is null and reads Mixed */}
+      <PositionSection ends={{ x: diamond('x', 'X position'), y: diamond('y', 'Y position'), rotation: diamond('rotation', 'Rotation') }}
+        x={mixedOf(sel, (l) => Math.round(l.x ?? 0))} y={mixedOf(sel, (l) => Math.round(l.y ?? 0))} rotation={mixedOf(sel, (l) => Math.round(l.rotation ?? 0))}
+        onX={(n) => writeAll({ x: Math.round(n) })} onY={(n) => writeAll({ y: Math.round(n) })}
+        onRotation={(n) => writeAll({ rotation: ((Math.round(n) % 360) + 360) % 360 })}
+        onAlign={alignSelected} onDistribute={(axis) => alignSelected(axis, 'distribute')} distributeReason={sel.length >= 3 ? undefined : 'Needs three or more layers'}
+        onRotate={() => writeAll((l) => ({ rotation: (((Math.round((l.rotation ?? 0) + 90)) % 360) + 360) % 360 }))}
+        onFlip={state.flipSelected} flipX={sel.every((l) => !!l.flipX)} flipY={sel.every((l) => !!l.flipY)}
+      />
+      <LayoutSection ends={{ w: diamond('w', 'Width'), h: diamond('h', 'Height') }}
+        w={mixedOf(sel, (l) => Math.round(l.w ?? 0))} h={mixedOf(sel, (l) => Math.round(l.h ?? 0))}
+        onW={(n) => { const w = Math.max(8, Math.round(n)); writeAll((l) => (ratioOf(l) ? { w, h: Math.max(8, Math.round(w / ratioOf(l))) } : { w })) }}
+        onH={(n) => { const h = Math.max(8, Math.round(n)); writeAll((l) => (ratioOf(l) ? { w: Math.max(8, Math.round(h * ratioOf(l))), h } : { h })) }}
+        /* each layer keeps its own ratio */
+        locked={allLocked} onLock={() => writeAll((l) => (l.w == null ? {} : { aspectLocked: allLocked ? null : l.w / Math.max(1, l.h) }))}
+      >
         {gapOrder.length >= 2 && (
           <FieldPair size="xs"
             first={<Field icon={gapAxis === 'x' ? 'space-evenly-horizontal' : 'space-evenly-vertical'} aria-label="Gap between" {...(gap == null ? { value: '', placeholder: 'Mixed' } : { value: gap })} onCommit={(n) => setGap(Math.round(n))} />}
             second={null}
           />
         )}
-      </LabeledControlSection>
+      </LayoutSection>
       <AppearanceSection
         visible={sel.every((l) => l.visible !== false)} onVisible={() => { const hide = sel.every((l) => l.visible !== false); writeAll({ visible: !hide }) }}
         blendRef={blendRef} blendLit={open === 'blend'} onBlend={() => toggle('blend')}
@@ -461,6 +498,8 @@ function MultiProperties({ ids }) {
         radius={radiusRow ? radiusRow[0] : radius == null ? null : Number(radius)} radii={radiusRow}
         onRadius={(n) => writeAll((l) => (Array.isArray(l.radii) ? { radii: [n, n, n, n] } : { radius: n }))}
         onRadii={(i, n) => writeAll((l) => { const r0 = Math.round(l.radius ?? 0); const next = Array.isArray(l.radii) ? [...l.radii] : [r0, r0, r0, r0]; next[i] = n; return { radii: next } })}
+        /* a layer with a radius a corner keys its four, one without its one */
+        ends={keysOn ? { opacity: diamond('opacity', 'Opacity'), ...cornerEnds((key, name) => diamond(key, name, radiusLayers, key === 'radius' ? (l) => (Array.isArray(l.radii) ? 'radii' : 'radius') : undefined), !!radiusRow) } : undefined}
       />
       {painted.length > 0 && (
         <LabeledControlSection variant="editor" label="Fill" end={(
@@ -470,6 +509,8 @@ function MultiProperties({ ids }) {
           </>
         )}>
           {filled.length > 0 && !fillTop && <MixedContent />}
+          {/* plan 120, 2.2: the rows are picked by a press and dragged into order, every selected layer written at once */}
+          <PaintStack kind="Fill" layer={fillTop} write={(patchOf) => writeTo(filled, patchOf)}>
           {fillTop && <PaintRows kind="Fill" rows={fillTop.fills} palette={palette} onRows={(fills) => writeTo(filled, { fills })} layer={fillTop} />}
           {fillTop && (() => {
             const acts = (
@@ -485,8 +526,9 @@ function MultiProperties({ ids }) {
                   color={fillTop.color}
                   onColor={(v) => writeTo(filled, { color: v })}
                   opacity={(fillTop.fillOpacity ?? 1) * 100} onOpacity={(n) => writeTo(filled, { fillOpacity: n / 100 })}
-                  actions={acts} />
+                  actions={<>{acts}{!fillTop.fill?.type && diamond('color', 'Fill', filled)}</>} />
           })()}
+          </PaintStack>
         </LabeledControlSection>
       )}
       {painted.length > 0 && (
@@ -497,6 +539,7 @@ function MultiProperties({ ids }) {
           </>
         )}>
           {stroked.length > 0 && !strokeTop && <MixedContent />}
+          <PaintStack kind="Stroke" layer={strokeTop} write={(patchOf) => writeTo(stroked, patchOf)}>
           {strokeTop && <PaintRows kind="Stroke" rows={strokeTop.strokes} palette={palette} onRows={(strokes) => writeTo(stroked, { strokes })} layer={strokeTop} />}
           {strokeTop && (() => {
             const acts = (
@@ -513,6 +556,7 @@ function MultiProperties({ ids }) {
                   opacity={(strokeTop.strokeOpacity ?? 1) * 100} onOpacity={(n) => writeTo(stroked, { strokeOpacity: n / 100 })}
                   actions={acts} />
           })()}
+          </PaintStack>
           {strokeTop && (
             /* the weight and position: a value the layers do not share reads Mixed */
             <StrokeLine layer={{ ...strokeTop, strokeWidth: mixedOf(stroked, (l) => l.strokeWidth), strokeAlign: mixedOf(stroked, (l) => l.strokeAlign ?? 'inside') ?? strokeTop.strokeAlign, strokeSides: undefined }}
@@ -536,7 +580,8 @@ function MultiProperties({ ids }) {
         )}
       </LabeledControlSection>
       <TailSections />
-      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={multiFxGroups(sel)} onSelect={pickFx} />
+      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} off={multiFxOff(sel)} onSelect={pickFx} />
+      {open?.startsWith('pick:') && <PickerEffects anchor={fxPlusAnchor} kind={open.slice(5)} groups={STAGES_OF(false)} off={multiFxOff(sel)} onPick={(value) => pickFx({ value })} onClose={closeIf(open)} />}
       {open === 'line-swell' && (
         <WindowLineSwell anchor={fxPlusAnchor} onClose={() => setOpen(null)} onPick={(t) => {
           replaceFx(() => {
@@ -559,33 +604,20 @@ function MultiProperties({ ids }) {
   )
 }
 
-/* the Effects menu for two or more layers: the one-layer menu's rows (the shader effects but the engine loops), each
-   added to every layer that can take it */
-function multiFxGroups(sel) {
-  const vectorable = sel.some((l) => l.type === 'shape' || l.type === 'path')
+/* the shader effects by category, each once, for the picker; `engines`: the GL engines too */
+const STAGES_OF = (engines) => {
   const seen = new Set()
-  const stages = flatCategories((pack('effects')?.FILTERS ?? []).filter((f) => f.kind !== 'engine'))
-    .map((c) => ({ title: c.label, rows: c.filters.filter((f) => !seen.has(f.id) && seen.add(f.id)).map((f) => ({ label: f.label, value: `stage:${f.id}` })) }))
-    .filter((g) => g.rows.length)
-  return [[
-    { label: 'Layer effects', icon: 'drop-circle', submenu: [
-      LAYER_EFFECTS.map((d) => ({ label: d.label, value: d.id, icon: FX_ICONS[d.id] })),
-      ['pattern', 'kinetic', 'loop'].map((t) => ({ label: CONTENT_LABELS[t], value: `content:${t}`, icon: CONTENT_ICONS[t] })),
-    ] },
-    { label: 'Shader effects', icon: 'sparkles', disabled: !sel.some((l) => effectHost(l).effectable), submenu: stages },
-    { label: 'Vector effects', icon: 'pen', disabled: !vectorable, submenu: [vectorEffectsGroup(VECTOR_EFFECTS.map((e) => ({ label: e.label, icon: e.icon, value: `vfx:${e.key}` }))).rows.map(({ inset, ...r }) => r)] },
-    { label: 'Generate', icon: 'grid-3x3', submenu: [[
-      ...FAMILIES.map((f) => ({ label: f.label, value: `gen:${f.id}` })),
-      { label: 'Repeat', value: 'gen:repeat' },
-      { label: 'Motion', value: 'gen:motion' },
-      /* plan 113 1.3: a new form layer in the open frame, Generate open on it */
-      { label: 'Form', value: 'gen:form' },
-    ]] },
-    { label: 'Tune', icon: 'bezier', value: 'tune', disabled: !sel.some(tunable) },
-    { label: 'Morph', icon: CONTENT_ICONS.morph, value: 'morph', disabled: !sel.some((l) => l.type === 'text' && !morphRowOf(l) && l.axisOn !== true) },
-    { label: 'Line Swell', icon: CONTENT_ICONS.lineSwell, value: 'line-swell' },
-  ]]
+  return flatCategories((pack('effects')?.FILTERS ?? []).filter((f) => f.kind !== 'engine' || engines))
+    .map((c) => ({ title: c.label, items: c.filters.filter((f) => !seen.has(f.id) && seen.add(f.id)) }))
+    .filter((g) => g.items.length)
 }
+/* the Effects menu and its picker for two or more layers: greyed where no selected layer can take it (the engine loops
+   are left out, `STAGES_OF(false)`) */
+const multiFxOff = (sel) => [
+  ...(sel.some((l) => effectHost(l).effectable) ? [] : ['pick:shader']),
+  ...(sel.some((l) => l.type === 'shape' || l.type === 'path') ? [] : ['pick:vector']),
+  ...(sel.some((l) => l.type === 'text' && !morphRowOf(l) && l.axisOn !== true) ? [] : ['morph']),
+]
 
 /* the transform origin the typed W, H and rotation work about (the real anchorStore: panel state, top left by default,
    kept across selections) */
@@ -604,14 +636,22 @@ function rotateAboutAnchor(layer, next, [ax, ay]) {
   return { x: Math.round(ox + vx * Math.cos(d) - vy * Math.sin(d) - layer.w / 2), y: Math.round(oy + vx * Math.sin(d) + vy * Math.cos(d) - layer.h / 2) }
 }
 
-function LayerProperties({ layer }) {
+function LayerProperties({ layer: saved }) {
+  /* `layer` has its own keyed and modulated values as they stand now; `saved` is what the file holds */
+  const layer = useShown(saved, SHOWN)
   const state = useComposeState()
   const { layers, palette, updateLayer, toggleLayer, flipLayer, alignSelected, beginTransaction, commitTransaction } = state
-  const edit = useLayerEdit(layer.locked ? null : layer.id, { history: 'coalesce' })
+  /* a write on a keyed value is a key at the playhead; `plain` writes what it is handed (a diamond, a dot's menu) */
+  const plain = useLayerEdit(layer.locked ? null : layer.id, { history: 'coalesce' })
+  const edit = useKeyedEdit(saved, plain)
   const set = edit.setProp
   const vectorSel = useVectorSelection(layer)
-  /* a rotation with motion on it (Add motion) is a track: the field and Rotate 90 read its value at the head */
-  const turnNow = resolveValue(layer.rotation, useTransportCtx(isBinding(layer.rotation)), layer) ?? 0
+  const turnNow = layer.rotation ?? 0
+  const diamond = (key, name, now = layer[key], steps = false) => <KeyDiamond name={name} value={saved[key]} now={now} steps={steps} write={(v) => plain.setProp(key, v)} />
+  /* the diamonds at the ends of KOL's Position, Layout and Appearance fields: none with the timeline closed, and none on a
+     value a source drives (a node that draws nothing would still take the room) */
+  const keysOn = useKeysOn()
+  const end = (key, name, now) => (canKey(saved[key]) ? diamond(key, name, now) : undefined)
   const [open, setOpen] = useState(null)
   const toggle = (key) => setOpen((cur) => (cur === key ? null : key))
   const close = () => setOpen(null)
@@ -675,8 +715,12 @@ function LayerProperties({ layer }) {
   /* W22: an image fill on a shape or a path (the old photo layer's picture); plan 59 W3: any paint that is not solid
      (gradient, pattern or generator, image, video) */
   const paintFill = (layer.type === 'shape' || layer.type === 'path') && ['image', 'video', 'gradient', 'pattern'].includes(layer.fill?.type) ? layer.fill : null
-  const pickImage = () => pickMedia({ layerId: layer.id, fill: true })
-  const fillPlusRef = useRef(null)
+  /* the plus adds a fill at once (kol-ds-ui plan-2026-12-31-fills-effects-tuner 4.2), its kind picked in the row's own
+     picker: a layer with none its own colour, a shape or a path one more row. A layer that takes one fill has no more */
+  const addFill = () => {
+    if (layer.color == null && !paintFill) edit.patch({ fill: null, color: 'palette:primary' })
+    else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL])
+  }
   const hasStroke = !!layer.stroke && (layer.strokeWidth ?? 0) > 0
 
   /* header (design 149:26890): the mask is the engine's verb; the boolean's chevron sets a boolean layer's operation (as
@@ -715,47 +759,24 @@ function LayerProperties({ layer }) {
   const { effectable, engineHost, engineLoop } = effectHost(layer)
   const hasEngine = chain.some((s) => s.def?.kind === 'engine')
   /* the real optionsFor: one engine stage at most, last; a slot may swap to an engine only if it is that stage */
-  const stageGroups = (i) => {
-    const engineOk = engineHost && (i == null ? !hasEngine : chain[i]?.def?.kind === 'engine' || (!hasEngine && i === chain.length - 1))
-    const seen = new Set()
-    return flatCategories((pack('effects')?.FILTERS ?? []).filter((f) => f.kind !== 'engine' || engineOk))
-      .map((c) => ({ title: c.label, items: c.filters.filter((f) => !seen.has(f.id) && seen.add(f.id)).map((f) => ({ value: f.id, label: f.label })) }))
-      .filter((g) => g.items.length)
-  }
-  const pickerGroups = stageGroups(null)
+  const stageGroups = (i) => STAGES_OF(engineHost && (i == null ? !hasEngine : chain[i]?.def?.kind === 'engine' || (!hasEngine && i === chain.length - 1)))
   const full = chain.length >= MAX_FILTERS
   /* the real tab's words where no stage can be added: the host cannot take one, or the chain is full */
   const fxReason = !effectable ? (engineLoop ? "Engine loops can't host effects yet." : "This layer can't host an effect.") : full ? `Chain is full (${MAX_FILTERS} effects)` : null
   /* the vector effects (W11.2: "Vector effects should load as effects"): an outline's, so a shape's or a path's. Added
      is its toggle set (true or false); the eye flips it; removing clears it, so the layer is as it was before */
   const vectorable = layer.type === 'shape' || layer.type === 'path'
-  /* W23.0b: the Effects menu is four groups, each a submenu, so the menu stays on the screen: Layer effects, Shader
-     effects (the filter chain's stages by category), Vector effects (a shape's or a path's), and Generate, whose rows are
-     the generator families; a family opens its own window (23.0) on the style it last showed */
-  const vectorRows = vectorEffectsGroup(VECTOR_EFFECTS.map((e) => ({ label: e.label, icon: e.icon, value: `vfx:${e.key}`, disabled: layer[e.key] !== undefined }))).rows.map(({ inset, ...r }) => r)
-  const menuGroups = [[
-    { label: 'Layer effects', icon: 'drop-circle', submenu: [
-      LAYER_EFFECTS.map((d) => ({ label: d.label, value: d.id, icon: FX_ICONS[d.id], disabled: !d.stack && effects.some((e) => e.id === d.id) })),
-      /* W22: the old layer types that are effects now (decided for review: here, beside the ten, since Generate lists
-         the families and nothing else, 23.0b) */
-      ['pattern', 'kinetic', 'loop'].map((t) => ({ label: CONTENT_LABELS[t], value: `content:${t}`, icon: CONTENT_ICONS[t] })),
-    ] },
-    { label: 'Shader effects', icon: 'sparkles', disabled: !!fxReason, submenu: pickerGroups.map((g) => ({ title: g.title, rows: g.items.map((it) => ({ label: it.label, value: `stage:${it.value}` })) })) },
-    { label: 'Vector effects', icon: 'pen', disabled: !vectorable, submenu: [vectorRows] },
-    { label: 'Generate', icon: 'grid-3x3', submenu: [[
-      ...FAMILIES.map((f) => ({ label: f.label, value: `gen:${f.id}` })),
-      { label: 'Repeat', value: 'gen:repeat' },
-      { label: 'Motion', value: 'gen:motion' },
-      /* plan 113 1.3: a new form layer in the open frame, Generate open on it */
-      { label: 'Form', value: 'gen:form' },
-    ]] },
-    /* C6.2: the tune mode on this shape, its own row beside Generate (on the layer's Tune row when it has one) */
-    { label: 'Tune', icon: 'bezier', value: 'tune', disabled: !tunable(layer) },
-    /* R4.2: Morph, a text layer's weight axis morph, one per layer */
-    { label: 'Morph', icon: CONTENT_ICONS.morph, value: 'morph', disabled: layer.type !== 'text' || hasMorph },
-    /* R8.1: Line Swell, one row: its picture picker */
-    { label: 'Line Swell', icon: CONTENT_ICONS.lineSwell, value: 'line-swell' },
-  ]]
+  /* what the plus menu and its picker grey (./ui/MenuEffects.jsx, ./ui/PickerEffects.jsx): a Layer Effect already on that
+     does not stack, a kind this layer cannot take, a vector effect already on, Morph off text or already there. Tune and a
+     new form are the Tuner, a feature: the layer's menu opens them (layers/LayerMenu.jsx), and a tuned layer's Tune row
+     here */
+  const fxOff = [
+    ...LAYER_EFFECTS.filter((d) => !d.stack && effects.some((e) => e.id === d.id)).map((d) => d.id),
+    ...(fxReason ? ['pick:shader'] : []),
+    ...(vectorable ? [] : ['pick:vector']),
+    ...VECTOR_EFFECTS.filter((e) => layer[e.key] !== undefined).map((e) => `vfx:${e.key}`),
+    ...(layer.type !== 'text' || hasMorph ? ['morph'] : []),
+  ]
   /* a stage just added opens its card, as the real tab opens a new stage */
   const [fxTab, setFxTab] = useState('effect')
   const added = useRef(false)
@@ -769,9 +790,46 @@ function LayerProperties({ layer }) {
   const fxEye = (r) => (r.legacy ? edit.patch({ axisOn: false, content: [...content, { ...makeContent('morph'), enabled: false }] }) : r.kind === 'content' ? writeContent(content.map((c) => (c.key === r.key ? { ...c, enabled: c.enabled === false } : c))) : r.kind === 'vector' ? set(r.toggle, !layer[r.toggle]) : r.kind === 'stage' ? toggleFilter(layer.id, r.index) : writeFx(effects.map((e) => (e.key === r.key ? { ...e, enabled: e.enabled === false } : e))))
   const fxRemove = (r) => (r.legacy ? set('axisOn', false) : r.kind === 'content' ? writeContent(content.filter((c) => c.key !== r.key)) : r.kind === 'vector' ? set(r.toggle, undefined) : r.kind === 'stage' ? removeFilter(layer.id, r.index) : writeFx(effects.filter((e) => e.key !== r.key)))
   const openFx = fxRows.find((r) => open === `fx:${r.key}`)
+  /* the row whose name was pressed: the picker stands in for its card, and a pick there takes its place */
+  const swapFx = fxRows.find((r) => open === `swap:${r.key}`)
+  const onName = openFx && (openFx.kind === 'stage' || openFx.kind === 'vector' || openFx.type === 'lineSwell') ? () => setOpen(`swap:${openFx.key}`) : undefined
+  const swapTo = (value) => {
+    const id = value.slice(value.indexOf(':') + 1)
+    if (swapFx.kind === 'stage') { if (id !== leadOf(swapFx.id)) replaceFilter(layer.id, swapFx.index, id); return setOpen(`fx:${swapFx.key}`) }
+    if (id !== swapFx.toggle) edit.patch({ [swapFx.toggle]: undefined, [id]: true })
+    return setOpen(`fx:vfx:${id}`)
+  }
   /* the Tune row's menu: where it was opened and on which row */
   const tuneMenuAt = useRef(null), tuneMenuRow = useRef(null)
 
+  /* what a pick in the plus menu or its picker does (`value`: MenuEffects and PickerEffects) */
+  const addFx = (value) => {
+    if (value === 'line-swell' || value.startsWith('pick:')) return setOpen(value)
+    /* R4.2: Morph adds its row (on) and opens its card; the layer's own axisOn stays off, the row is the switch */
+    if (value === 'morph') {
+      if (hasMorph) return close()
+      const r = { ...makeContent('morph'), enabled: true }
+      edit.patch({ axisOn: false, content: [...content, r] }); setFxTab('effect'); setOpen(`fx:${r.key}`); reveal('Effects')
+      return
+    }
+    if (value.startsWith('stage:')) return onPick(value.slice(6))
+    if (value.startsWith('gen:')) {
+      const fam = value.slice(4)
+      if (fam === 'motion') { window.dispatchEvent(new CustomEvent('kol:open-motion-window')); return close() }
+      /* W22 / 23.0b: a family adds a Generate row to the layer and opens its window on that row */
+      const r = fam === 'repeat' ? addContent(layer.id, 'repeat', { sourceId: layer.id }) : addContent(layer.id, 'generate', paramsForFamily(fam))
+      if (r) editContent(fam === 'repeat' ? 'repeat' : 'generate', layer, r, 'rail')
+      return close()
+    }
+    if (value.startsWith('content:')) {
+      const r = addContent(layer.id, value.slice(8))
+      if (r) { setFxTab('generate'); setOpen(`fx:${r.key}`) }
+      return
+    }
+    /* a vector effect is added on, with its card open, as a stage is */
+    if (value.startsWith('vfx:')) { const k = value.slice(4); set(k, true); setFxTab('effect'); setOpen(`fx:vfx:${k}`); return }
+    writeFx([...effects, makeEffect(value)])
+  }
   /* a Generate row's settings are its family's window (23.0), on the row; the other rows open their card */
   const openRow = (r) => {
     if (r.kind === 'content' && r.type === 'tune') { close(); return openTune(layer, content.find((c) => c.key === r.key)) }
@@ -781,6 +839,7 @@ function LayerProperties({ layer }) {
   }
   /* the open effect's card */
   let fxSettings = null
+  const fxCtx = useTransportCtx(!!openFx && hasBindings(saved))
   if (openFx?.type === 'morph') {
     /* Morph's card: the text layer's own axis settings (Parameters.jsx MorphSettings), eye and minus on the row */
     fxSettings = {
@@ -793,20 +852,17 @@ function LayerProperties({ layer }) {
       },
     }
   } else if (openFx?.type === 'lineSwell') {
-    /* Line Swell's settings float beside the rail as every effect's do: the name switches the form (the picker's tiles),
+    /* Line Swell's settings float beside the rail as every effect's do: the name opens its picker, which switches the form,
        more holds Disable and Delete, the rows are the form's own controls */
     const row = content.find((c) => c.key === openFx.key)
     const setParams = (params) => writeContent(content.map((c) => (c.key === row.key ? { ...c, params: { ...c.params, ...params } } : c)))
     fxSettings = {
       params: [],
-      types: LINE_SWELL.tiles.map((g) => ({ title: g.group, rows: g.items.map((t) => ({ label: t.label, value: t.id, check: t.form === row.params.form && t.label === openFx.label })) })),
-      onType: (pick) => {
-        const t = LINE_SWELL.tiles.flatMap((g) => g.items).find((x) => x.id === pick.value)
-        if (t) setParams({ form: t.form, values: valuesOn(layer, t.form, t.values) })
-      },
-      width: 'var(--spacing-pane)',
+      width: '320px',
+      /* KOL's `footBleed` runs the settings to the card's sides; fxr's `-mx-4` box is in `_local/retired/218-plan-126-scan-swaps/Properties.jsx` */
+      footBleed: true,
       foot: (
-        <div className="-mx-4 flex flex-col">
+        <>
           <LineSwellSettings key={`${row.key}-${row.params.form}`} form={row.params.form} values={row.params.values}
             layerSource={layer.type === 'shape' || layer.type === 'path'}
             onChange={(k, v) => setParams({ values: { ...row.params.values, [k]: v } })} onValues={(values) => setParams({ values })} />
@@ -814,7 +870,7 @@ function LayerProperties({ layer }) {
           {document.querySelector('[data-canvas]') && createPortal(
             <LineSwellHandles layerId={layer.id} target={`[data-canvas] [data-layer-id="${layer.id}"]:not([data-line-swell-handle])`} form={row.params.form}
               values={row.params.values} onValues={(values) => setParams({ values })} />, document.querySelector('[data-canvas]'))}
-        </div>
+        </>
       ),
       more: [[{ label: openFx.on ? 'Disable effect' : 'Enable effect', value: 'toggle' }], [{ label: 'Delete effect', value: 'delete' }]],
       onMore: (m) => {
@@ -850,8 +906,7 @@ function LayerProperties({ layer }) {
       params,
       values: Object.fromEntries(params.map((p) => [p.key, layer[p.key] ?? p.default])),
       onChange: (k, v) => set(k, v),
-      types: [VECTOR_EFFECTS.map((e) => ({ label: e.label, value: e.key, check: e.key === openFx.toggle, highlighted: e.key === openFx.toggle, disabled: e.key !== openFx.toggle && layer[e.key] !== undefined }))],
-      onType: (row) => { if (row.value !== openFx.toggle) { close(); edit.patch({ [openFx.toggle]: undefined, [row.value]: true }) } },
+      dot: (p) => diamond(p.key, p.label, layer[p.key] ?? p.default, stepsOf(p)),
       more: [[
         { label: openFx.on ? 'Disable effect' : 'Enable effect', value: 'toggle' },
         { label: 'Reset to defaults', value: 'reset' },
@@ -868,8 +923,9 @@ function LayerProperties({ layer }) {
     const move = (to) => { const next = [...effects]; const [m] = next.splice(i, 1); next.splice(to, 0, m); writeFx(next) }
     fxSettings = {
       params: def?.params ?? [],
-      values: { ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...e.params },
-      onChange: (k, v) => writeFx(effects.map((x) => (x.key === e.key ? { ...x, params: { ...x.params, [k]: v } } : x))),
+      values: { ...Object.fromEntries((def?.params ?? []).map((p) => [p.key, p.default])), ...shownNow(e.params, fxCtx) },
+      onChange: (k, v) => writeFx(effects.map((x) => (x.key === e.key ? { ...x, params: { ...x.params, [k]: edited(x.params?.[k], v) } } : x))),
+      dot: (p) => <KeyDiamond name={p.label} value={e.params?.[p.key]} now={e.params?.[p.key] ?? p.default} steps={stepsOf(p)} write={(v) => writeFx(effects.map((x) => (x.key === e.key ? { ...x, params: { ...x.params, [p.key]: v } } : x)))} />,
       types: [LAYER_EFFECTS.map((d) => ({ label: d.label, value: d.id, icon: FX_ICONS[d.id], check: d.id === e.id, highlighted: d.id === e.id, disabled: d.id !== e.id && !d.stack && effects.some((x) => x.id === d.id) }))],
       onType: (row) => { if (row.value !== e.id) writeFx(effects.map((x) => (x.key === e.key ? { ...makeEffect(row.value), key: x.key, enabled: x.enabled } : x))) },
       more: [[
@@ -890,8 +946,9 @@ function LayerProperties({ layer }) {
     const i = openFx.index, s = chain[i], def = s.def
     const bare = chain.map(({ def: _d, ...x }) => x)
     const view = { ...layer, ...s.params, id: layer.id }
-    const patchStage = (patch) => edit.patch({ filters: bare.map((x, j) => (j === i ? { ...x, params: { ...x.params, ...patch } } : x)) })
-    const presetKey = def ? presetParamOf(def.id) : null
+    const patchStage = (patch) => edit.patch({ filters: chainOf(bare.map((x, j) => (j === i ? { ...x, params: { ...x.params, ...patch } } : x))) })
+    /* an effect with styles has its Style as the first of its settings, not in the head */
+    const presetKey = def && !def.family ? presetParamOf(def.id) : null
     const presetParam = presetKey ? def.params.find((p) => p.key === presetKey) : null
     /* a move is offered only where moveFilter takes it: the tiers stay in render order (plan 77 W1) */
     const swapped = (j) => { const n = [...chain]; [n[i], n[j]] = [n[j], n[i]]; return inTierOrder(n, (x) => x.def?.kind) }
@@ -900,11 +957,13 @@ function LayerProperties({ layer }) {
     const tabParams = def ? visibleParams(def.params, view).filter((p) => (fxTab === 'anim' ? paramTab(p) === 'anim' : paramTab(p) !== 'anim' && p !== presetParam)) : []
     fxSettings = {
       params: tabParams,
-      /* a bound value shows the number it gives now; moving the slider sets a number, as Constant does (plan 77 W1) */
-      values: Object.fromEntries(Object.entries(s.params).map(([k, v]) => [k, isBinding(v) ? resolveValue(v, transport.getCtx(), view) : v])),
-      /* the bind dot on a range row, as Labs' Effect tab draws it (M shows the dots; a bound value always) */
-      dot: (p) => p.type === 'range' && p.animatable !== false && <BindDot param={p} layer={view} setProp={(k, v) => patchStage({ [k]: v })} />,
-      onChange: (k, v) => (k === 'cameraDrag' ? set(k, v) : patchStage({ [k]: v })),
+      /* a bound value shows the number it gives now; moving the slider sets a number, as Constant does (plan 77 W1), or on
+         a keyed one a key at the playhead */
+      values: Object.fromEntries(Object.entries(s.params).map(([k, v]) => [k, isBinding(v) ? resolveValue(v, fxCtx, view) : v])),
+      /* the bind dot on a range row, as Labs' Effect tab draws it (M shows the dots; a bound value always), and the diamond */
+      dot: (p) => (p.animatable === false ? null : p.type === 'range' ? <BindDot param={p} layer={view} setProp={(k, v) => patchStage({ [k]: v })} />
+        : <KeyDiamond name={p.label} value={s.params[p.key]} now={s.params[p.key] ?? p.default} steps={stepsOf(p)} write={(v) => patchStage({ [p.key]: v })} />),
+      onChange: (k, v) => (k === 'cameraDrag' ? set(k, v) : patchStage({ [k]: edited(s.params[k], v) })),
       head: def && <StageHead layer={layer} stage={s} presetParam={presetParam} onPreset={(v) => patchStage(presetPatchFor(def, v))} onCameraDrag={(v) => set('cameraDrag', v)} />,
       tabs: def ? FX_TABS : undefined,
       tab: fxTab,
@@ -915,8 +974,6 @@ function LayerProperties({ layer }) {
           {fxTab === 'anim' && def.sweeps && <div className="-mx-4 flex flex-col"><SweepStack sweeps={Array.isArray(s.params.sweeps) ? s.params.sweeps : []} onChange={(sweeps) => patchStage({ sweeps })} /></div>}
         </>
       ),
-      types: stageGroups(i).map((g) => ({ title: g.title, rows: g.items.map((it) => ({ ...it, check: it.value === s.id, highlighted: it.value === s.id })) })),
-      onType: (row) => { if (row.value !== s.id) replaceFilter(layer.id, i, row.value) },
       more: [[
         { label: 'Move up', value: 'up', disabled: !canUp },
         { label: 'Move down', value: 'down', disabled: !canDown },
@@ -951,12 +1008,12 @@ function LayerProperties({ layer }) {
       tab={tab}
       onTab={(t) => { close(); setTab(t) }}
     >
-      {!first && <ParametersBody layer={layer} tab={tab} edit={edit} />}
+      {!first && <ParametersBody layer={saved} tab={tab} edit={plain} />}
       {first && (<>
       {/* while a node is selected in node editing, the Vector section stands in for Position and Layout (plan 58 W4) */}
       {vectorSel && <VectorSection layer={layer} sel={vectorSel} edit={edit} />}
       {positioned && !vectorSel && (
-        <PositionSection
+        <PositionSection ends={keysOn ? { x: end('x', 'X position'), y: end('y', 'Y position'), rotation: end('rotation', 'Rotation', turnNow) } : undefined}
           x={layer.x} y={layer.y} rotation={turnNow}
           onX={(n) => set('x', n)} onY={(n) => set('y', n)}
           onRotation={(n) => { const next = ((Math.round(n) % 360) + 360) % 360; edit.patch({ rotation: next, ...rotateAboutAnchor(layer, next, anchorStore.value) }) }}
@@ -968,31 +1025,31 @@ function LayerProperties({ layer }) {
       )}
 
       {positioned && !vectorSel && (
-        <LayoutSection
-          w={layer.w} h={layer.h}
+        /* a path's points and a group's layers do not follow a keyed width, so theirs has none; nor has a size auto layout carries */
+        <LayoutSection ends={keysOn && !isPath && !layer.children && !sizingOf(layer, layers, edit) ? { w: end('w', 'Width'), h: end('h', 'Height') } : undefined}
+          w={layer.w ?? undefined} h={layer.h ?? undefined}
           /* plan 59 4.3, plan 95 1.7: a member of an auto layout frame carries its sizing in W and H */
           sizing={sizingOf(layer, layers, edit)}
           locked={!!aspect} onLock={layer.w == null ? undefined : () => set('aspectLocked', aspect ? null : layer.w / Math.max(1, layer.h))}
           onW={(n) => { const w = Math.max(8, Math.round(n)); boxPatch(aspect ? { w, h: Math.max(8, Math.round(w / aspect)) } : { w }) }}
           onH={(n) => { const h = Math.max(8, Math.round(n)); boxPatch(aspect ? { w: Math.max(8, Math.round(h * aspect)), h } : { h }) }}
-        />
+        >
+          {/* text: the resizing row is Layout's own, as Figma's (it stood in a section of its own with no title until
+              2026-12-31; that is in `_local/retired/220-size-field-and-resize-row/`) */}
+          {layer.type === 'text' && (
+            <FieldPair size="xs" span
+              first={<ButtonGroup variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
+                .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
+            />
+          )}
+        </LayoutSection>
       )}
       {/* plan 60 4.1: a group takes auto layout as a frame does */}
       {layer.type === 'group' && !vectorSel && <AutoLayoutSection frame={layer} edit={edit} />}
-      {/* text: the real Transform pane's resizing row (fixed keeps the box; the auto modes measure the text) */}
-      {positioned && layer.type === 'text' && (
-        <LabeledControlSection variant="editor">
-          <FieldPair size="xs"
-            first={<ButtonGroup variant="icons" className="w-full" options={[['fixed', 'resize-fixed', 'Fixed size'], ['auto-w', 'resize-auto-w', 'Auto width'], ['auto-h', 'resize-auto-h', 'Auto height']]
-              .map(([v, icon, label]) => ({ icon, ariaLabel: label, pressed: (layer.resizing ?? 'fixed') === v, onPress: () => set('resizing', v) }))}/>}
-            second={null}
-          />
-        </LabeledControlSection>
-      )}
 
       {layer.type === 'text' && <Typography layer={layer} edit={edit} />}
 
-      <AppearanceSection
+      <AppearanceSection ends={keysOn ? { opacity: end('opacity', 'Opacity', layer.opacity ?? 1), ...cornerEnds((key, name, now = r0) => end(key, name, now), radii, radii ? layer.radii : [r0, r0, r0, r0]) } : undefined}
         visible={layer.visible !== false} onVisible={() => toggleLayer(layer.id)}
         blendRef={blendRef} blendLit={open === 'blend'} onBlend={() => toggle('blend')}
         opacity={(layer.opacity ?? 1) * 100} onOpacity={(n) => set('opacity', n / 100)}
@@ -1007,29 +1064,29 @@ function LayerProperties({ layer }) {
           end={(
             <>
               {(layer.color != null || layer.fills?.length > 0) && !paintFill && <ColorStylesButton layers={[layer]} slot={topSlot(layer, 'fill')} value={valueAt(layer, topSlot(layer, 'fill'))} write={(_, patch) => edit.patch(patch)} />}
-              <span ref={fillPlusRef} className="inline-flex"><Act icon="plus" label="Add fill" lit={open === 'fill-surface-primary'} onClick={() => toggle('fill-surface-primary')} /></span>
+              <Act icon="plus" label="Add fill" onClick={addFill} />
             </>
           )}
         >
+          {/* plan 120, 2.2: the rows are picked by a press and dragged into order (one patch, one undo step); the rows above
+              the own fill are listed first, the own fill last, whatever its paint */}
+          <PaintStack kind="Fill" layer={layer} write={(patchOf) => edit.patch(patchOf(layer))}>
+          {STACKS.includes(layer.type) && <PaintRows kind="Fill" rows={layer.fills} palette={palette} onRows={(fills) => set('fills', fills)} layer={layer} />}
           {/* W22: photo is a fill. An image fill is the layer's fill (its solid is kept, not drawn, until the image goes):
               the row shows the picture, the eye hides it, the minus removes it. Plan 59 W3: so is every paint that is not
               solid; a press on the row opens the fill's picker (PopoverPaint) on its kind */}
           {paintFill && (
-            <div ref={fillRef}>
-            <FieldPair size="xs" span data-fill-row={paintKindOf(paintFill).toLowerCase()} trailing={(
+            <PaintRowFrame ref={fillRef} slot="fill">
+            <PaintField paint={layer.fill} palette={palette} box={layer} kind="Fill" lit={open === 'color-fill'} onOpen={() => toggle('color-fill')}
+              /* the paint's own opacity (plan 126 1.2); text wears its paint through its letters and has none */
+              opacity={layer.type === 'text' ? undefined : (layer.fill.opacity ?? 1) * 100} onOpacity={layer.type === 'text' ? undefined : (n) => set('fill', { ...layer.fill, opacity: n / 100 })} actions={(
               <>
                 <Act icon={layer.fill.hidden ? 'eye-off' : 'eye-on'} label={layer.fill.hidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fill', { ...layer.fill, hidden: !layer.fill.hidden })} />
                 <Act icon="minus" label="Remove fill" onClick={() => set('fill', null)} />
               </>
-            )} first={(
-              <RailFieldButton onClick={() => toggle('color-fill')} aria-label="Edit fill" aria-expanded={open === 'color-fill'} pressed={open === 'color-fill'}
-                icon={<span aria-hidden className="size-4 shrink-0 rounded-sm bg-cover bg-center" style={layer.fill.type === 'gradient' || (layer.fill.type === 'image' && layer.fill.src && layer.fill.srcType !== 'video') ? paintBackground({ ...layer.fill, mode: 'fill' }, palette, layer) : undefined} />}>
-                {paintRowLabel(layer.fill)}
-              </RailFieldButton>
             )} />
-            </div>
+            </PaintRowFrame>
           )}
-          {STACKS.includes(layer.type) && <PaintRows kind="Fill" rows={layer.fills} palette={palette} onRows={(fills) => set('fills', fills)} layer={layer} />}
           {/* W7: the own fill with a style shows the style */}
           {!paintFill && layer.color != null && layer.fillStyle && (
             <StyledSlot layer={layer} slot="fill" hidden={!!layer.fillHidden} write={edit.patch} actions={(
@@ -1040,8 +1097,8 @@ function LayerProperties({ layer }) {
             )} />
           )}
           {!paintFill && layer.color != null && !layer.fillStyle && (
-            <div ref={fillRef}>
-              <ColorInputRow variant="joined" picker={PopoverSolid}
+            <PaintRowFrame ref={fillRef} slot="fill">
+              <ColorInputRow variant="joined" columns={keysOn ? KEY_ROOM : undefined} picker={PopoverSolid}
                 label="Fill"
                 value={shown(layer.color, palette) ?? layer.color}
                 resolved={shown(layer.color, palette)}
@@ -1054,16 +1111,19 @@ function LayerProperties({ layer }) {
                   <>
                     <Act icon={layer.fillHidden ? 'eye-off' : 'eye-on'} label={layer.fillHidden ? 'Show fill' : 'Hide fill'} onClick={() => set('fillHidden', !layer.fillHidden)} />
                     <Act icon="minus" label="Remove fill" onClick={() => edit.patch(promoteFill(layer))} />
+                    {diamond('color', 'Fill')}
                   </>
                 )}
               />
-            </div>
+            </PaintRowFrame>
           )}
+          </PaintStack>
         </LabeledControlSection>
       )}
 
       {hasPaint && (
         <LabeledControlSection variant="editor" label="Stroke" end={<>{hasStroke && <ColorStylesButton layers={[layer]} slot={topSlot(layer, 'stroke')} value={valueAt(layer, topSlot(layer, 'stroke'))} write={(_, patch) => edit.patch(patch)} />}{(!hasStroke || STACKS.includes(layer.type)) && <Act icon="plus" label="Add stroke" onClick={() => edit.patch(hasStroke ? { strokes: [...(layer.strokes ?? []), NEW_STROKE] } : { stroke: layer.stroke ?? 'palette:dark', strokeWidth: 1 })} />}</>}>
+          <PaintStack kind="Stroke" layer={layer} write={(patchOf) => edit.patch(patchOf(layer))}>
           {hasStroke && STACKS.includes(layer.type) && <PaintRows kind="Stroke" rows={layer.strokes} palette={palette} onRows={(strokes) => set('strokes', strokes)} layer={layer} />}
           {hasStroke && layer.strokeStyle && (
             <StyledSlot layer={layer} slot="stroke" hidden={!!layer.strokeHidden} write={edit.patch} actions={(
@@ -1075,18 +1135,19 @@ function LayerProperties({ layer }) {
           )}
           {/* plan 60 W1.1: a stroke takes every paint the fill does; a paint that is not solid shows as its row */}
           {hasStroke && !layer.strokeStyle && layer.strokePaint?.type && (
-            <div ref={strokeRef}>
+            <PaintRowFrame ref={strokeRef} slot="stroke">
               <PaintField paint={layer.strokePaint} palette={palette} box={layer} kind="Stroke" lit={open === 'color-stroke'} onOpen={() => toggle('color-stroke')}
+                opacity={(layer.strokeOpacity ?? 1) * 100} onOpacity={(n) => set('strokeOpacity', n / 100)}
                 actions={(
                   <>
                     <Act icon={layer.strokeHidden ? 'eye-off' : 'eye-on'} label={layer.strokeHidden ? 'Show stroke' : 'Hide stroke'} onClick={() => set('strokeHidden', !layer.strokeHidden)} />
                     <Act icon="minus" label="Remove stroke" onClick={() => edit.patch(promoteStroke(layer))} />
                   </>
                 )} />
-            </div>
+            </PaintRowFrame>
           )}
           {hasStroke && !layer.strokeStyle && !layer.strokePaint?.type && (
-            <div ref={strokeRef}>
+            <PaintRowFrame ref={strokeRef} slot="stroke">
               <ColorInputRow variant="joined" picker={PopoverSolid}
                 label="Stroke"
                 value={shown(layer.stroke, palette) ?? layer.stroke}
@@ -1103,8 +1164,9 @@ function LayerProperties({ layer }) {
                   </>
                 )}
               />
-            </div>
+            </PaintRowFrame>
           )}
+          </PaintStack>
           {hasStroke && (
             /* W6.1: position on a rectangle and an ellipse, sides on a rectangle; other shapes draw their stroke one way */
             <StrokeLine lineRef={strokeSetRef} layer={layer} canAlign={canAlignStroke(layer) || layer.type === 'path'} canSides={canSideStroke(layer)} onPatch={edit.patch}
@@ -1118,7 +1180,7 @@ function LayerProperties({ layer }) {
 
       {/* the type's own panes (Image, Path, Group), then its Generate parameters (none for a shape or a path) */}
       <TypePanes layer={layer} edit={edit} onParams={() => { close(); if (tabs) setTab('style'); else reveal('params') }} />
-      {tabs ? <ParametersBody layer={layer} tab={tab} edit={edit} /> : <InlineParams layer={layer} edit={edit} />}
+      {tabs ? <ParametersBody layer={saved} tab={tab} edit={plain} /> : <InlineParams layer={saved} edit={plain} />}
 
       <LabeledControlSection variant="editor"
         label="Effects"
@@ -1130,11 +1192,11 @@ function LayerProperties({ layer }) {
               <div key={r.key} className="contents">
                 {fxHeading(r) !== (i ? fxHeading(fxRows[i - 1]) : null) && <DividerLabel>{fxHeading(r)}</DividerLabel>}
                 <RailEffectRow
-                  rowRef={openFx?.key === r.key ? fxRowRef : undefined}
+                  rowRef={(openFx ?? swapFx)?.key === r.key ? fxRowRef : undefined}
                   icon={r.icon}
                   label={r.label}
                   on={r.on}
-                  lit={open === `fx:${r.key}`}
+                  lit={(openFx ?? swapFx)?.key === r.key}
                   onOpen={() => openRow(r)}
                   onEye={() => fxEye(r)}
                   onRemove={() => { if (open === `fx:${r.key}`) close(); fxRemove(r) }}
@@ -1150,43 +1212,23 @@ function LayerProperties({ layer }) {
       </>)}
 
       <MenuBoolean anchor={boolRef} open={open === 'bool'} onClose={closeIf('bool')} value={boolLayer?.op ?? 'unite'} onChange={(op) => boolLayer && updateLayer(boolLayer.id, { op })} disabled={!boolLayer} />
-      <Menu aria-label="Add fill" anchor={fillPlusRef} open={open === 'fill-surface-primary'} onClose={closeIf('fill-surface-primary')}
-        groups={[[{ label: 'Solid', value: 'solid', icon: 'paint-solid' }, { label: 'Image', value: 'image', icon: 'image' }]]}
-        onSelect={(row) => { close(); if (row.value === 'image') pickImage(); else if (paintFill || layer.color == null) edit.patch({ fill: null, ...(layer.color == null ? { color: 'palette:primary' } : {}) }); else if (STACKS.includes(layer.type)) set('fills', [...(layer.fills ?? []), NEW_FILL]) }} />
       <MenuBlendMode anchor={blendRef} open={open === 'blend'} onClose={closeIf('blend')} modes={BLEND_MODES} value={layer.blend ?? 'normal'} onChange={(v) => set('blend', v)} />
       {/* a Tune row's menu (plan 72 3.1, 113 1.5): its settings open as a form in a new LYR file, the layer as it is */}
       <Menu aria-label="Tune" anchor={tuneMenuAt.current} open={open === 'tune-row'} onClose={closeIf('tune-row')}
         groups={[[{ label: 'Open as LYR file', value: 'tuner', icon: 'bezier' }]]}
         onSelect={() => { close(); openInTuner(layer, content.find((c) => c.key === tuneMenuRow.current)) }} />
-      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} groups={menuGroups} onSelect={(row) => {
-        if (row.value === 'tune') { close(); return openTune(layer, tuneRowOf(layer)) }
-        if (row.value === 'gen:form') { close(); return addForm(state, 'generate') }
-        if (row.value === 'line-swell') return setOpen('line-swell')
-        /* R4.2: Morph adds its row (on) and opens its card; the layer's own axisOn stays off, the row is the switch */
-        if (row.value === 'morph') {
-          if (hasMorph) return close()
-          const r = { ...makeContent('morph'), enabled: true }
-          edit.patch({ axisOn: false, content: [...content, r] }); setFxTab('effect'); setOpen(`fx:${r.key}`); reveal('Effects')
-          return
-        }
-        if (String(row.value).startsWith('stage:')) return onPick(row.value.slice(6))
-        if (String(row.value).startsWith('gen:')) {
-          const fam = row.value.slice(4)
-          if (fam === 'motion') { window.dispatchEvent(new CustomEvent('kol:open-motion-window')); return close() }
-          /* W22 / 23.0b: a family adds a Generate row to the layer and opens its window on that row */
-          const r = fam === 'repeat' ? addContent(layer.id, 'repeat', { sourceId: layer.id }) : addContent(layer.id, 'generate', paramsForFamily(fam))
-          if (r) editContent(fam === 'repeat' ? 'repeat' : 'generate', layer, r, 'rail')
-          return close()
-        }
-        if (String(row.value).startsWith('content:')) {
-          const r = addContent(layer.id, row.value.slice(8))
-          if (r) { setFxTab('generate'); setOpen(`fx:${r.key}`) }
-          return
-        }
-        /* a vector effect is added on, with its card open, as a stage is */
-        if (String(row.value).startsWith('vfx:')) { const k = row.value.slice(4); set(k, true); setFxTab('effect'); setOpen(`fx:vfx:${k}`); return }
-        writeFx([...effects, makeEffect(row.value)])
-      }} />
+      <MenuEffects anchor={fxPlusRef} open={open === 'effects-menu'} onClose={closeIf('effects-menu')} off={fxOff} onSelect={(row) => addFx(String(row.value))} />
+      {open?.startsWith('pick:') && <PickerEffects anchor={fxPlusAnchor} kind={open.slice(5)} groups={stageGroups(null)} off={fxOff} onPick={addFx} onClose={closeIf(open)} />}
+      {(swapFx?.kind === 'stage' || swapFx?.kind === 'vector') && (
+        <PickerEffects anchor={fxRowAnchor} kind={swapFx.kind === 'stage' ? 'shader' : 'vector'} groups={stageGroups(swapFx.index)} off={swapFx.kind === 'vector' ? fxOff.filter((v) => v !== `vfx:${swapFx.toggle}`) : undefined}
+          value={swapFx.kind === 'stage' ? `stage:${leadOf(swapFx.id)}` : `vfx:${swapFx.toggle}`} onPick={swapTo} onClose={closeIf(open)} />
+      )}
+      {swapFx?.type === 'lineSwell' && (
+        <WindowLineSwell anchor={fxRowAnchor} onClose={closeIf(open)} onPick={(t) => {
+          writeContent(content.map((c) => (c.key === swapFx.key ? { ...c, params: { ...c.params, form: t.form, values: valuesOn(layer, t.form, t.values) } } : c)))
+          setOpen(`fx:${swapFx.key}`)
+        }} />
+      )}
       {open === 'line-swell' && (
         <WindowLineSwell anchor={fxPlusAnchor} onClose={close} onPick={(t) => {
           const r = makeContent('lineSwell', { form: t.form, values: valuesOn(layer, t.form, t.values) })
@@ -1201,6 +1243,7 @@ function LayerProperties({ layer }) {
           onClose={closeIf(`fx:${openFx.key}`)}
           name={openFx.label}
           icon={openFx.icon ?? 'sliders-rows'}
+          onName={onName}
           {...fxSettings}
         />
       )}
@@ -1214,6 +1257,7 @@ function LayerProperties({ layer }) {
           params={shapeParams.map(({ when: _w, ...p }) => p)}
           values={Object.fromEntries(shapeParams.map((p) => [p.key, layer[p.key] ?? p.default]))}
           onChange={(k, v) => set(k, v)}
+          dot={(p) => diamond(p.key, p.label, layer[p.key] ?? p.default, stepsOf(p))}
         />
       )}
       {/* plan 59 W3: the fill's picker builds every kind of its paint row; plan 60 W1.1: so does the stroke's */}

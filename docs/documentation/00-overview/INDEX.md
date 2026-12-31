@@ -2,7 +2,7 @@
 title: Overview
 type: index
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: What kol-fxr is today, its 12 screens and their addresses, the stack, how it ships, where things are in the repo, and the map of this vault.
 tags:
@@ -26,6 +26,7 @@ sources:
 related:
   - "[[01-repo-map|repo map]]"
   - "[[02-names-and-icons|names and icons]]"
+  - "[[03-ui-fxr-still-draws|UI fxr still draws]]"
   - "[[../01-frame/INDEX|frame]]"
   - "[[../02-home-and-library/INDEX|home and library]]"
   - "[[../03-files-and-accounts/INDEX|files and accounts]]"
@@ -83,7 +84,7 @@ The subject is these documentation pages, 21 sections in the order the app is me
 
 | # | Section | What it holds | Docs |
 |---|---|---|---|
-| 00 | This page, [[01-repo-map\|the repo map]] and [[02-names-and-icons\|names and icons]] | What fxr is, where its code is, and each feature's name, icon and words | 3 |
+| 00 | This page, [[01-repo-map\|the repo map]], [[02-names-and-icons\|names and icons]] and [[03-ui-fxr-still-draws\|UI fxr still draws]] | What fxr is, where its code is, each feature's name, icon and words, and the parts not yet from KOL | 4 |
 | 01 | [[../01-frame/INDEX\|Frame]] | What every screen shares | 8 |
 | 02 | [[../02-home-and-library/INDEX\|Home and Library]] | Your files, and the shipped examples | 5 |
 | 03 | [[../03-files-and-accounts/INDEX\|Files and accounts]] | A file, saving, versions, the account, every storage key | 7 |
@@ -101,7 +102,7 @@ The subject is these documentation pages, 21 sections in the order the app is me
 | 15 | [[../15-tuner/INDEX\|Generate and Tune]] | System, rules from criteria, Tune, the Tune effect, LYR files | 11 |
 | 16 | [[../16-construction/INDEX\|Construction]] | The six marks | 1 |
 | 17 | [[../17-phone/INDEX\|Phone]] | The phone's screens | 4 |
-| 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07, kept as written | 4 |
+| 18 | [[../18-research/INDEX\|Research]] | Three records from 2026-07 and the 22 generative motion notes, kept as written | 27 |
 | 19 | [[../19-decks/INDEX\|Decks]] | Slides as a file kind | 2 |
 | 20 | [[../20-navigation/INDEX\|Navigation]] | The app walked as a user on a phone | 5 |
 

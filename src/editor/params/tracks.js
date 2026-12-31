@@ -20,7 +20,7 @@ export function sampleTrack(keys, t) {
   let i = 0
   while (i < keys.length - 1 && keys[i + 1].t <= t) i++
   const a = keys[i], b = keys[i + 1]
-  if (typeof a.v !== 'number' || typeof b.v !== 'number') return a.v
+  if (typeof a.v !== 'number' || typeof b.v !== 'number' || a.easing === 'hold') return a.v
   const span = b.t - a.t || 1
   return a.v + (b.v - a.v) * ((t - a.t) / span)
 }

@@ -1,5 +1,6 @@
 import { lerp } from '../lib/util.js'
 import { keysFor } from './buildMorph.js'
+import { drawPaintedLoop, loopPainted } from '../../loops/lib/paintedLoop.js'
 
 /**
  * shape — a morph's Shape mode (plan 10 § 4): point to point between the OUTLINES two steps draw,
@@ -208,7 +209,8 @@ function chunk(subs, m) {
   return out
 }
 /* two subpaths k of the way: shared geometry; a fill meeting a stroke crossfades on it */
-function blendPair(x, y, k, N0, memo) {
+/* `side` ('a' or 'b'): the shared geometry in that step's colours alone, for a step with a gradient (drawShapeMorph) */
+function blendPair(x, y, k, N0, memo, side) {
   /* a typed or slid count floors at 3 — fewer points cannot hold an outline */
   const N = N0 ? Math.max(3, Math.round(N0)) : Math.max(64, Math.min(512, Math.max(x.pts.length, y.pts.length)))
   const closed = x.closed && y.closed
@@ -216,26 +218,27 @@ function blendPair(x, y, k, N0, memo) {
   const py = align(px, prep({ ...y, closed }, N), closed, memo)
   const pts = px.map((q, i) => [lerp(q[0], py[i][0], k), lerp(q[1], py[i][1], k)])
   const lineWidth = lerp(x.lineWidth, y.lineWidth, k)
+  if (side) { const z = side === 'a' ? x : y; return [{ pts, closed: z.closed, op: z.op, rule: z.rule, style: z.style, alpha: z.alpha, lineWidth }] }
   if (x.op === y.op) return [{ pts, closed: k < 0.5 ? x.closed : y.closed, op: x.op, rule: (k < 0.5 ? x : y).rule, style: mixStyle(x.style, y.style, k), alpha: lerp(x.alpha, y.alpha, k), lineWidth }]
   return [
     { pts, closed: x.closed, op: x.op, rule: x.rule, style: x.style, alpha: x.alpha * (1 - k), lineWidth },
     { pts, closed: y.closed, op: y.op, rule: y.rule, style: y.style, alpha: y.alpha * k, lineWidth },
   ]
 }
-function pairAll(a, b, k, N, memos) {
+function pairAll(a, b, k, N, memos, side) {
   const out = []
   if (!a.length || !b.length) { for (const x of a) out.push(collapse(x, k)); for (const y of b) out.push(collapse(y, 1 - k)); return out }
   const m = Math.min(a.length, b.length)
   const ca = chunk(a, m), cb = chunk(b, m)
-  for (let i = 0; i < m; i++) out.push(...blendPair(ca[i], cb[i], k, N, memos && (memos[i] ??= {})))
+  for (let i = 0; i < m; i++) out.push(...blendPair(ca[i], cb[i], k, N, memos && (memos[i] ??= {}), side))
   return out
 }
 
 /** The subpaths k of the way from outline A to outline B (`frame` = w·h, to tell a background).
  * `resolution` is the points per pair (plan 14 § 3); 0 / undefined = auto (64–512 by the outline). */
-export function morphOutlines(A, B, k, frame = Infinity, resolution = 0, memo) {
+export function morphOutlines(A, B, k, frame = Infinity, resolution = 0, memo, side) {
   const bgA = A.filter((x) => isBg(x, frame)), bgB = B.filter((x) => isBg(x, frame))
-  return [...pairAll(bgA, bgB, k, resolution, memo && (memo.bg ??= [])), ...pairAll(A.filter((x) => !isBg(x, frame)), B.filter((x) => !isBg(x, frame)), k, resolution, memo && (memo.fg ??= []))]
+  return [...pairAll(bgA, bgB, k, resolution, memo && (memo.bg ??= []), side), ...pairAll(A.filter((x) => !isBg(x, frame)), B.filter((x) => !isBg(x, frame)), k, resolution, memo && (memo.fg ??= []), side)]
 }
 
 export function paint(ctx, subs, mul = 1) {
@@ -276,6 +279,33 @@ export function morphKeys(n, cycle, curve) {
   return cycle === 'loop' ? keysFor([...idx, n], 'once', curve) : keysFor(idx, cycle, curve)
 }
 
+/* A morph whose steps hold gradients (plan 121): the shape between the two is drawn once in each step's own colours and
+   gradients, and the second comes in over the first by k. */
+function drawPaintedMorph(ctx, u, w, h, p, lookup, i, j, k) {
+  const steps = p.morph.steps, one = steps[i], two = steps[j]
+  const half = (c, side) => {
+    const own = side === 'a' ? one : two, def = lookup(own.loopId), near = side === 'a' ? k : 1 - k
+    const frame = (g, q) => {
+      const mine = outlineOf(def, u, w, h, q)
+      if (!(k > 0) || steps.length === 1) { paint(g, mine); return }
+      const far = side === 'a' ? two : one, other = outlineOf(lookup(far.loopId), u, w, h, far.params)
+      const at = near < EDGE ? 1 - smooth(near / EDGE) : 0
+      paint(g, morphOutlines(side === 'a' ? mine : other, side === 'a' ? other : mine, k, w * h, p.morph.resolution || 0, undefined, side), 1 - at)
+      paint(g, mine, at)
+    }
+    if (!drawPaintedLoop(c, def, w, h, own.params, frame)) frame(c, own.params)
+  }
+  half(ctx, 'a')
+  if (!(k > 0) || steps.length === 1) return
+  const f = fadeCtx(ctx)
+  half(f, 'b')
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.globalAlpha = k
+  ctx.drawImage(f.canvas, 0, 0)
+  ctx.restore()
+}
+
 /** Draw the morph layer `p` (resolved: `morphT` is a number) at `u`. `lookup` is `loopById`. */
 export function drawShapeMorph(ctx, u, w, h, p, lookup) {
   const steps = p.morph?.steps ?? []
@@ -284,6 +314,7 @@ export function drawShapeMorph(ctx, u, w, h, p, lookup) {
   const s = Number.isFinite(p.morphT) ? p.morphT : 0
   const fl = Math.floor(s)
   const i = ((fl % n) + n) % n, j = (i + 1) % n, k = s - fl
+  if (steps.some((q) => loopPainted(lookup(q.loopId), q.params))) { drawPaintedMorph(ctx, u, w, h, p, lookup, i, j, k); return }
   const A = outlineOf(lookup(steps[i].loopId), u, w, h, steps[i].params)
   if (!(k > 0) || n === 1) { paint(ctx, A); return }
   const B = outlineOf(lookup(steps[j].loopId), u, w, h, steps[j].params)
@@ -330,10 +361,12 @@ export function drawCrossfade(ctx, u, w, h, p, lookup) {
   const fl = Math.floor(s)
   const i = ((fl % n) + n) % n, j = (i + 1) % n, k = s - fl
   const a = lookup(steps[i].loopId), b = lookup(steps[j].loopId)
-  if (canCrossfade(a)) { ctx.save(); a.draw(ctx, u, w, h, steps[i].params); ctx.restore() }
+  /* each step with its own gradients (plan 121 1.3) */
+  const step = (c, def, q) => { const frame = (g, r) => { g.save(); def.draw(g, u, w, h, r); g.restore() }; if (!drawPaintedLoop(c, def, w, h, q, frame)) frame(c, q) }
+  if (canCrossfade(a)) step(ctx, a, steps[i].params)
   if (!(k > 0) || n === 1 || !canCrossfade(b)) return
   const f = fadeCtx(ctx)
-  f.save(); b.draw(f, u, w, h, steps[j].params); f.restore()
+  step(f, b, steps[j].params)
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = k

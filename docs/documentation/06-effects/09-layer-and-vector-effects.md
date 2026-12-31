@@ -2,7 +2,7 @@
 title: Layer Effects and Vector effects
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: The two effect systems that are not the filter chain: the ten Layer Effects (one SVG filter of styling effects) and the seven Vector effects (geometry changes to an outline), with their parameters, where they are added and how they render and export.
 tags:
@@ -40,7 +40,7 @@ A layer carries three effect systems that do not share a list. The shader effect
 | Instances | Five of the ten can be added more than once | One each |
 | Cap | none | none |
 | Drawn by | One SVG filter on the layer | The outline itself, re-derived at render and export |
-| Added from | The Effects menu, Layer effects; or Layer, Layer Effects… | The Effects menu, Vector effects |
+| Added from | The Effects menu; or Layer, Layer Effects… | The Effects menu, Vector |
 
 ## Layer Effects (10)
 
@@ -124,6 +124,6 @@ On the rail a vector effect is a row without an icon. Adding one turns it on and
 | `src/editor/compose/vectorEffects.js` | `VECTOR_FX_SCHEMA`, `applyVectorFx` |
 | `src/editor/compose/distressModes.js` | The eight distress modes |
 | `src/editor/shell/windows/WindowLayerEffects.jsx` | The Layer Effects window |
-| `src/editor/ui/MenuEffects.jsx` | `VECTOR_EFFECTS` (the seven rows), the menu |
+| `src/editor/ui/MenuEffects.jsx` | `VECTOR_EFFECTS` (the seven), the menu |
 | `src/editor/shell/Properties.jsx` | The rows and the cards for both |
 | `src/editor/compose/build.js` | Writes the filter into the export (`effectsFilter`) |

@@ -3,6 +3,7 @@ import {
 } from '@kolkrabbi/kol-component'
 import * as engine from './engine.js'
 import { categoryOf, paramTab, resolvedChain } from './engine.js'
+import { leadOf } from '../../filters/families'
 import { InputList, ModulateList, ParamList } from './Params.jsx'
 import { SweepStack } from './Parts.jsx'
 import { pickMedia } from '../shell/windows/WindowMediaPicker.jsx'
@@ -28,8 +29,10 @@ export function StackCards(props) {
   return <KolStackCards ParamList={ParamList} paramTab={paramTab} {...props} />
 }
 
+/* the list holds an effect once, so a stage in any of its styles shows as that effect (filters/families.js) */
+const CHIPS_ENGINE = { ...engine, resolvedChain: (layer) => resolvedChain(layer).map((s) => ({ ...s, id: leadOf(s.id) })) }
 export function EffectChips(props) {
-  return <KolEffectChips engine={engine} {...props} />
+  return <KolEffectChips engine={CHIPS_ENGINE} {...props} />
 }
 
 /* a picture from the app, the media bucket (From library) or an upload (plan 115 4.2, his P10); Camera stays */

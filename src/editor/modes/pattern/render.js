@@ -89,6 +89,63 @@ function transformAttr({ rotate, scaleX, scaleY }, cx, cy) {
   return ` transform="${parts.join(' ')}"`
 }
 
+/* THE PATTERN GRID (the user's pictures 82 to 84): what a pattern layer's own settings add to its tile. Null while none
+   of them does anything, and the tile is then drawn as it always was. */
+export function gridOf(layer, strokeOf) {
+  const sw = Number(layer.shapeStrokeWidth) || 0
+  const grid = {
+    layout: layer.gridLayout === 'brick' || layer.gridLayout === 'hex' ? layer.gridLayout : 'grid',
+    size: Math.max(0.01, (layer.shapeSize ?? 100) / 100), clip: !!layer.clipToCell && (layer.shapeSize ?? 100) > 100,
+    soft: Math.max(0, Number(layer.softness) || 0), x: (Number(layer.offsetX) || 0) / 100, y: (Number(layer.offsetY) || 0) / 100,
+    stroke: sw > 0 ? strokeOf(layer.shapeStroke ?? '#888888') : null, strokeWidth: sw,
+  }
+  return grid.layout !== 'grid' || grid.size !== 1 || grid.soft || grid.x || grid.y || grid.stroke ? grid : null
+}
+/* Hex sets its rows closer, so that a mark stands as far from the row over it as from its neighbour */
+const HEX = Math.sqrt(3) / 2
+/* the tile's height: as wide as it is tall, but for Hex's closer rows, and two tiles of an odd count of rows where every
+   other row is shifted, so the shift goes on across the seam */
+export const patternTileHeight = (size, rows, grid) => (!grid || grid.layout === 'grid' ? size
+  : size * (grid.layout === 'hex' ? HEX : 1) * (Math.max(1, Math.floor(rows ?? 4)) % 2 ? 2 : 1))
+
+/* the marks of a tile with grid settings: each cell once, and again over every seam it reaches across */
+function gridMarks({ grid, viewBox, cols: c, rows: r, gap, pad, size, cellW, cellH, stretch, rules, compiled }) {
+  const squash = grid.layout === 'hex' ? HEX : 1
+  const high = patternTileHeight(size, r, grid), lap = size * squash, all = r * Math.round(high / lap)
+  const w = cellW * grid.size, h = cellH * grid.size, cellHigh = cellH * squash
+  /* how far a mark's ink reaches from its middle: the corner, for a rule may turn it */
+  const ink = grid.clip ? Math.hypot(cellW, cellHigh) / 2 : Math.hypot(w, h) / 2 + grid.strokeWidth
+  const reach = ink + grid.soft * 3
+  const out = []
+  for (let row = 0; row < all; row++) {
+    for (let col = 0; col < c; col++) {
+      const at = row % r
+      const cell = composeCell(rules, compiled, { row: at, col, cols: c, rows: r, i: at * c + col })
+      if (cell.hidden) continue
+      const shift = grid.layout !== 'grid' && row % 2 ? 0.5 : 0
+      const x0 = pad + (col + shift + grid.x) * (cellW + gap) + cellW / 2
+      const y0 = Math.floor(row / r) * lap + (pad + (at + grid.y) * (cellH + gap) + cellH / 2) * squash
+      const op = cell.opacity !== 1 ? ` opacity="${cell.opacity.toFixed(3)}"` : ''
+      for (let i = Math.ceil((-reach - x0) / size); i <= Math.floor((size + reach - x0) / size); i++) {
+        for (let j = Math.ceil((-reach - y0) / high); j <= Math.floor((high + reach - y0) / high); j++) {
+          const cx = x0 + i * size, cy = y0 + j * high
+          if (grid.clip) {
+            out.push(`<g transform="translate(${cx.toFixed(2)} ${cy.toFixed(2)})" clip-path="url(#cell)"${op}><use href="#shape" x="${(-w / 2).toFixed(2)}" y="${(-h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"${transformAttr(cell, 0, 0)}/></g>`)
+          } else out.push(`<use href="#shape" x="${(cx - w / 2).toFixed(2)}" y="${(cy - h / 2).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"${transformAttr(cell, cx, cy)}${op}/>`)
+        }
+      }
+    }
+  }
+  /* the stroke's width is in the tile's pixels; the shape is drawn in its own units */
+  const [, , vw = 24, vh = 24] = viewBox.trim().split(/[\s,]+/).map(Number)
+  const unit = (stretch ? Math.max : Math.min)(w / vw, h / vh) || 1
+  const defs = [
+    grid.clip ? `<clipPath id="cell"><rect x="${(-cellW / 2).toFixed(2)}" y="${(-cellHigh / 2).toFixed(2)}" width="${cellW.toFixed(2)}" height="${cellHigh.toFixed(2)}"/></clipPath>` : '',
+    grid.soft ? `<filter id="soft" filterUnits="userSpaceOnUse" x="${-reach}" y="${-reach}" width="${size + 2 * reach}" height="${high + 2 * reach}"><feGaussianBlur stdDeviation="${grid.soft}"/></filter>` : '',
+  ].join('')
+  return { high, defs, strokeWidth: grid.strokeWidth / unit, body: grid.soft ? `<g filter="url(#soft)">\n${out.join('\n')}\n</g>` : out.join('\n') }
+}
+
 export function buildPatternSvg({
   shapeSvg,
   cols        = 4,
@@ -103,6 +160,7 @@ export function buildPatternSvg({
   stroke      = null,
   strokeWidth = 0,
   size        = 256,
+  grid        = null,
 }) {
   const { viewBox, body } = parseShape(shapeSvg)
   const c   = Math.max(1, Math.floor(cols))
@@ -117,6 +175,20 @@ export function buildPatternSvg({
   const par    = stretch ? 'none' : 'xMidYMid meet'
 
   const compiled = rules.map((rule) => rule.selectKind === 'expression' ? compileExpression(rule.expression) : null)
+
+  if (grid) {
+    const m = gridMarks({ grid, viewBox, cols: c, rows: r, gap: gPx, pad, size, cellW, cellH, stretch, rules, compiled })
+    const ink = grid.stroke ?? (strokeWidth > 0 ? stroke : null)
+    const style = [color && `color: ${color}`, ink && `stroke: ${ink}; stroke-width: ${grid.stroke ? m.strokeWidth : strokeWidth}; paint-order: stroke fill`].filter(Boolean).join('; ')
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${m.high}" viewBox="0 0 ${size} ${m.high}"${style ? ` style="${style}"` : ''}>
+${bg ? `<rect width="${size}" height="${m.high}" fill="${bg}" stroke="none"/>\n` : ''}<defs>
+${m.defs}<symbol id="shape" viewBox="${viewBox}" preserveAspectRatio="${par}"${grid.stroke ? ' overflow="visible"' : ''}>
+${body}
+</symbol>
+</defs>
+${m.body}
+</svg>`
+  }
 
   const uses = []
   for (let row = 0; row < r; row++) {

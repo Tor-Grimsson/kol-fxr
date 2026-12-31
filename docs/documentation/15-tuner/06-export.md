@@ -2,7 +2,7 @@
 title: Export
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-31
 verified: 2026-12-21
 description: "How a form is exported now: an LYR file's frame window, Export animation… for Generate's move, and the old export frame's sizes."
 tags:
@@ -45,7 +45,7 @@ Purpose: how a form leaves the app now that the Tuner screen and its own export 
 | Colours | The form layer's fill and the frame's fill, set as for any layer. A converted tune file takes the old export frame's foreground and surface |
 | Use in a new design | Not a separate step: the form is already a layer of an Editor file |
 
-An LYR export equals the old screen's export of the same settings, to the pixel. A form layer at amount 100 paints the generator's own path, the one the screen drew, not the united outline of its rings ([[07-the-tune-effect|the Tune effect]]). This holds for New from Generate, the 24 examples and converted files. A vector effect on the layer, or a row saved before the path was kept, paints the rings instead.
+An LYR export equals the old screen's export of the same settings, to the pixel. A form layer at amount 100 paints the generator's own path, the one the screen drew, not the united outline of its rings ([[07-the-tune-effect|the Tune effect]]). This holds for a form made with Form in a file at the export's size, the 24 examples and converted files. A vector effect on the layer, or a row saved before the path was kept, paints the rings instead.
 
 ## The frame window
 
@@ -77,7 +77,7 @@ The length is Move's Seconds, and a loop's last frame runs on into its first. A 
 
 ## The old export frame
 
-The Tuner's own export window offered 9 ratios (the short side 1080: 1:1, 4:5, 3:5, 9:16, 2:3, 5:4, 3:2, 5:3, 16:9) with a fit of 0.7 and the colours #1e1e1e on #fafafa. Its sizes and colours are kept as the defaults of the conversion of an old tune file ([[08-files|files]]). `src/tune/WindowExportFrame.jsx`, fxr's wrapper of it, is no longer mounted; KOL's component is what an LYR file uses.
+The Tuner's own export window offered 9 ratios (the short side 1080: 1:1, 4:5, 3:5, 9:16, 2:3, 5:4, 3:2, 5:3, 16:9) with a fit of 0.7 and the colours #1e1e1e on #fafafa. Its sizes and colours are kept as the defaults of the conversion of an old tune file ([[08-files|files]]). fxr's wrapper of it is retired; KOL's component is what an LYR file uses.
 
 ## Build notes
 

@@ -1,5 +1,5 @@
 import { Transport } from '@kolkrabbi/kol-shell'
-import { Button, ButtonSplit, EditorShell, Menu, TimelineDock, ToolSplit } from '@kolkrabbi/kol-component'
+import { Button, ButtonSplit, ChassisEditor, Menu, TimelineDock, ToolSplit } from '@kolkrabbi/kol-component'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hostClient, hostStore } from '../host.js'
 import { sampleMediaClient } from '../app/sampleMedia.js'
@@ -32,7 +32,7 @@ import LayersList, { collapseAllLayers } from '../shell/layers/LayersList.jsx'
 import { iconFor, useLayerRows } from '../ui/layerRows.js'
 import LayerMenuHost, { pointAnchor } from '../shell/layers/LayerMenu.jsx'
 import { TuneLeft, TuneRail, TuneStage } from '../shell/tune/TuneMode.jsx'
-import { FormIntent } from '../shell/tune/forms.js'
+import { KeptFormHost } from '../shell/tune/forms.js'
 import { useTune } from '../shell/tune/store.js'
 import PlayHost from '../play/play.jsx'
 
@@ -156,7 +156,7 @@ function useRulersPref() {
   }, [showRulers]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/* Rename…, the Files window's own prompt ("Rename file:", Rename: FilesDialog's modal.prompt) on the open file, in the
+/* Rename…, the Files window's own prompt ("Rename file:", Rename) on the open file, in the
    one ModalPrompt (round 3, 3.1): the library's rename and the name the editor shows. `to` is the same for a name typed in
    place (review 2026-12-29 P47); a document never saved has no file, so it only takes the name its first Save writes */
 function useRename() {
@@ -199,7 +199,7 @@ function Screen() {
   const viewRows = [
     [
       { label: 'Minimize left navigation bar', check: !chrome.switcher, shortcut: keyOf('kolbox-switcher'), run: toggleSwitcher },
-      { label: 'Dock / undock', check: chrome.ui === 'undocked', shortcut: keyOf('minimize-ui'), run: toggleMinimize },
+      { label: chrome.ui === 'undocked' ? 'Dock' : 'Undock', shortcut: keyOf('minimize-ui'), run: toggleMinimize },
       { label: 'Show / hide UI', check: chrome.ui !== 'hidden', shortcut: keyOf('show-hide-ui'), run: toggleHidden },
     ],
     [{ label: 'Panels', submenu: [[
@@ -223,7 +223,7 @@ function Screen() {
      shell, and kolbox's overlays portal to <body>, so the mark sits on <body> while this screen is up */
   /* THE KEYS BOUND IN PARTS KOLBOX DOES NOT MOUNT (round 4, W5): the engine asks `currentView()` which chrome is on
      screen and reads it from the path; kolbox's path is `/`, so it answered none and every view-gated key stood down
-     (⌘S, ⇧⌘S in the package's FilesDialogHost; the shortcuts sheet's editor rows). The editor says it is on screen, as
+     (the shortcuts sheet's editor rows). The editor says it is on screen, as
      the real Labs and randomiser chromes do (setMountedView), and stands down when it leaves. */
   useEffect(() => { setMountedView('editor'); return () => setMountedView(null) }, [])
   useEffect(() => {
@@ -325,7 +325,7 @@ function Screen() {
         <span ref={fileRef} className="-ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
           <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={fileOpen} aria-expanded={fileOpen}
             onMenu={() => setFileOpen((o) => !o)} onRename={rename.to} renameValue={currentPresetName || 'Untitled'}
-            className={`min-w-0 ${fileOpen ? 'is-open' : ''}`} />
+            className="min-w-0" />
         </span>
         </span>
       )}
@@ -339,7 +339,7 @@ function Screen() {
   )
 
   return (
-    <EditorShell docked rulers={showRulers}
+    <ChassisEditor docked rulers={showRulers}
       left={(
         <>
         {/* the layer menu on a row and on the canvas (round 4, W1); mounted with the rail so a collapsed rail keeps it */}
@@ -391,9 +391,9 @@ function Screen() {
       <MenuFile anchor={fileRef} open={fileOpen} onClose={() => setFileOpen(false)} groups={fileRows} />
       <Windows open={win} onClose={() => setWin(null)} />
       <AutosaveHost />
-      <FormIntent />
+      <KeptFormHost />
       <ModalSearchHost mode="editor" menus={shellMenus} />
-    </EditorShell>
+    </ChassisEditor>
   )
 }
 

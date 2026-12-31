@@ -2,7 +2,7 @@
 title: LYR files
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-21
 description: "LYR, a file kind with a set size that opens locked on its one frame: how it is made, the locked view and the infinite view, Document size, and the form layers Generate and Tune put in it."
 tags:
@@ -14,7 +14,6 @@ aliases:
   - document-size
 sources:
   - src/lyr/lyr.js
-  - src/lyr/newForm.js
   - src/lyr/formLayer.js
   - src/lyr/LyrExport.jsx
   - src/lyr/fromTune.js
@@ -50,7 +49,7 @@ Purpose: a file kind for work on one sheet of a set size, with layers, as in Pho
 | Frame tool | On | Off (the key makes no frame, and the tool is put back to Select) |
 | Home place | Designs | LYR |
 
-The file stores `lyr: { w, h }` beside the usual frame and layer models. The frame's fill is white, or #fafafa in the files New from Generate and New from Tune make, and it sits at 0, 0. Its size is 1080 square for those two.
+The file stores `lyr: { w, h }` beside the usual frame and layer models. The frame's fill is white, or #fafafa in a file made from a form (Open as LYR file, an example, a converted tune file), and it sits at 0, 0. Its size is 1080 square for those.
 
 ## Making one
 
@@ -58,7 +57,7 @@ The file stores `lyr: { w, h }` beside the usual frame and layer models. The fra
 |---|---|---|
 | Home, Create | New LYR | Makes the file at the newest LYR file's size (1080 by 1080 the first time), named "Untitled N", and opens it; it asks nothing |
 | Home, the New window | LYR, a size | Makes the file at the picked size, white or transparent ([[../02-home-and-library/03-create-and-open-file#The New window\|the New window]]) |
-| Home, Create; Labs, File; main menu, Screens | New from Generate, New from Tune | Makes an LYR file at 1080 square with one form layer and opens the tool on it ([[../15-tuner/01-the-screen|where the tools open]]) |
+| The Editor, a Tune row's menu | Open as LYR file | Makes an LYR file at 1080 square with that form as its one layer ([[../15-tuner/07-the-tune-effect#Open as LYR file\|the Tune effect]]) |
 | One of the Library's 24 Generate examples | Opening it | Makes a new LYR file ([[../15-tuner/08-files|files]]). Tune files in the library are converted when it loads |
 
 Document size… takes the size typed as pixels (`1080 x 1080`, `1920×1080`) or a name: 1080 square, 1920 × 1080, 1080 × 1920, A4 (2480 by 3508), A3 (3508 by 4961). The largest side is 16384.

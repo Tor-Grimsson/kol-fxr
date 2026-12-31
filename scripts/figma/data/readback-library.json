@@ -1,0 +1,2218 @@
+[
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "wave",
+   "solid": "false"
+  },
+  "icon": "wave",
+  "box": [
+   15,
+   15,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "file",
+   "solid": "false"
+  },
+  "icon": "file",
+  "box": [
+   15,
+   67,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "home",
+   "solid": "false"
+  },
+  "icon": "home",
+  "box": [
+   15,
+   107,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "settings-sliders",
+   "solid": "false"
+  },
+  "icon": "settings-sliders",
+  "box": [
+   15,
+   867,
+   18,
+   18
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Breadcrumb",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "showCrumb2": "false",
+   "crumb 1": "Home",
+   "crumb 3": "Prints",
+   "max": "false",
+   "page": "Library",
+   "crumb 2": "Shop",
+   "size": "lg",
+   "chevron": "false"
+  },
+  "icon": null,
+  "box": [
+   81,
+   13.5,
+   1311,
+   22
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "SectionText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "meta": "12 items",
+   "lede": "true",
+   "eyebrow": "false",
+   "actions": "slot",
+   "eyebrowText": "Library",
+   "showActions": "true",
+   "body": "Everything the app ships with, by chrome.",
+   "headline": "Library",
+   "variant": "default",
+   "headlineSize": "heading-02",
+   "center": "false",
+   "pageHeader": "true",
+   "inline": "false"
+  },
+  "icon": null,
+  "box": [
+   49,
+   61,
+   1391,
+   64
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "folder",
+   "solid": "false"
+  },
+  "icon": "folder",
+  "box": [
+   81,
+   73,
+   40,
+   40
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "TabsRow",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "tabs": "slot",
+   "variant": "track"
+  },
+  "icon": null,
+  "box": [
+   864,
+   81,
+   544,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "filter",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   155.7,
+   137,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "filter",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "filter",
+  "box": [
+   159.7,
+   141,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "search",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   187.7,
+   137,
+   24,
+   24
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "search",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "search",
+  "box": [
+   191.7,
+   141,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ToggleGroup",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "options": "slot",
+   "joined": "false",
+   "vertical": "false"
+  },
+  "icon": null,
+  "box": [
+   1359,
+   137,
+   49,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "grid",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1359,
+   137,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "grid",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "grid",
+  "box": [
+   1363,
+   141,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "list-bullet",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1384,
+   137,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#353535",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "list-bullet",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "list-bullet",
+  "box": [
+   1388,
+   141,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Circle morph",
+   "cover": "slot",
+   "meta": "2026-10-19   564 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   83,
+   195,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   104,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   320.8,
+   212,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   324.8,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "564 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Circle morph",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   96,
+   380.4,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Circle morph ember",
+   "cover": "slot",
+   "meta": "2026-10-19   569 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   421.8,
+   195,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   442.8,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   659.5,
+   212,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   663.5,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "569 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Circle morph ember",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   434.8,
+   380.4,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Square ↔ circle",
+   "cover": "slot",
+   "meta": "2026-10-19   569 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   760.5,
+   195,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   781.5,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   998.3,
+   212,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1002.3,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "569 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Square ↔ circle",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   773.5,
+   380.4,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Star morph",
+   "cover": "slot",
+   "meta": "2026-10-19   559 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   1099.3,
+   195,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   1120.3,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1337,
+   212,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1341,
+   216,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "559 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Star morph",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   1112.3,
+   380.4,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Heptagram",
+   "cover": "slot",
+   "meta": "2026-10-19   552 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   83,
+   459.4,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   104,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   320.8,
+   476.4,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   324.8,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "552 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Heptagram",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   96,
+   644.8,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Blob",
+   "cover": "slot",
+   "meta": "2026-10-19   555 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   421.8,
+   459.4,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   442.8,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   659.5,
+   476.4,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   663.5,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "555 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Blob",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   434.8,
+   644.8,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Blob spiky",
+   "cover": "slot",
+   "meta": "2026-10-19   561 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   760.5,
+   459.4,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   781.5,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   998.3,
+   476.4,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1002.3,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "561 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Blob spiky",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   773.5,
+   644.8,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "settings": "true",
+   "actions": "slot",
+   "drawer": "false",
+   "trash": "true",
+   "name": "Lissajous 3:2",
+   "cover": "slot",
+   "meta": "2026-10-19   633 B",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   1099.3,
+   459.4,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   1120.3,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "showLabel": "false",
+   "iconOnly glyph": "download",
+   "iconRight glyph": "arrow-right",
+   "chevronLeft glyph": "chevron-left",
+   "iconRight": "false",
+   "label": "Button",
+   "iconLeft": "false",
+   "iconLeft glyph": "search",
+   "chevron": "false",
+   "iconOnly": "true",
+   "chevronLeft": "false",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1337,
+   476.4,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1341,
+   480.4,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "633 B",
+   "date": "2026-10-19",
+   "eyebrow": "Article",
+   "title": "Lissajous 3:2",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   1112.3,
+   644.8,
+   280.8,
+   34
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "meta": "Ada Voyager",
+   "name": "Harbour notes",
+   "trash": "true",
+   "settings": "true",
+   "drawer": "false",
+   "cover": "slot",
+   "actions": "slot",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   83,
+   723.8,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   104,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "download",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   320.8,
+   740.8,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   324.8,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "623 B",
+   "date": "2026-10-24",
+   "eyebrow": "Article",
+   "title": "Obstacle flow",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   95,
+   901.2,
+   282.8,
+   43
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "meta": "Ada Voyager",
+   "name": "Harbour notes",
+   "trash": "true",
+   "settings": "true",
+   "drawer": "false",
+   "cover": "slot",
+   "actions": "slot",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   421.8,
+   723.8,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   442.8,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "download",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   659.5,
+   740.8,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   663.5,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "623 B",
+   "date": "2026-10-24",
+   "eyebrow": "Article",
+   "title": "Obstacle flow",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   433.8,
+   901.2,
+   282.8,
+   43
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "meta": "Ada Voyager",
+   "name": "Harbour notes",
+   "trash": "true",
+   "settings": "true",
+   "drawer": "false",
+   "cover": "slot",
+   "actions": "slot",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   760.5,
+   723.8,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   781.5,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "download",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   998.3,
+   740.8,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1002.3,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "623 B",
+   "date": "2026-10-24",
+   "eyebrow": "Article",
+   "title": "Obstacle flow",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   772.5,
+   901.2,
+   282.8,
+   43
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentCard",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "meta": "Ada Voyager",
+   "name": "Harbour notes",
+   "trash": "true",
+   "settings": "true",
+   "drawer": "false",
+   "cover": "slot",
+   "actions": "slot",
+   "showActions": "false",
+   "variant": "file",
+   "hero": "false"
+  },
+  "icon": null,
+  "box": [
+   1099.3,
+   723.8,
+   306.8,
+   232.4
+  ],
+  "fills": [
+   {
+    "hex": "#ffffff",
+    "alpha": 0.02
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "IconLoader",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "glyph solid": "solid=true",
+   "glyph": "keyframe",
+   "solid": "false"
+  },
+  "icon": "keyframe",
+  "box": [
+   1120.3,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "Button",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "chevron glyph": "chevron-down",
+   "chevronLeft glyph": "chevron-left",
+   "iconOnly glyph": "download",
+   "showLabel": "false",
+   "iconRight glyph": "arrow-right",
+   "iconRight": "false",
+   "iconLeft": "false",
+   "label": "Button",
+   "chevronLeft": "false",
+   "chevron": "false",
+   "iconLeft glyph": "search",
+   "iconOnly": "true",
+   "variant": "ghost",
+   "state": "rest"
+  },
+  "icon": null,
+  "box": [
+   1337,
+   740.8,
+   24,
+   24
+  ],
+  "fills": [
+   {
+    "hex": "#282828",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "download",
+  "published": true,
+  "onTrash": false,
+  "props": {},
+  "icon": "download",
+  "box": [
+   1341,
+   744.8,
+   16,
+   16
+  ],
+  "fills": [
+   {
+    "hex": "#b2b2b2",
+    "alpha": 1
+   }
+  ],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ },
+ {
+  "set": "ContentText",
+  "published": true,
+  "onTrash": false,
+  "props": {
+   "detail": "deck · #brand",
+   "body": "A hero that reads at every width.",
+   "tags": "slot",
+   "meta": "27,200 chess.com games",
+   "size": "623 B",
+   "date": "2026-10-24",
+   "eyebrow": "Article",
+   "title": "Obstacle flow",
+   "variant": "file",
+   "form": "card"
+  },
+  "icon": null,
+  "box": [
+   1111.3,
+   901.2,
+   282.8,
+   43
+  ],
+  "fills": [],
+  "opacity": 1,
+  "visible": true,
+  "opacityOwn": false
+ }
+]

@@ -15,5 +15,6 @@ Plan 96 3.1b: after the first gap pass was published, the library still differs 
 
 All §4 items in the published library; MenuTrigger and RailSwitcher have `figma/` files. Button gained `tone` (ghost, primary, outline); ButtonSplit `ghost`, and its tool/action list is now `action` true/false.
 
-**Remainder here:** the three numbers that are fxr's own overrides, not the library's: TreeRow's 24 row and +6/+20 lead with `depth`, LayerRow's eye and lock as IconToggle 2xs hidden until hover, EditorShell's toolbar at 20. Draw them as instance overrides, or file them to kol-ds-ui as code changes.
+**Remainder here:** none. Done with plan 96, closed 2026-12-06: the screens were redrawn with fxr's own numbers as instance overrides and the check read 0 on all nine.
 
+It was: the three numbers that are fxr's own overrides, not the library's: TreeRow's 24 row and +6/+20 lead with `depth`, LayerRow's eye and lock as IconToggle 2xs hidden until hover, EditorShell's toolbar at 20. Draw them as instance overrides, or file them to kol-ds-ui as code changes.

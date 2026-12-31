@@ -2,7 +2,7 @@
 title: Vector Editing
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: Editing inside a path: how to enter and leave, the eight tools of the vector strip, points, handles and handle modes, painting areas, variable width, the Vector section, and the shape builder.
 tags:
@@ -85,7 +85,7 @@ While at least one node is selected, the right rail shows Vector where Position 
 | Control | Sets |
 |---|---|
 | Align row (six buttons) | Lines the selected nodes up with each other; needs two or more nodes ("Select two or more nodes") |
-| X, Y | The selected node's place on the page; with several selected the fields read Mixed and typing moves them all there |
+| X, Y | The selected node's place on the page; with several selected a field reads Mixed only where they differ, and typing moves them all there |
 | Three handle-mode buttons | No mirroring, Mirror angle, Mirror angle and length (sets `mode`, and brings the node's other handle into line) |
 | Corner radius | The selected nodes' `radius`; several that differ read Mixed |
 

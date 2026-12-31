@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { findLayerDeep, useComposeState } from '../engine.js'
 import { regionFile, regionsOf, SCALES, STILL_FORMATS, writeFiles } from '../export/render.js'
 import { Act } from './parts.jsx'
-import { Button, MenuDropdown, FieldPair, Input, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { pickRow, usePickedRow } from './rowPick.js'
+import { Button, MenuDropdown, FieldPair, Input, LabeledControlSection, RowPickGroup } from '@kolkrabbi/kol-component'
+
+/* one export setting is two rows picked as one: KOL's RowPickGroup (kol-component 0.487.0), the pick kept in ./rowPick.js */
+function ExportPick({ id, children, ...rest }) {
+  return <RowPickGroup selected={usePickedRow(id)} onSelect={() => pickRow(id)} {...rest}>{children}</RowPickGroup>
+}
 
 /* THE INSPECTOR'S EXPORT (plan-2026-11-19-kolbox-whats-left C8, W30.2): the Export window's settings, kept per layer or
    frame in the document (`layer.exports`, a list of { format, scale, suffix }, saved with the file and undone like any
@@ -55,7 +61,8 @@ export default function ExportSection({ page = false }) {
             const raster = r.format !== 'svg'
             const format = <MenuDropdown fused={false} ariaLabel="Format" options={STILL_FORMATS} value={r.format} onChange={(v) => set(i, { format: v })} className="min-w-0 flex-1" />
             return (
-              <div key={i} className="flex flex-col gap-2" data-export-row={i}>
+              /* plan 120, 2.2: a press on a setting picks it, as a fill or stroke row */
+              <ExportPick key={i} id={`${item.id}:exports:${i}`} data-export-row={i}>
                 <FieldPair size="xs" span={!raster}
                   first={raster ? <MenuDropdown fused={false} ariaLabel="Scale" options={scaleOptions} value={r.scale} onChange={(v) => set(i, { scale: Number(v) })} className="min-w-0 flex-1" /> : format}
                   second={raster && format}
@@ -64,7 +71,7 @@ export default function ExportSection({ page = false }) {
                 <FieldPair size="xs" span
                   first={<Input size="xs" aria-label="Suffix" placeholder="Suffix" value={r.suffix ?? ''} onChange={(e) => set(i, { suffix: e.target.value })} className="min-w-0 flex-1" />}
                 />
-              </div>
+              </ExportPick>
             )
           })}
           <Button iconLeft="download" className="w-full" disabled={busy} onClick={run} data-export-run>

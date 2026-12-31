@@ -23,6 +23,8 @@ export const GENERATIVE_TREE = [
    * Simple (shape loops: discs, curves, rings, grids, lines, particles). */
   { label: 'Pattern',       groups: ['pattern', 'patternloop', 'field'],
     labels: { pattern: 'Rules' } },
+  /* the eight shaders of the user's pictures (shader/shaderPass.js) */
+  { label: 'Shader',        groups: ['shader'] },
   { label: 'Loops',         groups: ['shape'] },
   { label: 'Math',          groups: ['math'] },
   { label: 'Penrose',       groups: ['penrose'] },
@@ -49,11 +51,12 @@ export const MISC_TREE = [
   { label: 'Para Type', groups: ['paratype'] },
 ]
 
-/* The loop layer's picker tree = the Generative types only. Groups living
- * elsewhere (optic → EFFECTS > Pattern, paratype → the misc layer) resolve
- * to a read-only identity via LEGACY_GROUP_LABELS instead of appearing as
- * pickable generative types. */
-export const PICKER_TREE = GENERATIVE_TREE
+/* The Type list of the loop layer and of a fill's Generator: the Generative types, and Optic, which Labs lists under
+ * EFFECTS > Pattern and which a fill could not reach before. Groups living elsewhere (paratype → the misc layer) resolve
+ * to a read-only identity via LEGACY_GROUP_LABELS instead of appearing as pickable generative types. */
+export const PICKER_TREE = [...GENERATIVE_TREE, { label: 'Optic', groups: ['optic'] }]
+/* a fill's Generator: the shaders are a kind of their own there (editor/ui/paintHost.jsx) */
+export const FILL_TREE = PICKER_TREE.filter((t) => !t.groups.includes('shader'))
 
 export const LEGACY_GROUP_LABELS = {
   optic:    'Optic, Effects',

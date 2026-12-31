@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
 import Icon from '../ui/Icon.jsx'
-import { Button, ModalShell } from '@kolkrabbi/kol-component'
+import { ModalShell, OptionRow, PopoverLayer } from '@kolkrabbi/kol-component'
 
 /* The Labs start picker (round 4, W9): the real LabsCatalogCard in kolbox's kit. Labs opens on it while the stage is
    empty: titled "Labs", the catalog's sections as rows (Color, Effects, Generative, Morph, Vector, Composition), each
@@ -13,30 +12,18 @@ import { Button, ModalShell } from '@kolkrabbi/kol-component'
    rows: the Labs catalog (labs/useCatalog.js: { key, icon, label, run, sub }). */
 const MEDIA_DOORS = new Set(['sec:effects'])
 
-const Row = ({ icon, label, variant = 'ghost', onClick }) => (
-  <Button variant={variant} className="w-full justify-between!" iconLeft={icon} onClick={onClick}>
-    {label}
-    <Icon name={icon} />
-  </Button>
+/* a row is KOL's list row (kol-component 0.491.0); fxr's stretched Button is in `_local/retired/216-kol-0-492-swaps/` */
+const Row = ({ icon, label, onClick }) => (
+  <OptionRow as="button" icon={icon} label={label} trailing={<Icon name={icon} />} onClick={onClick} />
 )
 
 export default function LabsStartPicker({ rows, initialOpen = null, hasMedia = true, onNeedMedia, onPicked, onClose }) {
   const [open, setOpen] = useState(initialOpen)
   const section = rows.find((r) => r.key === open) ?? null
   const list = section ? section.sub : rows
-  const ref = useRef(null)
-  const close = useRef(onClose); close.current = onClose
-  useEffect(() => {
-    const key = (e) => {
-      const all = document.querySelectorAll('[data-kolbox-overlay]')
-      if (e.key === 'Escape' && all[all.length - 1] === ref.current) close.current?.()
-    }
-    document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
-  }, [])
-  return createPortal(
-    <div ref={ref} data-kolbox-overlay="modal" className="fixed inset-0 z-50 flex items-center justify-center bg-(--kol-fg-ab-24)" onClick={(e) => e.target === e.currentTarget && onClose?.()}>
-      <ModalShell title={section ? section.label : 'Labs'} width="var(--spacing-modal)" aria-modal="true" data-labs-start-picker="">
+  return (
+    <PopoverLayer open placement="center" kind="modal" onClose={onClose}>
+      <ModalShell title={section ? section.label : 'Labs'} width="var(--kol-modal-w)" aria-modal="true" data-labs-start-picker="">
         <div className="flex flex-col gap-2 px-4 pb-4">
           {list.map((row) => (
             <Row
@@ -51,10 +38,9 @@ export default function LabsStartPicker({ rows, initialOpen = null, hasMedia = t
               }}
             />
           ))}
-          {section && <Row icon="arrow-left" label="Back" variant="ghost" onClick={() => setOpen(null)} />}
+          {section && <Row icon="arrow-left" label="Back" onClick={() => setOpen(null)} />}
         </div>
       </ModalShell>
-    </div>,
-    document.body,
+    </PopoverLayer>
   )
 }

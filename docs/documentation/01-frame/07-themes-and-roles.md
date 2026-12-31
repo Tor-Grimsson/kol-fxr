@@ -2,9 +2,9 @@
 title: Themes and roles
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
-description: The two themes and the system setting, where each is chosen and kept, and the colour roles, type roles, sizes and radii defined in kolbox.css, with their values in Dark and Light.
+description: The two themes and the system setting, where each is chosen and kept, and the colour roles, type steps, sizes and radii the frame reads from KOL's theme, with their values in Dark and Light.
 tags:
   - project/kol-fxr
   - editor/screen
@@ -17,6 +17,7 @@ aliases:
   - type-roles
 sources:
   - src/editor/kolbox.css
+  - src/kolbox.lib.css
   - src/editor/variant.js
   - src/editor/shell/windows/WindowSettings.jsx
   - src/main.jsx
@@ -89,13 +90,13 @@ A type role sets a size and a line height, and where the table says so a letter 
 | Title | 16px | 22px | none | 550 | 500 | a window's title |
 | Section | 11px | 16px | 0.005em | 550 | 500 | a rail section's title |
 | Label | 11px | 16px | 0.005em | 450 | 500 | a control's label |
-| Help | 11px | 15px | none | inherits | inherits | quiet help |
-| Meta | 10px | 14px | none | inherits | inherits | the 10 mono meta line |
-| Value | 12px | 16px | none | inherits | inherits | a mono value |
-| Document | 13px | 22px | none | 550 | 500 | the file name in the Editor's rail |
-| Row | 11px | 16px | 0.005em | 450 | 400 | a list row |
-| Rail title | 14px | 20px | none | 550 | 500 | the selection's name in the right rail |
-| Brand | 15px | 21px | none | 600 | 600 | the brand line; read by Write only |
+| Help | 11px | 15px | none | 400 | 400 | quiet help |
+| Meta | 11px | 16px | 0.005em | 450 | 450 | the quiet meta line |
+| Value | 11px | 16px | none | 450 | 450 | a value |
+| Document | 14px | 22px | none | 550 | 500 | a file's name |
+| Row | 11px | 16px | 0.005em | 400 | 400 | a list row |
+| Rail title | 14px | 20px | none | 550 | 500 | a rail's title |
+| Brand | 16px | 21px | none | 600 | 600 | the brand line |
 
 The fonts are Inter (variable, 100 to 900) and JetBrains Mono (variable, 100 to 800).
 
@@ -129,7 +130,7 @@ These do not change between Dark and Light.
 
 ## Build notes
 
-Colours are KOL's Tailwind utilities from kol-theme (`bg-surface-secondary`, `text-oq-64`) or KOL variables in brackets (`bg-(--kol-kolbox-canvas)`); fxr declares no colour names of its own (ticket SurfaceNamesFromKol, 2026-12-09; the old `--color-*` roles are in `_local/retired/095-fxr-colour-role-names/`). Type steps are `kolbox.css`'s (`text-row`). Mode is kept in the `localStorage` key `kol-theme`, which writes `data-theme` on `<html>` (`system` removes the attribute); Style is the skin, saved as `kol-style` (`default`, `kolbox`; unset is Kolbox) by kol-shell's settings window. `src/main.jsx` stamps the saved Style as `data-theme-variant` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only). `index.html` carries `data-theme="dark"`; `THEME_BOOT_SCRIPT` stamps a saved `light` or `dark` before first paint; for `system` the theme's `prefers-color-scheme` rules answer, and a line in `index.html` after the boot script removes `data-theme` on reload (plan 77 1.6). Write's stage puts `data-theme-variant="kolbox"` and `data-theme` on one element and KOL's inline utilities read its theme there; the board's `<svg>` carries `data-theme="light"`; the Editor's canvas is `data-theme="dark"` on `.kol-design-editor`. Fonts are in `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace`. The construction roles are `--color-construction-*`. The selected pair `--kol-ui-selected` and `--kol-ui-selected-ink` is used by the switcher's lit tile and `SplitButton`. `text-brand` is declared in `kolbox.css` (`@theme`) and emitted only where a screen uses it. Dark weights come from `--kol-kolbox-title-weight` 550, `--kol-kolbox-label-weight` 450, `--kol-kolbox-row-weight` 450; Light sets none, so each role takes the fallback in the sheet (500, 500, 400). Size and line of the section, label and row roles come from `--kol-kolbox-text`, `--kol-kolbox-text-lh` and `--kol-kolbox-text-ls`.
+Colours are KOL's Tailwind utilities from kol-theme (`bg-surface-secondary`, `text-oq-64`) or KOL variables in brackets (`bg-(--kol-kolbox-canvas)`); fxr declares no colour names of its own (ticket SurfaceNamesFromKol, 2026-12-09; the old `--color-*` roles are in `_local/retired/095-fxr-colour-role-names/`). Type steps are KOL's classes (`kol-ui-help`); fxr names no size, corner, shadow or type step of its own (plan 122; the old names are in `_local/retired/208-kolbox-css-before-plan-122/`). Mode is kept in the `localStorage` key `kol-theme`, which writes `data-theme` on `<html>` (`system` removes the attribute); Style is the skin, saved as `kol-style` (`default`, `kolbox`; unset is Kolbox) by kol-shell's settings window. `src/main.jsx` stamps the saved Style as `data-theme-variant` on `<html>` on every load. The Theme row that offered `kolcore`, `minimal` and `folio` left Settings with plan 77 1.19 (fxr's roles exist for kolbox only). `index.html` carries `data-theme="dark"`; `THEME_BOOT_SCRIPT` stamps a saved `light` or `dark` before first paint; for `system` the theme's `prefers-color-scheme` rules answer, and a line in `index.html` after the boot script removes `data-theme` on reload (plan 77 1.6). Write's stage puts `data-theme-variant="kolbox"` and `data-theme` on one element and KOL's inline utilities read its theme there; the board's `<svg>` carries `data-theme="light"`; the Editor's canvas is `data-theme="dark"` on `.kol-design-editor`. Fonts are in `public/fonts/`; `--font-sans` and `--font-mono` are `'Inter', system-ui, sans-serif` and `'JetBrains Mono', ui-monospace, monospace`. The construction roles are `--color-construction-*`. The selected pair `--kol-ui-selected` and `--kol-ui-selected-ink` is used by the switcher's lit tile and `SplitButton`. One sheet, `src/kolbox.lib.css`, loads Tailwind, KOL's theme, KOL's list of the package files Tailwind reads (`kol-sources.css`) and then `src/editor/kolbox.css`, fxr's own rules.
 
 Values are the computed ones on `<html>`. Inside the Editor's canvas `--kol-surface-secondary` is repainted to the canvas grey; the rulers read `--kol-ui-ruler-ground`, declared on the root.
 
@@ -161,38 +162,22 @@ Values are the computed ones on `<html>`. Inside the Editor's canvas `--kol-surf
 
 ### Type roles
 
-Type steps are Tailwind `text-*` utilities (`text-row`, `text-meta`). A role sets a size and a line height, and where the table says so a letter spacing and a weight.
+Type steps are KOL's classes, in `kol-type-ui-classes.css` (kol-theme). A step sets a family, a size, a line height and a weight, and where the table says so a letter spacing. A `font-mono` beside one wins over its family.
 
-| Role | Size | Line | Letter spacing | Weight, Dark | Weight, Light |
+| Class | Size | Line | Letter spacing | Weight, Dark | Weight, Light |
 |---|---|---|---|---|---|
-| `text-title` | 16px | 22px | none | 550 | 500 |
-| `text-section` | 11px | 16px | 0.005em | 550 | 500 |
-| `text-label` | 11px | 16px | 0.005em | 450 | 500 |
-| `text-help` | 11px | 15px | none | inherits | inherits |
-| `text-meta` | 10px | 14px | none | inherits | inherits |
-| `text-value` | 12px | 16px | none | inherits | inherits |
-| `text-document` | 13px | 22px | none | 550 | 500 |
-| `text-row` | 11px | 16px | 0.005em | 450 | 400 |
-| `text-rail-title` | 14px | 20px | none | 550 | 500 |
+| `kol-ui-title` | 16px | 22px | none | 550 | 500 |
+| `kol-ui-section` | 11px | 16px | 0.005em | 550 | 500 |
+| `kol-ui-label` | 11px | 16px | 0.005em | 450 | 500 |
+| `kol-ui-help` | 11px | 15px | none | 400 | 400 |
+| `kol-ui-meta` | 11px | 16px | 0.005em | 450 | 450 |
+| `kol-ui-value` | 11px | 16px | none | 450 | 450 |
+| `kol-ui-document` | 14px | 22px | none | 550 | 500 |
+| `kol-ui-row` | 11px | 16px | 0.005em | 400 | 400 |
+| `kol-ui-rail-title` | 14px | 20px | none | 550 | 500 |
+| `kol-ui-brand` | 16px | 21px | none | 600 | 600 |
 
-| Role | Used for |
-|---|---|
-| `text-title` | a window's title |
-| `text-section` | a rail section's title |
-| `text-label` | a control's label |
-| `text-help`, `text-meta`, `text-value` | quiet help, the 10 mono meta line, a mono value (Inter or mono is set by the element) |
-| `text-document` | the file name in the Editor's rail |
-| `text-row` | a list row |
-| `text-rail-title` | unused since plan 91 5.1 (the selection's name in the right rail is Inter 13 at the label weight) |
-| `text-brand` | the brand line; declared in the sheet and read by Write only |
-
-`text-brand` is declared in `kolbox.css` and emitted only where a screen uses it, so the running app's root does not carry it; its row reads from the sheet.
-
-| Role | Size | Line | Letter spacing | Weight | Where |
-|---|---|---|---|---|---|
-| `text-brand` | 15px | 21px | none | 600 | the sheet (`@theme`) |
-
-Weights in Dark come from the theme (`--kol-kolbox-title-weight` 550, `--kol-kolbox-label-weight` 450, `--kol-kolbox-row-weight` 450); Light sets none, so each role takes the fallback written in the sheet (500, 500, 400). The size and line of `text-section`, `text-label` and `text-row` come from `--kol-kolbox-text`, `--kol-kolbox-text-lh` and `--kol-kolbox-text-ls`: 11px, 16px, 0.005em in both.
+fxr's own parts write four of them: `kol-ui-help`, `kol-ui-label`, `kol-ui-meta` and `kol-ui-value`. `text-meta` is a colour in KOL, not a size.
 
 | Role | Value |
 |---|---|
@@ -201,32 +186,28 @@ Weights in Dark come from the theme (`--kol-kolbox-title-weight` 550, `--kol-kol
 
 ### Sizes and radii
 
-From the same file. These do not change between Dark and Light.
+KOL's variables, from kol-theme. These do not change between Dark and Light.
 
-| Role | Value | Used for |
+| Variable | Value | Used for |
 |---|---|---|
-| `--spacing-control` | 24 (`--kol-kolbox-ctl`) | the height of a control; 44 on a touch screen outside the Editor |
-| `--spacing-row` | 24 | a menu row |
-| `--spacing-cell` | 32 | a dock slot |
-| `--spacing-rail` | 240 | a rail's width |
-| `--spacing-rail-collapsed` | 49 | the switcher and a collapsed rail |
-| `--spacing-top-rail` | 56 | a bar's height |
-| `--spacing-pane` | 320 | a pane window |
-| `--spacing-timeline`, `--spacing-timeline-expanded` | 200, 480 | the timeline |
-| `--spacing-modal`, `--spacing-modal-wide`, `--spacing-popover` | 480, 820, 240 | a window, the wide window, a popover beside a rail |
-| `--spacing-modal-generator`, `-height` | 880 by 656 | the generator window |
-| `--spacing-modal-search` | 576 | nothing now: the search window takes its 586 from KOL's `CommandOverlay` |
-| `--radius-xs` | 2 | |
-| `--radius-sm`, `--radius-control`, `--radius-track`, `--radius-well` | 4 | controls, tab tracks, wells |
-| `--radius-search`, `--radius-modal`, `--radius-menu` | 12 | the search window, a window, a menu |
-| `--shadow-menu` | two drops (2 and 10 down) and two inset hairlines | a menu |
-| `--shadow-dock` | two drops and two inset hairlines | the dock |
+| `--kol-kolbox-ctl` | 24 | the height of a control; 44 on a touch screen outside the Editor |
+| `--kol-rail-docked-w` | 240 | a rail's width |
+| `--kol-rail-docked-w-collapsed` | 49 | the switcher and a collapsed rail |
+| `--kol-timeline-h`, `--kol-timeline-h-expanded` | 200, 480 | the timeline |
+| `--kol-modal-w`, `--kol-popover-w` | 480, 240 | a window, a popover beside a rail |
+| `--kol-radius-2` | 2 | small corners |
+| `--kol-radius-4` | 4 | controls, tab tracks, wells |
+| `--kol-radius-12` | 12 | a window, a menu |
+
+Line Swell's settings pane is 320, written where it is used (`src/editor/shell/Properties.jsx`).
 
 ### Code map
 
 | File | What it holds |
 |---|---|
-| `src/editor/kolbox.css` | every role above; the accent and selected pair (`:root[data-theme-variant="kolbox"]`, light and dark); the construction roles; the rail widths and their drag defaults; the phone size rule |
+| `src/kolbox.lib.css` | the one sheet: Tailwind, KOL's theme, KOL's source list, then fxr's rules and kol-folio's |
+| `src/editor/kolbox.css` | fxr's own rules: the mono face, the two families, what selects, the strip the phone's bar keeps |
+| `node_modules/@kolkrabbi/kol-theme/` | every role above |
 | `src/main.jsx` | stamps the saved Style (`kol-style`, or Kolbox) as `data-theme-variant` before the sheet loads; `src/App.jsx`'s `useStyle('kolbox')` keeps it |
 | `index.html` | the `data-theme="dark"` default and the theme boot script |
 | `src/editor/shell/windows/WindowSettings.jsx` | the rows it hands kol-shell's settings window, which draws Mode and Style |

@@ -17,7 +17,7 @@ sources:
   - src/typelab/edit.js
   - src/typelab/RailSections.jsx
   - src/typelab/TypeScreen.jsx
-  - src/typelab/canvas/Canvas.jsx
+  - src/typelab/views/Editor.jsx
   - src/typelab/engine/stroke.js
   - src/typelab/engine/index.js
   - src/typelab/engine/stroke.check.mjs
@@ -127,7 +127,7 @@ The code is `nibAt` in `src/typelab/edit.js` for what the Ink tool shows, and `e
 | `src/typelab/engine/stroke.js` | `nibOffset`, `edgePoint`, `sweepPieces`: the ellipse's edge points and the sweep |
 | `src/typelab/unite.js` | `sweepStrokes`: the union of the pieces |
 | `src/typelab/edit.js` | `nibAt`, `setKnotNibs`, `applyNamedNib`, `detachNamedNib` |
-| `src/typelab/canvas/Canvas.jsx` | The nib marks and their handles |
+| `src/typelab/views/Editor.jsx` | The nib marks and their handles |
 | `src/typelab/RailSections.jsx` | The Nib switch, the Ink bar, the Nibs section |
 | `src/typelab/TypeScreen.jsx` | `knotPick` (the picked knots' nib and the changes), `addNib`, `setNamed` |
 | `src/typelab/engine/stroke.check.mjs` | The nib's numbers, run with `node src/typelab/engine/stroke.check.mjs` |

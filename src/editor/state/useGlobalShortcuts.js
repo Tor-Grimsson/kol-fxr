@@ -5,7 +5,7 @@ import { useComposeState } from '../compose/state'
 
 /**
  * useGlobalShortcuts — keymap dispatcher for shortcuts that should work in
- * EVERY mode, not just Compose. Mounted by EditorShell so palette / pattern
+ * EVERY mode, not just Compose. Mounted by ChassisEditor so palette / pattern
  * / type all get undo, redo, deselect, etc.
  *
  * Compose-only shortcuts (delete layer, group, paint focus, tools) stay in
@@ -22,7 +22,7 @@ export function useGlobalShortcuts() {
   /* Placeholder prose is the DS's switch now (kol-component 0.46.0). It used
    * to be a module-scope window listener inside components/Hint.jsx, bound
    * because hints render under three different shells — but this dispatcher
-   * is already mounted by EditorShell for exactly that reason, so the second
+   * is already mounted by ChassisEditor for exactly that reason, so the second
    * listener was never needed. The DS deliberately does NOT bind a key: `I`
    * is this repo's choice, and a design system grabbing one collides with
    * every app that already used it (which is how the first attempt landed on

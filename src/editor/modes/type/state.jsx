@@ -16,7 +16,7 @@ const TEXT_LAYER_FIELDS = new Set([
 /**
  * Type mode state — context provider for the type generator.
  * Lifted from TypeLab's local-useState so canvas + controls render
- * independently inside EditorShell.
+ * independently inside ChassisEditor.
  */
 
 let nextFrameId = 1

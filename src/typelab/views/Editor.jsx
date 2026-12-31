@@ -1,17 +1,16 @@
 /* The Editor (plan 14, W3.3): one glyph's outline, edited point by point. Select (click, shift-click, marquee, drag,
  * arrows nudge), Pen (click a corner, drag a curve, click the first point to close, click a segment to insert), Add
  * point, Rectangle and Ellipse (a drag makes a closed contour), corner and smooth by double-click, Delete, the side-bearings dragged, undo and redo. The glyph is contours
- * of nodes (src/lab/glyph.js); every finished gesture is one commit, so undo steps a gesture at a time.
+ * of nodes (src/lab/glyph.js), each with how its two handles join (its `mode`, ../edit.js; the rail's three buttons set it); every finished gesture is one commit, so undo steps a gesture at a time.
  * The behaviour follows fontra's pen and pointer tools (docs/documentation/02-research/03-editor-tools.md). */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Menu } from '@kolkrabbi/kol-component'
+import { Menu, OverlayMark, SelectionOverlay } from '@kolkrabbi/kol-component'
 import { contourToD, glyphName } from '../engine/index.js'
 import { moveNode, setSmooth } from '../edit.js'
 import { key, moveNodes, deleteNodes, insertNode, nearest, convertNode, addContour, rounded, bounds, isOpen, openD, openPath, scaleNodes, curveSegment, straightenSegment, bendSegment, isCurved, makeFirst, openAt, closePath, reverseContour } from '../glyph.js'
 import { LetterBox, SelectionBox } from './InfoBoxes.jsx'
-import { accent, accentTint, ANCHOR, MARK_FILL, diamond, PEN_NODE } from '../canvas/ink.js'
-import { NAME, NAME_FILL } from '../canvas/names.js'
+import { accent, accentTint, ANCHOR, KNOB, MARK_FILL, PEN_NODE } from '../canvas/ink.js'
 /* plan 91 12.16: the dock's Lasso, Pencil, Knife, Rotate, Scale, Hand, Zoom and Measurement, and the origin placed by hand */
 import { useLetterTool } from '../letterTool.jsx'
 import { ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine } from '@kolkrabbi/kol-component'
@@ -360,13 +359,9 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
             const y = t.y - lineY(k) * t.z
             const inWord = context.length > 0
             return (
-              <g key={k}>
-                <FrameLine x1={inWord ? t.x : 0} y1={y} x2={inWord ? t.x + adv * t.z : size.w} y2={y} />
-                {/* plan 91 12.10: named at the line's right end in the line's own colour, as Glyphs names them */}
-                {inWord
-                  ? <text data-mark="frame" data-line-name={k} x={t.x + adv * t.z + 8} y={y + 3.5} textAnchor="start" style={NAME} fill="var(--kol-construction-line)">{label} {lineY(k)}</text>
-                  : <text data-mark="frame" data-line-name={k} x={size.w - 12} y={y - 6} textAnchor="end" style={NAME} fill="var(--kol-construction-line)">{label} {lineY(k)}</text>}
-              </g>
+              /* named by KOL's frame line (kol-component 0.492.0): past the line's end in its word, over its end alone */
+              <FrameLine key={k} data-line-name={k} x1={inWord ? t.x : 0} y1={y} x2={inWord ? t.x + adv * t.z : size.w} y2={y}
+                label={`${label} ${lineY(k)}`} anchor={inWord ? 'start' : 'end'} />
             )
           })}
           {/* the side-bearings: 0 and the advance, Frame lines the height of the canvas (in its word, ascender to descender) */}
@@ -403,7 +398,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
           {shown.map((c, ci) => c.map((n, ni) => sel.includes(key(ci, ni)) && ['hin', 'hout'].map((part) => n[part] && (
             <g key={`${ci}:${ni}:${part}`} data-control="handle">
               <line x1={px(n).x} y1={px(n).y} x2={px(n[part]).x} y2={px(n[part]).y} stroke={accent} strokeWidth={1} opacity={0.7} />
-              <polygon points={diamond(px(n[part]).x, px(n[part]).y)} fill={MARK_FILL} stroke={accent} strokeWidth={1} data-handle={`${ci}:${ni}:${part}`} />
+              <OverlayMark shape="diamond" x={px(n[part]).x} y={px(n[part]).y} size={KNOB} data-handle={`${ci}:${ni}:${part}`} />
             </g>
           ))))}
           {/* an open line's two ends, marked (12.6): a ring round its first point and its last */}
@@ -453,38 +448,37 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
               <g key={`nib${nb.key}`} data-nib={nb.key} data-nib-w={w} data-nib-h={h} data-nib-a={a} {...(nb.end && { 'data-nib-end': nb.end })}>
                 <ellipse cx={p.x} cy={p.y} rx={rw} ry={rh} transform={`rotate(${-a} ${p.x} ${p.y})`} fill={accentTint(10)} stroke={accent} strokeWidth={1} pointerEvents="none" />
                 <line x1={p.x} y1={p.y} x2={tip.x} y2={tip.y} stroke={accent} strokeWidth={1} pointerEvents="none" />
-                <circle cx={tip.x} cy={tip.y} r={4} fill={accent} data-nib-handle="a" style={{ cursor: 'grab' }} onPointerDown={grab('a')} />
-                <circle cx={wd.x} cy={wd.y} r={3} fill={MARK_FILL} stroke={accent} strokeWidth={1} data-nib-handle="w" style={{ cursor: 'ew-resize' }} onPointerDown={grab('w')} />
-                <circle cx={hd.x} cy={hd.y} r={3} fill={MARK_FILL} stroke={accent} strokeWidth={1} data-nib-handle="h" style={{ cursor: 'ns-resize' }} onPointerDown={grab('h')} />
+                <OverlayMark x={tip.x} y={tip.y} size={8} picked edge="none" data-nib-handle="a" style={{ cursor: 'grab' }} onPointerDown={grab('a')} />
+                <OverlayMark x={wd.x} y={wd.y} size={6} data-nib-handle="w" style={{ cursor: 'ew-resize' }} onPointerDown={grab('w')} />
+                <OverlayMark x={hd.x} y={hd.y} size={6} data-nib-handle="h" style={{ cursor: 'ns-resize' }} onPointerDown={grab('h')} />
                 {triPts && <polygon points={triPts} fill={nb.end === 'flat' ? MARK_FILL : accent} stroke={accent} strokeWidth={1} data-nib-handle="end" style={{ cursor: 'pointer' }}
                   onPointerDown={(e) => { if (e.button) return; e.stopPropagation(); e.preventDefault(); onEnd?.(nb.key) }} />}
               </g>
             )
           })}
-          {/* the nodes: a square is a corner, a circle is smooth */}
+          {/* the nodes, KOL's one mark: square with no handles, round with them */}
           {shown.map((c, ci) => c.map((n, ni) => {
             const on = sel.includes(key(ci, ni))
             const p = px(n)
-            const common = { 'data-control': 'point', fill: on ? accent : MARK_FILL, stroke: accent, strokeWidth: 1, 'data-node': key(ci, ni), 'data-on': on || undefined }
-            return n.hin || n.hout
-              ? <circle key={`${ci}:${ni}`} cx={p.x} cy={p.y} r={ANCHOR / 2} {...common} />
-              : <rect key={`${ci}:${ni}`} x={p.x - ANCHOR / 2} y={p.y - ANCHOR / 2} width={ANCHOR} height={ANCHOR} {...common} />
+            return <OverlayMark key={`${ci}:${ni}`} shape={n.hin || n.hout ? 'round' : 'square'} x={p.x} y={p.y} size={ANCHOR} picked={on} data-control="point" data-node={key(ci, ni)} data-on={on || undefined} />
           }))}
           {/* the contour being drawn */}
-          {pen?.map((n, i) => <rect key={i} x={px(n).x - PEN_NODE / 2} y={px(n).y - PEN_NODE / 2} width={PEN_NODE} height={PEN_NODE} fill={i ? MARK_FILL : accent} stroke={accent} strokeWidth={1} data-control="pen" data-pen-node={i} />)}
-          {/* the selection's box and its 8 handles (plan 83, Glyphs' V selection) */}
-          {selBox && selBox.x1 > selBox.x0 && selBox.y1 > selBox.y0 && (() => {
-            const pts = boxPoints(selBox)
-            return <g data-selection-box data-control="selection">
-              <rect x={pts.nw[0]} y={pts.nw[1]} width={pts.se[0] - pts.nw[0]} height={pts.se[1] - pts.nw[1]} fill="none" stroke={accent} strokeWidth={1} strokeDasharray="3 3" />
-              {BOX.map((k) => <rect key={k} data-box-handle={k} x={pts[k][0] - BOX_SIZE / 2} y={pts[k][1] - BOX_SIZE / 2} width={BOX_SIZE} height={BOX_SIZE} fill={MARK_FILL} stroke={accent} strokeWidth={1} />)}
-            </g>
-          })()}
+          {pen?.map((n, i) => <OverlayMark key={i} shape="square" x={px(n).x} y={px(n).y} size={PEN_NODE} picked={i === 0} data-control="pen" data-pen-node={i} />)}
           {lt.overlay}
-          {marquee && <rect x={Math.min(px(marquee.a).x, px(marquee.b).x)} y={Math.min(px(marquee.a).y, px(marquee.b).y)} width={Math.abs(px(marquee.a).x - px(marquee.b).x)} height={Math.abs(px(marquee.a).y - px(marquee.b).y)}
-            fill={accentTint(8)} stroke={accent} strokeWidth={1} data-control="selection" data-marquee />}
         </svg>
       )}
+      {marquee && !plain && (() => {
+        const a = px(marquee.a), b = px(marquee.b)
+        return <SelectionOverlay variant="area" box={{ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) }} accentColor={accent} />
+      })()}
+      {t && size && !plain && selBox && selBox.x1 > selBox.x0 && selBox.y1 > selBox.y0 && (() => {
+        const { nw, se } = boxPoints(selBox)
+        return (
+          <div className="pointer-events-none absolute inset-0 isolate [&_*]:pointer-events-none!" data-selection-box data-control="selection">
+            <SelectionOverlay box={{ x: nw[0], y: nw[1], w: se[0] - nw[0], h: se[1] - nw[1] }} showRotate={false} showLabel={false} handleSize={BOX_SIZE + 1} accentColor={accent} />
+          </div>
+        )
+      })()}
       {/* THE INFO BOXES (plan 91 12.10): Glyphs' two, at the foot of the edit view above the dock; the selection's box, or
           the glyph's when nothing is selected */}
       {t && size && !plain && (() => {

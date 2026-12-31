@@ -40,6 +40,15 @@ const BASIS = {
   swirl: 'Swirl — a field rotated by an angle that falls off with distance',
   moire: 'Moiré — two fine line patterns overlaid at an offset',
   contour: 'Contour lines (isolines) of a noise field',
+  /* Shader */
+  'shader-fractal-noise': 'Fractal noise: layers of value noise, Perlin noise or voronoise, each finer than the last',
+  'shader-moire': 'Moire: two sets of level lines, each bent by its own ripple',
+  'shader-clouds': 'Clouds: layered simplex noise lit from above, over a sky ramp',
+  'shader-water-caustic': 'Water caustic: simplex noise bent by itself and folded into ridges',
+  'shader-concentric-patterns': 'Concentric rings of a triangle, a circle or a square',
+  'shader-moving-gradient': 'Moving gradient: a height of bent simplex noise, coloured through a ramp',
+  'shader-nebula': 'Nebula: stars and three clouds of colour in depths that follow each other round',
+  'shader-glowing-wave': 'Glowing wave: one sine, its glow falling off with the distance from the line',
   /* Scanline · Optic · Abstract */
   scanline: 'Scanline art — rows of marks displaced and sized by a field',
   'optic-halftone': 'Op-art halftone matrix — dot screens with optical interference',
@@ -81,6 +90,7 @@ const BASIS = {
   forms3d: '3D forms — instanced shapes arranged in space',
   environment: 'Environment — a 3D landscape scene (terrain, tunnel)',
   ribbon: 'Ribbon — a swept 3D surface along a curve',
+  physarum: 'Physarum — 262,144 slime mould agents that lay a trail and follow it (Jeff Jones 2010), from kol-lofi-ani',
   'life-game': 'Conway’s Game of Life and eight other B/S cellular automata (from kol-monitor)',
 
   /* Effects */
@@ -125,12 +135,12 @@ const BASIS = {
   'filter-outline': 'Outline around shapes', 'filter-reflection': 'Water reflection with waves', 'filter-convolution': 'Custom 3×3 convolution kernel',
 }
 
-const SHADER_ENGINES = new Set(['drift', 'iridescent', 'softforms', 'mesh'])
+const SHADER_ENGINES = new Set(['drift', 'iridescent', 'softforms', 'mesh', 'physarum'])
 const THREE_ENGINES = new Set(['scene', 'forms', 'environment', 'ribbon'])
 
 export function engineOf(def, isFilter = false) {
   if (isFilter) return def.pixi || /^filter-/.test(def.id) ? 'WebGL shader (PixiJS)' : def.kind === 'engine' || /^gl-/.test(def.id) ? 'WebGL shader' : 'canvas 2D'
-  if (def.group === 'field' && def.id !== 'halftone' || def.id === 'optic-moire') return 'WebGL shader' /* the field GL pass (field/fieldGL.js) */
+  if (def.group === 'field' && def.id !== 'halftone' || def.group === 'shader' || def.id === 'optic-moire') return 'WebGL shader' /* one shader pass (lib/glPass.js) */
   if (THREE_ENGINES.has(def.engine)) return 'three.js'
   if (def.engine === 'softforms3d') return 'WebGL shader (ray-marched)'
   if (SHADER_ENGINES.has(def.engine)) return 'WebGL shader'

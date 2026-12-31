@@ -1,4 +1,4 @@
-// Primitive Scene — the geometry catalog + animation presets.
+// Primitive Scene: the animation presets.
 //
 // Presets are PURE functions of normalized time u∈[0,1] → a partial transform,
 // so the timeline is fully scrubbable: the figure's pose is derived from the
@@ -7,21 +7,7 @@
 
 const TAU = Math.PI * 2
 
-// Geometry ids — the engine builds the actual THREE geometry per id (kept there
-// so this data module stays dependency-free).
-export const PRIMITIVES = [
-  { id: 'box', label: 'Cube' },
-  { id: 'sphere', label: 'Sphere' },
-  { id: 'torus', label: 'Torus' },
-  { id: 'torusKnot', label: 'Torus knot' },
-  { id: 'cone', label: 'Cone' },
-  { id: 'cylinder', label: 'Cylinder' },
-  { id: 'icosahedron', label: 'Icosahedron' },
-  { id: 'octahedron', label: 'Octahedron' },
-  { id: 'dodecahedron', label: 'Dodecahedron' },
-  /* a model file — OBJ · GLB · STL from the media library (plan 26 § 15) */
-  { id: 'mesh', label: 'Model' },
-]
+// The shapes themselves are primitiveShapes.js (plan 120 1.3): the one list of 3D shapes.
 
 export const PRESETS = [
   { id: 'spin', label: 'Spin', sample: (u) => ({ rot: [0, u * TAU, 0] }) },

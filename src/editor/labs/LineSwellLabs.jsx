@@ -1,5 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { LabeledControlSection, MediaTile } from '@kolkrabbi/kol-component'
+import { AssetGrid, LabeledControl, LabeledControlSection } from '@kolkrabbi/kol-component'
+import { PaintSlotRow } from '../shell/properties/Sections.jsx'
+import { ParamRows } from './Params.jsx'
+import { COLOUR_KINDS } from './GradientRow.jsx'
 import { loopById, presetLayerPatch, presetParams, presetsInGroup, transport, useComposeState, useLayerEdit } from './engine.js'
 import { boardValues, keyOf, motionStart, shownSpec, spanOf } from '../../generate/lineSwell/labs.js'
 import LineSwellSettings from '../shell/lineSwell/LineSwellSettings.jsx'
@@ -29,7 +32,27 @@ function Tile({ preset }) {
     })))
     return () => { live = false }
   }, [preset])
-  return <canvas ref={ref} width={480} height={320} aria-hidden className="block aspect-[3/2] w-full rounded-control bg-ui-field" />
+  return <canvas ref={ref} width={480} height={320} aria-hidden className="block w-full bg-ui-field" />
+}
+
+/* the board's Color section with the Editor's Fill row on Ink and Ground (plan 121 1.1): each shows the colour the board draws
+   in, whatever palette names it, and a colour picked on one makes the palette Custom. A palette takes the gradients off. */
+function BoardColors({ layer, def, section, patch }) {
+  const row = (name) => def.params.find((p) => p.key === keyOf(name))
+  const { ink, ground } = def.paintParams(layer)
+  return (
+    <LabeledControlSection variant="rail" label={section.title}>
+      <ParamRows params={[row('palette')]} layer={layer} setProp={(k, v) => patch({ [k]: v, inkPaint: null, groundPaint: null })} />
+      {[['ink', ink], ['ground', ground]].map(([key, color]) => (
+        <LabeledControl key={key} horizontal labelWidth={88} label={row(key).label} data-tweak={key}>
+          <div className="min-w-0 flex-1">
+            <PaintSlotRow layer={layer} slot={`param:${key}`} kinds={COLOUR_KINDS} pickId={`${layer.id}:param:${key}`} kind={row(key).label} color={color}
+              swatches={section.controls.find((c) => c.name === key).options} onColor={(v) => patch({ ink, ground, [key]: v, palette: 'custom' })} />
+          </div>
+        </LabeledControl>
+      ))}
+    </LabeledControlSection>
+  )
 }
 
 export default function LineSwellLabs({ layer }) {
@@ -54,20 +77,18 @@ export default function LineSwellLabs({ layer }) {
     const amount = name === 'motion' && v !== 'off' ? motionStart(form, v) : undefined
     edit.patch({ [keyOf(name)]: v, ...(amount !== undefined ? { [keyOf('motionAmount')]: amount } : {}) })
   }
+  const shown = shownSpec(spec, values), colors = shown.sections.find((s) => s.controls.some((c) => c.editor === 'color'))
   return (
     <>
       {takesPicture(layer) && <PictureRow layer={layer} />}
       <LabeledControlSection variant="editor" label={sub}>
-        <div className="grid grid-cols-2 gap-2" data-line-swell-tiles={sub}>
-          {presets.filter((p) => p.sub === sub).map((p) => (
-            <MediaTile variant="pick" key={p.id} aspect="3/2" nameWrap data-tile={p.id} selected={p.id === layer.presetId}
-              onClick={() => p.id !== layer.presetId && updateLayer(layer.id, carryPicture(layer, 'loop', presetLayerPatch(p, GROUP)))}
-              preview={<Tile preset={p} />} name={p.still ? <>{p.label}<span className="block text-oq-64">Still</span></> : p.label} />
-          ))}
-        </div>
+        <AssetGrid cols={2} aspect="3/2" nameWrap data-line-swell-tiles={sub} value={layer.presetId}
+          onPick={({ id }) => id !== layer.presetId && updateLayer(layer.id, carryPicture(layer, 'loop', presetLayerPatch(presets.find((p) => p.id === id), GROUP)))}
+          tiles={presets.filter((p) => p.sub === sub).map((p) => ({ id: p.id, 'data-tile': p.id, preview: <Tile preset={p} />, label: p.still ? <>{p.label}<span className="block text-oq-64">Still</span></> : p.label }))} />
       </LabeledControlSection>
-      <LineSwellSettings form={form} spec={shownSpec(spec, values)} values={values} slotStore={slotStore}
+      <LineSwellSettings form={form} spec={{ ...shown, sections: shown.sections.filter((s) => s !== colors) }} values={values} slotStore={slotStore}
         onChange={change} onValues={(vals) => edit.patch(toLayer(vals))} />
+      {colors && <BoardColors layer={layer} def={def} section={colors} patch={edit.patch} />}
       {def.lineSwell.kind === 'form' && <LineSwellHandles layerId={layer.id} form={form} values={values} onValues={(vals) => edit.patch(toLayer(vals))} />}
     </>
   )

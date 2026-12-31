@@ -2,7 +2,7 @@
 title: A file
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: What a library file is, its 8 kinds (stored kind, the screen that opens it, what its body holds, where its cover comes from), the four slots of the library, and the examples and samples that are not your files.
 tags:
@@ -67,7 +67,7 @@ All 9 are stored in the `preset` slot. The kind is the file's `mode`; a file wit
 | `write` | Write | Create, New document; Write's own autosave; Open file on a `.md`, `.txt` or `.html` | `#/write/<id>` | `write` | `{ ext, source, title, page }`; `page` holds the paper, ink and margins | The document's first lines set as text (up to 4 lines, 110 characters) |
 | `type` | Type | Create, New type project; the Type screen's autosave; Open file on a `.glyphs` file | `#/type/<id>` | `typelab` | The Type lab's project JSON | The text set in its own letters on a white page, 16:9 |
 | `tune` | an old tune file | None remain: the library converts each on load (Open file on an SVG or an image now makes an `lyr` file). Opening one converts it to `lyr` ([[../15-tuner/08-files\|files]]) | `#/tune/<id>` | `tune` | `{ mode, settings, amount, source? }`; `source` is Tune's file | The form on its board as `coverSvg`, 3:2 |
-| `lyr` | LYR | Create, New LYR, New from Generate, New from Tune; converting a tune file | `#/editor`, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) | `layers` | The Editor document with one frame and a set size, `lyr: { w, h }` | As the Editor's |
+| `lyr` | LYR | Create, New LYR; Open as LYR file; converting a tune file | `#/editor`, locked on its frame ([[../04-editor/10-lyr-files\|LYR files]]) | `layers` | The Editor document with one frame and a set size, `lyr: { w, h }` | As the Editor's |
 | `rules` | none | The plus beside Yours in Generate ([[../15-tuner/10-generate-from-criteria\|Generate from criteria]]) | none | `rules` | `{ set, criteria }`: a kept rule set; never listed on Home | none |
 | `deck` | Deck | Create, New deck; the Deck screen's autosave | `#/deck/<id>` | `deck` | `{ slides: [{ id, doc }] }`, `doc` a 1920 by 1080 slide | Slide 1 as `coverSvg`, 16:9 |
 

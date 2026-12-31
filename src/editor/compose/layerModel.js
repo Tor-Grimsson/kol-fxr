@@ -3,8 +3,8 @@ import { strokeReach } from './stroke'
 import { TUNE, tuneBody } from './tune'
 import { vehicleOf as lineSwellVehicle } from '../../generate/lineSwell/row.js'
 import { gradientOf } from './gradient'
-import { paintAt, paintDraws, paintPatch } from './paintSlot'
-import { DEFAULT_SHAPE_ID, SHAPE_OPTIONS } from '../modes/pattern/shapes'
+import { paintAt, paintDraws, paintOpacity, paintPatch } from './paintSlot'
+import { DEFAULT_SHAPE_ID, shapeKnown } from '../../loops/lib/shapes.js'
 import { stamp } from '../params/clock.js'
 
 /**
@@ -134,11 +134,10 @@ function rowAsFill(l) {
   return { ...l, fill: { type: 'pattern', source: r.type, params: r.params ?? {}, ...(r.enabled === false ? { hidden: true } : {}) }, content: rows.filter((_, j) => j !== i) }
 }
 
-/* A PATTERN SHAPE ID THE CATALOG NO LONGER HOLDS (the starters' `circle`, from before the abstract set) → the catalog's
+/* A PATTERN SHAPE ID THE CATALOG NO LONGER HOLDS → the catalog's
    first shape, the one a new pattern gets; a known id, `custom` or no id is left as it is. Every pattern a layer holds:
    a pattern paint (fill, stroke, fill and stroke rows), a pattern row, its children. toModel runs it last; a model-3 file, which toModel never sees again, gets it on the same load seam (healShapesDeep). */
-const SHAPE_IDS = new Set(SHAPE_OPTIONS.map((o) => o.value))
-const shapeHealed = (params) => (typeof params?.shapeId === 'string' && !SHAPE_IDS.has(params.shapeId) ? { ...params, shapeId: DEFAULT_SHAPE_ID } : params)
+const shapeHealed = (params) => (typeof params?.shapeId === 'string' && !shapeKnown(params.shapeId) ? { ...params, shapeId: DEFAULT_SHAPE_ID } : params)
 const paintHealed = (p) => { if (p?.type !== 'pattern' || p.source !== 'pattern') return p; const params = shapeHealed(p.params); return params === p.params ? p : { ...p, params } }
 const listHealed = (list, one) => { if (!Array.isArray(list)) return list; const next = list.map(one); return next.some((x, i) => x !== list[i]) ? next : list }
 const rowPaintHealed = (r) => { const p = paintHealed(r?.paint); return p === r?.paint ? r : { ...r, paint: p } }
@@ -180,12 +179,15 @@ export function toModelDeep(list) {
   return changed ? next : list
 }
 
-/* an image fill the photo vehicle draws, on a shape or a path (its Tile mode, and text wearing an image through its
+/* the layers a picture, a clip, a pattern or a generator can fill: a frame as a rectangle does (kol-ds-ui
+   plan-2026-12-31-after-his-review 1.1) */
+const FILL_HOSTS = ['shape', 'path', 'frame']
+/* an image fill the photo vehicle draws, on a shape, a path or a frame (its Tile mode, and text wearing an image through its
    glyphs, stay the CSS paint, paintFill.js) */
 /* a picture or a clip the photo layer draws (one renderer for both, wherever the paint sits: the fill, a fill row, the
    stroke); its Tile mode and text wearing it stay the CSS paint */
 const isMediaPaint = (f) => (f?.type === 'image' || f?.type === 'video') && f.mode !== 'tile' && !f.hidden && (!!f.src || f.srcType === 'webcam')
-export const hasImageFill = (l) => (l?.type === 'shape' || l?.type === 'path') && isMediaPaint(l.fill)
+export const hasImageFill = (l) => FILL_HOSTS.includes(l?.type) && isMediaPaint(l.fill)
 /* the photo layer a picture or clip paint draws as */
 const photoView = (p) => {
   const { type: _t, mode, ...f } = p
@@ -197,7 +199,11 @@ export const contentOf = (l) => (Array.isArray(l?.content) ? l.content : [])
    pattern or generator layer's own params, drawn by that layer as the fill vehicle (the photo's place), clipped to the
    outline, live. A pattern fill without `source` is the older tiled-shape paint (paintFill.js). */
 export const FILL_SOURCES = ['pattern', 'loop']
-export const hasSourceFill = (l) => (l?.type === 'shape' || l?.type === 'path') && l.fill?.type === 'pattern' && FILL_SOURCES.includes(l.fill.source) && !l.fill.hidden
+/* A SHADER FILL is a generator fill holding a piece of the Shader family (loops/shader/), saved as every generator fill is,
+   so an older build opens it as a Generator; the picker lists it as a kind of its own (ui/paintHost.jsx) */
+export const SHADER_GROUP = 'shader'
+export const isShaderPaint = (p) => p?.type === 'pattern' && p.source === 'loop' && p.params?.loopGroup === SHADER_GROUP
+export const hasSourceFill = (l) => FILL_HOSTS.includes(l?.type) && l.fill?.type === 'pattern' && FILL_SOURCES.includes(l.fill.source) && !l.fill.hidden
 /* `slot` (plan 60 W1, ./paintSlot.js): the fill's, the stroke's or a row's */
 export const sourceFillView = (l, slot = 'fill') => { const p = paintAt(l, slot); return { ...p.params, type: p.source, ...pick(l, BOX_KEYS), visible: true } }
 export const hasSourcePaint = (l, slot = 'fill') => (slot === 'fill' ? hasSourceFill(l) : isSourcePaint(paintAt(l, slot)))
@@ -239,7 +245,7 @@ export function paintStack(body) {
     if (f.hidden || !paintDraws(f.paint)) return solid
     const seen = { opacity: (bare.opacity ?? 1) * (f.opacity ?? 1) }
     if (vehiclePaint(f.paint)) return { ...paintView(f.paint), ...pick(bare, BOX_KEYS), ...seen, ...(clip ? { _clipD: bare._clipD ?? clip.local, _clipOutline: clip.canvas } : {}), visible: bare.visible !== false, _v: 'paint' }
-    return { ...solid, ...seen, color: null, fill: f.paint }
+    return { ...solid, ...seen, color: null, fill: f.paint.opacity == null ? f.paint : omit(f.paint, ['opacity']) }
   }
   /* plan 60 W1.1: a stroke takes any paint: the paint drawn over the stroke's reach, masked by the stroke itself */
   const strokeRow = (r) => {
@@ -293,12 +299,24 @@ export function photoOf(l) {
    settings surfaces read and write it through this view) */
 export const contentView = (host, row) => ({ ...row.params, type: row.type, ...pick(host, BOX_KEYS), ...pick(host, CHAIN_KEYS), visible: true })
 
-/* the outline a vehicle is clipped to: a shape that is not a plain box, or a path */
-const plainBox = (l) => l.type === 'shape' && (l.kind ?? 'logo') === 'rect' && !l.radius && !(Array.isArray(l.radii) && l.radii.some(Boolean))
+/* the outline a vehicle is clipped to: a shape or a frame that is not a plain box, or a path */
+const plainBox = (l) => (l.type === 'frame' || (l.type === 'shape' && (l.kind ?? 'logo') === 'rect')) && !l.radius && !(Array.isArray(l.radii) && l.radii.some(Boolean))
 function outlines(l) {
-  if (l.type !== 'path' && (l.type !== 'shape' || plainBox(l))) return null
-  const local = canvasOutline({ ...l, x: 0, y: 0 })
+  if (!FILL_HOSTS.includes(l.type) || plainBox(l)) return null
+  /* a frame's outline holds its turn, and the canvas turns the clip with the layer */
+  const local = canvasOutline({ ...l, x: 0, y: 0, ...(l.type === 'frame' ? { rotation: 0 } : {}) })
   return local ? { local, canvas: canvasOutline(l) } : null
+}
+
+/* the clip a layer's vehicles wear: its own px on the canvas, page px in an export */
+const clipFor = (l) => { const clip = outlines(l); return clip ? { ...(l._clipD ? {} : { _clipD: clip.local }), _clipOutline: clip.canvas } : {} }
+/* the layer a picture, clip, pattern or generator fill draws as, or null. The export of a frame on its own draws the
+   frame's fill through it too (build.js buildLayersSvg) */
+export function fillVehicle(l) {
+  const view = photoOf(l) ?? (hasSourceFill(l) ? sourceFillView(l) : null)
+  /* the paint's own opacity, on the layer it draws as (plan 126 1.2) */
+  const fo = paintOpacity(l.fill)
+  return view && { ...view, ...(fo < 1 ? { opacity: (view.opacity ?? 1) * fo } : null), ...clipFor(l), _v: 'fill' }
 }
 
 /* THE SEAM: a layer → what is drawn for it, bottom first: its image fill (as the photo layer), its own body, its
@@ -311,12 +329,10 @@ export function expandLayer(l) {
   if (!hasVehicles(l)) return [l]
   const hit = cache.get(l)
   if (hit) return hit
-  const box = pick(l, BOX_KEYS)
-  const clip = outlines(l)
-  const clipOf = clip ? { ...(box._clipD ? {} : { _clipD: clip.local }), _clipOutline: clip.canvas } : {}
+  const clipOf = clipFor(l)
   const vehicles = []
-  const photo = photoOf(l) ?? (hasSourceFill(l) ? sourceFillView(l) : null)
-  if (photo) vehicles.push({ ...photo, ...clipOf, _v: 'fill' })
+  const photo = fillVehicle(l)
+  if (photo) vehicles.push(photo)
   for (const row of contentOf(l)) {
     if (row.enabled === false || row.type === TUNE || row.type === MORPH) continue
     /* a Repeat row copies the layer it is on, without its Repeat rows (a copy that repeats would never end) */

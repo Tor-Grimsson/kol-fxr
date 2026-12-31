@@ -2,7 +2,7 @@
 title: Paints and Stroke
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: The five paint kinds on a fill or a stroke, the one picker, gradient kinds, fill and stroke rows, stroke position and sides, ends, joins, corner radius, blend modes and the stroke settings window with its three modes.
 tags:
@@ -34,28 +34,47 @@ sources:
   - src/editor/compose/shape-math.js
   - src/editor/compose/shapeMath.check.mjs
   - src/editor/shell/properties/Sections.jsx
+  - src/editor/shell/properties/PaintStack.jsx
+  - src/editor/shell/properties/paintOrder.js
+  - src/editor/shell/properties/paintOrder.check.mjs
+  - src/editor/shell/properties/rowPick.js
   - src/editor/shell/properties/strokeSettings.js
   - src/editor/shell/properties/Shape.jsx
 ---
 
 # Paints and Stroke
 
-A fill and a stroke are each a **paint**. A paint is a plain colour or one of four other kinds. The paint, its opacity, its eye and its minus sit in a row in the right rail's Fill or Stroke section; one picker edits every kind in every place. Stroke geometry (position, sides, ends, joins) and the stroke settings window are below.
+A fill and a stroke are each a **paint**. A paint is a plain colour or one of five other kinds. The paint, its opacity, its eye and its minus sit in a row in the right rail's Fill or Stroke section; one picker edits every kind in every place. Stroke geometry (position, sides, ends, joins) and the stroke settings window are below.
 
 ## The paint kinds
 
-The picker's paint row has 5 kinds. It has two tabs, Custom (edits the paint) and Libraries (colours to pick from). The kinds are the same on a fill and on a stroke; a frame's and the page's fill take 3 (Solid, Gradient, Image).
+The picker's paint row has 6 kinds. It has two tabs, Custom (edits the paint) and Libraries (colours to pick from). The kinds are the same on a fill and on a stroke; a frame's fill takes the same kinds as a rectangle's, and the page's takes Solid alone. A page saved with a gradient or a picture still draws it, and its picker keeps that kind beside Solid until it is changed.
 
 | Kind | What the picker offers |
 |---|---|
 | Solid | Saturation and brightness square, hue, alpha, hex, an eyedropper, swatches |
 | Gradient | A kind dropdown, a bar of stops, the selected stop's colour; the direction handles are on the canvas |
-| Pattern | The pattern's own parameters, live |
+| Pattern | The pattern's own parameters, live; see The pattern grid below |
 | Pattern with source Generator | The generator's parameters, live; offered only while the generators pack is loaded |
 | Image | Choose (an upload) or Library (the Media picker); mode Fill, Fit, Crop or Tile; Tile has a size in percent |
 | Video | A clip that plays with the transport; mode Fill or Fit |
+| Shader | One of the eight shader pieces and its own settings; Clouds and Water caustic have a Preset row first; a piece with a Transform shows a ring on the canvas, one with only a centre a point. Offered only while the generators pack is loaded |
 
-The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]]). The picker lists 5 rows; Pattern covers both the pattern and the generator through its source dropdown (Pattern, Generator).
+The kinds replaced the old photo, pattern and loop layers ([[03-layers|layers]]). Pattern covers both the pattern and the generator through its source dropdown (Pattern, Generator). The eight shaders are not in the Generator's Type list; they are the Shader kind.
+
+### The pattern grid
+
+| Row | What it does |
+|---|---|
+| Shape | Any shape of the one library: Diamond, Circle, Square, Triangle, Hexagon, Plus and Ring are its basic ones |
+| Shape size | The shape against its cell, 10 to 400 percent |
+| Clip to cell | Cuts each shape at the edge of its own cell; shown only while Shape size is over 100 |
+| Softness | Blurs the marks, in pixels |
+| Layout | Grid; Brick, every other row half a cell along; Hex, the same with the rows closer |
+| Offset X, Offset Y | Moves the grid, in percent of a cell |
+| Stroke color, Stroke width | A stroke round each shape, in pixels |
+
+With none of them set a pattern draws as it did before they came. A mark that reaches over the tile's edge comes in at the other side, so the tile has no seam.
 
 ### Gradients
 
@@ -79,14 +98,30 @@ A layer has 4 places a paint can sit: the own fill, the own stroke, a fill row a
 
 ## Fill and stroke rows
 
-A layer's own fill and stroke are the bottom row of each list. The plus in the Fill or Stroke header adds a row above; `fills` and `strokes` hold the rows, bottom first, each `{ color, opacity, hidden, paint }`. Rows are listed top first as Figma lists them, each with the eye and a minus. The own row's minus, with rows above it, takes the lowest row's place.
+A layer's own fill and stroke are the bottom row of each list. The plus in the Fill or Stroke header adds a row above at once, with no menu; `fills` and `strokes` hold the rows, bottom first, each `{ color, opacity, hidden, paint }`. Rows are listed top first as Figma lists them, each with the eye and a minus. The own row's minus, with rows above it, takes the lowest row's place.
 
 | Control | Sets |
 |---|---|
-| Colour swatch, hex, opacity | The paint and its alpha; a non-solid paint shows a swatch and its name instead (Linear, Radial, Angular, Diamond, Mesh, Freeform, Pattern, Generator, Image, Video) |
+| Colour swatch, hex, opacity | The paint and its alpha; a non-solid paint shows a swatch and its name instead (Linear, Radial, Angular, Diamond, Mesh, Freeform, Pattern, Shader, Generator, Image, Video) |
 | Eye | Hides the row |
 | Minus | Removes the row |
 | Styles (header) | Applies or saves a colour style; styles belong to the file |
+
+While a fill's handles are on the canvas (its picker open on a gradient, or on a shader with a ring or a point), the layer's selection frame, corners and size label are hidden. A fill with no handle keeps the frame.
+
+### Picking a row and dragging it into order
+
+| Gesture | Result |
+|---|---|
+| Press anywhere on a Fill, Stroke or Export row | Picks it. The picked row carries a highlight from one edge of the rail to the other. One row is picked at a time over the three sections |
+| Press anywhere else | Lets the pick go. A picker or a menu that the row opened does not |
+| Point at a row in a list of two or more | A grip shows in the rail's left margin |
+| Drag the grip | Moves the row. The dragged row dims and a line shows where it lands. The order is saved in the layer, one undo step |
+| Up or Down on a focused grip | Moves the row one place |
+
+The own row takes part: a row dragged to the bottom becomes the layer's own fill or stroke, and the own one moves up into the list. The stroke's weight, position and sides stay with the layer. With several layers selected the drag writes every one of them. A frame's Fill rows are picked and not dragged, because a frame's hidden fill is kept for the session and not in the frame; its Stroke rows drag.
+
+The pick is not saved with the file. The same row draws a colour that belongs to no layer (Labs' simulation colours): the swatch, the hex, the percent, the eye and the pick, with no grip and no minus.
 
 Every stroke shares the layer's width, position and sides. The stack draws bottom first: the own fill, each fill row, the own stroke, each stroke row. A painted stroke draws the paint over the stroke's reach, masked by the stroke itself.
 
@@ -108,11 +143,12 @@ One stroke geometry serves the canvas and the export, so the two cannot disagree
 | Control | Where | Rule |
 |---|---|---|
 | Corner radius | Appearance | One value for a rectangle, frame, polygon and the shapes the engine rounds |
+| The round handles | Inside a selected rectangle's corners | A drag rounds all four corners, with `Alt` held the dragged one alone; 0 to half the shorter side, one undo step |
 | Independent corners | Appearance | One field per corner (top left, top right, bottom left, bottom right), stored as `radii` |
 | A node's radius | Vector section | Per node on a path; the rounding is drawn along the path, the node count does not change |
 | Star | Appearance | Count (3 to 12) and Ratio (10 to 95 percent) |
 | Polygon | Appearance | Count (3 to 12) |
-| Ellipse | Appearance | Arc start, Arc sweep, Arc ratio: a pie, an arc or a ring |
+| Ellipse | Appearance | Arc start, Arc sweep, Arc ratio: a pie, an arc or a ring. On the canvas three handles set the same: Start turns the arc, Sweep opens it, Ratio opens the hole from the centre |
 
 ## Blend modes
 
@@ -150,6 +186,7 @@ A Brush stroke hides Style, End points and Join, which it does not draw. A path'
 | Gradient | A black to white linear fill reads under 20 at the left and over 235 at the right; radial is 0 at the centre and 1 on the edge; old fields read as two stops; angular wedges are within one 8-bit level; each kind writes a frame |
 | Shape maths | An ellipse's arc: the whole ellipse, a 270 degree sweep and a ring have the areas the fields say |
 | Blend | Blending a ring to a disc in 5 steps loses the hole step by step; the other way it grows from nothing |
+| Paint order | The top fill dragged to the bottom becomes the own fill with its opacity, eye, paint and style, and back again; two rows above the own row swap without writing it; a stroke's weight is not written |
 
 ## Build notes
 
@@ -161,32 +198,43 @@ A Brush stroke hides Style, End points and Join, which it does not draw. A path'
 | Gradient | `fill: { type: 'gradient', kind, stops, handles }` |
 | Pattern | `fill: { type: 'pattern', source: 'pattern', params }` |
 | Pattern with source Generator | `fill: { type: 'pattern', source: 'loop', params }` |
+| Shader | the same as a Generator, with `loopGroup: 'shader'` in `params`, so an older build opens it as a Generator |
 | Image | `fill: { type: 'image', src, mode, ... }` |
 | Video | `fill: { type: 'video', src, mode, ... }` |
 
 ### In code
 
 - Gradient kinds are `GRADIENT_KINDS` in `src/editor/compose/gradient.js`.
-- The 4 places are named in `src/editor/compose/paintSlot.js`: `fill`, `stroke` (`strokePaint`), `fills:i` and `strokes:i`. Rows are `fills` and `strokes`, bottom first, each `{ color, opacity, hidden, paint }`.
+- The 5 places are named in `src/editor/compose/paintSlot.js`: `fill`, `stroke` (`strokePaint`), `fills:i`, `strokes:i`, and `param:key`, a gradient on a generator's colour (`<key>Paint`, [[../05-generative/02-engines-and-schema|Engines and schema]]). Rows are `fills` and `strokes`, bottom first, each `{ color, opacity, hidden, paint }`.
+- A drag writes one patch, `orderPatch(layer, list, slots)` in `src/editor/shell/properties/paintOrder.js`: the slots bottom first, the first one the own row. A hidden row that becomes the own row takes `hidden` into its paint too, so it still draws nothing.
+- `PaintStack` goes around a section's rows and `PaintRowFrame` around each row; the drag is KOL's `usePointerSort`. The wash, the press and the grip are KOL's `RowPickGroup`; the pick's state is in `rowPick.js`, named `<layer id>:<slot>` (`<layer id>:exports:<i>` for an export setting). The highlight is `--kol-accent-tint`, the picked fill of KOL's OptionRow in kolbox.
+- A colour with no layer: `<PaintSlotRow solid pickId="..." kind={label} color opacity onColor onOpacity hidden actions={theEye} />`. `solid` draws the colour row with the solid picker, and outside a `PaintStack` nothing drags.
 - Stroke settings: `strokeAlign`, `strokeWidth`, `strokeSides`, `strokeMode`. `src/editor/compose/stroke.js` is the one geometry for the canvas and the export; `BRUSHES` is there too.
 - Independent corners are stored as `radii`; a node's radius is drawn by `pathD`.
 - `BLEND_MODES` is in `src/editor/compose/blendModes.js`. Object blend is `src/editor/compose/blend.js`, checked by `blend.check.mjs`.
-- The checks are `src/editor/compose/stroke.check.mjs`, `gradient.check.mjs`, `shapeMath.check.mjs` and `blend.check.mjs`, in the same folder.
+- The checks are `src/editor/compose/stroke.check.mjs`, `gradient.check.mjs`, `shapeMath.check.mjs` and `blend.check.mjs`, in the same folder, and `src/editor/shell/properties/paintOrder.check.mjs`.
 
 ### Code map
 
 | File | What it holds |
 |---|---|
 | `src/editor/ui/PopoverPaint.jsx` | The one picker: kinds, Solid, Gradient, Pattern, Image, Video bodies, Libraries tab |
+| `src/editor/ui/paintHost.jsx` | `usePaint`: fxr's paint handed to KOL's `PickerFill`, a body for each kind (`gradient`, `media`, `pattern`, `shader`) |
+| `src/editor/ui/shaderRows.js` | A shader piece's settings as RailTweaks rows, and a row's write back |
+| `src/editor/modes/pattern/render.js` | The pattern's tile; `gridOf` and `patternTileHeight` for the grid's rows |
 | `src/editor/ui/PopoverStroke.jsx` | The stroke settings window: KOL's `Stroke variant="settings"`, with fxr's brush drawings |
 | `src/editor/shell/properties/Sections.jsx` | `PaintSlotRow`, `PaintRows`, `PaintField`, `StrokeLine`, `promoteFill`, `promoteStroke` |
+| `src/editor/shell/properties/PaintStack.jsx` | `PaintStack`, `PaintRowFrame`: a section's rows in order, each in KOL's `RowPickGroup` |
+| `src/editor/shell/properties/paintOrder.js` | `slotsOf`, `movedSlots`, `orderPatch`: a list's order, read and written |
+| `src/editor/shell/properties/rowPick.js` | The one picked row of the rail, kept for the session |
 | `src/editor/shell/properties/strokeSettings.js` | The window's value and its writes |
 | `src/editor/shell/properties/Shape.jsx` | Star, polygon and ellipse arc fields |
+| `src/editor/compose/ShapeHandles.jsx` | The same values as handles on the canvas |
 | `src/editor/compose/paintFill.js` | `PAINT_TYPES`, the CSS and SVG form of a paint |
 | `src/editor/compose/paintSlot.js` | `paintAt`, `paintPatch`, `paintDraws` |
 | `src/editor/compose/gradient.js` | `GRADIENT_KINDS`, `gradientOf`, `colorAt`, `gradientSvg`, `gradientT` |
 | `src/editor/compose/gradientRaster.js` | Mesh and freeform paints drawn by KOL's painters |
-| `src/editor/compose/CanvasGradient.jsx` | The on-canvas gradient controls, KOL's `ObjectControlGradient` |
+| `src/editor/compose/CanvasGradient.jsx` | The on-canvas controls of a gradient, and a shader's ring or point: KOL's `ObjectControlGradient` |
 | `src/editor/compose/stroke.js` | Position, sides, ends, joins, `PATH_ENDS`, dynamic and brush strokes |
 | `src/editor/compose/blend.js` | Object blend |
 | `src/editor/compose/shape-math.js` | Shape outlines, arcs, stars |

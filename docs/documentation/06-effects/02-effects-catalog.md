@@ -2,9 +2,9 @@
 title: Effects catalog
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-21
-description: Every shader effect, 77 in 13 categories, one row each with what it does, its tier and every menu or window path that reaches it (Editor, Live Filters, Labs, Randomiser, FX), plus FX's own presets, the Preset setting and the Live Filters menu.
+description: Every shader effect, 66 in 12 categories, one row each with what it does, its tier and every menu or window path that reaches it (Editor, Live Filters, Labs, Randomiser, FX), plus FX's own presets, the Preset setting and the Live Filters menu.
 tags:
   - project/kol-fxr
   - domain/effects
@@ -14,6 +14,7 @@ aliases:
   - effect-catalog
 sources:
   - src/filters/index.js
+  - src/filters/families.js
   - src/filters/fxGpu.js
   - src/editor/compose/inspectors/effectCategories.js
   - src/editor/shell/Properties.jsx
@@ -36,21 +37,21 @@ related:
 
 # Effects catalog
 
-The one list of every shader effect: 77 filters in 13 categories (32 Canvas-2D, 35 Pixi, 6 GL engine, 4 FX's GPU). Each row says what the effect does, its tier, and every place it is reached with the menu or window path. The screens' own docs link here instead of keeping lists of their own.
+The one list of every shader effect: 66 in 12 categories, drawn by 77 filters (32 Canvas-2D, 35 Pixi, 6 GL engine, 4 FX's GPU). Five of them have a Style, see Effects with styles. Each row says what the effect does, its tier, and every place it is reached with the menu or window path. The screens' own docs link here instead of keeping lists of their own.
 
-A layer that cannot host a GL engine sees 71, the 6 engines left out ([[01-filter-chain|filter chain]]). Two or more selected layers also see 71.
+A layer that cannot host a GL engine sees 60, the 6 engines left out ([[01-filter-chain|filter chain]]). Two or more selected layers also see 60.
 
 ## Where effects are reached
 
 | Surface | Path | What it lists |
 |---|---|---|
-| Editor | Effects section's + menu (or the menu bar's Effects menu), **Shader effects**, then a category | All 77 by the 13 categories below, in the table's order |
-| Editor, Layer menu | **Live Filters**, then a group | The same 77 in 13 groups of its own, see Live Filters below |
+| Editor | Effects section's + menu (or the menu bar's Effects menu), **Shader**: a picker of tiles under category headings, with a search | All 66 by the 12 categories below, in the table's order |
+| Editor, Layer menu | **Live Filters**, then a group | The same 66 in 12 groups of its own, see Live Filters below |
 | Editor, other kinds | Effects + menu, **Layer effects** and **Vector effects** | Not shader effects; see [[09-layer-and-vector-effects|Layer Effects and Vector effects]] |
-| Labs | Left rail, **Effects**, then a family; the rack families sit under **FX rack** | The 77 by the families of the rail ([[../05-generative/07-labs|Labs]]) |
-| Labs, a generator | Style tab, **Post-Processing**, **Add FX** | The Canvas-2D and FX's GPU effects, up to 8, less Media motion |
+| Labs | Left rail, **Effects**, then a family; the rack families sit under **FX rack** | The 66 by the families of the rail ([[../05-generative/07-labs|Labs]]) |
+| Labs, a generator | Style tab, **Post-Processing**, **Add FX** | The Canvas-2D and FX's GPU effects and Adjustment, up to 8, less Media motion |
 | Randomiser | Live panel, **Effects** tab, **Add effect**, then a category | The same categories as the Editor; engines only on a layer that hosts one ([[../05-generative/08-randomiser|Randomiser]]) |
-| FX | Right rail, the tabs **Dither**, **ASCII**, **Halftone**, **Glitch**, **Art**, **More**; Post Process stacks any of them | The tabs hold 25 of them; More holds every other Editor Shader effect, the 6 GL engines included ([[../21-fx/01-the-screen|The FX screen]]) |
+| FX | Right rail, the tabs **Dither**, **ASCII**, **Halftone**, **Glitch**, **Art**, **More**; Post Process stacks any of them | The tabs hold 23 of them; More holds every other Editor Shader effect, the 6 GL engines included ([[../21-fx/01-the-screen|The FX screen]]) |
 | FX, Place | FX **File** menu, **Place** | Puts the FX source and stack in as one layer of the last open Editor file, its effects as that layer's Shader effects. With no Editor file open it reads **Place in a new design** |
 | Type | none | Its Effects are Tune and Ink, not shader effects ([[../14-type/01-the-screen|Type]]) |
 
@@ -58,21 +59,18 @@ The table's order is the Editor menu's. A filter appears once, under the first c
 
 Tier: **C** Canvas-2D ([[03-canvas-tier|canvas tier]]), **P** Pixi GPU ([[04-pixi-tier|Pixi tier]]), **G** GL engine ([[05-gl-engine-tier|GL engine tier]]), **F** FX's GPU: FX's own engine (`src/fx/engine/pipeline.js`), which draws the same frame in the Editor as on the FX screen.
 
-In the Where column, "Editor" is the Shader effects submenu; the Live Filters group follows where the filter has one.
+In the Where column, "Editor" is the Shader picker; the Live Filters group follows where the filter has one.
 
-## Halftone (9)
+## Halftone (6)
 
 | Label | Id | Tier | What it does | Where |
 |---|---|---|---|---|
-| Halftone Dither | `fx-halftone-dither` | C | Turns the picture into a screen of dots, lines or dither marks sized by tone, in one of several modes. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab |
-| ASCII | `fx-ascii` | C | Redraws the picture as a grid of text characters picked by brightness, with algorithms and character sets. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: More tab > Halftone |
+| Dither | `fx-halftone-dither` | C | Turns the picture into a screen of dots, lines or dither marks sized by tone, in one of several modes. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Dither tab |
+| ASCII | `fx-ascii` | C | Redraws the picture as a grid of text characters picked by brightness, with algorithms and character sets. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: ASCII tab |
 | Bitmap | `fx-bitmap` | C | Draws the picture as a one-colour bitmap halftone field from its luma, with a palette. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab |
 | Riso | `fx-riso` | C | Splits the picture by tone into two inks over paper, each on its own dot or maze screen. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab |
 | Growing line | `fx-growth` | C | Grows one closed line over the picture, packed tighter where it is darker; animated. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab |
-| FX Dither | `fx-gpu-dither` | F | FX's Dither: 25 modes (error diffusion or ordered matrices), a palette and optional bloom, on FX's own engine. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Dither tab |
-| FX ASCII | `fx-gpu-ascii` | F | FX's ASCII: a GPU glyph pass with 9 presets of character ramps and colour options, on FX's own engine. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: ASCII tab |
-| FX Dots | `fx-gpu-dots` | F | FX's Dots: a GPU dot screen with cell, angle, dot size and shape, ink and paper, on FX's own engine. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab, Dots |
-| FX Adjust | `fx-gpu-adjust` | F | FX's source settings (Brightness, Contrast, Saturation), run on FX's own engine; what Place puts first on a layer. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Input Source rail, Adjustments |
+| Dots | `fx-gpu-dots` | F | FX's Dots: a GPU dot screen with cell, angle, dot size and shape, ink and paper, on FX's own engine. | Editor: Shader effects > Halftone; Layer menu > Live Filters > Halftone; Labs: Effects > Halftone; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Halftone; FX: Halftone tab, Dots |
 
 ## Scanline (1)
 
@@ -98,24 +96,21 @@ In the Where column, "Editor" is the Shader effects submenu; the Live Filters gr
 | Chromatic Aberration | `fx-chromatic` | C | Pulls the colour channels apart, as a lens fringe does. | Editor: Shader effects > Refraction; Layer menu > Live Filters > Colors; Labs: Effects > Refraction; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Refraction; FX: Glitch tab |
 | Glass | `glass` | C | Refracts the picture through a sheet of glass, with a pattern per look. | Editor: Shader effects > Refraction; Layer menu > Live Filters > Refraction; Labs: Effects > Refraction; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Refraction; FX: More tab > Refraction |
 
-## Color adjustments (16)
+## Color adjustments (13)
 
 | Label | Id | Tier | What it does | Where |
 |---|---|---|---|---|
 | HSL | `fx-hsl` | C | Shifts hue, saturation and lightness. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | HSV | `fx-hsv` | C | Shifts hue, saturation and value. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
-| Brightness | `fx-brightness` | C | Makes the picture lighter or darker. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
-| Contrast | `fx-contrast` | C | Widens or narrows the gap between lights and darks. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | RGB | `fx-rgb` | C | Scales the red, green and blue channels on their own. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: Art tab |
 | Invert | `fx-invert` | C | Flips every colour to its opposite. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Sepia | `fx-sepia` | C | Tints the picture to a brown, aged tone. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: Art tab |
 | Grayscale | `fx-grayscale` | C | Removes colour, leaving grey. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
-| Enhance | `fx-enhance` | C | Sharpens and evens out the picture's tones. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Sharpen; Labs: Effects > FX rack > Color adjustments; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Adjustment | `filter-adjustment` | P | Pixi colour adjustment: gamma, saturation, contrast, brightness and per-channel gain, in one pass. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | HSL Adjustment | `filter-hsl-adjustment` | P | Pixi hue, saturation and lightness shift with a colourise option. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Color Gradient | `filter-color-gradient` | P | Overlays a gradient of colours on the picture. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Color Map | `filter-color-map` | P | Maps the picture's tones through a colour lookup strip. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
-| Color Overlay | `filter-color-overlay` | P | Washes one colour over the picture at a set strength. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
+| Shader Color Overlay | `filter-color-overlay` | P | Washes one colour over the picture at a set strength. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Color Replace | `filter-color-replace` | P | Swaps one colour for another within a tolerance. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 | Multi Color Replace | `filter-multi-color-replace` | P | Swaps several colours for others within a tolerance. | Editor: Shader effects > Color adjustments; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Color adjustments; Randomiser: Effects > Add effect > Color adjustments; FX: More tab > Color adjustments |
 
@@ -136,11 +131,11 @@ In the Where column, "Editor" is the Shader effects submenu; the Live Filters gr
 | Label | Id | Tier | What it does | Where |
 |---|---|---|---|---|
 | Displacement Map | `filter-displacement` | P | Pushes pixels by a noise map, with a scale on each axis. | Editor: Shader effects > Distortion; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Distortion; Randomiser: Effects > Add effect > Distortion; FX: More tab > Distortion |
-| Twist | `filter-twist` | P | Twists the picture around a centre. | Editor: Shader effects > Distortion; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Distortion; Randomiser: Effects > Add effect > Distortion; FX: More tab > Distortion |
+| Shader Twist | `filter-twist` | P | Twists the picture around a centre. | Editor: Shader effects > Distortion; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Distortion; Randomiser: Effects > Add effect > Distortion; FX: More tab > Distortion |
 | Bulge/Pinch | `filter-bulge-pinch` | P | Swells or pinches the picture around a centre. | Editor: Shader effects > Distortion; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Distortion; Randomiser: Effects > Add effect > Distortion; FX: More tab > Distortion |
 | Shockwave | `filter-shockwave` | P | Sends a ring of distortion outward from a centre; animated. | Editor: Shader effects > Distortion; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Distortion; Randomiser: Effects > Add effect > Distortion; FX: More tab > Distortion |
 
-## Artistic effects (13)
+## Artistic effects (11)
 
 | Label | Id | Tier | What it does | Where |
 |---|---|---|---|---|
@@ -149,21 +144,17 @@ In the Where column, "Editor" is the Shader effects submenu; the Live Filters gr
 | Solarize | `fx-solarize` | C | Inverts tones above a threshold. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Artistic effects; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Artistic effects; FX: Art tab |
 | Emboss | `fx-emboss` | C | Turns edges into a raised relief. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Artistic effects; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Artistic effects; FX: Art tab |
 | Noise | `fx-noise` | C | Adds film grain; the one rack filter that animates, with a Flicker setting. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Noise; Labs: Effects > FX rack > Artistic effects; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Artistic effects; FX: Art tab |
-| ASCII Grid | `filter-ascii` | P | Pixi ASCII: draws the picture as text cells with a size and colour. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Halftone; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | Cross Hatch | `filter-cross-hatch` | P | Draws the picture as pen cross-hatching. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Halftone; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
-| Dot Screen | `filter-dot` | P | Draws the picture as a rotated dot screen. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Halftone; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | CRT | `filter-crt` | P | Old tube screen: curvature, scan lines, vignette and noise. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > CRT; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | Old Film | `filter-old-film` | P | Worn film: sepia, scratches, grain, vignette and flicker. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Noise; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | Glitch | `filter-glitch` | P | Slices and shifts the picture with a colour split, as a broken signal. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | RGB Split | `filter-rgb-split` | P | Offsets the red, green and blue channels in separate directions. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Colors; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 | Simplex Noise | `filter-simplex-noise` | P | Mixes in drifting simplex noise. | Editor: Shader effects > Artistic effects; Layer menu > Live Filters > Noise; Labs: Effects > FX rack > Artistic effects; Randomiser: Effects > Add effect > Artistic effects; FX: More tab > Artistic effects |
 
-## Lighting (5)
+## Lighting (3)
 
 | Label | Id | Tier | What it does | Where |
 |---|---|---|---|---|
-| Bloom | `filter-bloom` | P | Spreads a glow from the bright parts. | Editor: Shader effects > Lighting; Layer menu > Live Filters > Blur; Labs: Effects > FX rack > Lighting; Randomiser: Effects > Add effect > Lighting; FX: More tab > Lighting |
-| Advanced Bloom | `filter-advanced-bloom` | P | Bloom with a threshold, a scale and a brightness. | Editor: Shader effects > Lighting; Layer menu > Live Filters > Blur; Labs: Effects > FX rack > Lighting; Randomiser: Effects > Add effect > Lighting; FX: More tab > Lighting |
 | Glow | `filter-glow` | P | Adds a coloured halo around the shapes. | Editor: Shader effects > Lighting; Layer menu > Live Filters > Lighting; Labs: Effects > FX rack > Lighting; Randomiser: Effects > Add effect > Lighting; FX: More tab > Lighting |
 | God Ray | `filter-godray` | P | Throws light shafts across the picture from an angle. | Editor: Shader effects > Lighting; Layer menu > Live Filters > Lighting; Labs: Effects > FX rack > Lighting; Randomiser: Effects > Add effect > Lighting; FX: More tab > Lighting |
 | Simple Lightmap | `filter-simple-lightmap` | P | Lights the picture with a colour and a brightness over a dark base. | Editor: Shader effects > Lighting; Layer menu > Live Filters > Lighting; Labs: Effects > FX rack > Lighting; Randomiser: Effects > Add effect > Lighting; FX: More tab > Lighting |
@@ -174,7 +165,7 @@ In the Where column, "Editor" is the Shader effects submenu; the Live Filters gr
 |---|---|---|---|---|
 | Bevel | `filter-bevel` | P | Gives edges a lit and a shaded side. | Editor: Shader effects > Stylize; Layer menu > Live Filters > Stylize; Labs: Effects > FX rack > Stylize; Randomiser: Effects > Add effect > Stylize; FX: More tab > Stylize |
 | Drop Shadow | `filter-drop-shadow` | P | Casts a soft shadow behind the shapes. | Editor: Shader effects > Stylize; Layer menu > Live Filters > Stylize; Labs: Effects > FX rack > Stylize; Randomiser: Effects > Add effect > Stylize; FX: More tab > Stylize |
-| Outline | `filter-outline` | P | Draws a line round the shapes. | Editor: Shader effects > Stylize; Layer menu > Live Filters > Stylize; Labs: Effects > FX rack > Stylize; Randomiser: Effects > Add effect > Stylize; FX: More tab > Stylize |
+| Shader Outline | `filter-outline` | P | Draws a line round the shapes. | Editor: Shader effects > Stylize; Layer menu > Live Filters > Stylize; Labs: Effects > FX rack > Stylize; Randomiser: Effects > Add effect > Stylize; FX: More tab > Stylize |
 | Reflection | `filter-reflection` | P | Mirrors the picture with a wave and a fade, as a surface does. | Editor: Shader effects > Stylize; Layer menu > Live Filters > Distort; Labs: Effects > FX rack > Stylize; Randomiser: Effects > Add effect > Stylize; FX: More tab > Stylize |
 
 ## Utility (2)
@@ -196,23 +187,40 @@ In the Where column, "Editor" is the Shader effects submenu; the Live Filters gr
 | Media motion | `fx-media` | C | Moves the picture itself (tile, drift, spin, zoom, tilt); pinned to the first stage. | Editor: Shader effects > Post-processing; Layer menu > Live Filters > Post-processing; Labs: Effects > FX rack > Post-processing; Randomiser: Effects > Add effect > Post-processing; FX: Glitch tab |
 | Slice wave | `fx-slice-wave` | C | Cuts the picture into cells and sweeps a band that zooms them; animated. | Editor: Shader effects > Post-processing; Layer menu > Live Filters > Post-processing; Labs: Effects > FX rack > Post-processing; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Post-processing; FX: Glitch tab |
 
-## Dither (1)
+## Effects with styles
 
-| Label | Id | Tier | What it does | Where |
+Five effects were in the lists more than once until 2026-12-31. Each is one row now, and its card's first setting, **Style**, picks what draws it. A style keeps its own settings; picking another starts on that style's defaults. A stage is saved under the id of its style, so a file, a link or a placed layer with any id below opens as that effect in that style, and draws as it did.
+
+| Id | Effect | Style | Tier | What it does |
 |---|---|---|---|---|
-| Dither | `dither` | C | Gray-Scott reaction-diffusion seeded from the picture, which grows organic dither; animated. | Editor: Shader effects > Dither; Layer menu > Live Filters > Dither; Labs: Effects > Dither; Labs: a generator's Style > Post-Processing > Add FX; Randomiser: Effects > Add effect > Dither; FX: More tab > Dither |
+| `fx-halftone-dither` | Dither | Halftone and its 22 other modes | C | The row's own: a screen of marks sized by tone |
+| `fx-gpu-dither` | Dither | FX | F | FX's Dither: 25 modes, a palette and optional bloom |
+| `dither` | Dither | Reaction | C | Gray-Scott reaction-diffusion grown from the picture; animated |
+| `fx-ascii` | ASCII | Density, Edges, Braille, Custom ramp | C | The row's own: characters picked by brightness |
+| `fx-gpu-ascii` | ASCII | FX | F | FX's ASCII: 9 presets of character ramps |
+| `filter-ascii` | ASCII | Grid | P | Text cells with a size and colour |
+| `fx-gpu-dots` | Dots | FX | F | The row's own: FX's dot screen |
+| `filter-dot` | Dots | Screen | P | A rotated dot screen |
+| `filter-glow` | Glow | Glow | P | The row's own: a coloured halo round the shapes |
+| `filter-bloom` | Glow | Bloom | P | Spreads a glow from the bright parts |
+| `filter-advanced-bloom` | Glow | Advanced Bloom | P | Bloom with a threshold, a scale and a brightness |
+| `filter-adjustment` | Adjustment | Adjustment | P | The row's own: gamma, saturation, contrast, brightness and per-channel gain |
+| `fx-gpu-adjust` | Adjustment | FX | F | FX's Brightness, Contrast and Saturation; what Place puts first on a layer |
+| `fx-brightness` | Adjustment | Brightness | C | Lighter or darker |
+| `fx-contrast` | Adjustment | Contrast | C | Widens or narrows the gap between lights and darks |
+| `fx-enhance` | Adjustment | Enhance | C | Sharpens and evens out the tones |
 
-`fx-sharpen` is named in the Blur/Sharpen category but no filter has that id, so there is no Sharpen row. Sharpening comes from Enhance and Convolution.
+A style of another tier moves the stage to its place in the chain (canvas, Pixi, GL engine). A roll never changes the effect: Randomize all rolls Dither's and ASCII's own modes and leaves the other styles as they are; Labs' Preset roll picks another style.
 
-Each effect has one name: the Halftone category's `fx-halftone-dither` is Halftone Dither, `fx-chromatic` is Chromatic Aberration beside the Pixi tier's RGB Split, the Pixi tier's `filter-ascii` is ASCII Grid beside `fx-ascii`'s ASCII, and the four `fx-gpu-` filters carry an FX prefix.
+Shader Color Overlay, Shader Twist and Shader Outline say Shader because a layer effect or a vector effect has the same name, and a layer can hold both in its Effects list.
 
 ## FX's own presets
 
-The four F rows run FX's own engine, so their settings are FX's. They are the Dither, ASCII and Halftone tabs of FX and sit in the Editor's Halftone category. FX's data is in `src/fx/palettes.js`.
+The four F styles run FX's own engine, so their settings are FX's. They are the Dither, ASCII and Halftone tabs of FX and the FX style of Dither, ASCII, Dots and Adjustment in the Editor. FX's data is in `src/fx/palettes.js`.
 
 ### Dither presets (25)
 
-Reached in FX: **Dither** tab, preset list. In the Editor: FX Dither, **Mode**. Six are error diffusions (on the CPU), 18 ordered matrices and Random run on the GPU.
+Reached in FX: **Dither** tab, preset list. In the Editor: Dither, Style FX, **Mode**. Six are error diffusions (on the CPU), 18 ordered matrices and Random run on the GPU.
 
 | Preset | Value |
 |---|---|
@@ -242,11 +250,11 @@ Reached in FX: **Dither** tab, preset list. In the Editor: FX Dither, **Mode**. 
 | Dot vertical 6 by 6 | `DOT_VERTICAL_6x6` |
 | Random | `RANDOM` |
 
-Palettes (9, dark to light): Noir, Paper, Spargo, Amber, Gameboy, CGA, Riso, Sepia, Grey. FX Dither's **Palette** picks one; Bloom is an option.
+Palettes (9, dark to light): Noir, Paper, Spargo, Amber, Gameboy, CGA, Riso, Sepia, Grey. The FX style's **Palette** picks one; Bloom is an option.
 
 ### ASCII presets (9)
 
-Reached in FX: **ASCII** tab, preset list. In the Editor: FX ASCII, **Preset**.
+Reached in FX: **ASCII** tab, preset list. In the Editor: ASCII, Style FX, **Preset**.
 
 | Preset | Value |
 |---|---|
@@ -262,7 +270,7 @@ Reached in FX: **ASCII** tab, preset list. In the Editor: FX ASCII, **Preset**.
 
 ### Dots
 
-Reached in FX: **Halftone** tab, preset **Dots** (`dots`), the GPU dot screen. In the Editor: FX Dots. Its **Shape** is one of Circle, Square, Diamond, Line.
+Reached in FX: **Halftone** tab, preset **Dots** (`dots`), the GPU dot screen. In the Editor: Dots, Style FX. Its **Shape** is one of Circle, Square, Diamond, Line.
 
 | Preset | Value |
 |---|---|
@@ -270,66 +278,63 @@ Reached in FX: **Halftone** tab, preset **Dots** (`dots`), the GPU dot screen. I
 
 ### Adjust
 
-FX Adjust (`fx-gpu-adjust`) is FX's source settings: Brightness, Contrast and Saturation. In FX they are the Input Source rail's Adjustments. **Place** writes it first on the layer when any of them is not 1.
+Adjustment's FX style (`fx-gpu-adjust`) is FX's source settings: Brightness, Contrast and Saturation. In FX they are the Input Source rail's Adjustments. **Place** writes it first on the layer when any of them is not 1.
 
 ## FX's More tab
 
-More holds every Editor Shader effect the FX tabs do not (the table's rows less the Dither, ASCII, Halftone, Glitch and Art tabs' own), in the Editor's groups, the 6 GL engines included. Groups: Halftone (1), CRT (4), Refraction (3), Color adjustments (14), Blur/Sharpen (7), Distortion (4), Artistic effects (8), Lighting (5), Stylize (4), Utility (1), Dither (1).
+More holds every Editor Shader effect the FX tabs do not (the table's rows less the Dither, ASCII, Halftone, Glitch and Art tabs' own), in the Editor's groups, the 6 GL engines included. Groups: CRT (4), Refraction (3), Color adjustments (11), Blur/Sharpen (7), Distortion (4), Artistic effects (6), Lighting (3), Stylize (4), Utility (1). An effect with styles shows under one tab in any of them: Dither and ASCII under their own, Dots under Halftone, Glow and Adjustment under More.
 
 ## Counts
 
 | Check | Result |
 |---|---|
-| Categories | 13 |
-| Rows in the tables | 77 |
-| Canvas-2D | 32 |
-| Pixi | 35 |
-| GL engine | 6 |
-| FX's GPU | 4 |
+| Categories | 12 |
+| Rows in the category tables | 66 |
+| Canvas-2D rows | 28 |
+| Pixi rows | 31 |
+| GL engine rows | 6 |
+| FX's GPU rows | 1 |
+| Filters that draw them | 77 |
 | FX dither presets | 25 |
 | FX ASCII presets | 9 |
 | Registered but not in the menu | 0 |
-| Named in a category but not registered | 1 (`fx-sharpen`) |
+| Named in a category but not registered | 0 |
 
-The check is `_local/trash/186-release-compare/catalog64.mjs`: it reads `FILTERS` and FX's presets, and reports any id or preset missing from this page and any row naming no place.
+The check was `_local/trash/186-release-compare/catalog64.mjs`, out of date since the styles (2026-12-31): it reads `FILTERS` and FX's presets, and reports any id or preset missing from this page and any row naming no place.
 
 ## Presets
 
-Seven filters carry one setting that the effect card shows as **Preset**, above the tabs. Picking one writes that setting, and for Glass also writes its whole look. FX's three (FX Dither's Mode, FX ASCII's Preset and FX Dots) are listed above.
+Four filters carry one setting that the effect card shows as **Preset**, above the tabs. Picking one writes that setting, and for Glass also writes its whole look. Dither and ASCII have Style in its place (their old Mode and Algorithm), the first row of their settings.
 
 | Filter | Preset setting |
 |---|---|
-| Halftone Dither (`fx-halftone-dither`) | `mode` |
-| ASCII (`fx-ascii`) | `algorithm` |
 | Bitmap (`fx-bitmap`) | `palette` |
 | Glass | `pattern` |
 | Scanline | `look` |
-| Dither (`dither`) | `palette` |
 | Lens | `type` |
 
 ASCII's character sets (`charset`, the Density algorithm) are `CHARSETS` in `src/filters/fxAscii.js`, the one list the looping ASCII field and the generate ASCII style also read: Classic, Extended, Blocks, Blocks fine, Minimal, Binary, Hex, Katakana, Strokes, Dots, Data, Glyphs. Since plan 88 (2026-12-03) it holds the generate style's old sets too.
 
 ## The second menu: Live Filters
 
-The menu bar's **Layer** menu has **Live Filters**, a submenu over the selected layer that adds the same filters in 13 groups of its own. A filter is listed once, with "..." after its label, and a check marks the ones already in the chain. **None** at the top clears the chain. One label differs from the Effects menu: `fx-blur` reads Gaussian Blur.
+The menu bar's **Layer** menu has **Live Filters**, a submenu over the selected layer that adds the same filters in 12 groups of its own. A filter is listed once, with "..." after its label, and a check marks the ones already in the chain. **None** at the top clears the chain. One label differs from the Effects menu: `fx-blur` reads Gaussian Blur.
 
 | Group | Rows |
 |---|---|
-| Blur | 9 |
-| Sharpen | 2 |
+| Blur | 7 |
+| Sharpen | 1 |
 | Distort | 13 |
 | Noise | 3 |
 | Lighting | 3 |
-| Colors | 22 |
+| Colors | 20 |
 | (divider) | |
-| Halftone | 12 |
+| Halftone | 7 |
 | Scanline | 1 |
 | CRT | 4 |
 | Refraction | 1 |
-| Dither | 1 |
 | Stylize | 3 |
 | Post-processing | 3 |
-| Total | 77 |
+| Total | 66 |
 
 On a layer that cannot host an engine, or that already has one, the engine rows are not listed. With no layer selected the whole catalog shows, greyed.
 
@@ -337,18 +342,19 @@ On a layer that cannot host an engine, or that already has one, the engine rows 
 
 ### Where the lists come from
 
-`FILTERS` in `src/filters/index.js` has 77 entries, read from the running code. The four F filters are `FX_GPU` in `src/filters/fxGpu.js`. The Preset setting is `PRESET_PARAM` in `src/editor/compose/inspectors/effectCategories.js`. The Live Filters groups are `LIVE_FILTER_GROUPS` in the same file. FX's tabs are `TABS` and `FILTER_TABS` and More is `MORE_GROUPS`, all in `src/fx/settings.js`.
+`FILTERS` in `src/filters/index.js` has 66 entries, one an effect; `filterById` finds all 77 filters. The styles are `FAMILIES` in `src/filters/families.js`. The four F filters are `FX_GPU` in `src/filters/fxGpu.js`. The Preset setting is `PRESET_PARAM` in `src/editor/compose/inspectors/effectCategories.js`. The Live Filters groups are `LIVE_FILTER_GROUPS` in the same file. FX's tabs are `TABS` and `FILTER_TABS` and More is `MORE_GROUPS`, all in `src/fx/settings.js`.
 
 ### Code map
 
 | File | Holds |
 |---|---|
 | `src/filters/index.js` | `FILTERS`, `filterById` |
-| `src/filters/fxGpu.js` | FX Dither, ASCII, Dots and Adjust on FX's engine |
+| `src/filters/families.js` | `FAMILIES`: the effects with styles, their ids and names; `restyle` turns a picked Style into the stage it names |
+| `src/filters/fxGpu.js` | The FX styles of Dither, ASCII, Dots and Adjustment on FX's engine |
 | `src/fx/palettes.js` | `DITHER_PRESETS`, `ASCII_PRESETS`, `DOT_SHAPES`, `PALETTES`, the rows |
 | `src/fx/settings.js` | FX's tabs, `FILTER_TABS`, `MORE_GROUPS` |
 | `src/editor/compose/inspectors/effectCategories.js` | The categories (`CATEGORIES`, `FX_RACK_GROUPS`), `flatCategories`, `PRESET_PARAM`, `LIVE_FILTER_GROUPS` |
-| `src/editor/shell/Properties.jsx` | Builds the Shader effects submenu from `flatCategories` |
+| `src/editor/shell/Properties.jsx` | Gives the Shader picker its categories, from `flatCategories` |
 | `src/editor/shell/MenuBar.jsx` | Builds Live Filters |
 | `src/editor/shell/LiveFilterRows.jsx` | `useEffectTarget`: the layer a menu pick lands on |
 | `src/filters/pixi/defs.js`, `src/filters/gl/catalog.js` | The Pixi and GL entries |

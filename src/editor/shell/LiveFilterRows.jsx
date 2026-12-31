@@ -8,6 +8,8 @@ import { pack } from '../packs'
 
 const fx = () => pack('effects')
 const filterById = (id) => fx()?.filterById(id) ?? null
+/* an effect with styles is in the chain under any of them (filters/families.js) */
+const leadOf = (id) => fx()?.leadOf(id) ?? id
 const check = (on) => (on ? <IconLoader name="check" size={11} /> : undefined)
 
 /**
@@ -28,7 +30,7 @@ export function useEffectTarget() {
   const options = (fx()?.FILTERS ?? []).filter((f) => !target || f.kind !== 'engine' || (engineHost && !hasEngine))
   return {
     target, chain, options,
-    inChain: (id) => chain.some((s) => s.id === id),
+    inChain: (id) => chain.some((s) => leadOf(s.id) === leadOf(id)),
     apply: (f) => {
       if (!target) return
       addFilter(target.id, f.id)
@@ -61,7 +63,7 @@ export function LiveFilterRows() {
 /* ADJUSTMENTS (plan 32 § 2b; Affinity's Adjustment button): the colour filters that adjust a picture,
    added to the selected layer. A true adjustment LAYER (one that filters everything below it) is a
    later plan — the compositor has no such layer yet. */
-const ADJUSTMENTS = ['filter-adjustment', 'fx-brightness', 'fx-contrast', 'filter-hsl-adjustment', 'fx-hsl', 'fx-hsv', 'fx-rgb', 'fx-invert', 'fx-grayscale', 'fx-sepia', 'fx-posterize', 'fx-threshold', 'filter-color-gradient', 'filter-color-map', 'filter-color-replace']
+const ADJUSTMENTS = ['filter-adjustment', 'filter-hsl-adjustment', 'fx-hsl', 'fx-hsv', 'fx-rgb', 'fx-invert', 'fx-grayscale', 'fx-sepia', 'fx-posterize', 'fx-threshold', 'filter-color-gradient', 'filter-color-map', 'filter-color-replace']
 export function AdjustmentRows() {
   const t = useEffectTarget()
   if (!fx()) return null

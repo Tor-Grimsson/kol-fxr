@@ -4,7 +4,7 @@ type: reference
 status: active
 updated: 2026-12-03
 verified: 2026-11-29
-description: "The Tuner, the Modify tool: what tuning a form means, its presets, the simple and the advanced panel, effect as a percent, and its 32 settings."
+description: "The Tuner, the Modify tool: what tuning a form means, its presets, the three tabs of the panel, effect as a percent, and its 32 settings."
 tags:
   - project/kol-fxr
   - domain/generative
@@ -45,18 +45,34 @@ The Tuner is the Modify tab. You give it a form (an SVG or an image: [[05-source
 The corners between pieces can be kept sharp or eased by an arc taken from the same ladder. With `curves` set to `bezier` the pieces are drawn as bezier curves instead of arcs; `harmonize` and `curveDrift` belong to those curves. The result is one SVG path.
 
 ![[tuner-modify-source-file.png]]
-*Modify on an SVG file (the Atlas mark): Source in the left rail, the simple panel, the Readout at its foot.*
+*Modify on an SVG file (the Atlas mark): Source in the left rail, the panel before its tabs (2026-12-31).*
 
-## Panels, simple and advanced
+## The panel
 
-The panel has two sizes, set by the Advanced switch at its foot (it starts off). The rows are named in plain words, as Generate's are ([[02-system|System]]); `corner` is Corner style.
+The settings stand under three tabs. The rows are named in plain words, as Generate's are ([[02-system|System]]); `corner` is Corner style.
 
-| Panel | Rows | Which |
-|---|---|---|
-| Simple | 10 | `preset`, `effect`, `read`, `view`, Reset, `keylines`, `grid`, `comb`, then Show and Construction |
-| Advanced | 33 | The 32 settings of the table below, plus Construction (the opacity row) |
+| Tab | Sections |
+|---|---|
+| Form | Start here (with Reset at its foot), Measures (the engine's Ladder), Form (the engine's Form and Follow the form) |
+| Corners | Curves, Corners |
+| View | Guides, the Readout |
 
-The rows are labelled with the setting's own name. Reset is a button, not a switch: it puts every setting back to its start. Show and Construction are the board's own two rows, in Guides ([[04-the-board|the board]]).
+Every setting of the table below has its row but `fill`, `palette`, `ink` and `ground`, which nothing reads here; Construction (the opacity row) is added. A tab with no row that acts is not shown. What Generate has too stands in the same place under the same name and range: Reset at the foot of the first section, Harmony first in Measures, and Guides row for row ([[02-system|System]]). Tune's Harmony has one choice more, preset, and its Grid one more, auto.
+
+A row shows only while it acts:
+
+| Row | Shows while |
+|---|---|
+| Ends | The form is read as strokes |
+| Curves, Corner style | It is not read as strokes, and the view is not original |
+| Harmonize | Curves is bezier, on the same terms |
+| Curve drift | Harmonize is on |
+| Corner size | Corner style is round |
+| Grid step, Grid turn | Grid is not off |
+| Comb, Comb scale, Outline | The view is not original and Show keeps their lines; Comb scale also needs Comb |
+| Keylines, Measures (the switch), Guide lines, Construction | Show keeps their marks, as in Generate |
+
+Reset is a button, not a switch: it puts every setting back to its start. Show and Construction are the board's own two rows, in Guides ([[04-the-board|the board]]).
 
 ## Effect is a percent on the panel, a share inside
 
@@ -119,7 +135,7 @@ Read from the engine's advanced settings table. The Step column is the slider's 
 
 ## The Readout
 
-At the foot of the right rail, in both tabs. The board never writes a sentence on the drawing. Any label of four or more letters in a row is a sentence and goes here, word for word, one row each. In Modify it reads, for example:
+The last section of the View tab, in Generate and in Tune. The board never writes a sentence on the drawing. Any label of four or more letters in a row is a sentence and goes here, word for word, one row each. In Modify it reads, for example:
 
 | Row | Says |
 |---|---|
@@ -139,7 +155,7 @@ Those are the rows for the library mark flow-01 on the golden preset. If a combi
 |---|---|
 | `src/tune/engine/tuner.js` | `tuner` (read, fit, tune), `tunerVectors` (the SVG reader), `tunerPresets`, `tunerDefaults` |
 | `src/tune/engine/specs.js` | `tunerAdvancedSpec` (the 32 settings), `tunerSpec` (the canvas's simple board, 8) |
-| `src/tune/TunePanel.jsx` | `TUNER_START`, `TunerPanel`, `SIMPLE`, the effect percent (`shownBoard`, `keptBoard`) |
+| `src/tune/TunePanel.jsx` | `TUNER_START`, `TunerPanel`, `TUNER_TABS`, the effect percent (`shownBoard`, `keptBoard`) |
 | `src/tune/tune.js` | `engineSettings` (the stamps and renames on open), `boardView`, `readoutOf` |
 | `src/tune/TuneMode.jsx` | The panels and the Readout |
 

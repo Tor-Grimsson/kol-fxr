@@ -1,3 +1,4 @@
+import { Image } from '@kolkrabbi/kol-component'
 import { CatalogFile } from '@kolkrabbi/kol-shell'
 import { CHROMES } from './files.js'
 
@@ -21,7 +22,7 @@ export default function LibraryFile({ file, slug, onBack, onOpen, onDuplicate })
         file.tags.length > 0 && { title: 'Tags', lines: [file.tags.join(', ')] },
       ].filter(Boolean)}
       actions={[{ label: 'Open', onClick: onOpen, primary: true }, { label: 'Duplicate', onClick: onDuplicate }]}
-      preview={file.cover && <img src={file.cover} alt={file.name} className="aspect-square w-full object-contain" />}
+      preview={file.cover && <Image src={file.cover} alt={file.name} className="aspect-square w-full object-contain" />}
       data-library-file={file.id}
     />
   )

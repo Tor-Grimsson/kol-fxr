@@ -50,7 +50,7 @@ export const RAIL_LABEL_W = `var(--fxr-label-w, ${RAIL_LABEL_MAX}px)`
  * (`.kol-compose-inspector-body`, `.kol-inspector-rail-body`) now carries `--fxr-label-w` = its own
  * longest label, measured from the DOM whenever its rows change; every row in the panel still starts
  * its control on one x. Never wider than 112 (the old fixed column), never narrower than 40. One
- * observer for the whole document, mounted once by EditorShell. */
+ * observer for the whole document, mounted once by ChassisEditor. */
 const PANEL_SEL = '.kol-compose-inspector-body, .kol-inspector-rail-body'
 const LABEL_SEL = '[style*="--fxr-label-w"]'
 const textWidth = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width }

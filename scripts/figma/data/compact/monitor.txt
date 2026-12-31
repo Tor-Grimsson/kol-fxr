@@ -1,0 +1,56 @@
+Rail~0,0,240,900~nav=slot|header=slot|children=slot|footer=slot|showFooter=true|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+Menu~8,8,184,32~trigger=slot|open=false~~~1~1~0~1
+Button~8,8,184,32~iconRight glyph=arrow-right|chevron glyph=chevron-down|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Home|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~89.9,20,8,8~~chevron-down~ffffff/1~1~1~0~1
+Button~200,8,32,32~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=mode-toggle-lines|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+mode-toggle-lines~208,16,16,16~~mode-toggle-lines~ffffff/1~1~1~0~1
+Input~8,48,224,32~slotLeft=slot|error=false|stepper=false|suffix text=USD|show slotRight=false|slotRight=slot|shortcut=false|show slotLeft=false|suffix=false|onClear=false|prefix text=X|prefix=false|iconLeft glyph=search|value=Search|unit text=px|unit=false|iconLeft=true|size=md~~353535/1~1~1~0~1
+search~18,54,20,20~~search~b2b2b2/1~1~1~0~1
+NavRow~8,90,224,28~icon glyph=clock|label=Recents|trailing=false|count=128|showCount=false|icon=true|size=sm|heading=false~~394360/1~1~1~0~1
+clock~15,95,18,18~~clock~ffffff/1~1~1~0~1
+NavRow~8,122,224,28~label=Drafts|trailing=false|count=128|showCount=false|icon glyph=solid=false|icon=true|size=sm|heading=false~~~1~1~0~1
+file~15,127,18,18~~file~ffffff/1~1~1~0~1
+NavRow~8,154,224,28~label=All folders|trailing=false|count=128|showCount=false|icon glyph=grid-two-by-two|icon=true|size=sm|heading=false~~~1~1~0~1
+grid-two-by-two~15,159,18,18~~grid-two-by-two~ffffff/1~1~1~0~1
+NavRow~8,186,224,28~label=Docs|trailing=false|count=128|showCount=false|icon glyph=book-open|icon=true|size=sm|heading=false~~~1~1~0~1
+book-open~15,191,18,18~~book-open~ffffff/1~1~1~0~1
+NavRow~8,218,224,28~label=Trash|trailing=false|count=128|showCount=false|icon glyph=trash|icon=true|size=sm|heading=false~~~1~1~0~1
+trash~15,223,18,18~~trash~ffffff/1~1~1~0~1
+NavRow~8,250,224,28~label=Settings|trailing=false|count=128|showCount=false|icon glyph=gear|icon=true|size=sm|heading=false~~~1~1~0~1
+gear~15,255,18,18~~gear~ffffff/1~1~1~0~1
+IconLoader~4,294,8,8~glyph solid=solid=true|glyph=chevron-down|solid=false~chevron-down~7a7a7a/1~1~1~0~1
+AccountMenu~12,864,216,24~name=Not signed in|compact=true|showName=true~~~1~1~0~1
+Avatar~12,864,24,24~onRemove=false|src=false|initial= |ring=false|dot=false|size=xs~~353535/1~1~1~0~1
+chevron-down~43,872,8,8~~chevron-down~b2b2b2/1~1~1~0~1
+Button~260,12.5,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=chevron-left|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+chevron-left~264,16.5,16,16~~chevron-left~b2b2b2/0.4~1~1~0~1
+Button~284,12.5,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=chevron-right|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+chevron-right~288,16.5,16,16~~chevron-right~b2b2b2/0.4~1~1~0~1
+Breadcrumb~316,13.5,352.9,22~showCrumb2=false|crumb 1=Home|crumb 3=Prints|max=false|page=Recents|crumb 2=Shop|size=lg|chevron=false~~~1~1~0~1
+Button~684.9,8.5,92.6,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Design|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~785.6,8.5,81.3,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Labs|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~874.9,8.5,110.3,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Document|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~993.1,8.5,83,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Deck|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1084.1,8.5,82.1,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Type|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1174.3,8.5,79.3,32~iconRight glyph=arrow-right|chevron glyph=chevron-down|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=More|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1227.6,20.5,8,8~~chevron-down~ffffff/1~1~1~0~1
+Button~1261.6,8.5,146.4,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Download for Monitor|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+MenuDropdown~1172.8,69,68.7,24~~~~1~1~0~1
+Button~1172.8,69,68.7,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Monitor|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1227.4,77,8,8~~chevron-down~ffffff/1~1~1~0~1
+MenuDropdown~1249.4,69,99.6,24~~~~1~1~0~1
+Button~1249.4,69,99.6,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Last modified|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1335,77,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToggleGroup~1357,69,49,24~options=slot|joined=false|vertical=false~~353535/1~1~1~0~1
+Button~1357,69,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=grid|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+grid~1361,73,16,16~~grid~b2b2b2/1~1~1~0~1
+Button~1382,69,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=list-bullet|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+list-bullet~1386,73,16,16~~list-bullet~ffffff/1~1~1~0~1
+Table~240,93,1200,807~showFooter=false|rows=slot|compact=false|list=true|simple=false~~~1~1~0~1
+TableRow~240,113,1200,40~cells=slot|compact=false|list=true~~~1~1~0~1
+TableCell~257,112.5,65,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Name|compact=false~~~1~1~0~1
+TableCell~845,112.5,106,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Last modified|compact=false~~~1~1~0~1
+IconLoader~936.6,126.5,12,12~glyph solid=solid=true|glyph=arrow-down|solid=false~arrow-down~ffffff/1~1~1~0~1
+TableCell~983.8,112.5,76,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Created|compact=false~~~1~1~0~1
+TableCell~1122.5,112.5,99,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Active in file|compact=false~~~1~1~0~1
+TableCell~1261.3,112.5,57,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Size|compact=false~~~1~1~0~1

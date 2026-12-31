@@ -1,22 +1,24 @@
 import {
   aboutOf, allScopeParams, FILTERS, MAX_FILTERS, resolvedChain, axisKeys, canRandomLevel, computeRoll, deriveScopes, DEFAULT_THEME, GENERATIVE_TREE, groupById,
   LEGACY_GROUP_LABELS, loopBgToggleable, loopById, lookPresetsFor, motionPresetsFor, mulberry32, nudgeSettings,
-  openColorModes, PICKER_TREE, presetLayerPatch, presetParams, presetsInGroup, randomPresetPatch, randomSeed, RELATIONS,
+  openColorModes, PICKER_TREE, presetById, presetLayerPatch, presetParams, presetsInGroup, randomPresetPatch, randomSeed, RELATIONS,
   resolvePalette, rollPalette, stepPreset, themeParams, THEME_OPTIONS, tidyScopes, useComposeState, useLabsKeys,
   useLabsLayer, useLayerEdit, useRollSeed, fitBounds, paramSection, resolveCameraKeys, setAppSetting, useAppSettings,
   wildExpression, SEED_MIN_PARAMS,
 } from './engine.js'
-import { AboutButton, CommitInput, InputList, ModulateList, ModulationList, OffOn, ParamList, ParamSelect, RollScopes } from './Params.jsx'
+import { AboutButton, CommitInput, InputList, ModulateList, ModulationList, OffOn, ParamList, ParamRows, ParamSections, ParamSelect, RollScopes } from './Params.jsx'
 import { StackCards } from './Effect.jsx'
 import Rolls, { useChainRolls } from './Rolls.jsx'
 import ModalRollScopes from './ModalRollScopes.jsx'
-import { CameraPoseSlots, ParatypeExplore, ParatypeFlatten, PenroseLayers, SoftformsLayers } from './Parts.jsx'
+import { CameraPoseSlots, labelWith3D, ParatypeExplore, ParatypeFlatten, RailColors, SoftformsLayers } from './Parts.jsx'
 import { useEffect, useState } from 'react'
 import { ROLLS_TAB, setPhoneRoll } from '../phone/phone.js'
 import TouchRows from '../phone/TouchRows.jsx'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { computePresetRoll } from '../params/rolls.jsx'
-import { Button, ButtonGroup, LabeledControl, LabeledControlSection, Tooltip, Toggle, ToggleGroup, useMobile } from '@kolkrabbi/kol-component'
+import { railGroups } from '../params/schema.js'
+import { setDiceSeed } from './diceSeed.js'
+import { Button, ButtonGroup, LabeledControl, LabeledControlSection, RailHint, Tooltip, Toggle, ToggleGroup, useMobile } from '@kolkrabbi/kol-component'
 import DropdownStepper from '../ui/DropdownStepper.jsx'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 
@@ -48,7 +50,7 @@ function MobileColors({ layer, schema, updateLayer, themeId, invert, relation, c
       {colorParams.length > 0 && (
         <LabeledControl horizontal labelWidth={LABEL_W} label="Palette">
           <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-          <Button variant="primary" iconOnly="dices" aria-label="Roll" onClick={() => rollColors()} />
+          <Button iconOnly="dices" aria-label="Roll" onClick={() => rollColors()} />
         </LabeledControl>
       )}
       {colorParams.length > 1 && (
@@ -79,8 +81,10 @@ function Picker({ layer, tree = PICKER_TREE }) {
   const presets = presetsInGroup(group)
   const current = presets.find((p) => p.id === layer.presetId)
   const subs = [...new Set(presets.map((p) => p.sub).filter(Boolean))]
-  const sub = current?.sub ?? subs[0]
-  const subPresets = subs.length ? presets.filter((p) => p.sub === sub) : presets
+  /* a preset that left the lists stays named on the layer that wears it, under its own category */
+  const left = current || !layer.presetId ? null : [presetById(layer.presetId)].find((p) => p.id === layer.presetId && p.retired) ?? null
+  const sub = current?.sub ?? left?.sub ?? subs[0]
+  const subPresets = [...(left ? [left] : []), ...(subs.length ? presets.filter((p) => p.sub === sub) : presets)]
   const apply = (preset, g = group) => {
     if (!preset) return
     updateLayer(layer.id, {
@@ -106,7 +110,7 @@ function Picker({ layer, tree = PICKER_TREE }) {
                     onStep={(d) => toType(next(tree, parent, d))} prevLabel="Previous type" nextLabel="Next type" />
                 </div>
               )
-              : <span className="text-label text-oq-64">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
+              : <span className="kol-ui-label text-oq-64">{LEGACY_GROUP_LABELS[group] ?? groupById(group).label}</span>}
             {parent && parent.groups.length > 1 && (
               <RailDropdown name="group" className="min-w-0" value={group} options={parent.groups.map((gid) => ({ value: gid, label: parent.labels?.[gid] ?? groupById(gid).label }))} onChange={(g) => apply(presetsInGroup(g)[0], g)} />
             )}
@@ -122,7 +126,7 @@ function Picker({ layer, tree = PICKER_TREE }) {
       )}
       <LabeledControl horizontal={phone} label={mixedLabel('Preset', mixedPreset)}>
         <div className="flex min-w-0 flex-1 items-center gap-2">
-        <DropdownStepper fused={false} value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: p.label }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
+        <DropdownStepper fused={false} value={layer.presetId} options={subPresets.map((p) => ({ value: p.id, label: labelWith3D(p) }))} onChange={(id) => apply(presets.find((p) => p.id === id))}
           onStep={step} prevLabel="Previous preset (H)" nextLabel="Next preset (L)" />
         <AboutButton about={aboutOf(loopById(layer.loopId), false)} still={!!current?.still} />
         </div>
@@ -131,12 +135,20 @@ function Picker({ layer, tree = PICKER_TREE }) {
   )
 }
 
-/* picker: false leaves out Type, Category and Preset, as the real Morph rail edits a step (LoopFields picker={false}).
+/* a section of the list that opens with rows of its own (Motion's Frame and Form, Interaction's Drag): it is there
+   when it has them, whether or not the schema put a setting in it */
+const withGroup = (groups, label, has) => (has && !groups.some((g) => g.label === label) ? [{ label, params: [], closed: false }, ...groups] : groups)
+
+/* tab: 'list' is the desk's one list (plan 120 2.1): every section of RAIL_SECTIONS (params/schema.js) in its order,
+   in place of the Generate, Style and Animation tabs, which a phone, the Editor and Morph keep.
+   picker: false leaves out Type, Category and Preset, as the real Morph rail edits a step (LoopFields picker={false}).
    editor: the body sits in the editor's rail, on one layer of many, as the real Parameters tab's LoopFields does: the
    R and Shift+R keys stay the editor's (R is its Rectangle tool) and Reset returns the params to their defaults on this
    layer, never Labs' one-layer swap, which would drop every other layer.
-   rolls: a piece's own rolls in place of the settings': `(take) => ({ all, rows })`, `take()` the seed to roll with. */
-export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false, grid, rolls }) {
+   rolls: a piece's own rolls in place of the settings': `(take) => ({ all, rows })`, `take()` the seed to roll with.
+   dice: the screen has the toolbar's dice (Labs on a desk), so the next roll's seed is drawn there, never in the rail
+   (plan 120 2.3, labs/diceSeed.js). */
+export default function GenerativeBody({ layer, tab, tree, picker = true, editor = false, grid, rolls, dice = false }) {
   const { updateLayer, palette } = useComposeState()
   const { setOnly } = useLabsLayer()
   const edit = useLayerEdit(layer.id, { history: 'coalesce' })
@@ -164,7 +176,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const keep = new Set(layer._rollKeep ?? [])
   const rollColors = (rel = relation, extra = {}) => {
     const next = resolvePalette(layer, schema, rollPalette(mulberry32(randomSeed()), rel), { rotate: true })
-    updateLayer(layer.id, { ...extra, ...Object.fromEntries(colorParams.filter((p) => !keep.has(p.key)).map((p) => [p.key, next[p.key]])) })
+    updateLayer(layer.id, { ...extra, ...Object.fromEntries(colorParams.filter((p) => !keep.has(p.key)).flatMap((p) => [[p.key, next[p.key]], ...(layer[`${p.key}Paint`] ? [[`${p.key}Paint`, null]] : [])])) })
   }
   const toggleKeep = (k) => setProp('_rollKeep', keep.has(k) ? [...keep].filter((x) => x !== k) : [...keep, k])
 
@@ -198,7 +210,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const resetScope = (params) => {
     const base = current?.params ?? {}
     const patch = {}
-    for (const p of params) { const v = base[p.key] !== undefined ? base[p.key] : p.default; if (v !== undefined) patch[p.key] = v }
+    for (const p of params) { const v = base[p.key] !== undefined ? base[p.key] : p.default; if (v !== undefined) patch[p.key] = v; if (p.type === 'color' && layer[`${p.key}Paint`]) patch[`${p.key}Paint`] = null }
     updateLayer(layer.id, patch)
   }
 
@@ -211,7 +223,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   const setOrbit = (v) => { setParam('orbit', v); if (v && !appSettings.grab) setAppSetting('grab', true) }
   const cameraKeys = loop?.orbit ? { yaw: 1, dist: 1 } : resolveCameraKeys(loop)
   const cameraHint = cameraKeys
-    ? (loop?.orbit ? 'Press C, then drag to orbit the camera and scroll to zoom.' : cameraKeys.yaw ? 'Press C, then drag to rotate and scroll to zoom.' : 'Press C, then scroll to zoom.')
+    ? (loop?.orbit ? 'Press C, then drag to orbit the camera and pinch to zoom.' : cameraKeys.yaw ? 'Press C, then drag to rotate and pinch to zoom.' : 'Press C, then pinch to zoom.')
     : null
   const camParams = [...(loop?.camera ?? []), ...schema.filter((p) => paramSection(p) === 'Camera')]
   const isEngine = loop?.kind === 'engine'
@@ -232,6 +244,10 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
     ]) : null
   useEffect(() => { setPhoneRoll(phoneRolls) })
   useEffect(() => () => setPhoneRoll(null), [])
+  /* the roll's seed where it earns its place (rolls.jsx SEED_MIN_PARAMS), handed to the dice */
+  const seeded = allScopeParams(schema, layer).length >= SEED_MIN_PARAMS
+  useEffect(() => { if (dice) setDiceSeed(seeded ? { value: seed.value, commit: seed.commit } : null) })
+  useEffect(() => (dice ? () => setDiceSeed(null) : undefined), [dice])
 
   /* the Randomiser's tab (Rolls.jsx) */
   const chainRolls = useChainRolls(layer)
@@ -250,6 +266,77 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
             { rows: [{ label: 'Reset to defaults', run: reset }] },
           ]} />
         <ModalRollScopes open={scopesOpen} onClose={() => setScopesOpen(false)} schema={schema} layer={layer} />
+      </>
+    )
+  }
+
+  if (tab === 'list') {
+    /* the 3D zoom sits with Orbit, as the Animation tab has it */
+    const zoomKey = loop?.is3D ? loop.zoom3dKey : null
+    const groups = (slot) => railGroups(zoomKey ? schema.filter((p) => p.key !== zoomKey) : schema, layer, slot)
+    const zoom = zoomKey ? schema.filter((p) => p.key === zoomKey) : []
+    const drag = hasRig || loop?.is3D
+    const rows = { layer, setProp: setParam, palette }
+    return (
+      <>
+        <LabeledControlSection variant="editor" label="Preset" collapsible data-rail-list>
+          {picker && <Picker layer={layer} tree={tree} />}
+          {looks && (
+            <LabeledControl horizontal label={mixedLabel('Look', mixedLook)}>
+              <RailDropdown name="look" className="min-w-0 flex-1" value={layer._lookPreset ?? 'custom'} options={motionOpts(Object.keys(looks).map((n) => ({ id: n, label: n })), layer._lookPreset)} onChange={(n) => edit.patch({ _lookPreset: n, ...(looks[n] ?? {}) })} />
+            </LabeledControl>
+          )}
+          {loopBgToggleable(loop) && (
+            <LabeledControl horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
+          )}
+        </LabeledControlSection>
+        <ParamSections groups={groups('Shape')} {...rows} />
+        {/* the piece's own: Soft Forms' forms, its settings under their own names, the oscilloscope's view, Para Type's pad */}
+        {(layer.loopId === 'softforms' || layer.loopId === 'softforms3d') && <SoftformsLayers layer={layer} />}
+        <ParamSections groups={groups('Settings')} {...rows} />
+        {layer.loopId === 'math-expression' && (
+          <LabeledControlSection variant="editor">
+            <ButtonGroup columns={2}>
+              <Button onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
+              <Button onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
+            </ButtonGroup>
+          </LabeledControlSection>
+        )}
+        <ParatypeExplore layer={layer} patch={edit.patch} />
+        <ParatypeFlatten layer={layer} />
+        <ParamSections groups={withGroup(groups('Motion'), 'Motion', !!tables)} {...rows} before={{ Motion: tables && (
+          <>
+            <LabeledControl horizontal label="Frame">
+              <RailDropdown name="frame" className="min-w-0 flex-1" value={layer._framePreset ?? 'custom'} options={motionOpts(tables.frame, layer._framePreset)} onChange={(id) => edit.patch({ _framePreset: id, ...(tables.frame.find((x) => x.id === id)?.params ?? {}) })} />
+            </LabeledControl>
+            <LabeledControl horizontal label="Form">
+              <RailDropdown name="form" className="min-w-0 flex-1" value={layer._formPreset ?? 'custom'} options={motionOpts(tables.form, layer._formPreset)} onChange={(id) => edit.patch({ _formPreset: id, ...(tables.form.find((x) => x.id === id)?.params ?? {}) })} />
+            </LabeledControl>
+          </>
+        ) }} />
+        <InputList schema={schema} layer={layer} setProp={setProp} inputs={loop?.inputs} />
+        <ModulationList layer={layer} schema={schema} setProp={setParam} />
+        <ModulateList schema={schema} layer={layer} setProp={setProp} folded />
+        {/* the pointer's: the camera tool's switch and its zoom, the Mouse switch and each interaction amount, then the camera */}
+        <ParamSections groups={withGroup(groups('Interaction'), 'Interaction', drag || !!cameraHint)} {...rows} before={{ Interaction: (drag || cameraHint) && (
+          <>
+            {drag && <LabeledControl horizontal label={loop?.is3D ? 'Orbit (C)' : 'Drag (C)'}><OffOn on={grabOn} onChange={setOrbit} /></LabeledControl>}
+            {zoom.length > 0 && <ParamRows params={zoom.map(({ section: _s, ...p }) => p)} {...rows} />}
+            {cameraHint && <RailHint docked className="kol-ui-help">{cameraHint}</RailHint>}
+          </>
+        ) }} />
+        {loop?.camera && <ParamList schema={loop.camera.map((p) => ({ ...p, section: 'Camera' }))} layer={layer} setProp={setProp} palette={palette} />}
+        {showCamSlots && <CameraPoseSlots layer={layer} patch={edit.patch} camParams={camParams} isEngine={isEngine} showHeader={!loop?.camera} />}
+        {/* the colours, each the Editor's paint row (plan 120 2.2, Parts.jsx RailColors) */}
+        <RailColors group={groups('Color')[0]} schema={schema} {...rows} patch={edit.patch} />
+        <ParamSections groups={groups('Finish')} {...rows} />
+        <PostList layer={layer} edit={edit} label="Effects" />
+        {/* the next roll's seed is the dice's (labs/diceSeed.js); a screen with no dice keeps it at the foot */}
+        {!dice && seeded && (
+          <LabeledControlSection variant="editor">
+            <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
+          </LabeledControlSection>
+        )}
       </>
     )
   }
@@ -278,7 +365,7 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {colorParams.length > 0 && (
             <LabeledControl label="Palette">
               <RailDropdown name="palette" className="min-w-0 flex-1" value={relation} options={RELATIONS.map((r) => ({ value: r.id, label: r.label }))} onChange={(v) => rollColors(v, { _paletteRelation: v })} />
-              <Button variant="secondary" onClick={() => rollColors()}>Roll</Button>
+              <Button onClick={() => rollColors()}>Roll</Button>
               {/* Color Modes is a desk window (plan 103 3.4) */}
               {!phone && <Button iconOnly="clr-tri" aria-label="Edit in Color Modes" onClick={openColorModes}/>}
             </LabeledControl>
@@ -299,12 +386,12 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           {loopBgToggleable(loop) && (
             <LabeledControl horizontal label={mixedLabel('Background', mixedBg)}><OffOn on={layer.bgOn !== false} onChange={(v) => setProp('bgOn', v)} /></LabeledControl>
           )}
-          {cameraHint && !phone && <p className="text-help text-oq-64" data-camera-hint>{cameraHint}</p>}
+          {cameraHint && !phone && <RailHint docked className="kol-ui-help">{cameraHint}</RailHint>}
         </LabeledControlSection>
         <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="generate" />
         {/* the randomise block as the real rail has it; untitled (Figma plan, left for later). A phone keeps only the seed */}
         {/* off the Editor the rolls are the dice's (the desk's toolbar, a phone's Roll): the foot keeps the seed */}
-        {!editor ? (allScopeParams(schema, layer).length >= SEED_MIN_PARAMS && (
+        {!editor ? (!dice && seeded && (
           <LabeledControlSection variant="editor">
             <LabeledControl horizontal label="Seed"><CommitInput value={seed.value} aria-label="Seed" onCommit={(v) => { const n = Number(v); if (Number.isFinite(n)) seed.commit(n >>> 0) }} /></LabeledControl>
           </LabeledControlSection>
@@ -315,13 +402,13 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
           )}
           <ButtonGroup wrap>
             {[['type', 'Type'], ['category', 'Category'], ['preset', 'Preset']].filter(([lvl]) => canRandomLevel(layer, lvl, RANDOM_GROUPS)).map(([lvl, label]) => (
-              <Button key={lvl} variant="secondary" aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
+              <Button key={lvl} aria-label={`Randomize ${label.toLowerCase()}`} onClick={() => {
                 const s = seed.take()
                 const patch = randomPresetPatch(layer, lvl, mulberry32(s >>> 0), RANDOM_GROUPS)
                 if (patch) updateLayer(layer.id, { ...patch, _rollSeed: s })
               }}>{label}</Button>
             ))}
-            <Button variant="secondary" aria-label="Randomize settings" onClick={(e) => {
+            <Button aria-label="Randomize settings" onClick={(e) => {
               if (e.altKey) return resetScope(allScopeParams(schema, layer))
               const s = seed.take()
               updateLayer(layer.id, { ...nudgeSettings(layer, allScopeParams(schema, layer), mulberry32(s >>> 0)), _rollSeed: s })
@@ -332,18 +419,16 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
               <Tooltip label="Reset to defaults (R)"><Button iconOnly="refresh" aria-label="Reset to defaults" onClick={reset}/></Tooltip>
             </span>
           </ButtonGroup>
+          {/* Wild is the oscilloscope's second expression button, seeded through the same _rollSeed flow; alt resets. It is
+              one of KOL's RollScopes; fxr's own button is in `_local/retired/218-plan-126-scan-swaps/Generative.jsx` */}
           <RollScopes
-            scopes={scopes}
-            onRoll={(s) => roll(s.params, s)}
-            onReset={(s) => resetScope(s.params)}
-            extra={layer.loopId === 'math-expression' && (
-              /* Wild: the oscilloscope's second expression button, seeded through the same _rollSeed flow; alt resets */
-              <Button variant="secondary" className="min-w-0 pr-1 pl-1" onClick={(e) => {
-                if (e.altKey) return resetScope(scopes.find((s) => s.id === 'Expression')?.params ?? [])
-                const s = seed.take()
-                updateLayer(layer.id, { expr: wildExpression(mulberry32(s >>> 0)), _rollSeed: s })
-              }}>Wild</Button>
-            )}
+            scopes={layer.loopId === 'math-expression' ? [...scopes, { id: 'wild', label: 'Wild' }] : scopes}
+            onRoll={(s) => {
+              if (s.id !== 'wild') return roll(s.params, s)
+              const n = seed.take()
+              updateLayer(layer.id, { expr: wildExpression(mulberry32(n >>> 0)), _rollSeed: n })
+            }}
+            onReset={(s) => resetScope((s.id === 'wild' ? scopes.find((x) => x.id === 'Expression')?.params : s.params) ?? [])}
           />
         </LabeledControlSection>}
         <ParatypeFlatten layer={layer} />
@@ -353,16 +438,18 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   }
 
   if (tab === 'style') {
+    /* a simulation's colours are one list here too, where its Layers list stood (plan 120 2.2) */
+    const simColors = loop?.group === 'penrose' && layer.loopId?.startsWith('penrose-') ? railGroups(schema, layer, 'Color')[0] : null
     return (
       <>
-        <ParamList schema={schema} layer={layer} setProp={setParam} palette={palette} tab="style" />
-        {loop?.group === 'penrose' && layer.loopId?.startsWith('penrose-') && <PenroseLayers layer={layer} setProp={setParam} patch={edit.patch} />}
+        <ParamList schema={simColors ? schema.filter((p) => !simColors.params.includes(p)) : schema} layer={layer} setProp={setParam} palette={palette} tab="style" />
+        {simColors && <RailColors group={simColors} schema={schema} layer={layer} setProp={setParam} patch={edit.patch} palette={palette} />}
         {/* the oscilloscope's view: Fit snaps min and max to the curve, Reset puts the View section back */}
         {layer.loopId === 'math-expression' && (
           <LabeledControlSection variant="editor">
             <ButtonGroup columns={2}>
-              <Button variant="secondary" onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
-              <Button variant="secondary" onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
+              <Button onClick={() => updateLayer(layer.id, fitBounds(layer))}>Fit</Button>
+              <Button onClick={() => resetScope(scopes.find((s) => s.id === 'View')?.params ?? [])}>Reset</Button>
             </ButtonGroup>
           </LabeledControlSection>
         )}
@@ -408,15 +495,17 @@ export default function GenerativeBody({ layer, tab, tree, picker = true, editor
   )
 }
 
-/* Post-processing on a generator's Style tab: the canvas-tier effects stacked on its frame, and the Add FX select. */
-const GEN_POST = FILTERS.filter((f) => !f.kind && !f.first)
-function PostList({ layer, edit }) {
+/* Post-processing on a generator's Style tab: the canvas-tier effects stacked on its frame, and the Add FX select.
+   On the desk's one list it is the Effects section, the last (plan 120 2.1). */
+/* Adjustment is listed for its canvas styles (Brightness, Contrast, Enhance, FX; filters/families.js) */
+const GEN_POST = FILTERS.filter((f) => (!f.kind && !f.first) || f.family === 'adjustment')
+function PostList({ layer, edit, label = 'Post-Processing' }) {
   const { addFilter, removeFilter, toggleFilter, palette } = useComposeState()
   const chain = resolvedChain(layer)
   const bare = chain.map(({ def: _def, ...s }) => s)
   const setStagePropAt = (idx) => (k, v) => edit.patch({ filters: bare.map((s, i) => (i === idx ? { ...s, params: { ...s.params, [k]: v } } : s)) })
   return (
-    <LabeledControlSection variant="editor" label="Post-Processing">
+    <LabeledControlSection variant="editor" label={label} collapsible={label === 'Effects'}>
       <StackCards chain={chain} from={0} layer={layer} hostView={layer} toggleFilter={toggleFilter} removeFilter={removeFilter} setStagePropAt={setStagePropAt} palette={palette} />
       {chain.length < MAX_FILTERS && (
         <ParamSelect action value="" options={[{ value: '', label: 'Add FX…' }, ...GEN_POST.map((f) => ({ value: f.id, label: f.label ?? f.id }))]} onChange={(id) => { if (id) addFilter(layer.id, id) }} />

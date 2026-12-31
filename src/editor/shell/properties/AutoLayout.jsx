@@ -49,7 +49,7 @@ export function AutoLayoutSection({ frame, edit, size, children }) {
           {size && <SizeRow {...size} trailing={<Act icon="resize-to-fit" label="Resize to fit" onClick={() => write({ sizeW: 'hug', sizeH: 'hug' })} />} />}
           {/* the gap and its settings sit level with the alignment box's first row (picture 15) */}
           <FieldPair size="xs" className="items-start!"
-            first={<div className="flex w-full min-w-0"><OriginPicker flow={al.direction === 'vertical' ? 'vertical' : 'horizontal'} className="[--kol-tone-bg:var(--kol-kolbox-field)]" ariaLabel="Alignment" value={[al.alignX, al.alignY]} onChange={([x, y]) => write({ alignX: x, alignY: y })} /></div>}
+            first={<div className="flex w-full min-w-0"><OriginPicker flow={al.direction === 'vertical' ? 'vertical' : 'horizontal'} ariaLabel="Alignment" value={[al.alignX, al.alignY]} onChange={([x, y]) => write({ alignX: x, alignY: y })} /></div>}
             second={<ModeField iconLeft="gap-between" aria-label="Gap" value={round(al.gap)} onCommit={(n) => write({ gap: Math.max(0, n), gapMode: null })}
               sizing={{ modes: [{ value: 'fixed', label: String(round(al.gap)) }, { value: 'auto', label: 'Auto' }], mode: auto ? 'auto' : 'fixed', onMode: (v) => write({ gapMode: v === 'auto' ? 'auto' : null }) }} />}
             trailing={<span className="flex h-6 items-center"><Act icon="settings-sliders-vertical" label="Auto layout settings" lit={!!settings} onClick={(e) => setSettings(settings ? null : e.currentTarget)} /></span>}

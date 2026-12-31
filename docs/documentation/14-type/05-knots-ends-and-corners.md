@@ -15,7 +15,7 @@ sources:
   - src/typelab/edit.js
   - src/typelab/RailSections.jsx
   - src/typelab/TypeScreen.jsx
-  - src/typelab/canvas/Canvas.jsx
+  - src/typelab/views/Editor.jsx
   - src/typelab/engine/stroke.js
   - src/typelab/engine/stroke.check.mjs
 related:
@@ -94,4 +94,4 @@ Which end a knot draws is `endOf` in `src/typelab/engine/stroke.js`. The pure ed
 | `src/typelab/engine/stroke.js` | `endOf`, `joinOf`, `capNodes`, `sideKnots`, `roundJoins`: ends and joins in the outline |
 | `src/typelab/RailSections.jsx` | The Ends row, the End and Join rows (`ENDS`, `JOINS`, `Pick`) |
 | `src/typelab/TypeScreen.jsx` | `isEnd`, `isCorner`, `knotPick.setEnd`, `knotPick.setJoin` |
-| `src/typelab/canvas/Canvas.jsx` | The knot marks, their double-click, the click that adds a knot |
+| `src/typelab/views/Editor.jsx` | The knots as points on the canvas, with their nibs |

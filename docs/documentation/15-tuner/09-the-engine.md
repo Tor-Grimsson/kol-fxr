@@ -2,7 +2,7 @@
 title: The Tuner's engine
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: "The engine behind System and the Tuner: this repo's own source in src/tune/engine/, where it was ported from, its two check files, the two readers of an SVG and the effect scale stamp."
 tags:
@@ -59,11 +59,16 @@ A form saved before 2026-11-29 has no stamp, so on opening it gets `svgByPart: f
 
 `effect` was 0 to 100 in the old package and is 0 to 1 in the engine. Settings saved from now on carry `effectScale: 1`. Settings with no stamp were saved on the old scale: on opening they are divided by 100 (clamped to 0 to 100 first) and stamped. The panel shows the share as a percent ([[03-the-tuner|the Tuner]]). The same door takes in a form from a file, a Tune row, a letter, and a saved form chosen in the Tune rail's menu. It also renames `unit` to `ladderUnit` and `drift` to `curveDrift`.
 
+## The roll stamp
+
+A roll sets every measure, the bar and the foot too, and one in five goes past zero ([[02-system|System]]). Generate's settings carry `rollAll: true`. A form saved on a roll before 2026-12-31 has no stamp, so on opening it gets `rollAll: false` and keeps the roll it was drawn on until another is picked (`systemSettings` in `src/tune/tune.js`).
+
 ## History
 
 - 2026-11-19: the canvas's settings panels extracted into settings tables, which an earlier package carried and fxr consumed.
 - 2026-11-29: the engine ported into this repo; the package left. The parity check proves the port against the package's digests.
 - 2026-11-29: the Tuner became a screen of its own.
+- 2026-12-31: `x`, `axisAt` and `footAt` go past zero, and a roll sets the bar and the foot, which the port had caught in a comment.
 
 ## Build notes
 
@@ -74,7 +79,7 @@ The engine is this repo's own source, in `src/tune/engine/`. It was ported from 
 | File | Lines | Holds |
 |---|---|---|
 | `src/tune/engine/index.js` | 9 | The engine's one door: everything the screen imports |
-| `src/tune/engine/system.js` | 94 | System: `system`, `systemMeasures`, `systemDrag`, `systemSeeds` (the 24 rolls) |
+| `src/tune/engine/system.js` | 100 | System: `system`, `systemMeasures`, `systemDrag`, `systemSeeds` (the 24 rolls) |
 | `src/tune/engine/tuner.js` | 818 | The Tuner: the reader, the fit, the ladder, the corners, the curves, the comb, the readout lines; `tunerPresets`, `tunerDefaults`, `tunerVectors` |
 | `src/tune/engine/construct.js` | 214 | Shapes on a harmonic grid, and the recipe language System writes in |
 | `src/tune/engine/guides.js` | 62 | `grid`, `gridScore`, `keylines`, `GRIDS` |
@@ -115,7 +120,7 @@ Both print their last line, `parity.check: green` and `canvas.check: all green`.
 | `src/tune/engine/` | The engine ([[#The files\|the table above]]) |
 | `src/tune/tune.js` | `engineSettings` (the two stamps and the renames), `boardView` (one engine run per visit, cached), `resultOf` |
 | `src/tune/TunePanel.jsx` | `TUNER_START` (stamps new forms with `effectScale: 1` and `svgByPart: true`), the effect percent |
-| `src/tune/inks.js` | The canvas's six palettes for the ink and ground of exports and rolls |
+| `src/tune/inks.js` | The canvas's six palettes: the rolls' ink on paper, and the cover of an old tune file |
 
 ### History in code
 

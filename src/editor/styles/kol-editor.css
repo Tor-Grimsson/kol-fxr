@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   Editor — the engine's canvas behaviours: the tool cursor over the layers, the hover name tip, preview mode, the
-   eyedropper and the rotate cursor.
+   Editor — the engine's canvas behaviours: the tool cursor over the layers, preview mode and the
+   eyedropper.
 
    Everything else this sheet carried went with plan-2026-12-09-fxr-forks-home 3.19: the canvas cell's ground and the
    grid backdrop are kol-theme's (kol-components-organisms.css, the editor's engine); the older shell's layout, the
@@ -18,41 +18,5 @@
   cursor: inherit !important;
 }
 
-/* Hover tooltip — any element with [data-kol-tip] grows a name label below
- * it after a short hover-intent delay. Pure CSS: the delay is the
- * animation-delay, so no JS timers. pointer-events: none keeps the tip
- * from stealing the next click. */
-[data-kol-tip] { position: relative; }
-[data-kol-tip]:hover::after {
-  content: attr(data-kol-tip);
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 60;
-  white-space: nowrap;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--kol-surface-secondary);
-  border: 1px solid var(--kol-oq-08);
-  color: var(--kol-fg-emphasis);
-  font-family: var(--kol-font-family-mono);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  pointer-events: none;
-  opacity: 0;
-  animation: kol-tip-in 120ms ease-out 400ms forwards;
-}
-@keyframes kol-tip-in { to { opacity: 1; } }
-
-/* PREVIEW MODE (W — CanvasArea): the DS frame draws its edge and ratio label unconditionally, so
-   preview reaches them here until CanvasFrame grows `showEdge` / `showLabel` (plan 17). The
-   selectors are the frame's own children: the bordered div and the label span. */
-[data-view-mode="preview"] [data-canvas-frame] > div.pointer-events-none:first-child,
-[data-view-mode="preview"] [data-canvas-frame] > span { visibility: hidden; }
-
 /* An armed eyedropper pick (canvasEyedropper) wears the pipette over the layers too. */
 [data-eyedropping] [data-layer-id] { cursor: inherit !important; }
-/* The selection's rotate handle (the DS SelectionOverlay's `data-handle="ROT"`) wears the drawn
-   rotate cursor (spec R8.2) — CanvasArea sets the variable from compose/cursors.js. */
-[data-handle="ROT"] { cursor: var(--kol-cursor-rotate, grab) !important; }

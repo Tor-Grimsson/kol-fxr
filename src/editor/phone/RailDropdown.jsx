@@ -7,7 +7,7 @@ const val = (o) => (typeof o === 'object' && o !== null ? o.value : o)
 export default function RailDropdown({ name, options = [], value, onChange, ...rest }) {
   const phone = useMobile()
   if (!phone) return <MenuDropdown fused={false} value={value} options={options} onChange={onChange} {...rest} />
-  const list = options.filter((o) => !o?.disabled).map(val)
+  const list = options.filter((o) => !o?.disabled && !o?.divider).map(val)
   const step = (dir) => {
     const at = list.findIndex((v) => String(v) === String(value))
     onChange(list[at < 0 ? (dir > 0 ? 0 : list.length - 1) : (at + dir + list.length) % list.length])

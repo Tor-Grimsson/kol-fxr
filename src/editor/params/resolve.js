@@ -17,6 +17,7 @@
  */
 import { ease } from './easing'
 import { sampleSource } from './sources'
+import { paintAt, paintPatch } from '../compose/paintSlot.js'
 
 export function isBinding(v) {
   return v != null && typeof v === 'object' && typeof v.bind === 'string'
@@ -31,7 +32,13 @@ export function isBinding(v) {
 const NESTED = ['filters', 'effects']
 /* A LAYER'S KEYFRAME TRACKS (plan 77 1.30): its own keyed values and its effects' and Layer Effects' keyed settings
  * (nested, as above), each `{ key, keys, patch(keys) }`: `key` names it (an effect's setting by its own key), `patch`
- * the layer write that puts new keys back where the track lives. The dock and `useTimelineUp` read this one list. */
+ * the layer write that puts new keys back where the track lives. The dock and `useTimelineUp` read this one list.
+ * A paint's values are on it too (kol-ds-ui plan-2026-12-31-fills-effects-tuner 4.4), the fill's, the stroke's and each
+ * row's, named by their place (`fill speed`, `fill 2 speed`), and so are a content row's (`pattern gap`). */
+const paintSlots = (layer) => [
+  ['fill', 'fill'], ...(layer.fills ?? []).map((_, i) => [`fills:${i}`, `fill ${i + 2}`]),
+  ['stroke', 'stroke'], ...(layer.strokes ?? []).map((_, i) => [`strokes:${i}`, `stroke ${i + 2}`]),
+]
 export function layerTracks(layer) {
   const out = []
   for (const k in layer) {
@@ -47,6 +54,17 @@ export function layerTracks(layer) {
       }
     })
   }
+  const nested = (params, name, put) => {
+    for (const k in params ?? {}) {
+      const v = params[k]
+      if (isBinding(v) && v.bind === 'track') out.push({ key: `${name} ${k}`, keys: v.keys, patch: (keys) => put({ ...params, [k]: { bind: 'track', keys } }) })
+    }
+  }
+  for (const [slot, name] of paintSlots(layer)) {
+    const paint = paintAt(layer, slot)
+    nested(paint?.params, name, (params) => paintPatch(layer, slot, { ...paint, params }))
+  }
+  if (Array.isArray(layer.content)) layer.content.forEach((c, i) => nested(c.params, i ? `${c.type} ${i + 1}` : c.type, (params) => ({ content: layer.content.map((x, j) => (j === i ? { ...x, params } : x)) })))
   return out
 }
 export function hasBindings(layer) {
@@ -135,8 +153,9 @@ function resolveTrack(keys, t) {
   return lerpValue(a.v, b.v, eased)
 }
 
-/* Interpolate two key values: numbers lerp, #rrggbb colors lerp per-channel,
- * anything else (palette refs, enums) steps at the segment start. */
+/* Interpolate two key values: numbers lerp, #rrggbb colors lerp per-channel, a
+ * list or a record of the same shape (a color with its opacity, a ramp's stops)
+ * part by part, anything else (palette refs, enums) steps at the segment start. */
 const HEX6 = /^#[0-9a-f]{6}$/i
 function lerpValue(a, b, k) {
   if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k
@@ -145,6 +164,8 @@ function lerpValue(a, b, k) {
     const ch = (sh) => Math.round(((ca >> sh) & 255) + (((cb >> sh) & 255) - ((ca >> sh) & 255)) * k)
     return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`
   }
+  if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) return a.map((x, i) => lerpValue(x, b[i], k))
+  if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)) return Object.fromEntries(Object.keys(a).map((n) => [n, n in b ? lerpValue(a[n], b[n], k) : a[n]]))
   return a
 }
 

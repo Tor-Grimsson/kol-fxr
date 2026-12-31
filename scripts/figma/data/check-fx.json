@@ -1,0 +1,118 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "IconLoader code 956.6,20,16,16 Figma 953.3,20,16,16",
+  "IconLoader 1169,17,14,14"
+ ],
+ "whole": [
+  "Menu in ParamBindDot at 65,835",
+  "Menu in ParamBindDot at 1168,254",
+  "Menu in ParamBindDot at 1168,286",
+  "Menu in ParamBindDot at 1168,318",
+  "Menu in ParamBindDot at 1168,403",
+  "Menu in ParamBindDot at 1168,435",
+  "Menu in ParamBindDot at 1168,467"
+ ],
+ "parts": 169,
+ "sets": {
+  "Icon": {
+   "n": 40,
+   "fxrCopy": false
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "RailHeader": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ButtonSplit": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 21,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "NavRow": {
+   "n": 10,
+   "fxrCopy": false
+  },
+  "LabeledControl": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "ColorInputRow": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "InputGroup": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "Swatch": {
+   "n": 9,
+   "fxrCopy": false
+  },
+  "SwatchGrid": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "Switch": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "ParamBindDot": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "Menu": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "ControlGroup": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "ControlSlider": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToolSplit": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

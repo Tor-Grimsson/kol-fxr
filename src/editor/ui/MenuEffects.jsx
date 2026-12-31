@@ -1,9 +1,10 @@
 import { Menu } from '@kolkrabbi/kol-component'
+import { LAYER_EFFECTS } from '../compose/layerEffects.js'
 
-/* MenuEffects (Figma 220:21653): dropped from the Effects plus; icon and label per row, separators. The rows are the
-   engine's (round 2, 3.1): the Layer Effects window's ten in its order, then "Shader effects…", which opens the picker
-   (PopoverEffects) of the filter chain's stages, then the Vector effects group (W11.2): its heading and the seven,
-   inset to the glyph column, as the file draws them. The host passes the rows; these are the specimen's. */
+/* MenuEffects: dropped from the Effects plus (kol-ds-ui plan-2026-12-31-fills-effects-tuner 5.2). One flat list of 13
+   rows, no submenu: the ten Layer Effects in the engine's order, then Shader, Vector and Generate, each of which opens
+   the picker with its categories (./PickerEffects.jsx). `off` names the rows that are greyed. `onSelect(row)`: a Layer
+   Effect's id, or `pick:shader`, `pick:vector`, `pick:generate`. */
 export const VECTOR_EFFECTS = [
   { key: 'offsetOn', label: 'Offset path' },
   { key: 'smoothOn', label: 'Smooth' },
@@ -13,16 +14,17 @@ export const VECTOR_EFFECTS = [
   { key: 'zigzagOn', label: 'Zigzag', icon: 'wave-tri' },
   { key: 'distressOn', label: 'Distress' },
 ]
-export const vectorEffectsGroup = (rows = VECTOR_EFFECTS.map((e) => ({ label: e.label, icon: e.icon, value: `vfx:${e.key}` }))) => (
-  { title: 'Vector effects', rows: rows.map((r) => ({ ...r, inset: true })) }
-)
-export const EFFECT_GROUPS = [
-  { title: 'Layer Effects', rows: [{ label: 'Outer Shadow', icon: 'drop-circle' }, { label: 'Gaussian Blur', icon: 'transparency' }] },
-  [{ label: 'Shader effects…', icon: 'sparkles' }],
-  vectorEffectsGroup(),
+/* the ten's glyphs from your icons, picked by meaning (no effect glyphs exist) */
+export const FX_ICONS = { bevel: 'cube', outline: 'select-frame', threeD: '3d-cube', innerShadow: 'drop-hatch', innerGlow: 'sparkle', colorOverlay: 'drop', gradientOverlay: 'gen-gradient', outerGlow: 'wand-sparkles', outerShadow: 'drop-circle', gaussianBlur: 'transparency' }
+const PICKS = [
+  { label: 'Shader', icon: 'sparkles', value: 'pick:shader' },
+  { label: 'Vector', icon: 'pen', value: 'pick:vector' },
+  { label: 'Generate', icon: 'grid-3x3', value: 'pick:generate' },
 ]
 
-export default function MenuEffects({ anchor, open, onClose, onSelect, groups = EFFECT_GROUPS }) {
+export default function MenuEffects({ anchor, open, onClose, onSelect, off = [] }) {
+  const rows = (list) => list.map((r) => ({ ...r, disabled: off.includes(r.value) }))
   /* 202 wide, the file's MenuEffects (W9 9.1); no KOL size sits at 202 */
-  return <Menu aria-label="Add effect" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => onSelect?.(row)} groups={groups} panelClassName="w-[202px]" />
+  return <Menu aria-label="Add effect" anchor={anchor} open={open} onClose={onClose} onSelect={(row) => onSelect?.(row)} panelClassName="w-[202px]"
+    groups={[rows(LAYER_EFFECTS.map((d) => ({ label: d.label, value: d.id, icon: FX_ICONS[d.id] }))), rows(PICKS)]} />
 }

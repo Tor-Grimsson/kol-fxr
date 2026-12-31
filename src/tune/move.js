@@ -23,7 +23,7 @@ const point = (c) => ({ x: c.x, y: c.y, r: 0 })
 /* a mark's parts, in shares of its square (as systemRecipe writes them, with the mirror and the flip done) */
 export function partsOf(m) {
   const tx = (v) => (m.mirror ? 1 - v : v), ty = (v) => (m.flip ? 1 - v : v)
-  const rf = m.foot ? m.footSize * m.y : 0, base = 1 - rf, top = m.bar ? base - m.x : base
+  const rf = m.foot ? m.footSize * m.y : 0, base = 1 - rf, thick = Math.abs(m.x), top = m.bar ? base - thick : base
   const circles = Array.from({ length: m.circles }, (_, i) => {
     const r = m.y * systemGrow(HARMONY[m.harmony], i), st = i < m.steps ? m.steps - i : (i - m.steps) % 2 === 0 ? 2 : 1
     return { x: tx(m.axisAt), y: ty(base - st * m.x - r), r }
@@ -36,7 +36,7 @@ export function partsOf(m) {
   }
   return {
     invert: m.invert, flip: m.join === 'flip', circles, bands,
-    over: bar(0, ty(0), 1, ty(base - m.x)),
+    over: bar(0, ty(0), 1, ty(base - thick)),
     bar: bar(0, ty(top), 1, ty(base)),
     foot: bar(tx(m.footAt), ty(base), tx(1), ty(1)),
     cut: { x: tx(m.footAt), y: ty(1), r: rf },

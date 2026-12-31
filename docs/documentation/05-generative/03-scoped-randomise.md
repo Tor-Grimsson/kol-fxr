@@ -119,4 +119,4 @@ The rules table above, with where each rule lives: the seeded generator `mulberr
 | `src/editor/labs/Generative.jsx` | the Generate tab's buttons |
 | `src/editor/labs/ModalRollScopes.jsx` | the Randomize all rolls window |
 | `src/editor/labs/useLabsKeys.js` | the R and Shift R keys |
-| `src/editor/params/rolls.check.mjs` | at most 12 rows per tab, at most 10 non-color values moved by Randomize all, over every preset |
+| `src/editor/params/rolls.check.mjs` | at most 10 non-color values moved by Randomize all and no two roll cells with one label, over every preset |

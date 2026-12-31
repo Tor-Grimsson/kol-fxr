@@ -1,0 +1,101 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "IconLoader code 468,778,12,12 Figma 466,776,16,16",
+  "IconLoader code 496,778,12,12 Figma 494,776,16,16",
+  "IconLoader 1217,17,14,14"
+ ],
+ "whole": [
+  "Button in Toggle at 433.4,709"
+ ],
+ "parts": 86,
+ "sets": {
+  "Icon": {
+   "n": 32,
+   "fxrCopy": false
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "TreeRow": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "CanvasEditor": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Toggle": {
+   "n": 3,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToolSplit": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "RailHeader": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "LabeledControl": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "StepList": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "NavRow": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Switch": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ControlGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ControlSlider": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

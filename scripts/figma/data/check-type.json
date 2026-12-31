@@ -5,50 +5,55 @@
  "icons": [],
  "colours": [],
  "handOpacity": [],
- "boxes": [
-  "ButtonSplit code 59,12,94.4,24 Figma 59,12,97,24",
-  "Button code 59,12,69.4,24 Figma 59,12,72,24",
-  "Button code 129.4,12,24,24 Figma 132,12,24,24",
-  "Icon code 135.4,18,12,12 Figma 137.5,18,12,12",
-  "Dropdown code 1382.9,52,49.1,24 Figma 1385,52,47,24"
- ],
+ "boxes": [],
  "missing": [],
- "parts": 174,
+ "gap": [
+  "Toggle 45,671,20,20",
+  "IconLoader 49,675,12,12",
+  "IconLoader 1217,17,14,14"
+ ],
+ "whole": [
+  "Button in Toggle at 1248,303",
+  "Button in Toggle at 1216,363",
+  "FieldPair in AlignmentGrid at 1216,511",
+  "Button in Toggle at 1408,621"
+ ],
+ "parts": 170,
  "sets": {
-  "RailSwitcher": {
-   "n": 1,
-   "fxrCopy": true
-  },
   "Icon": {
-   "n": 84,
-   "fxrCopy": true
-  },
-  "EditorShell": {
-   "n": 1,
-   "fxrCopy": true
+   "n": 73,
+   "fxrCopy": false
   },
   "Rail": {
    "n": 2,
-   "fxrCopy": true
+   "fxrCopy": false
   },
   "RailHeader": {
    "n": 1,
-   "fxrCopy": true
+   "fxrCopy": false
   },
   "ButtonSplit": {
-   "n": 7,
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 18,
    "fxrCopy": false
   },
   "Button": {
    "n": 35,
    "fxrCopy": false
   },
-  "ButtonGroup": {
-   "n": 4,
+  "LabeledControlSection": {
+   "n": 8,
    "fxrCopy": false
   },
-  "Input": {
-   "n": 19,
+  "TreeRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Toggle": {
+   "n": 5,
    "fxrCopy": false
   },
   "TabsDocument": {
@@ -59,8 +64,8 @@
    "n": 2,
    "fxrCopy": false
   },
-  "ToolRailSlot": {
-   "n": 1,
+  "ToolSplit": {
+   "n": 7,
    "fxrCopy": false
   },
   "AccountMenu": {
@@ -75,31 +80,27 @@
    "n": 1,
    "fxrCopy": false
   },
-  "Dropdown": {
+  "MenuDropdown": {
    "n": 2,
    "fxrCopy": false
   },
-  "SectionSplit": {
-   "n": 1,
-   "fxrCopy": true
-  },
-  "LabeledControlSection": {
+  "FieldPair": {
    "n": 4,
-   "fxrCopy": true
+   "fxrCopy": false
   },
-  "TreeRow": {
+  "ButtonGroup": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "AlignmentGrid": {
    "n": 1,
    "fxrCopy": false
   },
-  "IconToggle": {
+  "Menu": {
    "n": 1,
    "fxrCopy": false
   },
   "LabeledControl": {
-   "n": 3,
-   "fxrCopy": false
-  },
-  "FieldPair": {
    "n": 1,
    "fxrCopy": false
   }

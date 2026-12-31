@@ -2,7 +2,7 @@
 title: Sweep stacks
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: Sweeps give a still filter motion: stacked moving wavefronts that modulate brightness, geometry or a reveal mask on four filters. Shapes, targets, travel, origin, presets, the loop-safe time rule and where the stack is on screen.
 tags:
@@ -41,7 +41,7 @@ A **sweep** is a wavefront that moves across a picture over the loop and changes
 
 | Fact | Value |
 |---|---|
-| Filters that take sweeps | 4: ASCII (`fx-ascii`), Halftone Dither (`fx-halftone-dither`), Bitmap (`fx-bitmap`), Scanline (`scanline`) |
+| Filters that take sweeps | 4: ASCII (`fx-ascii`), Dither (`fx-halftone-dither`), Bitmap (`fx-bitmap`), Scanline (`scanline`) |
 | Shapes | 5 |
 | Targets | 3 |
 | Travel modes | 3 |

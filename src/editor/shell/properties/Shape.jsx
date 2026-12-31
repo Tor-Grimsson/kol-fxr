@@ -1,4 +1,4 @@
-import { FieldPair } from '@kolkrabbi/kol-component'
+import { FieldPair, InputGroup } from '@kolkrabbi/kol-component'
 import { arcSweep } from '../../compose/shape-math'
 import { Field } from './parts.jsx'
 
@@ -25,11 +25,11 @@ export default function ShapeFields({ layer, edit }) {
   return (
     <div className="contents" data-shape-fields="ellipse">
       <FieldPair size="xs" span first={(
-        <div className="flex w-full min-w-0 gap-px">
+        <InputGroup size="xs" className="w-full">
           <Field icon="pie-quarter" aria-label="Arc start" value={`${Math.round(start * 10) / 10}°`} onCommit={(n) => { const s = ((n % 360) + 360) % 360; edit.patch({ arcStart: s, arcEnd: endOf(s, sweep) }) }} />
           <Field aria-label="Arc sweep" value={Math.round((sweep / 3.6) * 10) / 10} trailing="%" onCommit={(n) => edit.patch({ arcEnd: endOf(start, clamp(n, 0.3, 100) * 3.6) })} />
           <Field aria-label="Arc ratio" value={Math.round((layer.arcRatio ?? 0) * 1000) / 10} trailing="%" onCommit={(n) => edit.setProp('arcRatio', Math.round(clamp(n, 0, 99) * 10) / 1000)} />
-        </div>
+        </InputGroup>
       )} />
     </div>
   )

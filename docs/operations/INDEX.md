@@ -37,7 +37,7 @@ How kol-fxr is run, built, checked and shipped. The subject docs (what the app i
 | 05 | [[05-sources/INDEX\|Sources]] | What was copied in from other repos, what fxr never writes back to, the KOL packages and their pins |
 | 06 | [[06-the-mac-app/INDEX\|The Mac app]] | Running and building fxr as a Mac app, placing ffmpeg, rendering video to a folder as a PNG sequence, ProRes 4444 or H.264, the queue, what differs from the browser |
 | 07 | [[07-archive/INDEX\|Archive]] | Every archive taken off this machine, what each holds, and where files that are not in git live |
-| 08 | [[08-the-figma-file/INDEX\|The Figma file]] | The fxr--kol Figma file: its nine screens, the library part each one uses, the check that reads them against the built app, and the overrides fxr keeps |
+| 08 | [[08-the-figma-file/INDEX\|The Figma file]] | The fxr--kol Figma file: its 18 screens, the library part each one uses, the check that reads them against the built app, and the overrides fxr keeps |
 
 ## How do I
 

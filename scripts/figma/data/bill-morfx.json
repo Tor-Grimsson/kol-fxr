@@ -1,0 +1,4124 @@
+{
+ "screen": "morfx",
+ "errs": [],
+ "url": "http://localhost:5316/node_modules/.pnpm/@kolkrabbi+kol-component@0.476.0_@kolkrabbi+kol-icons@0.88.0_react-dom@19.2.8_react@19._c13912a5275d7428c3b4bf1097cc796a/node_modules/@kolkrabbi/kol-component/src/index.js?v=085b5858",
+ "parts": [
+  {
+   "name": "RailSwitcher",
+   "props": {
+    "markOpen": false,
+    "value": "/editor"
+   },
+   "box": [
+    0,
+    0,
+    49,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 0,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Main menu"
+   },
+   "box": [
+    8,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 1,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "wave",
+    "size": 18
+   },
+   "box": [
+    15,
+    15,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 2,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Editor"
+   },
+   "box": [
+    0,
+    56,
+    48,
+    40
+   ],
+   "color": "oklch(0.793 0.103636 241.174)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 3,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "file",
+    "size": 18
+   },
+   "box": [
+    15,
+    67,
+    18,
+    18
+   ],
+   "color": "oklch(0.793 0.103636 241.174)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 4,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Home"
+   },
+   "box": [
+    0,
+    96,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 5,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "home-01",
+    "size": 18
+   },
+   "box": [
+    15,
+    107,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 5,
+   "i": 6,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "placement": "right",
+    "label": "Settings"
+   },
+   "box": [
+    0,
+    856,
+    48,
+    40
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 7,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "nav-settings",
+    "size": 18
+   },
+   "box": [
+    15,
+    867,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 7,
+   "i": 8,
+   "depth": 2
+  },
+  {
+   "name": "EditorShell",
+   "props": {
+    "docked": true,
+    "left": "<node>",
+    "right": "<node>"
+   },
+   "box": [
+    49,
+    0,
+    1391,
+    900
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": null,
+   "i": 9,
+   "depth": 0
+  },
+  {
+   "name": "RailResize",
+   "props": {
+    "token": "kol-kolbox-rail-left",
+    "side": "left"
+   },
+   "box": [
+    49,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 10,
+   "depth": 1
+  },
+  {
+   "name": "Rail",
+   "props": {
+    "mode": "docked",
+    "side": "left",
+    "aria-label": "Type",
+    "header": "<node>"
+   },
+   "box": [
+    49,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 11,
+   "depth": 2
+  },
+  {
+   "name": "RailHeader",
+   "props": {
+    "docked": true,
+    "size": "sm",
+    "title": "Morfx",
+    "subtitle": "Type under a field"
+   },
+   "box": [
+    49,
+    0,
+    240,
+    64
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 12,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Text"
+   },
+   "box": [
+    49,
+    64,
+    240,
+    119
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 13,
+   "depth": 3
+  },
+  {
+   "name": "Textarea",
+   "props": {
+    "aria-label": "Text",
+    "rows": 3,
+    "value": "Hi\nHello",
+    "data-morfx-text": true
+   },
+   "box": [
+    65,
+    109,
+    208,
+    58
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 13,
+   "i": 14,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "resize-grip",
+    "size": 12
+   },
+   "box": [
+    256,
+    150,
+    12,
+    12
+   ],
+   "color": "rgb(143, 143, 143)",
+   "opacity": 1,
+   "parent": 14,
+   "i": 15,
+   "depth": 5
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Font"
+   },
+   "box": [
+    49,
+    183,
+    240,
+    140
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 16,
+   "depth": 3
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "ariaLabel": "Font",
+    "className": "w-full",
+    "value": "rot",
+    "data-morfx-font": true
+   },
+   "box": [
+    65,
+    228,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 17,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    252,
+    234,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 17,
+   "i": 18,
+   "depth": 5
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "secondary",
+    "iconLeft": "upload",
+    "data-morfx-upload": true,
+    "children": "Upload font"
+   },
+   "box": [
+    65,
+    260,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 16,
+   "i": 19,
+   "depth": 4
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-primary kol-btn-strong kol-btn-xs kol-btn--lead",
+    "type": "button",
+    "disabled": false,
+    "data-morfx-upload": true
+   },
+   "box": [
+    65,
+    260,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 19,
+   "i": 20,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "upload",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-adj-xs, 14px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    124.2,
+    264,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 20,
+   "i": 21,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Type"
+   },
+   "box": [
+    49,
+    323,
+    240,
+    117
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 22,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "size"
+   },
+   "box": [
+    65,
+    368,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 22,
+   "i": 23,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Size",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    65,
+    372,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 23,
+   "i": 24,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    65,
+    372,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 24,
+   "i": 25,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    65,
+    372,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 25,
+   "i": 26,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    65,
+    372,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 26,
+   "i": 27,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Size",
+    "value": 320,
+    "min": 40,
+    "max": 600,
+    "step": 1
+   },
+   "box": [
+    165,
+    368,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 23,
+   "i": 28,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 320,
+    "min": 40,
+    "max": 600,
+    "step": 1,
+    "disabled": false,
+    "aria-label": "Size",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    165,
+    368,
+    53,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 29,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "320 px",
+    "disabled": false,
+    "aria-label": "Size",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    230,
+    368,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 30,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "leading"
+   },
+   "box": [
+    65,
+    400,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 22,
+   "i": 31,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Leading",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    65,
+    404,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 31,
+   "i": 32,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    65,
+    404,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 32,
+   "i": 33,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    65,
+    404,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 33,
+   "i": 34,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    65,
+    404,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 34,
+   "i": 35,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Leading",
+    "value": 0.7,
+    "min": 0.6,
+    "max": 2,
+    "step": 0.01
+   },
+   "box": [
+    165,
+    400,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 31,
+   "i": 36,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 0.7,
+    "min": 0.6,
+    "max": 2,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Leading",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    165,
+    400,
+    53,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 36,
+   "i": 37,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "0.70",
+    "disabled": false,
+    "aria-label": "Leading",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    230,
+    400,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 36,
+   "i": 38,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Colour"
+   },
+   "box": [
+    49,
+    440,
+    240,
+    117
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 39,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "ink"
+   },
+   "box": [
+    65,
+    485,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 39,
+   "i": 40,
+   "depth": 4
+  },
+  {
+   "name": "ColorInputRow",
+   "props": {
+    "variant": "joined",
+    "label": "Ink",
+    "value": "#111111"
+   },
+   "box": [
+    165,
+    485,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 40,
+   "i": 41,
+   "depth": 5
+  },
+  {
+   "name": "InputGroup",
+   "props": {
+    "size": "xs",
+    "aria-label": "Ink",
+    "className": "w-full flex-1",
+    "data-fill-field": true
+   },
+   "box": [
+    165,
+    485,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 41,
+   "i": 42,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "size": "xs",
+    "slotLeft": "<node>",
+    "aria-label": "Ink hex",
+    "value": "111111",
+    "className": "min-w-0 flex-1",
+    "inputClassName": "uppercase",
+    "data-fill-hex": true
+   },
+   "box": [
+    165,
+    485,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 42,
+   "i": 43,
+   "depth": 7
+  },
+  {
+   "name": "Swatch",
+   "props": {
+    "hex": "#111111",
+    "size": 16,
+    "title": "Ink",
+    "aria-label": "Ink: #111111",
+    "aria-expanded": false,
+    "className": "kol-color-row-swatch outline-none focus-visible:outline-solid focus-visible:outline-1"
+   },
+   "box": [
+    169,
+    489,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 43,
+   "i": 44,
+   "depth": 8
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Ink",
+    "asChild": true
+   },
+   "box": [
+    169,
+    489,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 44,
+   "i": 45,
+   "depth": 9
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-label": "Ink: #111111",
+    "aria-expanded": false,
+    "className": "kol-color-swatch relative shrink-0 inline-flex overflow-hidden [--kol-swatch-r:var(--kol-radius-4)] kol-color-row-swatch outline-none focus-visible:outline-solid focus-visible:outline-1"
+   },
+   "box": [
+    169,
+    489,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 45,
+   "i": 46,
+   "depth": 10
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "ground"
+   },
+   "box": [
+    65,
+    517,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 39,
+   "i": 47,
+   "depth": 4
+  },
+  {
+   "name": "ColorInputRow",
+   "props": {
+    "variant": "joined",
+    "label": "Ground",
+    "value": "#f2f0e8"
+   },
+   "box": [
+    165,
+    517,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 47,
+   "i": 48,
+   "depth": 5
+  },
+  {
+   "name": "InputGroup",
+   "props": {
+    "size": "xs",
+    "aria-label": "Ground",
+    "className": "w-full flex-1",
+    "data-fill-field": true
+   },
+   "box": [
+    165,
+    517,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 48,
+   "i": 49,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "size": "xs",
+    "slotLeft": "<node>",
+    "aria-label": "Ground hex",
+    "value": "F2F0E8",
+    "className": "min-w-0 flex-1",
+    "inputClassName": "uppercase",
+    "data-fill-hex": true
+   },
+   "box": [
+    165,
+    517,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 49,
+   "i": 50,
+   "depth": 7
+  },
+  {
+   "name": "Swatch",
+   "props": {
+    "hex": "#F2F0E8",
+    "size": 16,
+    "title": "Ground",
+    "aria-label": "Ground: #F2F0E8",
+    "aria-expanded": false,
+    "className": "kol-color-row-swatch outline-none focus-visible:outline-solid focus-visible:outline-1"
+   },
+   "box": [
+    169,
+    521,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 50,
+   "i": 51,
+   "depth": 8
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Ground",
+    "asChild": true
+   },
+   "box": [
+    169,
+    521,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 51,
+   "i": 52,
+   "depth": 9
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-label": "Ground: #F2F0E8",
+    "aria-expanded": false,
+    "className": "kol-color-swatch relative shrink-0 inline-flex overflow-hidden [--kol-swatch-r:var(--kol-radius-4)] kol-color-row-swatch outline-none focus-visible:outline-solid focus-visible:outline-1"
+   },
+   "box": [
+    169,
+    521,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 53,
+   "depth": 10
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Frame"
+   },
+   "box": [
+    49,
+    557,
+    240,
+    117
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 11,
+   "i": 54,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "ratio"
+   },
+   "box": [
+    65,
+    602,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 55,
+   "depth": 4
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "ariaLabel": "Ratio",
+    "className": "min-w-0 flex-1",
+    "value": "4:5"
+   },
+   "box": [
+    165,
+    602,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 55,
+   "i": 56,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    252,
+    608,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 56,
+   "i": 57,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "seconds"
+   },
+   "box": [
+    65,
+    634,
+    208,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 54,
+   "i": 58,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Loop",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    65,
+    638,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 59,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    65,
+    638,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 59,
+   "i": 60,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    65,
+    638,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 60,
+   "i": 61,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    65,
+    638,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 61,
+   "i": 62,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Loop",
+    "value": 4,
+    "min": 1,
+    "max": 12,
+    "step": 0.5
+   },
+   "box": [
+    165,
+    634,
+    108,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 58,
+   "i": 63,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 4,
+    "min": 1,
+    "max": 12,
+    "step": 0.5,
+    "disabled": false,
+    "aria-label": "Loop",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    165,
+    634,
+    53,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 64,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "4.0s",
+    "disabled": false,
+    "aria-label": "Loop",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    230,
+    634,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 65,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Pause",
+    "shortcut": "Space"
+   },
+   "box": [
+    946.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 66,
+   "depth": 1
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    946.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 66,
+   "i": 67,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "pause",
+    "aria-label": "Pause",
+    "data-morfx-play": true
+   },
+   "box": [
+    946.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 67,
+   "i": 68,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Pause",
+    "data-morfx-play": true
+   },
+   "box": [
+    946.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 68,
+   "i": 69,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "pause",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    950.6,
+    20,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 69,
+   "i": 70,
+   "depth": 5
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Hide the field"
+   },
+   "box": [
+    974.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 71,
+   "depth": 1
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    974.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 71,
+   "i": 72,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "eye-on",
+    "aria-label": "Show the field",
+    "data-morfx-guides": true
+   },
+   "box": [
+    974.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 72,
+   "i": 73,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Show the field",
+    "data-morfx-guides": true
+   },
+   "box": [
+    974.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 73,
+   "i": 74,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "eye-on",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    978.6,
+    20,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 74,
+   "i": 75,
+   "depth": 5
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Capture"
+   },
+   "box": [
+    1002.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 76,
+   "depth": 1
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1002.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 77,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "iconOnly": "camera",
+    "aria-label": "Capture",
+    "data-morfx-capture": true
+   },
+   "box": [
+    1002.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 77,
+   "i": 78,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Capture",
+    "data-morfx-capture": true
+   },
+   "box": [
+    1002.6,
+    16,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 78,
+   "i": 79,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "camera",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1006.6,
+    20,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 79,
+   "i": 80,
+   "depth": 5
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "ghost",
+    "iconLeft": "video",
+    "disabled": false,
+    "data-morfx-record": true,
+    "children": "Record loop"
+   },
+   "box": [
+    1030.6,
+    16,
+    105.4,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 81,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-ghost kol-btn-xs kol-btn--lead",
+    "type": "button",
+    "disabled": false,
+    "data-morfx-record": true
+   },
+   "box": [
+    1030.6,
+    16,
+    105.4,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 81,
+   "i": 82,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "video",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-adj-xs, 14px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1037.6,
+    20,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 82,
+   "i": 83,
+   "depth": 3
+  },
+  {
+   "name": "RailResize",
+   "props": {
+    "token": "kol-morfx-rail-right",
+    "side": "right"
+   },
+   "box": [
+    1152,
+    0,
+    288,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 84,
+   "depth": 1
+  },
+  {
+   "name": "Rail",
+   "props": {
+    "mode": "docked",
+    "side": "right",
+    "aria-label": "Field",
+    "header": "<node>"
+   },
+   "box": [
+    1152,
+    0,
+    288,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 84,
+   "i": 85,
+   "depth": 2
+  },
+  {
+   "name": "RailHeader",
+   "props": {
+    "docked": true,
+    "size": "sm",
+    "title": "Field"
+   },
+   "box": [
+    1152,
+    0,
+    288,
+    43
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 85,
+   "i": 86,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Falloff"
+   },
+   "box": [
+    1152,
+    43,
+    288,
+    253
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 85,
+   "i": 87,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "Curve"
+   },
+   "box": [
+    1168,
+    88,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 87,
+   "i": 88,
+   "depth": 4
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "ariaLabel": "Curve",
+    "className": "min-w-0 flex-1",
+    "value": "drawn"
+   },
+   "box": [
+    1268,
+    88,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 88,
+   "i": 89,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1403,
+    94,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 89,
+   "i": 90,
+   "depth": 6
+  },
+  {
+   "name": "Bezier",
+   "props": {
+    "size": "xs",
+    "ariaLabel": "Falloff curve",
+    "className": "size-full"
+   },
+   "box": [
+    1168,
+    120,
+    256,
+    160
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 87,
+   "i": 91,
+   "depth": 4
+  },
+  {
+   "name": "ToggleGroup",
+   "props": {
+    "ariaLabel": "Mirroring",
+    "disabled": true
+   },
+   "box": [
+    1168,
+    120,
+    78,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 91,
+   "i": 92,
+   "depth": 5
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "No mirroring"
+   },
+   "box": [
+    1170,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 92,
+   "i": 93,
+   "depth": 6
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "No mirroring",
+    "disabled": true,
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1170,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 93,
+   "i": 94,
+   "depth": 7
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "corner-independent",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1174,
+    124,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 94,
+   "i": 95,
+   "depth": 8
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Mirror angle"
+   },
+   "box": [
+    1195,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 92,
+   "i": 96,
+   "depth": 6
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "Mirror angle",
+    "disabled": true,
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1195,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 96,
+   "i": 97,
+   "depth": 7
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "bezier-node",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1199,
+    124,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 97,
+   "i": 98,
+   "depth": 8
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Mirror angle and length"
+   },
+   "box": [
+    1220,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 92,
+   "i": 99,
+   "depth": 6
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "Mirror angle and length",
+    "disabled": true,
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1220,
+    122,
+    24,
+    20
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 99,
+   "i": 100,
+   "depth": 7
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "bezier",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1224,
+    124,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 100,
+   "i": 101,
+   "depth": 8
+  },
+  {
+   "name": "Button",
+   "props": {
+    "variant": "ghost",
+    "iconOnly": "refresh",
+    "aria-label": "Reset"
+   },
+   "box": [
+    1400,
+    120,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 91,
+   "i": 102,
+   "depth": 5
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Reset"
+   },
+   "box": [
+    1400,
+    120,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 102,
+   "i": 103,
+   "depth": 6
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-tone-ghost kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Reset"
+   },
+   "box": [
+    1400,
+    120,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 103,
+   "i": 104,
+   "depth": 7
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "refresh",
+    "size": "var(--kol-btn-icon, var(--kol-glyph-solo-xs, 16px))",
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    1404,
+    124,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 104,
+   "i": 105,
+   "depth": 8
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Field"
+   },
+   "box": [
+    1152,
+    296,
+    288,
+    149
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 85,
+   "i": 106,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "path"
+   },
+   "box": [
+    1168,
+    341,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 106,
+   "i": 107,
+   "depth": 4
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "ariaLabel": "Path",
+    "className": "min-w-0 flex-1",
+    "value": "eight"
+   },
+   "box": [
+    1268,
+    341,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 107,
+   "i": 108,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1403,
+    347,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 108,
+   "i": 109,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "reach"
+   },
+   "box": [
+    1168,
+    373,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 106,
+   "i": 110,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Reach",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    377,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 110,
+   "i": 111,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    377,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 111,
+   "i": 112,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    377,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 112,
+   "i": 113,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    377,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 113,
+   "i": 114,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Reach",
+    "value": 1,
+    "min": 0.05,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    373,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 110,
+   "i": 115,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 1,
+    "min": 0.05,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Reach",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    373,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 115,
+   "i": 116,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "1.00",
+    "disabled": false,
+    "aria-label": "Reach",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    373,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 115,
+   "i": 117,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "intensity"
+   },
+   "box": [
+    1168,
+    405,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 106,
+   "i": 118,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Intensity",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    409,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 118,
+   "i": 119,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    409,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 119,
+   "i": 120,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    409,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 120,
+   "i": 121,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    409,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 121,
+   "i": 122,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Intensity",
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    405,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 118,
+   "i": 123,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Intensity",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    405,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 123,
+   "i": 124,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "1.00",
+    "disabled": false,
+    "aria-label": "Intensity",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    405,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 123,
+   "i": 125,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControlSection",
+   "props": {
+    "variant": "rail",
+    "label": "Letters"
+   },
+   "box": [
+    1152,
+    445,
+    288,
+    373
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 85,
+   "i": 126,
+   "depth": 3
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "swell"
+   },
+   "box": [
+    1168,
+    490,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 127,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Swell",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    494,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 127,
+   "i": 128,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    494,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 128,
+   "i": 129,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    494,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 129,
+   "i": 130,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    494,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 130,
+   "i": 131,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Swell",
+    "value": 0.6,
+    "min": 0,
+    "max": 2,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    490,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 127,
+   "i": 132,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 0.6,
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Swell",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    490,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 132,
+   "i": 133,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "0.60",
+    "disabled": false,
+    "aria-label": "Swell",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    490,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 132,
+   "i": 134,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "melt"
+   },
+   "box": [
+    1168,
+    522,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 135,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Melt",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    526,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 135,
+   "i": 136,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    526,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 136,
+   "i": 137,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    526,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 137,
+   "i": 138,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    526,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 138,
+   "i": 139,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Melt",
+    "value": 1.3,
+    "min": 0,
+    "max": 2,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    522,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 135,
+   "i": 140,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 1.3,
+    "min": 0,
+    "max": 2,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Melt",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    522,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 140,
+   "i": 141,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "1.30",
+    "disabled": false,
+    "aria-label": "Melt",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    522,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 140,
+   "i": 142,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "weightMin"
+   },
+   "box": [
+    1168,
+    554,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 143,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Weight min",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    558,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 143,
+   "i": 144,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    558,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 144,
+   "i": 145,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    558,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 145,
+   "i": 146,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    558,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 146,
+   "i": 147,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Weight min",
+    "value": 100,
+    "min": 100,
+    "max": 900,
+    "step": 1
+   },
+   "box": [
+    1268,
+    554,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 143,
+   "i": 148,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 100,
+    "min": 100,
+    "max": 900,
+    "step": 1,
+    "disabled": false,
+    "aria-label": "Weight min",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    554,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 148,
+   "i": 149,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "100",
+    "disabled": false,
+    "aria-label": "Weight min",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    554,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 148,
+   "i": 150,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "weightMax"
+   },
+   "box": [
+    1168,
+    586,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 151,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Weight max",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    590,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 151,
+   "i": 152,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    590,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 152,
+   "i": 153,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    590,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 153,
+   "i": 154,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    590,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 154,
+   "i": 155,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Weight max",
+    "value": 900,
+    "min": 100,
+    "max": 900,
+    "step": 1
+   },
+   "box": [
+    1268,
+    586,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 151,
+   "i": 156,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 900,
+    "min": 100,
+    "max": 900,
+    "step": 1,
+    "disabled": false,
+    "aria-label": "Weight max",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    586,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 156,
+   "i": 157,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "900",
+    "disabled": false,
+    "aria-label": "Weight max",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    586,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 156,
+   "i": 158,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "width"
+   },
+   "box": [
+    1168,
+    618,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 159,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Width",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    622,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 159,
+   "i": 160,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    622,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 160,
+   "i": 161,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    622,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 161,
+   "i": 162,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    622,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 162,
+   "i": 163,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Width",
+    "value": 1,
+    "min": -1,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    618,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 159,
+   "i": 164,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 1,
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Width",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    618,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 164,
+   "i": 165,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "1.00",
+    "disabled": false,
+    "aria-label": "Width",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    618,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 164,
+   "i": 166,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "stretch"
+   },
+   "box": [
+    1168,
+    650,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 167,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Stretch",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    654,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 167,
+   "i": 168,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    654,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 168,
+   "i": 169,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    654,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 169,
+   "i": 170,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    654,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 170,
+   "i": 171,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Stretch",
+    "value": 0,
+    "min": -0.5,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    650,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 167,
+   "i": 172,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 0,
+    "min": -0.5,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Stretch",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    650,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 172,
+   "i": 173,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "0.00",
+    "disabled": false,
+    "aria-label": "Stretch",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    650,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 172,
+   "i": 174,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "slant"
+   },
+   "box": [
+    1168,
+    682,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 175,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Slant",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    686,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 175,
+   "i": 176,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    686,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 176,
+   "i": 177,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    686,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 177,
+   "i": 178,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    686,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 178,
+   "i": 179,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Slant",
+    "value": 0,
+    "min": -30,
+    "max": 30,
+    "step": 1
+   },
+   "box": [
+    1268,
+    682,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 175,
+   "i": 180,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 0,
+    "min": -30,
+    "max": 30,
+    "step": 1,
+    "disabled": false,
+    "aria-label": "Slant",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    682,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 180,
+   "i": 181,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "0°",
+    "disabled": false,
+    "aria-label": "Slant",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    682,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 180,
+   "i": 182,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "pull"
+   },
+   "box": [
+    1168,
+    714,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 183,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Pull",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    718,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 183,
+   "i": 184,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    718,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 184,
+   "i": 185,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    718,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 185,
+   "i": 186,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    718,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 186,
+   "i": 187,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Pull",
+    "value": -0.75,
+    "min": -1,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    714,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 183,
+   "i": 188,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": -0.75,
+    "min": -1,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Pull",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    714,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 188,
+   "i": 189,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "-0.75",
+    "disabled": false,
+    "aria-label": "Pull",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    714,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 188,
+   "i": 190,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "random"
+   },
+   "box": [
+    1168,
+    746,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 191,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Random",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    750,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 191,
+   "i": 192,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    750,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 192,
+   "i": 193,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    750,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 193,
+   "i": 194,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    750,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 194,
+   "i": 195,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Random",
+    "value": 0,
+    "min": 0,
+    "max": 1,
+    "step": 0.01
+   },
+   "box": [
+    1268,
+    746,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 191,
+   "i": 196,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 0,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "disabled": false,
+    "aria-label": "Random",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    746,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 196,
+   "i": 197,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "0.00",
+    "disabled": false,
+    "aria-label": "Random",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    746,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 196,
+   "i": 198,
+   "depth": 6
+  },
+  {
+   "name": "LabeledControl",
+   "props": {
+    "horizontal": true,
+    "labelWidth": 92,
+    "label": "<node>",
+    "data-fx-row": "seed"
+   },
+   "box": [
+    1168,
+    778,
+    256,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 126,
+   "i": 199,
+   "depth": 4
+  },
+  {
+   "name": "ParamBindDot",
+   "props": {
+    "align": "start",
+    "bound": false,
+    "label": "Seed",
+    "minWidth": 220,
+    "tooltip": "Modulate"
+   },
+   "box": [
+    1168,
+    782,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 199,
+   "i": 200,
+   "depth": 5
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "align": "start",
+    "minWidth": 220
+   },
+   "box": [
+    1168,
+    782,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 200,
+   "i": 201,
+   "depth": 6
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "label": "Modulate"
+   },
+   "box": [
+    1168,
+    782,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 201,
+   "i": 202,
+   "depth": 7
+  },
+  {
+   "name": "InTooltip",
+   "props": {
+    "value": true
+   },
+   "box": [
+    1168,
+    782,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 202,
+   "i": 203,
+   "depth": 8
+  },
+  {
+   "name": "ControlGroup",
+   "props": {
+    "className": "min-w-0 flex-1",
+    "aria-label": "Seed",
+    "value": 1,
+    "min": 1,
+    "max": 99,
+    "step": 1
+   },
+   "box": [
+    1268,
+    778,
+    156,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 199,
+   "i": 204,
+   "depth": 5
+  },
+  {
+   "name": "ControlSlider",
+   "props": {
+    "value": 1,
+    "min": 1,
+    "max": 99,
+    "step": 1,
+    "disabled": false,
+    "aria-label": "Seed",
+    "size": "sm",
+    "className": "w-full"
+   },
+   "box": [
+    1268,
+    778,
+    101,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 204,
+   "i": 205,
+   "depth": 6
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "text",
+    "inputMode": "decimal",
+    "variant": "primary",
+    "size": "xs",
+    "value": "1",
+    "disabled": false,
+    "aria-label": "Seed",
+    "className": "kol-control-group-field w-[43px] px-1! mobile:w-[68px] flex-none [&_.kol-input-value]:tabular-nums [&_.kol-input-value]:text-center!"
+   },
+   "box": [
+    1381,
+    778,
+    43,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 204,
+   "i": 206,
+   "depth": 6
+  }
+ ],
+ "icons": []
+}

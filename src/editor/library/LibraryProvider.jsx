@@ -329,7 +329,7 @@ const LibraryContext = createContext(null)
 
 /* The two new list transforms, pure and exported so they are reachable by a
  * check — the callbacks above are `setLibrary` updaters and nothing else can
- * see inside them. (FilesDialog, kol-fxr 2026-09-04.)
+ * see inside them. (The Files window, kol-fxr 2026-09-04.)
  *
  * RENAME touches the name and nothing else. `updateItem` routes a whole spec
  * through the slot validator, which is right for an overwrite and wrong here:
@@ -502,7 +502,7 @@ export function GeneratorLibraryProvider({ children }) {
   /* RENAME — the name only. `updateItem` routes through the slot validator and
    * rewrites the whole spec, which is right for an overwrite and wrong for a
    * rename: a rename must not be able to fail validation, and it must not touch
-   * `savedAt`. (FilesDialog, kol-fxr 2026-09-04.) */
+   * `savedAt`. (The Files window, kol-fxr 2026-09-04.) */
   const renameItem = useCallback((slot, id, name) => {
     if (!SLOT_KEYS.includes(slot) || !id) return
     setLibrary((prev) => ({ ...prev, [slot]: applyRename(prev[slot] ?? [], id, name) }))

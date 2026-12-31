@@ -2,10 +2,11 @@
    one, and `?s=` after either carries every setting (aniso's way, 1.2), so a copied link opens the same frame. Laid out as
    efecto's: the left rail Input Source (./SourceRail.jsx), the canvas (./Stage.jsx), the right rail Effects
    (./EffectsRail.jsx) under its header: Record with its format, Export (Capture at 1, 2 or 4 times) and the effect tabs.
-   Drawn on KOL's parts as the Tuner's frame is (EditorShell, Rail, RailHeader, TabsRow, RightRailTop). A file of kind fx
+   Drawn on KOL's parts as the Tuner's frame is (ChassisEditor, Rail, RailHeader, TabsRow, RightRailTop). A file of kind fx
    (./fxFiles.js) autosaves a second after the last change, with versions, on Home and in the account. */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, ButtonSplit, EditorShell, IconLoader, Rail, RailHeader, RailResize, TabsRow, Tooltip, downloadBlob, toast } from '@kolkrabbi/kol-component'
+import { Badge, Button, ButtonSplit, ChassisEditor, Rail, RailHeader, RailResize, TabsRow, ToolSplit, Tooltip, downloadBlob, toast } from '@kolkrabbi/kol-component'
+import { ToolRail } from '@kolkrabbi/kol-shell'
 import { mainMenus, ago } from '@kolkrabbi/kol-folio'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
 import { RightRailTop } from '../editor/ui/RightRail.jsx'
@@ -22,7 +23,7 @@ import Stage from './Stage.jsx'
 import SourceRail from './SourceRail.jsx'
 import EffectsRail from './EffectsRail.jsx'
 import { ACCEPT, mediaKind } from './source.js'
-import { MORE_IDS, START, TABS, decode, effectParams, encode, presetsOf } from './settings.js'
+import { MORE_IDS, START, TABS, decode, effectParams, encode, presetsOf, tabOf } from './settings.js'
 import { countFiles, findFile, freshId, keptFx, newFx, saveFx } from './fxFiles.js'
 import { placeInDesign } from './toDesign.js'
 import { lastEditorFile, placeLive } from './placeLive.js'
@@ -100,7 +101,7 @@ export default function FxScreen() {
   window.__kolFxSettings = { get: () => fxRef.current, set: (v) => setFx(v), file: () => file }
   window.__fxParams = effectParams
   window.__fxMore = MORE_IDS
-  window.__fxCatalogLabels = () => ['halftone', 'glitch', 'art', 'more'].flatMap((t) => presetsOf(t).filter((x) => !x.divider && x.value !== 'dots').map((x) => x.label)).concat(['FX Dither', 'FX ASCII', 'FX Dots', 'FX Adjust'])
+  window.__fxCatalogLabels = () => ['halftone', 'glitch', 'art', 'more'].flatMap((t) => presetsOf(t).filter((x) => !x.divider && x.value !== 'dots').map((x) => x.label)).concat(['Dither', 'ASCII', 'Dots'])
   const setSource = (fn) => setFx((x) => ({ ...x, source: fn(x.source) }))
   const setEffect = (i, fn) => setFx((x) => ({ ...x, effects: x.effects.map((e, j) => (j === i ? fn(e) : e)) }))
   const setEffects = (fn) => setFx((x) => ({ ...x, effects: fn(x.effects) }))
@@ -228,10 +229,10 @@ export default function FxScreen() {
   }
 
   const e = fx.effects[sel] ?? fx.effects[0]
-  const setTab = (t) => setEffect(sel, (x) => (x.tab === t ? x : { ...x, tab: t, preset: presetsOf(t)[0]?.value, params: effectParams(t, presetsOf(t)[0]?.value) }))
+  const setTab = (t) => setEffect(sel, (x) => (tabOf(x) === t ? x : { ...x, tab: t, preset: presetsOf(t)[0]?.value, params: effectParams(t, presetsOf(t)[0]?.value) }))
   const menus = [
     ['File', fileRows],
-    ['View', [[playing ? 'Pause' : 'Play', () => setPlaying((p) => !p), 'Space'], '-', ...TABS.map((t) => [t.label, () => setTab(t.value), '', e.tab === t.value]), '-',
+    ['View', [[playing ? 'Pause' : 'Play', () => setPlaying((p) => !p), 'Space'], '-', ...TABS.map((t) => [t.label, () => setTab(t.value), '', tabOf(e) === t.value]), '-',
       ['Left rail', () => setLeft((v) => !v), '[', left], ['Right rail', () => setRight((v) => !v), ']', right]]],
     /* Color is a tool in every file (plan 115 4.1, his P15): Color Modes on the selected effect's colours (ColorModesFx.jsx) */
     ['Tools', [['Color Modes', openColorModes]]],
@@ -242,15 +243,11 @@ export default function FxScreen() {
   const groupsOf = (rows) => mainMenus([['', rows]])[0].groups
 
   const header = (
-    <RailHeader docked size="sm"
-      title={(
-        <span ref={fileAt} className="-my-px -ml-1.5 flex min-w-0 max-w-[calc(100%+0.375rem)]">
-          <ButtonSplit variant="ghost" menuLabel="File menu" menuOpen={menu === 'file'} onMenu={() => setMenu((m) => (m === 'file' ? null : 'file'))}
-            onRename={(text) => { const n = text.trim(); if (n) setFile((f) => ({ ...f, name: n })) }} renameValue={file.name}
-            className={`min-w-0 ${menu === 'file' ? 'is-open' : ''}`} />
-        </span>
-      )}
-      subtitle={<span role="status" className="flex items-center gap-1" data-fx-saved>{failed ? 'Not saved' : saved != null ? <><IconLoader name="check" size={14} />Saved {ago(saved)}</> : 'Not saved yet'}</span>}
+    <RailHeader file={{
+      name: file.name, menuRef: fileAt, menuOpen: menu === 'file', onMenu: () => setMenu((m) => (m === 'file' ? null : 'file')),
+      onRename: (text) => { const n = text.trim(); if (n) setFile((f) => ({ ...f, name: n })) },
+      savedAgo: saved != null ? ago(saved) : null, failed,
+    }}
       actions={<Tooltip label="Hide the left rail" shortcut="[" triggerClassName="mt-1 mr-2 inline-flex"><Button iconOnly="panel-left" aria-label="Hide the left rail" onClick={() => setLeft(false)} iconSize={16} /></Tooltip>} />
   )
   /* the header's split plays and pauses (its icon is play); Record, with its format, is the stage bar's */
@@ -264,11 +261,11 @@ export default function FxScreen() {
   const recordAt = useRef(null)
 
   return (
-    <div className="h-full overflow-hidden" data-fx-screen>
+    <>
       <MainMenu menus={menus} />
       <ColorModesFx effect={e} sel={sel} setEffect={setEffect} />
       <ModalSearchHost mode="fx" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'fx' })] }]} />
-      <EditorShell docked
+      <ChassisEditor docked
         left={left && (
           <RailResize token="kol-kolbox-rail-left" side="left">
             <Rail mode="docked" side="left" aria-label="Input source" header={header}>
@@ -279,28 +276,29 @@ export default function FxScreen() {
         right={right && (
           <RailResize token={RIGHT} side="right">
             <Rail mode="docked" side="right" aria-label="Effects"
-              /* six tabs since More (plan 110 6.1): the header's tabs drawn a little closer, so all six fit the Rail's 288 */
+              /* six tabs since More (plan 110 6.1): `fill` shares the Rail's width between them and cuts no word (kol-component 0.485.0) */
               header={<div ref={exportAt}><RightRailTop preview="Play" play={play} onPreview={() => setPlaying((p) => !p)} onExport={() => setMenu((m) => (m === 'export' ? null : 'export'))}
-                row={<TabsRow variant="track" size="sm" tabs={TABS} value={e.tab} onChange={setTab} className="bg-transparent! [&.kol-tabs-track.kol-tabs-track]:gap-0.5! [&_.kol-tabs-tab.kol-tabs-tab]:px-1.5!" data-fx-tabs />} /></div>}>
+                row={<TabsRow variant="track" size="sm" fill tabs={TABS} value={tabOf(e)} onChange={setTab} data-fx-tabs />} /></div>}>
               <EffectsRail fx={fx} sel={Math.min(sel, fx.effects.length - 1)} setSel={setSel} setEffect={setEffect} setEffects={setEffects} />
             </Rail>
           </RailResize>
         )}>
         <div className="relative h-full" data-fx-stage-box>
           <Stage ref={stage} fxRef={fxRef} playing={playing} onDropFile={takeFile} is3d={is3d} />
-          <div className="kol-overlay-surface absolute top-3 right-3 z-10 flex items-center gap-1 rounded-[var(--kol-radius-12)] bg-surface-secondary p-1" data-fx-bar>
+          <div className="absolute top-3 right-3 z-10" data-fx-bar><ToolRail variant="labels">
             <span ref={recordAt} className="inline-flex" data-fx-record>
-              <ButtonSplit variant="ghost" menuLabel="Record options" aria-expanded={menu === 'record'} onClick={() => record()} onMenu={() => setMenu((m) => (m === 'record' ? null : 'record'))}>
-                <span className="flex items-center gap-1.5"><IconLoader name="video" size={16} />{recording ? 'Stop' : 'Record'}</span>
+              {/* KOL's button draws the icon and its gap; fxr's own pair in _local/retired/219-plan-126-scan-swaps-type/ */}
+              <ButtonSplit variant="ghost" iconLeft="video" menuLabel="Record options" aria-expanded={menu === 'record'} onClick={() => record()} onMenu={() => setMenu((m) => (m === 'record' ? null : 'record'))}>
+                {recording ? 'Stop' : 'Record'}
               </ButtonSplit>
             </span>
-            <Tooltip label="Capture"><Button iconOnly="camera" aria-label="Capture" onClick={() => capture(1)} data-fx-capture /></Tooltip>
-            <Tooltip label="Copy link"><Button iconOnly="link" aria-label="Copy link" onClick={copyLink} data-fx-copy-link /></Tooltip>
-            <span ref={gearAt} className="inline-flex"><Tooltip label="Settings"><Button iconOnly="gear" aria-label="Settings" aria-expanded={menu === 'gear'} onClick={() => setMenu((m) => (m === 'gear' ? null : 'gear'))} data-fx-settings /></Tooltip></span>
-          </div>
-          {recording && <div className="kol-ui-help absolute top-3 left-3 z-10 flex items-center gap-1 text-fg-64" data-fx-recording><IconLoader name="video" size={14} />Recording</div>}
+            <ToolSplit size="xs" icon="camera" label="Capture" onClick={() => capture(1)} data-fx-capture />
+            <ToolSplit size="xs" icon="link" label="Copy link" onClick={copyLink} data-fx-copy-link />
+            <span ref={gearAt} className="inline-flex"><ToolSplit size="xs" icon="gear" label="Settings" aria-expanded={menu === 'gear'} onClick={() => setMenu((m) => (m === 'gear' ? null : 'gear'))} data-fx-settings /></span>
+          </ToolRail></div>
+          {recording && <Badge variant="secondary" icon="video" className="absolute top-3 left-3 z-10" data-fx-recording>Recording</Badge>}
         </div>
-      </EditorShell>
+      </ChassisEditor>
       <MenuFile anchor={fileAt} open={menu === 'file'} onClose={() => setMenu(null)} groups={groupsOf(fileRows)} />
       <MenuFile anchor={exportAt} open={menu === 'export'} onClose={() => setMenu(null)} groups={groupsOf(exportRows)} />
       <MenuFile anchor={gearAt} open={menu === 'gear'} onClose={() => setMenu(null)} groups={groupsOf(gearRows)} />
@@ -308,6 +306,6 @@ export default function FxScreen() {
       {libraryOpen && <WindowMediaPicker open accept={(f) => /image|video/.test(f?.kind ?? '') || /\.(glb|gltf|obj|stl|gif)$/i.test(f?.name ?? f?.key ?? '')} onClose={() => setLibraryOpen(false)} onSelect={fromLibrary} />}
       {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
       <VersionsHost fileId={saved ? file.id : null} onRestore={(v) => { const f = { id: file.id, name: v.item.name || file.name, fx: v.item.fx }; setFile(f); setFxState(f.fx); fxRef.current = f.fx; saveNow(f, f.fx) }} />
-    </div>
+    </>
   )
 }

@@ -1,21 +1,11 @@
-/* dist/kolbox.css — the kolbox style's sheet, compiled for hosts outside this repo (2026-11-27, kol-fxr's switch). The
-   same two lines apps/editor/src/kolbox.css carries; built by vite.kolbox.config.js after the library build. A host loads
-   it only under the kolbox style, beside dist/design-editor.css. */
+/* THE ONE SHEET (plan 122): Tailwind, KOL's theme and KOL's own list of the package files Tailwind reads
+   (kol-sources.css), then fxr's own rules. Every screen draws on it, the landing too; src/main.jsx loads it. */
 @import "tailwindcss";
+@import "@kolkrabbi/kol-theme";
+@import "@kolkrabbi/kol-theme/kol-sources.css";
 @import "./editor/kolbox.css";
-/* the class packs kolbox's sheet leaves out; they draw nothing until a class is used */
-@import "@kolkrabbi/kol-theme/kol-type-ramp.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-type-mono-classes.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-utilities.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-components-controls.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-animation.css" layer(components);
-/* Tailwind never scans node_modules: the KOL parts kol-folio's writer draws that fxr's sheet does not already source
-   (they stood in writer/writer.css, retired with fxr's copy of the writer, plan-2026-12-09-fxr-forks-home 2.2b) */
-@source "../node_modules/@kolkrabbi/kol-component/src/molecules/CodeBlock.jsx";
-@source "../node_modules/@kolkrabbi/kol-component/src/atoms/Figure.jsx";
-@source "../node_modules/@kolkrabbi/kol-component/src/organisms/CommandOverlay.jsx";
-@source "../node_modules/@kolkrabbi/kol-component/src/molecules/QuantityInput.jsx";
-@source "../node_modules/@kolkrabbi/kol-component/src/molecules/MediaPlayer.jsx";
+/* fxr's own source */
+@source ".";
 /* the rich editor is kol-folio's Rich (fxr-48): its own rules, and its source for Tailwind */
 @import "@kolkrabbi/kol-folio/kol-folio.css";
 @source "../node_modules/@kolkrabbi/kol-folio/src";

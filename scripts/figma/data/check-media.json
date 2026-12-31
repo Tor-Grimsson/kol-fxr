@@ -1,0 +1,59 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [],
+ "whole": [],
+ "parts": 69,
+ "sets": {
+  "Icon": {
+   "n": 38,
+   "fxrCopy": false
+  },
+  "Breadcrumb": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "ButtonSplit": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "IconFrame": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ButtonGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToggleGroup": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ColumnBrowser": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "OptionRow": {
+   "n": 13,
+   "fxrCopy": false
+  },
+  "ResizableHandle": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "FolderCount": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

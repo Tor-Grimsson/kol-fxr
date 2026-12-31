@@ -64,7 +64,7 @@ function tidy(pages) {
 
 const TAURI = !!window.__TAURI_INTERNALS__
 /* the screens that hold no file: on them the switcher's Editor tile is not lit (plan 90 3.10) */
-const NO_FILE = new Set(['/home', '/library', '/media', '/dev'])
+const NO_FILE = new Set(['/home', '/library', '/media', '/dev/new', '/dev'])
 const FOOT = [{ icon: 'nav-settings', label: 'Settings', onClick: () => openSettings() }]
 /* Labs' picture, above Settings (plan 115 4.2, his P11): it asks for the page's picture again (pages/Labs.jsx hears it) */
 const LABS_FOOT = [{ icon: 'image', label: 'Picture', onClick: () => window.dispatchEvent(new CustomEvent('fxr:labs-picture')) }, ...FOOT]

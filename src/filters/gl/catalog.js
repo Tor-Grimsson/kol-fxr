@@ -206,7 +206,8 @@ const lens = {
     ...sec('Light',
       range('reflect', 'Reflect', 0, 1.5, 0.05, 0.1),
       range('sheen', 'Sheen', 0, 1.5, 0.05, 0.5),
-      range('lightAngle', 'Light angle', 0, 360, 1, 45),
+      /* drawn as KOL's LightPad (src/fx/Rows.jsx): the shader's 0 is at the right and turns against the clock */
+      { ...range('lightAngle', 'Light angle', 0, 360, 1, 45), control: 'light' },
       range('tintAmt', 'Tint amount', 0, 1, 0.02, 0),
       { key: 'tint', label: 'Tint', type: 'color', role: 'accent', default: '#ffffff', when: (l) => (l.tintAmt ?? 0) > 0 }),
     /* NB: the engine's `bg` only paints contain-mode bars, and `fit` is pinned

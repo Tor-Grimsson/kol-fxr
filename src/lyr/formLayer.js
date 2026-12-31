@@ -1,17 +1,17 @@
 /* A FORM AS A LAYER (plan 113 1.2 to 1.5): the one place a Generate or Tune result becomes a shape layer carrying its
-   Tune row, used by the Editor's New from Generate and New from Tune (editor/shell/tune/forms.js) and by the old Tuner's
+   Tune row, used by the Editor's Form and Tune (editor/shell/tune/forms.js) and by the old Tuner's
    files when they open as LYR (./fromTune.js). The layer sits where the Tuner's export frame put the form
    (tune/exportFrame.js placeIn): centred, its larger side 0.7 of the frame's short side, in the export's foreground. */
 import { fitRings, enginePathOf, ringsFromD } from '../editor/compose/tune.js'
 import { makeContent } from '../editor/compose/layerModel.js'
 import { FRAME_START, boxOf } from '../tune/exportFrame.js'
 import { SYSTEM_START, TUNER_START } from '../tune/TunePanel.jsx'
-import { imageOf, libraryImage, resultOf } from '../tune/tune.js'
+import { imageOf, libraryImage, resultOf, systemSettings } from '../tune/tune.js'
 
 /* a kept tune `{ mode, settings, amount, source? }` as a visit of the tune store */
 export const visitOf = (t) => ({
   tab: t.mode === 'modify' ? 'modify' : 'generate', amount: t.amount ?? 100,
-  gen: { ...SYSTEM_START, ...(t.mode !== 'modify' ? t.settings : null) },
+  gen: { ...SYSTEM_START, ...(t.mode !== 'modify' ? systemSettings(t.settings) : null) },
   mod: { ...TUNER_START, ...(t.mode === 'modify' ? t.settings : null) },
   source: t.source ?? { kind: 'form' },
 })

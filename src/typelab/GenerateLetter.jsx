@@ -21,7 +21,7 @@
  * Under the sheet: the kept sheets and a proof line setting the sheet's letters among the font's own. Randomise is a
  * menu of what it rolls (10.5). */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, ButtonBase, Input, OptionRow, WindowGenerator } from '@kolkrabbi/kol-component'
+import { AssetGrid, Button, ConstructionFrameLine as FrameLine, Input, LabeledControl, LabeledControlSection, OptionRow, RailHint, WindowGenerator } from '@kolkrabbi/kol-component'
 import KeepStrip from '../editor/ui/KeepStrip.jsx'
 import { PARAMS, randomParams } from './params.js'
 import { buildGlyph, canDraw, glyphName, DRAWABLE } from './engine/index.js'
@@ -200,13 +200,14 @@ function Sheet({ cells: still, cellsAt, moving, st, picked, onPick, fontGlyph })
           <g key={c.i} transform={`translate(${x} ${y + top})`} data-sheet-cell={c.c} data-settings={`${c.p.width},${c.p.weight},${c.p.contrast}`} data-picked={on(c.i) || undefined}
             onPointerDown={(e) => { e.stopPropagation(); onPick(c.i) }} className="cursor-pointer" opacity={on(c.i) ? 1 : 0.25}>
             <rect x={0} y={-top} width={gw + sw} height={st.ascender - st.descender + 80} fill="transparent" />
-            <line x1={0} x2={gw + sw} y1={0} y2={0} stroke="currentColor" strokeOpacity={0.16} vectorEffect="non-scaling-stroke" />
-            <line x1={0} x2={gw + sw} y1={-st.xHeight} y2={-st.xHeight} stroke="currentColor" strokeOpacity={0.16} vectorEffect="non-scaling-stroke" />
+            {/* the baseline, the x-height and the empty box are KOL's construction line; fxr's own in _local/retired/219-plan-126-scan-swaps-type/ */}
+            <FrameLine d={`M0 0H${gw + sw}`} />
+            <FrameLine d={`M0 ${-st.xHeight}H${gw + sw}`} />
             {s?.d && <path d={s.d} transform="scale(1,-1)" fill="currentColor" fillOpacity={0.18} data-source-path={c.g.from} />}
             <g transform={`translate(${sw} 0)`}>
               {c.g
                 ? <path d={c.g.d} transform="scale(1,-1)" fill="currentColor" fillRule="nonzero" data-cell-path />
-                : <rect x={20} y={-st.xHeight} width={Math.round(st.xHeight * 0.8) - 40} height={st.xHeight} fill="none" stroke="currentColor" strokeOpacity={0.4} vectorEffect="non-scaling-stroke" data-empty-cell />}
+                : <FrameLine d={`M20 0H${Math.round(st.xHeight * 0.8) - 20}V${-st.xHeight}H20Z`} data-empty-cell />}
             </g>
           </g>
         )
@@ -230,9 +231,10 @@ function Proof({ text, onText, cells, fontGlyph, st }) {
     <div className="flex flex-col gap-2 pt-4" data-proof>
       <Input size="xs" prefix="Proof" aria-label="Proof line" value={text} onCommit={(v) => onText(v || PROOF)} />
       <svg viewBox={`0 0 ${Math.max(x, 200)} ${h}`} className="h-12 w-full" preserveAspectRatio="xMinYMid meet" data-proof-line={text}>
+        {/* a letter that cannot be drawn is KOL's construction line as a box; fxr's own in _local/retired/219-plan-126-scan-swaps-type/ */}
         {items.map((it) => (it.g?.d
           ? <path key={it.k} d={it.g.d} transform={`translate(${it.x} ${top}) scale(1,-1)`} fill="currentColor" data-proof-char={it.c} data-from={it.own ? 'sheet' : 'font'} />
-          : it.c.trim() && <rect key={it.k} x={it.x + 10} y={top - st.xHeight} width={Math.max(20, (it.g?.advance ?? st.xHeight * 0.5) - 20)} height={st.xHeight} fill="none" stroke="currentColor" strokeOpacity={0.4} vectorEffect="non-scaling-stroke" data-proof-char={it.c} data-from="font" />))}
+          : it.c.trim() && <FrameLine key={it.k} d={`M${it.x + 10} ${top}h${Math.max(20, (it.g?.advance ?? st.xHeight * 0.5) - 20)}v${-st.xHeight}H${it.x + 10}Z`} data-proof-char={it.c} data-from="font" />))}
       </svg>
     </div>
   )
@@ -258,7 +260,6 @@ export function sketchCover(cells, st) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CW} ${CH}"><rect width="${CW}" height="${CH}" fill="#ffffff"/><g fill="#262922">${paths.join('')}</g></svg>`
 }
 
-const HELP = 'text-[11px] leading-[15px] text-oq-64'
 /* LETTERS' PART (9.1): what was read, each value with the letter it came from, and those letters drawn */
 function ReadDesign({ read, fontGlyph, st }) {
   const rows = [
@@ -270,33 +271,32 @@ function ReadDesign({ read, fontGlyph, st }) {
   let x = 0
   const items = from.map((c) => { const g = fontGlyph?.(c); const it = { c, g, x }; x += g?.advance ?? 300; return it })
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3" data-read-design data-read-stem={read.stem} data-read-from={read.from.stem}>
-      <h3 className="text-[length:var(--kol-kolbox-text)] font-[500] text-surface-on-primary">Read from the font</h3>
+    /* KOL's window section, its title and spacing; fxr's own heading in _local/retired/219-plan-126-scan-swaps-type/ */
+    <LabeledControlSection variant="window" label="Read from the font" className="min-h-0 flex-1" data-read-design data-read-stem={read.stem} data-read-from={read.from.stem}>
       <div className="grid grid-cols-[1fr_auto_auto] gap-x-3 gap-y-1">
         {rows.map(([k, v, f]) => (
-          <div key={k} className="contents" data-read={k}>
-            <span className={HELP}>{k}</span><span className="text-[11px] leading-[15px] text-surface-on-primary">{String(v ?? '')}</span><span className={HELP}>{f && f.length === 1 ? `from ${f}` : ''}</span>
-          </div>
+          /* KOL's read-out row (kol-component 0.487.0): its three columns line up under this grid */
+          <LabeledControl key={k} readout label={k} hint={f && f.length === 1 ? `from ${f}` : ''} data-read={k}>{String(v ?? '')}</LabeledControl>
         ))}
       </div>
       <svg viewBox={`0 ${-st.ascender} ${Math.max(x, 200)} ${st.ascender - st.descender}`} className="min-h-16 w-full flex-1" preserveAspectRatio="xMidYMid meet" data-read-letters={from.join('')}>
         {items.map((it) => it.g?.d && <path key={it.c} d={it.g.d} transform={`translate(${it.x} 0) scale(1,-1)`} fill="currentColor" fillOpacity={0.5} />)}
       </svg>
-    </div>
+    </LabeledControlSection>
   )
 }
 
 /* THE SLIDER STEPS' PART (10.1): the Modulation card of the setting last touched; unbound, the sources it can take */
 function Modulation({ k, st, bind }) {
-  if (!k) return <p className={HELP} data-modulation-empty>Touch a setting to shape it here.</p>
+  if (!k) return <RailHint docked>Touch a setting to shape it here.</RailHint>
   const d = PARAMS[k], name = cap(d.label), v = st[k]
   const param = { key: k, label: name, min: d.min, max: d.max }
   if (isBinding(v) && v.bind === 'mod') {
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-2" data-modulation={k}>
         <div className="flex h-6 items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-label text-surface-on-primary">{name}</span>
-          <span className="shrink-0 text-meta text-oq-64">{getSource(v.source)?.label ?? v.source}</span>
+          <span className="min-w-0 flex-1 truncate kol-ui-label text-surface-on-primary">{name}</span>
+          <span className="shrink-0 kol-ui-meta text-oq-64">{getSource(v.source)?.label ?? v.source}</span>
           <Button size="xs" variant="ghost" onClick={() => bind(k, 'none')} data-unbind>Constant</Button>
         </div>
         <ModulationEditor layer={st} param={param} setProp={(key, val) => bind(key, val)} grow />
@@ -306,8 +306,8 @@ function Modulation({ k, st, bind }) {
   const sources = getSources().filter((s) => !s.hidden && !s.id.startsWith('pad'))
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2" data-modulation={k} data-bound="none">
-      <div className="flex h-6 items-center gap-2"><span className="min-w-0 flex-1 truncate text-label text-surface-on-primary">{name}</span><span className="text-meta text-oq-64">Constant</span></div>
-      <p className={HELP}>Drive {name.toLowerCase()} with a source:</p>
+      <div className="flex h-6 items-center gap-2"><span className="min-w-0 flex-1 truncate kol-ui-label text-surface-on-primary">{name}</span><span className="kol-ui-meta text-oq-64">Constant</span></div>
+      <RailHint docked>Drive {name.toLowerCase()} with a source:</RailHint>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {sources.map((s) => <OptionRow key={s.id} as="button" size="xs" label={s.label} data-source={s.id} onClick={() => bind(k, s.id)} />)}
       </div>
@@ -317,19 +317,13 @@ function Modulation({ k, st, bind }) {
 
 /* OUTPUT'S PART: the saved sketches, each its cover; a press opens it */
 function Sketches({ sketches, onOpen }) {
-  if (!sketches.length) return <p className={HELP} data-sketches={0}>No sketches yet. Save as sketch keeps this sheet, its settings and its kept sheets in the library.</p>
+  if (!sketches.length) return <RailHint docked>No sketches yet. Save as sketch keeps this sheet, its settings and its kept sheets in the library.</RailHint>
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2" data-sketches={sketches.length}>
-      <h3 className="text-[length:var(--kol-kolbox-text)] font-[500] text-surface-on-primary">Sketches</h3>
-      <div className="grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-2 overflow-y-auto">
-        {sketches.map((s) => (
-          <ButtonBase key={s.id} hover={false} onClick={() => onOpen(s.id)} data-sketch={s.id} className="flex flex-col gap-1 text-left">
-            <span className="aspect-video w-full overflow-hidden rounded-(--kol-radius-4) bg-surface-primary [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: s.coverSvg ?? '' }} />
-            <span className={`${HELP} truncate`}>{s.name}</span>
-          </ButtonBase>
-        ))}
-      </div>
-    </div>
+    /* KOL's window section, its title and spacing; fxr's own heading in _local/retired/219-plan-126-scan-swaps-type/ */
+    <LabeledControlSection variant="window" label="Sketches" className="min-h-0 flex-1" data-sketches={sketches.length}>
+      <AssetGrid cols={2} aspect="16/9" className="min-h-0 flex-1 auto-rows-min overflow-y-auto" onPick={({ id }) => onOpen(id)}
+        tiles={sketches.map((s) => ({ id: s.id, label: s.name, 'data-sketch': s.id, preview: <span className="block size-full bg-surface-primary [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: s.coverSvg ?? '' }} /> }))} />
+    </LabeledControlSection>
   )
 }
 

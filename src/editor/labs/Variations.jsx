@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { MediaTile } from '@kolkrabbi/kol-component'
 import { CANVAS_W } from '../compose/state.jsx'
 import { allScopeParams, loopById, mulberry32, nudgeSettings, randomSeed, resolveColor, useComposeState } from './engine.js'
 import LayerRenderer from '../compose/LayerRenderer.jsx'
@@ -41,7 +42,7 @@ export default function Variations({ layer, onClose }) {
   const [k, setK] = useState(0)
   useLayoutEffect(() => {
     const el = ref.current
-    const read = () => { /* a pixel over: a canvas can end a fraction short of its tile, whose fill showed as a line */ const w = (el.firstElementChild.getBoundingClientRect().width + 1) / CANVAS_W; setStageShrink(Math.min(1, w)); setK(w) }
+    const read = () => { /* a pixel over: a canvas can end a fraction short of its tile, whose fill showed as a line */ const w = (el.firstElementChild.firstElementChild.getBoundingClientRect().width + 1) / CANVAS_W; setStageShrink(Math.min(1, w)); setK(w) }
     read()
     const ro = new ResizeObserver(read)
     ro.observe(el)
@@ -56,18 +57,19 @@ export default function Variations({ layer, onClose }) {
 
   return (
     <div className="flex h-full w-full items-center justify-center" style={{ containerType: 'size' }}>
-      <div ref={ref} className="grid grid-cols-3 gap-2" style={{ width: `min(100cqw, (100cqh - 16px) * ${canvasRatio} + 16px)` }} data-variations>
+      <div ref={ref} className="grid grid-cols-3 gap-2" style={{ width: `min(100cqw, (100cqh - 40px) * ${canvasRatio} + 40px)` }} data-variations>
         {tiles.map(({ id, patch, tile }, i) => (
-          <button key={patch ? id : 'piece'} type="button" aria-label={patch ? `Variation ${i < 4 ? i + 1 : i}` : 'This one'} aria-pressed={!patch}
-            className="relative overflow-hidden rounded-control outline-none focus-visible:ring-2 focus-visible:ring-accent-primary aria-pressed:ring-2 aria-pressed:ring-accent-primary"
-            style={{ aspectRatio: `${canvasRatio}`, background: resolveColor(canvasFill, palette) ?? undefined }}
-            onClick={() => { if (!patch) { onClose(); return } updateLayer(layer.id, patch); setRound((n) => n + 1) }}>
-            {k > 0 && (
-              <span className="kol-design-editor pointer-events-none absolute top-0 left-0 block origin-top-left" style={{ width: CANVAS_W, height: CANVAS_W / canvasRatio, transform: `scale(${k})` }}>
-                <TransportTurn.Provider value={turn.turns[i]}><LayerRenderer layer={tile} palette={palette} /></TransportTurn.Provider>
+          <MediaTile key={patch ? id : 'piece'} variant="pick" aspect={`${canvasRatio}`} selected={!patch} aria-label={patch ? `Variation ${i < 4 ? i + 1 : i}` : 'This one'}
+            onClick={() => { if (!patch) { onClose(); return } updateLayer(layer.id, patch); setRound((n) => n + 1) }}
+            preview={(
+              <span className="relative block w-full overflow-hidden" style={{ aspectRatio: `${canvasRatio}`, background: resolveColor(canvasFill, palette) ?? undefined }}>
+                {k > 0 && (
+                  <span className="kol-design-editor pointer-events-none absolute top-0 left-0 block origin-top-left" style={{ width: CANVAS_W, height: CANVAS_W / canvasRatio, transform: `scale(${k})` }}>
+                    <TransportTurn.Provider value={turn.turns[i]}><LayerRenderer layer={tile} palette={palette} /></TransportTurn.Provider>
+                  </span>
+                )}
               </span>
-            )}
-          </button>
+            )} />
         ))}
       </div>
     </div>

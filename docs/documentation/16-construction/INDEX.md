@@ -18,7 +18,6 @@ sources:
   - src/editor/kolbox.css
   - src/pages/DevConstruction.jsx
   - src/tune/Board.jsx
-  - src/typelab/canvas/Canvas.jsx
   - src/typelab/views/Editor.jsx
   - src/typelab/TypeScreen.jsx
   - src/typelab/RailSections.jsx
@@ -136,7 +135,7 @@ What the proof page draws: 5 unit blocks (4 clear spaces and 1 gap), 13 frame li
 ### Detail moved from the text
 
 - Lives in `node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx` (the marks) and `src/editor/kolbox.css` (the five colour roles); the roles are declared there.
-- The board of Generate and Tune is `src/tune/Board.jsx`; the Type canvas `src/typelab/canvas/Canvas.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
+- The board of Generate and Tune is `src/tune/Board.jsx`; the Type Editor view `src/typelab/views/Editor.jsx`. The Construction opacity is kept in `localStorage` key `kol-typelab-layers`.
 - The proof page is `src/pages/DevConstruction.jsx`; its counts are taken from that source.
 
 ### How a screen draws a construction
@@ -173,6 +172,5 @@ import { Anchor, ConstructionScale, Dimension, Form, FrameLine, Guide } from '..
 | `src/pages/DevConstruction.jsx` | the proof page, `#/dev/construction` |
 | `src/App.jsx` | opens it at `#/dev/construction` |
 | `src/tune/Board.jsx` | the board of Generate and Tune, all six marks |
-| `src/typelab/canvas/Canvas.jsx` | the Type canvas, five marks |
 | `src/typelab/views/Editor.jsx` | the Type lab's Editor view |
 | `src/typelab/TypeScreen.jsx`, `src/typelab/RailSections.jsx` | the Construction opacity |

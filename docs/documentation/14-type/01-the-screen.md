@@ -20,7 +20,6 @@ sources:
   - src/typelab/LayersPanel.jsx
   - src/typelab/TransformationsPanel.jsx
   - src/typelab/StrokePanel.jsx
-  - src/typelab/canvas/Canvas.jsx
   - src/typelab/LeftBar.jsx
   - src/typelab/views/FontView.jsx
   - src/typelab/views/InfoBoxes.jsx
@@ -231,12 +230,10 @@ The Construction value is stored with the canvas layers in `kol-typelab-layers`,
 | `src/typelab/analyse.js`, `marks.js`, `figures.js`, `accents.js` | The design read off the font, and the estimates built on it (from the old kol-foundry type lab) |
 | `src/typelab/letterTools.js` | The Transformations, Align, Stroke, Knife, Lasso, Pencil and Measurement maths |
 | `src/typelab/letterView.js` | The origin and the hidden ink, shared by the panel and the canvas |
-| `src/typelab/canvas/Canvas.jsx`, `Cards.jsx` | The string's old canvas and its card: drawn nowhere since /dev/type was retired |
 | `src/typelab/LeftBar.jsx` | The left bar in its two states: KOL's `EditBar` (the Glyphs section, Layers under it) and `FontBar` |
 | `src/typelab/views/FontView.jsx` | The Font tab's grid and its foot |
 | `src/typelab/views/InfoBoxes.jsx` | The edit view's two info boxes |
 | KOL's `GlyphCell` (kol-component) | A glyph's cell, shared by the grid and the left bar |
 | `src/typelab/views/Editor.jsx` | Inside a letter: the points canvas (nodes, handles, pen, shapes, the selection box, the node menu), opened in the word's place |
-| `src/typelab/views/Frame.jsx` | The old 16:9 letter frame; no longer on the screen since plan 83 |
 | `src/typelab/views/CodeEditor.jsx` | The Code rail |
-| `src/typelab/canvas/ink.js`, `src/typelab/canvas/names.js` | The marks' sizes and the frame lines' name type |
+| `src/typelab/canvas/ink.js` | The marks' sizes. The frame lines' names are KOL's `ConstructionFrameLine label` |

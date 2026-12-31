@@ -1,6 +1,6 @@
 /**
  * Effect category taxonomy — labs' sidebar model exactly (survey 2026-08-09):
- * SIX nav groups (Halftone · Scanline · CRT · Refraction · FX rack · Pattern),
+ * five nav groups (Halftone, Scanline, CRT, Refraction, FX rack),
  * where FX RACK is the one group whose leaves are CATEGORIES, not filters —
  * labs' /radar/effects/<group> pages. Every rack category mixes the canvas
  * tier with its pixi (GPU) siblings, the way labs' effects.config does.
@@ -8,30 +8,30 @@
  * A presentation-layer mapping over the filter registry, which stays
  * category-free. Ids are listed defensively: an id with no registered filter
  * simply doesn't render, and any registered filter no category claims lands
- * in 'Other' so future filters never vanish from the picker.
+ * in 'Other' so future filters never vanish from the picker. An effect with
+ * styles (filters/families.js) is listed once, by its lead's id.
  */
 import { filterById } from '../../../filters'
+import { leadOf, styleKeyOf } from '../../../filters/families'
 import { loopById } from '../../../loops/registry'
 import { expandLayer, hasVehicles } from '../layerModel'
 
 const CATEGORIES = [
-  { id: 'halftone',   label: 'Halftone',   filterIds: ['fx-halftone-dither', 'fx-ascii', 'fx-bitmap', 'fx-riso', 'fx-growth', 'fx-gpu-dither', 'fx-gpu-ascii', 'fx-gpu-dots', 'fx-gpu-adjust'] },   /* labs page order: Dither · ASCII · Bitmap; Riso (plan 37 § 6.6) after */
+  { id: 'halftone',   label: 'Halftone',   filterIds: ['fx-halftone-dither', 'fx-ascii', 'fx-bitmap', 'fx-riso', 'fx-growth', 'fx-gpu-dots'] },   /* labs page order: Dither, ASCII, Bitmap; Riso (plan 37 § 6.6) after */
   { id: 'scanline',   label: 'Scanline',   filterIds: ['scanline'] },
   /* labs CRT = the four synth pages (Disco · Slitscan · Scan · Symmetry);
    * kaleido/mirror belong to the rack's Post-Processing category. */
   { id: 'crt',        label: 'CRT',        filterIds: ['gl-disco', 'gl-slitscan', 'gl-scan', 'gl-trails'] },
   /* glass is a refracting sheet — Refraction, not Pattern. */
   { id: 'refraction', label: 'Refraction', filterIds: ['gl-lens', 'gl-distort', 'fx-chromatic', 'glass'] },
-  /* dither is reaction-diffusion — labs Pattern's 'Reaction' bucket. */
-  { id: 'pattern',    label: 'Dither',     filterIds: ['dither'] },  /* 'Pattern' named six things (spec R7.3); this one is the dither filter */
 ]
 
 /* THE RACK — labs' category list, canvas + pixi mixed per bucket. A rack
  * category is the nav LEAF under FX RACK; its filters populate the rack
  * surface's "Add effect…" list. `pixiGroup` pulls that pixi tier in. */
 export const FX_RACK_GROUPS = [
-  { id: 'color-adjustments', label: 'Color adjustments', filterIds: ['fx-hsl', 'fx-hsv', 'fx-brightness', 'fx-contrast', 'fx-rgb', 'fx-invert', 'fx-sepia', 'fx-grayscale', 'fx-enhance'], pixiGroup: 'color-adjustments' },
-  { id: 'blur-sharpen',      label: 'Blur/Sharpen',      filterIds: ['fx-blur', 'fx-sharpen'], pixiGroup: 'blur-sharpen' },
+  { id: 'color-adjustments', label: 'Color adjustments', filterIds: ['fx-hsl', 'fx-hsv', 'fx-rgb', 'fx-invert', 'fx-sepia', 'fx-grayscale'], pixiGroup: 'color-adjustments' },
+  { id: 'blur-sharpen',      label: 'Blur/Sharpen',      filterIds: ['fx-blur'], pixiGroup: 'blur-sharpen' },
   /* labs' lone Displacement category folds into Distortion here — the one
    * pixi displacement def carries group 'distortion' in this registry. */
   { id: 'distortion',        label: 'Distortion',        filterIds: [], pixiGroup: 'distortion' },
@@ -72,7 +72,7 @@ export function effectCategories(filters) {
     label: c.label,
     filters: c.filterIds.map((id) => filters.find((f) => f.id === id)).filter(Boolean),
   }))
-  /* FX RACK sits where labs puts it: after Refraction, before Pattern. */
+  /* FX RACK sits where labs puts it: after Refraction. */
   cats.splice(4, 0, { id: 'fx-rack', label: 'FX rack', rack: true, filters: [] })
   const other = filters.filter((f) => f.kind !== 'pixi' && !CLAIMED.has(f.id))
   if (other.length) cats.push({ id: 'other', label: 'Other', filters: other })
@@ -84,6 +84,7 @@ export function effectCategories(filters) {
  * 'other' for unclaimed. Null for none. */
 export function categoryOf(filterId) {
   if (!filterId) return null
+  filterId = leadOf(filterId)
   const hard = CATEGORIES.find((c) => c.filterIds.includes(filterId))
   if (hard) return hard.id
   const def = filterById(filterId)
@@ -98,17 +99,15 @@ export function categoryOf(filterId) {
 /* The filter param that IS the filter's preset list (hierarchy level 4 —
  * METHOD > TYPE > CATEGORY > PRESET, docs/documentation/01-hierarchy.md).
  * Surfaced above the tab strip in the Effects panel; filters without
- * an entry have no preset level (purely parametric). */
+ * an entry have no preset level (purely parametric). An effect with styles
+ * (filters/families.js) has its Style row there. */
 const PRESET_PARAM = {
-  'fx-halftone-dither': 'mode',
-  'fx-ascii':           'algorithm',
   'fx-bitmap':          'palette',
   glass:                'pattern',
   scanline:             'look',
-  dither:               'palette',
   'gl-lens':            'type',
 }
-export const presetParamOf = (filterId) => PRESET_PARAM[filterId] ?? null
+export const presetParamOf = (filterId) => styleKeyOf(filterId) ?? PRESET_PARAM[filterId] ?? null
 
 /** The full params patch a preset pick applies: the preset key itself plus
  * any per-value recipe the filter def carries (`presetPatches` — glass ships
@@ -166,22 +165,21 @@ export function flatCategories(available) {
  * `label` renames a row where Affinity's name is the right one (`fx-blur` is the Gaussian blur). Ids
  * with no registered filter drop; registered filters no group claims land in Other, so none vanish. */
 export const LIVE_FILTER_GROUPS = [
-  { label: 'Blur', ids: ['fx-blur', 'filter-kawase-blur', 'filter-radial-blur', 'filter-zoom-blur', 'filter-motion-blur', 'filter-tilt-shift', 'filter-backdrop-blur', 'filter-bloom', 'filter-advanced-bloom'] },
-  { label: 'Sharpen', ids: ['fx-sharpen', 'fx-enhance', 'filter-convolution'] },
+  { label: 'Blur', ids: ['fx-blur', 'filter-kawase-blur', 'filter-radial-blur', 'filter-zoom-blur', 'filter-motion-blur', 'filter-tilt-shift', 'filter-backdrop-blur'] },
+  { label: 'Sharpen', ids: ['filter-convolution'] },
   { label: 'Distort', ids: ['filter-twist', 'filter-bulge-pinch', 'filter-shockwave', 'filter-displacement', 'filter-glitch', 'fx-pixelate', 'gl-lens', 'gl-distort', 'fx-mirror', 'fx-kaleido', 'fx-pixelsort', 'gl-slitscan', 'filter-reflection'] },
   { label: 'Noise', ids: ['fx-noise', 'filter-simplex-noise', 'filter-old-film'] },
   { label: 'Lighting', ids: ['filter-glow', 'filter-godray', 'filter-simple-lightmap'] },
-  { label: 'Colors', ids: ['filter-adjustment', 'filter-hsl-adjustment', 'fx-hsl', 'fx-hsv', 'fx-brightness', 'fx-contrast', 'fx-rgb', 'filter-rgb-split', 'fx-chromatic', 'fx-invert', 'fx-sepia', 'fx-grayscale', 'fx-posterize', 'fx-solarize', 'fx-threshold', 'filter-color-gradient', 'filter-color-map', 'filter-color-overlay', 'filter-color-replace', 'filter-multi-color-replace', 'fx-edge', 'fx-emboss'] },
+  { label: 'Colors', ids: ['filter-adjustment', 'filter-hsl-adjustment', 'fx-hsl', 'fx-hsv', 'fx-rgb', 'filter-rgb-split', 'fx-chromatic', 'fx-invert', 'fx-sepia', 'fx-grayscale', 'fx-posterize', 'fx-solarize', 'fx-threshold', 'filter-color-gradient', 'filter-color-map', 'filter-color-overlay', 'filter-color-replace', 'filter-multi-color-replace', 'fx-edge', 'fx-emboss'] },
   { divider: true },
-  { label: 'Halftone', ids: ['fx-halftone-dither', 'fx-ascii', 'fx-bitmap', 'fx-riso', 'fx-growth', 'fx-gpu-dither', 'fx-gpu-ascii', 'fx-gpu-dots', 'fx-gpu-adjust', 'filter-ascii', 'filter-cross-hatch', 'filter-dot'] },
+  { label: 'Halftone', ids: ['fx-halftone-dither', 'fx-ascii', 'fx-bitmap', 'fx-riso', 'fx-growth', 'fx-gpu-dots', 'filter-cross-hatch'] },
   { label: 'Scanline', ids: ['scanline'] },
   { label: 'CRT', ids: ['gl-disco', 'gl-scan', 'gl-trails', 'filter-crt'] },
   { label: 'Refraction', ids: ['glass'] },
-  { label: 'Dither', ids: ['dither'] },
   { label: 'Stylize', ids: ['filter-bevel', 'filter-drop-shadow', 'filter-outline'] },
   { label: 'Post-processing', ids: ['fx-blocks', 'fx-media', 'fx-slice-wave'] },
 ]
-const LIVE_LABELS = { 'fx-blur': 'Gaussian Blur', 'fx-chromatic': 'Chromatic Aberration', 'fx-halftone-dither': 'Halftone Dither' }
+const LIVE_LABELS = { 'fx-blur': 'Gaussian Blur', 'fx-chromatic': 'Chromatic Aberration' }
 export const liveFilterLabel = (f) => LIVE_LABELS[f.id] ?? f.label
 
 /** The groups resolved against the allowed catalog: `{ label, filters }` / `{ divider }`, empty groups

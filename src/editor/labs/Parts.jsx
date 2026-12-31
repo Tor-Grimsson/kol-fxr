@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useContext } from 'react'
 import {
   ANGLED_SHAPES, isBinding, loopById, makeSweep, mulberry32, randomSeed, rolesOf, SWEEP_PRESETS, SWEEP_SHAPE_OPTIONS,
   SWEEP_TARGET_OPTIONS, SWEEP_TRAVEL_OPTIONS, useComposeState, useLayerEdit, useRolesVersion, visibleParams,
 } from './engine.js'
-import { ParamList, ParamSelect } from './Params.jsx'
-import { Button, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, ControlGroup, ControlSlider, StepList, Switch, XYPad } from '@kolkrabbi/kol-component'
+import { ParamList, ParamRows, ParamSelect } from './Params.jsx'
+import { COLOUR_KINDS, holdsPaint } from './GradientRow.jsx'
+import { InPaint } from '../compose/ContentScope.jsx'
+import { hidePatch, opacityParam, percentOf, showPatch, storedOf } from './colorRows.js'
+import { PaintSlotRow } from '../shell/properties/Sections.jsx'
+import { Act } from '../shell/properties/parts.jsx'
+import { Button, FieldPair, LabeledControl, LabeledControlSection, RailCameraPoses, RailForms, Badge, Switch, useMobile, XYPad } from '@kolkrabbi/kol-component'
 import RailDropdown from '../phone/RailDropdown.jsx'
 
 /* The labs' own parts (round 4 W7, 7.2), each the package's inspector of the same name carried row for row in
-   kolbox's kit: SoftformsLayers, PenroseLayers, CameraPoseSlots, ParatypeTools and the effects' SweepStack. Their
+   kolbox's kit: SoftformsLayers, CameraPoseSlots, ParatypeTools and the effects' SweepStack. Their
    rows, words, limits and writes are the package's; the drawing is KOL's (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17):
-   the lists are StepList `variant="labs"`, the Forms section RailForms, the poses RailCameraPoses. */
+   the Forms section is RailForms, the poses RailCameraPoses. */
 
 /* ── Soft Forms: the Forms list (the package's SoftformsLayers) ── */
 const MAX_FORMS = 5
@@ -168,35 +173,55 @@ export function SoftformsLayers({ layer }) {
   )
 }
 
-/* ── Penrose: Layers (the package's PenroseLayers): the roles the running sim has drawn, each numbered, with its
-   colour, show or hide, and the role's opacity ── */
-const ROLES = [{ role: 'fg', label: 'Foreground' }, { role: 'accent', label: 'Accent' }, { role: 'dim', label: 'Dim' }, { role: 'warm', label: 'Warm' }]
-const DEFAULT_OPACITY = { fg: 1, accent: 1, dim: 5, warm: 1 }
-
-export function PenroseLayers({ layer, setProp, patch }) {
-  useRolesVersion()
-  const used = rolesOf(layer.loopId)
-  const rows = ROLES.filter((r) => used?.has(r.role))
-  if (!rows.length) return null
-  const prev = layer._layerPrev ?? {}
+/* ── A loop's colours (plan 120 2.2): the Color section, one row to a colour, each the Editor's paint row (swatch, hex,
+   percent, eye), picked by a press as a Fill row is. The row has no name column, as a Fill row has none: the colour's
+   name is the swatch's tip and what a screen reader hears. A simulation's roles carry the percent and the eye
+   (./colorRows.js); a colour with no opacity setting is the swatch and hex alone. Of a simulation's four roles only the
+   ones the running piece has drawn are listed (penrose/roles.js), as its Layers list had it
+   (`_local/retired/197-penrose-layers/`). The section's other settings follow the colours. Nothing drags: the piece
+   itself fixes what is drawn on top. ── */
+const ROLE_KEYS = new Set(['fg', 'accent', 'dim', 'warm'])
+function RailColorRow({ param: p, op, painted, layer, setProp, patch, palette }) {
+  const value = layer[p.key] === undefined ? p.default : layer[p.key]
+  const stored = op ? Number(layer[`${p.key}Opacity`] ?? op.default) : null
+  const hidden = op ? stored === 0 : false
+  const hide = () => patch(hidePatch(layer, p.key, stored))
+  const back = op ? showPatch(layer, p.key, op) : null
   return (
-    <LabeledControlSection variant="editor" label="Layers">
-      <StepList variant="labs" className="gap-2"
-        items={rows.map(({ role, label }) => {
-          const v = Number(layer[`${role}Opacity`] ?? DEFAULT_OPACITY[role])
-          return {
-            id: role, label, swatch: layer[role] ?? null, shown: v > 0,
-            below: <ControlGroup className="inline-flex min-w-0 pl-5" readout="text" min={0} max={5} step={0.1} value={v} aria-label={`${label} opacity`} formatValue={(n) => n.toFixed(1)} onChange={(n) => setProp(`${role}Opacity`, n)}><ControlSlider /></ControlGroup>,
-          }
-        })}
-        onToggleShown={(i) => {
-          const { role } = rows[i], key = `${role}Opacity`, v = Number(layer[key] ?? DEFAULT_OPACITY[role])
-          if (v > 0) patch({ [key]: 0, _layerPrev: { ...prev, [role]: v } })
-          else patch({ [key]: prev[role] || DEFAULT_OPACITY[role] })
-        }} />
+    <div data-param={p.key} className="contents">
+      <PaintSlotRow {...(painted ? { layer, slot: `param:${p.key}`, kinds: COLOUR_KINDS } : { solid: true })} pickId={`${layer.id}:role:${p.key}`} kind={p.label} palette={palette} color={value} onColor={(v) => setProp(p.key, v)} hidden={hidden}
+        opacity={op ? percentOf(hidden ? back[`${p.key}Opacity`] : stored, op.max) : undefined}
+        onOpacity={op ? (n) => (n > 0 ? setProp(`${p.key}Opacity`, storedOf(n, op.max)) : hidden || hide()) : undefined}
+        actions={op ? <Act icon={hidden ? 'eye-off' : 'eye-on'} label={hidden ? `Show ${p.label.toLowerCase()}` : `Hide ${p.label.toLowerCase()}`} onClick={() => (hidden ? patch(back) : hide())} /> : undefined} />
+    </div>
+  )
+}
+export function RailColors({ group, schema, layer, setProp, patch, palette }) {
+  useRolesVersion()
+  if (!group) return null
+  const sim = loopById(layer.loopId)?.group === 'penrose' && layer.loopId?.startsWith('penrose-')
+  const used = sim ? rolesOf(layer.loopId) : null
+  /* a colour the Finish gradient stands in for draws nothing while it is set */
+  const covered = new Set(layer.tonePaint ? schema.find((p) => p.key === 'tonePaint')?.covers : [])
+  const inPaint = useContext(InPaint)
+  const colors = group.params.filter((p) => p.type === 'color' && !covered.has(p.key) && !(used && ROLE_KEYS.has(p.key) && !used.has(p.key)))
+  const rest = group.params.filter((p) => p.type !== 'color' && p.type !== 'hidden')
+  return (
+    <LabeledControlSection variant="editor" label={group.label} collapsible defaultOpen={!group.closed}>
+      {colors.map((p) => <RailColorRow key={p.key} param={p} painted={!inPaint && holdsPaint(layer, p.key)} op={opacityParam(schema, p.key)} layer={layer} setProp={setProp} patch={patch} palette={palette} />)}
+      {rest.length > 0 && <ParamRows params={rest} layer={layer} setProp={setProp} palette={palette} />}
     </LabeledControlSection>
   )
 }
+
+/* ── The 3D mark (plan 120 4.1): KOL's smallest Badge by the name of a preset whose loop is 3D (registry.js `is3D`), in
+   the Preset stepper and its menu, the dev list and the top of the rail ── */
+export const presetIs3D = (preset) => !!preset && loopById(preset.loop)?.id === preset.loop && !!loopById(preset.loop).is3D
+export const Badge3D = () => <Badge size="xs" variant="secondary">3D</Badge>
+export const layerIs3D = (layer) => (layer?.type === 'loop' || layer?.type === 'misc') && !!loopById(layer.loopId)?.is3D
+/* a name with the mark after it; the name gives way first where the two do not fit */
+export const withBadge3D = (label, on) => (on ? <span className="inline-flex max-w-full min-w-0 items-center gap-1 align-bottom"><span className="truncate">{label}</span><Badge3D /></span> : label)
+export const labelWith3D = (preset) => withBadge3D(preset?.label, presetIs3D(preset))
 
 /* ── Camera poses (the package's CameraPoseSlots): three slots, a press recalls (or saves an empty one), shift-press
    overwrites; Reset puts the camera params back and asks a live engine to reset its rig ── */
@@ -221,7 +246,7 @@ export function ParatypeFlatten({ layer }) {
   if (layer?.loopId !== 'paratype-glyph' || !flattenParatype) return null
   return (
     <LabeledControlSection variant="editor">
-      <Button variant="secondary" className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
+      <Button className="w-full" aria-label={FLATTEN_TIP} onClick={() => flattenParatype(layer.id)}>Flatten to vector</Button>
     </LabeledControlSection>
   )
 }
@@ -270,6 +295,7 @@ const sweepSchema = (sw) => [
   ...(ANGLED_SHAPES.has(sw.shape ?? 'linear') ? [{ key: 'angle', label: 'Angle', type: 'range', min: 0, max: 360, step: 1, default: 0 }] : []),
 ]
 export function SweepStack({ sweeps, onChange }) {
+  const phone = useMobile()
   const shapeLabel = (v) => SWEEP_SHAPE_OPTIONS.find((s) => s.value === v)?.label ?? v
   const add = (preset) => onChange([...sweeps, preset ? makeSweep(preset.shape, preset) : makeSweep()])
   const removeAt = (i) => onChange(sweeps.filter((_, j) => j !== i))
@@ -279,14 +305,14 @@ export function SweepStack({ sweeps, onChange }) {
       <LabeledControlSection variant="editor" label="Motion">
         <ParamSelect action value="" className="w-full" options={[{ value: '', label: 'Add motion…' }, ...SWEEP_PRESETS.map((p) => ({ value: p.name, label: p.name }))]}
           onChange={(name) => { const p = SWEEP_PRESETS.find((x) => x.name === name); if (p) add(p) }} />
-        <Button variant="secondary" iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
+        <Button iconLeft="plus" className="w-full" onClick={() => add()}>Add custom sweep</Button>
       </LabeledControlSection>
       {sweeps.map((sw, i) => {
         const enabled = sw.enabled !== false
         return (
           <LabeledControlSection variant="editor" key={i} label={shapeLabel(sw.shape ?? 'linear')} end={(
             <>
-              <Switch variant="bare" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
+              <Switch size={phone ? undefined : 'xs'} variant="bare" aria-label={`${shapeLabel(sw.shape ?? 'linear')} on`} checked={enabled} onChange={(v) => patchAt(i, { enabled: v })} />
               <Button iconOnly="x" aria-label="Delete sweep" onClick={() => removeAt(i)}/>
             </>
           )}>

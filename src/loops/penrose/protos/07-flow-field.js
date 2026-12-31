@@ -23,7 +23,7 @@ export const flowField            = {
   params: [
     { key: 'count', type: 'int', min: 100, max: 3000, step: 50, default: 700, label: 'max organisms' },
     { key: 'scale', type: 'range', min: 0.001, max: 0.03, step: 0.001, default: 0.008, label: 'noise scale' },
-    { key: 'speed', type: 'range', min: 0.3, max: 4, step: 0.1, default: 1.6, label: 'speed' },
+    { key: 'speed', type: 'range', min: 0.3, max: 4, step: 0.1, default: 1.6, label: 'flow speed' },
     { key: 'life', type: 'int', min: 40, max: 600, step: 10, default: 160, label: 'starve time' },
     { key: 'foodRegrow', type: 'range', min: 0.2, max: 3, step: 0.1, default: 1, label: 'food regrowth' },
     { key: 'interact', type: 'range', min: 0, max: 3, step: 0.1, default: 1, label: 'interaction' },

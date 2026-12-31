@@ -8,6 +8,7 @@ import {
 } from '../labs/engine.js'
 import { useCatalog } from '../labs/useCatalog.js'
 import GenerativeBody, { generativeTitle } from '../labs/Generative.jsx'
+import { layerIs3D, withBadge3D } from '../labs/Parts.jsx'
 import GenerateLabs, { generateTitle } from '../labs/Generate.jsx'
 import KineticBody from '../labs/Kinetic.jsx'
 import EffectBody, { EFFECT_TABS, EffectChips, effectTitle, SourceCard } from '../labs/Effect.jsx'
@@ -32,7 +33,7 @@ import ModalSearchHost from '../search/ModalSearchHost.jsx'
 import Providers from '../app/Providers.jsx'
 import LabsStartPicker from '../app/LabsStartPicker.jsx'
 import { useLabsAddress } from '../app/labsAddress.js'
-import { Button, EditorShell, LabeledControl, LabeledControlSection, Menu, OriginPicker, TabsRow, useMobile } from '@kolkrabbi/kol-component'
+import { Button, ButtonGroup, ChassisEditor, LabeledControl, LabeledControlSection, Menu, MenuDropdown, OriginPicker, TabsRow, useMobile } from '@kolkrabbi/kol-component'
 import RailDropdown from '../phone/RailDropdown.jsx'
 import { ASPECTS } from '../shell/aspects.js'
 import { loopById, resolveCameraKeys, useAppSettings } from '../labs/engine.js'
@@ -63,11 +64,12 @@ function GlyphChips({ layer }) {
   const current = layer.loopGroup === 'paratype' && presetsInSub('paratype', 'Glyphs').find((p) => p.id === layer.presetId)
   if (!current) return null
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <ButtonGroup wrap>
       {presetsInSub('paratype', 'Glyphs').map((p) => (
+        /* variant secondary, variant ghost: one of a row is picked; it takes the stronger fill and the rest none */
         <Button key={p.id} variant={p.id === layer.presetId ? 'secondary' : 'ghost'} onClick={() => p.id !== layer.presetId && setOnly(layer.type, presetLayerPatch(p, layer.loopGroup))}>{p.label}</Button>
       ))}
-    </div>
+    </ButtonGroup>
   )
 }
 
@@ -75,14 +77,14 @@ function GlyphChips({ layer }) {
    category a submenu of its effects, the one on the page checked */
 const effectKinds = (rows) => rows.find((r) => r.key === 'sec:effects')?.sub ?? []
 function EffectPicker({ rows }) {
-  const [at, setAt] = useState(null)
   const cats = effectKinds(rows)
   const label = cats.find((c) => c.active)?.label ?? 'Choose an effect'
   const groups = [cats.map((c) => ({ label: c.label, icon: c.icon, submenu: [c.pages.flatMap((p) => p.children ?? [p]).map((p) => ({ label: p.label, check: !!p.active, run: p.onSelect }))] }))]
   return (
     <div className="flex px-4 pb-3" data-labs-effect>
-      <Button variant="secondary" iconRight="chevron-down" aria-haspopup="menu" aria-expanded={!!at} className="w-full justify-between" onClick={(e) => setAt(at ? null : e.currentTarget)}>{label}</Button>
-      <Menu aria-label="Effect" anchor={at} open={!!at} onClose={() => setAt(null)} onSelect={(r) => r.run?.()} groups={groups} placement="bottom-start" />
+      {/* KOL's MenuDropdown; fxr's stretched Button is in `_local/retired/218-plan-126-scan-swaps/Labs.jsx` */}
+      <MenuDropdown fused={false} variant="primary" className="w-full" ariaLabel="Effect" value={label}
+        menu={(m) => <Menu aria-label="Effect" {...m} onSelect={(r) => r.run?.()} groups={groups} placement="bottom-start" />} />
     </div>
   )
 }
@@ -122,7 +124,9 @@ function railTitle(layer) {
   return null
 }
 
-function Screen() {
+/* `before`: one more rail at the left of Labs' own (the dev space's list of pieces, pages/DevNew.jsx, plan 120 7.1).
+   `address: false`: the host owns the pick, so Labs neither reads it from the address nor seeds Flow on an empty stage */
+export function LabsScreen({ before = null, address = true }) {
   const { aspect, setAspect, selectedId, select, removeLayer, undo, redo, updateLayer } = useComposeState()
   const { layer, setOnly } = useLabsLayer()
   const rows = useCatalog()
@@ -131,7 +135,8 @@ function Screen() {
   useEffect(() => { if (!getAppSettings().defaultAspect) setAspect(aspect) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useLabsBoot()
   /* the pick in the address: read once on arrival, written on every pick (app/labsAddress.js) */
-  useLabsAddress()
+  /* `address` is fixed for a mount, so the hook order never changes */
+  if (address) useLabsAddress() // eslint-disable-line react-hooks/rules-of-hooks
 
   /* the start picker, the real LabsBody's rule: open while the stage is empty, gone on a pick, back when the layer goes.
      Effects on a stage with no media makes the empty photo layer (its source card asks for the media) and remembers the
@@ -155,7 +160,7 @@ function Screen() {
   const seeded = useRef(false)
   useEffect(() => {
     if (layer) { seeded.current = false; return }
-    if (phone || seeded.current || new URL(window.location.href).searchParams.get('preset')) return
+    if (!address || phone || seeded.current || new URL(window.location.href).searchParams.get('preset')) return
     const flow = rows.flatMap((r) => r.sub ?? [r]).find((r) => r.label === 'Flow')
     if (flow?.run) { seeded.current = true; flow.run() }
   }, [layer?.id, rows.length, phone]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -186,7 +191,7 @@ function Screen() {
       const bare = !e.metaKey && !e.ctrlKey && !e.altKey
       if (bare && (e.key === 'c' || e.key === 'C')) { setAppSetting('grab', !getAppSettings().grab); return }
       if (bare && (e.key === 'z' || e.key === 'Z')) { setAppSetting('zoomLock', !getAppSettings().zoomLock); return }
-      if (bare && !e.shiftKey && (e.key === 'm' || e.key === 'M')) { toggleDots(); return }
+      if (bare && e.shiftKey && (e.key === 'm' || e.key === 'M')) { toggleDots(); return } /* M alone is Motion on / off, labs/useLabsKeys.js */
       const k = !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && STEP_KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]
       if (k && r.layer) { const patch = stepPreset(r.layer, k[1], k[0]); if (patch) { e.preventDefault(); r.updateLayer(r.layer.id, patch) } }
     }
@@ -200,7 +205,11 @@ function Screen() {
   const own = SWELL(layer) || layer?.type === 'generate' ? GEN_TABS.filter((t) => t.value !== 'style') : GEN_TABS
   const bare = isGen ? own : EFFECT_TABS
   /* the desk rolls from the toolbar's dice (plan 115 4.1); a phone keeps its Randomiser tab */
-  const tabs = rolls(layer) && phone ? [...bare, ROLLS] : bare
+  /* THE DESK'S ONE LIST (plan 120 2.1): a loop has no tabs on a desk, its settings are one list of sections
+     (labs/Generative.jsx, tab 'list'). A phone keeps its tabs, as do Line Swell, the Interface board, Generate, an
+     effect on a photo and kinetic type */
+  const listed = !phone && (layer?.type === 'loop' || layer?.type === 'misc') && !SWELL(layer) && !isBoard(layer)
+  const tabs = listed ? null : rolls(layer) && phone ? [...bare, ROLLS] : bare
   const [tab, setTab] = useState(null)
   /* a phone sent here for the Randomiser opens on its tab, once there is a piece */
   const lastId = useRef(null)
@@ -218,7 +227,7 @@ function Screen() {
     window.addEventListener('kol:open-effects', on)
     return () => window.removeEventListener('kol:open-effects', on)
   }, [])
-  const current = tabs?.some((t) => t.value === tab) ? tab : tabs?.[0].value
+  const current = listed ? 'list' : tabs?.some((t) => t.value === tab) ? tab : tabs?.[0].value
 
   /* nine at once (labs/Variations.jsx), opened from the Randomiser's tab; it goes with the tab and with the piece */
   const [nine, setNine] = useState(false)
@@ -265,9 +274,9 @@ function Screen() {
       )}
       {!phone && layer && <FrameSection layer={layer} />}
       {layer?.type === 'photo' && (current === ROLLS_TAB ? <PictureRolls key={layer.id} layer={layer} /> : <EffectBody key={layer.id} layer={layer} tab={current} />)}
-      {layer?.type === 'loop' && (SWELL(layer) && current === 'generate' ? <LineSwellLabs key={layer.id} layer={layer} /> : isBoard(layer) ? <InterfaceLabs key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} />)}
+      {layer?.type === 'loop' && (SWELL(layer) && current === 'generate' ? <LineSwellLabs key={layer.id} layer={layer} /> : isBoard(layer) ? <InterfaceLabs key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} dice={!phone} /> : <GenerativeBody key={layer.id} layer={layer} tab={current} picker={!phone} grid={grid} dice={!phone} />)}
       {layer?.type === 'generate' && <GenerateLabs key={layer.id} layer={layer} tab={current} grid={grid} />}
-      {layer?.type === 'misc' && <GenerativeBody key={layer.id} layer={layer} tab={current} tree={MISC_TREE} picker={!phone} grid={grid} />}
+      {layer?.type === 'misc' && <GenerativeBody key={layer.id} layer={layer} tab={current} tree={MISC_TREE} picker={!phone} grid={grid} dice={!phone} />}
       {layer?.type === 'kinetic' && <KineticBody key={layer.id} layer={layer} tab={current} />}
     </>
   )
@@ -310,15 +319,15 @@ function Screen() {
     /* ONE CHROME (plan 115 4.1): the Editor's rails, the file head, Pages and Layers at the left; the Editor's top row at
        the right, then the piece under Effects or Generative with the kind it is; at the foot the transport alone, the
        dice beside it */
-    <EditorShell docked
+    <ChassisEditor docked
       toolbar={<div className="flex items-center gap-2"><LabsTransport />{!railsHidden && <LabsDice layer={layer} />}</div>}
       /* the rails take the Editor's resize edges (his, 2026-11-28: "why cant i grab to resize the rails?"), on the same
          two sizes, so a width set on one screen holds on the others */
-      left={!railsHidden && <RailResize token="kol-kolbox-rail-left" side="left"><LabsLeft /></RailResize>}
+      left={!railsHidden && <>{before}<RailResize token="kol-kolbox-rail-left" side="left"><LabsLeft /></RailResize></>}
       right={!railsHidden && (
         <RailResize token="kol-kolbox-rail-right" side="right">
         <RailTop.Provider value={<RightRailTop zoom play onPreview={labsAction('preview')} onExport={labsAction('export')} />}>
-        <RightRail variant="labs" title={<TabsRow variant="chip" size="xs" value={kind} onChange={setKind} tabs={[{ id: 'effects', label: 'Effects' }, { id: 'generative', label: 'Generative' }]} />} meta={layer?.type === 'photo' ? effectKinds(rows).find((c) => c.active)?.label : (presetLabel ?? railTitle(layer))} tabs={tabs} tab={current} onTab={setTab}>
+        <RightRail variant="labs" title={<TabsRow variant="chip" size="xs" value={kind} onChange={setKind} tabs={[{ id: 'effects', label: 'Effects' }, { id: 'generative', label: 'Generative' }]} />} meta={layer?.type === 'photo' ? effectKinds(rows).find((c) => c.active)?.label : withBadge3D(presetLabel ?? railTitle(layer), layerIs3D(layer))} tabs={tabs ?? undefined} tab={current} onTab={setTab}>
           {body}
         </RightRail>
         </RailTop.Provider>
@@ -341,7 +350,7 @@ function Screen() {
           serves the source card's From library too) and Files (round 4, 6.1, 6.2, 7.3) */}
       {windows}
       <PlayHost />
-    </EditorShell>
+    </ChassisEditor>
   )
 }
 
@@ -362,7 +371,7 @@ function LabsLeft() {
 export default function Labs() {
   return (
     <Providers draftKey={LABS_DRAFT_KEY}>
-      <Screen />
+      <LabsScreen />
     </Providers>
   )
 }

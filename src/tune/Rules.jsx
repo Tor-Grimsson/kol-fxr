@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Button, MenuDropdown, LabeledControl, LabeledControlSection, MediaTile, NavRow, PopoverPanel, Switch } from '@kolkrabbi/kol-component'
-import RailTweaks from '../editor/ui/RailTweaks.jsx'
+import { AssetGrid, Button, ButtonGroup, MenuDropdown, LabeledControl, LabeledControlSection, NavRow, OverlayMark, PopoverPanel, RailHint, Switch, ToggleGroup } from '@kolkrabbi/kol-component'
 import { HARMONY } from './engine/harmonies.js'
 import {
-  CRITERIA_START, EMPTY, KEY_KIND, KEY_NAMES, NAMES, RULE_SETS, candidates, dragFree, freeOf, isRuled, lock, newPart,
+  CRITERIA_START, EMPTY, KEY_KIND, KEY_NAMES, NAMES, candidates, dragFree, freeOf, isRuled, lock, newPart,
   partName, partsOf, rollsOf, ruled, sig, toggleMeasure, toggleRelation, unlock, KEYS,
 } from './engine/rules.js'
-import { spread } from './handles.js'
+import { SHAPES, spread } from './handles.js'
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'
 import { getLibrarySession } from '../editor/library/libraryApi.js'
 import { freshId } from './tunerFiles.js'
@@ -57,74 +56,71 @@ const CRITERIA_SPEC = {
   tolerance: { editor: 'range', min: 0.02, max: 0.3, step: 0.01, default: 0.1, section: 'Criteria' },
   pieces: { editor: 'int', min: 1, max: 4, default: 1, section: 'Criteria' },
 }
+/* the Criteria's rows under the Form tab (./TunePanel.jsx SystemPanel `own`), each key under a name of its own, since the
+   mark has a `circles` and a `harmony` too */
+const ownKeys = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`criteria.${k}`, v]))
+export const criteriaRows = (store, gen) => ({
+  spec: ownKeys(CRITERIA_SPEC), values: ownKeys({ ...CRITERIA_START, ...gen.criteria }), labels: ownKeys(CRITERIA_LABELS), help: ownKeys(CRITERIA_HELP),
+  onChange: (key, v) => {
+    const k = key.slice('criteria.'.length), x = k === 'harmony' ? v : +v
+    store.set((t) => ({ gen: { ...t.gen, criteria: { ...CRITERIA_START, ...t.gen.criteria, [k]: x }, ...(k === 'harmony' || k === 'tolerance' ? { rules: { ...(t.gen.rules ?? EMPTY), [k]: x } } : {}) } }))
+  },
+})
 const CRITERIA_LABELS = { circles: 'Circles', rects: 'Rectangles', lines: 'Lines', harmony: 'Harmony', tolerance: 'Tolerance', pieces: 'Pieces' }
 const CRITERIA_HELP = { tolerance: 'How near a relation must be to be taken when you Lock.', pieces: 'How many pieces a rolled form may be in.' }
 
+/* THE RULE SET PICKED in the left rail's types (./RailTypes.jsx), its one place (plan fills, effects, tuner 6.3): Generate on it, one
+   undo step; the one already on is left as it is */
+export const pickRuleSet = (store, id) => store.set((t) => {
+  const crit = { ...CRITERIA_START, ...t.gen.criteria }
+  return {
+    tab: 'generate', family: null,
+    gen: isRuled(t.gen) === (id === 'parts') ? t.gen : { ...t.gen, ruleSet: id, ...(id === 'parts' && !t.gen.rules ? { rules: { ...EMPTY, harmony: crit.harmony, tolerance: crit.tolerance } } : {}) },
+  }
+}, { step: true })
+
 export function RulesPanel({ store, onLocks }) {
   const s = store.use()
-  if (!s || s.tab !== 'generate') return null
-  const g = s.gen, ruledNow = isRuled(g), r = g.rules ?? EMPTY, crit = { ...CRITERIA_START, ...g.criteria }
-  const pick = (id) => store.set((t) => ({ gen: { ...t.gen, ruleSet: id, ...(id === 'parts' && !t.gen.rules ? { rules: { ...EMPTY, harmony: crit.harmony, tolerance: crit.tolerance } } : {}) } }), { step: true })
+  if (!s || s.tab !== 'generate' || !isRuled(s.gen)) return null
+  const r = s.gen.rules ?? EMPTY
   const tool = s.ruleTool ?? null
   const arm = (k) => store.start({ ...store.get(), ruleTool: tool === k ? null : k })
   const parts = r.parts
   return (
-    <>
-      <LabeledControlSection variant="editor" label="Rules">
-        <LabeledControl label="Rule set">
-          <MenuDropdown fused={false} className="w-full" ariaLabel="Rule set" value={ruledNow ? 'parts' : 'mark'} options={RULE_SETS.map((x) => ({ value: x.id, label: x.name }))} onChange={pick} />
-        </LabeledControl>
-        {ruledNow && (
-          <>
-            {!r.locked && (
-              <div className="flex gap-1" data-rule-tools>
-                {['circle', 'rect', 'line'].map((k) => <Button key={k} size="sm" variant={tool === k ? 'accent' : 'ghost'} onClick={() => arm(k)} data-rule-tool={k}>{NAMES[k]}</Button>)}
-              </div>
-            )}
-            {parts.map((p) => (
-              <div key={p.id} className="flex items-center gap-2" data-rule-part={p.id}>
-                <span className="kol-ui-label flex-1 truncate">{partName(parts, p.id)}</span>
-                {p.kind !== 'line' && <MenuDropdown fused={false} className="w-20" ariaLabel={`${partName(parts, p.id)}: add, cut or flip`} value={p.op ?? '+'} options={OPS}
-                  onChange={(op) => setRules(store, (x) => ({ ...x, parts: x.parts.map((q) => (q.id === p.id ? { ...q, op } : q)), ...(x.locked ? { solved: x.solved.map((q) => (q.id === p.id ? { ...q, op } : q)) } : {}) }), { step: true })} />}
-                {!r.locked && <Button iconOnly="minus" aria-label={`Remove ${partName(parts, p.id)}`} onClick={() => setRules(store, (x) => ({ ...x, parts: x.parts.filter((q) => q.id !== p.id) }), { step: true })} />}
-              </div>
-            ))}
-            {!parts.length && <p className="kol-ui-help text-oq-64">Pick a part and drag on the board to draw it.</p>}
-            <div className="flex gap-1">
-              <Button variant={r.locked ? 'ghost' : 'accent'} disabled={!parts.length} onClick={() => lockGlide(store)} data-rule-lock>{r.locked ? 'Unlock' : 'Lock'}</Button>
-              <Button variant="ghost" disabled={!r.locked} onClick={onLocks} data-rule-locks>Locks…</Button>
-            </div>
-            {r.locked && <p className="kol-ui-help text-oq-64" data-rule-count>{r.relations.length} held{r.dropped.length ? `, ${r.dropped.length} could not hold` : ''}, {freeOf(r).length} free</p>}
-          </>
-        )}
-      </LabeledControlSection>
-      {ruledNow && <RailTweaks spec={CRITERIA_SPEC} values={crit} labels={CRITERIA_LABELS} help={CRITERIA_HELP}
-        onChange={(k, v) => store.set((t) => ({ gen: { ...t.gen, criteria: { ...CRITERIA_START, ...t.gen.criteria, [k]: k === 'harmony' ? v : +v }, ...(k === 'harmony' || k === 'tolerance' ? { rules: { ...(t.gen.rules ?? EMPTY), [k]: k === 'harmony' ? v : +v } } : {}) } }))} />}
-    </>
+    <LabeledControlSection variant="editor" label="Rules">
+      {!r.locked && (
+        <div className="flex" data-rule-tools>
+          <ToggleGroup size="sm" value={tool} onChange={arm} options={['circle', 'rect', 'line'].map((k) => ({ value: k, label: NAMES[k] }))} />
+        </div>
+      )}
+      {parts.map((p) => (
+        <div key={p.id} className="flex items-center gap-2" data-rule-part={p.id}>
+          <span className="kol-ui-label flex-1 truncate">{partName(parts, p.id)}</span>
+          {p.kind !== 'line' && <MenuDropdown fused={false} className="w-20" ariaLabel={`${partName(parts, p.id)}: add, cut or flip`} value={p.op ?? '+'} options={OPS}
+            onChange={(op) => setRules(store, (x) => ({ ...x, parts: x.parts.map((q) => (q.id === p.id ? { ...q, op } : q)), ...(x.locked ? { solved: x.solved.map((q) => (q.id === p.id ? { ...q, op } : q)) } : {}) }), { step: true })} />}
+          {!r.locked && <Button iconOnly="minus" aria-label={`Remove ${partName(parts, p.id)}`} onClick={() => setRules(store, (x) => ({ ...x, parts: x.parts.filter((q) => q.id !== p.id) }), { step: true })} />}
+        </div>
+      ))}
+      {!parts.length && <RailHint docked>Pick a part and drag on the board to draw it.</RailHint>}
+      <ButtonGroup wrap>
+        <Button variant={r.locked ? 'ghost' : 'accent'} disabled={!parts.length} onClick={() => lockGlide(store)} data-rule-lock>{r.locked ? 'Unlock' : 'Lock'}</Button>
+        <Button variant="ghost" disabled={!r.locked} onClick={onLocks} data-rule-locks>Locks…</Button>
+      </ButtonGroup>
+      {r.locked && <RailHint docked>{r.relations.length} held{r.dropped.length ? `, ${r.dropped.length} could not hold` : ''}, {freeOf(r).length} free</RailHint>}
+    </LabeledControlSection>
   )
 }
 
 /* ---------- the board's parts and handles ---------- */
-const accent = 'fill-accent-primary stroke-(--kol-accent-on-primary)'
-/* a handle's mark by its kind: size a square, angle a diamond, place a circle (2.5) */
-export function HandleMark({ kind, at, r = 8, ...rest }) {
-  const [x, y] = at
-  if (kind === 'size') return <rect x={x - r} y={y - r} width={2 * r} height={2 * r} className={accent} {...rest} />
-  if (kind === 'angle') return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.3},${y} ${x},${y + r * 1.3} ${x - r * 1.3},${y}`} className={accent} {...rest} />
-  return <circle cx={x} cy={y} r={r} className={accent} {...rest} />
-}
-/* a handle drawn where `spread` set it, a line back to its true point when moved, its name and value on hover */
-export function ReadableHandle({ h, k, hovered, onHover, ...rest }) {
+/* a measure's handle: KOL's mark in its kind's shape (2.5), drawn where `spread` set it, with a line back to its true
+   point when moved and its name and value on hover; the name is KOL's label alone, the SVG title it had is in
+   _local/retired/219-plan-126-scan-swaps-type/ */
+export function MeasureHandle({ h, k, hovered, onHover, ...rest }) {
   const moved = Math.hypot(h.at[0] - h.p[0], h.at[1] - h.p[1]) > 0.5
   return (
     <g data-handle-kind={h.kind} data-handle={h.k}>
       {moved && <line x1={h.p[0]} y1={h.p[1]} x2={h.at[0]} y2={h.at[1]} className="stroke-accent-primary" strokeWidth={1 / k} />}
-      <HandleMark kind={h.kind} at={h.at} r={8 / k} onPointerEnter={() => onHover(h.k)} onPointerLeave={() => onHover(null)} style={{ cursor: 'grab' }} {...rest}>
-        <title>{h.label}</title>
-      </HandleMark>
-      {hovered && (
-        <text x={h.at[0] + 12 / k} y={h.at[1] - 10 / k} fontSize={11 / k} className="fill-(--kol-construction-ink)" data-handle-label>{h.label}</text>
-      )}
+      <OverlayMark shape={SHAPES[h.kind]} x={h.at[0]} y={h.at[1]} px={1 / k} hit={6} label={hovered ? h.label : undefined} aria-label={h.label} className="cursor-grab text-(--kol-construction-ink)" onPointerEnter={() => onHover(h.k)} onPointerLeave={() => onHover(null)} {...rest} />
     </g>
   )
 }
@@ -229,11 +225,11 @@ export function RulesLayer({ s, store, B, k, at }) {
       <rect x={-B * 2} y={-B * 2} width={B * 4} height={B * 4} fill="transparent" style={{ pointerEvents: r.locked ? 'none' : 'all', cursor: tool ? 'crosshair' : 'default' }} onPointerDown={down} data-rules-ground />
       {shown.map((p) => outline(p, p.id === sel))}
       {own.map((h) => (
-        <HandleMark key={h.key} kind={h.kind} at={h.p} r={6 / k} data-part-handle={h.key} style={{ cursor: 'grab' }}
+        <OverlayMark key={h.key} shape={SHAPES[h.kind]} x={h.p[0]} y={h.p[1]} px={1 / k} hit={6} data-part-handle={h.key} className="cursor-grab"
           onPointerDown={(e) => begin(e, { kind: 'key', id: selected.id, key: h.key })} />
       ))}
       {handles.map((h) => (
-        <ReadableHandle key={h.k} h={h} k={k} hovered={hover === h.k} onHover={setHover} data-free-handle={h.k}
+        <MeasureHandle key={h.k} h={h} k={k} hovered={hover === h.k} onHover={setHover} data-free-handle={h.k}
           onPointerDown={(e) => begin(e, { kind: 'free', i: h.i, part: h.part, key: h.key })} />
       ))}
     </g>
@@ -262,11 +258,10 @@ export function LocksWindow({ store, onClose }) {
     <PopoverPanel variant="window" title="Locks" name="tune-locks" onClose={onClose}>
       <LabeledControlSection variant="editor" label="Relations">
         {rels.map((rel) => (
-          /* a relation is a sentence: its own row, the words wrapping, so none is cut short */
-          <div key={sig(rel)} className="flex items-center gap-3 py-1" data-lock-relation={sig(rel)} data-held={kept.has(sig(rel)) ? '' : undefined}>
-            <span className="kol-ui-label flex-1">{relText(parts, rel)}{rel.on && !kept.has(sig(rel)) && <span className="kol-ui-help text-oq-64"> (could not hold)</span>}</span>
-            <Switch variant="bare" aria-label={relText(parts, rel)} checked={rel.on} onChange={() => setRules(store, (x) => toggleRelation(x, rel), { step: true })} />
-          </div>
+          /* a relation is a sentence: KOL's sentence row (kol-component 0.487.0), the words wrapping, the note after them */
+          <LabeledControl key={sig(rel)} sentence label={relText(parts, rel)} description={rel.on && !kept.has(sig(rel)) ? '(could not hold)' : undefined} data-lock-relation={sig(rel)} data-held={kept.has(sig(rel)) ? '' : undefined}>
+            <Switch size="xs" variant="bare" aria-label={relText(parts, rel)} checked={rel.on} onChange={() => setRules(store, (x) => toggleRelation(x, rel), { step: true })} />
+          </LabeledControl>
         ))}
       </LabeledControlSection>
       <LabeledControlSection variant="editor" label="Measures">
@@ -276,7 +271,7 @@ export function LocksWindow({ store, onClose }) {
             <LabeledControl key={m} horizontal label={`${partName(parts, p.id)} ${KEY_NAMES[key]}`} data-lock-measure={m} data-state={state}>
               <span className="flex flex-1 items-center justify-end gap-2">
                 <span className="kol-ui-help text-oq-64">{state === 'held' ? 'held by a relation' : state}</span>
-                <Switch variant="bare" aria-label={`Lock ${partName(parts, p.id)} ${KEY_NAMES[key]}`} checked={state !== 'free'} disabled={state === 'held'} onChange={() => setRules(store, (x) => toggleMeasure(x, m), { step: true })} />
+                <Switch size="xs" variant="bare" aria-label={`Lock ${partName(parts, p.id)} ${KEY_NAMES[key]}`} checked={state !== 'free'} disabled={state === 'held'} onChange={() => setRules(store, (x) => toggleMeasure(x, m), { step: true })} />
               </span>
             </LabeledControl>
           )
@@ -291,12 +286,12 @@ const tileOf = (rules) => {
   const v = ruled({ rules, size: 1 })
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-260 -260 520 520"><rect x="-260" y="-260" width="520" height="520" fill="#f4f4f4"/><path d="${v.d}" fill="#111" fill-rule="${v.fillRule || 'nonzero'}"/></svg>`)}`
 }
-/* `rolls`: the criteria's 24 (Your own parts); Yours shows wherever Generate is open, so New from Generate offers them */
-export function RuleRolls({ store, rolls: showRolls = true }) {
+/* under the type Your own parts (./RailTypes.jsx): Yours, the rule sets kept, then the criteria's 24 */
+export function RuleRolls({ store }) {
   const s = store.use()
   const crit = { ...CRITERIA_START, ...s?.gen.criteria }
   const key = JSON.stringify(crit)
-  const rolls = useMemo(() => (showRolls ? rollsOf(crit) : []).map((r, i) => r && { r, n: i + 1, src: tileOf(r) }), [key, showRolls]) // eslint-disable-line react-hooks/exhaustive-deps
+  const rolls = useMemo(() => rollsOf(crit).map((r, i) => r && { r, n: i + 1, src: tileOf(r) }), [key]) // eslint-disable-line react-hooks/exhaustive-deps
   const [yours, setYours] = useState(() => listRuleSets())
   if (!s) return null
   const take = (r) => store.set((t) => ({ gen: { ...t.gen, ruleSet: 'parts', rules: r } }), { step: true })
@@ -309,19 +304,17 @@ export function RuleRolls({ store, rolls: showRolls = true }) {
     <>
       <LabeledControlSection variant="editor" label="Yours" end={<Button iconOnly="plus" aria-label="Keep this rule set" disabled={!s.gen.rules?.parts?.length} onClick={keep} />}>
         {yours.length ? (
-          <nav className="-mx-1.5 flex flex-col" data-rules-yours>
+          <nav className="flex flex-col" data-rules-yours>
             {yours.map((f) => <NavRow key={f.id} size="xs" label={f.name} onClick={() => store.set((t) => ({ gen: { ...t.gen, ruleSet: 'parts', rules: f.rules.set, criteria: f.rules.criteria } }), { step: true })} />)}
           </nav>
-        ) : <p className="kol-ui-help text-oq-64">Rule sets you keep list here.</p>}
+        ) : <RailHint docked>Rule sets you keep list here.</RailHint>}
       </LabeledControlSection>
-      {showRolls && <LabeledControlSection variant="editor" label="Rolled from the criteria">
-        <div className="grid grid-cols-2 gap-2" data-rule-rolls>
-          {rolls.map((x, i) => (x
-            ? <MediaTile variant="pick" key={i} aspect="1/1" aria-label={`Roll ${x.n}`} selected={s.gen.rules?.roll === x.n} onClick={() => take(x.r)}
-                preview={<img src={x.src} alt="" className="block size-full object-contain" />} />
-            : <span key={i} className="kol-ui-help text-oq-64">No form</span>))}
-        </div>
-      </LabeledControlSection>}
+      <LabeledControlSection variant="editor" label="Rolled from the criteria">
+        <AssetGrid cols={2} data-rule-rolls value={s.gen.rules?.roll} onPick={({ id }) => take(rolls.find((x) => x?.n === id).r)}
+          tiles={rolls.map((x, i) => (x
+            ? { id: x.n, 'aria-label': `Roll ${x.n}`, preview: <img src={x.src} alt="" className="block size-full object-contain" /> }
+            : { id: `none-${i}`, disabled: true, preview: <span className="kol-ui-help text-oq-64">No form</span> }))} />
+      </LabeledControlSection>
     </>
   )
 }

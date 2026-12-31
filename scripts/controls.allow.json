@@ -62,10 +62,6 @@
     "reason": "native: a hidden file input behind a KOL button"
   },
   {
-    "file": "src/editor/library/FilesDialog.jsx",
-    "reason": "native: a hidden file input behind a KOL button"
-  },
-  {
     "file": "src/editor/randomiser/Screens.jsx",
     "reason": "native: a hidden file input behind a KOL button"
   },

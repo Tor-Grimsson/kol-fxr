@@ -2,7 +2,7 @@
 title: Services
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: Every service kol-fxr touches: the host and its domain, the Worker and its 14 routes, the database and its 6 tables, the media bucket, fonts and sign-in.
 tags:
@@ -95,6 +95,24 @@ Rules the Worker enforces:
 | A version on a deleted file, or someone else's | refused | `PUT /api/versions` |
 | First account to sign up | takes every file that had no owner (the library from before accounts) | `signup` |
 | Draft autosave | never reaches the Worker; it calls on an explicit save, rename, duplicate, delete, on sign in and on a profile edit | header of `api/src/index.js` |
+
+### The routes other apps rely on
+
+`kol-fxr-api` is the account server of every app, not fxr's alone (since 2026-12-31). Another app has its own Worker and its own database, with no users in it, and reaches the accounts over a Worker service binding: `[[services]] binding = "ACCOUNTS" service = "kol-fxr-api"`. The call is from server to server, so `ALLOWED_ORIGINS` does not change for a new app.
+
+| App | Its Worker | Since |
+|---|---|---|
+| kol-vdr (`vdr.kolkrabbi.io`) | `kol-vdr-api`, the pattern (`~/dev/projects/_incoming/kol-v1dr/api/`) | 2026-12-31 |
+| kol-monitor, kol-chess | ticketed to do the same | not yet |
+
+Four routes are passed on unchanged, and their answers are a contract: a change to a path or to the shape of an answer breaks the other apps.
+
+| Route | Answer |
+|---|---|
+| `POST /api/auth/signin` | `{ token, expiresAt, user: { id, email, name, avatar, prefs } }` |
+| `POST /api/auth/signout` | ends the session of the request's token |
+| `GET /api/me` | `{ user }`; each other request of an app's own Worker asks this whose token it is |
+| `PATCH /api/me` | `{ user }` |
 
 ## The database
 

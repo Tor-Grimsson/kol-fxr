@@ -8,7 +8,7 @@
 //       export name/signature is unchanged so prototype files stay verbatim.
 // Everything else is byte-for-byte labs.
 
-import { PALETTE, OPACITY, OUTLINE } from './palette.js'
+import { PALETTE, OPACITY, OUTLINE, REAL } from './palette.js'
 import { roleUse } from './roles.js'
 
 const _hexRGB = (h) => {
@@ -29,6 +29,9 @@ const _hexRGB = (h) => {
 // re-running five hex regexes each call was a real frame-budget leak.
 let _rampStops = null
 let _rampSig = ''
+/* while a layer is painted the roles are keys (lib/paints.js): what a ramp hands out is kept beside the colour it stands
+   for, so the tint (tint.js) can tell a mix of keys from a colour a piece made itself */
+export const rampReal = new Map()
 export function rampRGB(t) {
   roleUse('dim'); roleUse('accent'); roleUse('fg'); roleUse('warm') /* a ramp field draws every stop (plan 49 4.3) */
   const sig = `${PALETTE.bg}|${PALETTE.dim}|${PALETTE.accent}|${PALETTE.fg}|${PALETTE.warm}`
@@ -43,6 +46,13 @@ export function rampRGB(t) {
   const f = x - i
   const a = stops[i]
   const b = stops[Math.min(stops.length - 1, i + 1)]
+  if (REAL.on) {
+    const key = a.map((v, j) => Math.round(v + (b[j] - v) * f)), names = ['bg', 'dim', 'accent', 'fg', 'warm']
+    const ra = _hexRGB(REAL.pal[names[i]]), rb = _hexRGB(REAL.pal[names[Math.min(4, i + 1)]])
+    if (rampReal.size > 4096) rampReal.clear()
+    rampReal.set(key.join(), ra.map((v, j) => Math.round(v + (rb[j] - v) * f)))
+    return key
+  }
   return [Math.round(a[0] + (b[0] - a[0]) * f), Math.round(a[1] + (b[1] - a[1]) * f), Math.round(a[2] + (b[2] - a[2]) * f)]
 }
 
@@ -236,4 +246,54 @@ export function collectSteps(fn) {
 export function wrapLoop(run, opts = {}) { // eslint-disable-line no-unused-vars
   if (_collector) _collector.push(run)
   return () => {}
+}
+
+// The mask as a canvas: inside opaque, outside clear, its edge a pixel soft. Drawn with destination-in, it cuts a full-frame
+// picture to the form.
+export function maskOf(sdf) {
+  const c = document.createElement('canvas')
+  c.width = sdf.w; c.height = sdf.h
+  const g = c.getContext('2d'), img = g.createImageData(sdf.w, sdf.h)
+  for (let i = 0; i < sdf.w * sdf.h; i++) img.data[i * 4 + 3] = Math.max(0, Math.min(1, 0.5 - sdf.data[i])) * 255
+  g.putImageData(img, 0, 0)
+  return c
+}
+
+// A 3 by 3 turn into `m`: spin about a torus's axis, tilt, then the view, yaw and pitch.
+export function turnMatrix(m, spin, tx, ty, yaw, pitch) {
+  const cz = Math.cos(spin), sz = Math.sin(spin), cx = Math.cos(tx), sx = Math.sin(tx), cy = Math.cos(ty), sy = Math.sin(ty)
+  const cw = Math.cos(yaw), sw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
+  for (let k = 0; k < 3; k++) {
+    let x = k === 0 ? cz : k === 1 ? -sz : 0, y = k === 0 ? sz : k === 1 ? cz : 0, z = k === 2 ? 1 : 0, a
+    a = cx * y - sx * z; z = sx * y + cx * z; y = a
+    a = cy * x + sy * z; z = -sy * x + cy * z; x = a
+    a = cw * x + sw * z; z = -sw * x + cw * z; x = a
+    a = cp * y - sp * z; z = sp * y + cp * z; y = a
+    m[k] = x; m[3 + k] = y; m[6 + k] = z
+  }
+}
+
+// cubic B-spline scale-up, so a coarse grid gives smooth height lines
+export function scaler(gw, gh, bw, bh) {
+  const axis = (n, m) => {
+    const at = new Int32Array(m * 4), w = new Float32Array(m * 4)
+    for (let i = 0; i < m; i++) {
+      const p = ((i + 0.5) * n) / m - 0.5, b = Math.floor(p), f = p - b, g = 1 - f
+      const ws = [g * g * g, 3 * f * f * f - 6 * f * f + 4, 3 * g * g * g - 6 * g * g + 4, f * f * f]
+      for (let j = 0; j < 4; j++) { at[i * 4 + j] = Math.max(0, Math.min(n - 1, b - 1 + j)); w[i * 4 + j] = ws[j] / 6 }
+    }
+    return [at, w]
+  }
+  const [xa, xw] = axis(gw, bw), [ya, yw] = axis(gh, bh), mid = new Float32Array(bw * gh)
+  return (src, dst) => {
+    for (let y = 0, o = 0; y < gh; y++) for (let x = 0, j = 0; x < bw; x++, j += 4, o++) {
+      const r = y * gw
+      mid[o] = src[r + xa[j]] * xw[j] + src[r + xa[j + 1]] * xw[j + 1] + src[r + xa[j + 2]] * xw[j + 2] + src[r + xa[j + 3]] * xw[j + 3]
+    }
+    for (let y = 0, o = 0; y < bh; y++) {
+      const j = y * 4, a = ya[j] * bw, b = ya[j + 1] * bw, c = ya[j + 2] * bw, d = ya[j + 3] * bw
+      const wa = yw[j], wb = yw[j + 1], wc = yw[j + 2], wd = yw[j + 3]
+      for (let x = 0; x < bw; x++, o++) dst[o] = mid[a + x] * wa + mid[b + x] * wb + mid[c + x] * wc + mid[d + x] * wd
+    }
+  }
 }

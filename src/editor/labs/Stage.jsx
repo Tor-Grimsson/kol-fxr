@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { FpsChip, PointReadout } from '@kolkrabbi/kol-component'
 import {
   getAppSettings, isTyping, KineticElementOverlay, OutputCanvas, SoftformsHandleOverlay, transport, useAppSettings,
-  useComposeState, useFps, useLabsLayer, useTool,
+  useComposeState, useLabsLayer, useTool,
 } from './engine.js'
 import { isPressPiece, touchPair, valueAt } from '../phone/touch.js'
 import BoardOverlay from './BoardOverlay.jsx'
 import { isBoard } from './boardEdit.js'
+import CanvasGradient from '../compose/CanvasGradient.jsx'
 
 /* Labs' stage, the real LabsStage (editor/labs/LabsView.jsx) carried: the output with the engine's on-canvas editors
    (round 4 W7), and the stage's own view (round 4, 6.3). Edit on canvas (`kol:kinetic-edit`, Type and Kinetic) and Edit
@@ -15,7 +17,7 @@ import { isBoard } from './boardEdit.js'
    The tool follows Settings' Grab, as the real LabsBody's: Drag (C) and Orbit (C) switch Grab on, and the engine's
    camera rigs answer the orbit tool.
    The view, as the real one: zoom is relative to the fit (1 is the resting frame, kolbox's 32 margin where the real one
-   takes 85%); the wheel steps it (not while Grab owns the wheel, never under Zoom lock), - and + step by 1.25, 0 to 4
+   takes 85%); a trackpad pinch steps it, a plain scroll never (not while Grab owns the wheel, never under Zoom lock), - and + step by 1.25, 0 to 4
    jump to fit, 50%, 100%, 150%, 200%, a double click resets zoom and pan; two fingers pinch and move the frame, one tap
    plays and pauses (not on Penrose, whose presses are the piece). F shows the fps readout, measured only while shown. */
 const ZOOM_MIN = 0.3
@@ -31,7 +33,7 @@ const clampZoom = (z) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z))
    on Penrose, whose presses are the piece, only off the picture. */
 const HOLD = 500
 const STILL = 6
-const look = (on) => document.documentElement.toggleAttribute('data-phone-look', on)
+const look = (on) => document.documentElement.toggleAttribute('data-phone-bars-hidden', on)
 export default function Stage({ phone = false, grid = null, slots = false, onMoved }) {
   const { layer } = useLabsLayer()
   const { layers, select, updateLayer, beginTransaction, commitTransaction, canvasW, canvasH } = useComposeState()
@@ -68,7 +70,6 @@ export default function Stage({ phone = false, grid = null, slots = false, onMov
   /* mobile's top row takes its fill while the picture is away from its start (MobileWork's `moved`) */
   const away = zoom !== 1 || pan.x !== 0 || pan.y !== 0
   useEffect(() => { onMoved?.(away) }, [away]) // eslint-disable-line react-hooks/exhaustive-deps
-  const fps = useFps(showFps)
   const cellRef = useRef(null)
   const orbitRef = useRef(false); orbitRef.current = tool === 'orbit'
 
@@ -78,8 +79,9 @@ export default function Stage({ phone = false, grid = null, slots = false, onMov
     const onWheel = (e) => {
       if (orbitRef.current) return
       e.preventDefault()
-      if (getAppSettings().zoomLock) return
-      setZoom((z) => clampZoom(z * (e.deltaY > 0 ? 0.94 : 1.06)))
+      /* a trackpad's pinch arrives as a wheel with ctrl held: that zooms, a plain scroll does not (user, 2026-12-30) */
+      if (!e.ctrlKey || getAppSettings().zoomLock) return
+      setZoom((z) => clampZoom(z * Math.exp(-Math.max(-50, Math.min(50, e.deltaY)) * 0.01)))
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
@@ -134,7 +136,7 @@ export default function Stage({ phone = false, grid = null, slots = false, onMov
     setAt({ x, y, rows: [one.pair.x, one.pair.y].filter(Boolean).map((p) => [p.label, patch[p.key]]) })
   }
   const onTouchDown = (e) => {
-    if (e.pointerType !== 'touch') return
+    if (e.pointerType !== 'touch' || e.target.closest?.('[data-canvas-gradient]')) return
     const t = touchRef.current
     t.pts.set(e.pointerId, { x: e.clientX, y: e.clientY })
     t.tap = t.pts.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() } : null
@@ -197,16 +199,28 @@ export default function Stage({ phone = false, grid = null, slots = false, onMov
   const target = mode && layers.find((l) => l.id === mode.id)
   const exit = () => setMode(null)
   const shared = { layer: target, toVirtual: null, updateLayer, beginTransaction, commitTransaction, onExit: exit }
-  const overlay = !target ? (slots && isBoard(layer) ? (toVirtual) => <BoardOverlay key={layer.id} layer={layer} toVirtual={toVirtual} pinches={() => touchRef.current.pinches} /> : undefined)
+  const editor = !target ? (slots && isBoard(layer) ? (toVirtual) => <BoardOverlay key={layer.id} layer={layer} toVirtual={toVirtual} pinches={() => touchRef.current.pinches} /> : undefined)
     : mode.kind === 'kinetic'
       ? (toVirtual) => <KineticElementOverlay {...shared} toVirtual={toVirtual} initialIndex={mode.index} />
       : (toVirtual) => <SoftformsHandleOverlay {...shared} toVirtual={toVirtual} />
-  const size = `calc((100% - var(--spacing-8) * 2) * ${zoom})`
+  /* a colour's gradient (plan 121 1.1): its handles stand on the piece while its picker is open, as on the Editor's canvas;
+     a press on one is the handle's, never the piece's */
+  const overlay = !layer || typeof layer.x !== 'number' ? editor : (toVirtual) => (
+    <>
+      {editor?.(toVirtual)}
+      <div className="contents" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+        <CanvasGradient layer={layer} updateLayer={updateLayer} beginTransaction={beginTransaction} commitTransaction={commitTransaction} />
+      </div>
+    </>
+  )
+  /* the desk's zoom is a transform, as the phone's: a box that changed size had KOL's CanvasFrame scale the picture one
+     paint late, so every step of a pinch drew it off its frame (plan 120 5.1) */
+  const size = 'calc(100% - var(--spacing-8) * 2)'
   /* a phone's picture: the screen's width less 16 a side, or less if the frame is tall, its own ratio, under the top bar */
   const ratio = canvasW / canvasH
   const phoneBox = { width: `min(100vw - var(--kol-phone-rail-w) - 32px, (100dvh - var(--kol-mobile-work-top) - 8px) * ${ratio})`, aspectRatio: `${ratio}`, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-    /* the piece's canvas ends a fraction of a pixel short of the frame, whose fill showed as a line (plan 103 1.3) */
-    clipPath: `inset(${0.5 / zoom}px)` }
+    /* KOL's CanvasFrame keeps its fill one screen pixel inside the frame, given the zoom (kol-component 0.491.0) */
+    '--kol-canvas-zoom': zoom }
   return (
     <div
       ref={cellRef}
@@ -219,22 +233,14 @@ export default function Stage({ phone = false, grid = null, slots = false, onMov
       data-stage
       data-zoom={zoom}
     >
-      {/* `.kol-design-editor` is the root class the engine's sheet scopes to; flex none, so past 100% the frame
-          overflows the cell instead of shrinking back into it */}
-      <div ref={boxRef} className="kol-design-editor flex-none" style={phone ? phoneBox : { width: size, height: size, transform: `translate(${pan.x}px, ${pan.y}px)` }} data-output>
+      {/* `.kol-design-editor` is the root class the engine's sheet scopes to */}
+      <div ref={boxRef}
+        className="kol-design-editor flex-none" style={phone ? phoneBox : { width: size, height: size, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, '--kol-canvas-zoom': zoom }} data-output>
         {grid ?? <OutputCanvas overlay={overlay} />}
       </div>
-      {at && (
-        <div className="pointer-events-none fixed z-20 flex -translate-x-1/2 -translate-y-full flex-col gap-0.5 rounded-[12px] bg-surface-secondary px-3 py-2 text-[14px] leading-5 whitespace-nowrap text-surface-on-primary"
-          style={{ left: Math.min(window.innerWidth - 88, Math.max(88, at.x)), top: Math.max(120, at.y - 32) }} data-touch-values>
-          {at.rows.map(([label, v]) => <span key={label} className="flex justify-between gap-3"><span className="text-oq-64">{label}</span><span className="tabular-nums">{v}</span></span>)}
-        </div>
-      )}
-      {showFps && (
-        <div className="absolute right-3 bottom-3 flex items-center gap-2" data-fps>
-          <span className="rounded-control bg-surface-secondary px-2 py-1 font-mono text-meta text-surface-on-primary tabular-nums">{fps} fps</span>
-        </div>
-      )}
+      {/* the values over a finger: KOL's PointReadout (kol-component 0.491.0) */}
+      <PointReadout at={at} rows={at?.rows} data-touch-values />
+      <FpsChip show={showFps} />
     </div>
   )
 }

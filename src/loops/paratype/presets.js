@@ -21,14 +21,17 @@ const STYLES = [
   ['Rounded',   { superness: 0.35, aperture: 0.95, archHeight: 1.0 }],
 ]
 
+/* A LETTER IS A SETTING, NOT A PRESET (plan 120 1.4): the thirteen that only set Glyph left the pickers, and Glyph in
+ * the rail picks the letter. Each still opens by its id (registry.js reads `retired`). */
+export const PARATYPE_RETIRED = GLYPH_ORDER.map((g) => ({
+  id: `paratype-${g}`,
+  label: g,
+  loop: 'paratype-glyph',
+  params: { glyph: g },
+  sub: 'Glyphs', still: true, retired: true,
+}))
+
 export const PARATYPE_PRESETS = [
-  ...GLYPH_ORDER.map((g) => ({
-    id: `paratype-${g}`,
-    label: g,
-    loop: 'paratype-glyph',
-    params: { glyph: g },
-    sub: 'Glyphs', still: true,
-  })),
   ...STYLES.map(([label, params]) => ({
     id: `paratype-style-${label.toLowerCase()}`,
     label,

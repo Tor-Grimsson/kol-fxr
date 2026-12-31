@@ -30,16 +30,16 @@ Where it is kept: folders, each file's folder, Trash and stars live in this brow
 
 ## Folders
 
-A file is in exactly one folder. **Drafts** is the built-in one and cannot be renamed or deleted: a file with no folder, or whose folder was deleted, is in Drafts. Your folders are listed under All folders, in the order made.
+A file is in exactly one folder. **Drafts** is the built-in one and cannot be renamed or deleted: a file with no folder, or whose folder was deleted, is in Drafts. A folder can hold folders (as Figma's): All folders lists the ones at the top, in the order made, and a folder's page lists the folders inside it first, then its files.
 
 | Do | How | What happens |
 |---|---|---|
-| Make | Create, New folder...; or a file's Move to, New folder... | Asks "New folder" (field "Folder name", button Create). The new folder opens. A name is trimmed; an empty name makes nothing; a name equal to an existing folder's, ignoring case, returns that folder instead of a second one |
-| Open | All folders, double click a folder card (or Enter); or its row in Starred | The place becomes the folder; its files list |
+| Make | Create, New folder...; or a file's Move to, New folder... | Asks "New folder" (field "Folder name", button Create). The new folder opens. Made on a folder's page, it is made inside that folder; anywhere else, at the top. A name is trimmed; an empty name makes nothing; a name equal to an existing folder's, ignoring case, returns that folder instead of a second one |
+| Open | All folders, double click a folder card (or Enter); or its row in Starred | The place becomes the folder; its folders and files list. A folder in a folder's list opens the same way. The bar names the way to it: Home, then each folder above it, each a press away |
 | Rename | The chevron beside the folder's title, Rename; or right click the folder card | Asks "Rename:" with the current name |
-| Delete | The same menu, Delete | Asks `Delete "name"?` (button Delete). The folder and its files go to Trash and its star goes. Restore the folder from Trash's Folders tab and it comes back with those files; a file restored on its own while its folder is in Trash lands in Drafts |
+| Delete | The same menu, Delete | Asks `Delete "name"?` (button Delete). The folder, the folders inside it and every file in any of them go to Trash, and their stars go. Restore the folder from Trash's Folders tab and it comes back with those files; a file restored on its own while its folder is in Trash lands in Drafts |
 | Move a file | Right click, Move to, a folder (the current one is ticked), or New folder... | The file's folder changes. Acts on the whole selection |
-| Move by drag | Drag a file or the selection onto Drafts or Trash in the rail, or onto a folder card in All folders | The card is lit while it is over the target. Your own folders are not rows in the rail, so only Drafts takes a drag there |
+| Move by drag | Drag a file or the selection onto Drafts or Trash in the rail, or onto a folder card in All folders | A folder drags too: onto another folder it moves inside it, onto Drafts it goes back to the top. It cannot go into itself or into a folder inside it. The card is lit while it is over the target. Your own folders are not rows in the rail, so only Drafts takes a drag there |
 | Duplicate | Right click, Duplicate | The copy stays in the original's folder |
 | Colour | The folder glyph beside the folder's title (Folder colour) | Opens the colour picker (Custom, the hex field and the swatches). The picked colour is the folder's: its glyph on the title row, its row in Starred, its card and its list row in All folders are drawn in it, as the solid folder. Unpicked, the glyph is the outline folder in the rail's ink |
 
@@ -57,14 +57,14 @@ A star marks a file or a folder. The star button is on a card, a list row, and t
 |---|---|---|
 | Delete a file | The Delete key or Backspace, Delete in the menu, or (touch screens) the card's trash button | Moves it to Trash. No confirm. It keeps its folder and loses its star |
 | See Trash | Rail, Trash | Two tabs at the left of the row under the bar: **Files** lists trashed files, **Folders** lists deleted folders. The sort control's first choice here is Date trashed (the default), then Last modified, Created and Name |
-| Restore a folder | Trash, Folders, right click a folder, Restore | The folder is back under All folders with the files that went to Trash with it |
-| Delete a folder for good | Trash, Folders, right click, Permanently delete | Asks `Permanently delete "name"?`, button Delete. The folder is removed; its files stay in Trash and land in Drafts if restored |
+| Restore a folder | Trash, Folders, right click a folder, Restore | The folder is back under All folders with the folders and files that went to Trash with it. A folder that went with its parent is not listed on its own |
+| Delete a folder for good | Trash, Folders, right click, Permanently delete | Asks `Permanently delete "name"?`, button Delete. The folder and the folders that went with it are removed; its files stay in Trash and land in Drafts if restored |
 | Restore | Right click a file in Trash, Restore | Back to its folder (Drafts when that folder is gone). Acts on the selection |
 | Delete for good | Right click, Permanently delete, or (touch screens) the card's trash button in Trash | Asks `Permanently delete "name"?` (or "N files" for a selection), button Delete. The file, its folder entry, its star and its Trash entry are removed from the library |
 
 Trash empties itself of old files: a file trashed over 30 days ago is deleted for good when Home opens (`TRASH_DAYS` and `expiredTrash()` in `src/editor/files/places.js`). A file trashed 29 days ago is kept. Folders in Trash are not emptied by age.
 
-Trash and All folders have no Delete key action, and their cards cannot be dragged.
+Trash and All folders have no Delete key action. Trash's cards cannot be dragged; All folders' can, onto another folder.
 
 ## Search
 

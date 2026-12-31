@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true, include: [] } })
 const { toModel, filledRect, expandLayer, healShapesDeep } = await vite.ssrLoadModule('/src/editor/compose/layerModel.js')
-const { DEFAULT_SHAPE_ID } = await vite.ssrLoadModule('/src/editor/modes/pattern/shapes.js')
+const { DEFAULT_SHAPE_ID } = await vite.ssrLoadModule('/src/loops/lib/shapes.js')
 
 const box = { id: 'a', x: 10, y: 20, w: 100, h: 50, visible: true, opacity: 1, blend: 'normal' }
 
@@ -48,8 +48,10 @@ assert.ok(rows.some((v) => v.type === 'photo' && v.src === 'data:x'))
 assert.ok(!rows.some((v) => v.fill?.type === 'image'))
 
 /* a pattern shape id the catalog no longer holds heals to the default, wherever the pattern sits; a known one stays */
-assert.equal(toModel({ ...box, type: 'pattern', shapeId: 'circle' }).fill.params.shapeId, DEFAULT_SHAPE_ID)
-const m3 = [{ ...host, fill: { type: 'pattern', source: 'pattern', params: { shapeId: 'circle' } }, children: [{ ...host, content: [{ key: 'r', type: 'pattern', params: { shapeId: 'gone' } }] }] }]
+assert.equal(toModel({ ...box, type: 'pattern', shapeId: 'gone' }).fill.params.shapeId, DEFAULT_SHAPE_ID)
+/* `circle` is a shape again since the lists became one (plan 120 1.1), so a file that names it draws a circle */
+assert.equal(toModel({ ...box, type: 'pattern', shapeId: 'circle' }).fill.params.shapeId, 'circle')
+const m3 = [{ ...host, fill: { type: 'pattern', source: 'pattern', params: { shapeId: 'gone' } }, children: [{ ...host, content: [{ key: 'r', type: 'pattern', params: { shapeId: 'gone' } }] }] }]
 const h = healShapesDeep(m3)
 assert.equal(h[0].fill.params.shapeId, DEFAULT_SHAPE_ID)
 assert.equal(h[0].children[0].content[0].params.shapeId, DEFAULT_SHAPE_ID)

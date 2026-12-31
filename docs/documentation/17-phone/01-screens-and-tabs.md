@@ -2,7 +2,7 @@
 title: Screens and tabs
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-29
 description: Which windows get mobile, the bottom bar's four items, each of mobile's screens, the file view and signing in.
 tags:
@@ -129,7 +129,7 @@ The user button on Home and Recents is the way in. Signed out it opens the sign-
 | Settings becomes a full screen | `src/editor/app/SettingsHost.jsx:51` |
 | A design opens in the view-only file | `src/editor/app/GateNarrow.jsx:20` |
 | The Editor stands down under | `src/editor/app/GateNarrow.jsx:9` |
-| Controls take the 44 touch size | `src/editor/kolbox.css:399` |
+| Controls take the 44 touch size | `node_modules/@kolkrabbi/kol-theme/kol-design-tokens.css` (`--kol-kolbox-ctl`) |
 | Screen: Home | `ScreenHome.jsx` (kol-shell's `HomePhone` with `sections`) |
 | Screen: Recents | `ScreenHome.jsx` (kol-shell's `HomePhone`) |
 | Screen: Files | `ScreenHome.jsx` (kol-shell's `MobileFiles`) |

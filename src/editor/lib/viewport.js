@@ -14,6 +14,8 @@
 // them), so the camera adds just enough cover-zoom that the rotated frame
 // always blankets the canvas — no separate bg fill needed.
 //
+import { cutByShape } from '../../loops/lib/shapes.js'
+import { drawPaintedLoop } from '../../loops/lib/paintedLoop.js'
 // Which loops carry the vp params is decided by contract.js (the def-schema
 // fold): the shape group + pattern-rules. Every 2d draw path goes through
 // drawLoopFrame below, so layers without vp keys pay one identity check.
@@ -109,8 +111,14 @@ export function applyViewport(ctx, u, w, h, p) {
 export function drawLoopFrame(ctx, loop, u, w, h, p) {
   if (!loop) return
   const t = warpTime(u, p)
-  ctx.save()
-  applyViewport(ctx, t, w, h, p)
-  loop.draw(ctx, t, w, h, p)
-  ctx.restore()
+  const frame = (c, q) => {
+    c.save()
+    applyViewport(c, t, w, h, q)
+    loop.draw(c, t, w, h, q)
+    c.restore()
+  }
+  /* a gradient on one of its colours (plan 121 1.3) lies over the frame, so it goes on after the camera */
+  if (!drawPaintedLoop(ctx, loop, w, h, p, frame)) frame(ctx, p)
+  /* the loop's Shape (plan 120 1.2): a loop that is not grown inside one is cut by it here, the one place */
+  if (loop.shapeCut) cutByShape(ctx, w, h, p)
 }

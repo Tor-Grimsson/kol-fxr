@@ -2,7 +2,7 @@
 title: Home
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-03
 description: "Home, the screen of your own files: its places and the rule of each, the controls, the card and where its cover comes from, the landing page and its pieces."
 tags:
@@ -59,7 +59,7 @@ The rail's 6 rows, top to bottom. The first three and Trash are views over your 
 |---|---|---|
 | Recents | 14 on a fresh browser | Every file not in Trash, in any folder. The Type filter picks a kind. The name does not limit it to recent ones: order is the sort control's (default Last modified) |
 | Drafts | 14 | Files whose folder is Drafts: a file with no folder of its own, or whose folder was deleted |
-| All folders | 0 | Your folders, as cards of three covers in grid view, 4 a row at 1680 wide. Last modified of a folder is its newest file's |
+| All folders | 0 | Your folders at the top level, as cards of three covers in grid view, 4 a row at 1680 wide. A folder inside another is listed on that folder's page. Last modified of a folder is its newest file's. Its row's icon is the four squares (`board`); its head draws a filled folder and Home |
 | Docs | | Opens fxr's docs, `/docs/` |
 | Trash | 0 | Files and folders you deleted (tabs Files and Folders), until you restore or delete them for good; files over 30 days in it are deleted when Home opens |
 | Settings | | Opens the Settings window |
@@ -70,7 +70,7 @@ The counts are what a fresh browser shows (read from the running app on 2026-11-
 
 Below the rows, the **Starred** group (a fold-out) lists what you starred, in the order you starred it. A file in it opens; a folder in it is gone to. See [[02-folders-trash-and-search|folders, Trash and search]].
 
-A folder you made is a place too (the title shows its name) and lists the files that live in it. Make, rename, move and delete are in [[02-folders-trash-and-search|folders, Trash and search]].
+A folder you made is a place too (the title shows its name) and lists the folders inside it first, then the files that live in it. Every folder is drawn filled, in the ink when it has no colour. Make, rename, move and delete are in [[02-folders-trash-and-search|folders, Trash and search]].
 
 ## The kinds a file can be
 
@@ -96,23 +96,23 @@ Note: Randomiser and Morph files are Labs files: they open in Labs and carry the
 
 Three tops (plan 93 2.2, 2.4 and 2.5, as Figma's). A list over the files (Recents, Drafts and Trash) has the bar naming the place with the create buttons at its right, and one 24 row 20 under it holding the filters and the view buttons at the right: no folder glyph, no large title, no Share, no View options, no star. Trash has no create buttons. A folder you made has the bar naming Home with Create, Share, View options and the star, then the title row with the folder's glyph and its name large. All folders has no path in its bar, a Folder button (makes a folder) and Share, then the title row with fxr's mark in a 40 square, Home large and, signed in, the account's plan in a tag.
 
-The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Labs, Document, Deck, Type; a press makes that kind's file (Labs replaces Motion). More, the sixth, opens the rest of Create's rows: New FX, New LYR, New folder, Open file, From a Glyphs package folder. There is one LYR row: New LYR asks for a size and makes an LYR file, and Generate and Tune are reached inside LYR ([[../15-tuner/01-the-screen|Generate and Tune]]); "New from Generate" and "New from Tune" are no longer Create rows. The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
+The create buttons are five 32 pills, 8 apart, each with its kind's tile: Design, Labs, Document, Deck, Type; a press makes that kind's file (Labs replaces Motion). More, the sixth, opens the rest of Create's rows: New FX, New LYR, New folder, Open file, From a Glyphs package folder. There is one LYR row: New LYR asks for a size and makes an LYR file, and Generate and Tune are reached inside LYR ([[../15-tuner/01-the-screen|Generate and Tune]]). The Drafts row in the rail carries a New file button at its right end, shown while Drafts is on screen or under the pointer; it makes a design.
 
 | Control | What it does |
 |---|---|
 | Back and Forward (the two arrows before the breadcrumb) | Walk the places you have been to in this visit, on every place. Each is dimmed when there is nowhere to go |
-| Breadcrumb | The place on screen; in a folder, Home, with the folder's name large under it |
+| Breadcrumb | The place on screen; in a folder, Home and then each folder on the way to it (a press goes there), with the folder's name large under it |
 | Create (a folder's top) | Menu of 8 rows, see [[03-create-and-open-file\|Create and Open file]] |
 | Download for Monitor (on Recents with Type on Monitor, `#/home?place=patches`) | Writes every patch listed with its versions as one file for Monitor. A patch's own menu has the same row, for the patches selected |
 | Share | Copies the page's address to the clipboard. Not on a list's top |
 | View options (the sliders icon) | Menu: Grid view, List view, then the three sorts. Not on a list's top |
-| Star | Stars the folder on screen: the outline, or yellow and solid while starred. Disabled when the place is not a folder. Not on a list's top |
+| Star | Stars the folder on screen: a boxed star, the outline, or yellow and solid while starred. Disabled when the place is not a folder. Not on a list's top |
 | Tags | Filled Dropdown, shown only when a file has a tag. Filters by tag |
-| Type | Filled Dropdown: All types and each kind present in your files. Not shown in All folders |
+| Type | Filled Dropdown: All types and each kind present in your files; in a folder you made, Folder too, which lists its folders alone. Not shown in All folders |
 | Sort | Filled Dropdown, its menu under Sort by: Last modified, Created, Name (Trash adds Date trashed). Default Last modified |
 | Grid and list switch | The view, on its track. Default list |
 
-Tags, Type, Sort and the switch are kol-shell's `BrowseControls`: Home hands `CatalogHome` its `controls` as data (`filters`, `sort`, `onView`) and KOL draws them, as in Folio.
+Tags, Type, Sort and the switch are kol-shell's `BrowseControls`: Home hands `ChassisHome` its `controls` as data (`filters`, `sort`, `onView`) and KOL draws them, as in Folio.
 | Folder menu (a chevron beside the title) | Rename and Delete, for a folder you made |
 | Folder glyph (left of the title) | In the rail icons' ink. On a folder you made it is drawn in the folder's colour and opens the colour picker (see [[02-folders-trash-and-search\|folders, Trash and search]]) |
 
@@ -207,7 +207,7 @@ The stored kind of each file is `editor`, `labs`, `morph`, `randomiser`, `monito
 | `src/editor/files/kindIcon.js` | The one list of file kind icons (`KIND_ICON`, `kindIcon(type)`) and colours (`KIND_COLOR`, `kindTile(type)`); a type with no entry draws as a design |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/HomeRail.jsx` | The rail: the Home menu, search field and panel, the place rows, Starred, the account chip |
 | `node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx` | The card |
-| `src/editor/layout/Table.jsx` | The list view: KOL's `FileTable`, a file's kind drawn as its colour tile |
+| `src/editor/layout/Table.jsx` | The list view: KOL's `FilesList`, a file's kind drawn as its colour tile |
 | `src/editor/home/RailFile.jsx` | The file rail Settings opens |
 | `node_modules/@kolkrabbi/kol-shell/src/BrowserTopBar.jsx` | The top bar with the breadcrumb and its actions (KOL's since kol-shell 0.170.0) |
 | `src/editor/home/samples.js` | The 14 example files seeded once |

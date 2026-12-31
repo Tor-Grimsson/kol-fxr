@@ -12,7 +12,7 @@ import StepPicker from '../morphScreen/StepPicker.jsx'
 import { appRows, labsAction, LABS_MENUS } from '../ui/MenuMain.jsx'
 import { useMainMenu } from '../app/chrome.js'
 import LeftRail from '../ui/LeftRail.jsx'
-import { RailResize } from '@kolkrabbi/kol-component'
+import { RailHint, RailResize } from '@kolkrabbi/kol-component'
 import RightRail, { RailTop, RightRailTop } from '../ui/RightRail.jsx'
 import { askPrompt } from '../ui/ask.js'
 import ModalSearchHost from '../search/ModalSearchHost.jsx'
@@ -23,7 +23,7 @@ import RailDropdown from '../phone/RailDropdown.jsx'
 import { MobileWork, PhoneCatalog } from '@kolkrabbi/kol-shell'
 import WorkHead from '../phone/WorkHead.jsx'
 import { PLACES, useWorkRail } from '../phone/phone.js'
-import { Button, MenuDropdown, EditorShell, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, StepList, TimelineDock, Switch, ToggleGroup, ToolSplit, useMobile } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, ChassisEditor, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, StepList, TimelineDock, Switch, ToggleGroup, ToolSplit, useMobile } from '@kolkrabbi/kol-component'
 
 /* Morph (plan 4.3, Figma plan W17): its own mode, Morph lit on the track. The package's morph on the real engine: the
    store, presets and stage rule through ../morph/. LeftRail labs picks (the Morph section of the real Labs picker: the
@@ -47,7 +47,7 @@ const categoriesOf = (type) => [...new Set(morphPresets().filter((p) => p.type =
    morphTimeline); its own component, since the clock re-renders it every tick. The + adds a key at the head on the
    selected layer's first writable track, as the real one; a press on a row selects its layer; the eye and the lock
    are the engine's. The panel's own button hides it. */
-function MorphTimeline({ morph, onClose }) {
+function MorphTimeline({ morph, onClose, transport }) {
   const c = useClock()
   const { layers, selectedIds, select, toggleLayer, toggleLayerLock, updateLayer, currentPresetName } = useComposeState()
   const { rows, count } = morphTimeline({ layers, morph, selectedIds, seconds: c.loopSeconds })
@@ -57,7 +57,7 @@ function MorphTimeline({ morph, onClose }) {
     updateLayer(target.layerId, { [target.key]: { bind: 'track', keys: [...target.keys, { t, v: sampleTrack(target.keys, t), easing: 'linear' }].sort((a, b) => a.t - b.t) } })
   }
   return (
-    <TimelineDock layers
+    <TimelineDock layers transport={transport}
       tracks={rows}
       title={currentPresetName || 'Untitled'}
       count={count}
@@ -169,7 +169,7 @@ function Screen() {
   const inStep = editing != null && !!layer
   useKeyFacts({ generator: inStep })
   useEffect(() => {
-    const onKey = (e) => { if (!isTyping(e) && e.code === 'Space') { e.preventDefault(); transport.toggle() } else if (inStep && !isTyping(e) && matchCombo(e, 'M')) toggleDots() }
+    const onKey = (e) => { if (!isTyping(e) && e.code === 'Space') { e.preventDefault(); transport.toggle() } else if (inStep && !isTyping(e) && matchCombo(e, 'Shift+M')) toggleDots() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [inStep])
@@ -202,13 +202,13 @@ function Screen() {
             {/* the steps, KOL's StepList in the rail's look (kol-ds-ui plan-2026-12-09-fxr-forks-home 3.17): a press edits a
                 step, a drag or Alt+Up/Down reorders it through the store's reorderStep */}
             <StepList variant="rail" items={steps.map((s, i) => ({ id: i, label: stepLabel(s, i) }))} activeIndex={editing} onSelect={editStep} onRemove={removeStep} onMove={reorderStep} />
-            {steps.length < 2 && <p className="text-help text-oq-64">Two steps or more and the stage plays the morph.</p>}
-            {steps.length >= 2 && blocked[mode] && <p className="text-help text-oq-64">{blocked[mode]}</p>}
+            {steps.length < 2 && <RailHint docked className="kol-ui-help">Two steps or more and the stage plays the morph.</RailHint>}
+            {steps.length >= 2 && blocked[mode] && <RailHint docked className="kol-ui-help">{blocked[mode]}</RailHint>}
           </LabeledControlSection>
           <LabeledControlSection variant="editor">
             <LabeledControl horizontal label="Curve"><RailDropdown name="curve" className="min-w-0 flex-1" value={morph.curve} options={CURVES} onChange={(v) => setSetting('curve', v)} /></LabeledControl>
             <LabeledControl horizontal label="Cycle"><RailDropdown name="cycle" className="min-w-0 flex-1" value={morph.cycle} options={CYCLES} onChange={(v) => setSetting('cycle', v)} /></LabeledControl>
-            <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><Switch variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
+            <LabeledControl horizontal label="Sync loop"><span className="flex flex-1 justify-end"><Switch size={phone ? undefined : 'xs'} variant="bare" aria-label="Sync loop" checked={!!morph.syncLoop} onChange={(v) => setSetting('syncLoop', v)} /></span></LabeledControl>
             {mode === 'shape' && (
               <LabeledControl horizontal label="Resolution">
                 <ControlGroup className="inline-flex min-w-0 flex-1" readout="text" aria-label="Resolution" value={morph.resolution} min={0} max={1024} step={1} formatValue={(v) => (v ? v : 'Auto')} onChange={(v) => setSetting('resolution', v)}><ControlSlider /></ControlGroup>
@@ -226,7 +226,7 @@ function Screen() {
   const stepBody = editing != null && layer && (
     <>
       <GenerativeBody key={layer.id} layer={layer} tab={editTab} picker={false} />
-      <LabeledControlSection variant="editor"><p className="text-help text-oq-64">Editing step {editing + 1} — press Play to run the morph.</p></LabeledControlSection>
+      <LabeledControlSection variant="editor"><RailHint docked className="kol-ui-help">Editing step {editing + 1} — press Play to run the morph.</RailHint></LabeledControlSection>
     </>
   )
   if (phone) {
@@ -251,7 +251,7 @@ function Screen() {
             rows: editingStep || phoneTab === 'timeline' ? undefined : [
               { label: 'Mode', control: <ToggleGroup ariaLabel="Mode" className="w-full" options={modeTabs(blocked)} value={mode} onChange={(v) => !blocked[v] && setMorph({ mode: v })} /> },
             ],
-            content: editingStep ? stepBody : phoneTab === 'timeline' ? <div className="-mx-(--kol-phone-margin) h-[320px]"><MorphTimeline morph={morph} onClose={() => setPhoneTab('settings')} /></div> : morphSettings,
+            content: editingStep ? stepBody : phoneTab === 'timeline' ? <div className="-mx-(--kol-phone-margin) h-[320px]"><MorphTimeline morph={morph} transport={false} onClose={() => setPhoneTab('settings')} /></div> : morphSettings,
             onCloseCatalog: () => setCatalog(false),
             catalog: catalog ? <PhoneCatalog title="Choose a piece" rows={rows} onPicked={() => setCatalog(false)} onClose={() => setCatalog(false)} /> : null,
           }}>
@@ -264,7 +264,7 @@ function Screen() {
     )
   }
   return (
-    <EditorShell docked
+    <ChassisEditor docked
       canvasFooter={timelineOn && <MorphTimeline morph={morph} onClose={() => setTimelineOn(false)} />}
       toolbar={!timelineOn && <MorphTransport onTimeline={() => setTimelineOn(true)} />}
       left={<RailResize token="kol-kolbox-rail-left" side="left"><LeftRail variant="labs" rows={rows} onPick={(r) => r.run?.()} /></RailResize>}
@@ -308,7 +308,7 @@ function Screen() {
       <StepPicker />
       <ModalSearchHost mode="morph" />
       <LabsWindows files={false} />
-    </EditorShell>
+    </ChassisEditor>
   )
 }
 

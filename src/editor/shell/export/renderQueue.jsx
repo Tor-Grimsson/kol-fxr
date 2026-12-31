@@ -7,6 +7,7 @@
  * runs the stage says `Rendering…` (RenderingLine) because an edit then lands in the frames still to come. Nothing is
  * locked. ponytail: one module store; a snapshot render (an offscreen stage per job) if he wants to edit while it runs. */
 import { useSyncExternalStore } from 'react'
+import { Toast } from '@kolkrabbi/kol-component'
 import { stamp } from '../../params/clock.js'
 import { render, renderFrames } from './render.js'
 import { dockProgress, nativeSink } from './nativeSink.js'
@@ -74,5 +75,5 @@ async function next() {
 export function RenderingLine() {
   const list = useRenders()
   if (!list.some((j) => j.state === 'running')) return null
-  return <p className="kol-kolbox-surface pointer-events-none absolute top-8 left-1/2 z-10 flex h-8 -translate-x-1/2 items-center rounded-[var(--kol-radius-12)] bg-surface-secondary px-3 text-help text-surface-on-primary" data-rendering>Rendering…</p>
+  return <div className="pointer-events-none absolute top-8 left-1/2 z-10 -translate-x-1/2" data-rendering><Toast message="Rendering…" /></div>
 }

@@ -58,7 +58,9 @@ export const PIXI_FILTERS = [
   ] },
   { id: 'filter-color-gradient', label: 'Color Gradient', kind: 'pixi', group: 'color-adjustments', params: [] },
   { id: 'filter-color-map', label: 'Color Map', kind: 'pixi', group: 'color-adjustments', params: [] },
-  { id: 'filter-color-overlay', label: 'Color Overlay', kind: 'pixi', group: 'color-adjustments', params: [
+  /* a layer can hold this and the layer effect of the same name in one Effects list, so the shader says it is one, as
+     Twist and Outline below do */
+  { id: 'filter-color-overlay', label: 'Shader Color Overlay', kind: 'pixi', group: 'color-adjustments', params: [
     color('color', 'Color', '#ff0000'),
     range('alpha', 'Alpha', 0, 1, 0.01, 1),
   ] },
@@ -109,7 +111,7 @@ export const PIXI_FILTERS = [
     range('octaves', 'Octaves', 1, 8, 1, 3),
     range('persistence', 'Persistence', 0, 1, 0.01, 0.5),
   ] },
-  { id: 'filter-twist', label: 'Twist', kind: 'pixi', group: 'distortion', params: [
+  { id: 'filter-twist', label: 'Shader Twist', kind: 'pixi', group: 'distortion', params: [
     range('radius', 'Radius', 0, 500, 1, 200),
     range('angle', 'Angle', -10, 10, 0.1, 4),
     range('padding', 'Padding', 0, 100, 1, 20),
@@ -129,7 +131,7 @@ export const PIXI_FILTERS = [
   ] },
 
   // ── Artistic ───────────────────────────────────────────────────────────
-  { id: 'filter-ascii', label: 'ASCII Grid', /* one name per effect (plan 77 W1): 'ASCII' is fx-ascii's */ kind: 'pixi', group: 'artistic', params: [
+  { id: 'filter-ascii', label: 'ASCII', kind: 'pixi', group: 'artistic', params: [
     range('size', 'Size', 2, 20, 1, 8),
     toggle('replaceColor', 'Replace color', false),
   ] },
@@ -237,7 +239,7 @@ export const PIXI_FILTERS = [
     color('color', 'Color', '#000000'),
     toggle('shadowOnly', 'Shadow only', false),
   ] },
-  { id: 'filter-outline', label: 'Outline', kind: 'pixi', group: 'stylize', params: [
+  { id: 'filter-outline', label: 'Shader Outline', kind: 'pixi', group: 'stylize', params: [
     range('thickness', 'Thickness', 0, 20, 1, 1),
     color('color', 'Color', '#000000'),
     range('alpha', 'Alpha', 0, 1, 0.01, 1),

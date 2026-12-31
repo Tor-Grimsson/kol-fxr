@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import KolLogo from '../../brand/logos/KolLogo'
 import TypeBlock from '../../components/styleguide/TypeBlock'
-import { buildPatternSvg } from '../modes/pattern/render'
-import { getShapeSvg } from '../modes/pattern/shapes'
+import { buildPatternSvg, gridOf, patternTileHeight } from '../modes/pattern/render'
+import { cutByShape, shapeCutOn, shapeReady, shapeSvg as getShapeSvg } from '../../loops/lib/shapes.js'
 import { resolveColor, COVER_TYPES, CANVAS_W, CANVAS_H, useComposeState } from './state'
 import { useTool } from '../state/tools'
 import { shapeOutlineD, drawsAsOutline } from './shape-math'
@@ -30,7 +30,7 @@ import { pictureStep, readPicture } from '../generate/usePicture.js'
 import { generateMoves } from '../../generate/motion.js'
 import { hasLayerEffects, effectsFilter, effectsFilterId } from './layerEffects'
 import { hasPaintFill, paintBackground } from './paintFill'
-import { paintDraws } from './paintSlot'
+import { paintDraws, paintOpacity } from './paintSlot'
 import { canvasOutline } from './masks'
 import RepeatLayer from '../generate/RepeatLayer'
 import { expandLayer, hasVehicles } from './layerModel'
@@ -179,7 +179,8 @@ function PaintFillWrap({ layer, palette, layerStyle }) {
   return (
     <div style={{ position: 'absolute', left: layer.x, top: layer.y, width: layer.w, height: layer.h, ...layerStyle,
       ...(isText ? { ...bg, WebkitBackgroundClip: 'text', backgroundClip: 'text' } : null) }}>
-      {!isText && <div style={{ ...box, ...bg }} />}
+      {/* the paint alone takes its opacity, so the stroke over it stays whole (plan 126 1.2) */}
+      {!isText && <div data-paint-fill style={{ ...box, ...bg, opacity: paintOpacity(fill) < 1 ? paintOpacity(fill) : undefined }} />}
       {renderLayerBody(inner, palette, {})}
     </div>
   )
@@ -464,7 +465,7 @@ function EffectedLayer({ layer, stages, pxStages = [], palette, layerStyle }) {
       const pic = readPicture(layer.picture, () => forceDraw((n) => n + 1))
       if (pic.waits) return
       const step = pictureStep(layer)
-      const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pixiResult, pic.id, step]
+      const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pixiResult, pic.id, step, pointerOf(loop, layer, tctx)]
       if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { if (fresh.current) ready(at, dpr); return }
       lastDraw.current = sig
       /* Source backed at dpr (like the unfiltered LoopLayer) so the filter
@@ -565,7 +566,10 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
   const outRef = useRef(null)
   const srcRef = useRef(null)
   const pixiRef = useRef(null)
-  const chained = stages.length > 0 || pxStages.length > 0
+  /* a GL loop's Shape (plan 120 1.2): the frame is copied out and cut, as it is for a chain, so an export reads the cut one */
+  const cut = !!def.shapeCut && shapeCutOn(layer)
+  useSyncExternalStore(shapeReady.subscribe, shapeReady.get)   /* a letter or markup that has arrived: draw again */
+  const chained = stages.length > 0 || pxStages.length > 0 || cut
   const rig = useRef(null)          /* { host, engine, w, h } */
   const lastTs = useRef(null)
   const [, forceDraw] = useState(0)
@@ -624,6 +628,7 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
       sg.setTransform(1, 0, 0, 1, 0, 0)
       sg.clearRect(0, 0, bw, bh)
       sg.drawImage(gl, 0, 0, bw, bh)
+      if (cut) cutByShape(sg, bw, bh, layer)
       invalidateSource(sc)
       if (out.width !== bw) out.width = bw
       if (out.height !== bh) out.height = bh
@@ -640,6 +645,7 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
   /* Orbit mode on: the engine's OrbitControls own the pointer — swallow
    * events so CanvasArea's move-drag router never sees them. */
   const camDrag = def.orbit && orbitMode
+  usePinchZoomOnly(canvasRef, camDrag, layer.loopId)
   /* chained: the 2d output draws UNDER the GL canvas, which stays on top at opacity 0 so the orbit
      drag still lands on it; the output comes FIRST in the DOM so export's `canvas[data-layer-id]`
      snapshot is the chained frame */
@@ -678,6 +684,9 @@ function EngineLoopLayer({ layer, def, layerStyle, stages = [], pxStages = [] })
  * layer size).
  * ponytail: canvas backing = layer px × dpr (≤2) — soft under deep zoom-in;
  * scale by CanvasZoomContext if it ever reads blurry. */
+/* the pointer in the redraw check, for a piece that puts its centre there (its Mouse starts off, loops/shader/shaderPass.js):
+   it follows with the clock paused too. A simulation, whose Mouse starts on, steps with each draw and waits for the clock */
+const pointerOf = (loop, layer, tctx) => (layer.mouse === true && loop.params?.some((p) => p.key === 'mouse' && p.default === false) ? tctx.stage : null)
 function LoopLayer({ layer, layerStyle }) {
   const canvasRef = useRef(null)
   const [, again] = useState(0)
@@ -688,6 +697,7 @@ function LoopLayer({ layer, layerStyle }) {
   const dpr = usePreviewDpr(true)   /* Settings › Preview resolution; in a render, the export's raster ratio (lib/previewScale.js liftLoops) */
   const def = defFor(layer)
   const camKeys = useCameraKeysDrag(def, layer, canvasRef)
+  const shapeAt = useSyncExternalStore(shapeReady.subscribe, shapeReady.get)   /* a Shape that has arrived: draw again (plan 120 1.2) */
   useEffect(() => {
     const cv = canvasRef.current
     const loop = def
@@ -703,7 +713,7 @@ function LoopLayer({ layer, layerStyle }) {
     /* the piece's own picture (plan 104 1.1): a clip is at its frame now; nothing is drawn until the first one is in */
     const pic = readPicture(layer.picture, () => again((n) => n + 1))
     if (pic.waits) return
-    const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pic.id, pictureStep(layer)]
+    const sig = [cv, loop, layer, tctx.t, dpr, tctx.epoch, pic.id, pictureStep(layer), shapeAt, pointerOf(loop, layer, tctx)]
     if (lastDraw.current && sig.every((v, i) => v === lastDraw.current[i])) { ready(at, dpr); return }
     lastDraw.current = sig
     const bw = Math.round(w * dpr)
@@ -763,6 +773,7 @@ function FrameLayer({ layer, palette, layerStyle }) {
   const ring = strokeRing(layer, layer.w ?? 0, layer.h ?? 0)
   const stroke = (layer.stroke && (layer.strokeWidth ?? 0) > 0) || ring ? resolveColor(layer.stroke, palette) : null
   const ink = stroke ? paintAlpha(stroke, layer.strokeOpacity, layer.strokeHidden) : null
+  const seeThrough = paintDraws(layer.fill) && paintOpacity(layer.fill) < 1
   return (
     <div
       data-layer-id={layer.id}
@@ -772,10 +783,12 @@ function FrameLayer({ layer, palette, layerStyle }) {
         borderRadius: Array.isArray(layer.radii) ? layer.radii.map((r) => `${r ?? 0}px`).join(' ') : layer.radius > 0 ? layer.radius : undefined,
         boxShadow: ink && !ring ? `inset 0 0 0 ${layer.strokeWidth}px ${ink}` : undefined,
         /* plan 60 W1.2: a frame's paint (a gradient, a picture) in place of its colour, under its corners */
-        ...(paintDraws(layer.fill) ? paintBackground(layer.fill, palette, layer) : { background: hex ? paintAlpha(hex, layer.fillOpacity, layer.fillHidden) : 'transparent' }),
+        ...(paintDraws(layer.fill) ? (seeThrough ? null : paintBackground(layer.fill, palette, layer)) : { background: hex ? paintAlpha(hex, layer.fillOpacity, layer.fillHidden) : 'transparent' }),
         ...layerStyle,
       }}
     >
+      {/* a paint with an opacity of its own is a box under the frame's stroke (plan 126 1.2) */}
+      {seeThrough && <div data-paint-fill style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', pointerEvents: 'none', ...paintBackground(layer.fill, palette, layer), opacity: paintOpacity(layer.fill) }} />}
       {/* W6.1: a stroke centred, outside or per side draws as its own shape, past the box where it reaches */}
       {ring && ink && (
         <svg width="100%" height="100%" viewBox={`0 0 ${Math.max(1, layer.w ?? 1)} ${Math.max(1, layer.h ?? 1)}`} preserveAspectRatio="none"
@@ -832,6 +845,9 @@ function PatternLayer({ layer, palette, layerStyle }) {
   const sw     = layer.strokeWidth ?? 0
 
   const tileSize = layer.scale ?? 256
+  const grid     = gridOf(layer, (c) => resolveColor(c, palette))
+  const tileH    = patternTileHeight(tileSize, layer.rows, grid)
+  const gridKey  = grid ? JSON.stringify(grid) : ''
 
   const svg = useMemo(() => {
     const shapeSvg = getShapeSvg(layer.shapeId, layer.customSvg)
@@ -850,11 +866,12 @@ function PatternLayer({ layer, palette, layerStyle }) {
       stroke:      sw > 0 ? stroke : null,
       strokeWidth: sw,
       size:        tileSize,
+      grid,
     })
-  }, [
+  }, [ // eslint-disable-line react-hooks/exhaustive-deps
     layer.shapeId, layer.customSvg, layer.cols, layer.rows, layer.gap,
     layer.padding, layer.stretch, layer.overflow, layer.rules,
-    color, bg, stroke, sw, tileSize,
+    color, bg, stroke, sw, tileSize, gridKey,
   ])
 
   const hasBounds = layer.w != null && layer.h != null
@@ -872,7 +889,7 @@ function PatternLayer({ layer, palette, layerStyle }) {
         backgroundImage: svg
           ? `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
           : 'none',
-        backgroundSize: `${tileSize}px ${tileSize}px`,
+        backgroundSize: `${tileSize}px ${tileH}px`,
         backgroundRepeat: 'repeat',
         ...layerStyle,
       }}
@@ -1545,6 +1562,7 @@ function EngineFilterLayer({ layer, engine, preStages, pxStages = [], layerStyle
 
   /* Camera drag on: the engine's OrbitControls own the pointer (Rutt-Etra). */
   const camDrag = cameraDragOn(filter, engine.params, layer, orbitMode)
+  usePinchZoomOnly(canvasRef, camDrag, engine.id)
   return (
     <canvas
       key={engine.id}  /* fresh node per filter — see EngineLoopLayer */
@@ -1645,6 +1663,7 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
   })
 
   const camDrag = cameraDragOn(filter, engine.params, layer, orbitMode)
+  usePinchZoomOnly(canvasRef, camDrag, engine.id)
   return (
     <canvas
       key={engine.id}  /* fresh node per filter — see EngineLoopLayer */
@@ -1664,6 +1683,19 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
   )
 }
 
+/* THE CAMERA TOOL ZOOMS BY PINCH (plan 120 2.6), for an engine that owns its camera (three's OrbitControls, which hear
+ * the wheel on this canvas): a plain scroll is stopped on the capture phase, before them, so only a trackpad's pinch (a
+ * wheel with ctrl held) reaches their zoom. `key`: the canvas is a fresh node per loop or filter. */
+function usePinchZoomOnly(canvasRef, on, key) {
+  useEffect(() => {
+    const cv = canvasRef.current
+    if (!cv || !on) return undefined
+    const wheel = (e) => { if (!e.ctrlKey) e.stopImmediatePropagation() }
+    cv.addEventListener('wheel', wheel, { capture: true })
+    return () => cv.removeEventListener('wheel', wheel, { capture: true })
+  }, [canvasRef, on, key])
+}
+
 /* Drag-to-orbit for param-camera defs. A def that exposes its camera as plain
  * layer params declares `cameraKeys: { yaw, pitch, dist }` naming those param
  * keys (the catalog contract — math surface/curves' yaw/pitch/dist, the GL
@@ -1680,7 +1712,7 @@ function EngineLoopFilterLayer({ layer, loop, engine, preStages, pxStages = [], 
  * Native listeners on the canvas: wheel must be non-passive to preventDefault
  * the stage zoom, and pointerdown stopPropagation keeps CanvasArea's
  * move-drag router off the layer (the def.orbit swallow idiom). A drag is one
- * history transaction; wheel commits on a short idle. Returns whether the
+ * history transaction; a pinch (the wheel with ctrl held, plan 120 2.6) commits on a short idle. Returns whether the
  * rig is live (drives the grab cursor). */
 function useCameraKeysDrag(def, layer, canvasRef) {
   const { updateLayer, beginTransaction, commitTransaction } = useComposeState()
@@ -1759,12 +1791,16 @@ function useCameraKeysDrag(def, layer, canvasRef) {
     }
     const wheel = (e) => {
       if (!keys.dist) return   /* loop declares no zoom axis → wheel is a no-op */
+      /* THE CAMERA TOOL ZOOMS BY PINCH (plan 120 2.6), as the stage does: a trackpad's pinch arrives as a wheel with
+         ctrl held, and that zooms; a plain scroll does nothing here and is left to the page */
+      if (!e.ctrlKey) return
       e.preventDefault()
       e.stopPropagation()
       if (wheelTx == null) { beginTransaction(); wheelAcc = read(keys.dist) }
       clearTimeout(wheelTx)
       wheelTx = setTimeout(() => { wheelTx = null; wheelAcc = null; commitTransaction() }, 400)
-      wheelAcc = clamp(keys.dist, wheelAcc + e.deltaY * (span(keys.dist, 4.5) / 1200))
+      /* a pinch's steps are a few units where a wheel notch is 100, so the whole range is 300 of them, not 1200 */
+      wheelAcc = clamp(keys.dist, wheelAcc + e.deltaY * (span(keys.dist, 4.5) / 300))
       updateLayer(layerId, { [keys.dist]: wheelAcc })
     }
     cv.addEventListener('pointerdown', down)

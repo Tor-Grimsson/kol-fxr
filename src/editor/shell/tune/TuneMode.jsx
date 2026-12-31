@@ -1,6 +1,7 @@
 import { contentOf, findLayerDeep, rowLabelForLayer, fitRings, enginePathOf, makeContent, outlineBox, outlineSvg, ringsFromD, tuneRowOf, useComposeState } from '../engine.js'
 import { formImage, resultOf } from '../../../tune/tune.js'
 import { useState } from 'react'
+import { toast } from '@kolkrabbi/kol-component'
 import { TuneLeft as ModeLeft, TuneRail as ModeRail, TuneStage as ModeStage } from '../../../tune/TuneMode.jsx'
 import MoveStage from '../../../tune/MoveStage.jsx'
 import { moveClip, secondsOf } from '../../../tune/move.js'
@@ -10,7 +11,8 @@ import { tune } from './store.js'
 /* THE EDITOR'S FEED OF THE TUNE MODE (plan 72 1.1, 2026-11-29). The mode is src/tune/: it takes a form and hands a
    result out. Here the Editor gives it one shape: the layer's outline in, and on Done the result written to the
    layer's Tune row (design-editor compose/tune.js: the tuned form as geometry, the amount, the settings), one undo step;
-   Cancel or Escape leaves with nothing written. Nothing is written while inside. */
+   Cancel or Escape leaves with nothing written. Nothing is written while inside. A new form has no layer while it is
+   open: Done makes it (openForm). */
 
 /* the layer's own outline, as the form the mode takes */
 const formOf = (layer) => { const svg = outlineSvg(layer); return svg ? { svg, w: layer.w, h: layer.h } : null }
@@ -20,11 +22,23 @@ const formOf = (layer) => { const svg = outlineSvg(layer); return svg ? { svg, w
    (Modify on the layer's outline reads each layer's own) */
 export function openTune(layer, row, more = []) {
   const p = row?.params ?? {}
+  const source = p.source?.kind === 'file' || p.source?.kind === 'library' ? p.source : { kind: 'layer' }
   tune.open({
     /* a shape with no Tune row opens as Tune on its own outline (plan 113 1.3: Tune is the + menu's Tune; Generate is Form) */
     mode: p.mode ?? 'modify', settings: p.settings, amount: p.amount ?? 100, form: formOf(layer),
-    source: p.source?.kind === 'file' || p.source?.kind === 'library' ? p.source : { kind: 'layer' },
-    owner: { layerId: layer.id, rowKey: row?.key ?? null, also: more.map((l) => ({ layerId: l.id, rowKey: tuneRowOf(l)?.key ?? null })) },
+    source,
+    /* `source` again, as the layer has it: while it is the one read, the kept settings leave it to the layer (./forms.js) */
+    owner: { layerId: layer.id, rowKey: row?.key ?? null, source, also: more.map((l) => ({ layerId: l.id, rowKey: tuneRowOf(l)?.key ?? null })) },
+  })
+}
+
+/* enter the mode on a form that has no layer yet (kol-ds-ui plan-2026-12-31-after-his-review 2.2). `layer`: the layer Done
+   will make, with no id and no Tune row, in the frame its `frameId` names or on the page. `source`: the picture or SVG
+   Tune reads, null for none */
+export function openForm(layer, mode, source = null) {
+  tune.open({
+    mode, form: formOf(layer), source: source ?? { kind: 'layer' },
+    owner: { layerId: null, layer, rowKey: null, source: null, also: [] },
   })
 }
 
@@ -61,9 +75,11 @@ function rowParams(r, layer) {
   }
 }
 
-/* Done writes the result as the layer's Tune row, one undo step; a form that cannot be drawn keeps the mode open */
+/* Done writes the result as the layer's Tune row, one undo step; a form that cannot be drawn keeps the mode open, and
+   so does a layer that is gone, which it says (plan fills, effects, tuner 6.1). A form with no layer yet becomes one
+   here, one undo step: in its frame, or when that frame is not on the open page where addLayer puts it */
 function useLeave() {
-  const { layers, updateLayer, beginTransaction, commitTransaction } = useComposeState()
+  const { layers, addLayer, updateLayer, beginTransaction, commitTransaction } = useComposeState()
   const write = (params, layer, rowKey) => {
     const content = contentOf(layer)
     const has = rowKey && content.some((c) => c.key === rowKey)
@@ -71,7 +87,16 @@ function useLeave() {
   }
   const done = (result) => {
     const s = tune.get()
+    const fresh = s?.owner.layer
+    if (fresh) {
+      const params = rowParams(result, fresh)
+      if (!params) return
+      addLayer('shape', { ...fresh, frameId: findLayerDeep(layers, fresh.frameId)?.id, content: [makeContent('tune', params)] })
+      tune.end()
+      return
+    }
     const layer = s && findLayerDeep(layers, s.owner.layerId)
+    if (s && !layer) { toast({ message: 'The layer this form was on is gone, so there is nowhere to write it. The tool stays open.' }); return }
     const params = layer && rowParams(result, layer)
     if (!params) return
     beginTransaction()

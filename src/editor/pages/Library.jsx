@@ -1,4 +1,4 @@
-import { CatalogLibrary, CatalogFrame, PhonePage } from '@kolkrabbi/kol-shell'
+import { CatalogLibrary, CatalogFrame, MobileScreen, PhonePage } from '@kolkrabbi/kol-shell'
 import { useEffect, useReducer, useState } from 'react'
 import { downloadBlob, formatSize, pickImage } from '../home/engine.js'
 import { GeneratorLibraryProvider, removeShipped, renameShipped, subscribeShipped, useGeneratorLibrary } from '../library/engine.js'
@@ -217,12 +217,13 @@ export function Media() {
   const mobile = useMobile()
   if (mobile) return (
     <ModalEngineProvider>
-      <div className="fixed inset-0 bg-surface-secondary" data-mobile-screen data-screen="media">
+      {/* the ground is kol-shell's MobileScreen (plan 125 1.3): the screen starts under the phone's status bar */}
+      <MobileScreen data-screen="media">
         <PhonePage title="Media" wide>
-          {client.sample && <p className="text-help text-oq-64">{SAMPLE_LINE}</p>}
+          {client.sample && <p className="kol-ui-help text-oq-64">{SAMPLE_LINE}</p>}
           <MediaLibrary variant="explorer" titled={false} client={client} title="Media" bucketLevel />
         </PhonePage>
-      </div>
+      </MobileScreen>
     </ModalEngineProvider>
   )
   return (

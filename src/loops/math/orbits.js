@@ -83,7 +83,8 @@ function getState(w, h, p, k) {
   const bodies = makeBodies(Math.max(1, Math.round(p.count ?? 140)), mulberry32((p.seed ?? 1) >>> 0))
   s = { buf, bctx, bodies, lastU: null, steps: stepper() }
   STATES.set(sig, s)
-  while (STATES.size > simRoom()) STATES.delete(STATES.keys().next().value)
+  /* a painted layer keeps up to three (lib/paintedLoop.js) */
+  while (STATES.size > simRoom() * 3) STATES.delete(STATES.keys().next().value)
   return s
 }
 
@@ -116,6 +117,7 @@ export default {
   label: 'Orbits',
   group: 'math',
   kind: '2d',
+  paintTrail: true,
   duration: 12,
   params: [
     { key: 'bg', label: 'Background', type: 'color', role: 'bg', default: '#06070b' },

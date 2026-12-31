@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useMediaQuery, useMobile } from '@kolkrabbi/kol-component'
+import { FullscreenOverlay, useMediaQuery, useMobile } from '@kolkrabbi/kol-component'
 import CardGate, { LABS, RANDOMISER } from './CardGate.jsx'
 import ScreenFile from '../mobile/screens/ScreenFile.jsx'
 
@@ -16,8 +16,10 @@ export default function GateNarrow({ children }) {
   if (!(narrow || mobile) || anyway) return children
   if (mobile) return <ScreenFile onAnyway={() => setAnyway(true)} />
   return (
-    <div className="fixed inset-0 z-50 bg-(--kol-fg-ab-24)" data-gate-narrow>
-      <CardGate title="Editor" width={EDITOR_BELOW} doors={[LABS, RANDOMISER, { label: 'Open the editor anyway', icon: 'file', run: () => setAnyway(true) }]} />
-    </div>
+    <FullscreenOverlay open scrim closeButton={false}>
+      <div className="w-104 max-w-full" data-gate-narrow>
+        <CardGate title="Editor" width={EDITOR_BELOW} doors={[LABS, RANDOMISER, { label: 'Open the editor anyway', icon: 'file', run: () => setAnyway(true) }]} />
+      </div>
+    </FullscreenOverlay>
   )
 }

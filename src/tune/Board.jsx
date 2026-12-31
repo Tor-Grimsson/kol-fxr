@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionUnitBlock as UnitBlock } from '@kolkrabbi/kol-component'
+import { ConstructionAnchor as Anchor, ConstructionScale, ConstructionDimension as Dimension, ConstructionForm as Form, ConstructionFrameLine as FrameLine, ConstructionUnitBlock as UnitBlock, ObjectControlGradient, Tooltip } from '@kolkrabbi/kol-component'
 import { grid, keylines, systemDrag } from './engine/index.js'
 import { boardView, isSentence } from './tune.js'
 import { isRuled } from './engine/rules.js'
 import { SYSTEM_HANDLES, spread } from './handles.js'
-import { ReadableHandle, RulesLayer, glided } from './Rules.jsx'
+import { MeasureHandle, RulesLayer, glided } from './Rules.jsx'
 
 /* THE TUNER'S BOARD, DRAWN BY FXR (plan 73 3.1, 2026-11-29), in place of kol-component's LogoSystem and LogoTuner. One
    board for both: System in Generate, the Tuner in Modify, from fxr's engine (./engine/, its lines handed by kind in
@@ -15,7 +15,8 @@ import { ReadableHandle, RulesLayer, glided } from './Rules.jsx'
      Anchor     the joints (the Tuner) and the box's corners, centres and the angle's point (System)
      Dimension  the measures: System's brackets and angle, the Tuner's unit and its numbers (corner angles, rungs)
      UnitBlock  System's steps and the keylines' clear space
-   The handles to drag are controls, filled in the app's accent. Every element carries `data-mark`. A label that is a
+   The handles to drag are controls, KOL's: the first circle's centre, radius and angle are ObjectControlGradient's ring,
+   laid over the board at the form's frame, the rest its OverlayMark. Every element carries `data-mark`. A label that is a
    sentence is never drawn: it is the Readout's (./TuneMode.jsx, plan 73 3.2). The board is a light sheet on the stage,
    the style's Light roles, as it always was.
    `s` the visit (./tune.js): Show's step and the Construction opacity are its settings' (`constructionAmount`,
@@ -110,6 +111,8 @@ function placeNumbers(dims, units, formD, fillRule, handles, k, hw, hh) {
   return [out, unitsOut]
 }
 
+/* the measures the ring's two handles write */
+const ON_RING = ['axisAt', 'y', 'angle']
 const OUTLINE = { fill: 'var(--kol-construction-ground)', stroke: 'var(--kol-construction-form)', strokeWidth: 2, vectorEffect: 'non-scaling-stroke', paintOrder: 'stroke' }
 
 /* a System measure's value, for its handle's name */
@@ -159,14 +162,15 @@ export default function Board({ s: given, store, solid = false, onDrag, onDragRe
   } else {
     const m = v.marks ?? {}, B = v.box || 480
     formBox = [-B / 2, -B / 2, B / 2, B / 2]
-    if (p.grid && p.grid !== 'off' && v.measures) frameDs.push(grid(p.grid, (+p.gridStep || 1) * v.measures.x * B, +p.gridTurn || 0))
+    if (p.grid && p.grid !== 'off' && v.measures) frameDs.push(grid(p.grid, (+p.gridStep || 1) * Math.abs(v.measures.x) * B, +p.gridTurn || 0))
     if (construction) { guides.push(...(m.guides ?? []).filter(Boolean)); anchors.push(...(m.anchors ?? [])) }
     if (math) {
       for (const d of m.dims ?? []) {
         if (!isSentence(d.n)) dims.push(d)
         else if (d.x1 != null || d.d) dims.push({ ...d, n: undefined }) /* a harmony's name is a sentence: the Readout's */
       }
-      units.push(...(m.units ?? []))
+      /* a step near 0 has no block to draw: KOL's UnitBlock needs more than its 1px line */
+      units.push(...(m.units ?? []).filter((u) => u.w * k > 1))
     }
     if (on(p.keylines, false)) { const K = keylineMarks(B * 1.2, 0, 0); guides.push(...K.guides); units.push(...K.units) }
   }
@@ -174,16 +178,31 @@ export default function Board({ s: given, store, solid = false, onDrag, onDragRe
   /* anchors once each, on the board */
   const seen = []
   const handleOn = !modify && !formOnly && on(p.handles, true)
-  /* plan 113 2.5: the System's handles set apart at 20px on screen, each marked by its kind and named on hover */
-  const sysHandles = handleOn ? spread(v.handlePts.map((h) => ({ k: h.k, p: h.p, axis: SYSTEM_HANDLES[h.k]?.axis, kind: SYSTEM_HANDLES[h.k]?.kind ?? 'place', label: `${SYSTEM_HANDLES[h.k]?.name ?? h.k} ${systemValue(v, h.k)}` })), k) : []
+  /* plan 113 2.5: the System's handles set apart at 20px on screen, each marked by its kind and named on hover. The ring
+     has the axis, the first radius and the angle (plan fills, effects, tuner 6.7), so its two handles take their places
+     first and the rest keep clear of them */
+  const B = v.box || 480, centre = handleOn && v.measures && v.handlePts.find((h) => h.k === 'axisAt')?.p
+  const ring = centre ? (() => {
+    const m = v.measures, up = m.mirror ? 180 - m.angle : m.angle, turn = ((((m.flip ? up : -up) % 360) + 540) % 360) - 180, a = turn * Math.PI / 180
+    return { x: centre[0] / B + 0.5, y: centre[1] / B + 0.5, radius: m.y, angle: turn, end: [centre[0] + Math.cos(a) * m.y * B, centre[1] + Math.sin(a) * m.y * B] }
+  })() : null
+  const ringPts = ring ? [{ k: 'ring-origin', p: centre }, { k: 'ring-end', p: ring.end }] : []
+  const sysHandles = handleOn ? spread([...ringPts, ...v.handlePts.filter((h) => !ON_RING.includes(h.k)).map((h) => ({ k: h.k, p: h.p, axis: SYSTEM_HANDLES[h.k]?.axis, kind: SYSTEM_HANDLES[h.k]?.kind ?? 'place', label: `${SYSTEM_HANDLES[h.k]?.name ?? h.k} ${systemValue(v, h.k)}` }))], k).slice(ringPts.length) : []
   const [hover, setHover] = useState(null)
   const ruledOn = !modify && !formOnly && isRuled(p) && store
   const [dimsAt, unitsAt] = placeNumbers(dims, units, v.d, v.fillRule || (modify ? 'evenodd' : 'nonzero'),
-    handleOn ? sysHandles.map((h) => [h.at[0] - 9, h.at[1] - 9, h.at[0] + 9, h.at[1] + 9]) : [], k, hw, hh)
+    [...ringPts.map((h) => h.p), ...sysHandles.map((h) => h.at)].map(([x, y]) => [x - 9, y - 9, x + 9, y + 9]), k, hw, hh)
   for (const a of anchors) if (Math.abs(a[0]) <= hw && Math.abs(a[1]) <= hh && !seen.some((b) => near(a[0], b[0]) && near(a[1], b[1]))) seen.push(a)
 
   const at = (e) => { const pt = svg.current.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.current.getScreenCTM().inverse()); return [q.x - W / 2, q.y - H / 2] }
-  const move = (e) => { const key = dragging.current; if (!key) return; const q = at(e); onDrag?.(key, systemDrag(p, key, q[0], q[1])) }
+  const move = (e) => { const key = dragging.current; if (!key) return; const q = at(e); onDrag?.({ [key]: systemDrag(p, key, q[0], q[1]) }) }
+  /* the ring's new place, read as the measures by the engine's own drag: the centre moves along the axis only (its height
+     is the steps'), the outer handle sets the first radius and the angle together */
+  const moveRing = (to) => {
+    const x = (to.x - 0.5) * B, y = (to.y - 0.5) * B, r = to.radius * B, a = to.angle * Math.PI / 180
+    if (to.x !== ring.x || to.y !== ring.y) return onDrag?.({ axisAt: systemDrag(p, 'axisAt', x, y) })
+    onDrag?.({ y: systemDrag(p, 'y', x + (v.measures.mirror ? -r : r), y), angle: systemDrag(p, 'angle', x + Math.cos(a) * r, y + Math.sin(a) * r) })
+  }
   const ref = !modify && !formOnly && s.reference && (() => { const B = v.box || 480, f = Math.min(B / s.reference.w, B / s.reference.h), w = s.reference.w * f, h = s.reference.h * f; return { x: -w / 2, y: -h / 2, w, h } })()
   const outline = !formOnly && step === 0.25
 
@@ -205,9 +224,9 @@ export default function Board({ s: given, store, solid = false, onDrag, onDragRe
           {show('anchor') && seen.map(([x, y], i) => <Anchor key={`a${i}`} x={x} y={y} style={mark} />)}
           {show('dimension') && dimsAt.map((d, i) => <Dimension key={`d${i}`} {...d} style={mark} />)}
           {handleOn && sysHandles.map((h) => (
-            <ReadableHandle key={h.k} h={h} k={k} hovered={hover === h.k} onHover={setHover} data-mark="handle"
+            <MeasureHandle key={h.k} h={h} k={k} hovered={hover === h.k} onHover={setHover} data-mark="handle"
               onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); dragging.current = h.k; e.currentTarget.setPointerCapture(e.pointerId) }}
-              onPointerMove={move} onPointerUp={() => { dragging.current = null }} onDoubleClick={(e) => { e.preventDefault(); dragging.current = null; onDragReset?.(h.k) }} />
+              onPointerMove={move} onPointerUp={() => { dragging.current = null }} onDoubleClick={(e) => { e.preventDefault(); dragging.current = null; onDragReset?.([h.k]) }} />
           ))}
           {ruledOn && <RulesLayer s={s} store={store} B={v.box || 480} k={k} at={at} />}
         </g>
@@ -215,12 +234,28 @@ export default function Board({ s: given, store, solid = false, onDrag, onDragRe
     </svg>
   )
   const drop = { onDragOver: (e) => e.preventDefault(), onDrop: (e) => { e.preventDefault(); onFile?.(e.dataTransfer.files[0]) } }
-  if (!modify) return <div className="h-full w-full" {...drop}>{board}</div>
+  if (!modify) {
+    return (
+      <div className="relative h-full w-full" {...drop}>
+        {board}
+        {ring && box.w > 0 && (
+          <div className="pointer-events-none absolute" data-tune-ring style={{ left: (box.w - B * k) / 2, top: (box.h - B * k) / 2, width: B * k, height: B * k }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onKeyDown={(e) => { if (e.key.startsWith('Arrow')) e.stopPropagation() }}
+            onDoubleClick={(e) => { const id = e.target.closest('[data-gradient-handle]')?.dataset.gradientHandle; if (id) onDragReset?.(id === 'origin' ? ['axisAt'] : ['y', 'angle']) }}>
+            <ObjectControlGradient kind="ring" ring={ring} onRing={moveRing} scale={1} />
+          </div>
+        )}
+      </div>
+    )
+  }
   /* Modify: the board is the place to drop or pick the form's file */
   return (
-    <label className="block h-full w-full cursor-pointer" title="Choose a logo: an SVG or a black and white image" {...drop}>
-      {board}
-      <input type="file" accept="image/*,.svg" aria-label="Choose a logo: an SVG or a black and white image" className="sr-only" onChange={(e) => { onFile?.(e.target.files[0]); e.target.value = '' }} />
-    </label>
+    <Tooltip asChild label="Choose a logo: an SVG or a black and white image">
+      <label className="block h-full w-full cursor-pointer" {...drop}>
+        {board}
+        <input type="file" accept="image/*,.svg" aria-label="Choose a logo: an SVG or a black and white image" className="sr-only" onChange={(e) => { onFile?.(e.target.files[0]); e.target.value = '' }} />
+      </label>
+    </Tooltip>
   )
 }

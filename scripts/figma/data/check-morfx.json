@@ -1,0 +1,103 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [],
+ "whole": [
+  "Menu in ParamBindDot at 65,372",
+  "Menu in ParamBindDot at 65,404",
+  "Menu in ParamBindDot at 65,638",
+  "Menu in ParamBindDot at 1168,377",
+  "Menu in ParamBindDot at 1168,409",
+  "Menu in ParamBindDot at 1168,494",
+  "Menu in ParamBindDot at 1168,526",
+  "Menu in ParamBindDot at 1168,558",
+  "Menu in ParamBindDot at 1168,590",
+  "Menu in ParamBindDot at 1168,622",
+  "Menu in ParamBindDot at 1168,654",
+  "Menu in ParamBindDot at 1168,686",
+  "Menu in ParamBindDot at 1168,718",
+  "Menu in ParamBindDot at 1168,750",
+  "Menu in ParamBindDot at 1168,782"
+ ],
+ "parts": 146,
+ "sets": {
+  "Icon": {
+   "n": 18,
+   "fxrCopy": false
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "RailHeader": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 8,
+   "fxrCopy": false
+  },
+  "Textarea": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "LabeledControl": {
+   "n": 20,
+   "fxrCopy": false
+  },
+  "ParamBindDot": {
+   "n": 15,
+   "fxrCopy": false
+  },
+  "Menu": {
+   "n": 15,
+   "fxrCopy": false
+  },
+  "ControlGroup": {
+   "n": 15,
+   "fxrCopy": false
+  },
+  "ControlSlider": {
+   "n": 15,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 17,
+   "fxrCopy": false
+  },
+  "ColorInputRow": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "InputGroup": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Swatch": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "Bezier": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToggleGroup": {
+   "n": 1,
+   "fxrCopy": false
+  }
+ }
+}

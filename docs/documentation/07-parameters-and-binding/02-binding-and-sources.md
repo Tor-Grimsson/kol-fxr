@@ -2,7 +2,7 @@
 title: Binding and sources
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: How a slider is bound: the three shapes a value takes, the bind dot and its 17-row menu, the 39 registered sources (36 offered), typing a number or a formula into the value box, the Modulate and Inputs rows, and the audio, MIDI and gamepad backends.
 tags:
@@ -84,7 +84,7 @@ Clicking the dot opens a menu 220 wide of 23 rows. It only picks; shaping is on 
 | Row | Does |
 |---|---|
 | Constant | Unbinds. The value freezes at what it resolved to |
-| Keyframes | Writes a flat two-key track at the current value. The timeline edits it ([[../08-motion/INDEX\|motion]]) |
+| Keyframes | Writes a flat two-key track at the current value. The timeline edits it, and with it open the value's diamond sets keys one at a time ([[../08-motion/03-keyframes-and-duration\|keyframes]]) |
 | 14 sources | Time, Mouse X, Mouse Y, Pointer over layer X, Pointer over layer Y, LFO sine, LFO triangle, LFO square, Expression, Audio level, Audio bass, Audio mid, Audio high, MIDI CC. Each writes `{ bind: 'mod', source, transform: { range: [min, max] } }`, the row's own range |
 | Joystick | The 16 pad sources as one row. It binds `pad-leftX`; Learn on the Modulation card re-points it |
 

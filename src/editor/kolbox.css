@@ -1,160 +1,11 @@
-/* KOLBOX'S SHEET, the kolbox style's (plan-2026-11-19-kolbox-whats-left C3): moved in from apps/kolbox/src/index.css
-   whole, its @source paths re-pointed from here. A host's own sheet imports Tailwind first, then this file:
-   apps/editor/src/kolbox.css (loaded only under the kolbox style). */
+/* FXR'S OWN RULES OVER KOL'S THEME (plan 122): the mono face, the two families and the rules only fxr's
+   screens need. Tailwind, the theme and KOL's list of what Tailwind reads are loaded once, in src/kolbox.lib.css, which
+   brings this file in after them. Sizes, corners, shadows and type steps are KOL's: fxr names none of its own. The colors
+   are the theme variant `data-theme-variant` on <html> (kolbox by default, index.html), so a variant or theme re-points
+   every role. */
 
-/* KOL's TOKEN LAYERS, and nothing of its look (plan-2026-11-18-kolbox-system 8.1): no component CSS but the parts kolbox takes from kol-component (W31.2, below), no type classes,
-   no element styles beyond the two base-tokens carries for every KOL app (html's overscroll and ground, the standalone
-   top inset). Same files and order as kol-theme.css (ARCHITECTURE §5), same layer. The colors are the theme variant
-   `data-theme-variant` on <html> (kolbox by default, index.html), so a variant or theme re-points every role below.
-   kol-opacity.css also ships its text-role classes (`.text-meta` among them, a color); kolbox's `text-meta` is a size
-   and every use carries its own color utility, which out-ranks the components layer.
-   By the package specifier, from kolbox's own kol-theme workspace dependency. */
-@import "@kolkrabbi/kol-theme/kol-color-bases.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-base-tokens.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-color.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-construction.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-opacity.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-opaque.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-design-tokens.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-variants.css";
-/* kolbox's parts that are now kol-component's (plan-2026-11-18-kolbox-system W31.2): their chrome, in the components
-   layer after the tokens (ARCHITECTURE §5). Batch 1: XYPad's kolbox look. Batch 2: ToggleSwitch, ToggleCheckbox, Textarea,
-   Kbd, Link and the icon lift (atoms), LabeledControl and DividerLabel (molecules), WheelTriangle (organisms). Batch 3:
-   Button (with its icon button) and Input (atoms), ControlSlider, TabsRow, ButtonSplit, ButtonGroup joined, AlignmentGrid (molecules).
-   Batch 4: the one floating surface and the chevron (atoms), Menu, Dropdown, Tooltip, the panel shell, Toast, SwatchGrid
-   and AccountMenu (molecules). */
-@import "@kolkrabbi/kol-theme/kol-components-atoms.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-components-molecules.css" layer(components);
-@import "@kolkrabbi/kol-theme/kol-components-organisms.css" layer(components);
-/* batch 5: the tool dock, the transport, the phone nav, the file browser frame and the document title are kol-shell's */
-@import "@kolkrabbi/kol-theme/kol-components-shell.css" layer(components);
-
-/* the package parts kolbox renders, one line each, so only their utilities land here (the whole package would also
-   generate utilities for the engine's KOL components, under kolbox's own theme names) */
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Avatar.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/XYPad.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ButtonGroup.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Kbd.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Link.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Textarea.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/ToggleCheckbox.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Switch.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/DividerLabel.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/FieldPair.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/LabeledControl.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/SpectrumControls.jsx";
-/* batch 3 */
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Button.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Input.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/AlignmentGrid.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ButtonSplit.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ControlSlider.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/TabsRow.jsx";
-/* batch 4 */
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Menu.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MenuDropdown.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/DropdownStepper.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Modal.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ModalShell.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Toast.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/SwatchGrid.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/AccountMenu.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/utilities/Popover.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/utilities/kolboxGlyph.jsx";
-
-/* batch 5 */
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/Rail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailSwitcher.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/RailHeader.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/SettingsPanel.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/TreeRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ColorInputRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PickerFill.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/RightRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/AppLanding.jsx";
-/* the browse row, the top bar, the landing's split and the file stars (ticket BrowseAlignment-fxr, kol-shell 0.170.0,
-   kol-component 0.451.0): KOL's now, so Tailwind reads their classes here (fxr's own BrowserTopBar was the one it read) */
-@source "../../node_modules/@kolkrabbi/kol-shell/src/BrowseControls.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/BrowserTopBar.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/SectionSplit.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/Carousel.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/Toggle.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/FileTable.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogFile.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/DocsSite.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/DocsCards.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/ReaderPage.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/DocsRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-framework/src/MarkdownBody.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PopoverStyles.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PopoverTypeSettings.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/WindowAssets.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/WindowGenerator.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/TimelineDock.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/CommandOverlay.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ContentCard.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/Table.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/SectionText.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/ParamBindDot.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/TypeInfoBoxes.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailRecipe.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/KineticPanel.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/WindowColor.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/WindowSwatches.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/WindowVersions.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/utilities/OverlayLineSwell.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailFind.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailFile.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PresentFrame.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailSections.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/StepList.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/ConstructionForm.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailLabs.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailEffectRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/RailKit.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogLibrary.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/CatalogHome.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/WindowSignIn.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/SettingsAccount.jsx";
-/* the phone's layout and a docs page (review 2026-12-29) */
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneTopBar.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneCatalog.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneHoldButton.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhonePage.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneScreen.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneNav.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/HomeSections.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileHome.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileFiles.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileFileList.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileFilterPress.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileWork.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileTools.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/MobileTopBlur.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneScreens.jsx";
-@source "../../node_modules/@kolkrabbi/kol-shell/src/PhoneListRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PhoneRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/organisms/PhoneWindowRail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/atoms/MobileThumbnail.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MobileFileRow.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/MobileLargeTitle.jsx";
-@source "../../node_modules/@kolkrabbi/kol-component/src/molecules/EmptyState.jsx";
-
-/* IconLoader's own wrapper classes */
-@source "../../node_modules/@kolkrabbi/kol-icons/src";
-/* the editor engine's own layout utilities (its canvas and timeline): read from its source, which no other sheet scans */
-@source "..";
-
-/* The two faces point at the root public/fonts. */
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/inter/InterVariable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* JetBrains Mono points at the root public/fonts. Inter is loaded by KOL (kol-typography.css); fxr's own face is in
+   `_local/retired/218-plan-126-scan-swaps/kolbox.css`. */
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2') format('woff2');
@@ -168,76 +19,6 @@
 @theme static {
   --font-sans: var(--kol-font-family-sans, 'Inter', system-ui, sans-serif);
   --font-mono: var(--kol-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
-
-  /* fxr's colour role names (--color-ground, --color-panel and the rest) retired 2026-12-09 to
-     _local/retired/095-fxr-colour-role-names/ (ticket SurfaceNamesFromKol): every use reads KOL's utility or variable */
-
-  /* space: KOL's scale, registered by kol-design-tokens.css (p-1 4, p-2 8, p-3 12, p-4 16, p-6 24, p-8 32 and the rest) */
-
-  /* sizes: h-control, h-row and size-cell are KOL control heights (control: kol-theme's `--kol-kolbox-ctl`, 24 since 2026-11-19, was 28; row 24, cell 32); the rail,
-     bar and window sizes are kolbox's own (the table's "kept as kolbox" and layout results) */
-  --spacing-control: var(--kol-kolbox-ctl);
-  --spacing-top-rail: 56px;
-  --spacing-rail: 240px;
-  /* the collapsed left rail, a strip of icons: Figma plan 7.1's collapsed strip, 49 wide (round 3, 4.1). w-rail-collapsed */
-  --spacing-rail-collapsed: 49px;
-  /* the real rail tabs' own panel width (StrokePanel, SwatchesPanel, ColourPanel: width 320), the tab windows (round 3, 4.1). w-pane */
-  --spacing-pane: 320px;
-  --spacing-timeline: 200px;
-  /* the timeline expanded: the real dock's most, Timeline.jsx DOCK_MAX 480 (round 4, W4). h-timeline-expanded */
-  --spacing-timeline-expanded: 480px;
-  /* size-cell: the tool dock's cell (Figma plan 19.1) */
-  --spacing-cell: var(--kol-ctl-32);
-  /* the menu row, 24 high (Figma plan W9, 13.1): h-row */
-  --spacing-row: var(--kol-ctl-24);
-  /* a panel's width beside the rail: not written in either plan, taken as the rail's 240 (decided for review) */
-  --spacing-popover: 240px;
-  /* a Modal's width (plan-2026-11-18-kolbox-round-2 1.2): w-modal */
-  --spacing-modal: 480px;
-  /* the Layer Effects window's width: the real one's 820, its list 280 beside the controls (round 2, 2.2) */
-  --spacing-modal-wide: 820px;
-  /* the generator window: float's ModalDialog variant="settings", 880 by 656 (round 3, 1.1): w-modal-generator, h-modal-generator-height */
-  --spacing-modal-generator: 880px;
-  --spacing-modal-generator-height: 656px;
-  /* the search modal: float's CommandOverlay card, max-w-xl, 576 (round 3, 9.1): w-modal-search */
-  --spacing-modal-search: 576px;
-
-  /* RADII CUT TO FIGMA'S (plan-2026-11-23-editor-measured-against-figma W4b): Figma draws 2, 5, 13 and full, so kolbox
-     reads the scale's nearest stops, 2, 4, 12 and full; track 6, well 8 and modal 16 were cut to 4, 4 and 12.
-     Was: radius, by the stylesheet's own roles, on KOL's numbered stops (rebind table: field 4, tab-track 5 to 6, well 8,
-     search 12, modal 14 to 16, menu 13 to 12); xs and sm, Tailwind's 2 and 4, read the same stops */
-  --radius-xs: var(--kol-radius-2);
-  --radius-sm: var(--kol-radius-4);
-  --radius-control: var(--kol-radius-4);
-  --radius-track: var(--kol-radius-4);
-  --radius-well: var(--kol-radius-4);
-  --radius-search: var(--kol-radius-12);
-  --radius-modal: var(--kol-radius-12);
-  /* the menu panel (Figma plan W9, 13.5): rounded-menu */
-  --radius-menu: var(--kol-radius-12);
-
-  /* 13.5's edge recipe for the menu and the panel: no solid outline, two drop shadows and two inset hairlines, colored
-     as the map's menu rows: shadow float/well, inset fg/32, inset-soft fg/08. shadow-menu */
-  --shadow-menu: 0 2px 5px var(--kol-app-well), 0 10px 24px var(--kol-app-well), inset 0 0 0 0.5px var(--kol-fg-32), inset 0 0.5px 0 var(--kol-fg-08);
-
-  /* type: Inter steps text-title, text-section, text-label, text-help; mono steps text-meta, text-value (with font-mono) */
-  --text-title: 16px;
-  --text-title--line-height: 22px;
-  --text-title--font-weight: var(--kol-kolbox-title-weight, 500);
-  --text-section: var(--kol-kolbox-text);
-  --text-section--line-height: var(--kol-kolbox-text-lh);
-  --text-section--letter-spacing: var(--kol-kolbox-text-ls);
-  --text-section--font-weight: var(--kol-kolbox-title-weight, 500);
-  --text-label: var(--kol-kolbox-text);
-  --text-label--line-height: var(--kol-kolbox-text-lh);
-  --text-label--letter-spacing: var(--kol-kolbox-text-ls);
-  --text-label--font-weight: var(--kol-kolbox-label-weight, 500);
-  --text-help: 11px;
-  --text-help--line-height: 15px;
-  --text-meta: 10px;
-  --text-meta--line-height: 14px;
-  --text-value: 12px;
-  --text-value--line-height: 16px;
 }
 
 /* A part of the screen can name its own theme (Write's stage: View › Light canvas, Dark canvas). With the variant and
@@ -254,17 +35,9 @@ body,
   overscroll-behavior: none;
 }
 
-body {
-  background-color: var(--kol-surface-primary);
-  color: var(--kol-surface-on-primary);
-  font-family: var(--font-sans);
-}
+/* The page's ground and ink are KOL's `bg-surface-primary` on <body> (index.html), its font Tailwind's base on
+   `--font-sans`. fxr's rule is in `_local/retired/218-plan-126-scan-swaps/kolbox.css`. */
 
-/* The engine's sheet (Editor, Labs) declares these two again on :root in its layers; unlayered, the theme's win. */
-:root {
-  --font-sans: var(--kol-font-family-sans, 'Inter', system-ui, sans-serif);
-  --font-mono: var(--kol-font-family-mono, 'JetBrains Mono', ui-monospace, monospace);
-}
 /* KOL'S NOW (plan-2026-12-09-fxr-forks-home 3.19): Figma's two
    accents (kol-color.css's kolbox blocks carry the same values); kolbox's families (KOL's default sans and mono are the same Inter and JetBrains Mono); the
    editor's canvas ground (kol-components-organisms.css, the editor's engine). */
@@ -275,27 +48,6 @@ body {
 /* Slider: the range's track and thumb are kol-theme's now (kol-components-molecules.css `.kol-slider--kolbox`, W31.2
    batch 3). */
 
-
-/* chrome (plan-2026-11-18-kolbox-system 10.8, 13.1, 8.4): the editor chrome on the Figma `editor` screen 39:9644. */
-@theme {
-  /* the file's inter/document (rail and top rail file name), inter/brand (KOL), inter/row (list rows): text-document,
-     text-brand, text-row */
-  --text-document: 13px;
-  --text-document--line-height: 22px;
-  --text-document--font-weight: var(--kol-kolbox-title-weight, 500);
-  --text-brand: 15px;
-  --text-brand--line-height: 21px;
-  --text-brand--font-weight: 600;
-  --text-row: var(--kol-kolbox-text);
-  --text-row--line-height: var(--kol-kolbox-text-lh);
-  --text-row--letter-spacing: var(--kol-kolbox-text-ls);
-  --text-row--font-weight: var(--kol-kolbox-row-weight, 400);
-  /* no `--text-body` (plan 59 5.3): it made Tailwind's `text-body` a 14px size, which beat the type class on every KOL
-     part that uses KOL's `text-body` ink (MenuItem's rows: Monitor's preset list drew 14px under its 8px trigger) */
-  /* the file's effect style shadow/dock, value for value (it binds no variable): two drops, two inset hairlines.
-     shadow-dock */
-  --shadow-dock: 0 1px 3px rgb(0 0 0 / 0.5), 0 3px 8px var(--kol-app-well), inset 0 0 0.5px rgb(255 255 255 / 0.3), inset 0 0.5px 0 rgb(255 255 255 / 0.08);
-}
 
 /* Chrome text does not select (W19.7): set once, on body so the portalled menus and windows are in it too; what the
    user types or edits opts back in (fields, rename fields, the canvas's text editing, contenteditable). */
@@ -311,21 +63,6 @@ textarea,
   user-select: text;
 }
 
-/* THE PHONE SIZE (plan 59 W7.2): kolbox's touch height, text and the parts' least sizes are kol-theme's
-   (kol-design-tokens.css, plan-2026-12-09-fxr-forks-home 3.19); fxr's own Tailwind sizes (h-control, h-row) follow the
-   height here, on the same screens, and the rail top's head grows with it. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) {
-  body:not(:has([data-kolbox-screen="/editor"], [data-mobile-screen])),
-  [data-kolbox-popover]:has([data-window="settings"]) {
-    --spacing-control: var(--kol-kolbox-ctl);
-    --spacing-row: var(--kol-kolbox-ctl);
-  }
-  body:not(:has([data-kolbox-screen="/editor"], [data-mobile-screen])) [data-rail-top] > div:first-child {
-    height: auto;
-    min-height: calc(var(--kol-kolbox-ctl) + 8px);
-  }
-}
-
 /* THE PHONE'S BAR KEEPS ITS OWN STRIP (plan 77 W1): where PhoneNav draws the bar (62 high, 21 off the bottom), every
    screen but Home's ends above it, at the bar's 104, so its foot is never under the bar. Home's own screens scroll
    under the pill on purpose (their pb-[104px]), as Figma's phone app does. Labs, Morph and the Randomiser draw their
@@ -337,28 +74,13 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
 /* The engine's ratio tag, its rulers and their corner square in kolbox's look: kol-theme's (kol-components-organisms.css,
    the editor's engine; plan-2026-12-09-fxr-forks-home 3.19). */
 
-/* The left rail's sections are the right rail's (one head for both, plan-2026-11-23-editor-measured-against-figma W3:
-   the 40 head, its label 16 in, so Pages and Layers line up), with only the rows' inset their own, as Figma's rails
-   measure: Pages rows 8 in (224 of the 240), Layer rows the full width with 8 inside. Pages holds its 165 once it lists
-   pages; closed (the one page a file starts with) it is its head and a plus, like any closed section (his ruling
-   2026-11-19). */
-[data-rail="left"] [data-rail-section="Pages"] > div { padding-inline: var(--kol-spacing-2); }
-/* Pages' least height once it lists pages: kol-theme's (kol-components-organisms.css, 3.19) */
-[data-rail="left"] [data-rail-section="Layers"] > div { padding-inline: 0; }
+/* The left rail's row insets (Pages rows 8 in, Layer rows the whole width with 8 inside) are KOL's `LeftRail`, since
+   kol-component 0.491.0. fxr's two rules are in `_local/retired/216-kol-0-492-swaps/kolbox.css`. */
 
 /* THE SIZES A DRAG SETS (plan-2026-11-20 W2.3): each rail's width, the Pages list's and the presenter notes' height, their
    floors and steps are kolbox's tokens in kol-theme (kol-design-tokens.css, plan-2026-12-09-fxr-forks-home 3.19). */
 /* Pages, once it lists pages, is the dragged height and Layers takes the rest: plan 91 12.3 moved that layout inline into
    KOL's RailResizeSplit, which reads the three sizes above */
-
-/* right rail */
-/* The selection's name in the right rail's header (Figma RightRail 147:21543, W11.1): Inter Medium 14 on a 20 line,
-   the one type step the rail draws that kolbox's steps lack. text-rail-title */
-@theme static {
-  --text-rail-title: 14px;
-  --text-rail-title--line-height: 20px;
-  --text-rail-title--font-weight: var(--kol-kolbox-title-weight, 500);
-}
 
 /* the engine's zoom chip is off in kolbox: kol-theme's (kol-components-organisms.css, 3.19) */
 
@@ -384,8 +106,6 @@ body:has([data-window="media-picker"]) [data-source-card] {
    kol-theme (kol-design-tokens.css, plan-2026-12-09-fxr-forks-home 3.19) */
 /* the left bar's fields (search, the glyph's numbers) in the UI sans 11, not KOL's kolbox Input mono 12, as 5.1's right
    rail rule above; no mono in Type (12.10) */
-/* the left bar's row counts: fxr's NavRow sets them in mono; no mono in Type (12.10) */
-[data-type-screen] [data-bar-row] .font-mono { font-family: var(--kol-font-family-sans); }
 /* Type's Input shells in the UI sans: kol-theme's (kol-components-atoms.css, plan-2026-12-09-fxr-forks-home 3.19) */
 
 /* AUDIT FIXES, 2026-12-03 (plan 91, the audit against his words; `_local/tmp/034-audit-fixes-frame/`). Local stand-ins
@@ -393,59 +113,6 @@ body:has([data-window="media-picker"]) [data-source-card] {
    The selected pair, the focus ring, the corner 5 and the menu's check column are kol-theme's since 0.265.0
    (ticket MediaKolboxDrawFromKol); fxr's rules are in _local/retired/098-kolbox-css-before-media-kolbox/. */
 
-/* MENUS AND WINDOWS AT PHONE SIZE OVER THE PHONE SCREENS (plan 102 3.2): KOL's phone sizes stand aside while a
-   MobileScreen is up (its screens are drawn to the phone already), which left Home's menus and windows at desk size,
-   24 rows of 11. Over those screens the menus and windows take the phone's 44 rows and 16 type too. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait), (pointer: coarse) {
-  body:has([data-mobile-screen]) :is([role="menu"], [role="dialog"], [data-kolbox-popover], [data-window]) {
-    --kol-kolbox-ctl: var(--kol-ctl-44);
-    --kol-ui-text: 16px;
-    --kol-ui-text-lh: 20px;
-    --kol-menu-row-size: 16px;
-    --kol-menu-row-lh: 20px;
-  }
-  body:has([data-mobile-screen]) :is([role="menu"], [role="dialog"], [data-kolbox-popover], [data-window]) :is(.kol-menu-row--kolbox, .kol-tree-row--kolbox, .kol-btn--kolbox, .kol-dd--kolbox, .kol-input--kolbox, .kol-icon-btn--kolbox) {
-    min-height: var(--kol-kolbox-ctl) !important;
-  }
-}
-
-/* KOL'S WINDOWS IN ONE COLUMN ON A PHONE (plan 102 3.2): WindowFrame's body is two or three columns (steps, settings, the
-   aside) sized for a desk, which crushed Export to a sliver; under 768 they stack and the body scrolls as one. */
-@media (max-width: 767px) {
-  .grid[data-window] { grid-template-columns: minmax(0, 1fr) !important; grid-auto-rows: max-content; overflow-y: auto; }
-  .grid[data-window] > * { overflow: visible !important; min-height: auto !important; }
-  .grid[data-window] > aside { border-left: 0; border-top: 1px solid var(--kol-ui-line, currentColor); }
-}
-
-/* THE PHONE'S MENUS STAND OFF THE PAGE (plan 102 3.2): KOL's phone menu (Create, a file's long press) is the page's own
-   grey, so only its shadow showed it; it takes a step toward the ink and an edge, in either theme. */
-[data-menu-mobile] {
-  background-color: color-mix(in srgb, var(--kol-surface-secondary), var(--kol-surface-on-primary) 7%) !important;
-  border: 1px solid var(--kol-fg-16);
-}
-
-/* LIST ROWS IN WINDOWS ON A PHONE (plan 102 3.2): KOL's nav rows (Morph's Add step, the pickers' lists) are 24 high, a
-   third of a finger; in a window under 768 they are 44, and so is the window's search field. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  :is([role="dialog"], [data-window]) .kol-nav-row { height: 44px !important; }
-  :is([role="dialog"], [data-window]) :has(> :is(input[type="search"], input[placeholder^="Search"])) { height: 44px !important; min-height: 44px; }
-  :is([role="dialog"], [data-window]) :is(input[type="search"], input[placeholder^="Search"]) { font-size: 16px; }
-}
-
-/* THE RANDOMISER'S TRANSPORT ROW ON A PHONE (plan 102 3.2): KOL's panel draws Play, Pause, the loop length, Stop and
-   Rewind at 24, the prefix folding over the value; under 768 the row is 44 high and every button 44 square. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) { min-height: 44px; }
-  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) > * { height: 44px; }
-  [data-randomiser] .flex:has(> label input[aria-label="Loop length in seconds"]) button { min-width: 44px; height: 44px; }
-  [data-randomiser] label:has(> input[aria-label="Loop length in seconds"]) { font-size: 16px; }
-  [data-randomiser] label:has(> input[aria-label="Loop length in seconds"]) > span:first-child { white-space: nowrap; width: auto; }
-  [data-randomiser] input[aria-label="Loop length in seconds"] { font-size: 16px; }
-}
-
-/* TEXT FIELDS ON A PHONE (plan 102 3.2): a field in a window is 44 high, and every text field's type is 16, under which
-   iOS zooms the page in on focus and leaves it zoomed. */
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  :is([role="dialog"], [data-window]) label.kol-input { min-height: 44px; }
-  :is(input:not([type="range"], [type="checkbox"], [type="radio"]), textarea, select) { font-size: 16px !important; }
-}
+/* THE PHONE'S SIZES are kol-theme's and kol-component's since 0.319.0 and 0.485.0 (ticket PhoneSizesFxrStillSets):
+   menus, windows in one column, list rows, the Randomiser's transport row and every text field at 16. fxr's rules are in
+   `_local/retired/212-plan-124-overrides/kolbox.css`. */

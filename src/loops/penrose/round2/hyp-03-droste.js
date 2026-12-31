@@ -2,6 +2,11 @@
 
 import { num } from '../knobs.js'
 import { clear, strokeOutline, wrapLoop } from '../common.js'
+import { PAINT, toneTable } from '../../lib/paints.js'
+import { GRADIENT } from '../palette.js'
+
+/* its own hues round the spiral, as the Finish gradient's start */
+const HUES = Array.from({ length: 9 }, (_, i) => [i / 8, '#' + [0, 2.094, 4.189].map((k) => Math.round((Math.sin((i / 4) * Math.PI + k) * 0.5 + 0.5) * 255).toString(16).padStart(2, '0')).join('')])
 
 // Hyperbolic Droste / logarithmic spiral conformal warp.
 // A self-similar log-polar spiral: the pattern repeats once per turn and once per scale step k, so it zooms forever
@@ -15,6 +20,7 @@ const PARAMS          = [
   { key: 'cx', type: 'range', min: -0.5, max: 0.5, default: 0.0, step: 0.01, label: 'center x' },
   { key: 'cy', type: 'range', min: -0.5, max: 0.5, default: 0.0, step: 0.01, label: 'center y' },
   { key: 'interact', type: 'range', min: 0, max: 3, step: 0.1, default: 1, label: 'interaction' },
+  GRADIENT(HUES)[0], /* the stops alone: it never had the two numbers */
 ]
 
 export const r2_hyp_03_droste            = {
@@ -49,7 +55,20 @@ export const r2_hyp_03_droste            = {
     buf.width = bw
     buf.height = bh
     const bctx = buf.getContext('2d')
-    const idata = bctx.createImageData(bw, bh)
+    const idata = bctx.createImageData(bw, bh), hues = new Float32Array(bw * bh), lights = new Float32Array(bw * bh)
+    /* the spiral in the Finish gradient's colours, drawn again when it changes while the piece stands */
+    const toned = () => {
+      const lut = toneTable(), d = idata.data
+      if (!lut) return
+      /* the hues go round: a gradient whose two ends differ runs there and back, or it would show an edge */
+      const round = [0, 1, 2].every((j) => Math.abs(lut[j] - lut[765 + j]) < 8)
+      for (let i = 0; i < hues.length; i++) { const o = Math.round((round ? hues[i] : 1 - Math.abs(2 * hues[i] - 1)) * 255) * 3; for (let j = 0; j < 3; j++) d[i * 4 + j] = lut[o + j] * lights[i] }
+      bctx.putImageData(idata, 0, 0)
+      const to = PAINT.now.ctx
+      to.clearRect(0, 0, W, H)
+      to.imageSmoothingEnabled = true
+      to.drawImage(buf, 0, 0, W, H)
+    }
 
     return wrapLoop(() => {
       const t = clock.nowSeconds()
@@ -126,12 +145,17 @@ export const r2_hyp_03_droste            = {
           d[idx + 1] = g * bright * gFade * 255
           d[idx + 2] = b * bright * gFade * 255
           d[idx + 3] = 255
+          hues[idx / 4] = hue; lights[idx / 4] = bright * gFade
         }
       }
 
       bctx.putImageData(idata, 0, 0)
-      ctx.imageSmoothingEnabled = true
-      ctx.drawImage(buf, 0, 0, W, H)
+      /* its hues are its own: on a painted layer they go under the strokes as they are (crisp.js unkey) */
+      const to = PAINT.now?.ctx ?? ctx
+      if (PAINT.now) { ctx.clearRect(0, 0, W, H); to.clearRect(0, 0, W, H); PAINT.now.drawn = true }
+      to.imageSmoothingEnabled = true
+      to.drawImage(buf, 0, 0, W, H)
+      if (PAINT.now?.set.tone) { toned(); PAINT.now.again = toned }
       strokeOutline(ctx, sdf, W, H)
     })
   },

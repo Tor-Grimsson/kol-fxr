@@ -2,7 +2,7 @@
 title: Accounts
 type: playbook
 status: active
-updated: 2026-11-29
+updated: 2026-12-31
 verified: 2026-11-29
 audience: internal
 description: Bringing the database and Worker up for accounts, making the first account, adding people by invite, signing in from Home, and what follows an account and what does not.
@@ -119,6 +119,10 @@ A session lasts 90 days and is kept in this browser under `kol.fxr.library-sessi
 | The account's invites and open requests | The session itself: each browser signs in on its own |
 
 The `users` table has a `prefs` column and `PATCH /api/me` accepts it, but the app sends only name and picture today, so no preference travels with the account.
+
+### One account for every app
+
+The account is for every KOL app that signs in through `kol-fxr-api` (kol-vdr since 2026-12-31): one email and one password. A session is per app: signing in to one app does not sign the others in. The name and the picture changed in one app change in all. Invites are made in fxr only. The routes the other apps rely on: [[../01-services/INDEX|services]], The routes other apps rely on.
 
 ## 7. Verification
 

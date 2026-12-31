@@ -2,7 +2,7 @@
 title: Pixi GPU tier
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: The 35 Pixi filters, the second tier of the chain: the data and engine split, the one persistent Pixi application, the lazy load through the effects pack and the async compositing that keeps a drag from re-running the GPU pass.
 tags:
@@ -43,12 +43,12 @@ Each filter sits under the category the Effects menu puts it in. Every id starts
 
 | Menu category | Count | Filters |
 |---|---|---|
-| Color adjustments | 7 | Adjustment, HSL Adjustment, Color Gradient, Color Map, Color Overlay, Color Replace, Multi Color Replace |
+| Color adjustments | 7 | Adjustment, HSL Adjustment, Color Gradient, Color Map, Shader Color Overlay, Color Replace, Multi Color Replace |
 | Blur/Sharpen | 6 | Radial Blur, Zoom Blur, Motion Blur, Kawase Blur, Tilt Shift, Backdrop Blur |
-| Distortion | 4 | Displacement Map, Twist, Bulge/Pinch, Shockwave |
-| Artistic effects | 8 | ASCII Grid, Cross Hatch, Dot Screen, CRT, Old Film, Glitch, RGB Split, Simplex Noise |
-| Lighting | 5 | Bloom, Advanced Bloom, Glow, God Ray, Simple Lightmap |
-| Stylize | 4 | Bevel, Drop Shadow, Outline, Reflection |
+| Distortion | 4 | Displacement Map, Shader Twist, Bulge/Pinch, Shockwave |
+| Artistic effects | 8 | ASCII's Grid style, Cross Hatch, Dots' Screen style, CRT, Old Film, Glitch, RGB Split, Simplex Noise |
+| Lighting | 5 | Glow and its Bloom and Advanced Bloom styles, God Ray, Simple Lightmap |
+| Stylize | 4 | Bevel, Drop Shadow, Shader Outline, Reflection |
 | Utility | 1 | Convolution |
 
 7 + 6 + 4 + 8 + 5 + 4 + 1 = 35.

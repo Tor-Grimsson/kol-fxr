@@ -37,7 +37,7 @@ const freshId = () => `${Date.now().toString(36)}${Math.random().toString(36).sl
 /* the frame an LYR file is: its size, a white ground */
 export const frameLayer = (w, h, id = `frame-${freshId()}`, fill = '#ffffff') => ({ id, type: 'frame', name: null, x: 0, y: 0, w, h, density: 1, color: fill, fillOpacity: 1, visible: true, opacity: 1, blend: 'normal' })
 
-/* a new LYR file as Home's create makes it; `layers` beside the frame (New from Generate's form layer), each set in it */
+/* a new LYR file as Home's create makes it; `layers` beside the frame (a converted form's layer), each set in it */
 export const lyrSpec = ({ w, h }, { layers = [], frameId, fill } = {}) => {
   const frame = frameLayer(w, h, frameId, fill)
   return { mode: MODE, intent: 'whole', aspect: 'custom', palette: null, lyr: { w, h }, frameModel: FRAME_MODEL, layerModel: LAYER_MODEL, layers: [frame, ...layers.map((l) => ({ ...l, frameId: frame.id }))] }

@@ -7,6 +7,7 @@
 
 import { num } from '../knobs.js'
 import { clear, strokeOutline, wrapLoop, rampRGB, roleRGB, stampGrid } from '../common.js'
+import { paintedGrid } from '../crisp.js'
 
 // 4-channel μNCA kernel weights (hand-designed, inspired by Mordvintsev 2021).
 // Each channel has one 3×3 perception filter → 4×9 = 36 weights,
@@ -202,10 +203,12 @@ export const r2_nca_01_munca            = {
         img.data[j + 2] = rampLUT[ki * 3 + 2]
         img.data[j + 3] = 255
       }
-      clear(ctx, W2, H)
       tc.putImageData(img, 0, 0)
-      ctx.imageSmoothingEnabled = true /* smooth field, not blocks — plan 49 5.3 */
-      ctx.drawImage(tmp, 0, 0, W2, H)
+      if (!paintedGrid(ctx, tmp, W2, H)) {
+        clear(ctx, W2, H)
+        ctx.imageSmoothingEnabled = true /* smooth field, not blocks — plan 49 5.3 */
+        ctx.drawImage(tmp, 0, 0, W2, H)
+      }
       ctx.imageSmoothingEnabled = true
       strokeOutline(ctx, sdf, W2, H, 'rgba(240, 230, 210, 0.35)', 2)
     })

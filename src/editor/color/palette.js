@@ -185,6 +185,9 @@ export function resolvePalette(params, schema, palette, { rotate = false } = {})
     if (p?.type !== 'color') continue
     if (p.role && palette.roles?.[p.role]) out[p.key] = palette.roles[p.role]
     else if (rotate && palette.colors?.length) out[p.key] = palette.colors[i++ % palette.colors.length]
+    else continue
+    /* a colour that is given is solid again: its gradient goes (plan 121 1.1) */
+    if (out[`${p.key}Paint`]) out[`${p.key}Paint`] = null
   }
   return out
 }

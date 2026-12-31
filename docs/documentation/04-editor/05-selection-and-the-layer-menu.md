@@ -2,7 +2,7 @@
 title: Selection and the Layer Menu
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-31
 verified: 2026-12-17
 description: How layers are selected, moved and nudged on the canvas, snapping, and every row of the right-click menu on a layer, on a Layers row and on empty canvas.
 tags:
@@ -58,6 +58,7 @@ Selection is one list of layer ids in the document store. The canvas routes ever
 
 | Gesture | Result |
 |---|---|
+| Drag a round handle inside a selected rectangle's corner | Rounds all four corners; with `Alt` held, that one ([[07-paints-and-stroke\|corner radius]]) |
 | Drag | Moves the selection; every other selected layer moves with it. A group takes its new size when one of its layers has moved |
 | `Shift` while moving | Holds the move level or upright |
 | `Escape` while dragging | Puts the layers back, with no undo step |
@@ -75,11 +76,12 @@ The nudge coalesces: arrow presses that follow within 600 ms are one undo entry.
 
 Right-click a layer on the canvas or a row in Layers. A layer outside the selection is selected first. One menu answers both; the row's menu adds Rename.
 
-Read from the running app on a rectangle in a frame, 22 rows in 6 groups:
+Read from the running app on a rectangle in a frame, 22 rows in 6 groups; Tune and Form joined on 2026-12-31:
 
 | Group | Rows |
 |---|---|
 | Per type | Convert to path (a shape that can become a path), Parameters, Add effect, Add motion |
+| Tuner | Tune (opens [[../15-tuner/07-the-tune-effect\|Tune]] on every selected layer it can tune; greyed when there is none), Form (Generate on a new form, which Done adds to the open frame) |
 | Clipboard | Copy, Cut, Paste, Paste here, Copy properties, Paste properties, Copy as SVG |
 | Order | Bring to front, Send to back |
 | Make | Group, Flatten, Use as mask |
@@ -103,6 +105,7 @@ Rules the menu keeps:
 - Group takes any selection; Flatten needs two or more or a boolean.
 - A layer inside a frame goes back no further than just above its frame.
 - Paste puts a copy in place, Paste here puts its centre at the pointer; each lands in the frame under it or on the page. The copy is one undo step.
+- With the standard paste key, text copied elsewhere makes a text layer, and a picture or a video copied elsewhere lands at the canvas centre, as a dropped file does. Never while a field has the focus.
 - Copy properties keeps the look only: colour, opacity, blend and every key that starts with `fill` or `stroke`. Paste properties writes those and clears the look keys the source lacks. One set is held per session.
 - Copy as SVG appears for a shape or path without an image fill and puts the layer alone, at the origin, as SVG text on the system clipboard.
 
@@ -117,7 +120,8 @@ The one menu host is `LayerMenuHost` in `src/editor/shell/layers/LayerMenu.jsx`.
 | `src/editor/compose/CanvasArea.jsx` | The pointer router, marquee, nudge, delete, the key handler |
 | `node_modules/@kolkrabbi/kol-component/src/utilities/SelectionOverlay.jsx` | The selection box and handles |
 | `src/editor/compose/tree.js` | Which layer a press picks, in and out of groups, a step or a point in a group's own space, the group's size |
-| `src/editor/compose/InGroup.jsx`, `Gaps.jsx` | The selection drawn over a group's layer; the distances `Option` shows |
+| `src/editor/compose/InGroup.jsx` | The selection drawn over a group's layer |
+| KOL's `SelectionOverlay` | The box and its handles; `distance`, the lengths `Option` shows; `area`, the box of a drag to select; `snap`, the snap lines |
 | `src/editor/compose/snap.js` | Snap targets and the 6 px threshold |
 | `src/editor/compose/clipboard.js` | The in-app clipboard |
 | `src/editor/shell/layers/LayerMenu.jsx` | `useRows` (every row), `LayerMenuHost`, Copy and Paste properties, Copy as SVG |

@@ -1,0 +1,97 @@
+{
+ "wrongSet": [],
+ "retired": [],
+ "props": [],
+ "icons": [],
+ "colours": [],
+ "handOpacity": [],
+ "boxes": [],
+ "missing": [],
+ "gap": [
+  "IconLoader 1217,17,14,14",
+  "Button 1216,92,56.7,24",
+  "Button 1276.7,92,79.5,24"
+ ],
+ "whole": [
+  "LayerRow in LayerRow (fxr copy) at 57,154"
+ ],
+ "parts": 111,
+ "sets": {
+  "Icon": {
+   "n": 31,
+   "fxrCopy": false
+  },
+  "Rail": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "RailHeader": {
+   "n": 2,
+   "fxrCopy": false
+  },
+  "LabeledControlSection": {
+   "n": 7,
+   "fxrCopy": false
+  },
+  "Button": {
+   "n": 13,
+   "fxrCopy": false
+  },
+  "LayerRow": {
+   "n": 2,
+   "fxrCopy": true
+  },
+  "TreeRow": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "CanvasEditor": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "ToolSplit": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "ButtonSplit": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Input": {
+   "n": 8,
+   "fxrCopy": false
+  },
+  "AccountMenu": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "Avatar": {
+   "n": 1,
+   "fxrCopy": false
+  },
+  "TabsRow": {
+   "n": 4,
+   "fxrCopy": false
+  },
+  "MenuDropdown": {
+   "n": 5,
+   "fxrCopy": false
+  },
+  "LabeledControl": {
+   "n": 12,
+   "fxrCopy": false
+  },
+  "InputGroup": {
+   "n": 3,
+   "fxrCopy": false
+  },
+  "ControlGroup": {
+   "n": 6,
+   "fxrCopy": false
+  },
+  "ControlSlider": {
+   "n": 6,
+   "fxrCopy": false
+  }
+ }
+}

@@ -80,7 +80,7 @@ The frame's title in the right rail opens a menu: Section and Group greyed, Fram
 
 ### The frame's right rail
 
-Header: the word Frame, no actions. Then Position (the aligns work against the page's other frames and are off when the frame is alone), Layout (W, H, Constrain proportions, a sizing row when auto layout applies, Clip content, on unless turned off), Auto layout, Appearance (hide, blend, opacity, corner radius, corners), Fill (the frame's own colour with fill rows above it; the picker offers Solid, Gradient and Image), Stroke (rows, position, weight, sides), Effects, Export.
+Header: the word Frame, no actions. Then Position (the aligns work against the page's other frames and are off when the frame is alone), Layout (W, H, Constrain proportions, a sizing row when auto layout applies, Clip content, on unless turned off), Auto layout, Appearance (hide, blend, opacity, corner radius, corners), Fill (the frame's own colour with fill rows above it; the picker offers the kinds a rectangle's does), Stroke (rows, position, weight, sides), Effects, Export.
 
 ## File models
 

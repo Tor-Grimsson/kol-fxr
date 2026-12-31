@@ -2,7 +2,7 @@
 title: Settings and theme
 type: reference
 status: active
-updated: 2026-12-15
+updated: 2026-12-31
 verified: 2026-11-29
 description: The Settings window's tabs and rows, the app settings store (kol-editor-settings, every field and default), and the theme keys (kol-theme for light and dark, kolbox-theme-variant for the four themes).
 tags:
@@ -120,7 +120,7 @@ Stored as:
 | Default aspect | `defaultAspect` |
 | Loop theme | `defaultTheme` |
 | Clip to frame | `clipToFrame` |
-| Modulation dots | `kol-editor-show-dots`, the M key's |
+| Modulation dots | `kol-editor-show-dots`, the Shift+M key's |
 | Grab | `grab` |
 | Interactions | `interactions` |
 | Zoom lock | `zoomLock` |

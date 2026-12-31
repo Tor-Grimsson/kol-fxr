@@ -16,6 +16,8 @@
 
 import { OPACITY } from './palette.js'
 import { roleUse } from './roles.js'
+import { rampReal } from './common.js'
+import { KEYS } from '../lib/paints.js'
 
 // Parse a CSS colour string → [r, g, b, a] (0–255, 0–1) or null if unparseable.
 const NAMED = { white: [255, 255, 255], black: [0, 0, 0] }
@@ -48,14 +50,19 @@ const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b
 // Build a colour mapper from a palette of hex stops. Classifies each authored
 // colour by temperature + luminance and returns the matching palette stop,
 // preserving the original alpha. Stops are parsed once.
-export function makeMapper(palette) {
+// `keyed` (a painted layer, lib/paints.js): a colour is placed by the layer's own colours as ever, and handed out as its
+// role's key; a key the piece already holds passes.
+export function makeMapper(palette, keyed = false) {
   const stop = (hex) => parseColor(hex) || [255, 255, 255, 1]
   const bg = stop(palette.bg)
   const fg = stop(palette.fg)
   const accent = stop(palette.accent)
   const dim = stop(palette.dim)
   const warm = stop(palette.warm)
-  const out = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${Math.min(1, a)})`
+  const keyOf = keyed ? new Map([[bg, 'bg'], [fg, 'fg'], [accent, 'accent'], [dim, 'dim'], [warm, 'warm']].map(([c, r]) => [c, parseColor(KEYS[r])])) : null
+  const isKey = keyed ? new Set([...keyOf.values()].map((c) => c.slice(0, 3).join())) : null
+  const out = (c, a) => ink(keyed ? keyOf.get(c) : c, a)
+  const ink = ([r, g, b], a) => `rgba(${r}, ${g}, ${b}, ${Math.min(1, a)})`
   // The background fill (clear) and fade-trails must always read as bg, never get
   // luminance-bucketed into dim — otherwise the whole canvas clears to the wrong
   // colour and floods the frame. Match the palette bg directly (clear() passes it
@@ -70,7 +77,12 @@ export function makeMapper(palette) {
   return (value) => {
     const c = parseColor(value)
     if (!c) return value // gradient / pattern / unparseable → leave it
-    const [r, g, b, a] = c
+    let [r, g, b, a] = c
+    if (keyed) {
+      const id = `${r},${g},${b}`, real = rampReal.get(id)
+      if (isKey.has(id)) return value
+      if (real) [r, g, b] = real
+    }
     if (nearBg(r, g, b)) return out(bg, a) // the bg fill / clear → bg, whatever its luminance
     if (hiddenStops.some((h) => Math.abs(r - h[0]) <= 6 && Math.abs(g - h[1]) <= 6 && Math.abs(b - h[2]) <= 6)) return out(bg, a) // a hidden layer (plan 49 4.3)
     if (isStop(r, g, b)) return value // explicit palette role (pc()) → leave it exactly — pc() already reported it

@@ -2,7 +2,7 @@
 title: The phone kit
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-11-29
 description: The 32 parts of the mobile kit, one line each, and the sizes a finger gets.
 tags:
@@ -80,9 +80,9 @@ Count read: 32 rows. `MobileCanvasContent` is fxr's own; the rest are KOL's.
 | File | Holds |
 |---|---|
 | `src/editor/mobile/MobileCanvasContent.jsx` | The view-only page, fxr's own; every other part is kol-component's or kol-shell's (fxr-48), fxr's copies in `_local/retired/102-fxr-48-to-kol/` |
-| `src/editor/kolbox.css` | The 44 stretch |
+| `src/editor/kolbox.css` | The strip the phone's bar keeps: every screen but Home, Labs, Morph and the Randomiser ends 104 above the foot |
 
 ### Details moved from above
 
 - `src/editor/mobile/` holds `MobileCanvasContent.jsx` and the `screens/` folder.
-- The 44 stretch is `--kol-ctl-44` in `src/editor/kolbox.css:399`.
+- The 44 touch size, 16 type in every field, windows in one column and the small windows at the foot are KOL's (kol-theme 0.319.0, kol-component 0.485.0). fxr's rules for them are in `_local/retired/212-plan-124-overrides/`.

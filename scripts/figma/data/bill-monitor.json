@@ -1,0 +1,1786 @@
+{
+ "screen": "monitor",
+ "errs": [],
+ "url": "http://localhost:5316/node_modules/.pnpm/@kolkrabbi+kol-component@0.476.0_@kolkrabbi+kol-icons@0.88.0_react-dom@19.2.8_react@19._c13912a5275d7428c3b4bf1097cc796a/node_modules/@kolkrabbi/kol-component/src/index.js?v=085b5858",
+ "parts": [
+  {
+   "name": "HomeRail",
+   "props": {
+    "dropType": "application/x-kolbox-files",
+    "query": ""
+   },
+   "box": [
+    0,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 0,
+   "depth": 0
+  },
+  {
+   "name": "Rail",
+   "props": {
+    "mode": "docked",
+    "side": "left",
+    "aria-label": "Home",
+    "className": "kol-home-rail",
+    "header": "<node>",
+    "footer": "<node>"
+   },
+   "box": [
+    0,
+    0,
+    240,
+    900
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 0,
+   "i": 1,
+   "depth": 1
+  },
+  {
+   "name": "Menu",
+   "props": {
+    "aria-label": "Home",
+    "rootClassName": "flex min-w-0 flex-1",
+    "minWidth": 224,
+    "offset": 4,
+    "head": "<node>"
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 2,
+   "depth": 2
+  },
+  {
+   "name": "MenuTrigger",
+   "props": {
+    "open": false,
+    "size": "md",
+    "chevron": true,
+    "leading": "<node>",
+    "aria-expanded": "false",
+    "aria-haspopup": "menu",
+    "id": "_r_8_",
+    "data-home-menu": true,
+    "className": "kol-home-rail-trigger w-full min-w-0 !justify-start mobile:pl-2!"
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 2,
+   "i": 3,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "aria-expanded": "false",
+    "iconRight": "chevron-down",
+    "aria-haspopup": "menu",
+    "id": "_r_8_",
+    "data-home-menu": true,
+    "className": "kol-btn-tab kol-menu-trigger kol-menu-trigger--quiet kol-menu-trigger--lead kol-menu-trigger--chevron kol-home-rail-trigger w-full min-w-0 !justify-start mobile:pl-2!"
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 3,
+   "i": 4,
+   "depth": 4
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn--tail kol-btn-tab kol-menu-trigger kol-menu-trigger--quiet kol-menu-trigger--lead kol-menu-trigger--chevron kol-home-rail-trigger w-full min-w-0 !justify-start mobile:pl-2!",
+    "type": "button",
+    "disabled": false,
+    "aria-expanded": "false",
+    "aria-haspopup": "menu",
+    "id": "_r_8_",
+    "data-home-menu": true
+   },
+   "box": [
+    8,
+    8,
+    184,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 4,
+   "i": 5,
+   "depth": 5
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "size": "24",
+    "ring": true,
+    "initial": "<node>"
+   },
+   "box": [
+    12,
+    12,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 5,
+   "i": 6,
+   "depth": 6
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-btn-chevron, 12px)",
+    "className": "kol-btn-svg kol-btn-chevron"
+   },
+   "box": [
+    87.9,
+    18,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 5,
+   "i": 7,
+   "depth": 6
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "iconOnly": "mode-toggle-01",
+    "iconSize": 16,
+    "aria-label": "Switch to light",
+    "data-home-inbox": true,
+    "className": "shrink-0"
+   },
+   "box": [
+    200,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 8,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Switch to light"
+   },
+   "box": [
+    200,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 8,
+   "i": 9,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-icon shrink-0",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "Switch to light",
+    "data-home-inbox": true
+   },
+   "box": [
+    200,
+    8,
+    32,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 9,
+   "i": 10,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "mode-toggle-01",
+    "size": 16,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    208,
+    16,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 10,
+   "i": 11,
+   "depth": 5
+  },
+  {
+   "name": "Input",
+   "props": {
+    "type": "search",
+    "size": "md",
+    "placeholder": "Search",
+    "aria-label": "Search",
+    "value": "",
+    "className": "mb-1.5"
+   },
+   "box": [
+    8,
+    48,
+    224,
+    32
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 12,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "search",
+    "size": "var(--kol-input-icon, 16px)"
+   },
+   "box": [
+    20,
+    56,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 12,
+   "i": 13,
+   "depth": 3
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "clock",
+    "label": "Recents",
+    "selected": true,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    90,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 14,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": false,
+    "aria-current": "page",
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased is-selected"
+   },
+   "box": [
+    8,
+    90,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 14,
+   "i": 15,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "clock",
+    "size": 18
+   },
+   "box": [
+    15,
+    95,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 15,
+   "i": 16,
+   "depth": 4
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "file",
+    "label": "Drafts",
+    "selected": false,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    122,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 17,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": true,
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased"
+   },
+   "box": [
+    8,
+    122,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 17,
+   "i": 18,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "file",
+    "size": 18
+   },
+   "box": [
+    15,
+    127,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 18,
+   "i": 19,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "xs",
+    "iconOnly": "plus",
+    "iconSize": 12,
+    "aria-label": "New file",
+    "data-row-action": "drafts",
+    "className": "absolute top-0.5 right-1 invisible group-hover:visible group-focus-within:visible"
+   },
+   "box": [
+    204,
+    124,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 20,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "New file"
+   },
+   "box": [
+    204,
+    124,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 20,
+   "i": 21,
+   "depth": 3
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon absolute top-0.5 right-1 invisible group-hover:visible group-focus-within:visible",
+    "type": "button",
+    "disabled": false,
+    "aria-label": "New file",
+    "data-row-action": "drafts"
+   },
+   "box": [
+    204,
+    124,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 21,
+   "i": 22,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "plus",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    210,
+    130,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 22,
+   "i": 23,
+   "depth": 5
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "grid-2x2",
+    "label": "All folders",
+    "selected": false,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    154,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 24,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": true,
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased"
+   },
+   "box": [
+    8,
+    154,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 24,
+   "i": 25,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "grid-2x2",
+    "size": 18
+   },
+   "box": [
+    15,
+    159,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 25,
+   "i": 26,
+   "depth": 4
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "book-open",
+    "label": "Docs",
+    "selected": false,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    186,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 27,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": true,
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased"
+   },
+   "box": [
+    8,
+    186,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 27,
+   "i": 28,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "book-open",
+    "size": 18
+   },
+   "box": [
+    15,
+    191,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 28,
+   "i": 29,
+   "depth": 4
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "trash",
+    "label": "Trash",
+    "selected": false,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    218,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 30,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": true,
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased"
+   },
+   "box": [
+    8,
+    218,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 30,
+   "i": 31,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "trash",
+    "size": 18
+   },
+   "box": [
+    15,
+    223,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 31,
+   "i": 32,
+   "depth": 4
+  },
+  {
+   "name": "NavRow",
+   "props": {
+    "size": "sm",
+    "icon": "settings-01",
+    "label": "Settings",
+    "selected": false,
+    "lit": false,
+    "className": ""
+   },
+   "box": [
+    8,
+    250,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 33,
+   "depth": 2
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "linkComponent": "a",
+    "disabled": false,
+    "hover": true,
+    "className": "kol-nav-row flex h-[var(--kol-rail-row-h)] gap-[11px] pl-[7px] ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0 items-center pr-2 text-left antialiased"
+   },
+   "box": [
+    8,
+    250,
+    224,
+    28
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 33,
+   "i": 34,
+   "depth": 3
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "settings-01",
+    "size": 18
+   },
+   "box": [
+    15,
+    255,
+    18,
+    18
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 34,
+   "i": 35,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-rail-chevron "
+   },
+   "box": [
+    2,
+    292,
+    12,
+    12
+   ],
+   "color": "color(srgb 0.477647 0.477647 0.477647)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 36,
+   "depth": 2
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Account"
+   },
+   "box": [
+    12,
+    864,
+    216,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 1,
+   "i": 37,
+   "depth": 2
+  },
+  {
+   "name": "AccountMenu",
+   "props": {
+    "compact": true,
+    "showName": true,
+    "initial": "<node>",
+    "name": "Not signed in",
+    "aria-expanded": false,
+    "data-account": true
+   },
+   "box": [
+    12,
+    864,
+    216,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 37,
+   "i": 38,
+   "depth": 3
+  },
+  {
+   "name": "Avatar",
+   "props": {
+    "initial": "<node>",
+    "size": "xs"
+   },
+   "box": [
+    12,
+    864,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 38,
+   "i": 39,
+   "depth": 4
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "user",
+    "size": 14
+   },
+   "box": [
+    17,
+    869,
+    14,
+    14
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 39,
+   "i": 40,
+   "depth": 5
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    41,
+    870,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 38,
+   "i": 41,
+   "depth": 4
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "xs",
+    "iconOnly": "chevron-left",
+    "iconSize": 12,
+    "aria-label": "Back",
+    "disabled": true
+   },
+   "box": [
+    260,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": null,
+   "i": 42,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Back"
+   },
+   "box": [
+    260,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 42,
+   "i": 43,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": true,
+    "aria-label": "Back"
+   },
+   "box": [
+    260,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 43,
+   "i": 44,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-left",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    266,
+    18.5,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 44,
+   "i": 45,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "xs",
+    "iconOnly": "chevron-right",
+    "iconSize": 12,
+    "aria-label": "Forward",
+    "disabled": true
+   },
+   "box": [
+    284,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": null,
+   "i": 46,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Forward"
+   },
+   "box": [
+    284,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 46,
+   "i": 47,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-xs kol-btn-icon",
+    "type": "button",
+    "disabled": true,
+    "aria-label": "Forward"
+   },
+   "box": [
+    284,
+    12.5,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 47,
+   "i": 48,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-right",
+    "size": 12,
+    "className": "kol-btn-svg"
+   },
+   "box": [
+    290,
+    18.5,
+    12,
+    12
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 0.4,
+   "parent": 48,
+   "i": 49,
+   "depth": 3
+  },
+  {
+   "name": "Breadcrumb",
+   "props": {
+    "size": "lg",
+    "className": "flex-1"
+   },
+   "box": [
+    316,
+    13.5,
+    352.9,
+    22
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": null,
+   "i": 50,
+   "depth": 0
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "data-create-pill": "editor"
+   },
+   "box": [
+    684.9,
+    8.5,
+    92.6,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": null,
+   "i": 51,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "data-create-pill": "editor"
+   },
+   "box": [
+    684.9,
+    8.5,
+    92.6,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 51,
+   "i": 52,
+   "depth": 1
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "size": "3xs",
+    "color": "blue",
+    "name": "pen-nib"
+   },
+   "box": [
+    700.9,
+    16.5,
+    16,
+    16
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 52,
+   "i": 53,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "pen-nib",
+    "size": 12
+   },
+   "box": [
+    702.9,
+    18.5,
+    12,
+    12
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 53,
+   "i": 54,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "data-create-pill": "labs"
+   },
+   "box": [
+    785.6,
+    8.5,
+    81.3,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": null,
+   "i": 55,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "data-create-pill": "labs"
+   },
+   "box": [
+    785.6,
+    8.5,
+    81.3,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 55,
+   "i": 56,
+   "depth": 1
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "size": "3xs",
+    "color": "purple",
+    "name": "keyframe"
+   },
+   "box": [
+    801.6,
+    16.5,
+    16,
+    16
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 56,
+   "i": 57,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "keyframe",
+    "size": 12
+   },
+   "box": [
+    803.6,
+    18.5,
+    12,
+    12
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 57,
+   "i": 58,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "data-create-pill": "write"
+   },
+   "box": [
+    874.9,
+    8.5,
+    110.3,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": null,
+   "i": 59,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "data-create-pill": "write"
+   },
+   "box": [
+    874.9,
+    8.5,
+    110.3,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 59,
+   "i": 60,
+   "depth": 1
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "size": "3xs",
+    "color": "neutral",
+    "name": "file-text"
+   },
+   "box": [
+    890.9,
+    16.5,
+    16,
+    16
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 60,
+   "i": 61,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "file-text",
+    "size": 12
+   },
+   "box": [
+    892.9,
+    18.5,
+    12,
+    12
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 61,
+   "i": 62,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "data-create-pill": "deck"
+   },
+   "box": [
+    993.1,
+    8.5,
+    83,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": null,
+   "i": 63,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "data-create-pill": "deck"
+   },
+   "box": [
+    993.1,
+    8.5,
+    83,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 63,
+   "i": 64,
+   "depth": 1
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "size": "3xs",
+    "color": "red",
+    "name": "presentation"
+   },
+   "box": [
+    1009.1,
+    16.5,
+    16,
+    16
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 64,
+   "i": 65,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "presentation",
+    "size": 12
+   },
+   "box": [
+    1011.1,
+    18.5,
+    12,
+    12
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 65,
+   "i": 66,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "data-create-pill": "type"
+   },
+   "box": [
+    1084.1,
+    8.5,
+    82.1,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": null,
+   "i": 67,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "data-create-pill": "type"
+   },
+   "box": [
+    1084.1,
+    8.5,
+    82.1,
+    32
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 67,
+   "i": 68,
+   "depth": 1
+  },
+  {
+   "name": "IconFrame",
+   "props": {
+    "size": "3xs",
+    "color": "yellow",
+    "name": "type"
+   },
+   "box": [
+    1100.1,
+    16.5,
+    16,
+    16
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 68,
+   "i": 69,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "type",
+    "size": 12
+   },
+   "box": [
+    1102.1,
+    18.5,
+    12,
+    12
+   ],
+   "color": "oklch(0.247757 0 0)",
+   "opacity": 1,
+   "parent": 69,
+   "i": 70,
+   "depth": 3
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "aria-haspopup": "menu",
+    "aria-expanded": false,
+    "data-create-pill": "more"
+   },
+   "box": [
+    1174.3,
+    8.5,
+    79.3,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 71,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": false,
+    "aria-haspopup": "menu",
+    "aria-expanded": false,
+    "data-create-pill": "more"
+   },
+   "box": [
+    1174.3,
+    8.5,
+    79.3,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 71,
+   "i": 72,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 "
+   },
+   "box": [
+    1225.6,
+    18.5,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 72,
+   "i": 73,
+   "depth": 2
+  },
+  {
+   "name": "Button",
+   "props": {
+    "size": "md",
+    "radius": "full",
+    "disabled": true,
+    "children": "Download for Monitor"
+   },
+   "box": [
+    1261.6,
+    8.5,
+    146.4,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 0.4,
+   "parent": null,
+   "i": 74,
+   "depth": 0
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "className": "kol-btn kol-btn-md kol-btn-radius-full",
+    "type": "button",
+    "disabled": true,
+    "children": "Download for Monitor"
+   },
+   "box": [
+    1261.6,
+    8.5,
+    146.4,
+    32
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 0.4,
+   "parent": 74,
+   "i": 75,
+   "depth": 1
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "variant": "primary",
+    "size": "xs",
+    "ariaLabel": "Type",
+    "value": "monitor",
+    "data-browse-filter": "type"
+   },
+   "box": [
+    1172.8,
+    69,
+    68.7,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 76,
+   "depth": 0
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1225.4,
+    75,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 76,
+   "i": 77,
+   "depth": 1
+  },
+  {
+   "name": "MenuDropdown",
+   "props": {
+    "fused": false,
+    "variant": "primary",
+    "size": "xs",
+    "ariaLabel": "Sort",
+    "value": "modified"
+   },
+   "box": [
+    1249.4,
+    69,
+    99.6,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 78,
+   "depth": 0
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "chevron-down",
+    "size": "var(--kol-chevron, 12px)",
+    "className": "kol-chevron shrink-0 kol-dd-field-caret kol-dd-caret--kolbox pointer-events-none"
+   },
+   "box": [
+    1333,
+    75,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 78,
+   "i": 79,
+   "depth": 1
+  },
+  {
+   "name": "ToggleGroup",
+   "props": {
+    "variant": "icons",
+    "ariaLabel": "View",
+    "value": "list"
+   },
+   "box": [
+    1357,
+    69,
+    49,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": null,
+   "i": 80,
+   "depth": 0
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "Grid view"
+   },
+   "box": [
+    1357,
+    69,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 80,
+   "i": 81,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": false,
+    "aria-label": "Grid view",
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1357,
+    69,
+    24,
+    24
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 81,
+   "i": 82,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "grid",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1361,
+    73,
+    16,
+    16
+   ],
+   "color": "rgb(178, 178, 178)",
+   "opacity": 1,
+   "parent": 82,
+   "i": 83,
+   "depth": 3
+  },
+  {
+   "name": "Tooltip",
+   "props": {
+    "asChild": true,
+    "label": "List view"
+   },
+   "box": [
+    1382,
+    69,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 80,
+   "i": 84,
+   "depth": 1
+  },
+  {
+   "name": "ButtonBase",
+   "props": {
+    "hover": false,
+    "aria-pressed": true,
+    "aria-label": "List view",
+    "className": "kol-toggle-group-cell is-icon grow"
+   },
+   "box": [
+    1382,
+    69,
+    24,
+    24
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 84,
+   "i": 85,
+   "depth": 2
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "list-bullet",
+    "size": "var(--kol-glyph-solo-xs)"
+   },
+   "box": [
+    1386,
+    73,
+    16,
+    16
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 85,
+   "i": 86,
+   "depth": 3
+  },
+  {
+   "name": "Table (fxr copy)",
+   "props": {
+    "sort": "modified"
+   },
+   "box": [
+    240,
+    93,
+    1200,
+    807
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": null,
+   "i": 87,
+   "depth": 0
+  },
+  {
+   "name": "FileTable",
+   "props": {
+    "sort": "modified"
+   },
+   "box": [
+    240,
+    93,
+    1200,
+    807
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 87,
+   "i": 88,
+   "depth": 1
+  },
+  {
+   "name": "IconLoader",
+   "props": {
+    "name": "arrow-down",
+    "size": 12,
+    "className": "kol-icon-hairline shrink-0 "
+   },
+   "box": [
+    936.6,
+    126.5,
+    12,
+    12
+   ],
+   "color": "rgb(255, 255, 255)",
+   "opacity": 1,
+   "parent": 88,
+   "i": 89,
+   "depth": 2
+  }
+ ],
+ "icons": []
+}

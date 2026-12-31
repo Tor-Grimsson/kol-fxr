@@ -18,19 +18,23 @@ import { PATTERN_LOOPS, PATTERN_PRESETS } from './pattern/presets.js'
 import { PATTERNLOOP_PRESETS } from './patternloop/presets.js'
 /* Penrose = the labs generative-typography prototypes; round2 preset files
  * plug into penrose/presets.js (not here) — this import stays the only one. */
-import { PENROSE_LOOPS, PENROSE_PRESETS } from './penrose/presets.js'
+import { PENROSE_LOOPS, PENROSE_PRESETS, PENROSE_RETIRED } from './penrose/presets.js'
+import { MASK_PARAMS } from './penrose/host.js'
+import { cutParams } from './lib/shapes.js'
+import { paintKey } from './lib/paints.js'
 import gameOfLife from './life/gameOfLife.js'
 import { SCANLINE_LOOPS, SCANLINE_PRESETS } from './scanline/presets.js'
+import { SHADER_LOOPS, SHADER_PRESETS } from './shader/presets.js'
 import { OPTIC_LOOPS, OPTIC_PRESETS } from './optic/presets.js'
 import { ABSTRACT_LOOPS, ABSTRACT_PRESETS } from './abstract/presets.js'
 import { MATH_LOOPS, MATH_PRESETS } from './math/presets.js'
 import { MODULATOR_LOOPS, MODULATOR_PRESETS } from './modulator/presets.js'
 import { DISTRESS_LOOPS, DISTRESS_PRESETS } from './distress/presets.js'
-import { PARATYPE_LOOPS, PARATYPE_PRESETS } from './paratype/presets.js'
+import { PARATYPE_LOOPS, PARATYPE_PRESETS, PARATYPE_RETIRED } from './paratype/presets.js'
 import { FLOW_LOOPS, FLOW_PRESETS } from './flow/presets.js'
 /* GL catalog is DATA ONLY (groups/defs/presets/schemas) — the three.js
  * engines behind it load lazily via gl/host.js when a layer renders. */
-import { GL_GROUPS, GL_LOOPS, GL_PRESETS_BY_GROUP, MESH_PRESETS } from './gl/catalog.js'
+import { GL_GROUPS, GL_LOOPS, GL_PRESETS_BY_GROUP, GL_RETIRED_BY_GROUP, MESH_PRESETS, PHYSARUM_PRESETS, PHYSARUM_RETIRED } from './gl/catalog.js'
 /* the generator engine's Line Swell family as still loops (W29.2) */
 import { LINE_SWELL_LOOPS, LINE_SWELL_LOOP_PRESETS } from '../generate/lineSwell/labs.js'
 import { INTERFACE_LOOPS, INTERFACE_PRESETS } from './interface/presets.js'
@@ -41,6 +45,7 @@ export const GROUPS = [
   { id: 'patternloop', label: 'Pattern Loops' },
   { id: 'penrose', label: 'Penrose' },
   { id: 'field', label: 'Field' },
+  { id: 'shader', label: 'Shader' },
   { id: 'scanline', label: 'Scanline' },
   { id: 'optic', label: 'Optic' },
   { id: 'abstract', label: 'Abstract' },
@@ -57,17 +62,33 @@ export const GROUPS = [
 export const groupById = (id) => GROUPS.find((g) => g.id === id) || GROUPS[0]
 
 const LOOPS = [
-  ...SHAPE_LOOPS, ...FIELD_LOOPS, ...PATTERN_LOOPS, ...PENROSE_LOOPS,
+  ...SHAPE_LOOPS, ...FIELD_LOOPS, ...SHADER_LOOPS, ...PATTERN_LOOPS, ...PENROSE_LOOPS,
   ...SCANLINE_LOOPS, ...OPTIC_LOOPS, ...ABSTRACT_LOOPS,
   ...MATH_LOOPS, ...PARATYPE_LOOPS, ...MODULATOR_LOOPS, ...DISTRESS_LOOPS, ...FLOW_LOOPS, ...GL_LOOPS, gameOfLife, ...LINE_SWELL_LOOPS, ...INTERFACE_LOOPS,
 ]
 /* THE TIME-SHAPE FOLD (plan 18 § 4): every def whose clock is `u` — 2d draws and the GL engines
  * alike — carries the three time params (editor/lib/viewport.js `TIME_PARAMS`), so the Animation tab shows
- * them and the Motion Form scope rolls them. Not the Penrose sims. Idempotent under HMR. */
+ * them and the Motion Form scope rolls them. Not the Penrose sims, nor the Shader family, whose settings are the
+ * rows of the user's pictures and no more (shader/shaderPass.js). Idempotent under HMR. */
 for (const def of LOOPS) {
-  if (def?.group === 'penrose' || def?.still || !def?.params || def.params.some((p) => p.key === 'vpTime')) continue
+  if (def?.group === 'penrose' || def?.group === 'shader' || def?.still || !def?.params || def.params.some((p) => p.key === 'vpTime')) continue
   def.params = [...def.params, ...TIME_PARAMS]
   if (def.defaults) Object.assign(def.defaults, TIME_DEFAULTS)
+}
+/* ANY ENGINE TAKES A SHAPE (plan 120 1.2, his: "I would make engines be engines and shapes be shapes, and join them as opt
+ * in globally"). Every loop that draws a picture of its own carries a Shape section, None until picked. The Penrose sims
+ * and Physarum grow inside theirs; the pattern's tile and a field read from a shape are drawn from theirs (`shapeOwn`);
+ * every other loop is cut by it (`shapeCut`), once, where a loop's frame is drawn (editor/lib/viewport.js for a 2D loop,
+ * the engine layer for a GL one). Left out by name: the Interface board, Line Swell and Para Type, their own layouts,
+ * and the Shader family, whose list is its own. */
+const NO_SHAPE = new Set(['interface', 'paratype', 'lineswell', 'shader'])
+const CUT_PARAMS = cutParams(MASK_PARAMS.find((p) => p.key === 'font').options)
+for (const def of LOOPS) {
+  if (!def?.params || NO_SHAPE.has(def.group) || def.shapeCut) continue
+  if (def.params.some((p) => p.rail === 'Shape')) { def.shapeOwn = def.params.find((p) => p.picker === 'shape')?.default !== 'none'; continue }
+  def.params = [...CUT_PARAMS, ...def.params]
+  def.shapeCut = true
+  if (def.defaults) Object.assign(def.defaults, Object.fromEntries(CUT_PARAMS.map((p) => [p.key, p.default])))
 }
 /* THE CAMERA REACHES EVERY 2D GENERATOR (plan 26 § 11): contract.js folds Spin · Zoom · Pulse ·
  * Wobble onto shape + pattern-rules only, so field, the 55 Penrose sims, distress, paratype and the
@@ -89,12 +110,18 @@ const PENROSE_TO_MATH = {
   'pen-r2-topo-02-hopf': 'Topology', 'pen-r2-topo-03-clifford': 'Topology',
   'pen-r2-hyp-05-apollonian': 'Geometry', 'pen-r2-geom-02-alpha': 'Geometry', 'pen-r2-net-01-ba': 'Geometry',
   'pen-r2-spec-04-maurer-rose': 'Parametric',
+  'pen-r2-attr-01-rossler': 'Attractors', 'pen-r2-attr-03-standard-map': 'Attractors', 'pen-r2-attr-05-sprott-linz': 'Attractors',
+  'pen-r2-topo-01-torusknot': 'Topology', 'pen-r2-topo-04-toruslink': 'Topology', 'pen-r2-topo-05-dehntwist': 'Topology',
+  'pen-r2-hyp-01-pqr-tiling': 'Geometry', 'pen-r2-hyp-02-schottky': 'Geometry', 'pen-r2-hyp-04-ford': 'Geometry', 'pen-r2-geom-01-power': 'Geometry',
+  'pen-r2-spec-02-lissajous-knot': 'Parametric', 'pen-r2-spec-05-detuned-lissajous': 'Parametric',
 }
 const PENROSE_STAYS_SIMS = PENROSE_PRESETS.filter((p) => !PENROSE_TO_MATH[p.id])
 /* GAME OF LIFE (plan 49 10.3) — first in Reaction & Life, beside Lenia and SmoothLife */
 const LIFE_PRESET = { id: 'life-game', label: 'Game of Life', loop: 'life-game', sub: 'Reaction & Life', params: {} }
 const ri = PENROSE_STAYS_SIMS.findIndex((p) => p.sub === 'Reaction & Life')
 const PENROSE_STAYS = ri < 0 ? [...PENROSE_STAYS_SIMS, LIFE_PRESET] : [...PENROSE_STAYS_SIMS.slice(0, ri), LIFE_PRESET, ...PENROSE_STAYS_SIMS.slice(ri)]
+/* Physarum closes Reaction & Life: a GL engine, grown as the sims are (plan 119 2.2) */
+PENROSE_STAYS.splice(PENROSE_STAYS.findLastIndex((p) => p.sub === 'Reaction & Life') + 1, 0, ...PHYSARUM_PRESETS)
 const PENROSE_MATH = PENROSE_PRESETS.filter((p) => PENROSE_TO_MATH[p.id]).map((p) => ({ ...p, sub: PENROSE_TO_MATH[p.id] }))
 /* 3D GENERATORS SAY SO (plan 49 3.3, user 2026-10-31: "you could have applied a 3d pan toggle for the mouse" · "expose 3d
  * zoom"): a def with a 3D camera is marked `is3D` — the rail adds Orbit (Settings' Grab, C) — and its camera distance (or,
@@ -139,6 +166,7 @@ const PRESETS_BY_GROUP = {
   patternloop: PATTERNLOOP_PRESETS,
   penrose: PENROSE_STAYS,
   field: FIELD_PRESETS,
+  shader: SHADER_PRESETS,
   scanline: SCANLINE_PRESETS,
   /* optic = labs' EFFECTS > Pattern generator pages; the mesh-gradient GL
    * family is its fourth page (Moiré · Mesh Gradient · Reaction · Halftone). */
@@ -157,11 +185,24 @@ const PRESETS_BY_GROUP = {
 }
 export const PRESETS = [
   ...SHAPE_PRESETS, ...PATTERN_PRESETS, ...PATTERNLOOP_PRESETS, ...PENROSE_STAYS,
-  ...FIELD_PRESETS,
+  ...FIELD_PRESETS, ...SHADER_PRESETS,
   ...SCANLINE_PRESETS, ...OPTIC_PRESETS, ...MESH_PRESETS, ...ABSTRACT_PRESETS,
   ...MATH_PRESETS, ...PENROSE_MATH, ...PARATYPE_PRESETS, ...MODULATOR_PRESETS, ...DISTRESS_PRESETS, ...FLOW_PRESETS,
   ...Object.values(GL_PRESETS_BY_GROUP).flat(), ...LINE_SWELL_LOOP_PRESETS, ...INTERFACE_PRESETS,
 ]
+
+/* RETIRED PRESETS (plan 120 6.3): a preset marked `retired` is in no list above, so no picker, menu, search or shuffle
+ * shows it; presetById and groupOfPreset still find it, so a saved file or an address that names one opens. Its group is
+ * the one it was listed in. This is the one place that reads the mark: a family retires a preset by handing it over here. */
+const RETIRED_BY_GROUP = {
+  /* plan 120 1.4: presets that were another letter, shape or seed of one that stays */
+  ...GL_RETIRED_BY_GROUP,
+  paratype: PARATYPE_RETIRED,
+  penrose: [...PENROSE_RETIRED.filter((p) => !PENROSE_TO_MATH[p.id]), ...PHYSARUM_RETIRED],
+  math: PENROSE_RETIRED.filter((p) => PENROSE_TO_MATH[p.id]).map((p) => ({ ...p, sub: PENROSE_TO_MATH[p.id] })),
+}
+const RETIRED = Object.values(RETIRED_BY_GROUP).flat()
+const EVERY_PRESET = [...PRESETS, ...RETIRED]
 
 export const loopById = (id) => LOOPS.find((l) => l.id === id) || LOOPS[0]
 
@@ -171,7 +212,7 @@ const TOOL_LOOP_IDS = new Set(LOOPS.filter((l) => l.tool).map((l) => l.id))
 export const isToolPreset = (p) => TOOL_LOOP_IDS.has(p.loop)
 export const presetsInGroup = (group) => PRESETS_BY_GROUP[group] || []
 export const presetsInSub = (group, sub) => presetsInGroup(group).filter((p) => p.sub === sub)
-export const presetById = (id) => PRESETS.find((p) => p.id === id) || PRESETS[0]
+export const presetById = (id) => EVERY_PRESET.find((p) => p.id === id) || PRESETS[0]
 
 // The registry group owning a preset id — the reverse of PRESETS_BY_GROUP,
 // since presets carry no group field of their own. Null when the id is
@@ -181,6 +222,9 @@ export const presetById = (id) => PRESETS.find((p) => p.id === id) || PRESETS[0]
 export const groupOfPreset = (id) => {
   for (const group in PRESETS_BY_GROUP) {
     if (PRESETS_BY_GROUP[group].some((p) => p.id === id)) return group
+  }
+  for (const group in RETIRED_BY_GROUP) {
+    if (RETIRED_BY_GROUP[group].some((p) => p.id === id)) return group
   }
   return null
 }
@@ -195,7 +239,7 @@ const loopOffSchemaKeys = (loopId) => {
   let keys = offSchemaKeysByLoop.get(loopId)
   if (!keys) {
     const schema = new Set(Object.keys(loopDefaults(loopById(loopId))))
-    keys = [...new Set(PRESETS.filter((p) => p.loop === loopId)
+    keys = [...new Set(EVERY_PRESET.filter((p) => p.loop === loopId)
       .flatMap((p) => Object.keys(p.params || {})))].filter((k) => !schema.has(k))
     offSchemaKeysByLoop.set(loopId, keys)
   }
@@ -302,6 +346,23 @@ const ORBIT_PARAM = { key: 'orbit', label: 'Orbit', type: 'toggle', default: tru
 for (const def of LOOPS) {
   if (!def?.params || def.params.some((p) => p.key === 'orbit')) continue
   if (def.orbit || resolveCameraKeys(def)) def.params = [...def.params, ORBIT_PARAM]
+}
+
+/* EVERY COLOUR TAKES A GRADIENT (plan 121): beside each colour a piece has, a place for the Editor's paint, empty until one is
+ * picked. The Penrose sims and Physarum bring their own; the four 3D scenes lay theirs on the object (gl/paint3d.js);
+ * every other piece is painted at the one frame call (lib/paintedLoop.js), by `paintKeys`. */
+const PAINTED_ENGINES = new Set(['scene', 'forms', 'environment', 'ribbon'])
+for (const def of LOOPS) {
+  if (!def?.params || def.id.startsWith('penrose-') || (def.kind === 'engine' && !PAINTED_ENGINES.has(def.engine))) continue
+  const has = new Set(def.params.map((p) => p.key)), colours = def.params.filter((p) => p.type === 'color' && !has.has(paintKey(p.key))).slice(0, 5)
+  if (!colours.length) continue
+  if (def.kind !== 'engine') {
+    const ground = colours.find((p) => p.role === 'bg' || p.key === 'ground'), rest = colours.filter((p) => p !== ground).map((p) => p.key)
+    def.paintGround = ground?.key ?? null
+    def.paintKeys = ground ? [ground.key, ...rest] : rest.length > 4 ? rest : [null, ...rest]
+  }
+  def.params = [...def.params, ...colours.map((p) => ({ key: paintKey(p.key), type: 'hidden', default: null, noRandom: true, animatable: false, section: p.section, collapsed: p.collapsed, tab: p.tab }))]
+  if (def.defaults) Object.assign(def.defaults, Object.fromEntries(colours.map((p) => [paintKey(p.key), null])))
 }
 
 // Params for a draw call honoring `layer.bgOn` — returns `layer` untouched

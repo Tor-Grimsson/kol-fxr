@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { formCount, writePositions, writeVParam } from './formsShapes.js'
+import { paintPoints } from './paint3d.js'
 import { previewDpr } from '../../editor/lib/previewScale.js'
 import { now as clockNow, frame as clockFrame, cancelFrame } from '../../editor/params/clock.js'
 
@@ -189,6 +190,7 @@ export default class FormsEngine {
 
     writePositions(this.form, this.samples, ph, { amp: g.amp ?? 0.35, turns: g.turns, radius: g.radius, height: g.height }, this.posArr)
     this.geometry.attributes.position.needsUpdate = true
+    paintPoints(this, { fg: this.colFg, accent: this.colAccent, fgPaint: g.colorPaint, accentPaint: g.accentPaint, form: `${this.form}|${g.amp}|${g.turns}|${g.radius}|${g.height}` }) /* gradients on its two colours (plan 121 1.4) */
 
     this.controls.autoRotate = !this.recording && !!g.spin && !g.paused
     this.controls.autoRotateSpeed = 2 * (g.spinSpeed ?? 1)

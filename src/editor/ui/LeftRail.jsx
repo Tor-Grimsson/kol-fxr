@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ButtonBase, LeftRail as KolLeftRail, RailPill as KolRailPill } from '@kolkrabbi/kol-component'
+import { LeftRail as KolLeftRail, RailPill as KolRailPill } from '@kolkrabbi/kol-component'
 import Find, { openFind, useFind, useFindKey } from './Find.jsx'
 import { useLayerKeys, useTouchHold } from './listMoves.js'
 import { comboLabel, matchCombo, shortcutById } from '../state/keymap.js'
@@ -18,17 +18,15 @@ const SHORTCUTS = () => ({
   inserts: comboLabel(shortcutById('inserts').combo),
 })
 
-/* the line under the title is the file's real place: a saved file's folder (Drafts until moved), a link to it on Home
-   (plan 115 4.1, his P9: "it should hover state and clicking takes you there"); an unsaved canvas says so, and is no link */
+/* the line under the title is the file's real place: a saved file's folder (Drafts until moved), a small chip that
+   opens it on Home: KOL's chip, drawn by its LeftRail when it is handed `onPlace` (kol-component 0.488.0, plan 125 1.1);
+   an unsaved canvas says so, and is no chip. The old link and the Tag are in `_local/retired/213` and `214` */
 function usePlace() {
   const { currentPresetId, persistDraft, layers } = useComposeState()
   usePlaces()
   if (!currentPresetId) return persistDraft && layers.length ? 'Draft saved' : 'Not saved'
   const folder = folderOf(placeOf(currentPresetId))
-  return (
-    <ButtonBase hover={false} className="cursor-pointer rounded-[2px] hover:text-surface-on-primary hover:underline" data-file-place-link
-      onClick={() => { window.location.hash = `#/home?place=${encodeURIComponent(folder.id)}` }}>{folder.name}</ButtonBase>
-  )
+  return { name: folder.name, open: () => { window.location.hash = `#/home?place=${encodeURIComponent(folder.id)}` } }
 }
 
 function Document({ findRows, layers = [], ...props }) {
@@ -54,7 +52,7 @@ function Document({ findRows, layers = [], ...props }) {
   /* find draws each hit with the type icon its Layers row carries */
   const icons = new Map([...(findRows ?? []), ...layers].map((l) => [l.id, l.icon]))
   return (
-    <KolLeftRail {...props} layers={layers} place={place} onMovePage={movePage} finding={finding} find={<Find iconFor={(l) => icons.get(l.id)} />}
+    <KolLeftRail {...props} layers={layers} place={place.name ?? place} onPlace={place.open} onMovePage={movePage} finding={finding} find={<Find iconFor={(l) => icons.get(l.id)} />}
       onFind={openFind} layersOpen={layersOpen} tool={tool} onTool={setTool} inserts={<RailInserts />} shortcuts={SHORTCUTS()} />
   )
 }

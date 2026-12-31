@@ -2,7 +2,7 @@
 title: The rest of the app on mobile
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 verified: 2026-12-29
 description: Each screen of the app on mobile, a phone and an upright tablet, what draws, when the bottom bar shows, and the Editor's widths.
 tags:
@@ -16,7 +16,7 @@ sources:
   - src/editor/KolboxView.jsx
   - src/editor/app/PhoneNav.jsx
   - src/editor/app/GateNarrow.jsx
-  - node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx
+  - node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx
   - src/editor/pages/Labs.jsx
   - src/editor/pages/Morph.jsx
   - src/editor/phone/WorkHead.jsx
@@ -51,7 +51,7 @@ The switcher is never drawn on mobile. The ways between screens are the bottom b
 
 ## How the stacked layout works
 
-Labs and Morph no longer use it on a phone (plan 102). `EditorShell`, the frame of the Editor, folds under 768: the canvas first, taking what is left, the dock or transport under it in the column (never over the canvas's foot), the timeline under that (kept 768 wide, sliding sideways), then both rails in one column up to half the window's height, the right rail first. Every screen but the Editor and the phone's own takes the touch size: controls 44 high and the UI text 16 on 20. The media browser hides the media card under it. The Randomiser lays itself out: its menus take the form of a rail from the bottom edge that a swipe down closes.
+Labs and Morph no longer use it on a phone (plan 102). `ChassisEditor`, the frame of the Editor, folds under 768: the canvas first, taking what is left, the dock or transport under it in the column (never over the canvas's foot), the timeline under that (kept 768 wide, sliding sideways), then both rails in one column up to half the window's height, the right rail first. Every screen but the Editor and the phone's own takes the touch size: controls 44 high and the UI text 16 on 20. The media browser hides the media card under it. The Randomiser lays itself out: its menus take the form of a rail from the bottom edge that a swipe down closes.
 
 ## The Editor's widths
 
@@ -86,7 +86,7 @@ Not checked: whether Write and Type are usable by touch. They draw, and have no 
 
 ## LYR files and Generate and Tune on a phone
 
-From the code, not run in a phone window: Files and Recents list every file, and opening one goes to `#/editor`, the design file's phone screen. Whether that screen draws an LYR file's locked frame, and whether the export window and the Generate and Tune tools (opened from Effects, Tune, in the right rail) can be reached by touch there: not checked. The phone's Create has no New LYR, New from Generate or New from Tune row (a tuned form is made on a desk). The desk landing's last card goes to `#/tune`, which lands on Home's LYR place.
+From the code, not run in a phone window: Files and Recents list every file, and opening one goes to `#/editor`, the design file's phone screen. Whether that screen draws an LYR file's locked frame, and whether the export window and the Generate and Tune tools (opened from the Tools menu or a layer's menu) can be reached by touch there: not checked. The phone's Create has no New LYR row (a tuned form is made on a desk). The desk landing's last card goes to `#/tune`, which lands on Home's LYR place.
 
 ## Build notes
 
@@ -95,7 +95,7 @@ From the code, not run in a phone window: Files and Recents list every file, and
 | `src/editor/KolboxView.jsx` | Switcher hidden on mobile, Home at the plain address |
 | `src/editor/app/PhoneNav.jsx` | Where the bar is and is not drawn |
 | `src/editor/app/GateNarrow.jsx` | The 1024 gate |
-| `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx` | The stacked frame |
+| `node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx` | The stacked frame |
 | `src/editor/pages/Labs.jsx`, `src/editor/pages/Morph.jsx` | The mobile layout, from KOL's `useMobile()` |
 | `src/editor/pages/Library.jsx` | Media on mobile (`PhonePage` over `MediaLibrary variant="explorer"`) |
 | `src/editor/phone/` | What fxr adds to KOL's `MobileWork`, `MobileTools`, `PhoneCatalog` and `PhoneHoldButton`: the rail's rest kept per screen, the loop chip, the touch rows, the size table |
@@ -107,6 +107,6 @@ From the code, not run in a phone window: Files and Recents list every file, and
 - The desk-only card is `src/editor/app/GatePhone.jsx`, drawn by `CardGate.jsx`, as the Editor's is; the phone's places are `PHONE_SPACES` in `src/editor/nav/spaces.js` (plan 80 1.2, his word 2026-12-02). In the table, the card rows are drawn by `GatePhone`.
 - "Draws" meant `scrollWidth` 390 in the 390 by 844 run.
 - The bar's strip: `src/editor/kolbox.css`, `body:has([data-mobile-tab-bar])`. The switcher: `Switcher` returns null, `src/editor/KolboxView.jsx:101`.
-- Stacked frame: `node_modules/@kolkrabbi/kol-component/src/utilities/EditorShell.jsx (EditorShellDocked)`, rails up to `max-h-[50dvh]` (plan 79 1.1). Touch size: `--kol-kolbox-ctl` set on body, UI text `--kol-ui-text` set on the root where kol-theme resolves it, both in `src/editor/kolbox.css` (plan 79 1.2). One card over the canvas (plan 79 1.3).
+- Stacked frame: `node_modules/@kolkrabbi/kol-component/src/utilities/ChassisEditor.jsx (ChassisEditorDocked)`, rails up to `max-h-[50dvh]` (plan 79 1.1). Touch size and UI text: kol-theme's own phone switch (kol-theme 0.319.0); fxr sets neither. One card over the canvas (plan 79 1.3).
 - Randomiser layout: KOL's `useSheetFrame` (kol-component `organisms/RandomiserScreens.jsx`), `(max-width: 767px), (pointer: coarse)`; the cards end `--kol-phone-nav-clear` above the bottom while the tab bar shows.
 - The 768 to 1023 card: `GateNarrow.jsx`, drawn by `CardGate.jsx`. Upright is `useTabletUpright` there: KOL's mobile rule on a touch screen 768 or wider. The view-only file is `ScreenFile`.

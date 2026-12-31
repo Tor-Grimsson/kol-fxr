@@ -1,5 +1,5 @@
-/* PLACE IN A NEW DESIGN (plan 110 4.2): the frame as it stands, a picture in a new Editor file, as the Tuner's Use in a new
-   design (tune/toDesign.js). The file is written in the older form (one photo layer, no model marks), so the Editor reads
+/* PLACE IN A NEW DESIGN (plan 110 4.2): the frame as it stands, a picture in a new Editor file, as the Tuner's retired
+   Use in a new design did. The file is written in the older form (one photo layer, no model marks), so the Editor reads
    it as it reads any older file: a frame round it, the photo as an image fill. The FX file stays its own file and keeps
    the settings; the design carries them on the layer (`fx`), for a later live placement. */
 import { loadLibrary, saveLibrary } from '../editor/library/LibraryProvider.jsx'

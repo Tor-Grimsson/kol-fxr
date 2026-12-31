@@ -1,0 +1,213 @@
+Rail~0,0,240,900~nav=slot|header=slot|children=slot|footer=slot|showFooter=true|docked=true|collapsed=false|grabber=false|showNav=false~~282828/1~1~1~0~1
+Menu~8,8,184,32~trigger=slot|open=false~~~1~1~0~1
+Button~8,8,184,32~iconRight glyph=arrow-right|chevron glyph=chevron-down|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Home|iconOnly=false|variant=primary|state=rest~~~1~1~0~1
+chevron-down~89.9,20,8,8~~chevron-down~ffffff/1~1~1~0~1
+Button~200,8,32,32~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=mode-toggle-lines|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+mode-toggle-lines~208,16,16,16~~mode-toggle-lines~ffffff/1~1~1~0~1
+Input~8,48,224,32~slotLeft=slot|error=false|stepper=false|suffix text=USD|show slotRight=false|slotRight=slot|shortcut=false|show slotLeft=false|suffix=false|onClear=false|prefix text=X|prefix=false|iconLeft glyph=search|value=Search|unit text=px|unit=false|iconLeft=true|size=md~~353535/1~1~1~0~1
+search~18,54,20,20~~search~b2b2b2/1~1~1~0~1
+NavRow~8,90,224,28~icon glyph=clock|label=Recents|trailing=false|count=128|showCount=false|icon=true|size=sm|heading=false~~394360/1~1~1~0~1
+clock~15,95,18,18~~clock~ffffff/1~1~1~0~1
+NavRow~8,122,224,28~label=Drafts|trailing=false|count=128|showCount=false|icon glyph=solid=false|icon=true|size=sm|heading=false~~~1~1~0~1
+file~15,127,18,18~~file~ffffff/1~1~1~0~1
+NavRow~8,154,224,28~label=All folders|trailing=false|count=128|showCount=false|icon glyph=grid-two-by-two|icon=true|size=sm|heading=false~~~1~1~0~1
+grid-two-by-two~15,159,18,18~~grid-two-by-two~ffffff/1~1~1~0~1
+NavRow~8,186,224,28~label=Docs|trailing=false|count=128|showCount=false|icon glyph=book-open|icon=true|size=sm|heading=false~~~1~1~0~1
+book-open~15,191,18,18~~book-open~ffffff/1~1~1~0~1
+NavRow~8,218,224,28~label=Trash|trailing=false|count=128|showCount=false|icon glyph=trash|icon=true|size=sm|heading=false~~~1~1~0~1
+trash~15,223,18,18~~trash~ffffff/1~1~1~0~1
+NavRow~8,250,224,28~label=Settings|trailing=false|count=128|showCount=false|icon glyph=gear|icon=true|size=sm|heading=false~~~1~1~0~1
+gear~15,255,18,18~~gear~ffffff/1~1~1~0~1
+IconLoader~4,294,8,8~glyph solid=solid=true|glyph=chevron-down|solid=false~chevron-down~7a7a7a/1~1~1~0~1
+AccountMenu~12,864,216,24~name=Not signed in|compact=true|showName=true~~~1~1~0~1
+Avatar~12,864,24,24~onRemove=false|src=false|initial= |ring=false|dot=false|size=xs~~353535/1~1~1~0~1
+chevron-down~43,872,8,8~~chevron-down~b2b2b2/1~1~1~0~1
+Button~260,12.5,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=chevron-left|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+chevron-left~264,16.5,16,16~~chevron-left~b2b2b2/0.4~1~1~0~1
+Button~284,12.5,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=chevron-right|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+chevron-right~288,16.5,16,16~~chevron-right~b2b2b2/0.4~1~1~0~1
+Breadcrumb~316,13.5,507.4,22~showCrumb2=false|crumb 1=Home|crumb 3=Prints|max=false|page=Recents|crumb 2=Shop|size=lg|chevron=false~~~1~1~0~1
+Button~839.4,8.5,92.6,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Design|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~940,8.5,81.3,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Labs|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1029.3,8.5,110.3,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Document|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1147.6,8.5,83,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Deck|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1238.6,8.5,82.1,32~chevron glyph=chevron-down|iconRight glyph=arrow-right|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=false|showLabel=true|chevronLeft=false|label=Type|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+Button~1328.7,8.5,79.3,32~iconRight glyph=arrow-right|chevron glyph=chevron-down|iconLeft glyph=search|iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=More|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1382,20.5,8,8~~chevron-down~ffffff/1~1~1~0~1
+MenuDropdown~1167.6,69,73.9,24~~~~1~1~0~1
+Button~1167.6,69,73.9,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=All types|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1227.4,77,8,8~~chevron-down~ffffff/1~1~1~0~1
+MenuDropdown~1249.4,69,99.6,24~~~~1~1~0~1
+Button~1249.4,69,99.6,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Last modified|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~1335,77,8,8~~chevron-down~ffffff/1~1~1~0~1
+ToggleGroup~1357,69,49,24~options=slot|joined=false|vertical=false~~353535/1~1~1~0~1
+Button~1357,69,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=grid|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+grid~1361,73,16,16~~grid~b2b2b2/1~1~1~0~1
+Button~1382,69,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=list-bullet|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~353535/1~1~1~0~1
+list-bullet~1386,73,16,16~~list-bullet~ffffff/1~1~1~0~1
+Table~240,93,1200,807~showFooter=false|rows=slot|compact=false|list=true|simple=false~~~1~1~0~1
+TableRow~240,113,1200,40~cells=slot|compact=false|list=true~~~1~1~0~1
+TableCell~257,112.5,65,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Name|compact=false~~~1~1~0~1
+TableCell~845,112.5,106,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Last modified|compact=false~~~1~1~0~1
+IconLoader~936.6,126.5,12,12~glyph solid=solid=true|glyph=arrow-down|solid=false~arrow-down~ffffff/1~1~1~0~1
+TableCell~983.8,112.5,76,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Created|compact=false~~~1~1~0~1
+TableCell~1122.5,112.5,99,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Active in file|compact=false~~~1~1~0~1
+TableCell~1261.3,112.5,57,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Size|compact=false~~~1~1~0~1
+TableRow~240,152,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,168,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,170,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,156,97,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Poster draft|compact=false~~~1~1~0~1
+TableCell~845,156,97,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 hours ago|compact=false~~~1~1~0~1
+TableCell~983.8,156,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,156,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,156,70,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=14.8 KB|compact=false~~~1~1~0~1
+TableRow~240,200,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,216,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,218,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,204,93,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Flow study|compact=false~~~1~1~0~1
+TableCell~845,204,97,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=5 hours ago|compact=false~~~1~1~0~1
+TableCell~983.8,204,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,204,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,204,70,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=81.9 KB|compact=false~~~1~1~0~1
+TableRow~240,248,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,264,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,266,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,252,116,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Type specimen|compact=false~~~1~1~0~1
+TableCell~845,252,84,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 day ago|compact=false~~~1~1~0~1
+TableCell~983.8,252,102,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,252,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,252,70,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=13.2 KB|compact=false~~~1~1~0~1
+TableRow~240,296,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,312,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,314,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,300,92,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Pattern tile|compact=false~~~1~1~0~1
+TableCell~845,300,92,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 days ago|compact=false~~~1~1~0~1
+TableCell~983.8,300,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,300,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,300,73,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=42.2 KB|compact=false~~~1~1~0~1
+TableRow~240,344,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,360,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,362,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,348,102,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Morph study|compact=false~~~1~1~0~1
+TableCell~845,348,92,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=3 days ago|compact=false~~~1~1~0~1
+TableCell~983.8,348,93,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 week ago|compact=false~~~1~1~0~1
+TableCell~1122.5,348,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,348,67,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4.4 KB|compact=false~~~1~1~0~1
+TableRow~240,392,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,408,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,410,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,396,100,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Launch card|compact=false~~~1~1~0~1
+TableCell~845,396,93,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4 days ago|compact=false~~~1~1~0~1
+TableCell~983.8,396,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=3 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,396,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,396,67,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=16.1 KB|compact=false~~~1~1~0~1
+TableRow~240,440,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,456,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,458,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,444,107,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Penrose tiling|compact=false~~~1~1~0~1
+TableCell~845,444,92,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=5 days ago|compact=false~~~1~1~0~1
+TableCell~983.8,444,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,444,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,444,77,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=164.2 KB|compact=false~~~1~1~0~1
+TableRow~240,488,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,504,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,506,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,492,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Shape study|compact=false~~~1~1~0~1
+TableCell~845,492,92,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=6 days ago|compact=false~~~1~1~0~1
+TableCell~983.8,492,93,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 week ago|compact=false~~~1~1~0~1
+TableCell~1122.5,492,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,492,66,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4.0 KB|compact=false~~~1~1~0~1
+TableRow~240,536,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,552,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,554,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,540,97,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Story frame|compact=false~~~1~1~0~1
+TableCell~845,540,93,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 week ago|compact=false~~~1~1~0~1
+TableCell~983.8,540,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=3 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,540,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,540,70,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=14.7 KB|compact=false~~~1~1~0~1
+TableRow~240,584,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,600,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,602,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,588,100,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Curve study|compact=false~~~1~1~0~1
+TableCell~845,588,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 weeks ago|compact=false~~~1~1~0~1
+TableCell~983.8,588,102,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,588,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,588,67,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=18.1 KB|compact=false~~~1~1~0~1
+TableRow~240,632,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,648,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,650,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,636,86,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Leaf form|compact=false~~~1~1~0~1
+TableCell~845,636,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 weeks ago|compact=false~~~1~1~0~1
+TableCell~983.8,636,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 weeks ago|compact=false~~~1~1~0~1
+TableCell~1122.5,636,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,636,66,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2.9 KB|compact=false~~~1~1~0~1
+TableRow~240,680,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,696,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,698,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,684,113,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Scanline study|compact=false~~~1~1~0~1
+TableCell~845,684,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=2 weeks ago|compact=false~~~1~1~0~1
+TableCell~983.8,684,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,684,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,684,77,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=109.2 KB|compact=false~~~1~1~0~1
+TableRow~240,728,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,744,16,16~size=3xs~~d3869b/1~1~1~0~1
+IconLoader~283,746,12,12~glyph solid=solid=true|glyph=solid=false|solid=false~keyframe~212121/1~1~1~0~1
+TableCell~293,732,96,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Morph loop|compact=false~~~1~1~0~1
+TableCell~845,732,101,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=3 weeks ago|compact=false~~~1~1~0~1
+TableCell~983.8,732,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,732,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,732,70,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=31.7 KB|compact=false~~~1~1~0~1
+TableRow~240,776,1200,48~cells=slot|compact=false|list=true~~~1~1~0~1
+IconFrame~281,792,16,16~size=3xs~~0c8ce9/1~1~1~0~1
+IconLoader~283,794,12,12~glyph solid=solid=true|glyph=pen-nib|solid=false~pen-nib~212121/1~1~1~0~1
+TableCell~293,780,112,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=Header lockup|compact=false~~~1~1~0~1
+TableCell~845,780,102,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=4 weeks ago|compact=false~~~1~1~0~1
+TableCell~983.8,780,98,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=1 month ago|compact=false~~~1~1~0~1
+TableCell~1122.5,780,40,40~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=–|compact=false~~~1~1~0~1
+TableCell~1261.3,780,68,39~children=slot|icon=arrows-vertical|showChildren=false|showLabel=true|sortable=false|label=17.7 KB|compact=false~~~1~1~0~1
+PopoverLayer~0,0,1440,900~content=slot~~000000/0.24~1~1~0~1
+ModalDialog~480,122,480,656~settings=false~~~1~1~0~1
+ModalShell~480,122,480,656~footer=slot|header=slot|body=slot|showHeader=true|showFooter=true|title=true~~282828/1~1~1~0~1
+Button~928,130,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=multiply|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+multiply~932,134,16,16~~multiply~b2b2b2/1~1~1~0~1
+TabsRow~496,164,448,24~tabs=slot|variant=track~~353535/1~1~1~0~1
+SettingsSections~480,196,480,540~sections=slot~~~1~1~0~1
+LabeledControlSection~480,196,480,137~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=false~~~1~1~0~1
+LabeledControl~496,245,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~664,245,280,24~~~~1~1~0~1
+Button~664,245,280,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=Dark|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~927,253,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControl~496,277,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+TabsRow~664,277,280,24~tabs=slot|variant=track~~353535/1~1~1~0~1
+LabeledControl~496,309,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~664,309,280,24~~~~1~1~0~1
+Button~664,309,280,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=As the style|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~927,317,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControlSection~480,357,480,169~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=false~~~1~1~0~1
+LabeledControl~496,406,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~664,406,280,24~~~~1~1~0~1
+Button~664,406,280,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=4:5|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~927,414,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControl~496,438,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~664,438,280,24~~~~1~1~0~1
+Button~664,438,280,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=KOL|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~927,446,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControl~496,470,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+Switch~908,470,36,24~primary=false|checked=true~~~1~1~0~1
+LabeledControl~496,502,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+Switch~908,502,36,24~primary=false|checked=false~~~1~1~0~1
+LabeledControlSection~480,550,480,105~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=false~~~1~1~0~1
+LabeledControl~496,599,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+Switch~908,599,36,24~primary=false|checked=false~~~1~1~0~1
+LabeledControl~496,631,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+MenuDropdown~664,631,280,24~~~~1~1~0~1
+Button~664,631,280,24~iconOnly glyph=search|iconLeft=false|chevronLeft glyph=chevron-left|iconLeft glyph=search|chevron glyph=chevron-down|iconRight glyph=chevron-down|iconRight=false|chevron=true|showLabel=true|chevronLeft=false|label=4 s|iconOnly=false|variant=primary|state=rest~~353535/1~1~1~0~1
+chevron-down~927,639,8,8~~chevron-down~ffffff/1~1~1~0~1
+LabeledControlSection~480,679,480,233~end=slot|label=slot|items=slot|endButton=false|collapsible=false|open=true|rail=false~~~1~1~0~1
+LabeledControl~496,728,448,24~error=false|showDescription=false|label=slot|description=Only for the receipt.|control=slot|horizontal=true|md=false|controlFirst=false|panel=false~~~1~1~0~1
+ColorInputRow~664,728,280,24~tokenName=false|actions=slot|label=Fill|showActions=false|variant=joined|inline=false~~~1~1~0~1
+InputGroup~664,728,280,24~inputs=slot|linked=false~~~1~1~0~1
+Input~664,728,280,24~iconLeft glyph=search|slotRight=slot|error=false|onClear=false|stepper=false|show slotRight=false|show slotLeft=true|suffix text=USD|suffix=false|prefix=false|slotLeft=slot|iconLeft=false|shortcut=false|prefix text=X|unit text=px|unit=false|value=|size=xs~~353535/1~1~1~0~1
+Swatch~668,732,16,16~showTransparent=false~~~1~1~0~1
+Button~920,736,24,24~chevron glyph=chevron-down|chevronLeft glyph=chevron-left|iconOnly glyph=refresh|showLabel=false|iconRight glyph=arrow-right|iconRight=false|iconLeft=false|label=Button|chevronLeft=false|chevron=false|iconLeft glyph=search|iconOnly=true|variant=ghost|state=rest~~~1~1~0~1
+refresh~924,740,16,16~~refresh~b2b2b2/1~1~1~0~1

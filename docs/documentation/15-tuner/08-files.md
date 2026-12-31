@@ -2,7 +2,7 @@
 title: Files: LYR and the old tune files
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-31
 verified: 2026-12-21
 description: "A form is a layer in an LYR file. How a tune file converts when the library loads, how a version restores, the Library's Generate tab of 24 examples, and kept rule sets."
 tags:
@@ -49,7 +49,7 @@ Purpose: what file a form is stored in now. The Tuner screen kept its own file k
 | The form layer | A square shape with a Tune row from the start: `mode` (`generate` or `modify`), `settings`, `amount`, the Tune source, and the form as geometry fitted to the layer's box |
 | Saving | As any Editor file: its autosave, ⌘S and versions ([[../03-files-and-accounts/02-saving-and-versions|saving and versions]]) |
 
-The settings of the tool not on screen are not kept, as before: a layer left on Generate reopens on Generate. The reference image of System is not kept either. A kept rule set is not part of the file (below).
+The settings of the tool not on screen are not kept, as before: a layer left on Generate reopens on Generate. The reference image of System is not kept either: it lasts while the tool is open ([[01-the-screen|Done and Cancel]]). A kept rule set is not part of the file (below).
 
 ## A tune file converts on load
 
@@ -76,7 +76,7 @@ The Library's Generate tab (named Tuner before) lists 24 forms named `random 1` 
 
 | Place | What it shows | How you make one |
 |---|---|---|
-| Home, the LYR place | Every LYR file, forms included | New LYR, New from Generate, New from Tune ([[01-the-screen|where the tools open]]) |
+| Home, the LYR place | Every LYR file, forms included | New LYR ([[01-the-screen|where the tools open]]) |
 | The Library, the Generate tab | The 24 examples | Shipped |
 
 Home's **New tuned form** is gone. Opening an SVG or an image on Home's Open file makes an LYR file named after it: one form layer, Tune reading the form from that file.
@@ -87,7 +87,7 @@ A rule set kept under Yours ([[10-generate-from-criteria|Generate from criteria]
 
 ## The pending form
 
-New from Generate and New from Tune from outside the Editor make the LYR file first, then the Editor adds the form when it opens the file. The ask is carried in session storage under `kol.formIntent` (the file's id, the tool, the source), is read once and then removed. If the write fails the file opens without its form.
+A form that is open and not yet done is in no file. Its settings, and the layer Done will make, are in the Editor's draft ([[01-the-screen|Done and Cancel]]).
 
 ## Build notes
 
@@ -95,7 +95,6 @@ New from Generate and New from Tune from outside the Editor make the LYR file fi
 |---|---|
 | `src/lyr/fromTune.js` | `lyrOfTune`, `convertTuneFile`, `openTuneAsLyr`: the conversion |
 | `src/lyr/formLayer.js` | The form layer and its visit |
-| `src/lyr/newForm.js` | `newFormFile`: New from Generate and New from Tune |
 | `src/editor/pages/TuneOpen.jsx` | The `#/tune` address |
 | `src/tune/tunerFiles.js` | The old file's shape, `SEEDS` (the 24), `findFile`, `findSeed`, `fileSpec`, `specFromFile` |
 | `src/editor/library/files.js` | The Library's Generate tab and its 24 examples (`loadTunerSeeds`) |

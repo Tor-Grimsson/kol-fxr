@@ -2,7 +2,7 @@
 title: The Library
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 verified: 2026-11-29
 description: "The Library: the examples that ship with the app, its 7 tabs with their counts, how a card and an example's page behave, and what opening an example does."
 tags:
@@ -58,8 +58,8 @@ Duplicate is the bridge: an example duplicated becomes a file of yours, named af
 | Tab | Lists | Count |
 |---|---|---|
 | EDITOR | Files built from the Editor's own layers: groups Preset, Type, Logo, Vector form | 10 |
-| LABS | Every loops preset (569) and every kinetic type preset (90), one file each, in 25 groups | 659 |
-| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 25 groups | 659 |
+| LABS | Every loops preset (662) and every kinetic type preset (90), one file each, in 25 groups | 752 |
+| RANDOMISER | The same pool as Labs (a Randomiser file records the pick), 25 groups | 752 |
 | MORPH | Morph files: two presets of one generator as the steps, named `A → B`; 7 groups | 10 |
 | TYPE | The type lab's samples, one group "Example" | 5 |
 | GENERATE | Generate's rolls, one group "Example" | 24 |

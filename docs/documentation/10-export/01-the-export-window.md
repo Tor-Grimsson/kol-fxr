@@ -2,7 +2,7 @@
 title: The Export window
 type: reference
 status: active
-updated: 2026-12-21
+updated: 2026-12-30
 verified: 2026-11-29
 description: The one window that writes a file out of the Editor: what to export, the format, the scale, the frame fill, the name and a preview, plus the Export section of the right rail that keeps per-layer settings.
 tags:
@@ -134,6 +134,7 @@ Select a layer or a frame, or select nothing for the page, and the right rail ha
 | Scale | `0.5x`, `1x`, `2x`, `3x`, `4x`. Not shown for SVG |
 | Format | `PNG`, `JPG`, `SVG`, `PDF` (no Video: a loop belongs to the frame, not to one layer) |
 | Suffix | Written after the name. Empty, a scale other than 1 writes `@2x` |
+| A press on a setting | Picks it: the setting carries the rail's highlight, one picked row at a time over Fill, Stroke and Export ([[../04-editor/07-paints-and-stroke\|paints and stroke]]) |
 | Minus | Removes the setting |
 | Export `<name>` | Writes the item once per setting; several files go in one `.zip` |
 
@@ -164,6 +165,6 @@ On a layer or a frame the settings are saved in the file and undone like any edi
 | `src/editor/shell/export/render.js` | `FORMATS`, `SCALES`, `RATES`, `regionsOf`, `targetsOf`, `regionSvg`, `regionFile`, `render`, `webmSink`, `pdfOf`, `writeFiles`, `safeName`, `inlineMedia`, `moves` |
 | `src/editor/shell/export/lineSwellMarks.js` | The Line Swell marks on the selection, drawn still and framed; `src/generate/lineSwell/engine/export.js` is the frame |
 | `src/editor/shell/export/nativeSink.js`, `renderQueue.jsx` | The Mac app's sink and render queue; unused in the browser |
-| `src/editor/shell/properties/Export.jsx` | The right rail's Export section and its per-layer settings |
+| `src/editor/shell/properties/Export.jsx` | The right rail's Export section and its per-layer settings; each setting is KOL's `RowPickGroup` |
 | `src/editor/shell/MenuBar.jsx` | `Export…`, `Batch export…`, `Open output window` in the File menu |
 | `src/editor/pages/Editor.jsx` | Wires the Export and Preview buttons at the top of the right rail (`ui/RightRail.jsx` draws them) |

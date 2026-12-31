@@ -2,7 +2,6 @@ import { MobileTools, PhoneHoldButton } from '@kolkrabbi/kol-shell'
 import { getPhoneRoll, useRollNames } from './phone.js'
 import { transport, useComposeState, useTransport } from '../labs/engine.js'
 import { labsAction } from '../ui/MenuMain.jsx'
-import './phone.css'
 
 /* THE RAIL'S HEAD in Labs, Morph and the Randomiser on mobile: KOL's MobileTools (one Play, the loop's length, Undo and
    Redo, then the screen's own) and the one Roll. It is a part of its own because the engine's clock draws it again on
