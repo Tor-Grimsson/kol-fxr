@@ -6,16 +6,14 @@
    (the letter's Layers are in the left rail under the glyphs since plan 107 1.2), in an edit tab Transformations
    (TransformationsPanel.jsx) and on a stroke letter Stroke (StrokePanel.jsx); then the letter's section, titled by its
    kind (Stroke letter or Outline letter, 12.6): on a stroke letter Weight, Contrast and Width it holds apart from the font's, in an edit tab
-   Tune and Expand stroke; the Knot section with the Knot tool. The glyph's own numbers (L, R, W, its paths, points and
+   Expand stroke; the Knot section with the Knot tool. The glyph's own numbers (L, R, W, its paths, points and
    the distance between two) are the info boxes' under the letter (views/InfoBoxes.jsx, 12.10); Reset to generated and
    Reset to spline are rows of the Tools menu. In Animate: Tracks and Clip, then the parameters (a keyed one's slider
    writes a key at the playhead). `lab` is the screen's state.
-   The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/. */
-import { useRef, useState } from 'react'
-import InkPopover from './InkPopover.jsx'
+   The rail before plan 87 is in _local/retired/002-type-rail-before-plan87/; its Effects and Kerning sections are in
+   _local/retired/223-type-rail-effects-kerning-layers/ (Tune opens from the Tools menu). */
 import { Button, ToggleGroup, MenuDropdown, Input, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, Textarea, TIMELINE_EASINGS, Switch as KolSwitch } from '@kolkrabbi/kol-component'
 import { Act, Field } from '../editor/shell/properties/parts.jsx'
-import { Menu, RailEffectRow as EffectRow } from '@kolkrabbi/kol-component'
 import { PARAMS, GROUPS } from './params.js'
 import { newMotion, dropTrack, segmentAt, setEasing } from './motion.js'
 import TransformationsPanel from './TransformationsPanel.jsx'
@@ -85,7 +83,7 @@ export function NibsRows({ lab }) {
   ))
 }
 
-/* one pair's kerning: its two characters (a space by its name), its units, and its way back to 0 */
+/* one pair's kerning, a row of the Font window's Spacing: its two characters (a space by its name), its units, and its way back to 0 */
 const shown = (c) => (c === ' ' ? 'space' : c)
 export const kernRow = ({ kern, kernOf }, [a, b]) => {
   const v = kern[a + b] ?? 0, name = a === ' ' || b === ' ' ? `${shown(a)} ${shown(b)}` : a + b
@@ -111,8 +109,8 @@ export const ProofSections = ({ lab, text, onText }) => (
 const OWN_SHAPE = ['weight', 'contrast', 'width']
 
 export default function RailSections({ lab }) {
-  const { inside, kind, propTab, params, motion, setMotion, t, keyed, keyParam, edGlyph, nibs, openTune, tuneRow, effects, expandStroke,
-    letterCh, letterNums, layerOps, pairs } = lab
+  const { inside, kind, propTab, params, motion, setMotion, t, keyed, keyParam, edGlyph, nibs, expandStroke,
+    letterCh, letterNums, layerOps } = lab
   const animate = propTab === 'animate'
   const setDuration = (n) => n >= 1 && n <= 60 && setMotion((m) => ({ ...(m || newMotion()), duration: n }))
 
@@ -140,10 +138,6 @@ export default function RailSections({ lab }) {
     )
   })()
 
-  /* KERNING (plan 105 2.2): the pairs the live letter stands in, left and right of it, in units; 0 is no pair */
-  const kernSection = !animate && pairs?.length > 0 && (
-    <LabeledControlSection variant="editor" label="Kerning">{pairs.map((p) => kernRow(lab, p))}</LabeledControlSection>
-  )
   /* Motion's Animate: every parameter with its key (a key at the playhead; lit, it has a track) and the clip, then the
      parameters themselves (plan 70 1.3: without them a keyed value could not be changed) */
   const animateRows = animate && (
@@ -194,33 +188,7 @@ export default function RailSections({ lab }) {
         {inside && <TransformationsPanel lab={lab} />}
         {inside && edGlyph.kind === 'stroke' && <StrokePanel lab={lab} />}
         {letter}
-        {inside && effects && <EffectsSection effects={effects} openTune={openTune} tuneRow={tuneRow} />}
-        {kernSection}
       </div>
     </>
-  )
-}
-
-/* EFFECTS (plan 107 7.2): as the Editor's section, a plus to add one and a row each with its eye and minus. Tune is the
-   one effect a letter takes today; none is on until it is added. Adding it opens its popover (TunePopover.jsx) */
-const EFFECTS = [{ value: 'tune', label: 'Tune', icon: 'bezier' }, { value: 'ink', label: 'Ink', icon: 'pen-nib' }]
-function EffectsSection({ effects, openTune, tuneRow }) {
-  const plus = useRef(null)
-  const [menu, setMenu] = useState(false)
-  const ink = useRef(null)
-  const [inkOpen, setInkOpen] = useState(false)
-  const i = effects.ink
-  /* Ink from the plus (plan 108 3.4): Ink on this glyph, its row then holding it */
-  const open = { tune: openTune, ink: () => effects.inkAdd?.() }
-  const t = effects.tune
-  return (
-    <LabeledControlSection variant="editor" label="Effects"
-      end={<span ref={plus} className="inline-flex"><Act icon="plus" label="Add effect" lit={menu} onClick={() => setMenu(!menu)} /></span>}>
-      {t && <EffectRow rowRef={tuneRow} icon="bezier" label="Tune" on={t.on} onOpen={openTune} onEye={t.eye} onRemove={t.remove} />}
-      {i && <EffectRow rowRef={ink} icon="pen-nib" label="Ink" on={i.on} onOpen={() => setInkOpen(true)} onEye={i.eye} onRemove={i.remove} />}
-      {i && <InkPopover anchor={ink} open={inkOpen} onClose={() => setInkOpen(false)} onAll={i.all} onThis={i.this} onExpand={i.expand} />}
-      <Menu aria-label="Add effect" anchor={plus} open={menu} onClose={() => setMenu(false)}
-        groups={[EFFECTS.map((x) => ({ ...x, disabled: !!effects[x.value] }))]} onSelect={(r) => { setMenu(false); open[r.value]?.() }} />
-    </LabeledControlSection>
   )
 }

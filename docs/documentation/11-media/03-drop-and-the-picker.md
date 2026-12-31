@@ -2,7 +2,7 @@
 title: Drop and the picker
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: Dragging a file from the computer onto the stage, Insert image, and the Media picker window that places a library file as a layer, a fill or a paint.
 tags:
@@ -49,7 +49,7 @@ Drop an image or a video from the computer onto the stage and it becomes a recta
 | Dropped elsewhere | A file dropped anywhere in the editor outside the stage lands at the frame's centre. Without this the browser would open the file and the tab would leave the app |
 | Library drag | The app's own library items drag in with the type `application/x-kol-library` and take priority over a file |
 
-Tools, Insert image (`Shift+Cmd+K`) opens the computer's file picker for one image and places it contained to 720 px and centred. It stores the file as it is, without the 2048 limit.
+Tools, Insert image (`Shift+Cmd+K`) opens the computer's file picker for one image and places it contained to 720 px and centred. It is downscaled as a drop is, to 2048 on its longer side; a GIF and an SVG stay as they are.
 
 ## The media picker
 

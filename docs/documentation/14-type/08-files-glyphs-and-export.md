@@ -2,7 +2,7 @@
 title: Files, Glyphs and export
 type: reference
 status: active
-updated: 2026-12-17
+updated: 2026-12-31
 description: "A Type project as a library file of kind type: what is stored, its cover, autosave, the Type place on Home and the Library's Type tab with its 5 samples; Glyphs files in and out, and SVG out."
 tags:
   - project/kol-fxr
@@ -122,9 +122,9 @@ Kerning moves one pair of letters closer or apart, over their own side-bearings.
 
 | Where | What |
 |---|---|
-| Kerning section, right rail | The two pairs the live letter stands in: the one before it and the one after it. Type the units; the arrow puts a pair back to 0 |
 | Option and an arrow, Text tool | At the caret, kerns the pair round it by 10, with Shift by 50 |
-| Font settings, Spacing | Every pair the font has, after the spacing rows |
+| The letter's info box, Text tool | With the caret between two letters, a field named by the pair (`h v`); type the units |
+| Font settings, Spacing | Every pair the font has, after the spacing rows. Type the units; the arrow puts a pair back to 0 |
 
 The string, its SVG, the cover, the Glyphs file and the OTF all use the pairs. A Glyphs file read in brings its kerning: pairs by glyph, and group pairs written out as the pairs of their members. A pair is not in the letter's undo history.
 

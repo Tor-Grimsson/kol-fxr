@@ -7,7 +7,7 @@
    The dock's add tools (`tool`): Text, Shape (a rule) and Image put kol-deck's new layer (SlideInspector's NEW) where the
    press lands; Text then opens it to typing. A double press on a text layer types in it, on the slide, in its own type;
    Escape or a press elsewhere ends it, and a text left empty goes. */
-import { SelectionOverlay } from '@kolkrabbi/kol-component'
+import { Output, SelectionOverlay } from '@kolkrabbi/kol-component'
 import { useEffect, useRef, useState } from 'react'
 import SlideRenderer from './SlideRenderer.jsx'
 import { CHROME, SLIDE_H, SLIDE_W, image, rule, text } from './slideDoc.js'
@@ -24,7 +24,9 @@ export const NEW = {
   rule: (x, y) => rule({ x: x - 200, y, w: 400, h: 1, color: 'var(--grey-500)' }),
 }
 
-export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect, onEditStart, onEditEnd, z, tool, onAdd, editing, onEditing, onImage }) {
+export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect, onEditStart, onEditEnd, z: zoom, tool, onAdd, editing, onEditing, onImage }) {
+  /* the slide stands on whole screen px, and `z` is the scale KOL's Output then draws it at */
+  const width = Math.round(SLIDE_W * zoom), z = width / SLIDE_W
   const box = useRef(null)
   const [drag, setDrag] = useState(null)
   const [snap, setSnap] = useState(null)
@@ -121,10 +123,10 @@ export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect,
   const picked = doc.layers.filter((l) => selectedIds.includes(l.id) && l.id !== editing)
 
   return (
-    /* the slide's corners rounded 8, as Figma Slides' (plan 91 10.1, measured) */
-    <div className="relative overflow-hidden rounded-[var(--kol-radius-8)]" style={{ width: SLIDE_W * z, height: SLIDE_H * z, cursor: tool === 'select' ? undefined : 'crosshair' }}
-      onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} data-deck-slide>
-      <div ref={box} style={{ width: SLIDE_W, height: SLIDE_H, zoom: z }}>
+    /* the box, the shrink and the corners (8, as Figma Slides', plan 91 10.1) are KOL's Output */
+    <Output pageWidth={SLIDE_W} aspect={`${SLIDE_W} / ${SLIDE_H}`} radius={8} style={{ width }}>
+      <div ref={box} style={{ width: SLIDE_W, height: SLIDE_H, cursor: tool === 'select' ? undefined : 'crosshair' }}
+        onPointerDown={onPointerDown} onDoubleClick={onDoubleClick} data-deck-slide>
         <SlideRenderer doc={shown}>
           {picked.map((l) => (
             <SelectionOverlay key={l.id} variant="corners" scale={z} showHandles={picked.length === 1} showLabel={picked.length === 1}
@@ -134,7 +136,7 @@ export default function DeckStage({ doc, fonts, onChange, selectedIds, onSelect,
           {snap && <SelectionOverlay variant="snap" box={{ x: snap.h, y: snap.v }} scale={z} />}
         </SlideRenderer>
       </div>
-    </div>
+    </Output>
   )
 }
 

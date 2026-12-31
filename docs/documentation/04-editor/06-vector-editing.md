@@ -132,6 +132,6 @@ A check asserts: the box of a path is the drawn curve's (20 random paths, open a
 | `src/editor/compose/vector/regions.js` | `loopsOf`, `toggleRegion`, the painted areas |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (PaintLayer)` | The Paint tool's overlay |
 | `node_modules/@kolkrabbi/kol-component/src/organisms/PathNodeOverlay.jsx (WidthLayer)`, `widthOutline.js` | The Variable width tool, the width outline, `PROFILES` |
-| `src/editor/compose/vector/ShapeBuilder.jsx` | The shape builder |
+| `src/editor/compose/vector/ShapeBuilder.jsx` | The shape builder: its geometry and gestures; the areas are drawn by KOL's `OverlayRegions` |
 | `src/editor/shell/properties/Vector.jsx` | The Vector section |
 | `src/editor/compose/CanvasArea.jsx` | `enterNodeEdit`, `directSelect`, the A and Enter keys, the shape builder host |

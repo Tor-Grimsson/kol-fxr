@@ -210,7 +210,7 @@ Shapes are one library, above the engines (`src/loops/lib/shapes.js`). Every loo
 
 Library and Buckets are read when a picker first opens, and a list that cannot be read is left out without an error. A bucket shape carries its own address, so a file that uses one opens with no list read.
 
-The picker is one control (`ShapePicker` in `src/editor/labs/Params.jsx`, on any select marked `picker: 'shape'`): the Editor's field button with the shape's picture, which opens a popover of picture tiles, a group after a group. The pattern layer and the pattern fill offer the groups they can draw at once: Basic and Abstract, and Custom SVG on the layer.
+The picker is one control (`ShapePicker` in `src/editor/labs/Params.jsx`, on any select marked `picker: 'shape'`): the Editor's field button with the shape's picture, which opens a window beside the row (KOL's `PopoverPanel`) with a title, a close, a search and picture tiles two to a row, a group after a group. The pattern layer and the pattern fill offer the groups they can draw at once: Basic and Abstract, and Custom SVG on the layer.
 
 How a loop takes its shape:
 

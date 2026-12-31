@@ -1,5 +1,5 @@
-import { CanvasZoomContext } from '@kolkrabbi/kol-component'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { OverlayRegions } from '@kolkrabbi/kol-component'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { partitionLayers, uniteGeos } from '../boolean-ops.js'
 
 /* SHAPE BUILDER (plan 58 W5.2, 2026-11-28; Figma's More › Shape builder, M). With two or more overlapping shapes or
@@ -7,12 +7,13 @@ import { partitionLayers, uniteGeos } from '../boolean-ops.js'
      drag across areas   they become one shape (a press on one area makes that area its own shape)
      Alt-click an area   it is removed
    Every gesture rewrites the selected layers as plain paths, one per area left, in ONE undo entry, and the builder
-   stays on them. Escape, Enter or M leaves.
+   stays on them. Escape, Enter or M leaves. The areas are drawn by KOL's `OverlayRegions`; the geometry and the
+   gestures are here.
    @param {Object[]} layers the selected layers, z-order bottom first, canvas coords
+   @param {number} scale screen px per canvas px, as the selection's
    @param {Function} onApply `(geos: [{ nodes, holes, src }]) => void`, the areas to keep as paths (`src` indexes `layers`)
    @param {Function} onExit */
-export default function ShapeBuilder({ layers, viewW, viewH, onApply, onExit }) {
-  const zoom = useContext(CanvasZoomContext)
+export default function ShapeBuilder({ layers, scale, onApply, onExit }) {
   const regions = useMemo(() => partitionLayers(layers), [layers])
   const [over, setOver] = useState(null)
   const [drag, setDrag] = useState(null) /* the indexes swept so far */
@@ -42,24 +43,10 @@ export default function ShapeBuilder({ layers, viewW, viewH, onApply, onExit }) 
     return () => window.removeEventListener('mouseup', onUp)
   }, [!!drag, regions]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const press = (i) => (e) => {
-    e.preventDefault(); e.stopPropagation()
+  const press = (i, e) => {
     if (e.altKey) { onApply(regions.filter((_, j) => j !== i)); return }
     setDrag([i])
   }
-  const enter = (i) => () => { setOver(i); if (dragRef.current && !dragRef.current.includes(i)) setDrag([...dragRef.current, i]) }
-  const accent = 'var(--kol-accent-primary)'
-  const tint = (i) => (drag?.includes(i) ? 'color-mix(in srgb, var(--kol-accent-primary) 40%, transparent)' : over === i ? 'color-mix(in srgb, var(--kol-accent-primary) 20%, transparent)' : 'transparent')
-  return (
-    <svg width="100%" height="100%" viewBox={`0 0 ${viewW} ${viewH}`} preserveAspectRatio="none"
-      style={{ position: 'absolute', inset: 0, zIndex: 120, pointerEvents: 'none' }} data-shape-builder={regions.length}>
-      {/* a press off every area does nothing and stays in the builder */}
-      <rect x={0} y={0} width={viewW} height={viewH} fill="transparent" style={{ pointerEvents: 'all', cursor: 'crosshair' }} onMouseDown={(e) => { e.preventDefault(); e.stopPropagation() }} />
-      {regions.map((r, i) => (
-        <path key={i} d={r.d} fillRule="evenodd" fill={tint(i)} stroke={accent} strokeWidth={1} strokeDasharray={`${4 / zoom} ${3 / zoom}`} vectorEffect="non-scaling-stroke"
-          style={{ pointerEvents: 'all', cursor: 'crosshair' }}
-          onMouseDown={press(i)} onMouseEnter={enter(i)} onMouseLeave={() => setOver((o) => (o === i ? null : o))} data-shape-region={i} />
-      ))}
-    </svg>
-  )
+  const enter = (i) => { setOver(i); if (dragRef.current && !dragRef.current.includes(i)) setDrag([...dragRef.current, i]) }
+  return <OverlayRegions regions={regions} over={over} picked={drag ?? []} scale={scale} onPress={press} onEnter={enter} onLeave={(i) => setOver((o) => (o === i ? null : o))} />
 }

@@ -64,11 +64,11 @@ textarea,
 }
 
 /* THE PHONE'S BAR KEEPS ITS OWN STRIP (plan 77 W1): where PhoneNav draws the bar (62 high, 21 off the bottom), every
-   screen but Home's ends above it, at the bar's 104, so its foot is never under the bar. Home's own screens scroll
+   screen but Home's ends above it, by KOL's own measure of the bar (`--kol-phone-nav-clear`, 91), so its foot is never under the bar. Home's own screens scroll
    under the pill on purpose (their pb-[104px]), as Figma's phone app does. Labs, Morph and the Randomiser draw their
    own phone layout, fixed to the glass, the rail running behind the bar (plan 102 3.8). */
 body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/home"], [data-kolbox-screen^="/labs"], [data-kolbox-screen^="/morph"], [data-kolbox-screen^="/randomiser"]) {
-  height: calc(100% - 104px);
+  height: calc(100% - var(--kol-phone-nav-clear, 0px));
 }
 
 /* The engine's ratio tag, its rulers and their corner square in kolbox's look: kol-theme's (kol-components-organisms.css,
@@ -89,12 +89,6 @@ body:has([data-mobile-tab-bar]) [data-kolbox-screen]:not([data-kolbox-screen^="/
 /* THE ONE FLOATING SURFACE (plan-2026-11-18-kolbox-system 28.3, 24.1) is kol-theme's `.kol-kolbox-surface` now
    (kol-components-atoms.css, W31.2 batch 4), on every floating part kolbox takes from kol-component and on the dock. */
 
-
-/* ONE LAYER OVER THE CANVAS (plan 79 1.3): while the media browser is up, the source card it was opened from stands aside,
-   so only one card is over the canvas; it is back when the browser closes without a pick */
-body:has([data-window="media-picker"]) [data-source-card] {
-  visibility: hidden;
-}
 
 /* PLAN 91 5.1 AND 6.4: THE RIGHT RAIL AND THE LAYERS ROWS AS FIGMA'S (measured from his 2x shots, halved; the table is in
    the plan). Only what sits inside KOL's own markup; the rest is inline where the part is used. */

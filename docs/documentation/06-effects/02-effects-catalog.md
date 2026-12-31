@@ -356,5 +356,5 @@ On a layer that cannot host an engine, or that already has one, the engine rows 
 | `src/editor/compose/inspectors/effectCategories.js` | The categories (`CATEGORIES`, `FX_RACK_GROUPS`), `flatCategories`, `PRESET_PARAM`, `LIVE_FILTER_GROUPS` |
 | `src/editor/shell/Properties.jsx` | Gives the Shader picker its categories, from `flatCategories` |
 | `src/editor/shell/MenuBar.jsx` | Builds Live Filters |
-| `src/editor/shell/LiveFilterRows.jsx` | `useEffectTarget`: the layer a menu pick lands on |
+| `src/editor/shell/useEffectTarget.js` | `useEffectTarget`: the layer a menu pick lands on |
 | `src/filters/pixi/defs.js`, `src/filters/gl/catalog.js` | The Pixi and GL entries |

@@ -6,6 +6,5 @@
 @import "./editor/kolbox.css";
 /* fxr's own source */
 @source ".";
-/* the rich editor is kol-folio's Rich (fxr-48): its own rules, and its source for Tailwind */
+/* the rich editor is kol-folio's Rich (fxr-48): its own rules, which name its source for Tailwind */
 @import "@kolkrabbi/kol-folio/kol-folio.css";
-@source "../node_modules/@kolkrabbi/kol-folio/src";

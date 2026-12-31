@@ -70,7 +70,7 @@ Seven more things open beside the 13, on their own.
 | the name box | Save as | File › Save as…, Shift+Cmd+S, Cmd+S on a file never saved, the file name's menu |
 | the media picker | Media | Labs' Media row and any part that asks for a picture |
 | no window: samples a colour from the canvas into the paint target | none | Edit › Eyedropper, key I |
-| no window: a hidden file picker (any image); the pick becomes a photo layer, scaled down to at most 720 | none | the dock's Insert image, Tools › Insert image |
+| no window: the computer's file picker, KOL's `pickImage` (any image); the pick becomes a photo layer, scaled down to at most 720 | none | the dock's Insert image, Tools › Insert image |
 
 Four windows share one frame: the generator, the motion window, Color Modes and Export. It is movable by its header, the title and a kind label in it, then actions; a body of up to three columns (a steps list, the controls, a preview); the footer is the caller's.
 
@@ -135,7 +135,7 @@ The registry is `src/editor/shell/Windows.jsx`: `WINDOWS` is `Object.keys(WINDOW
 | `SaveAsHost` | the name box | Save as | File › Save as…, Shift+Cmd+S, Cmd+S on a file never saved, the file name's menu |
 | `WindowMediaPickerHost` | the media picker over the screen's media client | Media | `pickMedia()`: Labs' Media row and any part that asks for a picture |
 | `EyedropHost` | no window: samples a colour from the canvas into the paint target | none | `kol:eyedrop`: Edit › Eyedropper, key I |
-| `InsertImageHost` | no window: a hidden file picker (any image); the pick becomes a photo layer, scaled down to at most 720 | none | `kol:insert-image`: the dock's Insert image, Tools › Insert image |
+| `InsertImageHost` | no window: the computer's file picker, KOL's `pickImage` (any image); the pick becomes a photo layer, scaled down to at most 720 | none | `kol:insert-image`: the dock's Insert image, Tools › Insert image |
 
 ### The doors
 

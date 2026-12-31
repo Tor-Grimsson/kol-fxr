@@ -74,7 +74,7 @@ const SLOTS = [['palette', 'Palettes'], ['pattern', 'Patterns'], ['type', 'Types
    photo is a dropped image (or Tools › Insert image), Empty layer is Group selection; Pattern, Kinetic type, Generate
    and Loop are effects on a layer now (W22, the Effects menu). Misc waits on his ruling (22.5); the row goes with it */
 const INSERT_TYPES = ['misc']
-/* the old Layers footer's Adjustment list (LiveFilterRows.jsx ADJUSTMENTS): the colour filters that adjust a picture */
+/* the old Layers footer's Adjustment list: the colour filters that adjust a picture */
 const ADJUSTMENTS = ['filter-adjustment', 'fx-brightness', 'fx-contrast', 'filter-hsl-adjustment', 'fx-hsl', 'fx-hsv', 'fx-rgb', 'fx-invert', 'fx-grayscale', 'fx-sepia', 'fx-posterize', 'fx-threshold', 'filter-color-gradient', 'filter-color-map', 'filter-color-replace']
 
 /* a list in file order, its sub-buckets as titled groups (the real menu's eyebrows) */

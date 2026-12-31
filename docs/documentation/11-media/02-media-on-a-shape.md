@@ -2,7 +2,7 @@
 title: Media on a shape
 type: reference
 status: active
-updated: 2026-12-03
+updated: 2026-12-31
 verified: 2026-11-29
 description: How a picture, a clip or the camera reaches a layer under layer model 3: as an Image or Video paint on a rectangle, with the modes, the trim and clip knobs, crop, and what is stored for each.
 tags:
@@ -104,7 +104,8 @@ A camera needs a `MediaStream`, which cannot be saved in a file or a history ste
 | What | Where | Survives reload |
 |---|---|---|
 | A picture from a drop, the File window or Labs | A data URL in the file, long side 2048 at most, webp at 0.85. GIF and SVG are kept as they came | Yes, and in a synced file |
-| A picture from `Choose image…` or Insert image | A data URL of the file as it was, not resized | Yes |
+| A picture from `Choose image…` | A data URL of the file as it was, not resized | Yes |
+| A picture from Insert image | A data URL, downscaled as a drop is; a GIF and an SVG as they were | Yes |
 | A clip from the computer | `blob:` URL plus the bytes kept in the browser, keyed by the layer's id | Yes: on restore a fresh URL is made from the stored bytes |
 | A clip or picture from the library | The proxied URL | Yes, it is a URL |
 | The camera | Nothing | The layer stays; the stream is asked for again |

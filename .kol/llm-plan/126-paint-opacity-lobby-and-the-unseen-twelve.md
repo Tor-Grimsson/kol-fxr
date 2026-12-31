@@ -107,7 +107,7 @@ His word, 2026-12-31: "then is nothing in fxr still inline? sorry I mean add to 
 - The result is a new dated table at the top of `docs/documentation/00-overview/03-ui-fxr-still-draws.md`; the old rows stay below it.
 - Acceptance: every hit has a verdict (0 rows without one), every row marked "KOL has it" or "KOL lacks it" names the screen it was seen on, and the table gives the four counts.
 
-### 4.2: Swap what KOL has: PARKED: his word 2026-12-31, "dont start any fix audit finds just tell me what comes up"
+### 4.2: Swap what KOL has: ✅ built 2026-12-31, after his word "swap what we definitely have yes" (first parked on "dont start any fix audit finds just tell me what comes up")
 
 - Each "KOL has it" row is swapped to KOL's part at its defaults, and fxr's own drawing goes to `_local/retired/`.
 - Acceptance: 0 rows read "KOL has it" and not swapped; fxr's screens load with 0 console errors.
@@ -129,4 +129,4 @@ His word, 2026-12-31: "then is nothing in fxr still inline? sorry I mean add to 
 - W1 built and seen in the editor: a gradient, a pattern and a picture fill draw at 0.5 with the stroke at 1; the stroke row's cell writes `strokeOpacity`; the page paint draws in a box at 0.5 under everything (`-z-10`, the wrapper isolated only while it draws) and is not there at 1. The export was read in `build.js`, not opened.
 - W2 built: both inboxes worked, 60 stale rows under Filed elsewhere marked closed, two returned receipts filed in kol-ds-ui's history.
 - W3: 3.1 and 3.2 built (the list is in kol-ds-ui `.kol/llm-context/showcase-owed.md`; eleven pages opened in dark Kolbox, no errors). 3.3 not reached: the start picker, the finger values, the handle name, the logo tooltip and the Tune popover each need a file or a gesture the look did not set up; they stay "no" in that list.
-- W4: 4.1 built (the table in `docs/documentation/00-overview/03-ui-fxr-still-draws.md`). 4.2 PARKED on his word; the swaps two agents had begun are put back, and kept in `_local/tmp/218-scan-swaps-as-stopped/`. 4.3 is the table's 29 rows.
+- W4: 4.1 built (the table in `docs/documentation/00-overview/03-ui-fxr-still-draws.md`). 4.2 built later the same day on his word; the first agent's half-done files stay in `_local/tmp/218-scan-swaps-as-stopped/`. 4.3 is the table's 29 rows.

@@ -2203,7 +2203,9 @@ export default function CanvasArea() {
                 /* R2: the one selection drawing */
                 <InGroup key={l.id} within={homeOf(l)}><SelectionOverlay variant="corners" box={l} scale={screenScale} showHandles={!isMultiSel} showRotate={!isMultiSel} showLabel={!isMultiSel}
                   radius={!isMultiSel && !l.locked && l.type === 'shape' && l.kind === 'rect' ? RADIUS_CORNERS.map((_, i) => (Array.isArray(l.radii) ? l.radii[cornerShown(l, i)] : l.radius) ?? 0) : undefined}
-                  radiusActive={drag?.mode === 'radius' && drag.layerId === l.id ? (radiusAlt ? drag.corner : 'all') : undefined} /></InGroup>
+                  radiusActive={drag?.mode === 'radius' && drag.layerId === l.id ? (radiusAlt ? drag.corner : 'all') : undefined}
+                  /* Shift on a shape draw: the dashed diagonal from the start corner to the opposite one (his shots 43, 45) */
+                  diagonal={drag?.mode === 'create' && drag.liveId === l.id && drag.square && drag.vw > 0 ? ((drag.startVX === drag.vx) === (drag.startVY === drag.vy) ? 'down' : 'up') : undefined} /></InGroup>
               ) : <SelectionOverlay
                 key={l.id}
                 box={l}
@@ -2264,7 +2266,7 @@ export default function CanvasArea() {
             />
           )}
           {shapeBuild && buildTargets.length >= 2 && (
-            <ShapeBuilder layers={buildTargets} viewW={CANVAS_VIRTUAL_W} viewH={viewH} onApply={applyShapeBuild} onExit={() => setShapeBuild(false)} />
+            <ShapeBuilder layers={buildTargets} scale={screenScale} onApply={applyShapeBuild} onExit={() => setShapeBuild(false)} />
           )}
           {nodeEditLayer && (
             <InGroup within={homeOf(nodeEditLayer)} live><PathNodeOverlay
@@ -2311,16 +2313,6 @@ export default function CanvasArea() {
           )}
           {/* the path being drawn: KOL's, its points 8 on the screen at any zoom (plan 123 3.3) */}
           {pen && <PathNodeOverlay drawing={{ nodes: pen.nodes, cursor: pen.cursor }} viewW={CANVAS_VIRTUAL_W} viewH={viewH} />}
-          {/* Shift on a shape draw: the dashed diagonal from the start corner to the opposite one (his shots 43, 45) */}
-          {drag?.mode === 'create' && drag.liveId && drag.square && drag.vw > 0 && (() => {
-            const x1 = drag.startVX, y1 = drag.startVY
-            const x2 = x1 === drag.vx ? drag.vx + drag.vw : drag.vx, y2 = y1 === drag.vy ? drag.vy + drag.vh : drag.vy
-            return (
-              <svg width="100%" height="100%" viewBox={`0 0 ${CANVAS_VIRTUAL_W} ${viewH}`} preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible', zIndex: 101 }}>
-                <line data-draw-diagonal x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--kol-accent-primary)" strokeWidth={1} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" />
-              </svg>
-            )
-          })()}
           {drag?.mode === 'create' && !drag.liveId && drag.vw > 0 && drag.vh > 0 && <SelectionOverlay variant="area" dashed box={{ x: drag.vx, y: drag.vy, w: drag.vw, h: drag.vh }} scale={screenScale} />}
           {drag?.mode === 'marquee' && drag.vw > 0 && drag.vh > 0 && <SelectionOverlay variant="area" box={{ x: drag.vx, y: drag.vy, w: drag.vw, h: drag.vh }} scale={screenScale} />}
           {linePlacement && linePreview && <PathNodeOverlay drawing={{ nodes: [{ x: linePlacement.x1, y: linePlacement.y1 }], cursor: { x: linePreview.vx, y: linePreview.vy } }} dashed pointMark="round" viewW={CANVAS_VIRTUAL_W} viewH={viewH} />}

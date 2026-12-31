@@ -205,7 +205,7 @@ Line Swell's settings pane is 320, written where it is used (`src/editor/shell/P
 
 | File | What it holds |
 |---|---|
-| `src/kolbox.lib.css` | the one sheet: Tailwind, KOL's theme, KOL's source list, then fxr's rules and kol-folio's |
+| `src/kolbox.lib.css` | the one sheet: Tailwind, KOL's theme, KOL's source list, then fxr's rules and kol-folio's, which name their own source |
 | `src/editor/kolbox.css` | fxr's own rules: the mono face, the two families, what selects, the strip the phone's bar keeps |
 | `node_modules/@kolkrabbi/kol-theme/` | every role above |
 | `src/main.jsx` | stamps the saved Style (`kol-style`, or Kolbox) as `data-theme-variant` before the sheet loads; `src/App.jsx`'s `useStyle('kolbox')` keeps it |

@@ -93,7 +93,7 @@ The preset roll (`computePresetRoll`) moves to another preset of the family and 
 | R | reset to the preset | Labs and the Randomiser  |
 | Shift R | Randomize all with the chain | Labs and the Randomiser |
 
-Every press mints a fresh seed (`randomSeed`), unless one was typed: `useRollSeed` holds a typed seed until the next press uses it once. `SeedField` is the editable seed row; Labs draws it on effect pages when the roll moves at least `SEED_MIN_PARAMS` (5) params. On a loop's Generate tab the seed is stored but not drawn, so a roll cannot be replayed from the rail there.
+Every press mints a fresh seed (`randomSeed`), unless one was typed: `useRollSeed` holds a typed seed until the next press uses it once. A Seed row shows it, on Generate and on an effect's rolls, when the roll moves at least `SEED_MIN_PARAMS` (5) params.
 
 ## Where else a roll fires
 
@@ -114,7 +114,7 @@ The rules table above, with where each rule lives: the seeded generator `mulberr
 | File | Holds |
 |---|---|
 | `src/editor/lib/rng.js` | `mulberry32`, `randomSeed`, `randomizeSchema`, `mergeRoll` |
-| `src/editor/params/rolls.jsx` | `deriveScopes`, `tidyScopes`, `allScopeParams`, `computeRoll`, `computeFilterRoll`, `computePresetRoll`, `useRollSeed`, `SeedField`, the roll-scope settings |
+| `src/editor/params/rolls.jsx` | `deriveScopes`, `tidyScopes`, `allScopeParams`, `computeRoll`, `computeFilterRoll`, `computePresetRoll`, `useRollSeed`, the roll-scope settings |
 | `src/editor/labs/presetStep.js` | `stepPreset`, `STEP_KEYS`, `canRandomLevel`, `randomPresetPatch`, `nudgeSettings` |
 | `src/editor/labs/Generative.jsx` | the Generate tab's buttons |
 | `src/editor/labs/ModalRollScopes.jsx` | the Randomize all rolls window |

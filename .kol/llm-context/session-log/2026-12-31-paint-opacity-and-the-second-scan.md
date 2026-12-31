@@ -25,3 +25,13 @@
 ## Next Steps
 1. One browser look at the swaps, dark, Kolbox.
 2. The 29 rows KOL lacks: fxr takes KOL's close part as shipped for most; the list with each loss is in kol-ds-ui `.kol/llm-context/plan-2026-12-31-what-fxr-draws-that-kol-lacks.md`. KOL built only `pickImage({ file: true })`, `OverlayRegions`, `OverlayCaret`, the source card rule and kol-folio's own Tailwind source, all unpublished.
+
+## Amended: 2026-12-31
+
+- The second scan's swaps are in place (his word "swap what we definitely have yes"); before copies in `_local/retired/218` and `219`.
+- Typography's font size field is KOL's group; the text resizing row is inside Layout (`220`).
+- The type lab against Glyphs, from kol-ds-ui's `plan-2026-12-31-what-fxr-draws-that-kol-lacks.md` W8 to W13: the text view on the canvas's ground with metrics, a double click into a letter under the Text tool, the live letter as an outline, the string strip under the canvas, Layers as `LayerRow`, Effects and Kerning out of the rail, the kern field in the letter box, KOL's type caret (`223`, `225`, `226`).
+- The Deck slide stands in `Output`; the shape picker is KOL's window with two columns and search; `fx/Stage.jsx` takes `DropZone`; the Shift diagonal, the auto layout row, the Shape builder's regions and the two image pickers take KOL's new parts (`221`, `224`, `226`).
+- Now on kol-component 0.493.0, kol-shell 0.199.0, kol-theme 0.324.0, kol-folio 0.26.1, kol-framework 0.100.0, kol-icons 0.92.0.
+- Seen once, dark Kolbox: Editor, Deck, Labs, FX, Morfx, Home and the type lab load with 0 errors; the two info boxes are 60 high; the type caret and the kern row show under the Text tool. Not seen: the string strip, the Deck press at two zooms, the shape picker open, the Shape builder.
+- Open for his ruling: with Effects out of the type lab's rail, a letter's Tune or Ink that is switched off has no switch, and "Ink on all glyphs" has no control. Morfx's percents still draw their own label side.

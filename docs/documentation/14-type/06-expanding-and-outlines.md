@@ -2,8 +2,8 @@
 title: Expanding and outlines
 type: reference
 status: active
-updated: 2026-12-29
-description: "How a letter goes from generated to drawn by hand: Expand stroke, Expand all, the Node tool and its confirm, the points canvas, Reset to generated and to spline, undo, and the Tune row."
+updated: 2026-12-31
+description: "How a letter goes from generated to drawn by hand: Expand stroke, Expand all, the Node tool and its confirm, the points canvas, Reset to generated and to spline, undo, and Tune."
 tags:
   - project/kol-fxr
   - domain/typography
@@ -90,7 +90,7 @@ The parameters are not part of this history: a slider change is not an undo step
 
 ## Tune
 
-The letter's section has a Tune row. It opens Tune on the letter in work, in place of the right rail. Done writes the tuned shape as the letter's outline, with `prev` set, so the Reset buttons above bring the letter back; Cancel or Escape writes nothing. Everything about Tune is in [[../15-tuner/INDEX|Generate and Tune]].
+Tools, Tune opens it on the letter in work, in a popover over the screen. Closing it keeps the tuned shape as the letter's outline, with `prev` set, so the Reset rows above bring the letter back. Everything about Tune is in [[../15-tuner/INDEX|Generate and Tune]].
 
 ## Known limits
 

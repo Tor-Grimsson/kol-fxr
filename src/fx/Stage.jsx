@@ -3,8 +3,8 @@
    (./source.js), the effects run on it (./engine/pipeline.js). The loop reads the settings from a ref, so a moved slider
    never waits on React. Over a 3D source the engine's own canvas lies clear over the stage: a drag turns the model, the
    wheel zooms, a right drag moves it, a double press frames it again. */
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { ToolSplit } from '@kolkrabbi/kol-component'
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { DropZone, ToolSplit } from '@kolkrabbi/kol-component'
 import { ToolRail } from '@kolkrabbi/kol-shell'
 import { createPipeline } from './engine/pipeline.js'
 import { createSource } from './source.js'
@@ -32,7 +32,6 @@ const Stage = forwardRef(function Stage({ fxRef, playing, onDropFile, is3d }, re
   const api = useRef(null)
   const playRef = useRef(playing)
   playRef.current = playing
-  const [over, setOver] = useState(false)
 
   useEffect(() => {
     /* a canvas of each mount's own: the last one's context is lost on leaving, and a second mount (React's in
@@ -125,23 +124,19 @@ const Stage = forwardRef(function Stage({ fxRef, playing, onDropFile, is3d }, re
     picSize: () => api.current?.source.picSize() ?? null,
   }), [])
 
-  const drop = (e) => {
-    e.preventDefault(); setOver(false)
-    const f = e.dataTransfer?.files?.[0]
-    if (f) onDropFile(f)
-  }
+  /* KOL's DropZone stands around the stage, so a file over the 3D engine's own canvas counts too */
   return (
-    <div ref={box} className="absolute inset-0 overflow-hidden" data-fx-stage onDoubleClick={() => api.current?.source.frameModel()}
-      onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={drop}>
-      <div ref={canvas} className="absolute inset-0" />
-      {over && <div className="pointer-events-none absolute inset-0 bg-fg-08" data-fx-drop />}
-      {is3d && (
-        <div className="absolute right-3 bottom-3 z-10" data-fx-view><ToolRail variant="labels">
-          <ToolSplit size="xs" icon="frame" label="Frame the model" onClick={() => api.current?.source.frameModel()} data-fx-frame />
-          <ToolSplit size="xs" icon="refresh" label="Reset the view" onClick={() => api.current?.source.resetCamera()} data-fx-reset />
-        </ToolRail></div>
-      )}
-    </div>
+    <DropZone label="Drop to set the source" className="h-full" onDrop={(data) => { if (data.files[0]) onDropFile(data.files[0]) }}>
+      <div ref={box} className="absolute inset-0 overflow-hidden" data-fx-stage onDoubleClick={() => api.current?.source.frameModel()}>
+        <div ref={canvas} className="absolute inset-0" />
+        {is3d && (
+          <div className="absolute right-3 bottom-3 z-10" data-fx-view><ToolRail variant="labels">
+            <ToolSplit size="xs" icon="frame" label="Frame the model" onClick={() => api.current?.source.frameModel()} data-fx-frame />
+            <ToolSplit size="xs" icon="refresh" label="Reset the view" onClick={() => api.current?.source.resetCamera()} data-fx-reset />
+          </ToolRail></div>
+        )}
+      </div>
+    </DropZone>
   )
 })
 export default Stage

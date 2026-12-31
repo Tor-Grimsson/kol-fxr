@@ -11,13 +11,13 @@
    panel at the canvas's right edge. The state below is the lab's Workspace's, carried over.
    A project is a library file of kind type (plan 68 3.1, typeFiles.js): autosaved a second after the last change, with
    versions, on Home and in the account as any file.
-   THE FRAME IS KOL's `TypeScreenChrome` (kol-component 0.424.0): the rails, the tabs, the ruler, the bar under the canvas,
+   THE FRAME IS KOL's `TypeScreenChrome` (kol-component 0.424.0): the rails, the tabs, the ruler,
    the timeline's place. This file keeps the project, the engines, the keys, the menus and every window, and hands them
    in. fxr's own frame is in `_local/retired/102-fxr-48-to-kol/`. */
 import { Transport } from '@kolkrabbi/kol-shell'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adoptAddress, useSaveOnLeave } from '../editor/tabs/tabs.js'
-import { toast, ToolSplit, TypeScreenChrome } from '@kolkrabbi/kol-component'
+import { Output, OverlayCaret, toast, ToolSplit, TypeScreenChrome, useRailResize } from '@kolkrabbi/kol-component'
 import { TOOLS, toolForKey } from './tools.js'
 import TypeDock from './TypeDock.jsx'
 import LayersPanel, { addLayer } from './LayersPanel.jsx'
@@ -59,7 +59,7 @@ import { createTuneStore } from '../tune/tune.js'
 import TunePopover from './TunePopover.jsx'
 import GenerateLetter from './GenerateLetter.jsx'
 import InkBar from './InkBar.jsx'
-import { DEFAULT_NIB, expandInk, inkedPaths, inkOff, inkOn, isInked, pathsOf, toMixed } from './ink.js'
+import { DEFAULT_NIB, expandInk, inkedPaths, inkOn, isInked, pathsOf, toMixed } from './ink.js'
 import { resultOf } from '../tune/tune.js'
 import { letterForm, tunedContours } from './tuneLetter.js'
 
@@ -97,9 +97,9 @@ function openProject() {
 const here = (id) => { window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/type/${encodeURIComponent(id)}`); adoptAddress() }
 
 /* the canvas's 7 layers are this viewer's, not the project's: kept in this browser, with the construction's opacity
-   beside them (plan 73 5.2: `construction`, 0 to 100) */
+   beside them (plan 73 5.2: `construction`, 0 to 100). Fill starts off: the live letter is an outline among filled ones */
 const LAYERS_KEY = 'kol-typelab-layers'
-const readLayers = () => { try { return { ...LAYERS, rulers: true, construction: 100, ...JSON.parse(localStorage.getItem(LAYERS_KEY) ?? '{}') } } catch { return { ...LAYERS, rulers: true, construction: 100 } } }
+const readLayers = () => { try { return { ...LAYERS, fill: false, rulers: true, construction: 100, ...JSON.parse(localStorage.getItem(LAYERS_KEY) ?? '{}') } } catch { return { ...LAYERS, fill: false, rulers: true, construction: 100 } } }
 
 /* the screen's menus under the wave mark (MenuMain), as Write publishes its own */
 function MainMenu({ menus }) {
@@ -112,8 +112,8 @@ function MainMenu({ menus }) {
    transform. The view sits inside the bars (18, CanvasView's RULER), so nothing it draws runs under them. Decided for
    review: the zero on the origin and the baseline, as Glyphs measures */
 const RULER = 18 /* KOL's TypeScreenChrome draws the ruler (TypeRuler); the view's fit reads its bars here */
-/* the info boxes' foot above the canvas's bottom: clear of the dock (plan 91 12.10) */
-const INFO_BOTTOM = 72
+/* the info boxes' foot above the canvas's bottom: 8 over the dock, which is 48 high and 12 off the foot (plan 91 12.10) */
+const INFO_BOTTOM = 68
 
 export default function TypeScreen() {
   const [opened] = useState(openProject)
@@ -268,10 +268,19 @@ export default function TypeScreen() {
      it; never alone in another view. From the letter already live the view keeps its zoom and moves to the new one;
      from the string canvas it opens at the string's own place; else the string is fitted to the stage (`fitWord`) */
   const stageRef = useRef(null)
+  /* THE SECOND VIEW (Glyphs' lower view): the tab's string plain, black on white, in a strip at the stage's foot, in
+     Design. The eye at the canvas's foot shows and hides it; its height is dragged on its top edge and kept in this browser
+     by KOL's resize, on KOL's sizes for a block under a stage (the Deck's notes have the same). `liveInk` is the live letter
+     while a drag is not committed (Editor.jsx `onLive`) */
+  const [previewOn, setPreviewOn] = useState(false)
+  const [liveInk, setLiveInk] = useState(null)
+  const previewSize = useRailResize('kol-kolbox-notes', 'bottom')
+  const strip = previewOn && !inMotion
+  const stripH = () => previewSize.ref.current?.offsetHeight ?? 0
   const fitWord = (it) => {
     const r = stageRef.current?.getBoundingClientRect()
     if (!r) return null
-    const w = r.width - RULER, h = r.height - RULER
+    const w = r.width - RULER, h = r.height - RULER - stripH()
     const line = layout.lines.find((l) => l.items.includes(it)) ?? layout.lines[0]
     const em = baseParams.ascender - baseParams.descender
     /* ascender to descender in the height left above the info boxes and the advance's dimension (INFO_BOTTOM, the
@@ -284,7 +293,7 @@ export default function TypeScreen() {
   const inView = (at, it) => {
     const r = stageRef.current?.getBoundingClientRect()
     if (!r || !at) return at
-    const w = r.width - RULER, h = r.height - RULER - INFO_BOTTOM - 108
+    const w = r.width - RULER, h = r.height - RULER - stripH() - INFO_BOTTOM - 108
     const gw = (it.advance ?? 0) * at.z, top = at.y - baseParams.ascender * at.z, bottom = at.y - baseParams.descender * at.z
     if (at.x >= 0 && at.x + gw <= w && top >= 0 && bottom <= h) return at
     if (gw <= w && bottom - top <= h) return { ...at, x: (w - gw) / 2, y: at.y + (h - (bottom - top)) / 2 - top }
@@ -503,10 +512,11 @@ export default function TypeScreen() {
     setWidth: (v) => setOwnOf(letterCh, { sbR: Math.round(v - letterGlyph.advance + letterGlyph.rsb) }),
     setShape: (k, v) => setOwnOf(letterCh, { [k]: v == null ? null : clampParam(k, v) }),
   } : null
-  /* the pairs the live letter stands in, read and set in the right rail's Kerning section (plan 105 2.2) */
+  /* a pair's kerning set, or moved by an amount (plan 105 2.2) */
   const kernOf = ([a, b], v) => update((p) => setKern(p, a, b, v))
   const kernBy = ([a, b], by) => update((p) => setKern(p, a, b, (p.kern?.[a + b] ?? 0) + by))
-  const pairs = !inFont && inPlace?.ch === focus ? pairsAt(layout, inPlace.i) : []
+  /* the pair the Text tool's caret stands between, else null: Option and an arrow kerns it, and the letter's info box holds its field */
+  const caretPair = (tool === 'type' && caretOn && !inFont && caret > 0 && text[caret - 1] !== '\n' && pairsAt(layout, caret)[0]) || null
   /* TRANSFORM: inside a letter with points selected, those points (about their centre); else the whole letter: a drawn
      one's outline, a live one's centre lines (it stays live, its edits kept as knots); one undo step each */
   const stepHist = (ch) => setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), overrides[ch] ?? null], future: [] } }))
@@ -644,9 +654,8 @@ export default function TypeScreen() {
      to generated, or Reset to spline, brings that back); Cancel or Escape writes nothing */
   const tuning = !!tune.use()
   useEffect(() => () => tune.end(), [])
-  /* plan 107 4.1: the letter as it was when Tune opened (its undo step) and the row it opened from (the popover's anchor) */
+  /* plan 107 4.1: the letter as it was when Tune opened (its undo step) */
   const tuneFrom = useRef(null)
-  const tuneRow = useRef(null)
   const tuneBase = (ch) => {
     const cur = overrides[ch]
     const base = cur?.tune ? cur.prev : cur
@@ -673,23 +682,8 @@ export default function TypeScreen() {
     if (!contours?.length) return
     setOverrides((o) => ({ ...o, [ch]: { kind: 'outline', contours, advance: g.advance, prev: base ?? null, tune: { mode: r.mode, settings: r.settings, amount: r.amount, ...(r.source?.kind === 'file' ? { source: r.source } : {}) } } }))
   }, [tuneState]) // eslint-disable-line react-hooks/exhaustive-deps
-  /* the letter's effects for the rail (plan 107 7.2): Tune once it is added, its eye and its minus */
-  const tuneOf = (ch) => storedOverrides?.[ch]?.tune ? storedOverrides[ch] : null
-  /* INK AS AN EFFECT (plan 108 3.4): this glyph's bare paths inked, every glyph's, and Expand, each one undo step */
+  /* a letter's drawing written as one undo step */
   const putOv = (ch, next) => { setHist((h) => ({ ...h, [ch]: { past: [...(h[ch]?.past || []), project.overrides?.[ch] ?? null], future: [] } })); setOverrides((o) => ({ ...o, [ch]: next })) }
-  const inkThis = (ch) => {
-    const pl = paramsFor(ch, params, locks, own)
-    const mixed = toMixed(overrides[ch], glyphOf(ch) ?? emptyGlyph(pl), pl)
-    const ss = mixed.strokes.map((s, i) => (!s.knots[0]?.fill && !s.knots[0]?.ink ? i : -1)).filter((i) => i >= 0)
-    if (ss.length || mixed !== overrides[ch]) putOv(ch, inkOn(mixed, ss))
-  }
-  const inkAll = () => {
-    const todo = Object.entries(overrides).filter(([, ov]) => ov?.mixed && ov.strokes.some((s) => !s.knots[0]?.fill && !s.knots[0]?.ink)).map(([ch]) => ch)
-    if (!todo.length) return
-    setHist((h) => ({ ...h, ...Object.fromEntries(todo.map((ch) => [ch, { past: [...(h[ch]?.past || []), project.overrides?.[ch] ?? null], future: [] }])) }))
-    setOverrides((o) => ({ ...o, ...Object.fromEntries(todo.map((ch) => [ch, inkOn(o[ch], o[ch].strokes.map((s, i) => (!s.knots[0]?.fill && !s.knots[0]?.ink ? i : -1)).filter((i) => i >= 0))])) }))
-    setBatch(todo.length > 1 ? { chs: todo, at: Object.fromEntries(todo.map((ch) => [ch, (hist[ch]?.past.length || 0) + 1])) } : null)
-  }
   /* EXPAND (plan 108 3.5): the picked inked paths (else every one) to shapes, the rest of the letter as it is */
   const expandInkOf = (ch, sel = []) => {
     const ov = overrides[ch]
@@ -698,18 +692,6 @@ export default function TypeScreen() {
     const next = expandInk(ov, paramsFor(ch, params, locks, own), picked.length ? picked : inkedPaths(ov))
     if (next !== ov) { putOv(ch, next); setEdSel([]) }
   }
-  const inkFx = edCh && !inFont && overrides[edCh]?.mixed && (inkedPaths(overrides[edCh]).length || overrides[edCh].inkOff) ? {
-    on: !overrides[edCh].inkOff,
-    eye: () => setOverrides((o) => ({ ...o, [edCh]: { ...o[edCh], inkOff: !o[edCh].inkOff } })),
-    remove: () => putOv(edCh, inkOff(overrides[edCh])),
-    all: inkAll, this: () => inkThis(edCh), expand: () => expandInkOf(edCh),
-  } : null
-  const effects = edCh && !inFont ? {
-    ink: inkFx, inkAdd: () => inkThis(edCh),
-    tune: tuneOf(edCh) && { on: !tuneOf(edCh).tuneOff,
-      eye: () => setOverrides((o) => ({ ...o, [edCh]: { ...o[edCh], tuneOff: !o[edCh].tuneOff } })),
-      remove: () => { const cur = storedOverrides[edCh]; setHist((h) => ({ ...h, [edCh]: { past: [...(h[edCh]?.past || []), cur], future: [] } })); setOverrides((o) => { const n = { ...o }; if (cur.prev) n[edCh] = cur.prev; else delete n[edCh]; return n }) } },
-  } : null
   /* closing keeps what is drawn: one undo step back to the letter as Tune found it */
   const tuneClose = () => {
     const from = tuneFrom.current
@@ -846,8 +828,7 @@ export default function TypeScreen() {
       /* Option and an arrow at the caret kerns the pair round it, as type setting does: 10, with Shift 50 (plan 105 2.2) */
       if (typing && e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
         e.preventDefault()
-        const [pair] = pairsAt(layout, caret)
-        if (pair && caret > 0 && text[caret - 1] !== '\n') kernBy(pair, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 50 : 10))
+        if (caretPair) kernBy(caretPair, (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 50 : 10))
         return
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -971,8 +952,8 @@ export default function TypeScreen() {
   const ctxItem = inPlace?.ch === focus ? findItem(layout, inPlace.i) : null
   const context = ctxItem ? layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph' && x.i !== ctxItem.i).map((x) => ({ d: x.glyph.d, x: x.x - ctxItem.x, y: x.y - ctxItem.y })) : []
   /* THE STRING ROUND THE LIVE GLYPH, read under the pointer (plan 91 12.14): a point of the edit view in the string's own
-     units, and the item under it; the Text tool's press places the caret there, Select's double press on another glyph
-     makes it the live one */
+     units, and the item under it; the Text tool's press places the caret there; a double press on another glyph with
+     Select, or on any glyph with Text, makes it the live one and the tool Select */
   const edBox = useRef(null)
   const strAt = (e) => {
     const r = edBox.current.getBoundingClientRect()
@@ -986,22 +967,25 @@ export default function TypeScreen() {
     setCaret(it ? it.i : l.end); setCaretOn(true)
   }
   const liveAt = (e) => {
-    if (tool !== 'select' || !font || !ctxItem) return
+    /* a double press in an info box is its field's */
+    if (e.target.closest?.('[data-info-box]')) return
+    if ((tool !== 'select' && tool !== 'type') || !font || !ctxItem) return
     const p = strAt(e), l = lineAt(p.y)
     const it = l.items.find((x) => p.x >= x.x && p.x < x.x + x.advance)
-    if (!it || it.i === ctxItem.i || (it.kind !== 'glyph' && it.kind !== 'box')) return
+    if (!it || (tool === 'select' && it.i === ctxItem.i) || (it.kind !== 'glyph' && it.kind !== 'box')) return
     e.stopPropagation()
     goIn(it.ch, { i: it.i })
+    if (tool === 'type') { setTool('select'); setCaretOn(false) }
   }
   const caretMark = tool === 'type' && caretOn && font && ctxItem ? (() => {
     const c = caretAt(layout, caret), z = font.z
     const x = font.x + (c.x - ctxItem.x) * z, y0 = font.y - (baseParams.ascender + c.y - ctxItem.y) * z, y1 = font.y - (baseParams.descender + c.y - ctxItem.y) * z
-    return <span aria-hidden data-caret className="pointer-events-none absolute w-px bg-accent-primary" style={{ left: x, top: y0, height: y1 - y0 }} />
+    return <OverlayCaret variant="type" x={x} y={y0} height={y1 - y0} />
   })() : null
   /* THE ONE STAGE (plan 91 12.14): the edit view for every tool (Node and Knot pick points as Select does) and in Animate,
      where it draws at the playhead; a tab with no glyph yet draws it empty, its caret waiting */
   /* out of the letter: the string's glyphs, the live one with them, drawn plain; a press on one goes into it */
-  const plain = !inFont && ctxItem && (out || tool === 'type') ? layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph').map((x) => ({ d: x.glyph.d, x: x.x - ctxItem.x, y: x.y - ctxItem.y })) : null
+  const plain = !inFont && ctxItem && (out || tool === 'type') ? layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph').map((x) => ({ d: x.glyph.d, x: x.x - ctxItem.x, y: x.y - ctxItem.y, advance: x.advance, lsb: x.glyph.lsb, rsb: x.glyph.rsb })) : null
   const enterAt = (e) => {
     if (!out || tool !== 'select' || !font || !ctxItem) return
     const p = strAt(e), l = lineAt(p.y)
@@ -1010,13 +994,33 @@ export default function TypeScreen() {
     e.stopPropagation()
     goIn(it.ch, { i: it.i })
   }
-  const stage = <><div ref={edBox} className="absolute inset-0 top-4.5 left-4.5" onDoubleClickCapture={liveAt} onPointerDownCapture={enterAt}>
+  /* the second view's picture: the whole string fitted to the strip, a path a letter, the live one as it is dragged */
+  const stringW = Math.max(1, ...layout.lines.map((l) => l.width))
+  const stringH = baseParams.ascender - baseParams.descender + (layout.lines.length - 1) * layout.lh
+  const secondView = strip && (
+    <div ref={previewSize.ref} className="absolute inset-x-0 bottom-0 z-20 h-(--kol-kolbox-notes-h)" data-type-preview>
+      <div className="h-full text-surface-on-primary" data-theme="light" data-theme-variant="kolbox">
+        <Output aspect={null} radius={0} inset>
+          <svg viewBox={`0 ${-baseParams.ascender} ${stringW} ${stringH}`} className="visible! block size-full overflow-visible" role="img" aria-label={text}>
+            {layout.lines.flatMap((l) => l.items).filter((x) => x.kind === 'glyph').map((x) => {
+              const ink = liveInk && x.ch === edCh ? liveInk : { d: x.glyph.d, dx: 0 }
+              return <path key={x.i} data-preview-glyph={x.i} d={ink.d} transform={`translate(${x.x + ink.dx} ${-x.y}) scale(1 -1)`} fill="currentColor" fillRule="nonzero" />
+            })}
+          </svg>
+        </Output>
+      </div>
+      {previewSize.handle}
+    </div>
+  )
+  const stage = <><div className={`absolute inset-x-0 top-0 ${strip ? 'bottom-(--kol-kolbox-notes-h)' : 'bottom-0'}`}><div ref={edBox} className="absolute inset-0 top-4.5 left-4.5" onDoubleClickCapture={liveAt} onPointerDownCapture={enterAt}>
     <Editor key={`${tab}/${inPlace?.i ?? ''}`} ch={edCh} kind={edGlyph.kind} ink={edGlyph.kind === 'stroke' ? edInk : null} bearings={[edGlyph.glyph.lsb, edGlyph.glyph.rsb]} contours={edGlyph.contours} advance={edGlyph.advance} params={params} tool={tool === 'node' || tool === 'ink' || !edCh ? 'select' : tool} sel={edSel} onSel={setEdSel}
-      onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} ghosts={ghosts[edCh]} onPen={setEdPen} infoBottom={INFO_BOTTOM} numbers={letterNums} plain={plain} onGround={() => { setOut(true); setEdSel([]) }}
+      onCommit={edCommit} onUndo={edUndo} onRedo={edRedo} fitKey={fitKey} zoomTo={zoomTo} onView={onView} start={inPlace} context={context} ghosts={ghosts[edCh]} onPen={setEdPen} infoBottom={INFO_BOTTOM} numbers={letterNums} {...(caretPair && { pair: caretPair.map((c) => (c === ' ' ? 'space' : c)).join(' '), kern: kern[caretPair.join('')] ?? 0, onKern: (v) => kernOf(caretPair, v) })} plain={plain} metrics={!!layers.metrics} fill={!!layers.fill} onLive={strip ? setLiveInk : undefined} onGround={() => { setOut(true); setEdSel([]) }}
       {...(knotGlyph && { nibs: canvasNibs, onNib, onEnd, bar: <InkBar pick={knotPick} styles={nibs} /> })} />
     {/* the Text tool over the edit view: a press places the caret in the string */}
     {tool === 'type' && <div className="absolute inset-0 cursor-text" data-text-layer onPointerDown={placeCaret}>{caretMark}</div>}
-  </div></>
+  </div>
+    {!inMotion && <span className="absolute bottom-2 left-[30px] z-20" data-edit-bar="preview"><ToolSplit size="xs" icon={previewOn ? 'eye-on' : 'eye-off'} label="Preview" lit={previewOn} tooltipPlacement="top" onClick={() => setPreviewOn((v) => !v)} /></span>}
+  </div>{secondView}</>
 
   /* the zoom (the rail's second row): the canvas's own at either depth, through the Editor's zoom menu, under its button */
   const zoomSet = (z) => setZoomTo((v) => ({ n: (v?.n || 0) + 1, z }))
@@ -1056,8 +1060,8 @@ export default function TypeScreen() {
     onClose: () => setPropTab('design'),
   }
 
-  /* THE DOCK (plan 91 12.16): Glyphs' six groups, TypeDock.jsx */
-  const dock = <TypeDock tool={tool} onPick={pickTool} />
+  /* THE DOCK (plan 91 12.16): Glyphs' six groups, TypeDock.jsx; it stands over the second view while that shows */
+  const dock = <div className={strip ? 'mb-(--kol-kolbox-notes-h) mobile:mb-0' : undefined}><TypeDock tool={tool} onPick={pickTool} /></div>
 
   /* the lab's commands (its palette's rows, word for word), fxr's search's while the screen is on; Home, Settings and
      Shortcuts are fxr's own there already; the tools, Code and Animate come in by their menus */
@@ -1105,12 +1109,6 @@ export default function TypeScreen() {
     setRsb: (v) => setOwnOf(fontSel, { sbR: Math.round(v) }),
     setWidth: (v) => setOwnOf(fontSel, { sbR: Math.round(v - fontGlyph.advance + fontGlyph.rsb) }),
   } : null
-  /* THE BAR UNDER THE CANVAS (plan 91 12.10, his ruling 5): of Glyphs' bar only what Type owns: the preview at the left
-     (Space held, kept on), the size as a stepper at the right; both 24, 8 off the canvas's foot, 12 in (the preview
-     12 past the ruler). The construction's numbers (Dimension, mono) take the UI sans here: no mono in Type (12.10) */
-  const [previewOn, setPreviewOn] = useState(false)
-  const showOnly = held || previewOn
-
   const preview = () => window.open(URL.createObjectURL(new Blob([stringToSVG(layout, params)], { type: 'image/svg+xml' })), '_blank', 'noopener')
   return (
     <TypeScreenChrome
@@ -1133,8 +1131,7 @@ export default function TypeScreen() {
                     project, update, motion, setMotion, keyed, keyParam, t, setT, playing, setPlaying, layers, setLayers, toggleLayer,
                     edGlyph, edPen, edSel, setEdSel, edCommit, hist, overrides, setOverrides, resetTo,
                     edUndo, edRedo, edGenerated, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })),
-                    knotPick, nibs, addNib, setNamed, removeNib, openTune, tuneRow, effects, expandStroke: expandable(target) ? expandStroke : null,
-                    kern, pairs, kernOf,
+                    knotPick, nibs, addNib, setNamed, removeNib, expandStroke: expandable(target) ? expandStroke : null,
                     letterCh, letterNums, transform, align, layerOps, openFont: () => setFontOpen(true),
                   }} />
       )}
@@ -1144,7 +1141,7 @@ export default function TypeScreen() {
       onNewTab={() => update((p) => openTab(p, ''))} onMoveTab={(id, over) => id !== PROOF_TAB && update((p) => moveTab(p, id, over === PROOF_TAB ? tabs[0]?.id : over))}
       inFont={inFont} inMotion={inMotion} propTab={propTab} onPropTab={setPropTab}
       zoom={zoom} zoomMenu={zoomMenu} onZoomIn={() => zoomSet(zoom * 1.2)} onZoomOut={() => zoomSet(zoom / 1.2)}
-      stageRef={stageRef} font={font} rulers={layers.rulers !== false} construction={layers.construction ?? 100} showOnly={showOnly} previewOn={previewOn} onPreview={setPreviewOn}
+      stageRef={stageRef} font={font} rulers={layers.rulers !== false} construction={layers.construction ?? 100} showOnly={held}
       fontView={proof ? <Proof text={project.settings?.proof || PROOF_TEXT} params={baseParams} locks={locks} overrides={overrides} own={own} kern={kern} /> : <FontView shown={narrow(glyphs, barPick, barSearch)} total={glyphs.length} tiles={tiles} params={baseParams} labels={labels} selected={fontSel}
             onSelect={setFontSel} onOpen={openGlyph} size={cellSize} onSize={setCellSize} onAdd={addGlyph} onRemove={removable(fontSel) ? () => removeGlyph(fontSel) : null} />}
       timeline={timeline} transport={transport} dock={dock}
@@ -1153,7 +1150,7 @@ export default function TypeScreen() {
         <MainMenu menus={menus} />
         {gen && <GenerateLetter ch={gen.ch} start={gen.start} sketch={gen.sketch} sketches={listSketches()} fontGlyph={glyphOf}
           onPreview={genPreview} onApply={(list) => { genWrite(list, true); PENDING = null; setGen(null) }} onSave={saveSketch} onClose={genClose} />}
-        {tuning && <TunePopover store={tune} anchor={tuneRow.current ? tuneRow : stageRef} onClose={tuneClose} />}
+        {tuning && <TunePopover store={tune} anchor={stageRef} onClose={tuneClose} />}
         <ModalSearchHost mode="type" shortcuts={sheet} menus={[...mainMenus([...menus, ['Commands', commands]]), { label: 'FXR', groups: [appRows({ mode: 'type' })] }]} />
         {keysOpen && <WindowShortcuts sections={sheet} onClose={() => setKeysOpen(false)} />}
         {fontOpen && <FontWindow onClose={() => setFontOpen(false)} lab={{ params, setParam, randomise, resetParams, paramLocks, toggleParamLock, setNib: (on) => setParams((p) => ({ ...p, nib: on })), setEnds: (v) => setParams((p) => ({ ...p, ends: v })), nibs, addNib, setNamed, removeNib, project, update, focus, target, lockOn, toggleLock, kern, kernOf }} />}

@@ -43,8 +43,12 @@ const BOX_SIZE = 6
    and `ink(contours)` ({ d, dx }) the pen's sweep under them, its edge a plain line with no points; 'outline': `contours`
    are the outline, filled, with its points; `bearings` [lsb, rsb] are a stroke letter's, read off its ink. A side-bearing dragged commits with `bearing` ('lsb' or 'rsb') */
 /* audit 2026-12-03: `numbers` the glyph's own L, R and W with their setters (the screen's letterNums), typed into the first
-   info box; `ch` '' is a tab with no glyph yet: the view draws its lines and nothing to edit */
-export default function Editor({ ch, kind = 'outline', ink, bearings, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [], ghosts = [], onPen, infoBottom = 72, numbers, nibs, onNib, onEnd, bar, plain, onGround }) {
+   info box; `ch` '' is a tab with no glyph yet: the view draws its lines and nothing to edit.
+   `pair`, `kern` and `onKern` are the pair the Text tool's caret stands between: the first info box holds its field */
+/* `metrics` and `fill` are the zoom menu's Show rows: the text view's side marks and numbers, and the live letter filled.
+   `onLive({ d, dx } | null)` hands out the live letter's ink while a drag has not been committed, in the same frame, for
+   the second view under the canvas */
+export default function Editor({ ch, kind = 'outline', ink, bearings, contours, advance, params, tool, sel, onSel, onCommit, onUndo, onRedo, fitKey, zoomTo, onView, start, context = [], ghosts = [], onPen, infoBottom = 68, numbers, pair, kern, onKern, nibs, onNib, onEnd, bar, plain, metrics = false, fill = false, onLive, onGround }) {
   const ref = useRef(null)
   const [size, setSize] = useState(null)
   const [t, setT] = useState(null) /* { z, x, y }: font units to px, y up */
@@ -328,6 +332,10 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
   /* the ink: a stroke letter's sweep from its centre lines as they stand (live while dragged), an outline's closed paths */
   const stroke = kind === 'stroke'
   const inkNow = useMemo(() => (stroke && ink ? ink(shown) : null), [stroke, ink, shown])
+  useLayoutEffect(() => {
+    onLive?.(!draft ? null : stroke ? { d: inkNow?.d ?? '', dx: inkNow?.dx ?? 0 } : { d: shown.filter((c) => !isOpen(c)).map(contourToD).join(''), dx: 0 })
+  }, [draft, inkNow, shown, stroke, onLive])
+  useEffect(() => () => onLive?.(null), [onLive])
   const lt = useLetterTool({ ch, tool, contours, sel, setSel, commit, setDraft, t, setT, px, params, ink: stroke ? { d: inkNow?.d, dx: inkNow?.dx } : null })
   const empty = !shown.some((c) => c.length) && !pen?.length
   /* the path being drawn is open: first point to last, no segment back (plan 91 12.15: contourToD wrote one whenever a
@@ -340,13 +348,26 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
       data-advance={Math.round(adv)} data-selected={sel.length} data-zoom={t?.z}
       data-pen-close={canClose || undefined} style={{ cursor: lt.cursor ?? (tool === 'select' ? 'default' : canClose ? 'pointer' : 'crosshair') }}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onDoubleClick={onDoubleClick} onContextMenu={onContextMenu}>
-      {/* PLAIN (plan 109 1.1, 1.2): out of the letter, or with the Text tool, the string as text, black on white as Glyphs'
-          preview: every letter filled, no points, no lines, no boxes */}
+      {/* PLAIN (plan 109 1.1, 1.2): out of the letter, or with the Text tool, the string as text on the canvas's own ground in
+          the theme's ink: every letter filled, no points, no boxes. With Metrics on, each letter's two side marks, and under
+          it its left side-bearing, width and right side-bearing */}
       {t && size && plain && (
-        <svg width={size.w} height={size.h} className="block" data-plain>
-          <rect width={size.w} height={size.h} fill="#fff" />
+        <svg width={size.w} height={size.h} className="block text-surface-on-primary" data-plain>
+          {metrics && plain.map((o, i) => {
+            const x0 = t.x + o.x * t.z, x1 = x0 + o.advance * t.z
+            const top = t.y - (o.y + params.ascender) * t.z, foot = t.y - (o.y + params.descender) * t.z
+            return (
+              <g key={i} data-plain-metrics>
+                <FrameLine x1={x0} y1={top} x2={x0} y2={foot} />
+                <FrameLine x1={x1} y1={top} x2={x1} y2={foot} />
+                <Dimension at={[x0, foot + 20]} anchor="start" n={Math.round(o.lsb)} />
+                <Dimension at={[(x0 + x1) / 2, foot + 20]} anchor="middle" n={Math.round(o.advance)} />
+                <Dimension at={[x1, foot + 20]} anchor="end" n={Math.round(o.rsb)} />
+              </g>
+            )
+          })}
           <g transform={`translate(${t.x} ${t.y}) scale(${t.z} ${-t.z})`}>
-            {plain.map((o, i) => <path key={i} data-plain-glyph d={o.d} transform={`translate(${o.x} ${o.y})`} fill="#000" fillRule="nonzero" />)}
+            {plain.map((o, i) => <Form key={i} data-plain-glyph d={o.d} transform={`translate(${o.x} ${o.y})`} fill="currentColor" fillRule="nonzero" />)}
           </g>
         </svg>
       )}
@@ -375,7 +396,7 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
             </g>
           })()}
           <g transform={`translate(${t.x} ${t.y}) scale(${t.z} ${-t.z})`}>
-            {/* the letter is a Form at 12% with its outline drawn on it, the line the points sit on */}
+            {/* the letter is a Form drawn as its outline, the line the points sit on; filled as its neighbours with Fill on */}
             {/* the word round it, drawn as the string draws it */}
             {context.map((o, i) => <Form key={i} data-context d={o.d} transform={`translate(${o.x} ${o.y})`} pointerEvents="none" />)}
             {/* the letter's other layers shown behind it (plan 87 3.2b), faint */}
@@ -384,11 +405,11 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
             {empty && ch && <FrameLine data-empty-box d={`M${params.sidebearing} 0H${adv - params.sidebearing}V${params.xHeight}H${params.sidebearing}Z`} />}
             {stroke ? <>
               {/* A STROKE (plan 91 12.6, as Glyphs draws a stroked path): the ink, its edge a plain thin line with no points */}
-              <Form d={inkNow?.d ?? ''} transform={inkNow?.dx ? `translate(${inkNow.dx} 0)` : undefined} fillOpacity={0.12} stroke="var(--kol-construction-form)" strokeWidth={0.75} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-ink pointerEvents="none" visibility={lt.inkHidden ? 'hidden' : undefined} />
+              <Form d={inkNow?.d ?? ''} transform={inkNow?.dx ? `translate(${inkNow.dx} 0)` : undefined} fillOpacity={fill ? 1 : 0} stroke="var(--kol-construction-form)" strokeWidth={0.75} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-ink pointerEvents="none" visibility={lt.inkHidden ? 'hidden' : undefined} />
               {/* the centre lines, the live line the points sit on */}
               {shown.map((c, ci) => c.length > 1 && <path key={`s${ci}`} data-centre-line={ci} d={isOpen(c) ? openD(c) : contourToD(c)} fill="none" stroke={accent} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
             </> : <>
-              <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={0.12} stroke="var(--kol-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline visibility={lt.inkHidden ? 'hidden' : undefined} />
+              <Form d={shown.filter((c) => !isOpen(c)).map(contourToD).join('')} fillOpacity={fill ? 1 : 0} stroke="var(--kol-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" fillRule="nonzero" data-outline visibility={lt.inkHidden ? 'hidden' : undefined} />
               {/* an open path is a line, never filled (plan 83) */}
               {shown.map((c, ci) => isOpen(c) && <path key={`o${ci}`} data-open-path={ci} d={openD(c)} fill="none" stroke="var(--kol-construction-form)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" />)}
             </>}
@@ -480,8 +501,10 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
         )
       })()}
       {/* THE INFO BOXES (plan 91 12.10): Glyphs' two, at the foot of the edit view above the dock; the selection's box, or
-          the glyph's when nothing is selected */}
-      {t && size && !plain && (() => {
+          the glyph's when nothing is selected. One column over the dock, 8 apart: the Ink bar (plan 108 3.1), then the two
+          boxes. It starts 18 to the left, where the canvas does (the ruler's bar), so its middle is the dock's. In the text view
+          only the letter's box, while the caret stands in a pair; over the screen's text layer, so its field takes the press */}
+      {t && size && (!plain || kern != null) && (() => {
         const picked = sel.map((k) => { const [c, n] = k.split(':').map(Number); return shown[c]?.[n] }).filter(Boolean)
         const all = shown.flat()
         const bb = picked.length ? bounds(picked.map((q) => [q])) : all.length ? b : null
@@ -491,14 +514,13 @@ export default function Editor({ ch, kind = 'outline', ink, bearings, contours, 
         const keys = sel.length ? sel : shown.flatMap((c, ci) => c.map((_, ni) => key(ci, ni)))
         const onBox = bb && ch ? (next) => commit(scaleNodes(contours, keys, bb, next)) : null
         return (
-          <>
-          {/* the Ink bar (plan 108 3.1), its own row over the two boxes */}
-          {bar && <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2" style={{ bottom: infoBottom + 64 }} data-info-box="ink">{bar}</div>}
-          <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 items-end gap-0.5" style={{ bottom: infoBottom }} data-cards>
-            <LetterBox name={ch ? glyphName(ch) : ''} unicode={ch ? ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : ''} lsb={stroke && bearings ? bearings[0] : b.x0} rsb={stroke && bearings ? bearings[1] : adv - b.x1} width={adv} numbers={ch ? numbers : null} />
-            <SelectionBox box={bb} points={all.length + (pen?.length || 0)} picked={picked.length} contours={shown.length + (pen?.length ? 1 : 0)} distance={distance} onBox={onBox} />
+          <div className="pointer-events-none absolute right-0 bottom-0 -left-4.5 z-10 flex flex-col items-center gap-2" style={{ paddingBottom: infoBottom }} data-info-stack>
+          {!plain && bar && <div className="flex" data-info-box="ink">{bar}</div>}
+          <div className="flex items-end gap-2" data-cards>
+            <LetterBox name={ch ? glyphName(ch) : ''} unicode={ch ? ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0') : ''} lsb={stroke && bearings ? bearings[0] : b.x0} rsb={stroke && bearings ? bearings[1] : adv - b.x1} width={adv} numbers={ch ? numbers : null} pair={pair} kern={kern} onKern={onKern} />
+            {!plain && <SelectionBox box={bb} points={all.length + (pen?.length || 0)} picked={picked.length} contours={shown.length + (pen?.length ? 1 : 0)} distance={distance} onBox={onBox} />}
           </div>
-          </>
+          </div>
         )
       })()}
       <Menu aria-label="Node" anchor={menu ? { x: menu.x, y: menu.y } : null} open={!!menu} onClose={() => setMenu(null)} onSelect={runRow}

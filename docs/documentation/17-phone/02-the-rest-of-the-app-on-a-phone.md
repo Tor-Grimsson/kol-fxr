@@ -45,7 +45,7 @@ Home, Settings, signing in, a design file and Media have mobile screens ([[01-sc
 | Write | `#/write` | The writer. Its More ends with Delete once the document is saved: it goes to Trash, and Files opens | No: the writer's own bar stands there |
 | Type, Deck, FX, Morfx | their own | The card, not the screen | Yes; the screen ends above it |
 
-Where the bar is drawn, every screen but Home's ends 104 above the window's foot, the bar's strip; Home's own screens scroll under the pill.
+Where the bar is drawn, every screen but Home's ends 91 above the window's foot, KOL's `--kol-phone-nav-clear`; Home's own screens scroll under the pill.
 
 The switcher is never drawn on mobile. The ways between screens are the bottom bar, a file you open, and the main menu where a screen draws its wave mark.
 

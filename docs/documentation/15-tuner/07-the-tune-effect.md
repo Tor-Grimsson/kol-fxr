@@ -22,7 +22,6 @@ sources:
   - src/tune/tunerFiles.js
   - src/typelab/tuneLetter.js
   - src/typelab/TypeScreen.jsx
-  - src/typelab/RailSections.jsx
 related:
   - "[[INDEX|Generate and Tune]]"
   - "[[01-the-screen|Where the tools open]]"
@@ -45,7 +44,7 @@ The tools' board and settings, used in place on one form that belongs to another
 | Place | Opens from | Feeds in | Done writes |
 |---|---|---|---|
 | A shape in the Editor | The layer's menu, Tune or Form; the Tools menu, Tune… or Form… | The shape's outline, or a new form | The layer's Tune row; for a new form, the layer with it |
-| A letter in Type | Effects, Tune, in the right rail | The letter's outline | The letter's drawn outline |
+| A letter in Type | Tools, Tune under the wave mark | The letter's outline | The letter's drawn outline |
 
 In both feeds the mode is the same: the board over the canvas, and the right rail swapped for the Tune rail. That Rail has the title Generate or Tune (with a chevron), Cancel and Done, and the settings ([[02-system|System]], [[03-the-tuner|Tune's settings]]). There is no tab: the tool opens as the one or the other. The left Rail shows the tool's own list in place of Layers ([[01-the-screen|where the tools open]]). Escape cancels, H shows the form alone, Cmd+Z undoes a change of settings. While it is up, the screen's own keys stand down except inside the rail.
 
@@ -73,13 +72,12 @@ In the right Rail, click the title (Generate or Tune). The menu lists the librar
 
 | Step | What happens |
 |---|---|
-| Open | Effects, plus, **Tune** in the right rail, or its row once added, or Tools, Tune under the wave mark. It opens as the Editor's effect settings: a popover beside the row, the canvas and the rails staying. From a string it goes into the letter in work first |
+| Open | Tools, **Tune** under the wave mark, or Tune in the search modal. It opens as the Editor's effect settings: a popover over the canvas, the canvas and the rails staying. From a string it goes into the letter in work first |
 | The form | The letter's outline, with its overlapping strokes united (a generated letter is strokes laid over each other, and the Tuner would read an overlap as a hole), as an SVG of its ink box in font units |
 | Start | A letter never tuned opens in Modify with its own outline as the source. A tuned letter opens on the outline it had before it was last tuned, with the settings where they were left |
 | The rows | Generate and Modify as tabs, their settings under Form and Layout or Form and Corners, and only the rows that change the letter: not the board's Guides (Size among them) and Reference, nor Angle, Read, Ends, Harmonize and Curve drift, which never move a letter |
 | While open | The letter on the canvas is the result, live |
 | Close | Keeps it: the tuned outline becomes the letter's drawn outline, one undo step, its advance unchanged. Closed with nothing changed, the letter is as it was |
-| Eye, minus | The Tune row's eye shows the letter as before Tune and back; its minus takes Tune off, one undo step |
 
 The result is fitted to the letter's own ink box, so the letter keeps its place and metrics. A tuned letter is a drawn outline: the parameters stop moving it ([[../14-type/INDEX|Type]]).
 
@@ -96,7 +94,6 @@ The result is fitted to the letter's own ink box, so the letter keeps its place 
 | `src/editor/shell/layers/LayerMenu.jsx` | Tune and Form in the layer's menu |
 | `src/typelab/tuneLetter.js` | Type's feed: `letterForm` (the letter in), `tunedContours` (the result out) |
 | `src/typelab/TypeScreen.jsx` | `openTune` and `tuneDone`, the letter's override |
-| `src/typelab/RailSections.jsx` | The Tune row and the Reset buttons in the letter section |
 
 ### Which file feeds which place
 

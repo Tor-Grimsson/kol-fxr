@@ -22,7 +22,7 @@ sources:
   - src/editor/ui/effectPictures.js
   - src/editor/ui/PopoverEffect.jsx
   - src/editor/shell/MenuBar.jsx
-  - src/editor/shell/LiveFilterRows.jsx
+  - src/editor/shell/useEffectTarget.js
   - src/editor/shell/windows/WindowLayerEffects.jsx
   - src/editor/shell/properties/Canvas.jsx
   - src/editor/compose/inspectors/effectCategories.js
@@ -149,6 +149,6 @@ Every add, switch, remove, move and param edit goes through the layer's edit pat
 | `src/editor/ui/effectPictures.js` | The shader tiles' pictures |
 | `src/editor/ui/PopoverEffect.jsx` | The card (KOL's, with fxr's colour picker) |
 | `src/editor/shell/properties/Canvas.jsx` | A frame's Effects section |
-| `src/editor/shell/MenuBar.jsx`, `src/editor/shell/LiveFilterRows.jsx` | Live Filters, and which layer a pick lands on |
+| `src/editor/shell/MenuBar.jsx`, `src/editor/shell/useEffectTarget.js` | Live Filters, and which layer a pick lands on |
 | `src/editor/shell/windows/WindowLayerEffects.jsx` | The Layer Effects window |
 | `src/editor/labs/Parts.jsx` | `SweepStack` |

@@ -57,7 +57,7 @@ related:
 
 ## The source
 
-Media is an image, a video, a GIF, a 3D model (`.glb`, `.gltf`, `.obj`, `.stl`) or one of fxr's primitives. A file comes from Upload, the media Library, or a drop on the canvas; the ones brought this visit are listed under Yours. A file under 8 MB is kept in the FX file as a data address; a larger one, and any video, is kept for the visit only.
+Media is an image, a video, a GIF, a 3D model (`.glb`, `.gltf`, `.obj`, `.stl`) or one of fxr's primitives. A file comes from Upload, the media Library, or a drop on the canvas (KOL's `DropZone`, "Drop to set the source"); the ones brought this visit are listed under Yours. A file under 8 MB is kept in the FX file as a data address; a larger one, and any video, is kept for the visit only.
 
 A picture is fitted into the frame (Contain or Cover), then scaled, on its background colour. A GIF's frames are decoded and played at their own delays. A 3D source is the Loops' 3D scene: its colour, background, material and motion are in the Model section. A drag turns it, the wheel zooms, a right drag moves it, a double press frames it again.
 

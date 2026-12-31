@@ -1,4 +1,3 @@
-import { useRef } from 'react'
 import { stillToDataUrl } from '../../lib/stillUpload'
 import {
   CURVE_OPTIONS, editLayer, isBinding, isOutlineFamily, layerFamily, layerWeight, PATTERN_SCHEMA, SHAPE_SCHEMA,
@@ -11,7 +10,7 @@ import KineticBody from '../../labs/Kinetic.jsx'
 import { pickMedia } from '../windows/WindowMediaPicker.jsx'
 import { ParamList } from '../../labs/Params.jsx'
 import PatternSurface from './Pattern.jsx'
-import { Button, MenuDropdown, FieldPair, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, Output, RailHint, TabsRow } from '@kolkrabbi/kol-component'
+import { Button, MenuDropdown, FieldPair, LabeledControl, LabeledControlSection, ControlGroup, ControlSlider, Output, RailHint, TabsRow, pickImage } from '@kolkrabbi/kol-component'
 
 /* The selected layer's Parameters (the real ParametersPanel, round 3, 2.1) and the type's own inspector panes (the real
    LayerInspector's Image, Path, Parameters and Group). For the layers that keep tabs (paramTabs) the rail's tabs are the
@@ -85,27 +84,24 @@ export function TypePanes({ layer, edit, onParams }) {
 
 /* the photo's content source: preview, upload or replace, the library, delete */
 function ImageSource({ layer, patch }) {
-  const fileRef = useRef(null)
-  const onPick = (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
+  const upload = async () => {
+    const file = await pickImage({ file: true })
     if (!file) return
     /* downscaled to 2048 webp as a drop is (plan 77 1.14) */
-    stillToDataUrl(file).then((src) => patch({ src, srcType: 'image' }))
+    patch({ src: await stillToDataUrl(file), srcType: 'image' })
   }
   return (
     <LabeledControlSection variant="editor" label="Image">
-      <input ref={fileRef} type="file" accept="image/*" onChange={onPick} className="hidden" />
       {layer.src && (
         <Output aspect="16 / 9" ground="none" fit={layer.fit === 'contain' ? 'contain' : 'cover'} src={layer.srcType === 'video' ? undefined : layer.src} alt="Image preview">
           {layer.srcType === 'video' ? <video src={layer.src} muted preload="metadata" aria-label="Video preview" className="size-full" style={{ objectFit: layer.fit ?? 'cover' }} /> : undefined}
         </Output>
       )}
       <div className="flex items-center gap-2">
-        <Button iconLeft="upload" className="min-w-0 flex-1" onClick={() => fileRef.current?.click()}>{layer.src ? 'Replace' : 'Upload image'}</Button>
+        <Button iconLeft="upload" className="min-w-0 flex-1" onClick={upload}>{layer.src ? 'Replace' : 'Upload image'}</Button>
         {/* the media picker (round 3, 3.1), the pick into this photo's source */}
         <Button onClick={() => pickMedia({ layerId: layer.id })}>Library</Button>
-        {layer.src && <Button iconOnly="trash" aria-label="Delete image" onClick={() => { patch({ src: null, srcType: 'image' }); if (fileRef.current) fileRef.current.value = '' }}/>}
+        {layer.src && <Button iconOnly="trash" aria-label="Delete image" onClick={() => patch({ src: null, srcType: 'image' })}/>}
       </div>
     </LabeledControlSection>
   )

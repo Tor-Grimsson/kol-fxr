@@ -37,7 +37,7 @@ Type has 16 tools in six dock groups, grouped as Glyphs groups its toolbar. Each
 | 1 | Select | `V` | Picks a letter in the word; a second press goes into it with its paths selected. Inside a letter it selects nodes and paths |
 | 1 | Lasso | `Q` (Glyphs' `V` is Select's) | Picks the points inside a loop drawn round them; Shift adds |
 | 1 | Node | `N` | Edits the letter's live line: a stroke letter's centre line, an outline letter's outline. Asks nothing and freezes nothing |
-| 2 | Text | `T` | Types the string, in the same view |
+| 2 | Text | `T` | Types the string, in the same view; a double press on a letter goes into it and picks Select |
 | 3 | Draw | `P` | Draws a new path on the points canvas, closed or open |
 | 3 | Pencil | `B` | Draws freehand; the trail is fitted to a smooth path left open |
 | 3 | Add point | `A` | Adds a node on a segment |
@@ -105,7 +105,7 @@ Inside a letter, Select and Node edit the same way.
 | `⌘Z` and `⇧⌘Z` | Undo and redo the letter in work | Not in a text field. The points canvas answers these itself while it is on |
 | `⌘K` | The app's search, with the screen's menus and 5 commands added | |
 
-With the Text tool on and its caret placed by a press in the string, keys are text (with any other tool a letter key is a tool's shortcut or nothing): characters are typed at the caret, Enter breaks the line, Backspace deletes, the left and right arrows move the caret and Escape picks Select. A character the engine cannot draw is set as an empty box (see [[09-the-engine|the engine]]).
+With the Text tool on and its caret (a line with a triangle at each end) placed by a press in the string, keys are text (with any other tool a letter key is a tool's shortcut or nothing): characters are typed at the caret, Enter breaks the line, Backspace deletes, the left and right arrows move the caret and Escape picks Select. A character the engine cannot draw is set as an empty box (see [[09-the-engine|the engine]]).
 
 ## The menus under the wave mark
 

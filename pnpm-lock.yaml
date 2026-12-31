@@ -48,8 +48,8 @@ importers:
         specifier: 6.43.15
         version: 6.43.15
       '@kolkrabbi/kol-folio':
-        specifier: 0.26.0
-        version: 0.26.0(3601d9820fef79a8c5f36455ccca8e78)
+        specifier: 0.26.1
+        version: 0.26.1(f5347f1b96cb926dbc9197672fb0eff4)
       '@kolkrabbi/kol-markdown':
         specifier: 0.2.3
         version: 0.2.3
@@ -57,8 +57,8 @@ importers:
         specifier: 0.6.0
         version: 0.6.0
       '@kolkrabbi/kol-shell':
-        specifier: 0.198.0
-        version: 0.198.0(4514de9a75eea458086068ae5ed0cd30)
+        specifier: 0.199.0
+        version: 0.199.0(f53982c76a427bb7f609449b13c4b72e)
       '@replit/codemirror-minimap':
         specifier: 0.5.2
         version: 0.5.2(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)
@@ -130,17 +130,17 @@ importers:
         specifier: 0.4.0
         version: 0.4.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-component':
-        specifier: 0.492.0
-        version: 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.493.0
+        version: 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-framework':
-        specifier: 0.99.0
-        version: 0.99.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.323.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
+        specifier: 0.100.0
+        version: 0.100.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.324.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
       '@kolkrabbi/kol-hardware':
         specifier: 0.19.0
-        version: 0.19.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-theme@0.323.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 0.19.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-theme@0.324.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-icons':
-        specifier: 0.91.0
-        version: 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.92.0
+        version: 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-identity':
         specifier: 0.1.0
         version: 0.1.0(react@19.2.8)
@@ -148,8 +148,8 @@ importers:
         specifier: 0.8.1
         version: 0.8.1
       '@kolkrabbi/kol-theme':
-        specifier: 0.323.0
-        version: 0.323.0
+        specifier: 0.324.0
+        version: 0.324.0
       '@tauri-apps/api':
         specifier: 2.12.5
         version: 2.12.5
@@ -727,8 +727,8 @@ packages:
       react-dom:
         optional: true
 
-  '@kolkrabbi/kol-component@0.492.0':
-    resolution: {integrity: sha512-d5/cP+hZXTodb2hDj5xonb3hcFNBD4t6RjKUtVyPJfgzsI5s2vOa/EhWDU0SJ+7ERtuIRJPkcwxK+eaPxUy1MQ==}
+  '@kolkrabbi/kol-component@0.493.0':
+    resolution: {integrity: sha512-V5ZTwTV1RnEQ9EweQl6ljQpLJYvLdpqCSdryvHv2zotuoM6nC4sSZ/yzgCzD/AdjBb996dlIoRkXLUDQrxEjvQ==}
     peerDependencies:
       '@kolkrabbi/kol-icons': '>=0.91.0'
       framer-motion: ^12.0.0
@@ -737,8 +737,8 @@ packages:
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
-  '@kolkrabbi/kol-folio@0.26.0':
-    resolution: {integrity: sha512-72p498hzbQiRDrAYsJePlA/xmOr8hMAoD3U6sG8rVQsWVTMHAQ883pY3oP40hT3inWuUvjKoDZKEB2gXXpWk/A==}
+  '@kolkrabbi/kol-folio@0.26.1':
+    resolution: {integrity: sha512-U1sIm+xqcVUH40D8jUqIfad8Op+6WH//wUsS5GxBzluEIn7lVxl+IhS9Gc3V1yplTSoTSCfusUXdTOyrYHqdDA==}
     hasBin: true
     peerDependencies:
       '@kolkrabbi/kol-component': '>=0.486.0'
@@ -759,8 +759,8 @@ packages:
       puppeteer-core:
         optional: true
 
-  '@kolkrabbi/kol-framework@0.99.0':
-    resolution: {integrity: sha512-7lNzzOuDDoN8kpFezC9BmUJDlylQPFnIqU5E4y5oEajb65IN/yMCwWw5Vd9EckhbRfdWnTgfjAn2WrW65SIg8g==}
+  '@kolkrabbi/kol-framework@0.100.0':
+    resolution: {integrity: sha512-kaefMjn/q0J8jCaLiWzsNE4RHYfkNjWm2I2Qu6tN/HIPo5m+hm2pV2rXv+mA+KiUcglERZNfQweWpFHxYIzjDg==}
     peerDependencies:
       '@kolkrabbi/kol-component': '>=0.473.0'
       '@kolkrabbi/kol-icons': '>=0.68.0'
@@ -784,8 +784,8 @@ packages:
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
-  '@kolkrabbi/kol-icons@0.91.0':
-    resolution: {integrity: sha512-K8JGwhvFQsRf/2pR2TwUeLzihrfQ4Cz1tCye/A09WWlosV1sahjxYn2yFl5O4+8TC/oGZdneg/xfosILcfHEGQ==}
+  '@kolkrabbi/kol-icons@0.92.0':
+    resolution: {integrity: sha512-8LezqMkGz4WpQ6PPZcsBd/g5Ci81H7WsrrTEYZIaVPQEgmhHE38FbevnuvYHvk9eMAAy6JEn9Jl4SXv7ktYSJQ==}
     hasBin: true
     peerDependencies:
       react: ^18.3.0 || ^19.0.0
@@ -817,10 +817,10 @@ packages:
   '@kolkrabbi/kol-search@0.6.0':
     resolution: {integrity: sha512-J1yYaGn8j0nOAgNOAVBnTpbaj0Z7k70Ozt22LUkdK3H3QAoww5pfU5Jf4xn/qvByB00n9HwBjvjV/XPRnMntXA==}
 
-  '@kolkrabbi/kol-shell@0.198.0':
-    resolution: {integrity: sha512-IkQ2ribKbbUufAlsJSN3O/h6LpHtTmdAT2vG0VVetfOvs5sJ2n5ixzJAWBErqMsDsyRs1OYXuz2BWZ6+Vqf6jQ==}
+  '@kolkrabbi/kol-shell@0.199.0':
+    resolution: {integrity: sha512-27qDwufWFpusI9oJhcaDFOP1Herk+X8bnDaVYqDeRu2oqDgYFQCcnZN3hbOLnu0GRIRXQjpOdquFMBssQcxg1A==}
     peerDependencies:
-      '@kolkrabbi/kol-component': '>=0.487.0'
+      '@kolkrabbi/kol-component': '>=0.493.0'
       '@kolkrabbi/kol-framework': '>=0.99.0'
       '@kolkrabbi/kol-icons': '>=0.91.0'
       '@kolkrabbi/kol-theme': '>=0.320.0'
@@ -841,8 +841,8 @@ packages:
       react: ^18.3.0 || ^19.0.0
       react-dom: ^18.3.0 || ^19.0.0
 
-  '@kolkrabbi/kol-theme@0.323.0':
-    resolution: {integrity: sha512-gVE1sER154NeUx8pwuvI1VfCDMpwhAO0n/hgl2O2fecaayGa95haNVNpe65cuf7qddYl8wqfyYuJApZ7oiWrrw==}
+  '@kolkrabbi/kol-theme@0.324.0':
+    resolution: {integrity: sha512-FornMSSd1VMkZKnjvc0mzM4LwBLnenVJq5TJP+roVoG/gif+SSgHA6DMpV4INx6DHnuINhbZ3Br6zyOlGSeu4Q==}
 
   '@lezer/common@1.5.7':
     resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
@@ -3022,7 +3022,7 @@ snapshots:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@codemirror/commands': 6.11.1
       '@codemirror/lang-sql': 6.10.0
@@ -3031,7 +3031,7 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@floating-ui/react': 0.27.20(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-growth': 0.5.1
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-markdown': 0.2.3
       '@kolkrabbi/kol-search': 0.6.0
       '@lezer/highlight': 1.2.5
@@ -3044,7 +3044,7 @@ snapshots:
       react-dom: 19.2.8(react@19.2.8)
       react-syntax-highlighter: 16.1.1(react@19.2.8)
 
-  '@kolkrabbi/kol-folio@0.26.0(3601d9820fef79a8c5f36455ccca8e78)':
+  '@kolkrabbi/kol-folio@0.26.1(f5347f1b96cb926dbc9197672fb0eff4)':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/commands': 6.11.1
@@ -3060,14 +3060,14 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/theme-one-dark': 6.1.3
       '@codemirror/view': 6.43.15
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-framework': 0.99.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.323.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-print': 0.3.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-framework': 0.100.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.324.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-print': 0.3.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-search': 0.6.0
-      '@kolkrabbi/kol-shell': 0.198.0(4514de9a75eea458086068ae5ed0cd30)
-      '@kolkrabbi/kol-styleguide': 0.37.0(fde0b437f2bdfc58b0f9737b796a0a62)
-      '@kolkrabbi/kol-theme': 0.323.0
+      '@kolkrabbi/kol-shell': 0.199.0(f53982c76a427bb7f609449b13c4b72e)
+      '@kolkrabbi/kol-styleguide': 0.37.0(5ccdfcabe19f7bd50c0cfae9a077f22b)
+      '@kolkrabbi/kol-theme': 0.324.0
       '@replit/codemirror-minimap': 0.5.2(@codemirror/language@6.13.1)(@codemirror/lint@6.9.7)(@codemirror/state@6.7.6)(@codemirror/view@6.43.15)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)
       codemirror: 6.0.2
       react: 19.2.8
@@ -3079,13 +3079,13 @@ snapshots:
       - '@lezer/common'
       - '@lezer/highlight'
 
-  '@kolkrabbi/kol-framework@0.99.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.323.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)':
+  '@kolkrabbi/kol-framework@0.100.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.324.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)':
     dependencies:
       '@gsap/react': 2.1.2(gsap@3.15.0)(react@19.2.8)
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-markdown': 0.2.3
-      '@kolkrabbi/kol-theme': 0.323.0
+      '@kolkrabbi/kol-theme': 0.324.0
       framer-motion: 12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       gsap: 3.15.0
       react: 19.2.8
@@ -3099,15 +3099,15 @@ snapshots:
 
   '@kolkrabbi/kol-growth@0.5.1': {}
 
-  '@kolkrabbi/kol-hardware@0.19.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-theme@0.323.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@kolkrabbi/kol-hardware@0.19.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-theme@0.324.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-theme': 0.323.0
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-theme': 0.324.0
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
@@ -3122,42 +3122,42 @@ snapshots:
 
   '@kolkrabbi/kol-media-client@0.8.1': {}
 
-  '@kolkrabbi/kol-print@0.3.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)':
+  '@kolkrabbi/kol-print@0.3.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)':
     dependencies:
       docx: 9.16.2
       marked: 16.4.2
       node-html-parser: 9.0.21
     optionalDependencies:
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
 
   '@kolkrabbi/kol-search@0.6.0': {}
 
-  '@kolkrabbi/kol-shell@0.198.0(4514de9a75eea458086068ae5ed0cd30)':
+  '@kolkrabbi/kol-shell@0.199.0(f53982c76a427bb7f609449b13c4b72e)':
     dependencies:
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-framework': 0.99.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.323.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-framework': 0.100.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.324.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-markdown': 0.2.3
       '@kolkrabbi/kol-search': 0.6.0
-      '@kolkrabbi/kol-theme': 0.323.0
+      '@kolkrabbi/kol-theme': 0.324.0
       gsap: 3.15.0
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
       react-router-dom: 7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
 
-  '@kolkrabbi/kol-styleguide@0.37.0(fde0b437f2bdfc58b0f9737b796a0a62)':
+  '@kolkrabbi/kol-styleguide@0.37.0(5ccdfcabe19f7bd50c0cfae9a077f22b)':
     dependencies:
-      '@kolkrabbi/kol-component': 0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-framework': 0.99.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.323.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
-      '@kolkrabbi/kol-icons': 0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-component': 0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-framework': 0.100.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@kolkrabbi/kol-markdown@0.2.3)(@kolkrabbi/kol-theme@0.324.0)(@types/react@19.3.3)(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(react-dom@19.2.8(react@19.2.8))(react-router-dom@7.18.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(supports-color@10.2.2)
+      '@kolkrabbi/kol-icons': 0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@kolkrabbi/kol-markdown': 0.2.3
-      '@kolkrabbi/kol-print': 0.3.0(@kolkrabbi/kol-component@0.492.0(@kolkrabbi/kol-icons@0.91.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
-      '@kolkrabbi/kol-theme': 0.323.0
+      '@kolkrabbi/kol-print': 0.3.0(@kolkrabbi/kol-component@0.493.0(@kolkrabbi/kol-icons@0.92.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(framer-motion@12.42.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(gsap@3.15.0)(hls.js@1.7.5)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)
+      '@kolkrabbi/kol-theme': 0.324.0
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 
-  '@kolkrabbi/kol-theme@0.323.0': {}
+  '@kolkrabbi/kol-theme@0.324.0': {}
 
   '@lezer/common@1.5.7': {}
 

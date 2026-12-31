@@ -1,10 +1,10 @@
-import { useContext, useEffect, useState, useSyncExternalStore } from 'react'
+import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { usePaint } from '../ui/paintHost.jsx'
 import {
   compileExpr, getSource, getSources, isBinding, isGamepadSource, useBindDots, learnCC, learnGamepad, paramSection, paramTab, resolveColor, resolveValue,
   transport, useTransportCtx, visibleParams,
 } from './engine.js'
-import { AboutButton as KolAboutButton, AssetGrid, Bezier, PickerFill, Button, ColorInputRow, FunctionPlot, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OffOn as KolOffOn, OptionRow, ParamBindDot, ControlGroup, ControlSlider, PopoverPanel, RailFieldButton, RollScopes, TabsRow, Textarea, Switch, Tooltip, useMobile, usePopover } from '@kolkrabbi/kol-component'
+import { AboutButton as KolAboutButton, AssetGrid, Bezier, PickerFill, Button, ColorInputRow, FunctionPlot, MenuDropdown, FieldPair, Input, LabeledControl, LabeledControlSection, Menu, OffOn as KolOffOn, OptionRow, ParamBindDot, ControlGroup, ControlSlider, PopoverPanel, RailFieldButton, RollScopes, TabsRow, Textarea, Switch, Tooltip, useMobile } from '@kolkrabbi/kol-component'
 import { mixedLabel, useMixed } from '../shell/generate/ContentScopeAll.jsx'
 import { RESPONSES } from '../params/resolve.js'
 import { edited, isTrack, KeyDiamond, stepsOf, useKeysOn, useRowKeys, useShown } from '../params/keyframes.jsx'
@@ -136,9 +136,10 @@ function RangeRow({ param: p, layer, setProp, wide }) {
 const NO_STORE = { subscribe: () => () => {}, get: () => null }
 
 /* THE SHAPE PICKER (plan 120 1.1): one control wherever a loop, a fill or an effect asks for a shape (`picker: 'shape'`
-   on its select). The row is the Editor's field button with the shape's picture; it opens KOL's popover with KOL's pick
-   tiles, a group after a group: the param's own options, then the Library's marks and the buckets' SVG files, which are
-   read when the picker first opens (`liveOptions`, loops/lib/shapes.js `shapeLibrary`). A shape is drawn in the tile's ink. */
+   on its select). The row is the Editor's field button with the shape's picture; it opens the window the effects picker
+   uses (KOL's PopoverPanel: a title, a close, a search) with KOL's pick tiles, a group after a group: the param's own
+   options, then the Library's marks and the buckets' SVG files, which are read when the picker first opens
+   (`liveOptions`, loops/lib/shapes.js `shapeLibrary`). A shape is drawn in the tile's ink. */
 const shapeSrc = (svg) => (svg ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` : null)
 function ShapePicture({ svg, url, className = 'size-full p-2' }) {
   const src = url ?? shapeSrc(svg)
@@ -153,7 +154,7 @@ function ShapePicture({ svg, url, className = 'size-full p-2' }) {
 function ShapePicker({ param: p, value, layer, setProp }) {
   const [open, setOpen] = useState(false)
   const [asked, setAsked] = useState(false)
-  const popover = usePopover({ open, onOpenChange: (v) => { setOpen(v); if (v) setAsked(true) }, placement: 'left-start' })
+  const row = useRef(null)
   const store = asked && p.liveOptions ? p.liveOptions : NO_STORE
   const later = useSyncExternalStore(store.subscribe, store.get)
   const shown = shapeId(value)
@@ -167,13 +168,15 @@ function ShapePicker({ param: p, value, layer, setProp }) {
   const picked = tiles.find((t) => t.id === shown)
   return (
     <>
-      <span ref={popover.refs.setReference} {...popover.getReferenceProps()} className="flex min-w-0 flex-1">
-        <RailFieldButton className="min-w-0 flex-1" icon={<ShapePicture svg={picked?.svg} url={shapeUrlOf(value) ?? undefined} className="size-4" />} pressed={open} aria-label={p.label} data-shape-picker={p.key}>{shapeLabel(value)}</RailFieldButton>
+      <span ref={row} className="flex min-w-0 flex-1">
+        <RailFieldButton className="min-w-0 flex-1" icon={<ShapePicture svg={picked?.svg} url={shapeUrlOf(value) ?? undefined} className="size-4" />} pressed={open} aria-label={p.label} aria-haspopup="dialog" aria-expanded={open} onClick={() => { setOpen(!open); setAsked(true) }} data-shape-picker={p.key}>{shapeLabel(value)}</RailFieldButton>
       </span>
-      <PopoverPanel popover={popover} className="flex max-h-96 w-80 flex-col gap-3 overflow-y-auto p-3 kol-ui-label text-surface-on-primary">
-        {/* KOL's AssetGrid; fxr's headings and grid are in `_local/retired/218-plan-126-scan-swaps/Params.jsx` */}
-        <AssetGrid cols={2} search value={shown} onPick={(t) => { setProp(p.key, t.id); setOpen(false) }}
-          tiles={tiles.map((t) => ({ id: t.id, label: t.label, group: t.group, preview: <ShapePicture svg={t.svg} url={t.url} />, 'data-shape': t.id }))} />
+      <PopoverPanel anchor={row} open={open} onClose={() => setOpen(false)} title={p.label}>
+        <div className="flex min-h-0 flex-col px-4 pb-4">
+          {/* KOL's AssetGrid; fxr's headings and grid are in `_local/retired/218-plan-126-scan-swaps/Params.jsx` */}
+          <AssetGrid cols={2} search value={shown} onPick={(t) => { setProp(p.key, t.id); setOpen(false) }}
+            tiles={tiles.map((t) => ({ id: t.id, label: t.label, group: t.group, preview: <ShapePicture svg={t.svg} url={t.url} />, 'data-shape': t.id }))} />
+        </div>
       </PopoverPanel>
     </>
   )
@@ -256,10 +259,10 @@ function ParamRow({ param: p, layer, setProp, palette, wide }) {
 /* AutoControls: the schema's params for `tab`, grouped by section. `flat` gives the rows alone, for a block that already
    sits in a section (an effect under its row). `wide`: the 160 label column (LabeledControl's), for a window's longer
    names; the rails keep 76. */
-export function ParamList({ schema, layer, setProp, palette, tab, emptyHint, flat = false, wide = false }) {
+export function ParamList({ schema, layer, setProp, palette, tab, flat = false, wide = false }) {
   let params = visibleParams(schema ?? [], layer)
   if (tab) params = params.filter((p) => paramTab(p) === tab)
-  if (!params.length) return emptyHint ? <LabeledControlSection variant="editor"><p className="kol-ui-help text-oq-64">{emptyHint}</p></LabeledControlSection> : null
+  if (!params.length) return null
   const groups = []
   for (const p of params) {
     const section = paramSection(p)

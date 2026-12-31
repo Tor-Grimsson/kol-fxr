@@ -2,7 +2,7 @@
 title: The Type screen
 type: reference
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 description: "The Type screen part by part: the tabs, the Font tab, the edit view and its info boxes, the left bar in its two states, the right rail's sections by depth and tab, the letter's layers, Transformations and Stroke, the Font window, the zoom menu with Construction, and holding Space."
 tags:
   - project/kol-fxr
@@ -59,7 +59,8 @@ Type is one canvas with a left rail, a right rail and a dock, on the frame every
 | Canvas, Font tab | Every glyph as a cell, in the font's order, its colour label as its fill. A press selects a cell, a double press opens a new edit tab holding its glyph. Under it: add and remove (remove only for a glyph the file took in), the count ("1 selected 207/207 glyphs"), the cells' size | Font home in the switcher |
 | Canvas, edit tab | The tab's string on the metric lines, one glyph live with its points, the rest drawn round it. `⇧R` shows or hides the rulers; Z or a pinch zooms | |
 | Canvas, Proof | A text in the font's live letters at 72, 24, 16 and 12 pixels, with the kerning. The right rail holds the text and the font's Shape, Metrics and Spacing sliders, so a change shows at every size as you drag | the Proof tab, View, Proof |
-| Info boxes | At the foot of the edit view: the live glyph's name, Unicode value, L, W and R; then the origin picker, X and Y of the selection (or the glyph) at that origin, W and H, the points and the points selected, and the distance between two picked points. L, W, R, X, Y, W and H are typed into | |
+| Info boxes | At the foot of the edit view, in one column over the dock with the Ink bar on top, 8 apart: the live glyph's name, Unicode value, L, W and R; then the origin picker, X and Y of the selection (or the glyph) at that origin, W and H, the points and the points selected, and the distance between two picked points. L, W, R, X, Y, W and H are typed into. With the Text tool and its caret between two letters, the first box alone, with a field for that pair's kern under W | |
+| Second view | The tab's whole string, plain, black on white, in a strip at the canvas's foot, in Design. The live letter follows a drag there. Drag its top edge to size it; the height is kept in this browser and is the same as the Deck's notes block | The eye at the canvas's foot |
 | Dock | The tools, at the canvas's foot, in Design and in an edit tab only | |
 | Right rail, top | Account, the Editor's play split (Present and Preview) and Export (downloads the SVG) | `]` |
 | Right rail, second row | The Design and Animate tabs and the zoom menu | |
@@ -70,13 +71,13 @@ A drag on a rail's edge sizes it, a double press puts it back, and the size is k
 
 ## One edit view
 
-Views are flipped by the tabs, and only by them. An edit tab always has one live glyph, made live where it stands in the tab's string with the string drawn round it: a glyph alone is a tab whose string is one letter, the same view. With Select, a double press on another glyph of the string makes it the live one. Letters type into the string only with the Text tool on and its caret placed by a press in the string; Escape leaves the Text tool for Select. Every tool, Knot included, and Animate draw in this one view; the string's old canvas is not drawn in Type.
+Views are flipped by the tabs, and only by them. An edit tab always has one live glyph, made live where it stands in the tab's string with the string drawn round it: a glyph alone is a tab whose string is one letter, the same view. With Select, a double press on another glyph of the string makes it the live one; with the Text tool, a double press on any glyph goes into it and picks Select. The live letter is drawn as an outline among filled ones; Fill in the zoom menu fills it. Letters type into the string only with the Text tool on and its caret placed by a press in the string; Escape leaves the Text tool for Select. Every tool, Knot included, and Animate draw in this one view; the string's old canvas is not drawn in Type.
 
 A press on a glyph in the left rail makes it live: one already in the string where it stands, the string unchanged; one not in it is put in at the caret, else at the end. The view pans, or fits, so the live glyph is on screen, and the rail scrolls to its cell.
 
 A new file opens with the Font tab and one edit tab holding its word, `hello`, selected. Font home in the switcher (under File) selects the Font tab and is lit while it shows; File, pressed again, goes back to the last edit tab.
 
-Escape lets the selection go, then puts a point tool back to Select; the view stays. With nothing selected, a press on the canvas outside the letter's box, or Escape again, leaves the letter: the tab's string is drawn as plain text, black on white, with no points and no rail sections; a press on a letter goes back into it. The Text tool (`T`) leaves the letter the same way, so what you type is read in the letters; Escape there goes back to Select, still out of the letter. The ruler's two bars are in font units, zero on the origin and the baseline, one em (1000 units) wide.
+Escape lets the selection go, then puts a point tool back to Select; the view stays. With nothing selected, a press on the canvas outside the letter's box, or Escape again, leaves the letter: the tab's string is drawn as plain text, filled in the theme's ink on the canvas's own ground, with no points and no rail sections; with Metrics on, each letter has its two side marks, and under it its left side-bearing, width and right side-bearing; a press on a letter goes back into it. The Text tool (`T`) leaves the letter the same way, so what you type is read in the letters; Escape there goes back to Select, still out of the letter. The ruler's two bars are in font units, zero on the origin and the baseline, one em (1000 units) wide.
 
 The 26 lowercase are stroke letters, drawn from a centre line; every other glyph TG Dylgjur has (capitals, figures, accented letters, signs) is drawn by its outline. Any other character is drawn as an empty box in the word, and is taken into the font as a glyph with its name and Unicode value. A press on the box goes straight into it with the Draw tool on, to be drawn; what you draw is kept as that letter's outline.
 
@@ -91,7 +92,7 @@ Zoom to fit (`⇧1`) shows the live glyph alone, filling the canvas.
 | Tools, Generate… | A sketchbook for letters, on the letter in work or on none. See Generate below |
 | Ink (`I`) | LTTR/INK's variable stroke. A path picked with it takes Ink: every knot a nib, 30 wide, 15 high, at 45°. Each knot draws its nib on the canvas: the dot on the long axis sets the width, on the short axis the height, the arrow's head the angle; the triangle at an open end steps the end (flat, round, square) |
 | The Ink bar | Over the info boxes, with Ink: the picked knots' W, H and angle, typed; the stroke style; Create (a style from the first knot, given to all picked), Reset (back to the style, else the default) and Detach (keeps the numbers). Styles are saved in the file and edited in Font settings, Spacing |
-| Expand | Tools, Expand stroke, or Ink's popover: the picked inked paths (else all) become shapes; the rest of the letter is left |
+| Expand | Tools, Expand stroke: the picked inked paths (else all) become shapes; the rest of the letter is left |
 
 A letter holds inked paths, bare paths and shapes at once, all editable; the font exports their union.
 
@@ -103,9 +104,8 @@ The rail holds only what acts on what is picked, as Glyphs keeps its Transformat
 | Position, Layout, Transformations | Inside a letter, in Design | Position (X, Y) and Layout (W, H, constrain) for the selected points, else the letter; Transformations holds every other act once: the origin, Scale, Rotate, Slant, flips, the aligns with Distribute, and combine. See below |
 | Stroke | Inside a stroke letter, in Design | In the Editor's rows: W and H, the side and its percent, ends and corners of the selected lines. See below |
 | Stroke letter, or Outline letter | A stroke letter selected or live, or an outline letter live in an edit tab, in Design | On a stroke letter its own Weight, Contrast and Width; in an edit tab also Expand stroke |
-| Effects | Inside a letter, in Design | As the Editor's: a plus to add one, a row each with its eye and minus. Tune and Ink; none is on until added. Ink's eye shows the bare paths, its minus takes Ink off, its popover holds Ink on all glyphs, Ink on this glyph and Expand. See [[../15-tuner/07-the-tune-effect|the Tune effect]] |
 
-Reset to spline and Reset to generated are rows of the Tools menu. The glyph's L, R and W are the info boxes'.
+Tune, Reset to spline and Reset to generated are rows of the Tools menu. The glyph's L, R and W are the info boxes'.
 | Tracks, Clip, then Metrics, Shape and Spacing | Animate | See [[07-animate-and-code|Animate and Code]] |
 
 ### The letter's own numbers
@@ -123,10 +123,10 @@ Each letter keeps versions of itself, as Glyphs keeps layers. A letter starts wi
 | Switch | A press on a layer makes it active: the word draws it and the export writes it |
 | Compare | The eye on an inactive layer draws it faint behind the active one, in the word and inside the letter |
 | Hide | The eye on the active layer hides its ink inside the letter; its points stay |
-| Rename | Double-click the layer's name |
+| Rename | Double-click the layer's row |
 | Remove | The minus in the foot, no confirm: `⌘Z` brings it back. Off with one layer |
 
-A layer holds everything the letter carries of its own: its centre-line edits, its knots' nibs, its drawn outline and its own numbers. The rows are the Editor's layer rows (KOL's `TreeRow`), the active one a neutral fill.
+A layer holds everything the letter carries of its own: its centre-line edits, its knots' nibs, its drawn outline and its own numbers. The rows are the Editor's layer rows (KOL's `LayerRow`): a layer icon, the name, and an eye at the right that shows on hover, and stays shown on a layer that is not drawn, whose row is dimmed.
 
 ### Transformations
 
@@ -196,7 +196,7 @@ The zoom button in the right rail's second row shows the canvas's zoom. Its menu
 | Code | `3` |
 | Construction 100%, 50%, 25%, off | |
 
-A tick shows which layers are on. Metrics and Fill start on; the other five start off. The layers are the viewer's: they are kept in this browser under the key `kol-typelab-layers` and are not part of the project.
+A tick shows which layers are on. Metrics starts on; the other six start off. A browser that has saved its switches keeps them. The layers are the viewer's: they are kept in this browser under the key `kol-typelab-layers` and are not part of the project.
 
 ## Construction and holding Space
 
@@ -226,7 +226,7 @@ The Construction value is stored with the canvas layers in `kol-typelab-layers`,
 | `src/typelab/FontWindow.jsx` | The Font window: KOL's `FontWindow` with fxr's parameter rows |
 | `src/typelab/letterState.js` | Layers (duplicate, switch, ghost, rename, remove) |
 | `src/typelab/LayersPanel.jsx`, `TransformationsPanel.jsx`, `StrokePanel.jsx`, `TunePopover.jsx` | The letter's Layers (in the left rail), Position, Layout and Transformations (KOL's RailLayout and TransformationsPanel with fxr's point writes), Stroke (KOL's, with fxr's letter writes), Tune's popover |
-| `src/typelab/ink.js`, `InkBar.jsx`, `InkPopover.jsx`, `GenerateLetter.jsx` | Ink's operations (mixed letters, Ink on and off, Expand), its bar, its Effects popover; the Generate window (its sheet, keeps, proof line and sketches; `typeFiles.js` saves sketches) |
+| `src/typelab/ink.js`, `InkBar.jsx`, `GenerateLetter.jsx` | Ink's operations (mixed letters, Ink on and off, Expand), its bar; the Generate window (its sheet, keeps, proof line and sketches; `typeFiles.js` saves sketches) |
 | `src/typelab/analyse.js`, `marks.js`, `figures.js`, `accents.js` | The design read off the font, and the estimates built on it (from the old kol-foundry type lab) |
 | `src/typelab/letterTools.js` | The Transformations, Align, Stroke, Knife, Lasso, Pencil and Measurement maths |
 | `src/typelab/letterView.js` | The origin and the hidden ink, shared by the panel and the canvas |

@@ -43,7 +43,7 @@ The dock floats at the foot of the canvas. It has 8 cells: Select, Frame, Pen, R
 | Frame | none | F | Drag draws a frame, white, no stroke |
 | Pen | Pen | P | Click places an anchor, click and drag pulls handles. Click the first anchor to close; Enter ends the path |
 | Line | Pen | L | First click sets one end, second click the other. Escape cancels |
-| Rectangle | Rectangle | R | Drag draws a rectangle; Shift squares it |
+| Rectangle | Rectangle | R | Drag draws a rectangle; Shift squares it, with a dashed diagonal across the box while it is held |
 | Ellipse | Rectangle | O | Drag draws an ellipse; Shift makes a circle |
 | Triangle | Rectangle | none | Drag draws a triangle |
 | Polygon | Rectangle | none | Drag draws a polygon, 5 sides to start |

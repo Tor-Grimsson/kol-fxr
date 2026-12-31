@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { pickImage } from '@kolkrabbi/kol-component'
+import { useEffect } from 'react'
 import { stillToDataUrl } from '../../lib/stillUpload'
 import { CANVAS_H, CANVAS_W, isTyping, matchCombo, shortcutById, useComposeState } from '../engine.js'
 
@@ -10,9 +11,21 @@ export const insertImage = () => window.dispatchEvent(new CustomEvent('kol:inser
 
 export function InsertImageHost() {
   const { addLayer } = useComposeState()
-  const fileRef = useRef(null)
   useEffect(() => {
-    const on = () => fileRef.current?.click()
+    const on = async () => {
+      const file = await pickImage({ file: true })
+      if (!file) return
+      /* downscaled to 2048 webp as a drop is (lib/stillUpload.js, plan 77 1.14): the raw photo filled the library's quota */
+      const src = await stillToDataUrl(file)
+      const img = new Image()
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return
+        const k = Math.min(1, 720 / img.naturalWidth, 720 / img.naturalHeight)
+        const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k)
+        addLayer('photo', { src, x: Math.round((CANVAS_W - w) / 2), y: Math.round((CANVAS_H - h) / 2), w, h, fit: 'cover' })
+      }
+      img.src = src
+    }
     /* its key (⇧⌘K, Figma's) here in the capture phase, so the search modal's ⌘K never takes it too */
     const key = (e) => {
       if (isTyping(e) || !matchCombo(e, shortcutById('insert-image').combo)) return
@@ -22,22 +35,6 @@ export function InsertImageHost() {
     window.addEventListener('kol:insert-image', on)
     window.addEventListener('keydown', key, true)
     return () => { window.removeEventListener('kol:insert-image', on); window.removeEventListener('keydown', key, true) }
-  }, [])
-  const onPick = (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    /* downscaled to 2048 webp as a drop is (lib/stillUpload.js, plan 77 1.14): the raw photo filled the library's quota */
-    stillToDataUrl(file).then((src) => {
-      const img = new Image()
-      img.onload = () => {
-        if (!img.naturalWidth || !img.naturalHeight) return
-        const k = Math.min(1, 720 / img.naturalWidth, 720 / img.naturalHeight)
-        const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k)
-        addLayer('photo', { src, x: Math.round((CANVAS_W - w) / 2), y: Math.round((CANVAS_H - h) / 2), w, h, fit: 'cover' })
-      }
-      img.src = src
-    })
-  }
-  return <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPick} data-insert-image />
+  }, [addLayer])
+  return null
 }

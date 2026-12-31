@@ -1,11 +1,10 @@
 /* THE LETTER'S LAYERS (plan 91 12.2): Glyphs' Layers panel on the File screen's layer row. Its versions of the letter,
- * each row an eye (the layer's ink on the canvas) then its name, on KOL's TreeRow list as LayersList.jsx draws it (24
- * high, 8 in, the field fill when selected, UI sans 11 at the File screen's row weight, 450 since its audit fix); a press makes a layer the active one (drawn in the word
- * and exported), a double press renames it. Under the list Glyphs' foot: add and remove at the left, Duplicate at the
+ * each row KOL's LayerRow at its defaults, 8 apart, as the Editor's Layers; a press makes a layer the
+ * active one (drawn in the word and exported), a double press on its row renames it (the prompt). Under the list Glyphs' foot: add and remove at the left, Duplicate at the
  * right. The eye: on an inactive layer it shows that layer faint behind the letter (its ghost); on the active one it
  * hides the letter's own ink in the edit view (letterView.js). Replaces the rail's "Layers of <letter>" (the old section
- * is in _local/retired/088-type-right-rail-before-12.2-12.4-12.11/). */
-import { LabeledControlSection, Toggle, TreeRow } from '@kolkrabbi/kol-component'
+ * is in _local/retired/088-type-right-rail-before-12.2-12.4-12.11/; the TreeRow rows in 223-type-rail-effects-kerning-layers/). */
+import { LabeledControlSection, LayerRow } from '@kolkrabbi/kol-component'
 import { Act } from '../editor/shell/properties/parts.jsx'
 import { duplicateLayer } from './letterState.js'
 import { toggleHidden, useLetterView } from './letterView.js'
@@ -19,21 +18,21 @@ export function addLayer(project, ch) {
   return { ...next, overrides, own }
 }
 
+/* a row's box 8 from the rail's edges, as KOL's LeftRail wraps its own LayerRow */
+const OUT = 'ml-[calc(var(--kol-rail-row-out,0px)*-1)] w-[calc(100%+var(--kol-rail-row-out,0px)+var(--kol-rail-row-out-end,0px))] min-w-0 shrink-0'
+
 export default function LayersPanel({ ch, ops, onAdd }) {
   const { hidden } = useLetterView()
   const active = ops.list.find((l) => l.active)
   return (
     <LabeledControlSection variant="editor" label="Layers">
-      <div className="flex flex-col" data-layers={ch}>
+      <div className="flex flex-col gap-2" data-layers={ch}>
         {ops.list.map((l) => {
           const shown = l.active ? !hidden.includes(ch) : !!l.ghost
           return (
-            <div key={l.id} data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
-              <TreeRow list label={l.name} active={l.active}
-                className="[--kol-tree-row-title-weight:var(--kol-ui-list-row-weight)]"
-                leading={<Toggle variant="plain" size="2xs" icon={shown ? 'eye-on' : 'eye-off'} iconOn="eye-on" label={shown ? `Hide ${l.name}` : `Show ${l.name}`} pressed={shown}
-                  onChange={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))} data-layer-eye={l.name} />}
-                onClick={() => ops.activate(l.id)} onDoubleClick={() => ops.rename(l.id)} />
+            <div key={l.id} className={OUT} data-layer={l.name} data-layer-active={l.active || undefined} data-layer-shown={shown || undefined}>
+              <LayerRow name={l.name} selected={l.active} visible={shown} onToggleVisible={() => (l.active ? toggleHidden(ch) : ops.ghost(l.id))}
+                onClick={() => ops.activate(l.id)} onDoubleClick={(e) => e.target.closest('.kol-tree-row') && ops.rename(l.id)} />
             </div>
           )
         })}
